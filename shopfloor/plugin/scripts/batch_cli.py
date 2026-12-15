@@ -44,13 +44,11 @@ def add_parsers(sub):
                                    "the newest of the session's store whose prompt names the brief)")
     cmds.add_parser("brief", help="write the brief of the next review of a batch's pull request, for pr-reviewer"
                     ).add_argument("batch")
-    s = cmds.add_parser("run", help="run a batch (batches.run): resume it while it builds, or brief its review while it "
-                                   "is in review, then print where it stands; done once the batch awaits its merge, "
-                                   "refused once it is abandoned")
+    s = cmds.add_parser("run", help="run a batch (batches.run): take it to its end with batches.run's own graph, "
+                                   "compiled for the batch's base revision, and reply with the outcome the graph ends "
+                                   "with (it needs LangGraph installed); done once the batch awaits its merge, refused "
+                                   "once it is abandoned")
     s.add_argument("batch", help="the batch to run, as batch-<n>")
-    s.add_argument("--graph-runner", action="store_true", help="take the batch to its end with batches.run's own "
-                   "graph, compiled for the batch's base revision, and reply with the outcome the graph ends with; "
-                   "it needs LangGraph installed")
     cmds.add_parser("end", help="end a driving run, as work batch run names it, whatever it ended with, so that another "
                                 "may drive its batch").add_argument("driving_run", metavar="driving-run")
     s = cmds.add_parser("reopen", help="take a batch awaiting its merge back to building with the person's findings "
@@ -195,16 +193,10 @@ def abandon(args):
 
 
 def run(args):
-    """`work batch run <batch>`: the batch run's entry, whose first request resumes a building batch (batches r325) and briefs one in review (r326), done once
-    the batch awaits its merge and refused once it is abandoned (r282, r337). With `--graph-runner`, batches.run's
-    graph takes the batch to its end (r420-r422, r455-r457, batch_graph_run), but for a batch it has nothing to do on."""
-    import batch_run
-    if args.graph_runner:
-        import batch_graph_run
-        found = batch_graph_run.cmd_run(args)
-        if found is not None:
-            return found
-    return batch_run.cmd_run(args)
+    """`work batch run <batch>`: batches.run's graph takes the batch to its end (batches r470-r477, batch_graph_run);
+    done once the batch awaits its merge (r354) and refused once it is abandoned (r337)."""
+    import batch_graph_run
+    return batch_graph_run.cmd_run(args)
 
 
 def end(args):

@@ -1,6 +1,6 @@
-"""Handlers of a batch run with the graph runner (batches r420-r423, r455-r457, i1470), first in their keys' chains. The
+"""Handlers of a batch run by the graph runner (batches r470-r477, i1470, i1639), first in their keys' chains. The
 repository holds a copy of this context's own specification with the plugin at its place (or another, the world's
-`spec`, batches_handlers_graph_shipped's), so `work batch run --graph-runner` compiles batches.run from the batch's base
+`spec`, batches_handlers_graph_shipped's), so `work batch run` compiles batches.run from the batch's base
 revision and runs the graph on the batch b1, batch-1 of one task: a building one, or one in review with its pull request.
 The graph runs the real `work batch` commands; its agents are a stand-in `claude` on the PATH: an implementer whose build
 fails, ending the run refused naming the task, and a reviewer with no finding, ending it done. LangGraph is installed, or
@@ -19,7 +19,7 @@ import batch_plan
 from plumbing import layout, plugin_home
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g420", "g421", "g422", "g423", "g455", "g456", "g457", "g466", "g469"}
+GROUPS = {"g470", "g471", "g472", "g473", "g474", "g475", "g476", "g477"}
 BATCH, ITEM, URL = "batch-1", "i1", T.URL % 1
 LIBRARY = "langgraph"
 FAILURE = "the build cannot go on"
@@ -63,7 +63,7 @@ def first(template, term):
 @first("GivenDoes", "has")
 def given_thing(step):
     """A thing of the batch: its proposed change makes it in review with one; its graph run and the outcome of it are
-    what the When's run leaves (r407, r408), or an earlier run's (r410)."""
+    what the When's run leaves (r470, r471)."""
     if not mine(step):
         return False
     if step.template == "GivenK":
@@ -164,20 +164,14 @@ def _kept(step):
 
 @first("WhenRuns", "`work batch run`")
 def runs(step):
-    """`the person runs the batch b1 with (without) the graph runner`: `work batch run batch-1 --json`, with
-    `--graph-runner` when it is with it; a Given's earlier run without it made first, with the graph runner."""
+    """`the person runs the batch b1`: `work batch run batch-1 --json`."""
     if not mine(step):
         return False
     w = world(step)
     _made(step)
-    said = [s.name for s in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).steps]
-    env, driven = _env(step), "the person runs the batch b1 with the graph runner" in said
-    if not driven:
-        step.run("work", "batch", "run", BATCH, "--graph-runner", "--json", env=env, timeout=300)
-        assert _runs(step), "the earlier graph run is not kept"
+    env = _env(step)
     w["before"], w["head"] = _kept(step), _git(step, "rev-parse", "HEAD")
-    words = ["batch", "run", BATCH, *(["--graph-runner"] if driven else []), "--json"]
-    done = step.context["result"] = step.run("work", *words, env=env, timeout=300)
+    done = step.context["result"] = step.run("work", "batch", "run", BATCH, "--json", env=env, timeout=300)
     try:
         w["said"] = json.loads(done.stdout)
     except ValueError:
@@ -284,17 +278,4 @@ def names(step):
         assert "proposed change:%s" % URL in w["said"]["content"]["names"], (step.text, w["said"]["content"])
     else:
         assert "graph library:%s" % LIBRARY in said, (step.text, said)
-    return None
-
-
-@first("ThenDoesNot", "write")
-def keeps_none(step):
-    """`the batches service does not keep the graph run p1`: the run without the graph runner ran the batch as it
-    does today, with nothing compiled, run or logged beside the earlier run's."""
-    if not mine(step):
-        return False
-    w = world(step)
-    assert w["said"]["outcome"] == "returned" and w["said"]["content"]["instruction"], (step.text, w["ran"])
-    assert {k: v for k, v in _kept(step).items() if k.startswith("graph-") or k.endswith(".jsonl")} == {
-        k: v for k, v in w["before"].items() if k.startswith("graph-") or k.endswith(".jsonl")}, step.text
     return None

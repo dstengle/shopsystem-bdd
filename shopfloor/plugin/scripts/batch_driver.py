@@ -3,7 +3,7 @@ the one fresh agent that runs the batch from `work batch resume` to `awaiting-me
 `.shop/worktrees/batch-<n>-driver/brief.md` beside the review folders, never committed.
 
 It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the skill the
-agent follows (building-a-batch) by one run of `work batch run --graph-runner` in the background and what each outcome
+agent follows (building-a-batch) by one run of `work batch run` in the background and what each outcome
 it ends with asks (i1630), each
 task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
 checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341),
@@ -157,7 +157,7 @@ def text(root, batch, picked, unwritten=(), superseded=()):
            "- Batch branch: %s, its worktree %s" % (batch.branch, tree_path(root, batch.name)),
            "- Scripts: %s" % SCRIPTS, "",
            "## The run", "",
-           "Follow the skill `%s` by the graph runner: run `shop work batch run %s --graph-runner --json` from the "
+           "Follow the skill `%s` by the graph runner: run `shop work batch run %s --json` from the "
            "base checkout, in the background (the Bash tool's `run_in_background`). It takes the batch from its resume "
            "to its end itself, every step and every agent of it, and replies with the outcome the graph ends with:"
            % (SKILL, batch.name), "",

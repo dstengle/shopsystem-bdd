@@ -1,8 +1,8 @@
-"""Handlers of a batch's review brief in the review flow (batches r283-r285, i1288; r326, i1368): the driver briefs a batch in review
-(`work batch brief <batch> --json`, the brief written for the batch branch's head in its next review folder), the
-driver briefs a batch once its submit completes, and reviews its proposed change once its brief is written; a batch
-in review that the person runs (`work batch run`) is briefed, as `work batch route` routes the run's entry. The
-batch in review is batches_world's batch built `building` with its tasks done and submitted by `work batch review
+"""Handlers of a batch's review brief in the review flow (batches r283-r285, i1288; r326, i1368): the driver briefs a
+batch in review (`work batch brief <batch> --json`, the brief written for the batch branch's head in its next review
+folder), the driver briefs a batch once its submit completes, and reviews its proposed change once its brief is
+written; a batch in review that the person runs (`work batch run`, its graph's agents batches_handlers_stand_in's,
+i1639) is briefed, as `work batch route` routes the run's entry. The batch in review is batches_world's batch built `building` with its tasks done and submitted by `work batch review
 --json`, so that its pull request is the proposed change and its branch is pushed. A submit or a brief completed is
 routed (decision 0193): `work batch route <batch> --from batches.submit|batches.brief --outcome done --reply <file>
 --json`, the reply the submit's or the brief's own envelope, and the Thens read the route's request of the scenario's
@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import batch_driving
+import batch_findings
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
@@ -133,38 +134,40 @@ def _routed(step, operation, line):
     return held[0]
 
 
+def stand_in():
+    """batches_handlers_stand_in, the stand-in `claude` of the run's graph."""
+    return next(m for m in list(sys.modules.values())
+                if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_stand_in.py"))
+
+
 @first("WhenRuns", "`work batch run`")
 def runs(step):
-    """`the person runs the batch b1`, the batch in review: `work batch run <batch> --json`, its step kept; the run's
-    entry routed (`work batch route --from batches.run`) just before."""
+    """`the person runs the batch b1`, the batch in review: `work batch run <batch> --json`, the agents of its graph
+    batches_handlers_stand_in's, the folder of its next review kept first; the run's entry routed (`work batch route
+    --from batches.run`) just before."""
     if not mine(step, "g326"):
         return False
     n = _submitted(step)
     world(step)["routed"] = json.loads(_run(step, "route", n, "--from", "batches.run", "--json").stdout)["content"]
     _run(step, "end", batch_driving.holder(step.repo, n)["name"])     # the entry's hold (r415)
-    world(step)["step"] = json.loads(_run(step, "run", n, "--json").stdout)["content"]
+    world(step)["folder"] = batch_findings.scratch(step.repo, n, len(batch_findings.reviews(step.repo, n)) + 1)
+    step.context["env"] = dict(step.context.get("env", {}), **stand_in().env(step, T.outside(step), n))
+    world(step)["run"] = _run(step, "run", n, "--json")
 
 
 @first("ThenDoes", "brief")
 def run_briefs(step):
-    """`the driver briefs the batch b1`, of a run of the batch in review: the run wrote the brief of its next review
-    for the batch branch's head, its step the review of it, and `work batch route` routes the run's entry to the brief
-    (r326)."""
+    """`the driver briefs the batch b1`, of a run of the batch in review: the run's graph wrote the brief of its next
+    review for the batch branch's head, and `work batch route` routes the run's entry to the brief (r326)."""
     if not mine(step, "g326"):
         return False
-    found, n = _step(step), _batch(step)
-    assert found["instruction"] == "review change" and found["review folder"], (step.text, found)
-    brief = Path(found["review folder"]) / "brief.md"
-    assert brief.is_file() and "\nHead: %s\n" % _head(step) in brief.read_text(encoding="utf-8"), (step.text, found)
+    n, done = _batch(step), world(step).get("run")
+    assert done is not None and stand_in().asked(T.outside(step)), (step.text, done and (done.stdout, done.stderr))
+    brief = Path(world(step)["folder"]) / "brief.md"
+    assert brief.is_file() and "\nHead: %s\n" % _head(step) in brief.read_text(encoding="utf-8"), (step.text, brief)
     routed = world(step)["routed"]["requests"]
     assert [(r["operation"], r["batch"], r["lines"]) for r in routed] == [
         ("batches.brief", n, ["batches#r326"])], (step.text, routed)
-
-
-def _step(step):
-    found = world(step).get("step")
-    assert found is not None, step.text
-    return found
 
 
 def _brief(step):

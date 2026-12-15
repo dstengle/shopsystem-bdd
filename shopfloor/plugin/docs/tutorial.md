@@ -357,7 +357,7 @@ what drives it, as the driving instruction it prints says.
 $ shop work batch start
 batch-1 building: t1 i1 "A command-line notes tool"
 batch brief: .../.shop/worktrees/batch-1-driver/brief.md
-driving instruction: graph-runner: run `... work batch run batch-1 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-1-driver/node-runs.jsonl
+driving instruction: graph-runner: run `... work batch run batch-1` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-1-driver/node-runs.jsonl
 ```
 
 The start's commit on the task's branch wrote `spec/capabilities/notes.md` with the five lines in its `unbuilt:` list,
@@ -904,7 +904,7 @@ capability's `retired:`, the CLI contract's `requirements` kept to the new ids, 
 $ shop work batch start
 batch-2 building: t1 i2 "The notes kept by a note storage port"
 batch brief: .../.shop/worktrees/batch-2-driver/brief.md
-driving instruction: graph-runner: run `... work batch run batch-2 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-2-driver/node-runs.jsonl
+driving instruction: graph-runner: run `... work batch run batch-2` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-2-driver/node-runs.jsonl
 $ shop work batch resume batch-2
 batch-2 building: plan .shop/batches/2/plan.md
 t1 i2 "The notes kept by a note storage port": running in .shop/worktrees/batch-2-t1 on batch-2-i2: build note-storage#r1, note-storage#r2, notes#r6, notes#r7, notes#r8, notes#r9, notes#r10; then shop work batch done batch-2 t1, or shop work batch park batch-2 i2 --question <text>

@@ -679,14 +679,14 @@ item whose estimated change (from its size rating, its requirement lines and its
 it after the items picked before is left out and stays `ready`; the first item is picked whatever its estimate.
 
 Its driving instruction says how the session runs the batch: by the graph runner, the one driver of a batch, and the
-whole request that starts it, the `shop work batch run <batch> --graph-runner` to run in the background and the path of
+whole request that starts it, the `shop work batch run <batch>` to run in the background and the path of
 its node runs' log.
 
 ```console
 $ shop work batch start
 batch-34 building: t1 b250 "work show prints the status of an item"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
-driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
+driving instruction: graph-runner: run `... work batch run batch-34` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
 ```
 
 With LangGraph missing, a line after the instruction names it, the version the plugin pins and the command that
@@ -720,57 +720,46 @@ reviews: 1, last clean
 
 #### `shop work batch run`
 
-Runs a batch: the entry of the batch's own graph (`batches.run`). Run as `shop work batch run <batch> --graph-runner`
-it takes the batch to its end, as below; that is how a batch is run. Without `--graph-runner` it takes only the run's
-first request: it resumes a building batch (`shop work batch resume`), or writes the brief of the next review of a
-batch in review (`shop work batch brief`), and prints where the batch stands: `build task` with its tasks and the
-batch brief while it builds, `review change` with the next review's folder while it is in review, else `stop`.
-It is done once the batch awaits its merge and refused, `batch abandoned`, once it is abandoned.\
-Synopsis: `shop work batch run [--graph-runner] [--json] batch`
+Runs a batch to its end, agents and all, by the batch's own graph (`batches.run`): that is the only way a batch is
+run. A batch awaiting its merge needs no graph: the run is done at once, naming its pull request. One abandoned is
+refused, `batch abandoned`.\
+Synopsis: `shop work batch run [--json] batch`
 
-```console
-$ shop work batch run batch-34
-batch-34 building: build task
-driving run: batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
-```
+One run at a time drives a batch. The run holds it while its graph runs, and the response names it, its driving run:
+the batch, the graph runner that drives it, and the session. While another run holds the batch it is refused with
+`batch held by another run`, naming that driving run. A run that was killed does not keep the batch: the next run
+takes it over once the holder's process is gone.
 
-One run at a time drives a batch. The run holds it from here until it ends (`shop work batch end`), and the response
-names it, its driving run: the batch, whether the batch workflow or the graph runner drives it, and the session. While
-another run holds the batch it is refused with `batch held by another run`, naming that driving run. A run that was
-killed does not keep the batch: the next run takes it over once the holder's process is gone (the batch workflow's is
-its session's), as does a new run of the session whose batch workflow held it.
-
-With `--graph-runner` it runs the batch to its end instead, agents and all: batches.run's graph is compiled from the
-specification at the batch's base revision, kept in the batch's driver folder as `graph-<base revision>.py`, and run
+batches.run's graph is compiled from the specification at the batch's base revision, kept in the batch's driver folder as `graph-<base revision>.py`, and run
 on the batch. Where that specification declares no such graph, which is every context but one that writes its own, the
 graph the plugin ships is run instead, kept as `graph-shipped.py` and named as the `shipped graph`: nothing is compiled,
 and it takes your context's folders, settings and `CLAUDE.md` as they are there. It answers when the graph ends, hours later on a large batch, with the graph's outcome (`done`,
 `refused` with its reason, or `broken`) and the batch's pull request; `node-runs.jsonl` in the same folder says
 meanwhile what has run. It needs LangGraph at the version the plugin pins, which `shop tools install` installs, and is
-refused without it. A batch awaiting its merge needs no graph and is answered as above. The batch is held while the
-graph runs, and let go when it ends.
+refused without it. The batch is held while the graph runs, and let go when it ends.
 
 A run of the graph that ends `refused` or `broken` leaves the batch where it stands, held by no run: once what it
 names is settled, run the same command again to carry the batch on.
 
 ```console
-$ shop work batch run batch-34 --graph-runner
+$ shop work batch run batch-34
 batch-34 awaiting-merge: done
 compiled graph: /repo/.shop/worktrees/batch-34-driver/graph-6ff8a6be0385.py
 graph run: /repo/.shop/worktrees/batch-34-driver/graph-run-1.json
+driving run: batch-34-graph-runner-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
 named: proposed change:https://github.com/example/repo/pull/34
 ```
 
 #### `shop work batch end`
 
-Ends a driving run, whatever it ended with, so that another run may drive its batch. The batch workflow does it when it
-stops, and `shop work batch run --graph-runner` ends its own; run it yourself for a run you stopped by hand. The name
-is the one `shop work batch run` gave or its refusal named.\
+Ends a driving run, whatever it ended with, so that another run may drive its batch. `shop work batch run` ends its
+own; run it yourself for a run you stopped by hand. The name is the one `shop work batch run` gave or its refusal
+named.\
 Synopsis: `shop work batch end driving-run`
 
 ```console
-$ shop work batch end batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
-batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10 ended
+$ shop work batch end batch-34-graph-runner-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
+batch-34-graph-runner-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10 ended
 ```
 
 #### `shop work batch route`
@@ -2001,7 +1990,7 @@ one written when no target is named, and `gherkin`, the feature of each capabili
 written. A target the compiler does not have is refused, naming it and every target the compiler has.
 
 `--target langgraph --operation <service>.<operation>` writes that operation's graph as the LangGraph adapter runs it,
-a LangGraph state graph of wiring only, which `shop work batch run --graph-runner` runs. It prints the Python source (`python3 <file> --inputs <json> [--run-folder <folder>]` runs it,
+a LangGraph state graph of wiring only, which `shop work batch run` runs. It prints the Python source (`python3 <file> --inputs <json> [--run-folder <folder>]` runs it,
 with `langgraph` installed); under `--json` the content is `{"entry", "nodes", "route", "takes", "source"}`. Each node
 but the entry runs what the graph adapter contract `spec/adapters/graph.toml` binds its operation to:
 `[nodes."<service>.<operation>"]` with `command = "<script command>"`, run as the CLI adapter runs it, or `agent =
@@ -2182,7 +2171,7 @@ grammar/constructs.md is current
 ### `shop spec shipped graph`
 
 Writes or checks the graph the plugin ships for an operation, `graphs/<service>.<operation>.json`: the nodes, what runs
-each, and the routing of the graph the specification declares for it, which `shop work batch run --graph-runner` runs
+each, and the routing of the graph the specification declares for it, which `shop work batch run` runs
 on a batch in a context whose own specification declares none. It is a command of the repository the plugin is
 developed in; a specification that declares no graph for the operation is refused.\
 Synopsis: `shop spec shipped graph (--write | --check) shipped-graph`
@@ -2339,7 +2328,7 @@ macOS on Apple silicon only; elsewhere, set `$SHOPSYSTEM_GF` to a GF you built. 
 virtualenv's own files are not the project's) it installs no analysis tool and still installs the grammar tools.
 
 Last it installs the graph library, LangGraph at the version the plugin pins, which
-`shop work batch run <batch> --graph-runner` needs. LangGraph and the packages it brings go into a folder of their own
+`shop work batch run <batch>` needs. LangGraph and the packages it brings go into a folder of their own
 under `~/.local/share/shopsystem-bdd/` (or `$XDG_DATA_HOME`), never into your project's environment; an interpreter
 that has that version already is left as it is. When LangGraph alone cannot be installed, everything else is, and the
 outcome is `failed`, naming it and its version.\

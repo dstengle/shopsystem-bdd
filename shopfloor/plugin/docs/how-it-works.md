@@ -258,7 +258,7 @@ moved to `in-batch`. The checkout you work in is never switched.
 $ shop work batch start
 batch-34 building: t1 b251 "work show prints the status of an item, too"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
-driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
+driving instruction: graph-runner: run `... work batch run batch-34` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
 ```
 
 Each item is a task on its own branch `batch-<n>-i<j>`, in its own worktree, so tasks run in parallel without

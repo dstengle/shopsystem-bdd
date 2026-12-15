@@ -1,4 +1,4 @@
-"""Handlers of the graph a batch run with the graph runner is run on (batches r455-r457, i1546), first in their keys'
+"""Handlers of the graph a batch run is run on (batches r473-r475, i1546), first in their keys'
 chains; the world, the When and the other Thens are batches_handlers_graph_run's. Where the specification holds no
 graph declaration of the operation, the repository is a user's of the plugin: the domain-model fixture's specification,
 which declares no graph, has no graph adapter contract and whose CLI adapter contract names none of the plugin's
