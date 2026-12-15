@@ -112,6 +112,13 @@ def test_it_gives_the_network_of_a_machine_and_of_a_container():
     assert "inside a container" in between and "/.dockerenv" in between, between
 
 
+def test_it_says_what_to_do_when_docker_knows_no_container_of_that_name():
+    browser = SKILL.read_text().partition("## The browser")[2].partition("## Process")[0]
+    said = next(line for line in browser.splitlines() if "no such container" in line.lower())
+    for words in ("--network host", "real name"):
+        assert words in said, words
+
+
 def test_it_says_where_a_field_s_selector_is_printed():
     browser = SKILL.read_text().partition("## The browser")[2].partition("## Process")[0]
     for words in ("each field", "the selector `type` takes", "status of the page shown", "what it cut"):
