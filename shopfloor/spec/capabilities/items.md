@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81]
-unbuilt: []
+unbuilt: [r142, r143]
 ---
 
 # Items
@@ -426,4 +426,10 @@ declined, withdrawn, answered and listed.
 
 ### [g141] An item placed under a second product feature moves only that one forward
 - [r141] While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
+
+### [g142] The backlog gives each item not yet delivered under its epic and the product feature it moves forward
+- [r142] While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.
+
+### [g143] The backlog gives an item not yet delivered that moves no product feature forward under its epic alone
+- [r143] While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
 

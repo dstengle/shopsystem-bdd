@@ -2223,3 +2223,30 @@ Feature: Items
     Then the item i1 moves forward the product feature p2
     And the backlog service keeps the item i1
     And the backlog service completes this request
+
+  @g142 @r142
+  Scenario: The backlog gives each item not yet delivered under its epic and the product feature it moves forward
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And an epic e1
+    And the epic e1 holds the item i1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    When the person lists this backlog
+    Then the backlog service returns the item i1
+    And the epic e1 holds the item i1
+    And the backlog service returns the epic e1
+    And the item i1 moves forward the product feature p1
+    And the backlog service returns the product feature p1
+
+  @g143 @r143
+  Scenario: The backlog gives an item not yet delivered that moves no product feature forward under its epic alone
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And an epic e1
+    And the epic e1 holds the item i1
+    And the item i1 moves forward no product feature
+    When the person lists this backlog
+    Then the backlog service returns the item i1
+    And the epic e1 holds the item i1
+    And the backlog service returns the epic e1
