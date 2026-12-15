@@ -1,7 +1,7 @@
 """`shop work open [<artifact name>]` (capability pages, i1536): its parser and its command. It serves the pages of the
 shop (spec_page_server), which is imported only then, and prints the address of the artifact's page or, with no
 artifact name, of the front page (spec_page_front, i1555), or with `--search` of the page of a search (spec_page_search,
-i1558); with `--json` the page is the response's content and no server starts. An artifact name of nothing is refused,
+i1558), or with `--work` of the work page (spec_page_work, i1623); with `--json` the page is the response's content and no server starts. An artifact name of nothing is refused,
 and the response holds what is offered in its place."""
 import shlex
 import sys
@@ -17,6 +17,9 @@ def found(args):
     if args.search is not None:
         import spec_page_search
         return spec_page_search.opened(args.root, args.search), spec_page_shell.searching(args.search)
+    if args.work:
+        import spec_page_work
+        return spec_page_work.opened(args.root), spec_page_work.ADDRESS
     if args.name is None:
         import spec_page_front
         return spec_page_front.opened(args.root), spec_page_shell.address("")
@@ -59,6 +62,9 @@ def add_parser(sub):
                             "capability, <capability>#r<n>, or the path of a Python file (default: the front page)")
     asked.add_argument("--search", help="the search phrase: the words, or the artifact name, to look for in every "
                                         "artifact of the shop, in place of a name to open")
+    asked.add_argument("--work", action="store_true",
+                       help="open the work page in place of a name: each batch being built with its items, and the "
+                            "batches merged last")
 
 
 COMMANDS = {"open": cmd_open}
