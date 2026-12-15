@@ -2,7 +2,7 @@
 in its place: a file said in a worktree from its own side (is-in), and r2 forbidding of the worktree's file what r1
 obliges (holds-relation); a worktree that holds exactly some files, and one that holds nothing, in a precondition and
 on a response's object; an object that holds nothing or no file beside a forbidden one that holds a file, which
-no worktree meets both of, and two that hold a file (b314); a worktree that holds exactly the files that cover the line of a stage (b315); in a precondition, one that holds exactly the files that cover a line (b309). On a response's object (b297) the act is one with a recipient, as a feed's "return ... to",
+no worktree meets both of, and two that hold a file (b314); a worktree that holds exactly the files that cover the line of a stage (b315); in a precondition, one that holds exactly the files that cover a line (b309); one that holds exactly the files that a session keeps whose version is a value (i1636). On a response's object (b297) the act is one with a recipient, as a feed's "return ... to",
 and the files a relative clause's, so the context has the verbs `keep` and `return` too (`RETURNING`). Each world is
 codified2_world's, its r1 (r2) the lines here."""
 import importlib.util
@@ -48,6 +48,9 @@ NOTHING = ("While a worktree holds nothing, when the person runs `work start` on
            "worktree.")
 KEPT = ("When the person runs `work start`, `work` shall return a worktree that holds exactly the files that a session "
         "keeps to the person.")
+# i1636: the files of a relative clause that have a whose clause of their own (report #9 case 3)
+KEPT_WHOSE = ("When the person runs `work start`, `work` shall return a worktree that holds exactly the files that a "
+              "session keeps whose version is `2.0.0` to the person.")
 # b315: the restriction reaches a second thing, the line of a stage
 COVERING = ("When the person runs `work start`, `work` shall return a worktree that holds exactly the files that cover "
             "the line of a stage to the person.")
@@ -62,6 +65,9 @@ FILELESS = "When the person runs `work start`, `work` shall print a worktree tha
 UNFILLED = "When the person runs `work start`, `work` shall not print a worktree that holds a file."
 
 ROWS = [
+    (("requirement use `holds-exactly`", "requirement use `rc-object`", "requirement use `rc-whose`"),
+     line(KEPT_WHOSE, terms=RETURNING, capability="c1"), {},
+     ("capability has requirement", "requirement has translation")),     # i1636
     (("precondition use `holds-exactly`", "precondition use `rc-subject`"), line(COVERED, capability="c1"), {},
      ("capability has requirement", "requirement has precondition", "requirement has translation")),     # b309
     (("requirement use `is-in`", "requirement forbid act", "requirement use `holds-relation`"), line(IS_IN, HOLDS), {},

@@ -1,7 +1,7 @@
 """feature-file-tools' capability of one construct (b274): a requirement r1 that uses a construct a Given names
 (`the requirement r1 uses `holds-exactly``, `the precondition p1 uses `nothing``) is the construct catalogue's example
 of it, the one requirement of the capability c1 in the catalogue's context `grammar/corpus/constructs/` (`prepare`), or
-of holds-exactly with `rc-object` or `of-relation` (b315) and of nothing with `rc-subject` b297's line on a response's object (`returned`),
+of holds-exactly with `rc-object` or `of-relation` (b315), with `rc-object` and `rc-whose` (i1636) and of nothing with `rc-subject` b297's line on a response's object (`returned`),
 of holds-exactly in a precondition, with a value or with `rc-subject`, b309's line (`preconditioned`);
 "the step s2 uses `not-condition`" holds when a step of the feature `features generate` wrote reads, in the step
 grammar 4, as a tree that uses the construct as `spec constructs` tells it (`uses`). A requirement that uses an
@@ -25,7 +25,9 @@ CODES = ("holds-exactly", "nothing", "order-by", "order-by-every")
 RETURNING = ("- **keep** (verb, state): an agent holds on to a file. Frame: agent keeps file.\n"
              "- **return** (verb, action): an agent hands a thing back to an agent. Frame: agent returns thing to "
              "agent.\n")
-RETURNED = {("holds-exactly", "rc-object"): "When the person runs `work start`, `work` shall return a worktree that "
+RETURNED = {("holds-exactly", "rc-object", "rc-whose"): "When the person runs `work start`, `work` shall return a "
+            "worktree that holds exactly the files that a session keeps whose version is `2.0.0` to the person.",
+            ("holds-exactly", "rc-object"):"When the person runs `work start`, `work` shall return a worktree that "
             "holds exactly the files that a session keeps to the person.",
             # b315: the restriction reaches a second thing, the line of a stage
             ("holds-exactly", "of-relation"): "When the person runs `work start`, `work` shall return a worktree that "
