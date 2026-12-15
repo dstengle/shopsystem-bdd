@@ -606,3 +606,17 @@ Feature: Applying
     Then the requirement group r2 joins the operation o1
     And the specification service keeps the capability c1
     And the capability c1 has the requirement group r2
+
+  @g74 @r74
+  Scenario: An item applied that retires one operation keeps neither the operation nor its operation table
+    Given a model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And an item i1
+    And the item i1 retires the model line m1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the domain model d1
+    And the domain model d1 does not hold the operation o1
+    And the specification service keeps the adapter contract a1
+    And the adapter contract a1 does not hold the operation o1

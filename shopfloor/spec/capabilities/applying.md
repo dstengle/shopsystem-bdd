@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65]
-unbuilt: []
+unbuilt: [r74]
 ---
 
 # Applying
@@ -154,4 +154,7 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g73] A requirement group's graph line on an item is applied with the group
 - [r73] While an item holds a requirement group that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that joins the operation.
+
+### [g74] An item applied that retires one operation keeps neither the operation nor its operation table
+- [r74] While an item retires a model line that specifies an operation, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the operation and keep an adapter contract that does not hold the operation.
 
