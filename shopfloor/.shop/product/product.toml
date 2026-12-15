@@ -25,7 +25,7 @@ needs = []
 
 [jobs."hold-a-conversation-on-one-topic"]
 actors = ["the product owner"]
-statement = "When they work on one activity, such as brainstorming an idea, the product owner wants it to have its own conversation that nothing else in the system interrupts, kept apart from the agent chat in a mailbox or forum-like interface where they can branch other threads off it and find it again by topic and label, so they can come back to it at any point and find it whole without digging through transcript history."
+statement = "When they work on one activity, such as brainstorming an idea, the product owner wants it to have its own conversation that nothing else in the system interrupts, kept apart from the agent chat in a mail client of its own where they move between conversations and find each again, so they can come back to it at any point and find it whole without digging through transcript history."
 needs = []
 
 [features."see-the-current-batch"]
