@@ -74,6 +74,11 @@ been renamed or retired since.
   named before, refused for a feature the product does not hold.
 - `shop spec show feature <product feature>` shows a product feature with the items placed under it, each with its status, and its progress, the delivered items of all; a product feature the product does not hold is refused, naming it (i1617).
 - **work backlog shows upcoming work by epic and product feature** (i1618, items r142, r143): once an epic holds an item not yet delivered, `shop work backlog` ends with an `upcoming by epic and feature` section listing each such item under its epic and, within the epic, under the product feature it moves forward, or `no product feature`; each item's row gives its epic and feature in their own columns, and `--json` gives each row's `epic` and the groups as `upcoming`.
+- **A batch's page shows where it stands and what waits on you** (i1625, pages r52-r56): `shop work open batch-<n>` shows the batch's status among its stages (building, in-review, awaiting-merge, merged) and what happens next in plain words, each item of its tasks a link with its title, its status and the product feature it moves forward, and each item that waits on the person with every question on it, or `nothing waits on the person`; `--json` gives them as `stages`, `next`, `items`, `waiting` and `nothing_waits`.
+- A handoff gives each started epic on one line with its numbers of items not delivered and withdrawn, in place of every item not delivered, so a session's start reads fewer tokens (handoffs r11, i1615).
+- **A session's start names only the items that are shaped, ready or need input** (i1616): the SessionStart names
+  table no longer lists ideas or items in a batch (a batch's row names its items), so a session's start reads about
+  2,500 fewer tokens; the line under it counts the items not listed and names `shop work names` for every item and batch.
 
 ## 0.78.0: the domain model declares aggregates and use cases, and an aggregate's structural rules are read, tested and checked with no requirement written for them
 
