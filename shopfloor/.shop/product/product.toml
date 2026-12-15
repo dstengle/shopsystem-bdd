@@ -1,0 +1,4 @@
+# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.
+id = "missingmass.io/shopsystem"
+purpose = "Lets one product owner make a product with agents: say what they want in plain words, keep it as checkable requirement lines, and see it built, reviewed and delivered in batches."
+actors = []
