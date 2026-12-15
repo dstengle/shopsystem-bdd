@@ -4573,86 +4573,6 @@ shall [x6: base checkout "the working tree the request is made in" (indexical), 
     initiates(e2, subject: x12, status(x1) = `done`)
 ```
 
-## r428
-From: i1475 r428.
-
-```reading
-While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
-shall [x2: graph library `langgraph` (constant), x4: agent the person (constant), x5: service the batches service (constant)]
-  while [x1: batch, x3: graph run]
-    not
-      status(x1) = `awaiting-merge`
-    not
-      status(x1) = `abandoned`
-    presence(x2) = `installed`
-    of(x3, x1)
-    ending(x3) = `refused`
-  when
-    request(e1, batches.run, subject: x4, object: x1)
-    param(e1, graph runner, on)
-  response [x6: driving instruction, x7: driving run]
-    chosen driver(x6) = `batch workflow`
-    return(e2, subject: x5, object: x6)
-    status(x7) = `ended`
-    keep(e3, subject: x5, object: x7)
-```
-
-## r429
-From: i1475 r429.
-
-```reading
-While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
-shall [x2: graph library `langgraph` (constant), x4: agent the person (constant), x5: service the batches service (constant)]
-  while [x1: batch, x3: graph run]
-    not
-      status(x1) = `awaiting-merge`
-    not
-      status(x1) = `abandoned`
-    presence(x2) = `installed`
-    of(x3, x1)
-    ending(x3) = `broken`
-  when
-    request(e1, batches.run, subject: x4, object: x1)
-    param(e1, graph runner, on)
-  response [x6: driving instruction, x7: driving run]
-    chosen driver(x6) = `batch workflow`
-    return(e2, subject: x5, object: x6)
-    status(x7) = `ended`
-    keep(e3, subject: x5, object: x7)
-```
-
-## r430
-From: i1475 r430.
-
-```reading
-While a settings file holds a driver setting and the chosen driver of the driver setting is `graph runner`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
-shall [x3: agent the person (constant), x5: service the batches service (constant)]
-  while [x1: settings file, x2: driver setting]
-    in(x2, x1)
-    chosen driver(x2) = `graph runner`
-  when [x4: batch]
-    request(e1, batches.open, subject: x3, object: x4)
-  response [x6: driving instruction]
-    chosen driver(x6) = `graph runner`
-    return(e2, subject: x5, object: x6)
-```
-
-## r431
-From: i1475 r431.
-
-```reading
-While a settings file holds a driver setting and the chosen driver of the driver setting is `batch workflow`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.
-shall [x3: agent the person (constant), x5: service the batches service (constant)]
-  while [x1: settings file, x2: driver setting]
-    in(x2, x1)
-    chosen driver(x2) = `batch workflow`
-  when [x4: batch]
-    request(e1, batches.open, subject: x3, object: x4)
-  response [x6: driving instruction]
-    chosen driver(x6) = `batch workflow`
-    return(e2, subject: x5, object: x6)
-```
-
 ## r432
 Retires: r386. From: i1510 r432.
 
@@ -5280,44 +5200,6 @@ shall [x2: graph library `langgraph` (constant), x3: specification "the specific
     keep(e3, subject: x8, object: x11)
 ```
 
-## r458
-Retires: r426. From: i1548 r458.
-
-```reading
-While no settings file holds a driver setting and `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
-shall [x3: graph library `langgraph` (constant), x4: agent the person (constant), x6: service the batches service (constant)]
-  while
-    not [x1: settings file, x2: driver setting]
-      in(x2, x1)
-    presence(x3) = `installed`
-  when [x5: batch]
-    request(e1, batches.open, subject: x4, object: x5)
-  response [x7: driving instruction]
-    chosen driver(x7) = `graph runner`
-    return(e2, subject: x6, object: x7)
-```
-
-## r459
-From: i1548 r459.
-
-```reading
-While no settings file holds a driver setting and `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and name `langgraph` and the version of `langgraph` that the plugin pins.
-shall [x3: graph library `langgraph` (constant), x4: agent the person (constant), x6: service the batches service (constant), x9: plugin "the plugin the request is made with" (indexical)]
-  while
-    not [x1: settings file, x2: driver setting]
-      in(x2, x1)
-    presence(x3) = `missing`
-  when [x5: batch]
-    request(e1, batches.open, subject: x4, object: x5)
-  response [x7: driving instruction, x8: version]
-    chosen driver(x7) = `batch workflow`
-    return(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x3)
-    of(x8, x3)
-    pin(subject: x9, object: x8)
-    name(e4, subject: x6, object: x8)
-```
-
 ## r460
 Retires: r376. From: i1560 r460.
 
@@ -5502,4 +5384,84 @@ shall [x8: service the batches service (constant), x10: agent the driver (consta
     request(e2, implementers.repair, subject: x10, object: x1)
     param(e2, refused finish, x11)
     param(e2, batch brief, x12)
+```
+
+## r466
+Retires: r429. From: i1532 r466.
+
+```reading
+While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall keep a driving run whose status is `ended`.
+shall [x2: graph library `langgraph` (constant), x4: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: batch, x3: graph run]
+    not
+      status(x1) = `awaiting-merge`
+    not
+      status(x1) = `abandoned`
+    presence(x2) = `installed`
+    of(x3, x1)
+    ending(x3) = `broken`
+  when
+    request(e1, batches.run, subject: x4, object: x1)
+    param(e1, graph runner, on)
+  response [x6: driving run]
+    status(x6) = `ended`
+    keep(e2, subject: x5, object: x6)
+```
+
+## r467
+Retires: r458. From: i1532 r467.
+
+```reading
+While `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
+shall [x1: graph library `langgraph` (constant), x2: agent the person (constant), x4: service the batches service (constant)]
+  while
+    presence(x1) = `installed`
+  when [x3: batch]
+    request(e1, batches.open, subject: x2, object: x3)
+  response [x5: driving instruction]
+    chosen driver(x5) = `graph runner`
+    return(e2, subject: x4, object: x5)
+```
+
+## r468
+Retires: r459. From: i1532 r468.
+
+```reading
+While `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner` and name `langgraph`, the version of `langgraph` that the plugin pins and the installation of the toolchain.
+shall [x1: graph library `langgraph` (constant), x2: agent the person (constant), x4: service the batches service (constant), x7: plugin "the plugin the request is made with" (indexical), x8: toolchain "the toolchain of this repository" (indexical)]
+  while
+    presence(x1) = `missing`
+  when [x3: batch]
+    request(e1, batches.open, subject: x2, object: x3)
+  response [x5: driving instruction, x6: version, x9: installation]
+    chosen driver(x5) = `graph runner`
+    return(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    of(x6, x1)
+    pin(subject: x7, object: x6)
+    name(e4, subject: x4, object: x6)
+    of(x9, x8)
+    name(e5, subject: x4, object: x9)
+```
+
+## r469
+Retires: r428. From: i1532 r469.
+
+```reading
+While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall keep a driving run whose status is `ended`.
+shall [x2: graph library `langgraph` (constant), x4: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: batch, x3: graph run]
+    not
+      status(x1) = `awaiting-merge`
+    not
+      status(x1) = `abandoned`
+    presence(x2) = `installed`
+    of(x3, x1)
+    ending(x3) = `refused`
+  when
+    request(e1, batches.run, subject: x4, object: x1)
+    param(e1, graph runner, on)
+  response [x6: driving run]
+    status(x6) = `ended`
+    keep(e2, subject: x5, object: x6)
 ```
