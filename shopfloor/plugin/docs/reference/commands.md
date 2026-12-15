@@ -1949,6 +1949,23 @@ handles. It is printed as the line `coordination: <kind>` under the trace's head
 `coordination`; a trace that requests no port operation has no coordination, prints no such line, and its content's
 `coordination` is null.
 
+### `shop spec show feature`
+
+Prints a product feature with every item of the backlog placed under it (its `feature:` line, `shop work feature`),
+each with its status, and its progress: the number of those items and the number of them delivered, read off the
+items, never set by hand (decision 0209), an item in an open batch not delivered. It writes nothing. A product feature
+the product does not hold is refused, naming it.\
+Synopsis: `shop spec show feature [--json] <product feature>`
+
+- `--json`: print it as JSON, `{"product feature", "items": [{id, title, status}], "count", "delivered"}`.
+
+```console
+$ shop spec show feature see-a-feature-s-progress
+product feature see-a-feature-s-progress: 1 of 2 items delivered
+  b250 delivered "work show prints the status of an item"
+  b251 ready "work show prints an item's dependencies"
+```
+
 ### `shop spec coupling`
 
 Prints the coupling between the modules of the domain model (`spec/modules/`), writing nothing, each module a bounded
