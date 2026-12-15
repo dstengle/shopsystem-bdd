@@ -61,6 +61,7 @@ object item kind of file
   relations: moves forward → product feature (one, optional)
   relations: has → plain title (one, optional)
   relations: has → benefit (one, optional)
+  attributes: go-ahead: granted | withheld
 
 object backlog
 
@@ -178,6 +179,8 @@ service backlog
   operation place(item, capability)  outcomes: done | refused: capability that does not exist, item closed
   operation place feature(item, product feature)  outcomes: done | refused: product feature outside the product
   operation describe(item, plain title, benefit)  outcomes: done | refused: plain title exceeding the plain title limit
+  operation give go-ahead(item)  outcomes: done
+  operation withdraw go-ahead(item)  outcomes: done
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)

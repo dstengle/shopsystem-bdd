@@ -321,28 +321,6 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service does not allocate the item i1
 
-  @g168 @r168
-  Scenario: An item whose port outcomes were unhandled before it is allocated at the opening
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And the item i1 has no dependency
-    And the item i1 does not exceed the review limit
-    And a port line p1
-    And an operation o1
-    And the port line p1 governs the operation o1
-    And the item i1 holds the port line p1
-    And a port line p2
-    And the port line p2 governs the operation o1
-    And the item i1 does not hold the port line p2
-    And an operation outcome o2
-    And the operation o1 has the operation outcome o2
-    And no core line handles the operation outcome o2
-    And no port line excludes the operation outcome o2
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service allocates the item i1
-
   @g171 @r171
   Scenario: An in-batch item amended with no review finding given keeps a change for the review finding its batch holds open
     Given an item i1
@@ -455,25 +433,6 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service keeps the adapter contract a1
     And the adapter contract a1 holds the operation table o1
-
-  @g194 @r194
-  Scenario: An item allocated to a batch is applied to the specification of its task's workspace
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And the item i1 has no dependency
-    And the item i1 does not exceed the review limit
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service allocates the item i1
-    And the batches service keeps the batch b2
-    And the batch b2 holds the item i1
-    And the batches service keeps the batch plan b3
-    And the batch b2 has the batch plan b3
-    And the item i1 has the task t1
-    And the task t1 has the workspace w1
-    And the batches service applies the item i1 to the specification s1
-    And the workspace w1 has the specification s1
 
   @g195 @r195
   Scenario: A specification the specification service has applied an item to is validated with the item
@@ -715,26 +674,6 @@ Feature: Batches
     And the batches service keeps the batch plan b2
     And the shop directory s2 holds the batch plan b2
 
-  @g224 @r224
-  Scenario: A batch opened from a project folder keeps each task's workspace holding the project folder
-    Given a session s1
-    And a project folder p1
-    And the session s1 works in the project folder p1
-    And an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And the item i1 has no dependency
-    And the item i1 does not exceed the review limit
-    And a batch b1
-    When the session s1 opens the batch b1
-    Then the batches service allocates the item i1
-    And the item i1 has the task t1
-    And the batches service keeps the workspace w1
-    And the task t1 has the workspace w1
-    And the workspace w1 holds the project folder p1
-    And the batches service applies the item i1 to the specification s2
-    And the workspace w1 has the specification s2
-
   @g227 @r227
   Scenario: A task in a project folder whose kept change touches a file of its chore finishes
     Given a session s1
@@ -903,99 +842,6 @@ Feature: Batches
     And no settings file holds the code rule c1
     And the review brief r1 holds the code rule c1
     Then the batches service does not keep the review brief r1
-
-  @g241 @r241
-  Scenario: A batch opened takes a ready item of a started epic before a ready item in no epic
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And no epic holds the item i1
-    And an epic e1
-    And the status of the epic e1 is `started`
-    And an item i2
-    And the status of the item i2 is `ready`
-    And the epic e1 holds the item i2
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    And the item i2 does not exceed the review limit
-    And a batch b1
-    And an item i3
-    And no epic holds the item i3
-    And an item i4
-    And no epic holds the item i4
-    When the person opens the batch b1
-    Then the item i2 precedes the item i3
-    And the item i2 precedes the item i4
-    And the batches service allocates the item i2
-
-  @g242 @r242
-  Scenario: A batch opened takes a ready item of a started epic before a ready item of a draft epic
-    Given an epic e1
-    And the status of the epic e1 is `draft`
-    And an item i1
-    And the status of the item i1 is `ready`
-    And the epic e1 holds the item i1
-    And an epic e2
-    And the status of the epic e2 is `started`
-    And an item i2
-    And the status of the item i2 is `ready`
-    And the epic e2 holds the item i2
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    And the item i2 does not exceed the review limit
-    And a batch b1
-    And an item i3
-    And an epic e3
-    And the status of the epic e3 is `draft`
-    And the epic e3 holds the item i3
-    And an item i4
-    And an epic e4
-    And the status of the epic e4 is `draft`
-    And the epic e4 holds the item i4
-    And an item i5
-    And an epic e5
-    And the status of the epic e5 is `draft`
-    And the epic e5 does not hold the item i5
-    When the person opens the batch b1
-    Then the item i2 precedes the item i3
-    And the item i2 precedes the item i4
-    And the item i2 does not precede the item i5
-    And the batches service allocates the item i2
-
-  @g243 @r243
-  Scenario: A batch opened takes a ready item of a higher-ranked started epic first
-    Given an epic e1
-    And the status of the epic e1 is `started`
-    And an item i1
-    And the status of the item i1 is `ready`
-    And the epic e1 holds the item i1
-    And an epic e2
-    And the status of the epic e2 is `started`
-    And the rank of the epic e1 is `2`
-    And the rank of the epic e2 is `1`
-    And an item i2
-    And the status of the item i2 is `ready`
-    And the epic e2 holds the item i2
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    And the item i2 does not exceed the review limit
-    And a batch b1
-    And an item i3
-    And an epic e3
-    And the epic e2 outranks the epic e3
-    And the epic e3 holds the item i3
-    And an item i4
-    And an epic e4
-    And the epic e2 outranks the epic e4
-    And the epic e4 holds the item i4
-    And an item i5
-    And an epic e5
-    And the epic e2 outranks the epic e5
-    And the epic e5 does not hold the item i5
-    When the person opens the batch b1
-    Then the item i2 precedes the item i3
-    And the item i2 precedes the item i4
-    And the item i2 does not precede the item i5
-    And the batches service allocates the item i2
 
   @g245 @r245
   Scenario: The workspace name of an item's task holds the item id of the item, of either form
@@ -3013,77 +2859,6 @@ Feature: Batches
     Then the batches service reopens the item i1
     And the batches service names the scenario s1
 
-  @g447 @r447
-  Scenario: A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And the requirement r1 retires no requirement id
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a requirement id r2
-    And the requirement r1 has the requirement id r2
-    And the scenario s1 refers to the requirement id r2
-    And a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    And an item i2
-    And the item i1 displaces the item i2
-    And the status of the item i2 is `ready`
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    And the item i2 does not exceed the review limit
-    When the person opens the batch b1
-    Then the batches service allocates the item i2
-
-  @g448 @r448
-  Scenario: A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 has the requirement r1
-    And a rule r2
-    And the requirement r1 violates the rule r2
-    And an item i2
-    And the item i1 displaces the item i2
-    And the status of the item i2 is `ready`
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    And the item i2 does not exceed the review limit
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service allocates the item i2
-
-  @g449 @r449
-  Scenario: A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 has the requirement r1
-    And a rule r2
-    And the requirement r1 violates the rule r2
-    And a dependency d1
-    And the dependency d1 is on the item i1
-    And the dependency d1 exists
-    And an item i2
-    And the item i2 has the dependency d1
-    And the status of the item i2 is `ready`
-    And the item i2 meets this readiness bar
-    And an item i3
-    And the item i2 displaces the item i3
-    And the status of the item i3 is `ready`
-    And the item i3 meets this readiness bar
-    And the item i3 has no dependency
-    And the item i3 does not exceed the review limit
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service allocates the item i3
-
   @g450 @r450
   Scenario: A ready item whose every line retires a requirement is not reopened when the scenario of a line that retires a requirement of another capability passes on the lay
     Given an item i1
@@ -3479,3 +3254,302 @@ Feature: Batches
     When the person runs the batch b1
     Then the batches service keeps the driving run d1
     And the status of the driving run d1 is `ended`
+
+  @g478 @r478
+  Scenario: A ready item with no go-ahead of its own and no marked product feature is left out of an opened batch and named
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the go-ahead of the item i1 is `withheld`
+    And the item i1 moves forward no product feature
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service does not allocate the item i1
+    And the batches service names the item i1
+
+  @g479 @r479
+  Scenario: An item whose port outcomes were unhandled before it is allocated at the opening, with its go-ahead or a marked product feature (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And a port line p1
+    And an operation o1
+    And the port line p1 governs the operation o1
+    And the item i1 holds the port line p1
+    And a port line p2
+    And the port line p2 governs the operation o1
+    And the item i1 does not hold the port line p2
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And no core line handles the operation outcome o2
+    And no port line excludes the operation outcome o2
+    And the go-ahead of the item i1 is `granted`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i1
+
+  @g479 @r479
+  Scenario: An item whose port outcomes were unhandled before it is allocated at the opening, with its go-ahead or a marked product feature (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And a port line p1
+    And an operation o1
+    And the port line p1 governs the operation o1
+    And the item i1 holds the port line p1
+    And a port line p2
+    And the port line p2 governs the operation o1
+    And the item i1 does not hold the port line p2
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And no core line handles the operation outcome o2
+    And no port line excludes the operation outcome o2
+    And a product feature p3
+    And the mark of the product feature p3 is `marked`
+    And the item i1 moves forward the product feature p3
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i1
+
+  @g480 @r480
+  Scenario: An item allocated to a batch is applied to the specification of its task's workspace, with its go-ahead or a marked product feature (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And the go-ahead of the item i1 is `granted`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i1
+    And the batches service keeps the batch b2
+    And the batch b2 holds the item i1
+    And the batches service keeps the batch plan b3
+    And the batch b2 has the batch plan b3
+    And the item i1 has the task t1
+    And the task t1 has the workspace w1
+    And the batches service applies the item i1 to the specification s1
+    And the workspace w1 has the specification s1
+
+  @g480 @r480
+  Scenario: An item allocated to a batch is applied to the specification of its task's workspace, with its go-ahead or a marked product feature (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And a product feature p1
+    And the mark of the product feature p1 is `marked`
+    And the item i1 moves forward the product feature p1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i1
+    And the batches service keeps the batch b2
+    And the batch b2 holds the item i1
+    And the batches service keeps the batch plan b3
+    And the batch b2 has the batch plan b3
+    And the item i1 has the task t1
+    And the task t1 has the workspace w1
+    And the batches service applies the item i1 to the specification s1
+    And the workspace w1 has the specification s1
+
+  @g481 @r481
+  Scenario: A batch opened from a project folder keeps each task's workspace holding the project folder, with its go-ahead or a marked product feature (case 1)
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And the go-ahead of the item i1 is `granted`
+    And a batch b1
+    When the session s1 opens the batch b1
+    Then the batches service allocates the item i1
+    And the item i1 has the task t1
+    And the batches service keeps the workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the project folder p1
+    And the batches service applies the item i1 to the specification s2
+    And the workspace w1 has the specification s2
+
+  @g481 @r481
+  Scenario: A batch opened from a project folder keeps each task's workspace holding the project folder, with its go-ahead or a marked product feature (case 2)
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And a product feature p2
+    And the mark of the product feature p2 is `marked`
+    And the item i1 moves forward the product feature p2
+    And a batch b1
+    When the session s1 opens the batch b1
+    Then the batches service allocates the item i1
+    And the item i1 has the task t1
+    And the batches service keeps the workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the project folder p1
+    And the batches service applies the item i1 to the specification s2
+    And the workspace w1 has the specification s2
+
+  @g482 @r482
+  Scenario: A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces, with its go-ahead or a marked product feature (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And the go-ahead of the item i2 is `granted`
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g482 @r482
+  Scenario: A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces, with its go-ahead or a marked product feature (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And a product feature p1
+    And the mark of the product feature p1 is `marked`
+    And the item i2 moves forward the product feature p1
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g483 @r483
+  Scenario: A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces, with its go-ahead or a marked product feature (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And the go-ahead of the item i2 is `granted`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g483 @r483
+  Scenario: A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces, with its go-ahead or a marked product feature (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And a product feature p1
+    And the mark of the product feature p1 is `marked`
+    And the item i2 moves forward the product feature p1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g484 @r484
+  Scenario: A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces, with its go-ahead or a marked product feature (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And a dependency d1
+    And the dependency d1 is on the item i1
+    And the dependency d1 exists
+    And an item i2
+    And the item i2 has the dependency d1
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And an item i3
+    And the item i2 displaces the item i3
+    And the status of the item i3 is `ready`
+    And the item i3 meets this readiness bar
+    And the item i3 has no dependency
+    And the item i3 does not exceed the review limit
+    And the go-ahead of the item i3 is `granted`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i3
+
+  @g484 @r484
+  Scenario: A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces, with its go-ahead or a marked product feature (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And a dependency d1
+    And the dependency d1 is on the item i1
+    And the dependency d1 exists
+    And an item i2
+    And the item i2 has the dependency d1
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And an item i3
+    And the item i2 displaces the item i3
+    And the status of the item i3 is `ready`
+    And the item i3 meets this readiness bar
+    And the item i3 has no dependency
+    And the item i3 does not exceed the review limit
+    And a product feature p1
+    And the mark of the product feature p1 is `marked`
+    And the item i3 moves forward the product feature p1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i3

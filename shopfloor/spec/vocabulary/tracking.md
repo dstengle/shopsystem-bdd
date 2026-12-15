@@ -310,3 +310,8 @@ module: tracking
 - **the plain title limit** (proper noun) → object plain title limit. The number of characters a plain title may have, 60.
 - **exceed** (verb, state) → relation plain title.exceeds. A plain title has more characters than the plain title limit. Forms: exceeds, exceeded. Frame: <plain title> exceeds <plain title limit>.
 - **describe** (verb, action) → operation backlog.describe. The person or a session gives an item its plain title and its benefit. Forms: describes, described. Frame: <actor> describes <item>.
+- **go-ahead** (attribute) → attribute item.go-ahead. Whether the person has given an item its own go-ahead to be built, whatever product feature it moves forward (decision 0213).
+- **granted** (noun) → value item.go-ahead granted. An item the person has given its own go-ahead.
+- **withheld** (noun) → value item.go-ahead withheld. An item with no go-ahead of its own, as every item is until the person gives it one.
+- **give** (verb, action) → operation backlog.give go-ahead. The person gives an item its own go-ahead to be built (decision 0213). Forms: gives, given. Frame: <actor> gives the go-ahead to <item>.
+- **withdraw** (verb, action) → operation backlog.withdraw go-ahead. The person takes back the go-ahead of an item. Forms: withdraws, withdrawn. Frame: <actor> withdraws the go-ahead of <item>.

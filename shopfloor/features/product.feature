@@ -943,6 +943,37 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the product feature p1
 
+  @g111 @r111
+  Scenario: A product feature marked for implementation is marked
+    Given a product feature p1
+    When the person marks the product feature p1
+    Then the product service sets the mark of the product feature p1 to `marked`
+    And the product service completes this request
+
+  @g112 @r112
+  Scenario: A product feature the product does not hold is refused when marked
+    Given a product feature p1
+    And this product does not hold the product feature p1
+    When the person marks the product feature p1
+    Then the product service refuses this request
+    And the product service names the product feature p1
+
+  @g113 @r113
+  Scenario: A marked product feature unmarked is unmarked
+    Given a product feature p1
+    And the mark of the product feature p1 is `marked`
+    When the person unmarks the product feature p1
+    Then the product service sets the mark of the product feature p1 to `unmarked`
+    And the product service completes this request
+
+  @g114 @r114
+  Scenario: A product feature the product does not hold is refused when unmarked
+    Given a product feature p1
+    And this product does not hold the product feature p1
+    When the person unmarks the product feature p1
+    Then the product service refuses this request
+    And the product service names the product feature p1
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1
