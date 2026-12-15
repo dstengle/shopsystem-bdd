@@ -40,6 +40,7 @@ class Item:
     feature: str | None = None      # the product feature it moves forward (`work feature`, i1611)
     plain_title: str | None = None  # a few words the pages show in place of its title (`work describe`, i1621)
     benefit: str | None = None      # one sentence of what it gives the person (`work describe`, i1621)
+    go_ahead: str | None = None     # `granted` by `work go-ahead`; None or `withheld`, withheld (i1632, decision 0213)
     rel: str = field(default="", compare=False)     # the path it was read from, as text from its context folder
 
     @property
@@ -111,6 +112,7 @@ ISSUE = r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*"     # a report's 
 CAPABILITY = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"     # a capability's name, the stem of its file
 FEATURE = r"[a-z0-9]+(?:-[a-z0-9]+)*"     # a product feature's id, of the product feature id form (product_layer's WORDS)
 DESCRIBED = ("plain_title", "benefit")     # what `work describe` gives an item, one line of text each (i1621)
+GO_AHEAD = ("granted", "withheld")     # the go-ahead of an item, its own leave to be built (i1632)
 RECORDS_POLICY = 354   # the first item number under the records policy (model_domain's, v_r1)
 
 
@@ -161,13 +163,14 @@ def parse(text, rel):
     for k, value in described.items():
         if value is not None and not isinstance(value, str):
             raise Refused("%s: %s %r is not one line of text" % (rel, k, value))
+    go_ahead = _choice(data, rel, "go_ahead", GO_AHEAD, optional=True)
     title, sections = _body(body, rel)
     return Item(name=ident.rsplit("/", 1)[-1], ident=ident, title=title, status=_choice(data, rel, "status", STATUSES),
                 provenance=_choice(data, rel, "provenance", PROVENANCES),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
                 depends_on=tuple(depends), sections=sections, request=request, asked_by=asked_by,
                 request_lines=request_lines, source=source, derives_from=derives, reports=tuple(reports), capability=capability,
-                feature=feature, **described, rel=rel)
+                feature=feature, **described, go_ahead=go_ahead, rel=rel)
 
 
 def render(item):
@@ -183,7 +186,7 @@ def render(item):
         head.append("source: [%s]" % ", ".join(item.source))
     if item.reports:
         head.append("reports: [%s]" % ", ".join(item.reports))
-    head += ["%s: %s" % (k, getattr(item, k)) for k in ("capability", "feature") if getattr(item, k)]
+    head += ["%s: %s" % (k, getattr(item, k)) for k in ("capability", "feature", "go_ahead") if getattr(item, k)]
     head += ['%s: "%s"' % (k, getattr(item, k)) for k in DESCRIBED if getattr(item, k)]     # quoted: free text
     body = "".join("\n## %s\n\n%s\n" % (h, t) if t else "\n## %s\n" % h for h, t in item.sections.items())
     return "---\n%s\n---\n\n# %s\n%s" % ("\n".join(head), item.title, body)
@@ -258,7 +261,7 @@ def as_dict(item):
     out.update({k: getattr(item, k) for k in ("derives_from", "request", "asked_by") if getattr(item, k)})
     if item.reports:
         out["reports"] = list(item.reports)
-    out.update({k: getattr(item, k) for k in ("capability", "feature", *DESCRIBED) if getattr(item, k)})
+    out.update({k: getattr(item, k) for k in ("capability", "feature", *DESCRIBED, "go_ahead") if getattr(item, k)})
     return out
 
 
