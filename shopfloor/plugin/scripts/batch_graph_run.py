@@ -11,8 +11,8 @@ name and its final state, which it prints. The response is the run's: its outcom
 the names it names, and the batch's proposed change (`proposed change:<pull request>`, r421) where it has one. A
 graph that ends with no final state is broken, as is one ending with no outcome of the domain.
 
-A graph run that ends refused or broken leaves its batch to the batch workflow: the response holds the driving
-instruction that starts it (batch_instruction, r428, r429), but for a batch that is no longer one to drive.
+A graph run that ends refused or broken hands its batch to no other driver: its driving run is ended, so the graph
+runner may run the batch again (r466, r469).
 
 The run holds its batch by a driving run (batch_driving, r413-r417) from before the compile until the graph ends,
 whatever its outcome: first this process's, then the graph's own, which a killed command leaves running.
@@ -27,7 +27,6 @@ import sys
 
 import batch_driver
 import batch_driving
-import batch_instruction
 import batch_plan
 import domain_model
 import graph_library
@@ -132,8 +131,6 @@ def driven(root, name):
     content = {"batch": batch.name, "status": batch.status, kind(graph): str(graph), "graph run": str(kept)}
     if batch.pull_request:
         content["names"] = ["proposed change:%s" % batch.pull_request]
-    if final["outcome"] in ("refused", "broken") and batch.status in DRIVEN:
-        content["driving instruction"] = batch_instruction.of(root, batch.name, batch_driving.WORKFLOW)
     return Response(final["outcome"], content, errors(final))
 
 
@@ -144,7 +141,6 @@ def text(response):
               for e in response.errors]
     lines += ["%s: %s" % (k, held[k]) for k in ("compiled graph", "shipped graph", "graph run") if k in held]
     lines += ["named: %s" % n for n in held.get("names", [])]
-    lines += [batch_instruction.said(held["driving instruction"])] if "driving instruction" in held else []
     return "".join(line + "\n" for line in lines)
 
 

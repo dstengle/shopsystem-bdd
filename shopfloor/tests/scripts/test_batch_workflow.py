@@ -1,13 +1,12 @@
 """The batch workflow, plugin/workflows/batch.js (decision 0177, b1158): a Workflow tool script that drives a batch by
-`work batch advance --json` in place of a driver agent; checked by reading it, as the skills' tests read their skills,
-and building-a-batch starts it."""
+`work batch advance --json` in place of a driver agent; checked by reading it, as the skills' tests read their skills.
+No session starts it once the graph runner alone drives a batch (i1532); it stays while advance's lines stand on it."""
 import re
 
 from batch_findings import OUTSIDE
 from plumbing import plugin_home
 
 SCRIPT = plugin_home.HOME / "workflows" / "batch.js"
-SKILL = plugin_home.SKILLS / "building-a-batch" / "SKILL.md"
 
 
 def text():
@@ -48,11 +47,6 @@ def test_it_stays_deterministic_on_resume():
     assert "Date.now" not in source and "Math.random" not in source
 
 
-def test_building_a_batch_starts_it():
-    skill = SKILL.read_text(encoding="utf-8")
-    assert "workflows/batch.js" in skill and "Workflow tool" in skill, "building-a-batch does not start the workflow"
-
-
 def test_it_concludes_a_review_from_the_reviewers_transcript_found_by_its_meta_file():
     source = text()
     review = source[source.index("async function review("):source.index("async function fix(")]
@@ -80,11 +74,6 @@ def test_it_takes_a_run_tag():
 def test_it_writes_no_findings_file():
     source = text()
     assert "step['findings file']" not in source and "Write tool" not in source, "the script still saves a findings file"
-
-
-def test_building_a_batch_passes_a_run_tag():
-    skill = SKILL.read_text(encoding="utf-8")
-    assert re.search(r"directives: <[^>]*>, tag: <[^>]*date and time>", skill), "building-a-batch passes no tag"
 
 
 def test_it_runs_each_agent_on_the_model_its_step_names():

@@ -294,13 +294,11 @@ The full story is goal 5 of [the workflow simplified](https://github.com/dstengl
 ### The driver and its subagents
 
 The session that started a batch does not build it: it starts what drives it, as the driving instruction `shop work
-batch start` printed says. That is the driver `[batch] driver` of `.shop/delivery.toml` chooses, the graph runner or
-the plugin's batch workflow. Where it chooses none, it is the graph runner, or the batch workflow while LangGraph, which
-the graph runner needs, is not installed, as the start then says. A run of the graph that ends refused or broken is
-carried on by the batch workflow.
-Where a session has no Workflow tool, one fresh agent is the **driver**. `shop work batch start` writes its brief to
-`.shop/worktrees/batch-<n>-driver/brief.md` (never committed), and the session dispatches the driver with that brief as
-its whole prompt. The brief names each task's worktree, branch, item, requirement ids
+batch start` printed says: the graph runner, the one driver of a batch. While LangGraph, which the graph runner needs,
+is not installed, the start names it with the command that installs the toolchain. A run of the graph that ends refused
+or broken holds the batch no more, and the graph runner carries it on when it is run again.
+`shop work batch start` also writes a brief to `.shop/worktrees/batch-<n>-driver/brief.md` (never committed), for an
+agent that drives the batch by hand. The brief names each task's worktree, branch, item, requirement ids
 and acceptance tests, and the rules every subagent is given, among them:
 
 ```text

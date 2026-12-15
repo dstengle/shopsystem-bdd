@@ -12,7 +12,7 @@ on it, directly or not (batches r203, b889); no other item is applied again. The
 gets one commit: `plan.md` with a `pending` task for each kept item, the kept items `in-batch`, and the items given
 back `shaped`. The base checkout's own `spec/` and `features/` are never written, and its branch never switched; a
 failure once the branch is made removes the worktrees and branches made before it is raised again. What it prints says
-how the batch is to be driven, by its chosen driver (batch_instruction; r430, r431, r458, r459)."""
+how the batch is to be driven, by the graph runner (batch_instruction; r467, r468)."""
 import time
 from pathlib import Path
 
@@ -26,7 +26,6 @@ import batch_pick
 import batch_publishing
 import batch_timings
 import decision_successor
-import driver_setting
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
 from batch_plan import Batch, Task, commit, next_name, open_batch
 from plumbing import layout, phases, shop_files
@@ -53,7 +52,6 @@ def _build(root, base, pick):
     an item is kept. A failure removes every worktree and branch made before it is raised again."""
     batch_driver.push_prefix(root)      # a malformed `[batch] push` refused before anything is written
     batch_driver.batch_rules(root)      # and a malformed `[batch] rules`
-    driver_setting.held(root)           # and a malformed `[batch] driver`
     name = next_name(root)
     forked = git(root, "rev-parse", "HEAD").stdout.strip()
     made = []
