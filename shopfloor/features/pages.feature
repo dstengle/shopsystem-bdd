@@ -782,3 +782,86 @@ Feature: Pages
     And the artifact name a1 identifies the batch b1
     When the person opens the artifact name a1
     Then the pages service returns `nothing waits on the person`
+
+  @g57 @r57
+  Scenario: The work page of a shop with no open batch says that no batch is being built (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    When the person opens this work page
+    Then the pages service changes nothing
+    And the pages service returns the page p1
+    And the page p1 holds `no batch being built`
+
+  @g57 @r57
+  Scenario: The work page of a shop with no open batch says that no batch is being built (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `abandoned`
+    When the person opens this work page
+    Then the pages service changes nothing
+    And the pages service returns the page p1
+    And the page p1 holds `no batch being built`
+
+  @g58 @r58
+  Scenario: The work page links the batch being built with its status
+    Given a batch b1
+    And the status of the batch b1 is not `merged`
+    And the status of the batch b1 is not `abandoned`
+    When the person opens this work page
+    Then the pages service changes nothing
+    And the pages service returns the link l1
+    And the link l1 is for the batch b1
+    And the pages service returns the status of the batch b1
+
+  @g59 @r59
+  Scenario: The work page links each item of the batch being built with its title and its status
+    Given a batch b1
+    And the status of the batch b1 is not `merged`
+    And the status of the batch b1 is not `abandoned`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens this work page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+    And the pages service returns the status of the item i1
+
+  @g60 @r60
+  Scenario: The work page gives, beside each item of the batch being built, the product feature it moves forward
+    Given a batch b1
+    And the status of the batch b1 is not `merged`
+    And the status of the batch b1 is not `abandoned`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    When the person opens this work page
+    Then the pages service returns the product feature p1
+
+  @g61 @r61
+  Scenario: The work page links each of the last three merged batches
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    When the person opens this work page
+    Then the pages service returns the link l1
+    And the link l1 is for the batch b1
+
+  @g62 @r62
+  Scenario: The work page does not link a batch merged before the last three
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a link l1
+    And the link l1 is for the batch b1
+    When the person opens this work page
+    Then the pages service does not return the link l1

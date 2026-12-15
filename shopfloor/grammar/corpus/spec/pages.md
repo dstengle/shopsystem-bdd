@@ -981,3 +981,127 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   response
     return(e2, subject: x5, object: x6)
 ```
+
+## r57
+From: i1623 r57.
+
+```reading
+While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
+shall [x2: agent the person (constant), x3: work page "the work page of the shop the request is made in" (indexical), x4: service the pages service (constant), x7: text `no batch being built` (constant)]
+  while
+    every [x1: batch]
+      scope
+        or
+          case
+            status(x1) = `merged`
+          case
+            status(x1) = `abandoned`
+  when
+    request(e1, pages.open work page, subject: x2, object: x3)
+  response [x6: page]
+    not [x5: thing]
+      change(e2, subject: x4, object: x5)
+    in(x7, x6)
+    return(e3, subject: x4, object: x6)
+```
+
+## r58
+From: i1623 r58.
+
+```reading
+While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.
+shall [x2: agent the person (constant), x3: work page "the work page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: batch]
+    not
+      status(x1) = `merged`
+    not
+      status(x1) = `abandoned`
+  when
+    request(e1, pages.open work page, subject: x2, object: x3)
+  response [x6: link, x7: status]
+    not [x5: thing]
+      change(e2, subject: x4, object: x5)
+    for(x6, x1)
+    return(e3, subject: x4, object: x6)
+    status(x1) = x7
+    return(e4, subject: x4, object: x7)
+```
+
+## r59
+From: i1623 r59.
+
+```reading
+While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: batch, x2: item]
+    not
+      status(x1) = `merged`
+    not
+      status(x1) = `abandoned`
+    in(x2, x1)
+  when
+    request(e1, pages.open work page, subject: x3, object: x4)
+  response [x6: link, x7: title, x8: status]
+    for(x6, x2)
+    return(e2, subject: x5, object: x6)
+    of(x7, x2)
+    return(e3, subject: x5, object: x7)
+    status(x2) = x8
+    return(e4, subject: x5, object: x8)
+```
+
+## r60
+From: i1623 r60.
+
+```reading
+While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.
+shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: batch, x2: item, x3: product feature]
+    not
+      status(x1) = `merged`
+    not
+      status(x1) = `abandoned`
+    in(x2, x1)
+    move forward(subject: x2, object: x3)
+  when
+    request(e1, pages.open work page, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x3)
+```
+
+## r61
+From: i1623 r61.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: batch]
+    status(x1) = `merged`
+    count fewer than 3 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+  when
+    request(e1, pages.open work page, subject: x3, object: x4)
+  response [x6: link]
+    for(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
+
+## r62
+From: i1623 r62.
+
+```reading
+While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: batch]
+    status(x1) = `merged`
+    count at least 3 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+  when
+    request(e1, pages.open work page, subject: x3, object: x4)
+  response
+    not [x6: link]
+      for(x6, x1)
+      return(e2, subject: x5, object: x6)
+```

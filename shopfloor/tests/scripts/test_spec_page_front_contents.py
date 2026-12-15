@@ -6,6 +6,7 @@ import re
 import pages_front_testing as F
 import pytest
 import spec_page_front
+import spec_page_style
 from plumbing import layout
 
 LINKS = [("what-it-is-for", "What it is for"), ("what-it-does", "What it does"), ("in-flight", "In flight"),
@@ -59,7 +60,7 @@ def test_a_purpose_follows_its_capability_with_no_empty_line_between(shop):
     page = spec_page_front.opened(shop).html
     assert ('<span class="count">2 of 3 built</span> <span class="unbuilt">1 not built yet</span>\n'
             '<div class="what"><p>What the kitchen does.</p></div>') in page
-    assert ".what>*{margin:0}" in page
+    assert ".what>*{margin:0}" in spec_page_style.CSS and spec_page_style.ADDRESS in page
 
 
 def test_the_links_within_the_page_are_not_in_the_json_reply(shop):

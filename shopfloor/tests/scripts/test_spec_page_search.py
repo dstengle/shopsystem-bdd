@@ -21,6 +21,7 @@ from plumbing import layout
 BOX = re.compile(r'<form class="search" role="search" action="(/)" method="get"><input type="search" name="(\w+)" '
                  r'value="([^"]*)"')
 HOME = re.compile(r'<a class="home" href="([^"]*)">([^<]*)</a>')       # the link for the front page every page has
+MENU = re.compile(r'<nav class="menu" aria-label="Shop">.*?</nav>', re.DOTALL)        # every page's menu, its links
 
 
 @pytest.fixture
@@ -104,7 +105,7 @@ def test_what_is_searched_is_shown_and_never_run(served):
 
 def test_a_search_of_no_words_gives_the_search_box_alone(served, shop):
     for phrase in ("", "  ", "?!"):
-        page = HOME.sub("", served("/?" + urlencode({"search": phrase}))[1], count=1)
+        page = MENU.sub("", served("/?" + urlencode({"search": phrase}))[1], count=1)
         assert holds(page) == [phrase] and "no matches" not in page and "<a " not in page
         assert spec_page_search.opened(shop, phrase).as_dict()["no_matches"] is False
 
