@@ -1367,3 +1367,61 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
 ```
+
+## r111
+From: i1632 r111.
+
+```reading
+When the person marks a product feature, the product service shall set the mark of the product feature to `marked` and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: product feature]
+    request(e1, product.mark, subject: x1, object: x2)
+  response
+    initiates(e2, subject: x3, mark(x2) = `marked`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r112
+From: i1632 r112.
+
+```reading
+If the person marks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: product feature]
+    not
+      in(x2, x3)
+    request(e1, product.mark, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r113
+From: i1632 r113.
+
+```reading
+While a product feature is `marked`, when the person unmarks the product feature, the product service shall set the mark of the product feature to `unmarked` and complete the request.
+shall [x2: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: product feature]
+    mark(x1) = `marked`
+  when
+    request(e1, product.unmark, subject: x2, object: x1)
+  response
+    initiates(e2, subject: x3, mark(x1) = `unmarked`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r114
+From: i1632 r114.
+
+```reading
+If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: product feature]
+    not
+      in(x2, x3)
+    request(e1, product.unmark, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```

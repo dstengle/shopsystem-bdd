@@ -692,3 +692,18 @@ shall [x5: service the epics service (constant)]
     belong#2(subject: x1, to: x3)
     return(e3, subject: x5, object: x3)
 ```
+
+## r42
+From: i1632 r42.
+
+```reading
+While an item moves forward a product feature, when a session notes a follow-up from the item, the epics service shall keep the follow-up that moves forward the product feature.
+shall [x5: service the epics service (constant)]
+  while [x1: item, x2: product feature]
+    move forward(subject: x1, object: x2)
+  when [x3: session, x4: follow-up]
+    request(e1, epics.note follow-up, subject: x3, object: x4, from: x4)
+  response
+    move forward(subject: x4, object: x2)
+    keep(e2, subject: x5, object: x4)
+```

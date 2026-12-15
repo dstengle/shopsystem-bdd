@@ -263,3 +263,15 @@ the product detail `p1` holds "v = '😀'"
 ### [g110] A product feature the product does not hold is refused when shown
 - [r110] If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
 
+### [g111] A product feature marked for implementation is marked
+- [r111] When the person marks a product feature, the product service shall set the mark of the product feature to `marked` and complete the request.
+
+### [g112] A product feature the product does not hold is refused when marked
+- [r112] If the person marks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+
+### [g113] A marked product feature unmarked is unmarked
+- [r113] While a product feature is `marked`, when the person unmarks the product feature, the product service shall set the mark of the product feature to `unmarked` and complete the request.
+
+### [g114] A product feature the product does not hold is refused when unmarked
+- [r114] If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+

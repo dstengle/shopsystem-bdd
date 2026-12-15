@@ -134,3 +134,6 @@ The epics the person states: each a goal with a finish in the person's words, th
 ### [g41] The clusters give each idea with the capability it belongs to
 - [r41] While an item whose status is `idea` that is in no epic belongs to a capability, when a session shows the clusters, the epics service shall return the item and the capability that the item belongs to.
 
+### [g42] A follow-up of an item moves forward the product feature the item moves forward
+- [r42] While an item moves forward a product feature, when a session notes a follow-up from the item, the epics service shall keep the follow-up that moves forward the product feature.
+
