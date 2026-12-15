@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: service backlog
 language: codified-2
-retired: [g9, r9]
-unbuilt: []
+retired: [g9, r9, g4, r4]
+unbuilt: [r11]
 ---
 
 # Handoffs
@@ -26,9 +26,6 @@ What a session hands off to the next: its summary and what is in flight, told to
 ### [g3] A handoff holds every item that waits on the person
 - [r3] While the status of an item is `needs-input`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the item.
 
-### [g4] A handoff holds every started epic and its items not delivered
-- [r4] While an epic is `started`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the epic and every item in the epic whose status is not `delivered`.
-
 ### [g5] A newer handoff supersedes the open one
 - [r5] While an earlier handoff is `open`, when a session hands off a handoff, the conversation service shall set the status of the earlier handoff to `superseded` and keep the handoff.
 
@@ -43,4 +40,7 @@ What a session hands off to the next: its summary and what is in flight, told to
 
 ### [g10] A handoff that does not exist is not taken up
 - [r10] If a session takes up a handoff that does not exist, then the conversation service shall refuse the request and name the handoff.
+
+### [g11] A handoff holds every started epic and its numbers of items not delivered and withdrawn
+- [r11] While an epic is `started`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the epic, the number of items in the epic whose status is not `delivered` and the number of items in the epic whose status is `withdrawn`.
 

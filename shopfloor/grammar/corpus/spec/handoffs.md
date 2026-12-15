@@ -53,27 +53,6 @@ shall [x4: service the conversation service (constant)]
     keep(e2, subject: x4, object: x5)
 ```
 
-## r4
-From: b1191 r4.
-
-```reading
-While an epic is `started`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the epic and every item in the epic whose status is not `delivered`.
-shall [x4: service the conversation service (constant)]
-  while [x1: epic]
-    status(x1) = `started`
-  when [x2: session, x3: handoff]
-    request(e1, conversation.hand off, subject: x2, object: x3)
-  response [x5: handoff]
-    in(x1, x5)
-    keep(e2, subject: x4, object: x5)
-    every [x6: item]
-      in(x6, x1)
-      not
-        status(x6) = `delivered`
-      scope
-        keep(e3, subject: x4, object: x6)
-```
-
 ## r5
 From: b1191 r5.
 
@@ -145,4 +124,28 @@ shall [x3: service the conversation service (constant), x4: request "the request
   response
     refuse(e2, subject: x3, object: x4)
     name(e3, subject: x3, object: x2)
+```
+
+## r11
+Retires: r4. From: i1615 r11.
+
+```reading
+While an epic is `started`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the epic, the number of items in the epic whose status is not `delivered` and the number of items in the epic whose status is `withdrawn`.
+shall [x4: service the conversation service (constant)]
+  while [x1: epic]
+    status(x1) = `started`
+  when [x2: session, x3: handoff]
+    request(e1, conversation.hand off, subject: x2, object: x3)
+  response [x5: handoff, x6: number, x8: number]
+    in(x1, x5)
+    keep(e2, subject: x4, object: x5)
+    number x6 of [x7: item]
+      in(x7, x1)
+      not
+        status(x7) = `delivered`
+    keep(e3, subject: x4, object: x6)
+    number x8 of [x9: item]
+      in(x9, x1)
+      status(x9) = `withdrawn`
+    keep(e4, subject: x4, object: x8)
 ```
