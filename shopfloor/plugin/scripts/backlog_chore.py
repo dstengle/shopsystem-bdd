@@ -26,7 +26,7 @@ from backlog_section import SECTION, takes
 
 HEADING = "Chore"
 OWNED = ("spec", "features", ".shop")
-TAKES = ("idea", "shaped")
+TAKES = ("idea", "refined", "shaped")
 # the refusals finish declares of a chore item's task (batches r279, r280)
 BREAKING, OUTSIDE = "chore breaking", "file outside the chore"
 # a ready or in-batch item's chore is replaced (drafting r139, r130): widening it needs neither its batch nor reopen

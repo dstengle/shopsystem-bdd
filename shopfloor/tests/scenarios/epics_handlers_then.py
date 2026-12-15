@@ -80,6 +80,9 @@ def then_does(step):
         rows = rows_of(step)
         first, then = (E.item_name(n) for n in step.names)
         assert first in rows and then in rows and rows.index(first) < rows.index(then), (step.text, rows)
+    elif step.term == "on" and (step.subject or "").startswith("the question "):     # r44 (i1631)
+        found = E.backlog_items.find(step.repo, E.item_name(step.names[-1]))
+        assert (found.question or "").strip() == E.question_of(step.names[0]), (step.text, found.question)
     else:
         return False
     return None
@@ -106,11 +109,11 @@ def then_status(step):
 
 @local("ThenK_A", "item")
 def then_item_value(step):
-    """`the value of the item i1 is v`: as its file in the repository says."""
-    if not E.mine(step) or step.attribute != "value":
+    """`the value of the item i1 is v`, `the status of the item i1 is v`: as its file in the repository says."""
+    if not E.mine(step) or step.attribute not in ("value", "status"):
         return False
     found = E.backlog_items.find(step.repo, E.item_name(step.names[0]))
-    assert found.value == step.values[0].strip("`"), (step.text, found.value)
+    assert getattr(found, step.attribute) == step.values[0].strip("`"), (step.text, found)
     return None
 
 
@@ -137,17 +140,22 @@ def shown(step, name, np):
         return row is not None and row.group(1) == E.status_of(name)
     if name[0] in "ip":
         return E.item_name(name) in rows_of(step)
+    if np.startswith("the question "):     # the question an item's row asks the person (r44)
+        return re.search(r"^\| [ib]\d+ \| [\w-]+ \| ask the person: %s \|" % re.escape(E.question_of(name)), out,
+                         re.MULTILINE) is not None
     word = {"e": E.epic_name, "t": E.title_of, "g": E.goal_of, "q": E.quote_name}[name[0]](name)
     return re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(word), out) is not None
 
 
-STEPS = ("shape item", "ready item", "batch item")
+STEPS = ("refine item", "ask the person", "shape item", "ready item", "batch item")
 
 
 def flowed(step, name):
-    """The step `work epic flow` printed in the row of the item the flow step fN is of: the Givens' Nth item."""
+    """The step `work epic flow` printed in the row of the item the flow step fN is of: the Givens' Nth item; of
+    `ask the person`, the words before the question."""
     item = E.item_name(E.world(step)["items"][E.number(name) - 1])
-    row = re.search(r"^\| %s \| [\w-]+ \| ([\w ]+) \|" % item, step.context["result"].stdout, re.MULTILINE)
+    row = re.search(r"^\| %s \| [\w-]+ \| ([\w ]+?)(?:: [^|]*)? \|" % item, step.context["result"].stdout,
+                    re.MULTILINE)
     return row and row.group(1)
 
 

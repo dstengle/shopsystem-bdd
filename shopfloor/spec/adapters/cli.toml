@@ -425,10 +425,9 @@ note = { option = "--note" }
 [operations."backlog.shape"]
 command = "work shape"
 requirements = [
-  "items#r14: While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.",
-  "items#r15: While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.",
-  "items#r27: While the status of an item is `idea` and the item has no shaping note, if the person shapes the item without a note, then the backlog service shall refuse the request and name the note.",
-  "items#r89: While an item refers to a report and the status of the item is `idea`, when the person shapes the item, the backlog service shall keep an entry on the report.",
+  "items#r162: While an item refers to a report and the item is `refined`, when a session shapes the item, the backlog service shall keep an entry on the report.",
+  "items#r163: While an item is `refined`, when a session shapes the item, the backlog service shall set the status of the item to `shaped`.",
+  "items#r164: While an item is not `refined`, if a session shapes the item, then the backlog service shall refuse the request and name the item.",
   "shaping-guarantees#r2: When the brainstorming session shapes an item, the brainstorming session shall draft the item and ready the item.",
 ]
 [operations."backlog.shape".parameters]
@@ -508,7 +507,7 @@ item = { positional = 1 }
 [operations."backlog.decline"]
 command = "work refuse"
 requirements = [
-  "items#r19: While the status of an item is one of `idea` or `shaped`, when the person declines the item, the backlog service shall set the status of the item to `refused`.",
+  "items#r157: While the status of an item is one of `idea`, `refined` or `shaped`, when the person declines the item, the backlog service shall set the status of the item to `refused`.",
 ]
 [operations."backlog.decline".parameters]
 item = { positional = 1 }
@@ -516,9 +515,9 @@ item = { positional = 1 }
 [operations."backlog.withdraw"]
 command = "work withdraw"
 requirements = [
-  "items#r42: While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.",
   "items#r93: While an item refers to a report and the status of the item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall keep an entry on the report that holds the reason.",
   "items#r95: While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input` and the item refers to a report and one item that the report refers to is not `delivered` or `withdrawn`, when the person withdraws the item with a reason, the backlog service shall set the status of the report to `closed`.",
+  "items#r159: While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.",
 ]
 [operations."backlog.withdraw".parameters]
 item = { positional = 1 }
@@ -527,9 +526,9 @@ reason = { option = "--reason" }
 [operations."backlog.annotate"]
 command = "work annotate"
 requirements = [
-  "items#r38: While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person annotates the item with a note, the backlog service shall keep the item.",
   "items#r39: While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person annotates the item, then the backlog service shall refuse the request and name the item.",
   "items#r47: While the status of an item is `in-batch`, if the person annotates the item, then the backlog service shall refuse the request and name the item.",
+  "items#r158: While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person annotates the item with a note, the backlog service shall keep the item.",
 ]
 [operations."backlog.annotate".parameters]
 item = { positional = 1 }
@@ -540,9 +539,9 @@ command = "work merge"
 requirements = [
   "items#r34: While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person merges the item, then the backlog service shall refuse the request and name the item.",
   "items#r43: If the person merges a successor with the successor and a reason, then the backlog service shall refuse the request and name the successor.",
-  "items#r44: While a successor exists and the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.",
   "items#r45: While the status of a successor is one of `delivered`, `refused` or `withdrawn` and the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, if the person merges the item with the successor and a reason, then the backlog service shall refuse the request and name the successor.",
   "items#r46: While the status of an item is `in-batch`, if the person merges the item, then the backlog service shall refuse the request and name the item.",
+  "items#r160: While a successor exists and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.",
 ]
 [operations."backlog.merge".parameters]
 item = { positional = 1 }
@@ -1438,8 +1437,8 @@ item = { positional = 1 }
 [operations."backlog.retitle"]
 command = "work retitle"
 requirements = [
-  "items#r48: While the status of an item is one of `idea`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person retitles the item with a title, the backlog service shall keep the item and the title of the item.",
   "items#r49: While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person retitles the item, then the backlog service shall refuse the request and name the item.",
+  "items#r161: While the status of an item is one of `idea`, `refined`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person retitles the item with a title, the backlog service shall keep the item and the title of the item.",
 ]
 [operations."backlog.retitle".parameters]
 item = { positional = 1 }
@@ -2436,9 +2435,12 @@ requirements = [
 command = "work epic flow"
 requirements = [
   "epics#r33: While an item is in no epic whose status is `started`, when a session shows the flow, the epics service shall not return the item.",
-  "epics#r34: While an epic whose status is `started` holds an item whose status is `idea`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.",
   "epics#r35: While an epic whose status is `started` holds an item whose status is `shaped`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `ready item`.",
   "epics#r36: While an epic whose status is `started` holds an item whose status is `ready`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `batch item`.",
+  "epics#r43: While an epic whose status is `started` holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.",
+  "epics#r44: While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists, when a session shows the flow, the epics service shall return the item, the question on the item and a flow step whose instruction is `ask the person`.",
+  "epics#r45: While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists and the epic holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item whose status is `refined` that the item whose status is `idea` precedes.",
+  "epics#r46: While an epic whose status is `started` holds an item whose status is `idea` and no question on the item exists, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `refine item`.",
 ]
 
 [operations."epics.note follow-up"]
@@ -2902,3 +2904,24 @@ requirements = [
 ]
 [operations."backlog.withdraw go-ahead".parameters]
 item = { positional = 1, example = "item-1" }
+
+[operations."backlog.refine"]
+command = "work refine"
+requirements = [
+  "items#r153: While the status of an item is not `idea`, if a session refines the item, then the backlog service shall refuse the request and name the item.",
+  "items#r154: While the status of an item is `idea`, if a session refines the item without a note, then the backlog service shall refuse the request and name the note.",
+  "items#r165: While the status of an item is `idea`, when a session refines the item with a note, the backlog service shall set the status of the item to `refined` and keep the item.",
+]
+[operations."backlog.refine".parameters]
+item = { positional = 1 }
+note = { option = "--note" }
+
+[operations."backlog.send back"]
+command = "work send-back"
+requirements = [
+  "items#r155: While the status of an item is one of `refined` or `shaped`, when a session sends back the item with a question, the backlog service shall set the status of the item to `idea` and keep the question on the item.",
+  "items#r156: While the status of an item is not `refined` or `shaped`, if a session sends back the item, then the backlog service shall refuse the request and name the item.",
+]
+[operations."backlog.send back".parameters]
+item = { positional = 1 }
+question = { option = "--question" }

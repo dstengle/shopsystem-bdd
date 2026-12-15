@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: service epics
 language: codified-2
-retired: []
+retired: [g34, r34]
 ---
 
 # Epics
@@ -103,9 +103,6 @@ The epics the person states: each a goal with a finish in the person's words, th
 ### [g21] A release note leaves out an epic that did not move
 - [r21] While a release note exists and an epic holds no item in the release note, when the person drafts the release note, the epics service shall not return the epic.
 
-### [g34] The flow names an idea of a started epic to shape
-- [r34] While an epic whose status is `started` holds an item whose status is `idea`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.
-
 ### [g35] The flow names a shaped item of a started epic to ready
 - [r35] While an epic whose status is `started` holds an item whose status is `shaped`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `ready item`.
 
@@ -135,4 +132,16 @@ The epics the person states: each a goal with a finish in the person's words, th
 
 ### [g42] A follow-up of an item moves forward the product feature the item moves forward
 - [r42] While an item moves forward a product feature, when a session notes a follow-up from the item, the epics service shall keep the follow-up that moves forward the product feature.
+
+### [g46] The flow names an idea of a started epic with no question on it to refine
+- [r46] While an epic whose status is `started` holds an item whose status is `idea` and no question on the item exists, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `refine item`.
+
+### [g43] The flow names a refined item of a started epic to shape
+- [r43] While an epic whose status is `started` holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.
+
+### [g44] The flow names an idea of a started epic with a question on it to ask the person, with the question
+- [r44] While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists, when a session shows the flow, the epics service shall return the item, the question on the item and a flow step whose instruction is `ask the person`.
+
+### [g45] The flow gives the ideas to ask the person about together, before the other items
+- [r45] While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists and the epic holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item whose status is `refined` that the item whose status is `idea` precedes.
 

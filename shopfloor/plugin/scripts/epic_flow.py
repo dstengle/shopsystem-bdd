@@ -1,6 +1,7 @@
 """The flow (capability epics, b1210, decision 0185): being in a started epic is the person's go-ahead, so `work epic
-flow` names, for each epic that is `started` in the person's rank order, each of its items that is `idea`, `shaped` or
-`ready` with the next step a session takes without asking: `shape item`, `ready item` or `batch item` (a flow step).
+flow` names, for each epic that is `started` in the person's rank order, each of its items that is `idea`, `refined`,
+`shaped` or `ready` with its next step (a flow step): `refine item`, `shape item`, `ready item` or `batch item`, and
+`ask the person` with the question of an idea a question is on, those listed first, together (i1631, decision 0213).
 An item in no started epic, a draft or a closed one's among them, is not in the flow. `work epic follow-up "<title>"
 --from b<n>`: a follow-up a session notes while delivering an item (a bug, a review finding, a needed follow-up)
 written as an idea that moves forward the product feature the item moves forward (decision 0213), which joins the
@@ -13,17 +14,33 @@ import epic
 from backlog_view import cell
 from epic_roadmap import by_rank, by_value
 
-STEPS = {"idea": "shape item", "shaped": "ready item", "ready": "batch item"}
+STEPS = {"idea": "refine item", "refined": "shape item", "shaped": "ready item", "ready": "batch item"}
+ASK = "ask the person"     # an idea with a question on it: the person's answer is what it waits on (epics r44)
+
+
+def step_of(item):
+    """The flow step of an item of the flow: an idea with a question on it waits on the person (r44), one with none
+    is refined (r46), a refined item shaped (r43), then readied and batched."""
+    if item.status == "idea" and (item.question or "").strip():
+        return ASK
+    return STEPS[item.status]
 
 
 def flow(root):
-    """[(each started epic, [(item, its flow step)])] in rank order: each item of the epic that is idea, shaped or
-    ready, each after the items of the epic it depends on and otherwise by value, the highest first."""
+    """[(each started epic, [(item, its flow step)])] in rank order: each item of the epic that is idea, refined,
+    shaped or ready, each after the items of the epic it depends on and otherwise by value, the highest first; the
+    ideas to ask the person about all first, together, so that the person answers them at once (r45)."""
     out = []
     for found in sorted((e for e in epic.epics(root) if e.status == "started"), key=by_rank):
         items = epic.ordered([backlog_items.find(root, n) for n in found.items], by_value)
-        out.append((found, [(i, STEPS[i.status]) for i in items if i.status in STEPS]))
+        rows = [(i, step_of(i)) for i in items if i.status in STEPS]
+        out.append((found, [r for r in rows if r[1] == ASK] + [r for r in rows if r[1] != ASK]))
     return out
+
+
+def said(item, step):
+    """The step as a row says it: with the question to ask the person (r44)."""
+    return "%s: %s" % (step, " ".join(item.question.split())) if step == ASK else step
 
 
 def shown(steps):
@@ -34,7 +51,8 @@ def shown(steps):
         out += ["## %s (%s)" % (epic.label(found), rank), ""]
         if rows:
             out += ["| id | status | step | title |", "|---|---|---|---|"]
-            out += ["| %s | %s | %s | %s |" % (i.name, i.status, step, cell(i.title)) for i, step in rows]
+            out += ["| %s | %s | %s | %s |" % (i.name, i.status, cell(said(i, step)), cell(i.title))
+                    for i, step in rows]
         else:
             out += ["No item of %s has a step left before its batch." % found.name]
         out += [""]
@@ -43,7 +61,8 @@ def shown(steps):
 
 def as_dict(steps):
     return {"epics": [{"id": e.name, "title": e.title, "rank": e.rank,
-                       "steps": [{"id": i.name, "status": i.status, "title": i.title, "instruction": step}
+                       "steps": [{"id": i.name, "status": i.status, "title": i.title, "instruction": step,
+                                  "question": " ".join(i.question.split()) if step == ASK else None}
                                  for i, step in rows]} for e, rows in steps]}
 
 
