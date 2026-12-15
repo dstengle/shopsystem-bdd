@@ -206,7 +206,9 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
 - `--move-model "<header>"` and `--move-term <term>`: an element another module declares, with its members and
   vocabulary entries, moved into the module of the capability `--into` names, or one vocabulary entry moved into the
   layer of the module that declares its element. `--retire-model "<header>"` and `--retire-term <term>` take an
-  element (with the entries that mean it) or an entry (one with no arrow by its word) out once the item is applied, and `--import <pack>` adds a pack
+  element (with the entries that mean it) or an entry (one with no arrow by its word) out once the item is applied;
+  `--retire-model "operation <service>.<operation>"` takes one operation out of its service, with its operation
+  tables in the adapter contracts and the entries that mean it; and `--import <pack>` adds a pack
   of the plugin to `spec/index.md`'s `imports:`. `--reinstate-model`, `--reinstate-term` and `--remove-import` take
   the item's retirement or import back out. Each refuses an element, a term or a pack it cannot find, naming it.
 - `--relied-on-by <cap>#r<n>[,...]`: the core requirements a port line supports, kept as the line's

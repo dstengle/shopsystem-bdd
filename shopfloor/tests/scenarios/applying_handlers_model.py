@@ -8,7 +8,7 @@ withheld (g11), a model line adding `notes.pin` (g12), the table under ids `g1` 
 already (g13, as g55 the moved term); a model line restating notes' `archive` (g14), `object note` (g15), the event
 `a note is added` (g16), the actor `the person` (g17); `object tag` moved to a module `labels` (g53), shared's `the
 person` moved to notes (g54); notes' event retired (g56), the term `low` (g57), an `object folder` and its term
-`folder` (g58), notes' entry `sort` with no arrow (g72). The Thens are applying_handlers_model_then's."""
+`folder` (g58), notes' entry `sort` with no arrow (g72), notes' operation `pin` that no line requests (g74). The Thens are applying_handlers_model_then's."""
 import re
 import sys
 
@@ -48,7 +48,14 @@ RETIRES = {"g56": ("- model line `event a note is added: raised by notes.add` in
                    (NOTES, "- **low** (adjective) → value note.priority low.")),
            "g58": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
                    (NOTES, FOLDER)),
-           "g72": ("- term `sort` in notes", (NOTES, BARE))}
+           "g72": ("- term `sort` in notes", (NOTES, BARE)),
+           # one operation of notes' service retired, its table with it (g74, i1638)
+           "g74": ("- model line `operation notes.pin` in notes", (MODEL, "  operation pin(note)"))}
+# notes' operation `pin` that no line requests, written over two lines, its term and its table (g74)
+PINNED = ("  operation pin(note)\n    outcomes: done\n", "- **pin** (verb, action) → operation notes.pin. Forms: pins, "
+          "pinned. Frame: <actor> pins <note>.",
+          '[operations."notes.pin"]\ncommand = "notes pin"\n[operations."notes.pin".parameters]\nnote = { positional '
+          '= 1, example = "n1" }\n')
 WORLDS = {}
 
 
@@ -114,6 +121,21 @@ def _bare(step):
     return _retiring(step)
 
 
+def _pinned(step):
+    """notes given PINNED: the operation `pin` after `list`, its term and its table, which the item retires (g74)."""
+    model = step.repo / MODEL
+    text = model.read_text()
+    at = text.index("\n", text.index("  operation list()")) + 1
+    model.write_text(text[:at] + PINNED[0] + text[at:])
+    vocabulary = step.repo / NOTES
+    vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + PINNED[1] + "\n")
+    contract = step.repo / CONTRACT
+    text = contract.read_text()
+    at = text.index("[environment]")
+    contract.write_text(text[:at] + PINNED[2] + "\n" + text[at:])
+    return _retiring(step)
+
+
 def _retiring(step):
     return NOTEBOOK % ("### retirements\n\n%s" % RETIRES[group(step)][0])
 
@@ -134,6 +156,7 @@ WORLDS.update({
     "g57": _retiring,
     "g58": _folder,
     "g72": _bare,
+    "g74": _pinned,
 })
 
 

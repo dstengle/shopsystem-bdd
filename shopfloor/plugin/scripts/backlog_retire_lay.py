@@ -13,6 +13,7 @@ import backlog_module_move
 import backlog_module_move_lay as laid
 import backlog_retire_capability
 import backlog_retire_module
+import backlog_retire_operation
 import spec_modules
 from backlog_items import Refused
 from plumbing import layout
@@ -48,7 +49,11 @@ def lay(into, blocks, files):
         if retirement.kind == "capability":
             backlog_retire_capability.lay(into, retirement, files)
             continue
-        if retirement.kind == "model line":
+        if retirement.kind == "model line" and backlog_retire_operation.named(retirement.what):
+            if not backlog_retire_operation.lay(into, retirement, files):
+                raise Refused("the module %s holds no model line %s to retire" % (retirement.module, retirement.what))
+            layers = _layers(into)
+        elif retirement.kind == "model line":
             path, lines, start, end = laid._body(into, retirement.module)
             body = lines[start:end]
             at = backlog_model._at(body, retirement.what)
