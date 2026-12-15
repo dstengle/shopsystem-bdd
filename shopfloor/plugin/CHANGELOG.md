@@ -79,6 +79,8 @@ been renamed or retired since.
 - **A session's start names only the items that are shaped, ready or need input** (i1616): the SessionStart names
   table no longer lists ideas or items in a batch (a batch's row names its items), so a session's start reads about
   2,500 fewer tokens; the line under it counts the items not listed and names `shop work names` for every item and batch.
+- `shop work open --work` opens the work page: each batch being built with its status, each of its items with its title, its status and the product feature it moves forward (or `no batch being built`), and a link for each of the last three merged batches (i1623).
+- Every page of `shop work open` has the shop's one look (i1595): a left menu (Work, Product, Requirements, Goals, Decisions) under the shop's name, the search box at the top, the Inter font, the chosen palette and a segmented progress bar, all from one shared stylesheet the pages' server gives in place of the rules each page kept.
 
 ## 0.78.0: the domain model declares aggregates and use cases, and an aggregate's structural rules are read, tested and checked with no requirement written for them
 

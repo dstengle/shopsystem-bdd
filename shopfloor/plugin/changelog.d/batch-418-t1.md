@@ -1,1 +1,0 @@
-- `shop work open --work` opens the work page: each batch being built with its status, each of its items with its title, its status and the product feature it moves forward (or `no batch being built`), and a link for each of the last three merged batches (i1623).

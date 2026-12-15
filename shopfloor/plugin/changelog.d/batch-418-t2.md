@@ -1,1 +1,0 @@
-- Every page of `shop work open` has the shop's one look (i1595): a left menu (Work, Product, Requirements, Goals, Decisions) under the shop's name, the search box at the top, the Inter font, the chosen palette and a segmented progress bar, all from one shared stylesheet the pages' server gives in place of the rules each page kept.
