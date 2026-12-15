@@ -27,7 +27,7 @@
 #defined blocked_by/2.   #defined wi_depends/2.   #defined about/2.
 #defined asker/2.     #defined req_part_of/2.   #defined req_source/2.  #defined fulfils/2.
 #defined date/2.      #defined foreign/1.   #defined cited/1.
-#defined req_thread/1.   #defined req_raised_for/2.
+#defined req_thread/1.   #defined req_raised_for/2.   #defined req_issue/1.
 #defined upstream/2.  #defined line/3.       #defined outcome/3.   #defined resolution_of_line/2.   % a request (C20)
 #defined authored_depends_on/2.   % the parse of "CAP depends on X" (v4)
 #defined age/2.                   % days since an initiative or a request was dated
@@ -352,6 +352,8 @@ label("v17", "a request that is part of no job-thread, cites no origin and is ra
 in_thread(Q)    :- req_part_of(Q, T), node(T, "job-thread").
 in_thread(Q)    :- req_thread(Q).
 cites_origin(Q) :- req_source(Q, O), node(O, K), origin(K).
+% a request another context asked of this one on its thread cites the thread as its origin (checking r218)
+cites_origin(Q) :- req_issue(Q).
 raises_a_request(Q) :- req_raised_for(Q, _).
 v17(Q) :- node(Q, "request"), not in_thread(Q), not cites_origin(Q), not raises_a_request(Q).
 label("v18d", "an id of a kind kept in .shop/work/ with another context's path, other than the request a request is raised for").

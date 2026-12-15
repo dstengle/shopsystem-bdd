@@ -676,11 +676,9 @@ committed). It is refused while `spec/` or `features/` has uncommitted changes, 
 item whose estimated change (from its size rating, its requirement lines and its model lines) would take the batch past
 it after the items picked before is left out and stays `ready`; the first item is picked whatever its estimate.
 
-Its driving instruction says how the session runs the batch: the driver `[batch] driver` of `.shop/delivery.toml`
-chooses, and the whole request that starts it. Where it chooses none, the driver is `graph-runner`, or `batch-workflow`
-while LangGraph is not installed. Of `graph-runner` the request is the `shop work batch run <batch> --graph-runner` to
-run in the background and the path of its node runs' log; of `batch-workflow`, the Workflow tool's script and arguments,
-with the directives and the tag to fill in. A driver setting of any other value is refused before the batch is laid.
+Its driving instruction says how the session runs the batch: by the graph runner, the one driver of a batch, and the
+whole request that starts it, the `shop work batch run <batch> --graph-runner` to run in the background and the path of
+its node runs' log.
 
 ```console
 $ shop work batch start
@@ -689,11 +687,11 @@ batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
 driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
 ```
 
-With no driver chosen and LangGraph missing, the last line is these two, the second naming the version to install:
+With LangGraph missing, a line after the instruction names it, the version the plugin pins and the command that
+installs the toolchain; run it, then follow the instruction:
 
 ```text
-driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
-langgraph 1.3.0 is not installed, so the batch workflow drives this batch, not the graph runner: `shop tools install` installs it
+langgraph 1.3.0 is not installed, so the graph runner cannot run this batch until the toolchain is installed: run `python3 .../scripts/shop tools install`
 ```
 
 #### `shop work batch status`
@@ -799,9 +797,8 @@ meanwhile what has run. It needs LangGraph at the version the plugin pins, which
 refused without it. A batch awaiting its merge needs no graph and is answered as above. The batch is held while the
 graph runs, and let go when it ends.
 
-A run of the graph that ends `refused` or `broken` leaves the batch where it stands, and the response then holds a
-driving instruction too, of the batch workflow, to carry the batch on with. A run refused before its graph runs
-(another run holds the batch, LangGraph is missing) gives none.
+A run of the graph that ends `refused` or `broken` leaves the batch where it stands, held by no run: once what it
+names is settled, run the same command again to carry the batch on.
 
 ```console
 $ shop work batch run batch-34 --graph-runner
@@ -1000,8 +997,8 @@ batch-35 abandoned
 #### `shop work settings set`
 
 Sets one setting of `.shop/delivery.toml` in its own table, every comment and other key kept, and commits it. The
-settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`, `batch.driver`
-(`batch-workflow` or `graph-runner`: what drives each batch), `review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
+settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`,
+`review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
 Synopsis: `shop work settings set setting value`
 
 - `value`: a TOML value (`7`, `["a", "b"]`, `{ input = 3.0, output = 15.0, cache_read = 0.3 }`); a text setting's may

@@ -37,6 +37,8 @@ class RequestReading:
                 self.fact(rel, ident, self.qualify(ref))
                 if rel == "req_part_of" and str(ref).startswith("job-thread/"):
                     self.fact("req_thread", ident)
+        if data.get("issue") and str(data["asker"]).strip() not in ("internal", self.context):
+            self.fact("req_issue", ident)       # asked of this context on its thread, its origin (checking r218)
         for ref in as_list(data.get("raised_for")):
             if str(ref).startswith("request/"):     # the kind is judged from the id
                 self.fact("req_raised_for", ident, self.qualify(ref))
