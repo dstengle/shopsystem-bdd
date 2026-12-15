@@ -5,9 +5,9 @@ The Givens are kept; the When builds batches_world's batch and its two reviews t
 first (`work batch review`, `brief`, the reviewer's reply saved at its findings file, `reviewed`) raises `f1`, a `fix
 now` finding on the batch's in-batch item, a commit on the item's branch cites it (`Finding: f1`), so it is
 corrected, and the second, the scenario's review, answers `- f1: fixed` under `## Earlier findings`. The conclusion's
-When (r316) leaves the second review's reply at its findings file and runs `work batch advance --json`, which concludes
-it; the monitor's (r317) concludes it with `work batch reviewed`, then runs `work batch status --json`. The Thens read
-`f1`, the scenario's review finding, in the step's `review findings` or the read form's."""
+When (r316) leaves the second review's reply at its findings file and concludes it with `work batch reviewed --json`;
+the monitor's (r317) concludes it with `work batch reviewed`; each then runs `work batch status --json`. The Thens read
+`f1`, the scenario's review finding, in the read form's `review findings`."""
 import json
 import sys
 
@@ -91,14 +91,13 @@ def _confirming(step):
 
 @first("WhenHappens", "complete")
 def concludes(step):
-    """`the reviews service completes the request to conclude the review r1`: `work batch advance --json`, which
-    concludes the second review."""
+    """`the reviews service completes the request to conclude the review r1`: `work batch reviewed --json`, which
+    concludes the second review, then the batch's review findings as `work batch status --json` reads them."""
     if not mine(step):
         return False
     n = _confirming(step)
-    done = json.loads(_run(step, "advance", n, "--json").stdout)["content"]
-    assert any(t.startswith("review change: shop work batch reviewed %s" % n) for t in done["steps taken"]), done
-    world(step)["findings"] = done["review findings"]
+    assert json.loads(_run(step, "reviewed", n, "--json").stdout)["outcome"] == "done", step.text
+    world(step)["findings"] = json.loads(_run(step, "status", "--json", n).stdout)["content"]["batch"]["review findings"]
 
 
 @first("WhenRuns", "`work batch status`")
@@ -119,13 +118,13 @@ def _f1(step):
 
 @first("ThenDoes", "set")
 def sets_status(step):
-    """`the batches service sets the status of the review finding r2 to `fixed``: the step's `review findings` gives
-    `f1` the status."""
+    """`the batches service sets the status of the review finding r2 to `fixed``: the read form's `review findings`
+    gives `f1` the status."""
     if not mine(step):
         return False
     found = _f1(step)
     assert found["status"] == step.values[-1].strip("`"), (step.text, found)
-    assert found["item"] == B.ident(T.OWN_IN), (step.text, found)
+    assert found["cites"] == [B.ident(T.OWN_IN)], (step.text, found)
 
 
 @first("ThenK_A", "review finding")

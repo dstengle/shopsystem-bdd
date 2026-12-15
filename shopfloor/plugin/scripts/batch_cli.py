@@ -46,15 +46,9 @@ def add_parsers(sub):
                     ).add_argument("batch")
     cmds.add_parser("next", help="the next step of a batch for its driver: its instruction and the task, brief, "
                                  "review folder or finding it is about").add_argument("batch")
-    s = cmds.add_parser("advance", help="take every step of a batch that needs no subagent and no judgement (resume, "
-                                        "done, review, brief, reviewed, abandon), then print the first step that does, as next does")
-    s.add_argument("batch")
-    s.add_argument("--question", nargs=2, action="append", default=[], metavar=("TASK", "QUESTION"),
-                   help="an implementer's open question on its task (or on a finding's item): the item parked with it "
-                        "first (repeatable)")
-    s = cmds.add_parser("run", help="run a batch (batches.run): resume it and take every step that needs no subagent and "
-                                   "no judgement, then print the first step that does, as work batch advance does; done once "
-                                   "the batch awaits its merge, refused once it is abandoned")
+    s = cmds.add_parser("run", help="run a batch (batches.run): resume it while it builds, or brief its review while it "
+                                   "is in review, then print its next step, as next does; done once the batch awaits its "
+                                   "merge, refused once it is abandoned")
     s.add_argument("batch", help="the batch to run, as batch-<n>")
     s.add_argument("--graph-runner", action="store_true", help="take the batch to its end with batches.run's own "
                    "graph, compiled for the batch's base revision, and reply with the outcome the graph ends with; "
@@ -207,22 +201,17 @@ def next_step(args):
     return batch_next.cmd_next(args)
 
 
-def advance(args):
-    import batch_advance
-    return batch_advance.cmd_advance(args)
-
-
 def run(args):
     """`work batch run <batch>`: the batch run's entry, whose first request resumes a building batch (batches r325) and briefs one in review (r326), done once
     the batch awaits its merge and refused once it is abandoned (r282, r337). With `--graph-runner`, batches.run's
     graph takes the batch to its end (r420-r422, r455-r457, batch_graph_run), but for a batch it has nothing to do on."""
-    import batch_advance
+    import batch_run
     if args.graph_runner:
         import batch_graph_run
         found = batch_graph_run.cmd_run(args)
         if found is not None:
             return found
-    return batch_advance.cmd_run(args)
+    return batch_run.cmd_run(args)
 
 
 def end(args):
@@ -238,7 +227,7 @@ def route(args):
 def cmd_batch(args):
     return {"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
             "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen, "next": next_step,
-            "advance": advance, "run": run, "route": route, "end": end, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
+            "run": run, "route": route, "end": end, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
 
 
 COMMANDS = {"batch": cmd_batch}

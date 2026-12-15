@@ -1,20 +1,18 @@
 """Handlers of batches' lines of a task's refused finishes in a row (r290, i1330): the item of a task whose finish is
 refused a third time in a row parked, naming the reason (the repair at most twice: batches_handlers_route_repair).
 Each `the task t1 has the refused finish r2` is one refusal in a row of the task's finish, the last of them the When's:
-batches_handlers_driven's When runs `work batch advance --json` once for each before it over its batch whose tests
-fail (one reason), then once more. Here the park and the reason it names, which
-the advance takes itself (`park item`) and batch.js passes on in its result."""
+batches_handlers_driven's When runs `work batch done --json` once for each over its batch whose tests fail (one
+reason), then routes the last refusal (`work batch route --from batches.finish --outcome refused`). Here the park the
+route requests and the reason its question names."""
 import sys
 
 import batch_refusals
-from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
 GROUPS = {"g290"}
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
 def mine(step):
@@ -47,7 +45,7 @@ def introduced(step):
 @first("GivenDoes", "has")
 def has(step):
     """`the task t1 has the refused finish r2`: one more refusal in a row of the task's finish; `the refused finish r1
-    has the reason r2`: the reason of the latest, the When's, which the advance gives (batch_refusals' `reason`)."""
+    has the reason r2`: the reason of the latest, the When's, which `work batch done` keeps (batch_refusals' `reason`)."""
     if not mine(step):
         return False
     (k1, _), (k2, n2) = parts(step)
@@ -61,39 +59,33 @@ def has(step):
 
 
 def _reason(step):
-    """The reason of the task's refusals in a row: that of each refused advance before the When's, one and the same."""
-    earlier = world(step).get("earlier") or []
-    assert earlier and all(s["instruction"] == "finish task" and s["refused"] for s in earlier), (step.text, earlier)
-    found = {batch_refusals.reason(s["refused"], s.get("failed tests") or ()) for s in earlier}
-    assert len(found) == 1 and next(iter(found)), (step.text, found)
-    return found.pop()
+    """The reason of the task's refusals in a row, as `work batch done` kept it: one and the same each time."""
+    batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
+    found = batch_refusals.kept(step.repo, "%s-%s" % (batch, T.task_id(step, "t1")))
+    assert found["reason"] and found["count"] == len(world(step)["refused finishes"]), (step.text, found)
+    return found["reason"]
 
 
 @first("ThenDoes", "park")
 def parks(step):
-    """`the driver parks the item i1`: after the task's two refusals repaired, the advance took `work batch park` of
-    the item at the third, the item `needs-input` with the refusal's reason as its question."""
+    """`the driver parks the item i1`: at the task's third refused finish in a row the route requests the park of the
+    item, by r290, and nothing else."""
     if not mine(step):
         return False
-    found = world(step)["step"]
-    b = B.ident(step.names[-1])
-    park = [t for t in found["steps taken"] if t.startswith("park item: shop work batch park %s %s " % (
-        T.batch_name(step, next(iter(step.context["given"]["batch"]))), b))]
-    assert park, (step.text, found)
-    assert B.status_of(step, b) == "needs-input", (step.text, found)
-    world(step)["park"] = park[0]
+    found = world(step)["response"]
+    assert found["outcome"] == "returned", (step.text, found)
+    requested = found["content"]["requests"]
+    assert [(r["operation"], r["item"], r["lines"]) for r in requested] == [
+        ("batches.park", B.ident(step.names[-1]), ["batches#r290"])], (step.text, found)
+    world(step)["park"] = requested[0]["question"]
 
 
 @first("ThenDoes", "name")
 def names(step):
-    """`the driver names the reason r2`: the park's question, the item's question, names the reason of the refusals,
-    and batch.js passes each park the advance took on in its result."""
+    """`the driver names the reason r2`: the park's question names the reason of the refusals in a row and their
+    count."""
     if not mine(step):
         return False
-    reason = _reason(step)
-    assert reason in world(step).get("park", ""), (step.text, reason, world(step).get("park"))
-    item = (step.repo / B.item_rel(step.context, "i1")).read_text()
-    assert reason in item, (step.text, reason, item)
-    source = WORKFLOW.read_text(encoding="utf-8")
-    assert "startsWith('park item: ')" in source and "parked" in source, (
-        step.text, "batch.js does not pass on the parks the advance took")
+    reason, question = _reason(step), world(step).get("park", "")
+    assert reason in question and " %d times in a row" % len(world(step)["refused finishes"]) in question, (
+        step.text, reason, question)

@@ -1,6 +1,6 @@
 """The shaping workflow, plugin/workflows/shape.js (b1160): a Workflow tool script that shapes several items at once,
-one `shopfloor:item-shaper` agent per item in parallel; checked by reading it, as test_batch_workflow.py reads
-batch.js, and shaping-items' "Shaping several items at once" starts it."""
+one `shopfloor:item-shaper` agent per item in parallel; checked by reading it, and shaping-items' "Shaping several
+items at once" starts it."""
 import re
 
 from plumbing import plugin_home

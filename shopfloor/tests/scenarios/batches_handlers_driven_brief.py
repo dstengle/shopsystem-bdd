@@ -12,14 +12,12 @@ import sys
 from pathlib import Path
 
 import batch_driving
-from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
 GROUPS = {"g283", "g284", "g285", "g326"}
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
 def mine(step, *groups):
@@ -149,13 +147,14 @@ def runs(step):
 
 @first("ThenDoes", "brief")
 def run_briefs(step):
-    """`the driver briefs the batch b1`, of a run of the batch in review: the run's first request was `work batch
-    brief`, its brief for the batch branch's head, and `work batch route` routes the run's entry to the brief (r326)."""
+    """`the driver briefs the batch b1`, of a run of the batch in review: the run wrote the brief of its next review
+    for the batch branch's head, its step the review of it, and `work batch route` routes the run's entry to the brief
+    (r326)."""
     if not mine(step, "g326"):
         return False
     found, n = _step(step), _batch(step)
-    assert found["steps taken"][:1] == ["review change: shop work batch brief %s" % n], (step.text, found)
-    brief = Path(found["review folder"] or "") / "brief.md"
+    assert found["instruction"] == "review change" and found["review folder"], (step.text, found)
+    brief = Path(found["review folder"]) / "brief.md"
     assert brief.is_file() and "\nHead: %s\n" % _head(step) in brief.read_text(encoding="utf-8"), (step.text, found)
     routed = world(step)["routed"]["requests"]
     assert [(r["operation"], r["batch"], r["lines"]) for r in routed] == [
@@ -178,12 +177,6 @@ def _head(step):
     return T.git(step, "rev-parse", _batch(step)).strip()
 
 
-def _dispatches(instruction, call):
-    """Whether batch.js's loop dispatches the step `instruction` to its function `call`."""
-    return any("step.instruction === '%s'" % instruction in line for line in WORKFLOW.read_text(
-        encoding="utf-8").splitlines() if "await %s(step" % call in line)
-
-
 @first("ThenDoes", "brief")
 def then_briefs(step):
     """`the driver briefs the batch b1`: once the submit opened the pull request, the route requested the batch's
@@ -197,14 +190,13 @@ def then_briefs(step):
 @first("ThenDoes", "review")
 def then_reviews(step):
     """`the driver reviews the proposed change p1`: the brief written, the route requested the review of the batch's
-    pull request (r285), which batch.js dispatches to pr-reviewer."""
+    pull request (r285)."""
     if not mine(step, "g285"):
         return False
     found = _routed(step, "reviews.review", "batches#r285")
     want = T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request")
     assert want and found["change"] == want, (step.text, found, want)
     assert _brief(step).is_file(), step.text
-    assert _dispatches("review change", "review"), (step.text, "batch.js does not review a proposed change")
 
 
 @first("ThenDoes", "has")

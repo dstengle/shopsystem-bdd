@@ -1,9 +1,9 @@
 """The prompt of each agent operation of batches.run in a graph `spec compile --target langgraph` writes (decision 0193,
-i1388): a template per operation copied from the texts of the batch workflow, workflows/batch.js, so that a run's agents
-are asked as the workflow's are, and a run of the graph compares drivers, not prompts. Embedded in the graph's
-source before langgraph_nodes' by langgraph_source, so that it imports no module of the plugin.
+i1388): a template per operation, first copied from the texts of the batch workflow that work batch advance drove
+(retired with it, i1630). Embedded in the graph's source before langgraph_nodes' by langgraph_source, so that it
+imports no module of the plugin.
 
-implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
+implementers.build is asked as its build brief; implementers.repair as its `repair` after a refused
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
 through a merge of another task's branch to merge again, or failed tests, by the refusal's reason), failed tests of no
 item with each one's failure and the batch brief (batches r460), those the tasks break together in words of its own
@@ -14,7 +14,7 @@ graph-runner r29), where a reviewer is asked again, with the brief its next requ
 of the reply it mends alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
 files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed tests
 only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node run
-it follows, the context folder and the person's live directives (`PROMPT_RULES`, batch.js's RULES) and what the node's
+it follows, the context folder and the person's live directives (`PROMPT_RULES`) and what the node's
 grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read, Grep and Glob, Edit
 and Write, files read in slices, i1444; each read-only tool granted, Read, Grep, Glob, grep, sed -n or head, named as
 one to combine with others in one call, `prompt_lookups`, decision 0199), and ends by asking for the reply in prose
@@ -30,7 +30,7 @@ PROMPT_SLICES = (     # the slice rule (graph-runner r29), an implementer's in P
     "Keep your context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, "
     "-B or -C context, or files_with_matches first), then Read only those lines with offset and limit; never Read a "
     "whole file over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
-PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419): no batch.js text
+PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419)
     "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
     "call, or the read-only lookups your grants name below; no compound command (no &&, ;, | or a subshell) but one "
     "joining those lookups, and no cd (give absolute paths, and git -C <folder>); files read with the Read, Grep and "
@@ -92,7 +92,7 @@ PROMPTS = {
     "settle": (
         "You fix task {task} of {batch} (item {item}, branch {branch}) in its worktree (`git worktree list`, "
         "run from {root}, prints it). {what} Run only the tests your change reaches; never work batch review, never "
-        "the whole suite: advance submits the batch once you are done.\n\n{rules}\n\n"
+        "the whole suite: the run submits the batch once you are done.\n\n{rules}\n\n"
         "Reply with what you did and your commits, or with one question."),
     "merge": (
         "Its branch conflicts with {merge} in {files}: merge {merge} into {branch} and settle each file but a feature file "
@@ -121,7 +121,7 @@ PROMPTS = {
         "Reply with what you fixed and your commits, or with one question."),
     "review": "{brief}",
 }
-PROMPT_MEND = (     # the slips alone, in the session that gave the reply: no batch.js text (review-guarantees r22, i1494)
+PROMPT_MEND = (     # the slips alone, in the session that gave the reply (review-guarantees r22, i1494)
     "Your reply was refused: it slips from the findings form or from the change it reviews. Each slip in it:\n\n"
     "{slips}\n\nReply once more with the whole findings file, starting at `## Verdict` and nothing before or after it: "
     "every finding you gave, each slip mended. Read nothing again and run nothing. A finding about a file or a line the "
@@ -140,7 +140,7 @@ PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request 
 PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item)"     # repair's `refused finish`
 PROMPT_REPLY = ("\n\nWrite that reply as text, for the person to read, then give your outcome: `done` when you are "
                 "done, or `refused` with the reason `open question` and your one open question as its question.")
-PROMPT_TOGETHER = (     # a repair's, of tests the tasks break together (batches r461, i1560): no batch.js text
+PROMPT_TOGETHER = (     # a repair's, of tests the tasks break together (batches r461, i1560)
     "The whole-suite run of work batch review failed on {merge}, the batch's branch with every task's branch merged: "
     "fix the failed tests {failed}. Run alone on each task's own branch, one of them or more failed on none, so the "
     "tasks' changes break it together, and its repair is yours, the last task's: run each on {branch} first, where one "
@@ -171,7 +171,7 @@ def prompt_failed(because, request):
 
 
 def prompt_times(request):
-    """batch.js's count of a repair's refused finishes in a row, said from the second (the request's `refused
+    """The count of a repair's refused finishes in a row, said from the second (the request's `refused
     finish`)."""
     count = request.get("refused finish") or 0
     return PROMPT_TIMES.format(count=count) if isinstance(count, int) and count > 1 else ""
