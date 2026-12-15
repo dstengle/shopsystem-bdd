@@ -94,17 +94,17 @@ def test_shape_keeps_its_note(backlog_repo):
     assert backlog_items.find(backlog_repo, "b1").sections["Notes"] == "the lines are drafted"
 
 
-def test_send_back_keeps_the_question_and_refine_answers_it(backlog_repo):
-    """i1631: the question a refined item is sent back with kept under ## Question; refining the idea again with the
-    context the person gave moves it under ## Answers with the note, and the note under ## Notes."""
+def test_send_back_keeps_the_question_and_refine_keeps_it_as_found(backlog_repo):
+    """i1631: the question a refined item is sent back with kept under ## Question; refining the idea again sets
+    `refined` and keeps the item (r165): the note under ## Notes, ## Question as it was and no ## Answers written."""
     write_item(backlog_repo, "b1", status="refined")
     assert work(backlog_repo, "send-back", "b1", "--question", "Which lines?").returncode == 0
     item = backlog_items.find(backlog_repo, "b1")
     assert item.status == "idea" and item.question.strip() == "Which lines?"
     assert work(backlog_repo, "refine", "b1", "--note", "Every line of the file.").returncode == 0
     item = backlog_items.find(backlog_repo, "b1")
-    assert item.status == "refined" and "Question" not in item.sections
-    assert item.sections["Answers"] == "- Q: Which lines?\n  A: Every line of the file."
+    assert item.status == "refined" and item.sections["Question"].strip() == "Which lines?"
+    assert "Answers" not in item.sections
     assert item.sections["Notes"] == "Every line of the file."
 
 

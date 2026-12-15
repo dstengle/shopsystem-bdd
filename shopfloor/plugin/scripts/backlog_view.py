@@ -61,7 +61,7 @@ def rank_key(its):
 
 
 def first_line(item):
-    question = item.question if item.status in ("needs-input", "idea") else None     # an idea sent back (i1631)
+    question = item.question if item.status == "needs-input" else None
     return question.strip().splitlines()[0] if question and question.strip() else None
 
 

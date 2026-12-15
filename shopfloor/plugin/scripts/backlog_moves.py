@@ -102,24 +102,16 @@ def shape(root, name, note=None):
 
 
 def refine(root, name, note):
-    """`idea` -> `refined` (items r165), the note that says the context it now holds under ## Notes, and the question
-    it was sent back with, if any, kept answered by it under ## Answers; an item that is not `idea` refused, naming it
-    (r153), and no note refused, naming the option (r154)."""
+    """`idea` -> `refined` (items r165), the note that says the context it now holds under ## Notes, the rest of the
+    item kept as it was; an item that is not `idea` refused, naming it (r153), and no note refused, naming the option
+    (r154)."""
     if note is None:
         item = find(root, name)
         if item.status == "idea":
             raise Refused("work refine: %s takes a note, the --note option, saying the context it holds" % label(item),
                           reason="no note", names=["note"])
     note = text_line(note, "note") if note is not None else None
-
-    def write(item):
-        add_note(item, note)
-        question = item.sections.pop("Question", None)
-        if question:
-            pair = "- Q: %s\n  A: %s" % (" ".join(question.split()), note)
-            had = item.sections.get("Answers")
-            item.sections["Answers"] = "%s\n%s" % (had, pair) if had else pair
-    return move(root, name, "work refine", write, reason="item not an idea")
+    return move(root, name, "work refine", lambda item: add_note(item, note), reason="item not an idea")
 
 
 def send_back(root, name, question):
