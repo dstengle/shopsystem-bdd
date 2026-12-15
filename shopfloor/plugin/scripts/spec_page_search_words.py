@@ -5,8 +5,11 @@ A word matches whole, in capitals or not: `graph` matches neither `paragraph` no
 four or more, matches its other forms too, those English makes with -s, -ed and -ing: `remove`, `removes`, `removed` and
 `removing` each match all four, `note` and `notes` each other, `entry` and `entries`, `stop` and `stopped`. Its forms are
 those of each word it may itself be a form of, by its spelling alone; a guess that is no word (`remov`) finds nothing, and
-one that would be another word is not made (`noted` is not of `not`, whose own form would double its t). Any other word, an
-artifact name with a number or a mark in it, a number, a word of three letters or fewer, matches only as it is written."""
+one that would be another word is not made (`noted` is not of `not`, whose own form would double its t). A word of OWN, one
+English spells as a form of another it has nothing to do with, is neither a form of that word nor one of its forms:
+`news` and `new`, `evening` and `even`, `being` and `bee` do not match each other, while `evening` and `evenings` do. Any
+other word, an artifact name with a number or a mark in it, a number, a word of three letters or fewer, matches only as it
+is written."""
 import os.path
 import re
 
@@ -15,6 +18,8 @@ BASE = 3        # the letters of a word another may be a form of
 HISSED = re.compile(r"(?:[sxzo]|[cs]h)$")       # a word that takes -es
 SHUT = re.compile(r"[^aeiouy]*[aeiouy][^aeiouwxy]")     # a word of one short vowel and a last consonant: its -ed doubles it
 DOUBLING = re.compile(r"(?:^|[^aeiou])[aeiouy][^aeiouwxy]$")
+# words of their own spelled as a form of another: news of new, evening of even, being of bee, need of nee
+OWN = frozenset({"news", "being", "evening", "morning", "ceiling", "during", "need", "seed", "feed", "speed"})
 
 
 def words_of(phrase):
@@ -24,8 +29,10 @@ def words_of(phrase):
 
 
 def bases(word):
-    """The words `word` may be a form of, itself the first."""
+    """The words `word` may be a form of, itself the first: itself alone for a word of OWN."""
     out = [word]
+    if word in OWN:
+        return out
     if word.endswith("s") and not word.endswith(("ss", "us", "is")):
         out.append(word[:-1])
         if word.endswith("ies"):
@@ -47,7 +54,7 @@ def bases(word):
 
 
 def made(base):
-    """The forms of the word `base`, itself the first."""
+    """The forms of the word `base`, itself the first, none of them another word of OWN."""
     stem = base.removesuffix("e")
     out = [base, base + "s", stem + "ed", stem + "ing", base + "ing"]
     if HISSED.search(base):
@@ -56,7 +63,7 @@ def made(base):
         out += [base[:-1] + "ies", base[:-1] + "ied"]
     if DOUBLING.search(base):
         out += [base + base[-1] + "ed", base + base[-1] + "ing"]
-    return out
+    return [base, *(form for form in out[1:] if form not in OWN)]
 
 
 def forms(word):
