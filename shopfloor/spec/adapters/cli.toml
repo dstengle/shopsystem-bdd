@@ -2758,6 +2758,11 @@ requirements = [
   "pages#r49: While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.",
   "pages#r50: While an item holds a requirement and the item cites a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.",
   "pages#r51: While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.",
+  "pages#r52: When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.",
+  "pages#r53: While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.",
+  "pages#r54: While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.",
+  "pages#r55: While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.",
+  "pages#r56: While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }

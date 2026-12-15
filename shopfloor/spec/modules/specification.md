@@ -896,4 +896,6 @@ object product feature id form kind of artifact
 use case product.declare feature: adds product feature
 
 use case product.drop feature: removes product feature
+
+object nothing waits on the person kind of text
 ```
