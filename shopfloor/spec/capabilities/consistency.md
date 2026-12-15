@@ -265,3 +265,6 @@ The requirements examined together: contradictions, what a line adds over the ot
 ### [g68] spec logic names holds-exactly for a line that says one restriction twice
 - [r68] While a requirement of a capability repeats a restriction, when the person examines this specification, the specification service shall return `L2`, the requirement and a finding that uses `holds-exactly` and complete the request.
 
+### [g69] spec logic reads holds-exactly whose things have a relative clause and a whose clause
+- [r69] While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+

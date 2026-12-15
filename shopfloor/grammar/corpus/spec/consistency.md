@@ -1293,3 +1293,22 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
     return(e4, subject: x6, object: x8)
     complete(e5, subject: x6, object: x10)
 ```
+
+## r69
+From: i1636 r69.
+
+```reading
+While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+shall [x3: thing `holds-exactly` (parameter), x4: thing `rc-object` (parameter), x5: thing `rc-whose` (parameter), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+  when
+    request(e1, specification.examine, subject: x6, object: x7)
+    param(e1, capability, x2)
+  response [x9: translation]
+    of(x9, x1)
+    return(e2, subject: x8, object: x9)
+```

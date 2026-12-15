@@ -309,7 +309,7 @@ a condition that does not hold
 - Since: b240
 - Form: <subject> does not <verb> ...; ... is not <value>
 - Functions: `PNeg`
-- Cited by: consistency#r26, scenarios#r24, scenarios#r31, scenarios#r32
+- Cited by: consistency#r26, scenarios#r24, scenarios#r31, scenarios#r32, scenarios#r57
 - Example and its reading:
 
 ```construct
@@ -480,7 +480,7 @@ a relative clause whose object is the noun
 - Since: b240
 - Form: <noun> that <subject> <verb>
 - Functions: `k_\w+_Gapped_k_\w+|g_\w+|r\d+_\w+_Gap`
-- Cited by: consistency#r24, scenarios#r20, scenarios#r48, scenarios#r50
+- Cited by: consistency#r24, consistency#r69, scenarios#r20, scenarios#r48, scenarios#r50, scenarios#r57
 - Example and its reading:
 
 ```construct
@@ -503,7 +503,7 @@ a relative clause on the noun's attribute
 - Since: b240
 - Form: <noun> whose <attribute> is <value>
 - Functions: `t_[a-z0-9_]+_\d+_Whose_k_\w+`
-- Cited by: no line
+- Cited by: consistency#r69, scenarios#r57
 - Example and its reading:
 
 ```construct
@@ -1414,7 +1414,7 @@ a state: every one that P is held and no one that is not P is, by a relation row
 - Since: b274
 - Form: <np> holds exactly the <nouns> that|whose ...
 - Functions: `r\d+_\w+_Exactly`
-- Cited by: consistency#r18, consistency#r24, consistency#r30, consistency#r33, consistency#r68, scenarios#r15, scenarios#r20, scenarios#r30, scenarios#r31, scenarios#r32
+- Cited by: consistency#r18, consistency#r24, consistency#r30, consistency#r33, consistency#r68, consistency#r69, scenarios#r15, scenarios#r20, scenarios#r30, scenarios#r31, scenarios#r32, scenarios#r57
 - Example and its reading:
 
 ```construct

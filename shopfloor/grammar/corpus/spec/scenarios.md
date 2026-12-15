@@ -1025,3 +1025,23 @@ shall [x3: agent the person (constant), x5: service the scenarios service (const
     of(x6, x2)
     keep(e2, subject: x5, object: x6)
 ```
+
+## r57
+From: i1636 r57.
+
+```reading
+While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.
+shall [x3: thing `holds-exactly` (parameter), x4: thing `rc-object` (parameter), x5: thing `rc-whose` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant), x11: thing `not-condition` (parameter)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+  when [x7: feature]
+    of(x7, x2)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response [x9: scenario, x10: step]
+    of(x10, x9)
+    use(subject: x10, object: x11)
+    keep(e2, subject: x8, object: x9)
+```

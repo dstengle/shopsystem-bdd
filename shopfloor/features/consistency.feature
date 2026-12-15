@@ -999,3 +999,16 @@ Feature: Consistency
     And the specification service returns the finding f1
     And the finding f1 uses `holds-exactly`
     And the specification service completes this request
+
+  @g69 @r69
+  Scenario: spec logic reads holds-exactly whose things have a relative clause and a whose clause
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `holds-exactly`
+    And the requirement r1 uses `rc-object`
+    And the requirement r1 uses `rc-whose`
+    And a translation t1
+    And the requirement r1 has the translation t1
+    When the person examines this specification with the capability c1
+    Then the specification service returns the translation t1
