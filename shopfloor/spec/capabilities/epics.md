@@ -8,7 +8,6 @@ module: tracking
 specifies: service epics
 language: codified-2
 retired: []
-unbuilt: [r42]
 ---
 
 # Epics

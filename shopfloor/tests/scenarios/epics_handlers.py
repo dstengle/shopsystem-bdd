@@ -169,8 +169,8 @@ def follow_up(step):
     follow-up twice); the follow-up is the item it wrote, `iN` of its `iN idea` line, and the epic acted on the one
     that holds the item."""
     follow, source = next(n for n in step.names if n.startswith("f")), E.world(step)["items"][0]
-    E.world(step)["acted"] = next(E.epic_name(n) for n, had in E.world(step)["epics"].items()
-                                  if source in had["items"])
+    E.world(step)["acted"] = next((E.epic_name(n) for n, had in E.world(step)["epics"].items()
+                                   if source in had["items"]), None)     # in no epic (r42)
     done = E.run(step, "follow-up", "Title of the follow-up %s" % follow, "--from", E.item_name(source))
     written = E.re.match(r"([ib]\d+) ", done.stdout)
     if written:

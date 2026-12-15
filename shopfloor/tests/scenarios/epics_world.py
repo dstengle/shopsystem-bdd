@@ -105,7 +105,8 @@ def write_item(step, name, status=None):
     deps = [world(step)["deps"][d] for d in world(step)["needs"].get(name, ()) if world(step)["deps"].get(d)]
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
                                status or world(step)["statuses"].get(name) or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps),
-                               capability=world(step)["capabilities"].get(name))
+                               capability=world(step)["capabilities"].get(name),
+                               feature=world(step).get("features", {}).get(name))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))
