@@ -46,14 +46,17 @@ def _tokens(usage):
             usage["output_tokens"])
 
 
-def requests_of(directory):
+def requests_of(directory, since=None):
     """Every distinct request of every `*.jsonl` under `directory`, by time: a request written in several rows counted
-    once (across files too), each token field the maximum over its rows, its time the earliest. A missing directory gives []."""
+    once (across files too), each token field the maximum over its rows, its time the earliest. A missing directory gives [].
+    With `since` (a time), a transcript last written before it is passed over: it holds no request after it (i1622)."""
     found = {}
     if not Path(directory).is_dir():
         return []
     for path in sorted(Path(directory).rglob("*.jsonl")):
         try:
+            if since is not None and path.stat().st_mtime < since.timestamp():
+                continue
             rows = list(assistant_rows(path))
         except OSError:
             continue                        # cannot be opened: named by `unreadable` (b1114)
