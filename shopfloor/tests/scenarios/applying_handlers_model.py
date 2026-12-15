@@ -52,10 +52,11 @@ RETIRES = {"g56": ("- model line `event a note is added: raised by notes.add` in
            # one operation of notes' service retired, its table with it (g74, i1638)
            "g74": ("- model line `operation notes.pin` in notes", (MODEL, "  operation pin(note)"))}
 # notes' operation `pin` that no line requests, written over two lines, its term and its table (g74)
-PINNED = ("  operation pin(note)\n    outcomes: done\n", "- **pin** (verb, action) → operation notes.pin. Forms: pins, "
-          "pinned. Frame: <actor> pins <note>.",
-          '[operations."notes.pin"]\ncommand = "notes pin"\n[operations."notes.pin".parameters]\nnote = { positional '
-          '= 1, example = "n1" }\n')
+PINNED = ("  operation pin(note)\n    outcomes: done\n",
+          ("- **pin** (verb, action) → operation notes.pin. Forms: pins, "
+           "pinned. Frame: <actor> pins <note>."),
+          ('[operations."notes.pin"]\ncommand = "notes pin"\n[operations."notes.pin".parameters]\nnote = { positional '
+           '= 1, example = "n1" }\n'))
 WORLDS = {}
 
 
