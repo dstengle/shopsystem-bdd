@@ -1105,3 +1105,83 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
       for(x6, x1)
       return(e2, subject: x5, object: x6)
 ```
+
+## r63
+From: i1624 r63.
+
+```reading
+While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.
+shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: epic, x2: item, x3: product feature]
+    status(x1) = `started`
+    in(x2, x1)
+    move forward(subject: x2, object: x3)
+  when
+    request(e1, pages.open work page, subject: x4, object: x5)
+  response [x7: link, x8: number, x10: number, x12: number]
+    return(e2, subject: x6, object: x1)
+    for(x7, x3)
+    return(e3, subject: x6, object: x7)
+    number x8 of [x9: item]
+      move forward(subject: x9, object: x3)
+    return(e4, subject: x6, object: x8)
+    number x10 of [x11: item]
+      move forward(subject: x11, object: x3)
+      status(x11) = `delivered`
+    return(e5, subject: x6, object: x10)
+    number x12 of [x13: item]
+      move forward(subject: x13, object: x3)
+      status(x13) = `in-batch`
+    return(e6, subject: x6, object: x12)
+```
+
+## r64
+From: i1624 r64.
+
+```reading
+While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward a product feature, when the person opens the work page, the pages service shall return the item, the epic that holds the item and the product feature that the item moves forward.
+shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: epic, x2: item, x3: product feature]
+    status(x1) = `started`
+    in(x2, x1)
+    not
+      status(x2) = `delivered`
+    not
+      status(x2) = `refused`
+    not
+      status(x2) = `withdrawn`
+    move forward(subject: x2, object: x3)
+  when
+    request(e1, pages.open work page, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x2)
+    in(x2, x1)
+    return(e3, subject: x6, object: x1)
+    move forward(subject: x2, object: x3)
+    return(e4, subject: x6, object: x3)
+```
+
+## r65
+From: i1624 r65.
+
+```reading
+While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward no product feature, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
+shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: epic, x2: item]
+    status(x1) = `started`
+    in(x2, x1)
+    not
+      status(x2) = `delivered`
+    not
+      status(x2) = `refused`
+    not
+      status(x2) = `withdrawn`
+    not [x3: product feature]
+      move forward(subject: x2, object: x3)
+  when
+    request(e1, pages.open work page, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x2)
+    in(x2, x1)
+    return(e3, subject: x6, object: x1)
+```

@@ -788,6 +788,7 @@ object link
   relations: for → old number (one)
   relations: marks → purpose (one, optional)
   relations: for → quote | design-decision | review (one)
+  relations: for → product feature (one)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
