@@ -1113,26 +1113,6 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
 
-  @g79 @r79
-  Scenario: A session that starts is told every item not delivered, refused or withdrawn within the names limit
-    Given an item i1
-    And the status of the item i1 is not `delivered`
-    And the status of the item i1 is not `refused`
-    And the status of the item i1 is not `withdrawn`
-    And the item i1 does not overflow the names limit
-    And a session s1
-    And a title t1
-    And the item i1 has the title t1
-    And a title t2
-    And the item i1 has the title t2
-    And a title t3
-    And the item i1 does not have the title t3
-    When the session s1 starts
-    Then the backlog service notifies the session s1 of the item i1
-    And the backlog service notifies the session s1 of the title t1
-    And the backlog service notifies the session s1 of the title t2
-    And the backlog service does not notify the session s1 of the title t3
-
   @g80 @r80
   Scenario: A session that starts is not told of a delivered, refused or withdrawn item (case 1)
     Given an item i1
@@ -1999,18 +1979,6 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the operation o1
 
-  @g134 @r134
-  Scenario: A session that starts is told the names listing in place of an item past the names limit
-    Given an item i1
-    And the status of the item i1 is not `delivered`
-    And the status of the item i1 is not `refused`
-    And the status of the item i1 is not `withdrawn`
-    And the item i1 overflows the names limit
-    And a session s1
-    When the session s1 starts
-    Then the backlog service does not notify the session s1 of the item i1
-    And the backlog service notifies the session s1 of the names listing
-
   @g135 @r135
   Scenario: A readied item's line that an If line takes precedence over is named with every If line over it (case 1)
     Given an item i1
@@ -2250,3 +2218,105 @@ Feature: Items
     Then the backlog service returns the item i1
     And the epic e1 holds the item i1
     And the backlog service returns the epic e1
+
+  @g144 @r144
+  Scenario: A session that starts is told every shaped or ready item within the names limit (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 does not overflow the names limit
+    And a session s1
+    And a title t1
+    And the item i1 has the title t1
+    And a title t2
+    And the item i1 has the title t2
+    And a title t3
+    And the item i1 does not have the title t3
+    When the session s1 starts
+    Then the backlog service notifies the session s1 of the item i1
+    And the backlog service notifies the session s1 of the title t1
+    And the backlog service notifies the session s1 of the title t2
+    And the backlog service does not notify the session s1 of the title t3
+
+  @g144 @r144
+  Scenario: A session that starts is told every shaped or ready item within the names limit (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 does not overflow the names limit
+    And a session s1
+    And a title t1
+    And the item i1 has the title t1
+    And a title t2
+    And the item i1 has the title t2
+    And a title t3
+    And the item i1 does not have the title t3
+    When the session s1 starts
+    Then the backlog service notifies the session s1 of the item i1
+    And the backlog service notifies the session s1 of the title t1
+    And the backlog service notifies the session s1 of the title t2
+    And the backlog service does not notify the session s1 of the title t3
+
+  @g144 @r144
+  Scenario: A session that starts is told every shaped or ready item within the names limit (case 3)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And the item i1 does not overflow the names limit
+    And a session s1
+    And a title t1
+    And the item i1 has the title t1
+    And a title t2
+    And the item i1 has the title t2
+    And a title t3
+    And the item i1 does not have the title t3
+    When the session s1 starts
+    Then the backlog service notifies the session s1 of the item i1
+    And the backlog service notifies the session s1 of the title t1
+    And the backlog service notifies the session s1 of the title t2
+    And the backlog service does not notify the session s1 of the title t3
+
+  @g145 @r145
+  Scenario: A session that starts is told the names listing in place of a shaped or ready item past the names limit (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 overflows the names limit
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names listing
+
+  @g145 @r145
+  Scenario: A session that starts is told the names listing in place of a shaped or ready item past the names limit (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 overflows the names limit
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names listing
+
+  @g145 @r145
+  Scenario: A session that starts is told the names listing in place of a shaped or ready item past the names limit (case 3)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And the item i1 overflows the names limit
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names listing
+
+  @g146 @r146
+  Scenario: A session that starts is told the names listing in place of an idea, an item in a batch or an item that needs input (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names listing
+
+  @g146 @r146
+  Scenario: A session that starts is told the names listing in place of an idea, an item in a batch or an item that needs input (case 2)
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names listing

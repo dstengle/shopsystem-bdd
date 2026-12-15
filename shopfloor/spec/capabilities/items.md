@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134]
+unbuilt: [r144, r145, r146]
 ---
 
 # Items
@@ -256,9 +256,6 @@ declined, withdrawn, answered and listed.
 ### [g78] A shaped item whose requirement uses a term of a module the item imports is readied
 - [r78] While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
-### [g79] A session that starts is told every item not delivered, refused or withdrawn within the names limit
-- [r79] While an item is not `delivered`, `refused` or `withdrawn` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
-
 ### [g80] A session that starts is not told of a delivered, refused or withdrawn item
 - [r80] While an item is one of `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall not notify the session of the item.
 
@@ -403,9 +400,6 @@ declined, withdrawn, answered and listed.
 ### [g133] An item whose model line adds an operation it neither exposes nor withholds is not readied
 - [r133] While an item is `shaped` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation and the item does not hold the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
 
-### [g134] A session that starts is told the names listing in place of an item past the names limit
-- [r134] While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
-
 ### [g135] A readied item's line that an If line takes precedence over is named with every If line over it
 - [r135] While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement overrides another requirement and the requirement is in the item, when the person readies the item, the backlog service shall name the requirement and every requirement that overrides the requirement and complete the request.
 
@@ -432,4 +426,13 @@ declined, withdrawn, answered and listed.
 
 ### [g143] The backlog gives an item not yet delivered that moves no product feature forward under its epic alone
 - [r143] While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
+
+### [g144] A session that starts is told every shaped or ready item within the names limit
+- [r144] While the status of an item is one of `shaped`, `ready` or `needs-input` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
+
+### [g145] A session that starts is told the names listing in place of a shaped or ready item past the names limit
+- [r145] While the status of an item is one of `shaped`, `ready` or `needs-input` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
+
+### [g146] A session that starts is told the names listing in place of an idea, an item in a batch or an item that needs input
+- [r146] While the status of an item is one of `idea` or `in-batch`, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
 

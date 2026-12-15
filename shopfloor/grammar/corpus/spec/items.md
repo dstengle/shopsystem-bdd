@@ -1317,31 +1317,6 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
     initiates(e2, subject: x6, status(x1) = `ready`)
 ```
 
-## r79
-Retires: r29. From: b1121 r79.
-
-```reading
-While an item is not `delivered`, `refused` or `withdrawn` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
-shall [x2: agent the names limit (constant), x4: service the backlog service (constant)]
-  while [x1: item]
-    not
-      status(x1) = `delivered`
-    not
-      status(x1) = `refused`
-    not
-      status(x1) = `withdrawn`
-    not
-      overflow(subject: x1, object: x2)
-  when [x3: session]
-    start(e1, subject: x3)
-  response
-    notify(e2, subject: x4, object: x3, of: x1)
-    every [x5: title]
-      of(x5, x1)
-      scope
-        notify(e3, subject: x4, object: x3, of: x5)
-```
-
 ## r80
 From: b1121 r80.
 
@@ -2271,28 +2246,6 @@ shall [x4: domain model "the domain model of this bounded context" (indexical), 
     name(e3, subject: x7, object: x3)
 ```
 
-## r134
-Retires: r81. From: i1510 r134.
-
-```reading
-While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
-shall [x2: agent the names limit (constant), x4: service the backlog service (constant), x5: text the names listing (constant)]
-  while [x1: item]
-    not
-      status(x1) = `delivered`
-    not
-      status(x1) = `refused`
-    not
-      status(x1) = `withdrawn`
-    overflow(subject: x1, object: x2)
-  when [x3: session]
-    start(e1, subject: x3)
-  response
-    not
-      notify(e2, subject: x4, object: x3, of: x1)
-    notify(e3, subject: x4, object: x3, of: x5)
-```
-
 ## r135
 From: i1522 r135.
 
@@ -2486,4 +2439,73 @@ shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded
     return(e2, subject: x6, object: x2)
     in(x2, x1)
     return(e3, subject: x6, object: x1)
+```
+
+## r144
+Retires: r79. From: i1616 r144.
+
+```reading
+While the status of an item is one of `shaped`, `ready` or `needs-input` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
+shall [x2: agent the names limit (constant), x4: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `needs-input`
+    not
+      overflow(subject: x1, object: x2)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    notify(e2, subject: x4, object: x3, of: x1)
+    every [x5: title]
+      of(x5, x1)
+      scope
+        notify(e3, subject: x4, object: x3, of: x5)
+```
+
+## r145
+Retires: r134. From: i1616 r145.
+
+```reading
+While the status of an item is one of `shaped`, `ready` or `needs-input` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
+shall [x2: agent the names limit (constant), x4: service the backlog service (constant), x5: text the names listing (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `needs-input`
+    overflow(subject: x1, object: x2)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    not
+      notify(e2, subject: x4, object: x3, of: x1)
+    notify(e3, subject: x4, object: x3, of: x5)
+```
+
+## r146
+From: i1616 r146.
+
+```reading
+While the status of an item is one of `idea` or `in-batch`, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
+shall [x3: service the backlog service (constant), x4: text the names listing (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `in-batch`
+  when [x2: session]
+    start(e1, subject: x2)
+  response
+    not
+      notify(e2, subject: x3, object: x2, of: x1)
+    notify(e3, subject: x3, object: x2, of: x4)
 ```

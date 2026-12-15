@@ -209,7 +209,6 @@ module: tracking
 - **import** (verb, action) → operation drafting.import module. Forms: imports, imported. Frame: <actor> imports <module> into <item>.
 - **import** (verb, state) → relation item.imports. An item names a module that its batch adds to the imports of the module of the capability the item names it with. Forms: imports, imported. Frame: <item> imports <module>.
 - **the names limit** (proper noun) → object names limit. The number of items a session is told of by name when it starts, 50.
-- **overflow** (verb, state) → relation item.overflows. An item that is not delivered, refused or withdrawn overflows the names limit when at least the names limit of the items that are not delivered, refused or withdrawn come before it in the backlog's rank order. Forms: overflows, overflowed. Frame: <item> overflows <names limit>.
 - **report** (noun) → object report. A fault or a wish that a user of the plugin files outside the backlog, kept by the report's own host, whose record names the items linked to it. Plural: reports.
 - **status** (attribute) → attribute report.status. Whether the report still waits on this bounded context.
 - **open** (adjective) → value report.status open.
@@ -305,3 +304,4 @@ module: tracking
 - **cite** (verb, state) → relation item.cites. An item names, in its notes or its lines, a quote or a design-decision that it stands on. Forms: cites, cited. Frame: <item> cites <quote>. Frame: <item> cites <design-decision>.
 - **move forward** (verb, state) → relation item.moves forward. An item is placed under the one product feature its work brings nearer to done, from which the feature's progress is worked out (decision 0209). Forms: moves forward, moved forward. Frame: <item> moves forward <product feature>.
 - **place** (verb, action) → operation backlog.place feature. The person or a session names the product feature an item moves forward. Forms: places, placed. Frame: <actor> places <item> under <product feature>.
+- **overflow** (verb, state) → relation item.overflows. An item that is shaped or ready overflows the names limit when at least the names limit of the items that are shaped or ready come before it in the backlog's rank order. Forms: overflows, overflowed. Frame: <item> overflows <names limit>.
