@@ -6,7 +6,8 @@ and `needs` and, once it is reassigned, `earlier`, the bounded contexts that hel
 domain map (b642): a table `[subdomains."<id>"]` of each subdomain with its `type` and `serves`, and
 `[contexts."<id>"]` of each bounded context with its `addresses`, `shop`, none for a provider, the `jobs` assigned to
 it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675), and a table
-`[features."<id>"]` of each product feature with the jobs it `serves`, its `use_cases` and `queries` (i1611) (`render`,
+`[features."<id>"]` of each product feature with the jobs it `serves`, its `use_cases` and `queries` (i1611) and,
+once the person marks or unmarks it, its `mark` (i1632) (`render`,
 `read`); a product detail, any other key or table of the file, kept whole by `read` and written back by `render` after
 the parts of the form (b673, product r8-r10); a file that does not read refused naming it, and one whose parts are not
 of their types (its jobs no table of jobs, its actors no list of texts) refused as product not in the product form,
@@ -25,7 +26,7 @@ FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts", "features")
 # each table of tables of the form: its fields in order, and those that are lists of texts
 TABLES = {"jobs": (("actors", "statement", "needs", "earlier"), ("actors", "needs", "earlier")),
           "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs")),
-          "features": (("serves", "use_cases", "queries"),) * 2}
+          "features": (("serves", "use_cases", "queries", "mark"), ("serves", "use_cases", "queries"))}
 
 
 def _literal(value):
