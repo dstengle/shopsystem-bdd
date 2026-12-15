@@ -1,18 +1,17 @@
 """A review whose reply is outside the findings form, over batches.run's compiled graph (batches r451-r454, i1494), on
 batches_run_paths_testing's fixture batch, its first replies `unformed`: the first refused conclude has the same
 session's reviewer mend its reply, told the slips the refusal names, and the mended reply is concluded; a second in a
-row has a fresh reviewer read the change; a third ends the run refused (test_batches_run_carried_on). A mend that ends
-other than done is a failed one and has the change reviewed afresh, and a run killed at it is carried on by the batch
-workflow, which reviews afresh."""
+row has a fresh reviewer read the change. A mend that ends other than done is a failed one and has the change reviewed
+afresh."""
 import json
+import os
 
+import batch_driving
 import batch_refusals
 import langgraph_log
 import pytest
-from batch_findings import OUTSIDE
-from batches_run_paths_stubs import BATCH, Stop, carried_on, steps
+from batches_run_paths_stubs import BATCH, Stop
 from batches_run_paths_testing import World, compiled, run
-from test_batches_run_carried_on import one_session, taken_over  # noqa: F401  (one_session: an autouse fixture)
 
 CONCLUDE = "batch reviewed %s" % BATCH
 
@@ -20,6 +19,15 @@ CONCLUDE = "batch reviewed %s" % BATCH
 @pytest.fixture(scope="module")
 def source(tmp_path_factory):
     return compiled(tmp_path_factory.mktemp("compiled"))
+
+
+@pytest.fixture(autouse=True)
+def one_session(monkeypatch, tmp_path_factory):
+    """One session, this process its own, with no transcript of a reviewer's."""
+    monkeypatch.delenv(batch_driving.MARK, raising=False)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "one")
+    monkeypatch.setenv("CLAUDE_PID", str(os.getpid()))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path_factory.getbasetemp() / "no-transcripts"))
 
 
 def reviewing(world):
@@ -62,10 +70,3 @@ def test_a_mend_that_ends_other_than_done_has_the_change_reviewed_afresh(source,
     assert final["outcome"] == "done", final
     assert reviewing(world) == ["review", "batch reviewed", "mend", "review", "batch reviewed"]
     assert [r["outcome"] for r in final["runs"] if r["node"] == "reviews.mend"] == ["failed"]
-
-
-def test_a_run_killed_at_a_mend_is_carried_on(source, tmp_path, monkeypatch):
-    world = World(tmp_path, unformed=1, stop=Stop("reviews.mend", "killed"))
-    step = taken_over(source, world, monkeypatch).content
-    assert (steps(step), step["instruction"], step["refused"]) == ([], "review change", OUTSIDE)
-    assert carried_on(world, step) == "awaiting-merge" and world.reviews == 1

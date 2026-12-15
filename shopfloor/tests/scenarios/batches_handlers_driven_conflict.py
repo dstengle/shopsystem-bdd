@@ -6,13 +6,12 @@ the later task's. The When leaves the batch as the reply does, `work batch revie
 conflicting file, then routes the refused submit (decision 0193), `work batch route <batch> --from batches.submit
 --outcome refused --reply <file> --json`, the reply the refusal's envelope; the Thens bind the earlier item's task
 branch (`the workspace w1 has the branch b2`) and read the route's repair of each task of the item, of r341, with the
-file and that branch, and that batch.js dispatches a repair to each task's implementer."""
+file and that branch."""
 import json
 import sys
 
 import batch_git
 import batch_refusals
-from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
@@ -21,7 +20,6 @@ BOTH = ("backlog", "batches")
 GROUPS = {"g341", "g343"}
 EARLIER = "i92"              # the earlier item, as batches_handlers_settle's and _conflict's
 PATH = "src/shared.txt"      # batches_handlers_branches' shared file
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
 def mine(step):
@@ -127,24 +125,11 @@ def has(step):
     world(step).setdefault("bound", {})[other] = want
 
 
-def _dispatches(instruction, call):
-    source = WORKFLOW.read_text(encoding="utf-8")
-    return any("step.instruction === '%s'" % instruction in line for line in source.splitlines()
-               if "await %s(step" % call in line)
-
-
-def fans_out(call):
-    """Whether batch.js's function `call` dispatches one agent for each task of the step (`step.tasks`) in parallel."""
-    source = WORKFLOW.read_text(encoding="utf-8")
-    body = source.split("async function %s(step)" % call, 1)[-1].split("\n}\n", 1)[0]
-    return "parallel(" in body and "step.tasks" in body
-
-
 @first("ThenDoes", "repair")
 def repairs(step):
     """`the driver repairs the task t1 with the file f1 and the branch b2`: the submit refused naming the file the two
     branches conflict in, the route requested a repair of every task of the later item (r341), each with the file and
-    the earlier task's branch, which batch.js dispatches to each task's implementer to merge."""
+    the earlier task's branch."""
     if not mine(step):
         return False
     held, bound = _repairs(step), world(step).get("bound", {})
@@ -153,8 +138,6 @@ def repairs(step):
     found = [r for r in held if r["task"] == T.task_id(step, task)]
     assert found and all(r["file"] == [PATH] and r["branch"] == bound.get(branch) and bound.get(branch)
                          for r in found), (step.text, held, bound)
-    assert _dispatches("fix task", "settle"), (step.text, "batch.js does not repair a task with a branch to merge")
-    assert fans_out("settle"), (step.text, "batch.js does not repair every task of the step")
 
 
 def _parks(step):

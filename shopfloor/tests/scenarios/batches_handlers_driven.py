@@ -1,10 +1,11 @@
 """Handlers of batches' transition lines of the build flow (r261, r264, r290, i1243) and of a building batch
 run's entry (r325, i1368): a reply of a node (the batches service's finish, an implementer's build or
-repair) and the driver's next request. The driver is the batch workflow, plugin/workflows/batch.js, over `work batch
-advance --json`: the When runs the advance over batches_world's batch in the state the reply leaves, and the Thens
-read the requests it took (`steps taken`) and the step it returned, and how the workflow dispatches that step. A
-build or repair completed: the task running, its workspace holding a kept change that cites its item. A finish
-refused: the batch's tests fail. A build or repair refused with an open question: batches_handlers_route_park."""
+repair) and the driver's next request, which `work batch route` gives (decision 0193, i1630): the When routes the
+reply over batches_world's batch in the state it leaves (`work batch route <batch> --from <node> --outcome <outcome>
+--task <task> --json`), and the Thens read the requests the route returned. A build or repair completed: the task
+running, its workspace holding a kept change that cites its item. A finish refused: the batch's tests fail, and `work
+batch done` is refused once for each refused finish in a row, the last of them the When's, whose envelope is the
+reply. A build or repair refused with an open question: batches_handlers_route_park."""
 import json
 import subprocess
 import sys
@@ -12,7 +13,6 @@ from pathlib import Path
 
 import batch_driving
 import batch_git
-from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
@@ -20,7 +20,7 @@ four = F.four
 BOTH = ("backlog", "batches")
 GROUPS = {"g261", "g264", "g290", "g325"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
+NODES = {"build": "implementers.build", "repair": "implementers.repair", "finish": "batches.finish"}
 
 
 def mine(step):
@@ -75,7 +75,8 @@ def _shape(step, reply):
 @first("WhenHappens", "refuse")
 def replies(step):
     """`the implementers service completes the request to build the task t1`, `the batches service refuses the
-    request to finish the task t1`: `work batch advance --json` over the batch the reply leaves."""
+    request to finish the task t1`: `work batch route` of the reply over the batch it leaves; of a refused finish,
+    `work batch done` refused once for each refused finish in a row, the last envelope the reply."""
     if not mine(step):
         return False
     step.context.setdefault("given", {})
@@ -83,28 +84,32 @@ def replies(step):
     T.prepare(step)
     T.ensure_batch(step)
     trees = batch_git.trees_dir(step.repo)
-    batch = next(iter(step.context["given"]["batch"]))
-    n = T.batch_name(step, batch)
+    n = _batch(step)
+    task = T.task_id(step, step.names[-1])
     for name, found in _tasks(step).items():
         if found["status"] == "running":
             tree = trees / ("%s-%s" % (n, T.task_id(step, name)))
             T.git(step, "worktree", "add", "-q", str(tree), "%s-%s" % (n, B.ident(found["item"])))
-    for _ in world(step).get("refused finishes", [])[1:]:   # the task's earlier refusals in a row (r290)
-        earlier = T.run_batch(step, "advance", n, "--json")
-        world(step).setdefault("earlier", []).append(json.loads(earlier.stdout)["content"])
-    done = T.run_batch(step, "advance", n, "--json")
-    assert done.returncode == 0, (step.text, done.stdout, done.stderr)
-    world(step)["step"] = json.loads(done.stdout)["content"]
+    request, args = world(step).get("request"), ()
+    if step.term == "refuse":
+        envelope = T.outside(step) / "finish-refused.json"
+        for _ in world(step).get("refused finishes") or [None]:     # the task's refusals in a row (r290)
+            done = T.run_batch(step, "done", n, task, "--json")
+        assert json.loads(done.stdout)["outcome"] == "refused", (step.text, done.stdout, done.stderr)
+        envelope.write_text(done.stdout)
+        world(step)["refusal"] = json.loads(done.stdout)
+        args = ("--reply", str(envelope))
+    routed = T.run_batch(step, "route", n, "--from", NODES[request], "--outcome",
+                         "refused" if step.term == "refuse" else "done", "--task", task, *args, "--json")
+    assert routed.returncode == 0, (step.text, routed.stdout, routed.stderr)
+    world(step)["response"] = json.loads(routed.stdout)
 
 
-def _step(step):
-    found = world(step).get("step")
-    assert found is not None, step.text
-    return found
-
-
-def _taken(step):
-    return _step(step)["steps taken"]
+def requests(step, operation):
+    """The requests of the operation `operation` the When's route returned."""
+    found = world(step).get("response")
+    assert found is not None and found["outcome"] == "returned", (step.text, found)
+    return [r for r in found["content"]["requests"] if r["operation"] == operation]
 
 
 def _batch(step):
@@ -113,11 +118,14 @@ def _batch(step):
 
 @first("ThenDoes", "finish")
 def finishes(step):
-    """`the driver finishes the task t1`: the advance took `work batch done` of the task."""
+    """`the driver finishes the task t1`: the route requests the task's finish, by the scenario's own line."""
     if not mine(step):
         return False
-    done = "finish task: shop work batch done %s %s" % (_batch(step), T.task_id(step, step.names[-1]))
-    assert done in _taken(step), (step.text, _step(step))
+    task = T.task_id(step, step.names[-1])
+    line = "batches#r%s" % next(t for t in sorted(GROUPS) if t in sys.modules["vocab"].vocab4.requested.scenario(
+        step.request.node).tags)[1:]
+    found = [(r["batch"], r["task"], r["lines"]) for r in requests(step, "batches.finish")]
+    assert found == [(_batch(step), task, [line])], (step.text, world(step)["response"])
 
 
 @first("WhenRuns", "`work batch run`")
@@ -140,23 +148,20 @@ def runs(step):
 
 @first("ThenDoes", "resume")
 def resumes(step):
-    """`the driver resumes the batch b1`: the run's first request was `work batch resume` of the batch, its commit on
-    the base branch, `work batch route` routes the run's entry of the building batch to its resume (r325), and
-    batch.js begins its run with `work batch run`, before its loop."""
+    """`the driver resumes the batch b1`: the run resumed the batch, `work batch resume`'s commit on the base branch
+    and every task of its step running, and `work batch route` routes the run's entry of the building batch to its resume
+    (r325)."""
     if not mine(step):
         return False
     done = world(step).get("run")
     assert done is not None and done.returncode == 0, (step.text, done and (done.stdout, done.stderr))
-    taken = json.loads(done.stdout)["content"]["steps taken"]
     batch = T.batch_name(step, step.names[-1])
-    assert taken[:1] == ["prepare task: shop work batch resume %s" % batch], (step.text, taken)
+    content = json.loads(done.stdout)["content"]
+    assert content["status"] == "building" and content["tasks"] and all(
+        t["status"] == "running" for t in content["tasks"]), (step.text, content)
     subjects = T.git(step, "log", "--format=%s", "main").splitlines()
     assert any(s.startswith("work batch resume: %s " % batch) for s in subjects), (step.text, subjects)
     routed = world(step)["routed"]
-    requests = json.loads(routed.stdout)["content"]["requests"]
-    assert [(r["operation"], r["batch"], r["lines"]) for r in requests] == [
+    found = json.loads(routed.stdout)["content"]["requests"]
+    assert [(r["operation"], r["batch"], r["lines"]) for r in found] == [
         ("batches.resume", batch, ["batches#r325"])], (step.text, routed.stdout, routed.stderr)
-    source = WORKFLOW.read_text(encoding="utf-8")
-    assert "work batch run ${B} --json" in source, (step.text, "batch.js does not begin its run with work batch run")
-    assert source.index("work batch run ${B}") < source.index("while (step.instruction !== 'stop')"), (
-        step.text, "batch.js runs the batch after its loop")

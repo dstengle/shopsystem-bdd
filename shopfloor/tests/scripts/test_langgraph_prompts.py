@@ -1,29 +1,9 @@
-"""The prompt of each agent operation of batches.run (decision 0193, i1388): a template per operation whose fixed words
-are the batch workflow's (workflows/batch.js), so that a change to one shows, each filled with the things of its next
-request and the refusal, errors included, of the node run it follows, and ending by asking for the reply in
-prose and for its outcome, reason and question."""
-import re
-import string
-
+"""The prompt of each agent operation of batches.run (decision 0193, i1388): a template per operation, each filled with
+the things of its next request and the refusal, errors included, of the node run it follows, and ending by asking for
+the reply in prose and for its outcome, reason and question."""
 import langgraph_prompts as lp
-from plumbing import plugin_home
 
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 RUN = {"batch": "batch-7", "task": "t2", "item": "i9", "branch": "batch-7-i9"}
-
-
-def workflow_text():
-    """batch.js's source as its template literals read: escaped backticks and newlines unescaped."""
-    return WORKFLOW.read_text(encoding="utf-8").replace("\\`", "`").replace("\\n", "\n")
-
-
-def test_every_template_s_fixed_words_are_the_batch_workflow_s():
-    text = workflow_text()
-    for name, template in {**lp.PROMPTS, "rules": lp.PROMPT_RULES, "brief": lp.PROMPT_BRIEF,
-                           "lint": lp.PROMPT_LINT, "features": lp.PROMPT_FEATURES}.items():
-        for fixed, *_ in string.Formatter().parse(template):
-            for part in re.split(r"\n\n", fixed):
-                assert part in text, "%s: %r is not batch.js's text" % (name, part)
 
 
 def filled(operation, request, because=None, **given):
@@ -199,8 +179,8 @@ def test_the_last_task_is_told_the_tasks_break_a_test_together_and_where_its_fix
 
 def test_a_build_fixes_a_mismatch_its_change_made_on_its_branch_before_done():
     """i1433: a builder that sees a mismatch its own change made (a contract test such as test_adapter_cli_check)
-    fixes it on its branch before replying done, as batch.js's implementerBrief says."""
+    fixes it on its branch before replying done."""
     said = filled("implementers.build", {"batch brief": "/b/brief.md"})
     fix = ("A mismatch your own change made (a contract test such as test_adapter_cli_check failing) you fix on your "
            "task's branch before you reply done.")
-    assert fix in said and fix in workflow_text()
+    assert fix in said

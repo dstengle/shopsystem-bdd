@@ -744,41 +744,17 @@ task: t1 b250 (running), branch batch-34-b250
 report: shop work batch done batch-34 t1
 ```
 
-#### `shop work batch advance`
-
-Takes every step of a batch that needs no subagent and no judgement, one after another, and prints the first step that
-does, as `shop work batch next` prints it. The steps it takes: `prepare task` (`shop work batch resume`), `finish task`
-(`shop work batch done` of its task), `submit batch` (`shop work batch review`), and `review change`: `shop work batch
-brief` when the next review has no brief at the batch branch's head, or `shop work batch reviewed` once its findings
-file, or the transcript of a pr-reviewer whose prompt names the brief, holds the reply. It stops at `build task`,
-`review change` with the brief written and no reply yet, `fix finding`, `fix task`, `look at failure`, `park item`,
-`abandon batch` and `stop`. A command it runs that is refused is not run again: the step polled after it is printed
-with a `refused:` line, and of `finish task` the tests the refused `shop work batch done` failed, the scenario that
-breaks. Each step taken is a `taken:` line before the step. With `--json` the step is the envelope's `content`, the
-steps taken under `steps taken` and the refusal under `refused`.\
-Synopsis: `shop work batch advance [--json] batch`
-
-```console
-$ shop work batch advance batch-34
-taken: finish task: shop work batch done batch-34 t1
-taken: submit batch: shop work batch review batch-34
-taken: review change: shop work batch brief batch-34
-batch-34 in-review: review change
-review folder: .shop/worktrees/batch-34-review-1
-findings file: .shop/worktrees/batch-34-review-1/findings.md
-report: shop work batch brief batch-34, a fresh pr-reviewer on it, then shop work batch reviewed batch-34 --reply <its transcript> (the findings file read only when no transcript is found)
-```
-
 #### `shop work batch run`
 
-Runs a batch: the entry of the batch's own graph (`batches.run`), whose first request resumes the batch. It takes
-the steps `shop work batch advance` takes and prints the first step that needs a subagent or a judgement, as it does;
-the batch workflow begins its run with it, then advances the batch after each step.\
+Runs a batch: the entry of the batch's own graph (`batches.run`). Run as `shop work batch run <batch> --graph-runner`
+it takes the batch to its end, as below; that is how a batch is run. Without `--graph-runner` it takes only the run's
+first request: it resumes a building batch (`shop work batch resume`), or writes the brief of the next review of a
+batch in review (`shop work batch brief`), and prints the batch's next step, as `shop work batch next` prints it.
+It is done once the batch awaits its merge and refused, `batch abandoned`, once it is abandoned.\
 Synopsis: `shop work batch run [--graph-runner] [--json] batch`
 
 ```console
 $ shop work batch run batch-34
-taken: prepare task: shop work batch resume batch-34
 batch-34 building: build task
 driving run: batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
 ```
@@ -2050,8 +2026,7 @@ one written when no target is named, and `gherkin`, the feature of each capabili
 written. A target the compiler does not have is refused, naming it and every target the compiler has.
 
 `--target langgraph --operation <service>.<operation>` writes that operation's graph as the LangGraph adapter runs it,
-a LangGraph state graph of wiring only, an experiment beside the batch workflow and `shop work batch advance`, which
-stay the live path. It prints the Python source (`python3 <file> --inputs <json> [--run-folder <folder>]` runs it,
+a LangGraph state graph of wiring only, which `shop work batch run --graph-runner` runs. It prints the Python source (`python3 <file> --inputs <json> [--run-folder <folder>]` runs it,
 with `langgraph` installed); under `--json` the content is `{"entry", "nodes", "route", "takes", "source"}`. Each node
 but the entry runs what the graph adapter contract `spec/adapters/graph.toml` binds its operation to:
 `[nodes."<service>.<operation>"]` with `command = "<script command>"`, run as the CLI adapter runs it, or `agent =

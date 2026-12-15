@@ -3,7 +3,8 @@ the one fresh agent that runs the batch from `work batch resume` to `awaiting-me
 `.shop/worktrees/batch-<n>-driver/brief.md` beside the review folders, never committed.
 
 It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the skill the
-agent follows (building-a-batch) by its loop on `work batch advance` and what each step it returns asks (b1004), each
+agent follows (building-a-batch) by one run of `work batch run --graph-runner` in the background and what each outcome
+it ends with asks (i1630), each
 task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
 checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341),
 no lint and no audit, which `work batch done` runs itself (batch_lint, batch_audit, r442), and, for a context's first
@@ -104,25 +105,10 @@ def _module(root, cap):
     return lay.relative(lay.scenario_test(cap))
 
 
-LOOP = (
-    ("prepare task", "returned only with `refused`, `shop work batch resume` refused: settle what the refusal names."),
-    ("build task", ("one subagent for every task in its `tasks` list at once, each in its task's worktree, with its "
-                    "task below and the rules every subagent is given.")),
-    ("finish task", ("returned only with `refused`, `shop work batch done` of its task refused: the refusal, with its "
-                     "`failed tests` when there are some, goes back to the task's subagent; at the third refusal in a row "
-                     "for one reason, advance parks the item itself with the reason as its question.")),
-    ("fix task", ("the task's subagent fixes its branch: merges the `merge branch` and settles the files named, amends "
-                  "the `kept change` that cites no item, or fixes the failed tests named; it runs only the tests its "
-                  "change reaches, never `work batch review` nor the whole suite, and advance submits once.")),
-    ("look at failure", "the failed tests looked at and fixed on the batch's branch or a task's."),
-    ("submit batch", "returned only with `refused`, `shop work batch review` refused: settle what the refusal names."),
-    ("review change", ("its brief written: a fresh `shopfloor:pr-reviewer` given the brief's path alone, its "
-                       "reply saved byte for byte at the findings file it names; advance concludes the review.")),
-    ("fix finding", "one subagent in the finding's task's worktree, each commit citing `Item:` and `Finding:`."),
-    ("park item", "`shop work batch park` of the item with its subagent's question."),
-    ("abandon batch", ("returned only with `refused`, `shop work batch abandon` refused (every item is `needs-input`, "
-                       "which advance abandons itself): settle what the refusal names.")),
-    ("stop", "the batch is `awaiting-merge` (or no longer building): reply as the section below on what you reply says."),
+OUTCOMES = (       # the run's outcome and what the agent does on it (i1630, quote-338)
+    ("done", "the batch is `awaiting-merge`: reply as the section below on what you reply says."),
+    ("refused", ("the batch is abandoned, or the run stopped short of its end: read each parked item's question "
+                 "(`shop work batch status <batch>`) and the refusal's reasons, and reply with them.")),
 )
 
 
@@ -162,26 +148,22 @@ def text(root, batch, picked, unwritten=(), superseded=()):
     (decision_successor's `said`, b741)."""
     root, push = Path(root).resolve(), push_prefix(root)
     out = ["# %s: the batch brief" % batch.name, "",
-           "You run %s, from `shop work batch resume` until its pull request is `awaiting-merge`, as the one fresh agent "
-           "of this batch: you dispatch its task, fix and review subagents yourself." % batch.name, "",
+           "You run %s until its pull request is `awaiting-merge`, as the one fresh agent of this batch: the graph "
+           "runner of batches.run dispatches its task, fix and review agents, and you follow its outcome."
+           % batch.name, "",
            "- Batch: %s (`%s`)" % (batch.name, batch_plan.rel_of(root, batch.name)),
            "- Base checkout: %s, on %s: run every `shop work batch` command there, never in a task's worktree" % (
                root, batch.base),
            "- Batch branch: %s, its worktree %s" % (batch.branch, tree_path(root, batch.name)),
            "- Scripts: %s" % SCRIPTS, "",
-           "## The loop", "",
-           "Follow the skill `%s`, steps 3 to 7, by the batches service's advance: run `shop work batch advance "
-           "%s --json` from the base checkout. It takes every step that needs no subagent and no judgement itself "
-           "(resume, done, review, the review's brief, reviewed), lists them under `steps taken`, and returns the "
-           "first step that does, with `refused` (and `failed tests`) when a command it ran was refused. Do only "
-           "the step its `instruction` names, then run advance again, until it says `stop`." % (SKILL, batch.name), "",
-           *["- `%s`: %s" % step for step in LOOP], "",
-           ("Once a step's subagents are dispatched, end your turn, and go on when a subagent's completion notice "
-            "wakes you; run advance again after each notice. A notice may reach the session that started you "
-            "instead, and a subagent may stick: before ending your turn, arm the Monitor tool on a watch of each "
-            "running task's branch or its subagent's transcript (it ends when the transcript's last message ended its "
-            "turn, or after 5 minutes with no write); when it fires, check its branch and run `shop work batch "
-            "advance` again. A foreground wait (sleep, an until loop, a wait script) is forbidden."), "",
+           "## The run", "",
+           "Follow the skill `%s` by the graph runner: run `shop work batch run %s --graph-runner --json` from the "
+           "base checkout, in the background (the Bash tool's `run_in_background`). It takes the batch from its resume "
+           "to its end itself, every step and every agent of it, and replies with the outcome the graph ends with:"
+           % (SKILL, batch.name), "",
+           *["- `%s`: %s" % (outcome, said.replace("<batch>", batch.name)) for outcome, said in OUTCOMES], "",
+           ("Once the run is started, end your turn, and go on when its completion notice wakes you. A foreground "
+            "wait (sleep, an until loop, a wait script) is forbidden."), "",
            "## Tasks", ""]
     out += _tasks(root, batch, picked)
     if _fresh(root, picked):
@@ -209,9 +191,9 @@ def text(root, batch, picked, unwritten=(), superseded=()):
              "after the person merges it. A question you cannot settle goes onto its item with `shop work batch park`, "
              "never to the person."), "",
             "## What you reply", "",
-            ("At `stop`: the pull request's URL, each item delivered in it and each item parked with its question, in a few "
-             "lines; or, if the batch was abandoned, that and why; and any new gap of `shop work batch advance`, a "
-             "step it returned wrongly or did not return. Then the batch summary, in the batch summary form "
+            ("At the run's end: the pull request's URL, each item delivered in it and each item parked with its "
+             "question, in a few lines; or, if the batch was abandoned, that and why; and any new gap of `shop work "
+             "batch run`, a step it took wrongly or did not take. Then the batch summary, in the batch summary form "
              "below (b580): each figure as far as the batch has run, its cost and tokens summed from what your "
              "subagents and your own session report, its times from the batch's commits and the test runs `shop work "
              "batch done` and `review` timed; a figure you cannot read written `%s`." % batch_summary.UNKNOWN), "",

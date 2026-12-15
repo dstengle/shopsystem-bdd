@@ -4,18 +4,15 @@ task done, a task finished or an item parked (batches_handlers_corrections' When
 batches_handlers_driven_review's When leaves the batch as the reply does and routes the conclusion (`work batch
 route --from reviews.conclude --outcome done`), its response kept in that module's world;
 here the Thens reading the route's requests, corrections alone (`implementers.correct`, each of the scenario's line, its
-review finding on the batch's item, with the item's task branch) and how batch.js dispatches one agent for each. A
-refused submit's repairs: batches_handlers_route_review."""
+review finding on the batch's item, with the item's task branch). A refused submit's repairs:
+batches_handlers_route_review."""
 import sys
-
-from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
 GROUPS = {"g312", "g402", "g403", "g412"}
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
 def _scenario(step):
@@ -35,15 +32,6 @@ def first(template, term):
         chain.insert(0, chain.pop())
         return fn
     return mark
-
-
-def _fans_out(call, over):
-    """Whether batch.js's function `call` is the loop's dispatch of its step and runs one agent for each of `over`
-    side by side."""
-    source = WORKFLOW.read_text(encoding="utf-8")
-    body = source.split("async function %s(step)" % call, 1)[-1].split("\n}\n", 1)[0]
-    loop = any("await %s(step" % call in line for line in source.splitlines() if "step.instruction ===" in line)
-    return loop and "parallel(" in body and over in body
 
 
 def _correcting(step):
@@ -69,11 +57,10 @@ def _fid(step, name):
 @first("ThenDoes", "correct")
 def corrects(step):
     """`the driver corrects the review finding r4`: the route requested a correction of every open `fix now` finding
-    no commit cites yet, the finding among them; batch.js dispatches an implementer for each of a step's findings."""
+    no commit cites yet, the finding among them."""
     if not mine(step):
         return False
     assert _fid(step, step.names[-1]) in _correcting(step), step.text
-    assert _fans_out("fix", "step['findings to fix']"), (step.text, "batch.js does not correct every finding")
 
 
 @first("ThenDoesNot", "correct")

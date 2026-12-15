@@ -5,10 +5,7 @@ with the reason and names the shop gives.
 
 A run can be stopped at a node (i1476): a `Stop` says which, how and whether once the node did its work, and the mixin
 `Stops` finds the node run it names and stops it there, a killed one with what the fixture knew kept for the process
-that outlives it (`left`).
-
-The batch workflow then drives the batch on (`carried_on`): the advance's own commands stood in for by the same stubs
-(`commands`), and each step it returns done as the workflow's agent would do it (`does`)."""
+that outlives it (`left`)."""
 import json
 import os
 import signal
@@ -16,24 +13,17 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from types import SimpleNamespace
 
-import batch_advance
-import batch_brief
 import batch_broken
-import batch_close
 import batch_commits
 import batch_findings
 import batch_plan
 import batch_queries
 import batch_refusals
 import batch_rerun
-import batch_review
-import batch_reviewed
 import batch_tasks
 from backlog_testing import git
 from batch_route_review import BREAKING, CONFLICTING, UNCITED
-from plumbing.shop_files import Refused
 
 BATCH = "batch-1"
 URL = "https://github.com/ex/ctx/pull/1"
@@ -228,59 +218,3 @@ def done(content):
 def refused(reason, names):
     return {"outcome": "refused", "content": None, "errors": [{"reason": reason, "names": names}]}
 
-
-def commands(world, monkeypatch):
-    """The commands the advance takes stood in for by the world's stubs of them, a refusal raised as they raise it."""
-    def ran(*words):
-        world.calls.append(" ".join(("batch",) + words))
-        said = world.command(["batch", *words])
-        for e in said["errors"]:
-            raise Refused(e["reason"], reason=e["reason"], names=e["names"])
-        return said["content"]
-    for module, name, stub in (
-            (batch_tasks, "resume", lambda _root, batch: ran("resume", batch)),
-            (batch_tasks, "done", lambda _root, batch, task: ran("done", batch, task)),
-            (batch_tasks, "park", lambda _root, batch, item, asked: ran("park", batch, item, "--question", asked)),
-            (batch_review, "review", lambda _root, batch: (ran("review", batch), [])),
-            (batch_brief, "brief", lambda _root, batch: ran("brief", batch)),
-            (batch_reviewed, "reviewed", lambda _root, batch: ran("reviewed", batch) and SimpleNamespace(unnamed=[])),
-            (batch_close, "abandon", lambda _root, batch: ran("abandon", batch))):
-        monkeypatch.setattr(module, name, stub)
-
-
-def steps(step):
-    return [t.partition(":")[0] for t in step["steps taken"]]
-
-
-def does(world, step):
-    """What the agent of the step does, as the batch workflow dispatches it: the questions it returns."""
-    def commit(task, *more):
-        world.calls.append("by the workflow: %s %s" % (step["instruction"], task["task"]))
-        world.commit(task["branch"], task["item"], "%d\n" % len(world.calls), "Item: %s" % task["item"], *more)
-    if step["instruction"] == "build task":
-        for task in step["tasks"]:
-            if task["item"] not in world.asks:
-                commit(task)
-        return [(t["task"], world.asks[t["item"]]) for t in step["tasks"] if t["item"] in world.asks]
-    if step["instruction"] == "fix task":
-        world.merge(step["task"]["branch"], step["merge branch"], step["task"]["item"])
-    elif step["instruction"] == "review change":
-        world.calls.append("by the workflow: review")
-        with open(step["findings file"], "w", encoding="utf-8") as reply:
-            reply.write(world.agent("pr-reviewer", ""))
-    else:
-        assert step["instruction"] in ("finish task", "look at failure", "fix finding"), step
-        tasks = [vars(t) for t in world.batch().tasks]
-        for found in step["findings to fix"] or [None]:
-            about = found["item"] if found else step["task"]["item"] if step["task"] else tasks[0]["item"]
-            commit(next(t for t in tasks if t["item"] == about), *(["Finding: %s" % found["finding"]] if found else []))
-    return []
-
-
-def carried_on(world, step):
-    """The batch driven from `step` as the batch workflow drives it, until its advance says stop."""
-    for _ in range(12):
-        if step["instruction"] == "stop":
-            return world.batch().status
-        step = batch_advance.advance(world.root, BATCH, does(world, step))
-    raise AssertionError("the batch is not carried on: %s" % step)

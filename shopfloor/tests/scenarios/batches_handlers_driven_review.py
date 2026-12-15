@@ -1,32 +1,30 @@
-"""Handlers of batches' transition lines of the review flow (r266-r269, r271, r288, r312, i1246, i1285, i1316,
-i1342), and r339's and r342's Givens: a reply of a node (the batches service's submit or park, the reviews
+"""Handlers of batches' transition lines of the review flow (r267, r269, r271, r288, r312, i1246, i1285, i1316,
+i1342, i1630), and r339's and r342's Givens: a reply of a node (the batches service's submit or park, the reviews
 service's review or conclusion, an implementer's correction) and the driver's next request.
 The When leaves batches_world's batch as the reply does, through the batch's own commands (`work batch review` the
 submit, `brief` and the reviewer's reply saved at its findings file the review, `reviewed` the conclusion, a commit
 citing the finding the correction, `park` the park). Of a line batches.run's routing decisions
-take (r267, r269, r312, decision 0193), it then runs `work batch route <batch> --from <node> --outcome done --reply <file> --json`, the reply the node's own (the reviewer's
-reply, the conclusion's envelope, the implementer's report), and the Thens read the route's requests,
-each of the scenario's own line (`routed`); of the others, `work batch advance --json`, the Thens reading the requests
-it took (`steps taken`), the step it returned, and how plugin/workflows/batch.js dispatches it.
+take (r267, r269, r271, r312, decision 0193), it then runs `work batch route <batch> --from <node> --outcome done
+--reply <file> --json`, the reply the node's own (the reviewer's reply, the conclusion's or the park's envelope, the
+implementer's report), and the Thens read the route's requests, each of the scenario's own line (`routed`); of the
+correction's status (r288), `work batch status --json`, the Then reading its review findings.
 A correction refused with an open question: batches_handlers_route_park. A submit refused: a kept change on the task's
 branch that cites no item, `work batch review` refused naming it, then `work batch route` (r342, r339,
 batches_handlers_route_review's When and Thens)."""
 import json
 import sys
-from pathlib import Path
 
 import batch_git
-from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g269", "g271", "g288", "g312", "g339", "g342"}
+GROUPS = {"g267", "g269", "g271", "g288", "g312", "g339", "g342"}
 QUESTION = "Which of the two readings does the finding mean?"
-WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
-ROUTED = {"review": "reviews.review", "conclude": "reviews.conclude", "correct": "implementers.correct"}
+ROUTED = {"review": "reviews.review", "conclude": "reviews.conclude", "correct": "implementers.correct",
+          "park": "batches.park"}
 FACTS = (("GivenDoes", "hold"), ("GivenDoes", "has"), ("GivenDoes", "on"), ("GivenDoes", "cite"),
          ("GivenK", "pull request"), ("GivenK", "review"), ("GivenK", "review finding"), ("GivenK", "workspace"),
          ("GivenK_A", "review finding"), ("GivenK_A", "item"))
@@ -152,7 +150,7 @@ def _shape(step):
 def replies(step):
     """`the batches service completes the request to submit the batch b1 and returns a proposed change p1`, `the
     reviews service completes the request to conclude the review r3`: the batch left as the reply leaves it, then the
-    node run routed (`work batch route`, r267, r269, r312), else `work batch advance --json`."""
+    node run routed (`work batch route`, r267, r269, r271, r312), else the batch read by `work batch status --json`."""
     if not mine(step):
         return False
     _shape(step)
@@ -172,19 +170,20 @@ def replies(step):
             reply = T.outside(step) / "corrected.json"
             reply.write_text(json.dumps({"report": "the finding corrected", "question": None}), encoding="utf-8")
     elif request == "park":
-        _run(step, "park", n, _item(step), "--question", QUESTION)
+        reply = T.outside(step) / "parked.json"
+        reply.write_text(_run(step, "park", n, _item(step), "--question", QUESTION, "--json").stdout, encoding="utf-8")
     elif request == "submit":
         refused = _run(step, "review", n, ok=step.term == "complete")
         if step.term == "refuse":
             world(step)["refusal"] = refused.stdout + refused.stderr
-    if {"g267", "g269", "g312"} & _tags(step):
-        found = ["--finding", "f1"] if request == "correct" else []
+    if {"g267", "g269", "g271", "g312"} & _tags(step):
+        found = {"correct": ["--finding", "f1"], "park": ["--item", _item(step)]}.get(request, [])
         done = _run(step, "route", n, "--from", ROUTED[request], "--outcome", "done", "--reply", str(reply), *found,
                     "--json")
         world(step).update(routed=json.loads(done.stdout)["content"], reply=str(reply))
         return None
-    done = _run(step, "advance", n, "--json")
-    world(step)["step"] = json.loads(done.stdout)["content"]
+    done = _run(step, "status", "--json", n)        # the batch as the reply left it (r288)
+    world(step)["read"] = json.loads(done.stdout)["content"]["batch"]
     return None
 
 
@@ -202,52 +201,14 @@ def routed(step, operation):
     return held
 
 
-def _step(step):
-    found = world(step).get("step")
-    assert found is not None, step.text
-    return found
-
-
-def _taken(step, prefix):
-    return [t for t in _step(step)["steps taken"] if t.startswith(prefix)]
-
-
-def _source():
-    return WORKFLOW.read_text(encoding="utf-8")
-
-
-def _dispatches(instruction, call):
-    """Whether batch.js's loop dispatches the step `instruction` to its function `call`."""
-    return any("step.instruction === '%s'" % instruction in line for line in _source().splitlines()
-               if "await %s(step" % call in line)
-
-
-@first("ThenDoes", "review")
-def reviews(step):
-    """`the driver reviews the proposed change p1`: once the submit opened the pull request, the advance wrote the
-    review's brief at the batch branch's head and returned `review change`, which batch.js dispatches to pr-reviewer."""
-    if not mine(step):
-        return False
-    found, n = _step(step), _batch(step)
-    assert _taken(step, "review change: shop work batch brief %s" % n), (step.text, found)
-    assert found["instruction"] == "review change", (step.text, found)
-    brief = found["review folder"] and Path(found["review folder"]) / "brief.md"
-    head = T.git(step, "rev-parse", n).strip()
-    assert brief and "\nHead: %s\n" % head in brief.read_text(encoding="utf-8"), (step.text, found)
-    assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request"), (step.text, found)
-    assert _dispatches("review change", "review"), (step.text, "batch.js does not review a proposed change")
-
-
 @first("ThenDoes", "conclude")
 def concludes(step):
     """`the driver concludes the review r2`: the review returned, the route requested its conclusion with the batch and
-    the reviewer's reply (r267); batch.js concludes a reply from the reviewer's transcript with `work batch
-    reviewed`."""
+    the reviewer's reply (r267)."""
     if not mine(step):
         return False
     held = routed(step, "reviews.conclude")
     assert [r["review"] for r in held] == [world(step)["reply"]], (step.text, held, world(step)["reply"])
-    assert "work batch reviewed ${B} --reply" in _source(), (step.text, "batch.js concludes no review")
 
 
 @first("ThenDoes", "submit")
@@ -261,21 +222,21 @@ def submits(step):
 
 @first("ThenDoes", "abandon")
 def abandons(step):
-    """`the driver abandons the batch b1`: once its last item is parked, the advance took `work batch abandon`, the
-    batch `abandoned`."""
+    """`the driver abandons the batch b1`: once its last item is parked, the route requested the batch's abandon
+    (r271)."""
     if not mine(step):
         return False
-    n = _batch(step)
-    assert _taken(step, "abandon batch: shop work batch abandon %s" % n), (step.text, _step(step))
-    assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "status") == "abandoned", step.text
+    assert len(routed(step, "batches.abandon")) == 1, (step.text, world(step)["routed"])
 
 
 @first("ThenDoes", "set")
 def sets_status(step):
     """`the batches service sets the status of the review finding r2 to `corrected``: once the correction is committed
-    citing the finding, the advance's step reads every review finding with its status, `f1` `corrected` (i1316)."""
+    citing the finding, `work batch status` reads every review finding with its status, `f1` `corrected` (i1316)."""
     if not mine(step):
         return False
-    found = {f["finding"]: f for f in _step(step)["review findings"]}
+    found = world(step).get("read")
+    assert found is not None, step.text
+    found = {f["id"]: f for f in found["review findings"]}
     assert found.get("f1", {}).get("status") == step.values[-1].strip("`"), (step.text, found)
-    assert found["f1"]["item"] == _item(step), (step.text, found)
+    assert found["f1"]["cites"] == [_item(step)], (step.text, found)

@@ -91,7 +91,7 @@ def report(batch, instruction, tasks, finding, clash=None, bare=None):
             clash[1].branch, clash[0].branch, ", ".join(clash[2]), clash[0].item, name)
     if instruction == "fix task" and bare:
         return "; ".join("%s on %s amended to end with Item: %s, the reached tests run" % (
-            sha, task.branch, task.item) for task, sha in bare) + ", then shop work batch advance %s" % name
+            sha, task.branch, task.item) for task, sha in bare) + ", then shop work batch review %s" % name
     if instruction == "build task":
         return "; ".join("a commit on %s citing Item: %s, then shop work batch done %s %s" % (
             t.branch, t.item, name, t.task) for t in tasks)

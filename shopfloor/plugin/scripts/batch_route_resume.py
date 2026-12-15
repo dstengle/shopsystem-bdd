@@ -59,6 +59,5 @@ def finish_running(run):
 @decides("batches.resume", "done", "batches#r370", "batches.finish", precondition=True)
 def finish_unbuildable(run):
     """r370: a resumed building batch finishes every running task whose item holds no requirement and no chore (only
-    model lines or terms, which the batch's opening already wrote), with no build asked, as `work batch advance` does
-    (r368)."""
+    model lines or terms, which the batch's opening already wrote), with no build asked."""
     return _finish(run, [t for t in _running(run) if batch_queries.nothing_to_build(run.root, t)])
