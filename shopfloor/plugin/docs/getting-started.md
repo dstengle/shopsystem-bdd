@@ -179,7 +179,8 @@ requirements](writing-requirements.md) has more on the lines.
 
 ## 6. The session builds it
 
-Readying an item is the decision to build it, so the session starts a batch without asking, and tells you:
+A ready item is built once you give it the go-ahead (or mark the product feature it moves forward). Say "go ahead"
+and the session gives the item its go-ahead, starts a batch, and tells you:
 
 ```text
 I've started a batch for "A command-line notes tool". It applies the four lines to the spec, writes their scenarios,

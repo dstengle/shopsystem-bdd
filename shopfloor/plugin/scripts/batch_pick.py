@@ -10,9 +10,11 @@ picked is left out and stays `ready`, as is one that exceeds the review limit (b
 the bar, so an item past it is left out with no run of the bar and stays `ready` whether it would pass or not, b640;
 the pick goes on to the items after it, the first item taken whatever its estimate). Nothing is written: `batch_start` commits what the pick gives.
 
-Being in a started epic is the person's go-ahead (b1210, batches r241-r243, decision 0185): the ready items of each
-`started` epic come first, the highest-ranked epic's first (an unranked one after the ranked), each epic's in rank
-order; then the other ready items, a draft or closed epic's and those in no epic, in rank order (`by_epic`)."""
+A ready item is picked only with the person's go-ahead (i1632, batches r478-r484, decision 0213): its own, or a
+product feature it moves forward marked for implementation; each other is left out first and named (batch_go_ahead),
+before the review limit and the bar. Starting an epic is no go-ahead (r241-r243 retired), but epic rank still orders
+the pick: the ready items of each `started` epic come first, the highest-ranked epic's first (an unranked one after
+the ranked), each epic's in rank order; then the other ready items, in rank order (`by_epic`)."""
 import copy
 from collections import namedtuple
 
@@ -22,6 +24,7 @@ import backlog_lines
 import backlog_moves
 import backlog_view
 import batch_estimate
+import batch_go_ahead
 import epic
 import readiness_bar
 from batch_git import delivery
@@ -114,7 +117,9 @@ def pick(root, size=None):
     everything = backlog_items.items(root)
     by_name = {i.name: i for i in everything}
     ready = by_epic(root, next((its for state, its in backlog_view.ordered(everything) if state == "ready"), []))
+    ready, held = batch_go_ahead.split(root, ready)     # the person's go-ahead, before the limit and the bar (i1632)
     state, done, review_limit = _State(root), set(), batch_estimate.limit(root)
+    state.left_out.extend(held)
     while len(state.picked) < size:
         before = len(done)
         for item in ready:

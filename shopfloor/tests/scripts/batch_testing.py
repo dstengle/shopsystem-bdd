@@ -33,9 +33,10 @@ def block(title, text, group="g4", req="r5"):
 
 
 def ready_item(repo, name, title, text, **fields):
-    """A `ready` item `name` with the one line `text` as work-queue g4/r5, committed."""
+    """A `ready` item `name` with the one line `text` as work-queue g4/r5, committed; given the go-ahead unless
+    `go_ahead` says otherwise, so that `work batch start` may build it (i1632)."""
     body = "\n## Requirements\n\n%s\n" % block(title, text)
-    return write_item(repo, name, title=title, status="ready", body=body, **fields)
+    return write_item(repo, name, title=title, status="ready", body=body, **{"go_ahead": "granted", **fields})
 
 
 def tree_of(repo, branch):

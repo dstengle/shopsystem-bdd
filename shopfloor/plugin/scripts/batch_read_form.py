@@ -33,7 +33,7 @@ INVERSE = {"has": "of", "holds": "in"}
 # {kind: (the reply's key, its attributes, the words of its relations)}
 FORM = {"batch": (None, ("status",), ("holds", "has")),
         "task": ("tasks", ("status",), ("of", "has")),
-        "item": ("items", ("status", "provenance", "value", "urgency", "size"), ("in", "has")),
+        "item": ("items", ("status", "provenance", "value", "urgency", "size", "go-ahead"), ("in", "has")),
         "workspace": ("workspaces", (), ("of", "holds")),
         "kept change": ("kept changes", (), ("of", "in", "for", "touches", "cites", "conflicts with")),
         "file": ("files", (), ()),
@@ -80,6 +80,13 @@ def _item(root, name):
         return None
 
 
+def _value(item, attribute):
+    """The item's value of an attribute of the form: its go-ahead `withheld` until it is granted (i1632)."""
+    if attribute == "go-ahead":
+        return item.go_ahead or "withheld"
+    return getattr(item, attribute)
+
+
 def _kept(root, batch, task):
     """[(hash, cited items, cited findings, files)] of the task's commits after its lines commit, oldest first."""
     try:
@@ -111,7 +118,7 @@ def _tasks(root, batch, things):
     kept = {}
     for task in batch.tasks:
         item = _item(root, task.item)
-        things.add("item", task.item, title=item.title if item else None, **({a: getattr(item, a) for a in FORM[
+        things.add("item", task.item, title=item.title if item else None, **({a: _value(item, a) for a in FORM[
             "item"][1]} if item else {}))
         things.relate("batch", batch.name, "holds", "item", task.item)
         things.add("task", task.task, task=task.task, item=task.item, status=task.status, branch=task.branch)

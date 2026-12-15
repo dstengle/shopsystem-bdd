@@ -186,7 +186,8 @@ def test_the_lay_commit_holds_the_annotated_contract(batch_repo):
     git(batch_repo, "add", "-A")
     git(batch_repo, "commit", "-q", "-m", "the notes service")
     write_item(batch_repo, "b1", title="Archive", status="ready", value="high-value", urgency="high-urgency",
-               size="small", body="\n## Requirements\n\n### notebook\n\n#### [g10] Archive\n- [r10] %s\n" % ARCHIVE)
+               size="small", body="\n## Requirements\n\n### notebook\n\n#### [g10] Archive\n- [r10] %s\n" % ARCHIVE,
+               go_ahead="granted")
     done = work(batch_repo, "batch", "start")
     assert done.returncode == 0, done.stderr
     assert "spec/adapters/cli.toml" in git(batch_repo, "show", "--name-only", "--format=", "batch-1-b1").split()
