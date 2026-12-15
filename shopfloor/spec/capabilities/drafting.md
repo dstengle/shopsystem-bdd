@@ -427,3 +427,6 @@ capabilities, retirements, rewordings and chores.
 ### [g143] Removing a graph line that the item does not hold is refused
 - [r143] If the person removes a graph line from an item that does not hold the graph line, then the drafting service shall refuse the request and name the graph line.
 
+### [g144] A term meaning no element retired in an item is kept when another term has its word
+- [r144] While a term has a word and another term that means no element has the word, when the person retires the term in an item, the drafting service shall keep the term in the item.
+

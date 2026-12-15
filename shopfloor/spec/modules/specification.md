@@ -103,6 +103,7 @@ object text
   relations: has → artifact kind | artifact title (one)
   relations: has → artifact status (one, optional)
   relations: holds → artifact mention (many)
+  relations: holds → mention list (many)
 
 object test
   attributes: verdict: passed | failed
@@ -906,4 +907,6 @@ object nothing waits on the person kind of text
 object work page kind of page
 
 object no batch being built kind of text
+
+object mention list kind of text
 ```

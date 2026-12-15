@@ -2070,3 +2070,22 @@ shall [x1: agent the person (constant), x4: service the drafting service (consta
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
 ```
+
+## r144
+From: i1634 r144.
+
+```reading
+While a term has a word and another term that means no element has the word, when the person retires the term in an item, the drafting service shall keep the term in the item.
+shall [x5: agent the person (constant), x7: service the drafting service (constant)]
+  while [x1: term, x2: word, x3: term]
+    of(x2, x1)
+    distinct(x3, x1)
+    not [x4: element]
+      mean(subject: x3, object: x4)
+    of(x2, x3)
+  when [x6: item]
+    request(e1, drafting.retire term, subject: x5, object: x3, in: x6)
+  response
+    in(x3, x6)
+    keep(e2, subject: x7, object: x3)
+```
