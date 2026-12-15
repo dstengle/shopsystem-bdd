@@ -92,6 +92,8 @@ been renamed or retired since.
 - **`shop spec check` accepts a request taken in from another context** (i1633): a request `shop work sync` takes in,
   naming the issue it was asked on and no `source`, `part_of` or `raised_for`, cites that thread as its origin, so
   `v17` no longer fails the check on it.
+- **A range or a list of quotes or decisions names each of them** (i1582): on an artifact's page, `quotes 292 to 295` links quote-292 to quote-295, each number inside the range written as a link of its own, and `decisions 0115 and 0122` links both; each artifact so named links back to the text that names it, and the page of a requirement lists each under Why it is here with its title.
+- **`work line --retire-term '<word> →'` retires the entry with no arrow when another entry has its word** (i1634, drafting r144, dstengle/shopfloor#8): an entry the 0.38.0 upgrade left with no arrow is named by its word and an empty element, so it is retired even while a later entry of the same word has an arrow, in place of a refusal naming both.
 
 ## 0.78.0: the domain model declares aggregates and use cases, and an aggregate's structural rules are read, tested and checked with no requirement written for them
 

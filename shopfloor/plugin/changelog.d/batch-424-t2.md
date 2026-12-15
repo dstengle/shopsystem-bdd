@@ -1,1 +1,0 @@
-- **`work line --retire-term '<word> →'` retires the entry with no arrow when another entry has its word** (i1634, drafting r144, dstengle/shopfloor#8): an entry the 0.38.0 upgrade left with no arrow is named by its word and an empty element, so it is retired even while a later entry of the same word has an arrow, in place of a refusal naming both.
