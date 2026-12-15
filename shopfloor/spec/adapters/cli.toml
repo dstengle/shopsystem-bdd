@@ -1784,6 +1784,7 @@ requirements = [
   "drafting#r77: When the person retires a term in an item, the drafting service shall keep the term in the item.",
   "drafting#r121: If the person retires a term that no module holds in an item, then the drafting service shall refuse the request and name the term.",
   "drafting#r137: When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.",
+  "drafting#r144: While a term has a word and another term that means no element has the word, when the person retires the term in an item, the drafting service shall keep the term in the item.",
 ]
 [operations."drafting.retire term".parameters]
 item = { positional = 1 }

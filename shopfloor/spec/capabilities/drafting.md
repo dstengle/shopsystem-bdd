@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r144]
 ---
 
 # Drafting
@@ -426,4 +426,7 @@ capabilities, retirements, rewordings and chores.
 
 ### [g143] Removing a graph line that the item does not hold is refused
 - [r143] If the person removes a graph line from an item that does not hold the graph line, then the drafting service shall refuse the request and name the graph line.
+
+### [g144] A term meaning no element retired in an item is kept when another term has its word
+- [r144] While a term has a word and another term that means no element has the word, when the person retires the term in an item, the drafting service shall keep the term in the item.
 
