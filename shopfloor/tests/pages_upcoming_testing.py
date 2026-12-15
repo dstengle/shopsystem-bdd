@@ -50,7 +50,8 @@ def unfeatured():
 
 
 def write(root):
-    """The epics and the items written in the context folder `root`."""
+    """The epics and the items written in the context folder `root`, and the product features they move forward
+    declared in its product file."""
     lay = layout.default(root)
     for name, (status, feature) in every().items():
         B.item(root, name, status, feature, [])
@@ -58,3 +59,6 @@ def write(root):
         P._file(lay.epics / ("%s.md" % name.partition("-")[2]), "epic", name,
                 (("status", status), ("quotes", "[quote-5]"), ("items", "[%s]" % ", ".join(items))),
                 "# The <%s> epic\n\n## Goal\n\nA goal.\n" % status)
+    declared = dict.fromkeys(f for _, f in every().values() if f)      # the product holds each, for its page
+    with lay.product.open("a", encoding="utf-8") as product:
+        product.write("".join('\n[features."%s"]\nserves = []\n' % feature for feature in declared))
