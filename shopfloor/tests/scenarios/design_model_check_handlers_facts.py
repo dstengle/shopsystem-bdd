@@ -167,6 +167,10 @@ def then_does(step):
         ident = step.context["says"][step.names[0]]
         lines = [line for line in done.stdout.splitlines() if line.strip().startswith(ident + "  ")]
         assert lines and any(" shall refuse " in line for line in lines), (ident, done.stdout)
+    elif step.event == "use" and step.subject.startswith("the finding "):     # i1635: the finding names a construct
+        said, words = step.context["says"][step.names[0]], step.nps[0].strip("`").replace("-", " ")
+        lines = [line for line in done.stdout.splitlines() if said in line]
+        assert lines and all(words in line for line in lines), (said, words, done.stdout)
     elif step.event == "has" and step.nps[0].startswith("the trigger"):     # b175: r1's line opens a trigger
         lines = [line for path in sorted((step.repo / "spec" / "capabilities").glob("*.md"))
                  for line in path.read_text().splitlines() if line.startswith("- [r1] ")]
