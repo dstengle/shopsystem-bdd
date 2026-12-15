@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.79 | [0.79.0](#0790-the-graph-runner-alone-drives-a-batch-product-features-with-their-pages-and-spec-logic-that-finds-a-clash-within-one-line) |
 | 0.78 | [0.78.0](#0780-the-domain-model-declares-aggregates-and-use-cases-and-an-aggregates-structural-rules-are-read-tested-and-checked-with-no-requirement-written-for-them) |
 | 0.77 | [0.77.0](#0770-the-shops-pages-are-searched-a-requirements-page-says-why-it-is-here-and-what-tests-it-and-a-skill-reviews-an-interface-in-a-browser) |
 | 0.76 | [0.76.0](#0760-the-graph-runner-drives-a-batch-by-default-the-shops-pages-open-in-a-browser-and-macs-with-apple-silicon-are-supported) |
@@ -62,6 +63,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.79.0: the graph runner alone drives a batch, product features with their pages, and spec logic that finds a clash within one line
 
 - **The structure of an aggregate gives a requirement about another element only for an operation that takes it**
   (i1609): `shop spec derive` prints a `reference`, `cardinality` or `form` requirement of another element only where the

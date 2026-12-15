@@ -61,6 +61,14 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.78 to 0.79
+
+Run `shop tools install` if LangGraph is not installed: without it no batch can be run, since the batch workflow it fell back to is retired. A script or skill of your own that calls `shop work batch advance`, `shop work batch next` or `work batch run --graph-runner` is changed to call `shop work batch run <batch>`.
+
+**The batch workflow is retired (0.79.0).** `workflows/batch.js`, `shop work batch advance` and `shop work batch next` are gone; a batch is run only by `shop work batch run <batch>`, which always runs the graph runner, and its `--graph-runner` option is retired. Where LangGraph is missing, the run is refused naming the version the plugin pins.
+
+**Product features (0.79.0).** The product declares its features under its jobs, an item names the feature it moves forward, and `work backlog` and the pages show upcoming work by epic and feature.
+
 ## From 0.77 to 0.78
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
