@@ -812,3 +812,23 @@ shall [x4: service the batches service (constant), x6: service the specification
     of(x8, x7)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r74
+From: i1638 r74.
+
+```reading
+While an item retires a model line that specifies an operation, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the operation and keep an adapter contract that does not hold the operation.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: model line, x3: operation]
+    specify#2(subject: x2, object: x3)
+    retire#7(subject: x1, object: x2)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response [x7: domain model, x8: adapter contract]
+    not
+      in(x3, x7)
+    keep(e2, subject: x6, object: x7)
+    not
+      in(x3, x8)
+    keep(e3, subject: x6, object: x8)
+```

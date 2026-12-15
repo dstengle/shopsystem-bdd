@@ -16,7 +16,7 @@ from plumbing import layout
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 local = W.local
-TAGS = {"r73", "r74", "r75", "r76", "r77", "r121", "r137", "r144"}
+TAGS = {"r73", "r74", "r75", "r76", "r77", "r121", "r137", "r144", "r145", "r146"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
@@ -31,6 +31,10 @@ ARROWED = "- **sort** (verb, action) → operation notes.sort. Forms: sorts, sor
 WORDED = re.compile(r"\bthe term (t\d+) has the word w\d+")
 FLAGS = {"--import": [], "--retire-model": ["--into", "notebook"], "--retire-term": []}
 NAMED = re.compile(r"\b(?:pack|model line|term) ([pmt]\d+)")
+# the model line m1 specifies the operation o1 (r145, r146, i1638): notes' `archive`, or `forget`, which notes' service
+# does not declare, when a Given says the domain model does not hold the operation
+SPECIFIES = re.compile(r"\bthe model line (m\d+) specifies the operation (o\d+)")
+OPERATION = {True: "operation notes.archive", False: "operation notes.forget"}
 
 
 def mine(step):
@@ -52,9 +56,19 @@ def _world(step):
 @local("GivenK")
 def given_named(step):
     """a pack p1, a model line m1, a term t1, a word w1: HELD's unless a Given says there is none (the word `sort`)."""
-    if not mine(step) or step.kind not in ("pack", "model line", "term", "word"):
+    if not mine(step) or step.kind not in ("pack", "model line", "term", "word", "operation"):
         return False
     _world(step)
+    return None
+
+
+@local("GivenDoes")
+def given_operation(step):
+    """the model line m1 specifies the operation o1: m1 the operation's line, `operation notes.<name>`."""
+    found = SPECIFIES.search(step.text) if mine(step) else None
+    if found is None:
+        return False
+    _world(step).setdefault("operations", {})[found.group(1)] = found.group(2)
     return None
 
 
@@ -93,21 +107,27 @@ def _arrowed(step, world):
 def given_absent(step):
     """the pack p1 does not exist, this domain model does not hold the model line m1, no module holds the term t1:
     ABSENT's in its place."""
-    if not mine(step) or step.term not in ("holds", "hold", "exist", "exists") or not NAMED.search(step.text):
+    found = re.search(r"\b(?:pack|model line|term|operation) ([pmto]\d+)", step.text)
+    if not mine(step) or step.term not in ("holds", "hold", "exist", "exists") or not found:
         return False
-    _world(step)["absent"].add(NAMED.search(step.text).group(1))
+    _world(step)["absent"].add(found.group(1))
     return None
 
 
 def _named(world, name):
-    """What the request names: the bare term by its word, or by `sort →` when another entry has its word."""
+    """What the request names: the bare term by its word, or by `sort →` when another entry has its word; a model line
+    that specifies an operation, `operation notes.archive` (`operation notes.forget` when the model does not hold it)."""
     if name == world.get("bare"):
         return "sort →" if world.get("homonym") else "sort"
+    if name in world.get("operations", {}):
+        return OPERATION[world["operations"][name] not in world["absent"]]
     return (ABSENT if name in world["absent"] else HELD)[name]
 
 
 def _kept_line(world, name):
     """(the block's head, the item's line) of the retirement of `name`: of the bare term, its word alone."""
+    if name in world.get("operations", {}):
+        return "### retirements", "- model line `%s` in notes" % _named(world, name)
     return ("### retirements", "- term `sort` in notes") if name == world.get("bare") else KEPT[name]
 
 

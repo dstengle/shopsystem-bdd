@@ -2089,3 +2089,34 @@ shall [x5: agent the person (constant), x7: service the drafting service (consta
     in(x3, x6)
     keep(e2, subject: x7, object: x3)
 ```
+
+## r145
+From: i1638 r145.
+
+```reading
+When the person retires a model line that specifies an operation in an item, the drafting service shall keep the model line in the item.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: model line, x3: operation, x4: item]
+    specify#2(subject: x2, object: x3)
+    request(e1, drafting.retire model line, subject: x1, object: x2, in: x4)
+  response
+    in(x2, x4)
+    keep(e2, subject: x5, object: x2)
+```
+
+## r146
+From: i1638 r146.
+
+```reading
+While a model line specifies an operation and the domain model does not hold the operation, if the person retires the model line in an item, then the drafting service shall refuse the request and name the model line.
+shall [x3: domain model "the domain model of this bounded context" (indexical), x4: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: model line, x2: operation]
+    specify#2(subject: x1, object: x2)
+    not
+      in(x2, x3)
+  if [x5: item]
+    request(e1, drafting.retire model line, subject: x4, object: x1, in: x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+```
