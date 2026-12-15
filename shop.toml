@@ -1,4 +1,6 @@
+# The bounded contexts of this shop, each by its name and its context folder; written by `work context keep --project`.
 record = "shopfloor"
 
 [contexts]
 shopfloor = "shopfloor"
+messaging = "messaging"
