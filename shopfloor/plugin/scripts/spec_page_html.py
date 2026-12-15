@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass, field
 from itertools import groupby
 
+import spec_mention_lists
 import spec_page_batch
 import spec_page_capability
 import spec_page_code
@@ -90,7 +91,9 @@ class Writer:
         out, at = [], 0
         for start, end, found in self.shop.mentions(text, alone):
             if found.name != self.page.artifact.name:
-                out += [html.escape(text[at:start]), self.link(text[start:end], found)]
+                inside = start == end       # a number inside a range, which no word writes (spec_mention_lists)
+                out += [html.escape(text[at:start]), ", " * inside + self.link(
+                    text[start:end] or found.name, found, spec_mention_lists.shown(found) if inside else None)]
                 at = end
         return "".join(out) + html.escape(text[at:])
 
