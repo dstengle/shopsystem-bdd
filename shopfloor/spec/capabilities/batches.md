@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368, g135, r135, g141, r141, g143, r143, g144, r144, g147, r147, g148, r148, g150, r150, g153, r153, g158, r158, g159, r159, g161, r161, g162, r162, g163, r163, g165, r165, g244, r244]
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368, g135, r135, g141, r141, g143, r143, g144, r144, g147, r147, g148, r148, g150, r150, g153, r153, g158, r158, g159, r159, g161, r161, g162, r162, g163, r163, g165, r165, g244, r244, g423, r423, g420, r420, g421, r421, g422, r422, g455, r455, g456, r456, g457, r457, g466, r466, g469, r469]
 unbuilt: []
 ---
 
@@ -557,19 +557,6 @@ graph: batches.run
 ### [g417] A batch held by a run that no longer runs is taken over
 - [r417] While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.
 
-### [g420] A batch run with the graph runner replies with the outcome its graph run ended with
-- [r420] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome, when the person runs the batch with the graph runner, the batches service shall return the operation outcome.
-
-### [g421] A batch run with the graph runner that has a proposed change names it
-- [r421] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch with the graph runner, the batches service shall return the operation outcome and name the proposed change.
-
-### [g422] A batch run with the graph runner where LangGraph is missing is refused, naming the package and the version the plugin pins
-graph: batches.run
-- [r422] While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch with the graph runner, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.
-
-### [g423] A batch run without the graph runner has no graph run
-- [r423] When the person runs a batch without the graph runner, the batches service shall not keep a graph run of the batch.
-
 ### [g424] A batch merged keeps its run log for its measurement
 - [r424] While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.
 
@@ -652,15 +639,6 @@ graph: batches.run
 graph: batches.run
 - [r454] If the reviews service fails the request to mend a review of a batch, then the driver shall review the proposed change of the batch.
 
-### [g455] A batch run with the graph runner where the specification holds no graph declaration of the operation runs the graph the plugin ships
-- [r455] While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch with the graph runner, the batches service shall keep a graph run of the shipped graph.
-
-### [g456] A building batch run with the graph runner where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
-- [r456] While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
-
-### [g457] A batch in review run with the graph runner where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
-- [r457] While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
-
 ### [g460] A task whose own workspace breaks a scenario of no item in the batch is repaired with the scenario and its failure, when the batch's submit is refused for it the first time in a row
 graph: batches.run
 - [r460] While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and an item in the batch is `in-batch` and the scenario breaks in the workspace of a task of the item, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the batch brief of the batch, and the driver shall not repair a task that has a workspace that the scenario does not break in.
@@ -688,9 +666,28 @@ graph: batches.run
 ### [g468] A batch started where LangGraph is missing says to run it with the graph runner once the toolchain is installed, naming the package, the version the plugin pins and how to install it
 - [r468] While `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner` and name `langgraph`, the version of `langgraph` that the plugin pins and the installation of the toolchain.
 
-### [g469] A batch whose run of the graph ends refused is held by no run, so the graph runner may run it again
-- [r469] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall keep a driving run whose status is `ended`.
+### [g470] A batch run replies with the outcome its graph run ended with
+- [r470] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome, when the person runs the batch, the batches service shall return the operation outcome.
 
-### [g466] A batch whose run of the graph breaks is held by no run, so the graph runner may run it again
-- [r466] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall keep a driving run whose status is `ended`.
+### [g471] A batch run that has a proposed change names it with the outcome of its graph run
+- [r471] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch, the batches service shall return the operation outcome and name the proposed change.
+
+### [g472] A batch run where LangGraph is missing is refused, naming the package and the version the plugin pins
+graph: batches.run
+- [r472] While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.
+
+### [g473] A batch run where the specification holds no graph declaration of the operation runs the graph the plugin ships
+- [r473] While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch, the batches service shall keep a graph run of the shipped graph.
+
+### [g474] A building batch run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+- [r474] While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
+
+### [g475] A batch in review run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+- [r475] While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
+
+### [g476] A batch whose graph run breaks is held by no driving run, so it may be run again
+- [r476] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.
+
+### [g477] A batch whose graph run ends refused is held by no driving run, so it may be run again
+- [r477] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.
 

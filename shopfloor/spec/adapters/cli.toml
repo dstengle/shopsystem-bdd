@@ -2656,30 +2656,6 @@ requirements = [
 [operations."batches.end".parameters]
 "driving run" = { positional = 1, example = "driving-run-1" }
 
-[operations."batches.run"]
-command = "work batch run"
-requirements = [
-  "batches#r325: While a batch is `building`, when the person runs the batch, the driver shall resume the batch.",
-  "batches#r326: While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.",
-  "batches#r354: While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.",
-  "batches#r413: While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.",
-  "batches#r414: While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.",
-  "batches#r415: While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.",
-  "batches#r417: While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.",
-  "batches#r420: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome, when the person runs the batch with the graph runner, the batches service shall return the operation outcome.",
-  "batches#r421: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch with the graph runner, the batches service shall return the operation outcome and name the proposed change.",
-  "batches#r422: While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch with the graph runner, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.",
-  "batches#r423: When the person runs a batch without the graph runner, the batches service shall not keep a graph run of the batch.",
-  "batches#r455: While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch with the graph runner, the batches service shall keep a graph run of the shipped graph.",
-  "batches#r456: While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.",
-  "batches#r457: While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.",
-  "batches#r466: While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall keep a driving run whose status is `ended`.",
-  "batches#r469: While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall keep a driving run whose status is `ended`.",
-]
-[operations."batches.run".parameters]
-batch = { positional = 1, example = "batch-1" }
-"graph runner" = { option = "--graph-runner", flag = true }
-
 [operations."pages.open"]
 command = "work open"
 requirements = [
@@ -2870,3 +2846,25 @@ requirements = [
 item = { positional = 1, example = "item-1" }
 "plain title" = { option = "--plain", example = "Short titles" }
 benefit = { option = "--benefit", example = "The pages read at a glance." }
+
+[operations."batches.run"]
+command = "work batch run"
+requirements = [
+  "batches#r325: While a batch is `building`, when the person runs the batch, the driver shall resume the batch.",
+  "batches#r326: While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.",
+  "batches#r354: While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.",
+  "batches#r413: While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.",
+  "batches#r414: While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.",
+  "batches#r415: While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.",
+  "batches#r417: While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.",
+  "batches#r470: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome, when the person runs the batch, the batches service shall return the operation outcome.",
+  "batches#r471: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch, the batches service shall return the operation outcome and name the proposed change.",
+  "batches#r472: While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.",
+  "batches#r473: While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch, the batches service shall keep a graph run of the shipped graph.",
+  "batches#r474: While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.",
+  "batches#r475: While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.",
+  "batches#r476: While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.",
+  "batches#r477: While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.",
+]
+[operations."batches.run".parameters]
+batch = { positional = 1, example = "batch-1" }
