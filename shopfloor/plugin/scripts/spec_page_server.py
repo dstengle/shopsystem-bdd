@@ -3,7 +3,7 @@
 the files when it is asked for (spec_page_html), so it is as they stand then, what did not change held in memory from
 one page to the next, and a link is the address of the other
 artifact's page here; the address `/` is the front page's (spec_page_front, i1555), with a search phrase in its query
-the page of that search (spec_page_search, i1558), which the search box of every page asks for. The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
+the page of that search (spec_page_search, i1558), which the search box of every page asks for, and with `work` in it the work page (spec_page_work, i1623). The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
 name, so that no site the browser has open reads the shop through it."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import spec_page_front
 import spec_page_html
 import spec_page_search
+import spec_page_work
 from plumbing.shop_refused import Refused
 from spec_page_shell import SEARCH, shell
 
@@ -40,6 +41,8 @@ def handler(root):
                 return spec_page_html.opened(root, name, names)
             if SEARCH in query:
                 return spec_page_search.opened(root, query[SEARCH][0], names)
+            if spec_page_work.WORK in query:
+                return spec_page_work.opened(root, names)
             return spec_page_front.opened(root, names)
 
         def answer(self, status, text):
