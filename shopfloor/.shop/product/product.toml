@@ -8,6 +8,11 @@ actors = ["the product owner"]
 statement = "When they open the shop between conversations with its agents, the product owner wants to see the batch being built with its items and the work coming up by epic and feature, so they can tell how far the product has come and what to decide next."
 needs = []
 
+[jobs."say-what-i-want-built"]
+actors = ["the product owner"]
+statement = "When an idea, a wish or a goal for the product comes to them, the product owner wants to say it in their own words and have it kept as work in the backlog, so they can trust it will be shaped and built without writing it out themselves."
+needs = []
+
 [features."see-the-current-batch"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
