@@ -34,7 +34,7 @@ class Element:
         return self.label
 
     def matches(self, selector):
-        if selector.startswith("#") or selector.startswith("id="):
+        if selector.startswith(("#", "id=")):
             return self.attributes.get("id") == selector.removeprefix("#").removeprefix("id=")
         tag, name = re.fullmatch(r"([a-z]*)(?:\[name=([\w-]+)\])?", selector).groups()
         return self.tag == tag and name in (None, self.attributes.get("name"))
@@ -56,8 +56,8 @@ class Found:
         return self.elements[0].text
 
 
-class TimeoutError(Exception):  # noqa: A001 - named as playwright's, which look.py knows by its name
-    """A stand-in for playwright's TimeoutError."""
+class TimeoutError(Exception):
+    """A stand-in for playwright's TimeoutError, named as playwright's, which look.py knows by its name."""
 
 
 class Browser:
