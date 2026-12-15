@@ -4,7 +4,7 @@
 % trigger in one consistent pre-state and demand opposite things, found by one brave solve over every candidate pair.
 % Shown: clash(A,B,Why) (L1), maybe(A,B,Why,C) (L6: a clash that depends on the prose condition C),
 % forbid(A,B) (L7: a "shall not" line that forbids what a "may" line permits), takes(I,W) (the If line I over W, no finding), bad_set(R,A,From,To) (L3), unreachable(R,A,V) (L4), lint(R,E,T) (L5), coded(A,B) and fit(A,B) (a pair set aside);
-% contra(I,J), two invariants that cannot both hold (L1);
+% contra(I,J), two invariants that cannot both hold (L1); repeats(R), a line that says one restriction twice (L2);
 % in the part `witness`, with focus(A,B), pre(A,B,X,Attr,Val,Pol), the merged pre-state of one witness.
 % THE RULE OF THIS FILE: never join two requirement-level facts on a vocabulary word (an event, a kind, a code, an
 % attribute); copy each to the pair, or join on a whole key, first. The grounder orders a body's literals by their
@@ -648,6 +648,24 @@ self(R) :- cnone(R,K,C), role(R,X,K2), subeq(K2,K), ccond(R,X,C,pos).
 self(R) :- free(R,X), holds(R,_,X).
 self(R) :- set(R,_,X,T,V), set(R,_,X,T,W), V < W.
 self(R) :- resp(R,_,pos,E,D,X), resp(R,_,neg,E,D,X).
+% two responses of one line (i1635, consistency r67, r68): an act obliged on every K (`each(R,X)`) and forbidden on a
+% K Y of a kind of it, by one doer. A clash unless Y's values rule out X's restrictions; X restricted by anything but
+% an attribute's value is left alone, as Y may meet it. Each a value's restriction alone and Y's the negation of X's
+% is no clash but the one restriction said twice (`repeats(R)`, an L2 naming holds-exactly).
+wsame(R,X,Y) :- each(R,X), resp(R,_,pos,E,D,X), resp(R,_,neg,E,D,Y), X != Y, role(R,X,K), role(R,Y,K2), subeq(K2,K).
+wobj(R,X) :- wsame(R,X,_).  wobj(R,Y) :- wsame(R,_,Y).
+wrest(R,X) :- wobj(R,X), orel(R,_,X,_).  wrest(R,X) :- wobj(R,X), orel(R,_,_,X).
+wrest(R,X) :- wobj(R,X), onrel(R,X,_,_,_).
+wn(R,X,N) :- wobj(R,X), N = #count{ T,V,p : oattr(R,X,T,V) ; T,V,n : onattr(R,X,T,V) }.
+wout(R,X,Y) :- wsame(R,X,Y), oattr(R,X,T,V), oattr(R,Y,T,W), V != W.
+wout(R,X,Y) :- wsame(R,X,Y), oattr(R,X,T,V), onattr(R,Y,T,V).
+wout(R,X,Y) :- wsame(R,X,Y), onattr(R,X,T,V), oattr(R,Y,T,V).
+wout(R,X,Y) :- wsame(R,X,Y), wrest(R,X).
+self(R) :- wsame(R,X,Y), not wout(R,X,Y).
+wcomp(R,X,Y) :- wsame(R,X,Y), onattr(R,X,T,V), oattr(R,Y,T,V).
+wcomp(R,X,Y) :- wsame(R,X,Y), oattr(R,X,T,V), onattr(R,Y,T,V).
+repeats(R) :- wcomp(R,X,Y), role(R,X,K), role(R,Y,K), wn(R,X,1), wn(R,Y,1), not wrest(R,X), not wrest(R,Y).
+#show repeats/1.
 clash(R,R,self) :- self(R).
 #show clash/3.
 
