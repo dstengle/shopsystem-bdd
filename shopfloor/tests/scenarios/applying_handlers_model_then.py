@@ -73,6 +73,23 @@ def _retired(step, tag):
     assert line not in kept(step, rel), (step.text, rel)
 
 
+def _no_operation(step, tag):
+    """The domain model holds no line of the operation the item retires (g74), and notes' service its other
+    operations; else the restating line in place of the element (`_restated`)."""
+    if tag != "g74":
+        return _restated(step, tag)
+    lines = kept(step, M.MODEL)
+    assert not [x for x in lines if x.strip().startswith("operation pin(") or x == "    outcomes: done"], lines
+    assert "service notes" in lines and M.ARCHIVED[0] in lines and "  operation list()  outcomes: returned → " \
+        "every note" in lines, lines
+
+
+def _no_table(step, tag):
+    """The adapter contract holds no table of the operation the item retires (g74), the other operations' kept."""
+    text = "\n".join(kept(step, M.CONTRACT))
+    assert '"notes.pin"' not in text and '[operations."%s"]' % M.OPERATION in text, text
+
+
 def _module(step, tag):
     """The module kept: holding what the item moves (g53-g55), or without what it retires (g56-g58, g72)."""
     (_moved if tag in ("g53", "g54", "g55") else _retired)(step, tag)
@@ -91,8 +108,10 @@ THENS = {(True, "keep", "adapter contract"): lambda step, tag: kept(step, M.CONT
          (True, "holds", ("module", "model line")): _moved,
          (True, "holds", ("module", "term")): _moved,
          (False, "holds", ("module", "model line")): _retired,
-         (False, "holds", ("module", "term")): _retired}
-THENS.update({(False, "holds", ("domain model", k)): _restated for k in ("operation", "element", "event", "actor")})
+         (False, "holds", ("module", "term")): _retired,
+         (False, "holds", ("adapter contract", "operation")): _no_table}
+THENS.update({(False, "holds", ("domain model", k)): _restated for k in ("element", "event", "actor")})
+THENS[(False, "holds", ("domain model", "operation"))] = _no_operation
 
 
 def then(step):

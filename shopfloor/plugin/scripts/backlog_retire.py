@@ -26,7 +26,8 @@ def add_arguments(p):
     """`work line`'s options that retire a model element or a term."""
     p.add_argument("--retire-model", metavar="HEADER", help="with --into: an element header the model of the module "
                    "of the capability --into names declares (`object tag`), taken out of it with its members and the "
-                   "vocabulary entries that mean it once the item is laid")
+                   "vocabulary entries that mean it once the item is laid; `operation <service>.<operation>` "
+                   "retires one operation of a service, with its adapter tables")
     p.add_argument("--retire-term", metavar="TERM", help="a vocabulary entry (its word, or `<word> → <element>`) "
                    "taken out of its layer once the item is laid")
     p.add_argument("--retire-module", dest="retire_module", metavar="MODULE", help="a module of the domain model that "
@@ -78,11 +79,14 @@ def retire_model(root, name, header, into):
     header = one_line(header, "model line").strip()
     module = capability_module(root, into, blocks)
     path = model_path(root, module)
-    found = None
+    found, operation = None, __import__("backlog_retire_operation")
     if path.is_file():
         lines, start, end = _fence(path.read_text(), path.name)
-        at = _at(lines[start:end], header)
-        found = lines[start + at] if at is not None else None
+        if operation.named(header):      # one operation of a service (i1638)
+            found = " ".join(header.split()) if operation.span(lines[start:end], header) else None
+        else:
+            at = _at(lines[start:end], header)
+            found = lines[start + at] if at is not None else None
     if found is None:
         raise Refused("work line: the domain model holds no model line %s in the module %s" % (header, module),
                       reason="model line not in the domain model", names=["model line:%s" % header])
