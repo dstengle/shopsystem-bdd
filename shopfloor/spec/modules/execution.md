@@ -320,9 +320,6 @@ object graph run
   relations: has → operation outcome (one)
   attributes: ending: done | refused | broken
 
-object driver setting kind of setting
-  attributes: chosen driver: graph runner | batch workflow
-
 object driving instruction kind of text
   attributes: chosen driver: graph runner | batch workflow
 

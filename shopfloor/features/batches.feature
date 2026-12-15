@@ -3594,58 +3594,6 @@ Feature: Batches
     When the session s3 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
 
-  @g428 @r428
-  Scenario: A batch whose run of the graph ends refused says to carry it on by the batch workflow, and no run holds it
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the status of the batch b1 is not `abandoned`
-    And the presence of `langgraph` is `installed`
-    And a graph run g1
-    And the batch b1 has the graph run g1
-    And the ending of the graph run g1 is `refused`
-    When the person runs the batch b1 with the graph runner
-    Then the batches service returns the driving instruction d1
-    And the chosen driver of the driving instruction d1 is `batch workflow`
-    And the batches service keeps the driving run d2
-    And the status of the driving run d2 is `ended`
-
-  @g429 @r429
-  Scenario: A batch whose run of the graph breaks says to carry it on by the batch workflow, and no run holds it
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the status of the batch b1 is not `abandoned`
-    And the presence of `langgraph` is `installed`
-    And a graph run g1
-    And the batch b1 has the graph run g1
-    And the ending of the graph run g1 is `broken`
-    When the person runs the batch b1 with the graph runner
-    Then the batches service returns the driving instruction d1
-    And the chosen driver of the driving instruction d1 is `batch workflow`
-    And the batches service keeps the driving run d2
-    And the status of the driving run d2 is `ended`
-
-  @g430 @r430
-  Scenario: A batch started where the settings choose the graph runner says to run it with the graph runner, and how
-    Given a driver setting d1
-    And a settings file s1
-    And the settings file s1 holds the driver setting d1
-    And the chosen driver of the driver setting d1 is `graph runner`
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service returns the driving instruction d2
-    And the chosen driver of the driving instruction d2 is `graph runner`
-
-  @g431 @r431
-  Scenario: A batch started where the settings choose the batch workflow says to run it by the batch workflow, and how
-    Given a driver setting d1
-    And a settings file s1
-    And the settings file s1 holds the driver setting d1
-    And the chosen driver of the driver setting d1 is `batch workflow`
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service returns the driving instruction d2
-    And the chosen driver of the driving instruction d2 is `batch workflow`
-
   @g432 @r432
   Scenario: A task whose finish is refused for a changelog entry mentioning a retired name, at most twice in a row, is repaired
     Given a task t1
@@ -4184,28 +4132,6 @@ Feature: Batches
     And the batches service keeps the graph run g2
     And the compiled graph c1 has the graph run g2
 
-  @g458 @r458
-  Scenario: A batch started where the settings choose no driver and LangGraph is installed says to run it with the graph runner, and how
-    Given no settings file holds a driver setting
-    And the presence of `langgraph` is `installed`
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service returns the driving instruction d1
-    And the chosen driver of the driving instruction d1 is `graph runner`
-
-  @g459 @r459
-  Scenario: A batch started where the settings choose no driver and LangGraph is missing says to run it by the batch workflow, and how, naming the package and the version the plugin pins
-    Given no settings file holds a driver setting
-    And the presence of `langgraph` is `missing`
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service returns the driving instruction d1
-    And the chosen driver of the driving instruction d1 is `batch workflow`
-    And the batches service names `langgraph`
-    And the batches service names the version v1
-    And `langgraph` has the version v1
-    And this plugin pins the version v1
-
   @g460 @r460
   Scenario: A task whose own workspace breaks a scenario of no item in the batch is repaired with the scenario and its failure, when the batch's submit is refused for it the first time in a row
     Given a refused submit r2
@@ -4360,3 +4286,51 @@ Feature: Batches
     Then the task t1 has the refused finish r4
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g466 @r466
+  Scenario: A batch whose run of the graph breaks is held by no run, so the graph runner may run it again
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the status of the batch b1 is not `abandoned`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And the ending of the graph run g1 is `broken`
+    When the person runs the batch b1 with the graph runner
+    Then the batches service keeps the driving run d1
+    And the status of the driving run d1 is `ended`
+
+  @g467 @r467
+  Scenario: A batch started where LangGraph is installed says to run it with the graph runner, and how
+    Given the presence of `langgraph` is `installed`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `graph runner`
+
+  @g468 @r468
+  Scenario: A batch started where LangGraph is missing says to run it with the graph runner once the toolchain is installed, naming the package, the version the plugin pins and how to install it
+    Given the presence of `langgraph` is `missing`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `graph runner`
+    And the batches service names `langgraph`
+    And the batches service names the version v1
+    And `langgraph` has the version v1
+    And this plugin pins the version v1
+    And the batches service names the installation i1
+    And this toolchain has the installation i1
+
+  @g469 @r469
+  Scenario: A batch whose run of the graph ends refused is held by no run, so the graph runner may run it again
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the status of the batch b1 is not `abandoned`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And the ending of the graph run g1 is `refused`
+    When the person runs the batch b1 with the graph runner
+    Then the batches service keeps the driving run d1
+    And the status of the driving run d1 is `ended`

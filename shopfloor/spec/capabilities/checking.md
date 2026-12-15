@@ -598,6 +598,23 @@ the domain model `spec/modules/specification.md` holds:
 ### [g217] A scenario of neither a requirement group nor a derived requirement fails the check
 - [r217] While a feature has a scenario that no requirement group has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
 
+### [g218] A context request asked of this bounded context on its thread cites its thread as its origin
+- [r218] While a context request addresses this bounded context and the context request does not originate from this bounded context and the context request has a thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.
+
+```given
+the context request `.shop/requests/q1.md` holds:
+  ---
+  id: request/missingmass.io/shopsystem/shopsystem-bdd/q1
+  kind: request
+  asker: bounded-context/example.org/asker
+  upstream: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+  issue: https://github.com/example/upstream/issues/1
+  asked_as: request/example.org/asker/q4
+  status: open
+  turn: upstream
+  ---
+```
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
