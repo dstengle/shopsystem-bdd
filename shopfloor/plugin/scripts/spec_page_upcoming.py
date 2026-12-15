@@ -1,13 +1,14 @@
 """The work page's Up next (capability pages r63, r64, r65, i1624): each started epic that holds an item, a link with its
-title, over each product feature an item of the epic moves forward, a link with how many items of the shop move it
+title, over each product feature an item of the epic moves forward, a link to its page (spec_page_feature) with how many items of the shop move it
 forward, how many of them are delivered and how many are in a batch, and the epic's items still to deliver that move it
 forward; then the epic's items still to deliver that move no product feature forward, counted together. An item
 `delivered`, `refused` or `withdrawn` is no more to deliver (`LEFT_OUT`). `upcoming(work, shop)` notes it in the work
 page's `upcoming` and its links and gives its HTML."""
 import html
 
+import spec_page_feature
 from spec_page_front import artifacts
-from spec_page_shell import anchor, whole
+from spec_page_shell import whole
 
 LEFT_OUT = ("delivered", "refused", "withdrawn")
 NONE = "No started epic holds an item."
@@ -52,8 +53,9 @@ def drawn(work, shop, epic, told_epic):
     rows = []
     for feature in told_epic["features"]:
         name = feature["feature"]
-        work.links.append({"for": name, "opens": name, "kind": "product feature", "title": name})
-        cells = (whole(anchor(name, name)), "%d of %d delivered" % (feature["delivered"], feature["items"]),
+        opens = spec_page_feature.address(name)     # the page of the product feature (spec_page_feature)
+        work.links.append({"for": name, "opens": opens, "kind": "product feature", "title": name})
+        cells = (whole('<a href="%s">%s</a>' % (html.escape(opens), html.escape(name))), "%d of %d delivered" % (feature["delivered"], feature["items"]),
                  "%d in a batch" % feature["in_batch"], linked_items(work, shop, feature["to_deliver"]))
         rows.append("<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in cells))
     table = ('<table>\n<tr><th>product feature</th><th>progress</th><th>in a batch</th><th>still to deliver</th></tr>'
