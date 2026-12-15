@@ -18,6 +18,11 @@ actors = ["the product owner"]
 statement = "When they see the agents working in a way they do not want, the product owner wants to give a direction that holds across sessions until they review it, so they can change how the work is done without repeating themselves."
 needs = []
 
+[jobs."decide-what-only-i-can-decide"]
+actors = ["the product owner"]
+statement = "When the work reaches a choice that is theirs to make, the product owner wants it put to them plainly with the options and a recommendation, so they can decide it quickly and the work goes on."
+needs = []
+
 [features."see-the-current-batch"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
