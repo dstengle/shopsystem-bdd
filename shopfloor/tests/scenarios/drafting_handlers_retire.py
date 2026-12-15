@@ -16,7 +16,7 @@ from plumbing import layout
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 local = W.local
-TAGS = {"r73", "r74", "r75", "r76", "r77", "r121", "r137"}
+TAGS = {"r73", "r74", "r75", "r76", "r77", "r121", "r137", "r144"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
@@ -26,12 +26,15 @@ KEPT = {"p1": ("### imports", "- pack `time`"), "m1": ("### retirements", "- mod
         "t1": ("### retirements", "- term `the person → actor the person` in shared")}
 # a term that means no element (r137, b1205): an entry of notes with no arrow, as the 0.38.0 upgrade leaves a verb's
 BARE = "- **sort** (verb, action): the person orders the notes. Forms: sorts, sorted. Frame: <actor> sorts the notes."
+# a term of the same word with an arrow, written after the bare one (r144, b1634): `sort →` names the bare one alone
+ARROWED = "- **sort** (verb, action) → operation notes.sort. Forms: sorts, sorted. Frame: <actor> sorts <note>."
+WORDED = re.compile(r"\bthe term (t\d+) has the word w\d+")
 FLAGS = {"--import": [], "--retire-model": ["--into", "notebook"], "--retire-term": []}
 NAMED = re.compile(r"\b(?:pack|model line|term) ([pmt]\d+)")
 
 
 def mine(step):
-    """True when the step is of drafting's scenarios of r73-r77 and r121."""
+    """True when the step is of drafting's scenarios of r73-r77, r121, r137 and r144."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return sys.modules["vocab"].origin(step.request.node) == "drafting" and found is not None \
         and bool(TAGS & set(found.tags))
@@ -48,8 +51,8 @@ def _world(step):
 
 @local("GivenK")
 def given_named(step):
-    """a pack p1, a model line m1, a term t1: HELD's unless a Given says there is none."""
-    if not mine(step) or step.kind not in ("pack", "model line", "term"):
+    """a pack p1, a model line m1, a term t1, a word w1: HELD's unless a Given says there is none (the word `sort`)."""
+    if not mine(step) or step.kind not in ("pack", "model line", "term", "word"):
         return False
     _world(step)
     return None
@@ -61,10 +64,28 @@ def given_bare(step):
     if not mine(step) or step.term != "mean" or "means no element" not in step.text:
         return False
     world = _world(step)
-    world["bare"] = True
+    world["bare"] = NAMED.search(step.text).group(1)
     vocabulary = layout.located(step.repo).vocabulary / "notes.md"
     vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + BARE + "\n")
     return None
+
+
+@local("GivenDoes")
+def given_worded(step):
+    """the term t1 has the word w1: of a term that does not mean no element, ARROWED after the bare entry, written at
+    the When."""
+    if not mine(step) or not WORDED.search(step.text):
+        return False
+    _world(step).setdefault("worded", set()).add(WORDED.search(step.text).group(1))
+    return None
+
+
+def _arrowed(step, world):
+    """ARROWED written after the bare entry when a term other than the bare one has its word."""
+    if world.get("worded", set()) - {world.get("bare")}:
+        vocabulary = layout.located(step.repo).vocabulary / "notes.md"
+        vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + ARROWED + "\n")
+        world["homonym"] = True
 
 
 @local("GivenDoesNot")
@@ -79,14 +100,15 @@ def given_absent(step):
 
 
 def _named(world, name):
-    if name == "t1" and world.get("bare"):
-        return "sort"
+    """What the request names: the bare term by its word, or by `sort →` when another entry has its word."""
+    if name == world.get("bare"):
+        return "sort →" if world.get("homonym") else "sort"
     return (ABSENT if name in world["absent"] else HELD)[name]
 
 
 def _kept_line(world, name):
     """(the block's head, the item's line) of the retirement of `name`: of the bare term, its word alone."""
-    return ("### retirements", "- term `sort` in notes") if name == "t1" and world.get("bare") else KEPT[name]
+    return ("### retirements", "- term `sort` in notes") if name == world.get("bare") else KEPT[name]
 
 
 @local("WhenRuns")
@@ -98,6 +120,7 @@ def retire(step):
     if not mine(step) or flag is None:
         return False
     world = _world(step)
+    _arrowed(step, world)
     item = re.search(r"\bthe item (i\d+)", step.text).group(1)
     name = NAMED.search(step.text).group(1)
     step.context["declared"] = item
