@@ -993,25 +993,19 @@ requirements = [
   "batches#r104: When the person opens a batch, the batches service shall keep a batch brief that holds a batch summary form and return the batch brief.",
   "batches#r110: While an item is not `ready` or `delivered` and a dependency on the item exists and another item whose status is `ready` has the dependency, when the person opens a batch, the batches service shall not allocate the item.",
   "batches#r131: While an item is `ready` and the item exceeds the review limit, when the person opens a batch, the batches service shall not allocate the item.",
-  "batches#r168: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, when the person opens a batch, the batches service shall allocate the item.",
   "batches#r173: While an item is `ready` and the item meets the readiness bar and the item holds a requirement and the requirement retires the requirement id of a requirement that enforces a design-decision whose status is `accepted`, when the person opens a batch, the batches service shall set the status of the design-decision to `superseded`, keep a design-decision that supersedes the design-decision and name the design-decision.",
   "batches#r177: While an item is `ready` and the item meets the readiness bar and the item holds a requirement and the requirement retires the requirement id of a requirement that enforces a design-decision whose status is `accepted` and a requirement that enforces the design-decision has a requirement id and another item that meets the readiness bar holds another requirement and the requirement retires the requirement id, when the person opens a batch, the batches service shall keep a design-decision that the requirement enforces.",
   "batches#r187: While an item is `ready` and the item does not meet the readiness bar and the item does not exceed the review limit, when the person opens a batch, the batches service shall reopen the item and name every bar check that the item does not meet.",
   "batches#r190: While an item is `ready` and the item meets the readiness bar and the item holds a term of a pack and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the pack that has the term.",
   "batches#r191: While an item is `ready` and the item meets the readiness bar and the item holds an operation table and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep an adapter contract that holds the operation table.",
-  "batches#r194: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.",
   "batches#r202: While an item in a batch is `in-batch` and a task of the item has a workspace and the item has a dependency on an item that holds a requirement, when the person opens the batch, the batches service shall keep the workspace that holds the requirement.",
   "batches#r206: While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.",
   "batches#r223: While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.",
-  "batches#r224: While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.",
   "batches#r229: While no shared store exists, if the person opens a batch, then the batches service shall refuse the request and name the shared store.",
   "batches#r230: While the access of the issue host is `denied`, if the person opens a batch, then the batches service shall refuse the request and name the issue host and the `issue host denying access` reason.",
   "batches#r231: While an item is `ready` and the item meets the readiness bar and a scenario of the item refers to the requirement id of a requirement of the item and a workspace of a batch holds the requirement and the scenario does not succeed in the workspace and the scenario does not break in the workspace, when the person opens the batch, the batches service shall name the scenario.",
   "batches#r235: While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.",
   "batches#r237: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.",
-  "batches#r241: While an item whose status is `ready` is in no epic and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in no epic.",
-  "batches#r242: While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.",
-  "batches#r243: While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.",
   "batches#r245: While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.",
   "batches#r377: While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.",
   "batches#r393: While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.",
@@ -1019,12 +1013,16 @@ requirements = [
   "batches#r436: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds the virtual environment.",
   "batches#r442: While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint check and keep no audit check in the batch brief.",
   "batches#r446: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.",
-  "batches#r447: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens the batch, the batches service shall allocate the item.",
-  "batches#r448: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item.",
-  "batches#r449: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item.",
   "batches#r450: While an item is `ready` and the item meets the readiness bar and the item holds no requirement that retires no requirement id and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.",
   "batches#r467: While `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.",
   "batches#r468: While `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner` and name `langgraph`, the version of `langgraph` that the plugin pins and the installation of the toolchain.",
+  "batches#r478: While an item is `ready` and the go-ahead of the item is `withheld` and the item moves forward no product feature whose mark is `marked`, when the person opens a batch, the batches service shall not allocate the item and name the item.",
+  "batches#r479: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item.",
+  "batches#r480: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.",
+  "batches#r481: While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.",
+  "batches#r482: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens the batch, the batches service shall allocate the item.",
+  "batches#r483: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item.",
+  "batches#r484: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item.",
 ]
 
 [operations."batches.resume"]
@@ -1453,6 +1451,7 @@ requirements = [
   "items#r50: While the status of an item is one of `idea` or `shaped` and the item holds a requirement, when the person splits the item with the requirement, the backlog service shall keep another item that holds the requirement and name the item.",
   "items#r51: While a requirement is in an item and the status of another item is one of `idea` or `shaped`, if the person splits the item with the requirement, then the backlog service shall refuse the request and name the requirement.",
   "items#r52: While the status of an item is not `idea` or `shaped`, if the person splits the item, then the backlog service shall refuse the request and name the item.",
+  "items#r152: While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.",
 ]
 [operations."backlog.split".parameters]
 item = { positional = 1 }
@@ -2446,6 +2445,7 @@ requirements = [
 command = "work epic follow-up"
 requirements = [
   "epics#r32: While an epic holds an item, when a session notes a follow-up from the item, the epics service shall keep the epic that holds the follow-up.",
+  "epics#r42: While an item moves forward a product feature, when a session notes a follow-up from the item, the epics service shall keep the follow-up that moves forward the product feature.",
 ]
 [operations."epics.note follow-up".parameters]
 follow-up = { positional = 1, example = "Fix the bug found while delivering b1" }
@@ -2868,3 +2868,37 @@ requirements = [
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }
+
+[operations."product.mark"]
+command = "spec mark feature"
+requirements = [
+  "product#r111: When the person marks a product feature, the product service shall set the mark of the product feature to `marked` and complete the request.",
+  "product#r112: If the person marks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
+]
+[operations."product.mark".parameters]
+"product feature" = { positional = 1, example = "f1" }
+
+[operations."product.unmark"]
+command = "spec unmark feature"
+requirements = [
+  "product#r113: While a product feature is `marked`, when the person unmarks the product feature, the product service shall set the mark of the product feature to `unmarked` and complete the request.",
+  "product#r114: If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
+]
+[operations."product.unmark".parameters]
+"product feature" = { positional = 1, example = "f1" }
+
+[operations."backlog.give go-ahead"]
+command = "work go-ahead"
+requirements = [
+  "items#r150: When the person gives the go-ahead to an item, the backlog service shall set the go-ahead of the item to `granted` and complete the request.",
+]
+[operations."backlog.give go-ahead".parameters]
+item = { positional = 1, example = "item-1" }
+
+[operations."backlog.withdraw go-ahead"]
+command = "work withdraw go-ahead"
+requirements = [
+  "items#r151: While the go-ahead of an item is `granted`, when the person withdraws the go-ahead of the item, the backlog service shall set the go-ahead of the item to `withheld` and complete the request.",
+]
+[operations."backlog.withdraw go-ahead".parameters]
+item = { positional = 1, example = "item-1" }

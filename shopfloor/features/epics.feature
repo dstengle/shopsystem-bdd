@@ -459,3 +459,14 @@ Feature: Epics
     Then the epics service returns the item i1
     And the item i1 belongs to the capability c1
     And the epics service returns the capability c1
+
+  @g42 @r42
+  Scenario: A follow-up of an item moves forward the product feature the item moves forward
+    Given an item i1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    And a session s1
+    And a follow-up f1
+    When the session s1 notes the follow-up f1 from the follow-up f1
+    Then the follow-up f1 moves forward the product feature p1
+    And the epics service keeps the follow-up f1

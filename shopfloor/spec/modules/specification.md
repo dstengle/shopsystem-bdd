@@ -540,6 +540,8 @@ service product
   operation declare feature(product feature, id, job, use case name, query name)  outcomes: done → the product feature | refused: job outside the product, product feature with no use case name and no query name
   operation drop feature(product feature)  outcomes: done → the product feature | refused: product feature outside the product
   operation show feature(product feature)  outcomes: returned → the product feature | refused: product feature outside the product
+  operation mark(product feature)  outcomes: done → the product feature | refused: product feature outside the product
+  operation unmark(product feature)  outcomes: done → the product feature | refused: product feature outside the product
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)
@@ -892,6 +894,7 @@ object product feature
   relations: serves → job (one or more)
   relations: has → use case name (many)
   relations: has → query name (many)
+  attributes: mark: marked | unmarked
 
 object use case name kind of text
 

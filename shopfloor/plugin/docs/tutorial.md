@@ -345,15 +345,18 @@ shows it).
 
 ## 7. The batch
 
-Readying an item is the decision to build it, so the session starts a batch without asking. If it doesn't, **you
-type:**
+A ready item is built only with your go-ahead: the item's own, or a mark on the product feature it moves forward
+(`shop spec mark feature <feature>`). `shop work batch start` leaves out and names each ready item with neither.
+**You type:**
 
-> Build what's ready.
+> Go ahead with i1 and build it.
 
-**The session does:** it starts the batch, which applies the item to `spec/` on the batch's branch, and starts
-what drives it, as the driving instruction it prints says.
+**The session does:** it gives the item its go-ahead, then starts the batch, which applies the item to `spec/` on the
+batch's branch, and starts what drives it, as the driving instruction it prints says.
 
 ```console
+$ shop work go-ahead i1
+i1 "A command-line notes tool" has the go-ahead
 $ shop work batch start
 batch-1 building: t1 i1 "A command-line notes tool"
 batch brief: .../.shop/worktrees/batch-1-driver/brief.md
@@ -896,11 +899,13 @@ lines with the two ids they retire, and the port lines.
 
 ## 11. The port's batch
 
-**The session does:** it starts the second batch. The start's commit writes the port's module, `spec/modules/note-storage.md`
+**The session does:** once you give i2 the go-ahead, it starts the second batch. The start's commit writes the port's module, `spec/modules/note-storage.md`
 (of kind `port`), its words and its capability, the port's row in `## Composition`, the retired ids in the notes
 capability's `retired:`, the CLI contract's `requirements` kept to the new ids, and both feature files.
 
 ```console
+$ shop work go-ahead i2
+i2 "The notes kept by a note storage port" has the go-ahead
 $ shop work batch start
 batch-2 building: t1 i2 "The notes kept by a note storage port"
 batch brief: .../.shop/worktrees/batch-2-driver/brief.md

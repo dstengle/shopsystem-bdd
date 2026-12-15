@@ -64,6 +64,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A ready item is built only with your go-ahead** (i1632, decision 0213). `shop work batch start` builds a ready item only when you gave it its own go-ahead (`shop work go-ahead <item>`, taken back with `shop work withdraw go-ahead <item>`) or marked the product feature it moves forward (`shop spec mark feature <feature>`, taken back with `shop spec unmark feature`); it leaves out and names each other ready item, with the command that would let it in. Starting an epic is no longer a go-ahead, though epic rank still orders the pick. A follow-up (`shop work epic follow-up`) and an item split off (`shop work split`) move forward the product feature of the item they came from. Every existing ready item starts with its go-ahead withheld.
+
 ## 0.79.0: the graph runner alone drives a batch, product features with their pages, and spec logic that finds a clash within one line
 
 - **The structure of an aggregate gives a requirement about another element only for an operation that takes it**

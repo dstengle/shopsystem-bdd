@@ -87,7 +87,7 @@
     },
     {
       "heading": "7. The batch",
-      "say": "Build what's ready.",
+      "say": "Go ahead with i1 and build it.",
       "check": {
         "run": "shop work batch status",
         "outcome": "returned",

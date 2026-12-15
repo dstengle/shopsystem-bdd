@@ -2560,3 +2560,54 @@ shall [x4: agent the person (constant), x5: service the backlog service (constan
     of(x7, x1)
     return(e3, subject: x5, object: x7)
 ```
+
+## r150
+From: i1632 r150.
+
+```reading
+When the person gives the go-ahead to an item, the backlog service shall set the go-ahead of the item to `granted` and complete the request.
+shall [x1: agent the person (constant), x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: item]
+    request(e1, backlog.give go-ahead, subject: x1, the go-ahead to: x2)
+  response
+    initiates(e2, subject: x3, go-ahead(x2) = `granted`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r151
+From: i1632 r151.
+
+```reading
+While the go-ahead of an item is `granted`, when the person withdraws the go-ahead of the item, the backlog service shall set the go-ahead of the item to `withheld` and complete the request.
+shall [x2: agent the person (constant), x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: item]
+    go-ahead(x1) = `granted`
+  when
+    request(e1, backlog.withdraw go-ahead, subject: x2, the go-ahead of: x1)
+  response
+    initiates(e2, subject: x3, go-ahead(x1) = `withheld`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r152
+From: i1632 r152.
+
+```reading
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: requirement, x3: product feature]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `shaped`
+    in(x2, x1)
+    move forward(subject: x1, object: x3)
+  when
+    request(e1, backlog.split, subject: x4, object: x1)
+    param(e1, requirement, x2)
+  response [x6: item]
+    distinct(x6, x1)
+    move forward(subject: x6, object: x3)
+    keep(e2, subject: x5, object: x6)
+```

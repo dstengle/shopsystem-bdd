@@ -27,10 +27,12 @@ def state(repo):
 
 
 def item_text(name="b1", title="Fix the parser", status="idea", provenance="own", value="", urgency="", size="",
-              depends_on="", body="", kind="item"):
+              depends_on="", body="", kind="item", go_ahead=""):
+    """An item's file; `go_ahead`, when given, its `go_ahead:` (i1632)."""
+    tail = "go_ahead: %s\n" % go_ahead if go_ahead else ""
     return ("---\nid: item/ex.com/prod/ctx/%s\nkind: %s\nstatus: %s\nprovenance: %s\nvalue: %s\nurgency: %s\n"
-            "size: %s\ndepends_on: [%s]\n---\n\n# %s\n%s" % (name, kind, status, provenance, value, urgency, size,
-                                                             depends_on, title, body)).replace(": \n", ":\n")
+            "size: %s\ndepends_on: [%s]\n%s---\n\n# %s\n%s" % (name, kind, status, provenance, value, urgency, size,
+                                                               depends_on, tail, title, body)).replace(": \n", ":\n")
 
 
 def write_item(repo, name="b1", commit=True, **fields):

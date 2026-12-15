@@ -2,7 +2,8 @@
 needs, each by its id with the jobs it serves and the use cases and queries it is made of, by name, of this bounded
 context or of another, in the product dict of product_layer, kept by the store the caller gives (product_store's) as
 `features = {id: {"serves", "use_cases", "queries"}}`. `declare_feature` keeps one, declared again in place of the one
-of its id; `drop_feature` takes one out. A product feature is refused naming the id when it has none or it is not of
+of its id, keeping its mark; `mark_feature` sets its mark, `marked` or `unmarked` (product r111-r114, decision 0213:
+a ready item that moves forward a marked one may be built); `drop_feature` takes one out. A product feature is refused naming the id when it has none or it is not of
 the product feature id form (product_layer's `WORDS`, a job's id form), the job when it serves none or one the product
 does not hold, and the product feature when it has no use case name and no query name; a drop of a product feature
 the product does not hold refused naming it. It reads and writes no file: product_use_case loads the product and
@@ -30,7 +31,18 @@ def declare_feature(product, ident, jobs, use_cases, queries):
                       names=["product feature:%s" % ident])
     feature = {"serves": list(dict.fromkeys(jobs)), "use_cases": list(dict.fromkeys(use_cases)),
                "queries": list(dict.fromkeys(queries))}
+    mark = product.get("features", {}).get(ident, {}).get("mark")
+    feature.update({"mark": mark} if mark else {})      # declared again, it keeps its mark (decision 0213)
     return {**product, "features": {**product.get("features", {}), ident: feature}}
+
+
+def mark_feature(product, feature, mark):
+    """The product with the product feature `feature`'s mark `mark` (`marked` or `unmarked`: product r111-r114,
+    decision 0213); one the product does not hold refused naming it."""
+    if feature not in product.get("features", {}):
+        raise Refused("{names} %s is no product feature of the product" % feature,
+                      reason="product feature outside the product", names=["parameter:product feature"])
+    return {**product, "features": {**product["features"], feature: {**product["features"][feature], "mark": mark}}}
 
 
 def drop_feature(product, feature):

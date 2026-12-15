@@ -8,7 +8,6 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134]
-unbuilt: []
 ---
 
 # Items
@@ -444,4 +443,13 @@ declined, withdrawn, answered and listed.
 
 ### [g149] An item shown gives its plain title and its benefit
 - [r149] While an item has a plain title and the item has a benefit, when the person shows the item, the backlog service shall return the plain title of the item and the benefit of the item.
+
+### [g150] An item given the go-ahead has its go-ahead granted
+- [r150] When the person gives the go-ahead to an item, the backlog service shall set the go-ahead of the item to `granted` and complete the request.
+
+### [g151] An item whose go-ahead is withdrawn has its go-ahead withheld
+- [r151] While the go-ahead of an item is `granted`, when the person withdraws the go-ahead of the item, the backlog service shall set the go-ahead of the item to `withheld` and complete the request.
+
+### [g152] An item split from an item that moves forward a product feature moves it forward too
+- [r152] While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.
 

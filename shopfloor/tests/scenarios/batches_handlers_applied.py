@@ -1,5 +1,5 @@
-"""Handlers of batches' scenarios of an item applied to its task's workspace at opening (r194-r197, r202, b874; r224
-of a project folder, b1063), each taking only a step of a scenario of one of its groups (`mine`), first in its key's
+"""Handlers of batches' scenarios of an item applied to its task's workspace at opening (r480, r195-r197, r202, b874;
+r481 of a project folder, b1063; with the go-ahead, i1632), each taking only a step of a scenario of one of its groups (`mine`), first in its key's
 chain. No adapter seam stands in
 for the specification service: the When runs `work batch start` on the world batches_world.py prepares, the item i1
 `ready`. Its apply and validation complete on readiness_world's passing line; they fail on a line citing a rule code
@@ -20,7 +20,7 @@ import batch_git
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g194", "g195", "g196", "g197", "g202", "g224"}
+GROUPS = {"g480", "g195", "g196", "g197", "g202", "g481"}     # g480, g481 retire g194, g224 (i1632)
 BROKEN = {"v_zz": "When the person runs `work check`, `work` shall print `v_zz`.",     # batches_handlers_broken's
           "v_zy": "When the person runs `work abandon`, `work` shall print `v_zy`."}     # each a trigger of its own
 CODES = tuple(BROKEN)               # rule codes the rule catalogue has no entry of

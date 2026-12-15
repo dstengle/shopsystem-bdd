@@ -35,6 +35,7 @@ BEFORE_RUN = []         # what handler modules do just before `work batch <comma
 BEFORE_START = []       # what handler modules do before `work batch start`'s world is prepared, called with step (b488)
 AFTER_SUBMIT = []       # what handler modules do once a batch's submit is refused, called with (step, its name) (b713)
 BEFORE_BATCH = []       # what handler modules do once every task has its item, before the batches are made (b702)
+ON_START = []           # what handler modules do just before `work batch start` runs, called with step (i1632)
 
 
 def W():
@@ -291,7 +292,7 @@ def task_row(step, name):
 
 
 def run_batch(step, command, *args):
-    """`work batch <command> <args>`, run in the repository after the world is prepared."""
-    for before in BEFORE_RUN:
+    """`work batch <command> <args>`, run in the repository after the world is prepared (`start` after ON_START)."""
+    for before in BEFORE_RUN + (ON_START if command == "start" else []):
         before(step)
     return B().run_work(step, "batch", command, *args, env=env(step), stdin=subprocess.DEVNULL, timeout=120)

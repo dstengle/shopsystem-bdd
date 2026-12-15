@@ -2356,3 +2356,44 @@ Feature: Items
     When the person shows the item i1
     Then the backlog service returns the plain title p2
     And the backlog service returns the benefit b2
+
+  @g150 @r150
+  Scenario: An item given the go-ahead has its go-ahead granted
+    Given an item i1
+    When the person gives the go-ahead to the item i1
+    Then the backlog service sets the go-ahead of the item i1 to `granted`
+    And the backlog service completes this request
+
+  @g151 @r151
+  Scenario: An item whose go-ahead is withdrawn has its go-ahead withheld
+    Given an item i1
+    And the go-ahead of the item i1 is `granted`
+    When the person withdraws the go-ahead of the item i1
+    Then the backlog service sets the go-ahead of the item i1 to `withheld`
+    And the backlog service completes this request
+
+  @g152 @r152
+  Scenario: An item split from an item that moves forward a product feature moves it forward too (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    And an item i2
+    When the person splits the item i1 with the requirement r1
+    Then the backlog service keeps the item i2
+    And the item i2 moves forward the product feature p1
+
+  @g152 @r152
+  Scenario: An item split from an item that moves forward a product feature moves it forward too (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    And an item i2
+    When the person splits the item i1 with the requirement r1
+    Then the backlog service keeps the item i2
+    And the item i2 moves forward the product feature p1
