@@ -1,0 +1,1 @@
+- The reviewing-an-interface helper `look.py` waits for the page a `press` leads to, so the look reports that page; lists the select, checkbox and radio controls `type` does not fill under `NOT TYPED`; and reads a field's label from `aria-labelledby` first. The skill also says what to do when docker reports no such container for your `hostname` (i1589).
