@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1636 | running | batch-430-i1636 |
+| t1 | i1636 | done | batch-430-i1636 |
 
 ## Plan
 
