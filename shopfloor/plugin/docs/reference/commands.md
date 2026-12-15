@@ -124,15 +124,40 @@ Synopsis: `shop work idea [--provenance {own,peer,product}] [--note NOTE] title`
 Writes `.shop/backlog/i<n>.md`, numbered after the highest item id of either form (`i<n>`, or the `b<n>` an item
 noted before keeps). The example is in [A first taste](#a-first-taste).
 
+#### `shop work refine`
+
+Moves an item from `idea` to `refined`: the context the person holds is written into its notes, so that one who never
+saw the conversation could write its lines from the item and the spec alone. `--note` says that context and is
+required; the question the item was sent back with, if any, goes under `## Answers` with it. An item that is not
+`idea` is refused, naming it.\
+Synopsis: `shop work refine [--note NOTE] name`
+
+```console
+$ shop work refine b250 --note "quote-24: the person wants the status beside the title"
+b250 "work show prints the status of an item" refined
+```
+
 #### `shop work shape`
 
-Moves an item from `idea` to `shaped`: it is understood well enough to be given lines. An idea with no shaping note
-(nothing under its `## Notes`) is groomed first: `shop work shape` without `--note` refuses it, naming the option.\
+Moves an item from `refined` to `shaped`: its lines are written. An idea is refined first: `shop work shape` refuses
+an item that is not `refined`, naming it.\
 Synopsis: `shop work shape [--note NOTE] name`
 
 ```console
 $ shop work shape b250
 b250 "work show prints the status of an item" shaped
+```
+
+#### `shop work send-back`
+
+Moves an item that is `refined` or `shaped` back to `idea`, with the question a session shaping it has for the person
+under its `## Question`; `shop work epic flow` then names it `ask the person`, with the question. Any other item is
+refused, naming it.\
+Synopsis: `shop work send-back [--question QUESTION] name`
+
+```console
+$ shop work send-back b250 --question "Beside the title, or in a column of its own?"
+b250 "work show prints the status of an item" idea
 ```
 
 #### `shop work line`
@@ -1477,8 +1502,9 @@ Synopsis: `shop work epic note [--since SINCE] [--json]`
 
 #### `shop work epic flow`
 
-Prints the flow: for each `started` epic in rank order it names each of its items that is `idea`, `shaped` or `ready`
-with the next step a session takes: `shape item`, `ready item` or `batch item`. An item in no started epic (a draft or
+Prints the flow: for each `started` epic in rank order it names each of its items that is `idea`, `refined`, `shaped`
+or `ready` with its next step: `refine item`, `shape item`, `ready item` or `batch item`, and `ask the person` with the
+question of an idea a question is on, those first, together, so the person answers them at once. An item in no started epic (a draft or
 closed epic's, or one in no epic) is not in it; `shop work batch start` fills a batch from the highest-ranked started
 epic first, but builds an item only with its own go-ahead or a marked product feature: starting an epic is no
 go-ahead. Writes nothing.\

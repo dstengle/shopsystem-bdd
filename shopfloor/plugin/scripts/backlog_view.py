@@ -17,7 +17,7 @@ import batch_plan
 
 WEIGHT = {"low-value": 1, "medium-value": 2, "high-value": 3, "low-urgency": 1, "medium-urgency": 2,
           "high-urgency": 3, "small": 1, "medium": 2, "large": 3}
-STATE_ORDER = ("in-batch", "needs-input", "ready", "shaped", "idea", "delivered", "refused", "withdrawn")
+STATE_ORDER = ("in-batch", "needs-input", "ready", "shaped", "refined", "idea", "delivered", "refused", "withdrawn")
 COLUMNS = ("rank", "item", "title", "provenance", "value", "urgency", "size", "score", "waiting on")
 
 
@@ -61,7 +61,7 @@ def rank_key(its):
 
 
 def first_line(item):
-    question = item.question if item.status == "needs-input" else None
+    question = item.question if item.status in ("needs-input", "idea") else None     # an idea sent back (i1631)
     return question.strip().splitlines()[0] if question and question.strip() else None
 
 
@@ -81,7 +81,7 @@ def waiting_on(item, by_name, root=None):
     found = progress(root, item) if root is not None else None
     said += ["in %(name)s (%(status)s): %(tasks_done)d of %(tasks)d tasks done" % found] if found else []
     ungroomed = item.status == "idea" and not backlog_items.shaping_note(item)     # r44
-    said += ["no shaping note: groom it with shop work shape --note"] if ungroomed else []
+    said += ["no shaping note: refine it with shop work refine --note"] if ungroomed else []     # i1631
     return said + (["question: %s" % question] if question else [])
 
 

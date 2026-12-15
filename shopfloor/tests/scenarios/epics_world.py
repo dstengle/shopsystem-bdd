@@ -74,6 +74,11 @@ def title_of(name):
     return "Title %s: the release reaches every user" % name
 
 
+def question_of(name):
+    """The text of the question qN a Given puts on an item (epics r44, r45): under the item's `## Question`."""
+    return "Question %s for the person: which release do users run first?" % name
+
+
 def goal_of(name):
     return "Goal %s in the person's words: every user runs the new release." % name
 
@@ -106,7 +111,8 @@ def write_item(step, name, status=None):
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
                                status or world(step)["statuses"].get(name) or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps),
                                capability=world(step)["capabilities"].get(name),
-                               feature=world(step).get("features", {}).get(name))
+                               feature=world(step).get("features", {}).get(name),
+                               sections={"Question": question_of(q) for q in world(step).get("asked", {}).get(name, ())})
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))
