@@ -998,3 +998,50 @@ Feature: Pages
     And the product feature p1 has the use case name u1
     When the person opens the product feature p1
     Then the pages service returns the use case name u1
+
+  @g72 @r72
+  Scenario: A page shows each item that has a plain title by its plain title
+    Given a plain title p1
+    And an item i1
+    And the item i1 has the plain title p1
+    And a link l1
+    And the link l1 is for the item i1
+    And a page p2
+    And the page p2 has the link l1
+    And an artifact name a1
+    And a plain title p3
+    And a page p4
+    When the person opens the artifact name a1
+    Then the item i1 has the plain title p3
+    And the pages service returns the page p4
+    And the page p4 holds the plain title p3
+
+  @g73 @r73
+  Scenario: A page shows each item that has no plain title by its title
+    Given an item i1
+    And the item i1 has no plain title
+    And a link l1
+    And the link l1 is for the item i1
+    And a page p1
+    And the page p1 has the link l1
+    And an artifact name a1
+    And a title t1
+    And a page p2
+    When the person opens the artifact name a1
+    Then the item i1 has the title t1
+    And the pages service returns the page p2
+    And the page p2 holds the title t1
+
+  @g74 @r74
+  Scenario: The page of an item gives its benefit
+    Given a benefit b1
+    And an item i1
+    And the item i1 has the benefit b1
+    And an artifact name a1
+    And the artifact name a1 identifies the item i1
+    And a benefit b2
+    And a page p1
+    When the person opens the artifact name a1
+    Then the item i1 has the benefit b2
+    And the pages service returns the page p1
+    And the page p1 holds the benefit b2

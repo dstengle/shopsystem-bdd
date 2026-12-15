@@ -570,6 +570,7 @@ requirements = [
   "items#r86: When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.",
   "items#r126: While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.",
   "items#r129: While an item has an item id that conforms to the item id form, when the person shows the item, the backlog service shall return the item.",
+  "items#r149: While an item has a plain title and the item has a benefit, when the person shows the item, the backlog service shall return the plain title of the item and the benefit of the item.",
 ]
 [operations."backlog.show".parameters]
 item = { positional = 1 }
@@ -2764,6 +2765,9 @@ requirements = [
   "pages#r54: While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.",
   "pages#r55: While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.",
   "pages#r56: While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.",
+  "pages#r72: While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.",
+  "pages#r73: While an item has no plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the title of the item.",
+  "pages#r74: While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }
@@ -2895,3 +2899,14 @@ requirements = [
 ]
 [operations."pages.open feature page".parameters]
 "product feature" = { option = "--feature", example = "f1" }
+
+[operations."backlog.describe"]
+command = "work describe"
+requirements = [
+  "items#r147: When the person describes an item with a plain title and a benefit, the backlog service shall keep the plain title of the item and the benefit of the item.",
+  "items#r148: If the person describes an item with a plain title that exceeds the plain title limit, then the backlog service shall refuse the request and name the plain title and the plain title limit.",
+]
+[operations."backlog.describe".parameters]
+item = { positional = 1, example = "item-1" }
+"plain title" = { option = "--plain", example = "Short titles" }
+benefit = { option = "--benefit", example = "The pages read at a glance." }

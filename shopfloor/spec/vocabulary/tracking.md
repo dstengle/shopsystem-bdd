@@ -305,3 +305,8 @@ module: tracking
 - **move forward** (verb, state) → relation item.moves forward. An item is placed under the one product feature its work brings nearer to done, from which the feature's progress is worked out (decision 0209). Forms: moves forward, moved forward. Frame: <item> moves forward <product feature>.
 - **place** (verb, action) → operation backlog.place feature. The person or a session names the product feature an item moves forward. Forms: places, placed. Frame: <actor> places <item> under <product feature>.
 - **overflow** (verb, state) → relation item.overflows. An item that is shaped or ready overflows the names limit when at least the names limit of the items that are shaped or ready come before it in the backlog's rank order. Forms: overflows, overflowed. Frame: <item> overflows <names limit>.
+- **plain title** (noun) → object plain title. A few words of what an item is, no longer than the plain title limit, that the person or a session gives the item for the pages to show in place of its title. Plural: plain titles.
+- **benefit** (noun) → object benefit. One sentence of what an item gives the person, that the person or a session gives the item. Plural: benefits.
+- **the plain title limit** (proper noun) → object plain title limit. The number of characters a plain title may have, 60.
+- **exceed** (verb, state) → relation plain title.exceeds. A plain title has more characters than the plain title limit. Forms: exceeds, exceeded. Frame: <plain title> exceeds <plain title limit>.
+- **describe** (verb, action) → operation backlog.describe. The person or a session gives an item its plain title and its benefit. Forms: describes, described. Frame: <actor> describes <item>.

@@ -2509,3 +2509,54 @@ shall [x3: service the backlog service (constant), x4: text the names listing (c
       notify(e2, subject: x3, object: x2, of: x1)
     notify(e3, subject: x3, object: x2, of: x4)
 ```
+
+## r147
+From: i1621 r147.
+
+```reading
+When the person describes an item with a plain title and a benefit, the backlog service shall keep the plain title of the item and the benefit of the item.
+shall [x1: agent the person (constant), x5: service the backlog service (constant)]
+  when [x2: item, x3: plain title, x4: benefit]
+    request(e1, backlog.describe, subject: x1, object: x2)
+    param(e1, plain title, x3)
+    param(e1, benefit, x4)
+  response [x6: plain title, x7: benefit]
+    of(x6, x2)
+    keep(e2, subject: x5, object: x6)
+    of(x7, x2)
+    keep(e3, subject: x5, object: x7)
+```
+
+## r148
+From: i1621 r148.
+
+```reading
+If the person describes an item with a plain title that exceeds the plain title limit, then the backlog service shall refuse the request and name the plain title and the plain title limit.
+shall [x1: agent the person (constant), x4: agent the plain title limit (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: plain title]
+    exceed#6(subject: x3, object: x4)
+    request(e1, backlog.describe, subject: x1, object: x2)
+    param(e1, plain title, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+    name(e4, subject: x5, object: x4)
+```
+
+## r149
+From: i1621 r149.
+
+```reading
+While an item has a plain title and the item has a benefit, when the person shows the item, the backlog service shall return the plain title of the item and the benefit of the item.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: plain title, x3: benefit]
+    of(x2, x1)
+    of(x3, x1)
+  when
+    request(e1, backlog.show, subject: x4, object: x1)
+  response [x6: plain title, x7: benefit]
+    of(x6, x1)
+    return(e2, subject: x5, object: x6)
+    of(x7, x1)
+    return(e3, subject: x5, object: x7)
+```

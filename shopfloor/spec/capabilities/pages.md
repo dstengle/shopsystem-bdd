@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40]
-unbuilt: []
+unbuilt: [r72, r73, r74]
 ---
 
 # Pages
@@ -217,4 +217,13 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g71] The page of a product feature gives each use case it is made of by name
 - [r71] While a product feature has a use case name, when the person opens the product feature, the pages service shall return the use case name.
+
+### [g72] A page shows each item that has a plain title by its plain title
+- [r72] While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.
+
+### [g73] A page shows each item that has no plain title by its title
+- [r73] While an item has no plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the title of the item.
+
+### [g74] The page of an item gives its benefit
+- [r74] While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.
 

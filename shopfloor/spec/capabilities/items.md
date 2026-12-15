@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134]
-unbuilt: []
+unbuilt: [r147, r148, r149]
 ---
 
 # Items
@@ -435,4 +435,13 @@ declined, withdrawn, answered and listed.
 
 ### [g146] A session that starts is told the names listing in place of an idea, an item in a batch or an item that needs input
 - [r146] While the status of an item is one of `idea` or `in-batch`, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
+
+### [g147] An item described with a plain title and a benefit keeps both
+- [r147] When the person describes an item with a plain title and a benefit, the backlog service shall keep the plain title of the item and the benefit of the item.
+
+### [g148] An item described with a plain title over the plain title limit is refused
+- [r148] If the person describes an item with a plain title that exceeds the plain title limit, then the backlog service shall refuse the request and name the plain title and the plain title limit.
+
+### [g149] An item shown gives its plain title and its benefit
+- [r149] While an item has a plain title and the item has a benefit, when the person shows the item, the backlog service shall return the plain title of the item and the benefit of the item.
 
