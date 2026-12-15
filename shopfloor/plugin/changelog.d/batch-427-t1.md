@@ -1,1 +1,0 @@
-- `work line --into <capability> --retire-model "operation <service>.<operation>"` retires one operation of a service: once the item is applied the operation line goes from the service, its operation tables from the adapter contracts and its terms from the vocabulary; an operation the service does not declare is refused, naming the model line (i1638).
