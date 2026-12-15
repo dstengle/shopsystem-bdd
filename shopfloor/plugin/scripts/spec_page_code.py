@@ -9,10 +9,6 @@ from spec_code_files import FILE
 from spec_pages import Artifact
 
 FOLD = 12       # the most Python files an item's page shows unfolded
-STYLE = """
-body:has(.code){max-width:none}.scrolled{overflow:auto;max-height:85vh}
-.code{display:table;margin:0;font:.85rem/1.5 ui-monospace,monospace}.code td{white-space:pre;border-width:1px 0}
-.code .at{color:#888;text-align:right;user-select:none}.code .by span{position:sticky;top:.25rem}"""
 
 
 def passages(shop, name, count):

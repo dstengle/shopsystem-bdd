@@ -22,11 +22,6 @@ from spec_requirement_history import done
 ENDED = ("merged", "abandoned")     # the statuses of a batch that is open no more
 RECENT = 5      # how many of the batches merged last the page gives
 NONE = "no product"
-STYLE = """
-.purpose{font-size:1.3rem;line-height:1.5}.jobs,.shown{list-style:none;padding:0}.jobs li{margin:1rem 0}
-.jobs small{display:block;color:#555}.shown li{margin:.4rem 0}.count{color:#555;margin-left:.5rem}
-.what{color:#444;font-size:.95rem;line-height:1.4}.what>*{margin:0}.what>*+*{margin-top:.3rem}
-.contents{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin:1rem 0}.date{color:#555;margin-left:.5rem}"""
 
 
 @dataclass
@@ -157,8 +152,10 @@ def named(front, artifact):
 
 
 def flying(front, title, some, none):
-    """The HTML of the artifacts `some` in flight, each its name a link beside its title, or the words `none`."""
-    return section("<h3>%s</h3>" % title, "shown", [named(front, a) for a in some], none)
+    """The HTML of the artifacts `some` in flight, each its name a link beside its title, or the words `none`, under
+    the heading `title` with the id the menu's links name (spec_page_shell)."""
+    return section('<h3 id="%s">%s</h3>' % (title.lower().replace(" ", "-"), title), "shown",
+                   [named(front, a) for a in some], none)
 
 
 def recent(front, shop, batches):
@@ -200,6 +197,6 @@ def opened(root, names=None):
     shown.append(flying(front, "Ready items", [
         i for i in artifacts(shop, "item", lay.backlog) if i.status == "ready"], "No item is ready."))
     shown.append(recent(front, shop, batches))
-    front.html = shell(front.title, "%s\n<main>\n%s\n</main>" % (header(front), "\n".join(filter(None, shown))), STYLE,
+    front.html = shell(front.title, "%s\n<main>\n%s\n</main>" % (header(front), "\n".join(filter(None, shown))),
                        shop=shop)
     return front
