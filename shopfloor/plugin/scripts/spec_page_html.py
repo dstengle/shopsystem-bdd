@@ -14,6 +14,7 @@ import spec_page_batch
 import spec_page_capability
 import spec_page_code
 import spec_page_epic
+import spec_page_header
 import spec_page_requirement
 from plumbing.shop_refused import Refused
 from spec_page_names import Names, plural
@@ -41,7 +42,7 @@ class Page:
         a = self.artifact
         return {"name": self.name, "opens": a.name, "kind": a.kind, "title": a.title, "status": a.status,
                 "text": a.text, "home": HOME, "search_box": box_of(), "links": self.links,
-                "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back], **self.told}
+                "links_back": [{"for": b.name, "kind": b.kind, "title": b.shown} for b in self.back], **self.told}
 
 
 class Writer:
@@ -55,7 +56,7 @@ class Writer:
     def link(self, mention, artifact, shown=None, at=None, **marks):
         """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`; `at`,
         the name whose address it is, where that is not the artifact's own."""
-        entry = {"for": " ".join(mention.split()), "opens": artifact.name, **marks}
+        entry = {"for": " ".join(mention.split()), "opens": artifact.name, **spec_page_header.titled(artifact), **marks}
         if entry not in self.page.links:
             self.page.links.append(entry)
         return anchor(at or artifact.name, shown or mention)
@@ -259,7 +260,7 @@ def back(artifacts):
     out = ['<section class="back">', "<h2>Named by</h2>"]
     for kind, some in groupby(artifacts, key=lambda a: a.kind):
         out.append("<h3>%s</h3>\n<ul>" % html.escape(plural(kind)))
-        out += ["<li>%s%s</li>" % (anchor(a.name, a.name), " " + html.escape(a.title) if a.title != a.name else "")
+        out += ["<li>%s%s</li>" % (anchor(a.name, a.name), " " + html.escape(a.shown) if a.shown != a.name else "")
                 for a in some]
         out.append("</ul>")
     return "\n".join([*out, "</section>"])
@@ -281,11 +282,7 @@ def opened(root, name, names=None):
         html.escape(artifact.kind), html.escape(name),
         ' <span class="status">%s</span>' % html.escape(artifact.status) if artifact.status else "")]
     out.append("<h1>%s</h1>" % writer.inline(artifact.title))
-    if artifact.capability:
-        out.append("<p>%s the capability %s</p>" % (
-            "Retired from" if artifact.fields.get("progress") == "retired" else "In",
-            writer.link(artifact.capability, shop.find(artifact.capability))))
-    out.append("</header>")
+    out += [*spec_page_header.under_title(writer), "</header>"]
     if artifact.kind in ("capability", "epic", "batch"):
         shown = {"epic": spec_page_epic, "batch": spec_page_batch}.get(artifact.kind, spec_page_capability).main(writer, head, body)
     else:
