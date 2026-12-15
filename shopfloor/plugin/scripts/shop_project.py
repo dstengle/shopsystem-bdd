@@ -68,16 +68,12 @@ def completed(text, name):
 def founded(root, ident, ids, project, render, purpose=None):
     """The id kept after `ids` (the configuration of `root`, written with `render`), listed in the shop file and
     founded in the folder `project` with the context scaffold, each file it does not hold already, all committed at
-    once; an id kept already (shop r32) is completed there, refused, naming it, when the shop file lists its name
-    under another folder."""
+    once; an id kept already (shop r32) is completed there, the shop file listing its name under that folder."""
     top = shop_folder(root)
     folder = held(top, project)
     rel = Path(os.path.relpath(folder, top)).as_posix()
     name = ident.rsplit("/", 1)[-1]
     data = shop_layout.read(top)
-    if ident in ids and data.get("contexts", {}).get(name, rel) != rel:
-        raise Refused("{names} is kept already in this shop in the project folder %s" % data["contexts"][name],
-                      reason="id kept already", names=["id:%s" % ident])
     entries = dict(data.get("contexts", {}), **{name: rel})
     laid = layout.default(folder)
     files = {layout.of(root).contexts_file: render(ids if ident in ids else ids + [ident]),

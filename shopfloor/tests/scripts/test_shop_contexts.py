@@ -7,7 +7,7 @@ import tomllib
 import product_store
 import pytest
 import shop_contexts
-from plumbing import layout
+from plumbing import layout, shop_layout
 from plumbing.shop_refused import Refused
 
 INDEX = "---\nid: bounded-context/example.org/home/home\nkind: bounded-context\nlanguage: codified-2\n---\n\n# home\n"
@@ -85,6 +85,17 @@ def test_a_refused_id_out_of_the_context_id_form_is_named_by_its_value_once(tmp_
         shop_contexts.keep(_repo(tmp_path), "nonsense id")
     assert refused.value.names == ["id:nonsense id"]
     assert str(refused.value).startswith("nonsense id is not of the context id form")
+
+
+def test_an_id_kept_already_in_one_project_folder_is_kept_in_another_one_given(tmp_path, capsys):
+    """shop r29 (review f2): with a project folder the service keeps the context there; no line refuses an id kept
+    already whose shop file holds another project folder."""
+    repo = _repo(tmp_path)
+    ident = "bounded-context/example.org/home/notes"
+    assert shop_contexts.keep(repo, ident, project="first") == 0
+    assert shop_contexts.keep(repo, ident, project="second") == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "kept %s in second" % ident
+    assert shop_layout.read(repo)["contexts"]["notes"] == "second"
 
 
 def test_a_relative_context_folder_is_read_from_the_current_directory(tmp_path, monkeypatch, capsys):
