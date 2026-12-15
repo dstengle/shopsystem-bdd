@@ -79,6 +79,12 @@ def question_of(name):
     return "Question %s for the person: which release do users run first?" % name
 
 
+def asked_sections(step, name):
+    """The item's sections: its `## Question` with the last question a Given put on it, none when none did."""
+    asked = world(step).get("asked", {}).get(name)
+    return {"Question": question_of(asked[-1])} if asked else {}
+
+
 def goal_of(name):
     return "Goal %s in the person's words: every user runs the new release." % name
 
@@ -112,7 +118,7 @@ def write_item(step, name, status=None):
                                status or world(step)["statuses"].get(name) or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps),
                                capability=world(step)["capabilities"].get(name),
                                feature=world(step).get("features", {}).get(name),
-                               sections={"Question": question_of(q) for q in world(step).get("asked", {}).get(name, ())})
+                               sections=asked_sections(step, name))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))
