@@ -84,11 +84,12 @@ def test_batch_rules_that_are_not_a_list_of_texts_are_refused(tmp_path):
 
 
 def test_the_driver_runs_the_batch_by_the_graph_runner_alone(tmp_path, monkeypatch):
-    """i1630: the brief is the driver's whole prompt; it runs `work batch run --graph-runner` once, in the background,
+    """i1630: the brief is the driver's whole prompt; it runs `work batch run` once, in the background,
     and follows the outcome it ends with: no loop on `work batch advance` nor `work batch next`."""
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
-    assert "`shop work batch run batch-1 --graph-runner --json`" in text and "`run_in_background`" in text
+    assert "`shop work batch run batch-1 --json`" in text and "`run_in_background`" in text
+    assert "--graph-runner" not in text
     assert "work batch advance" not in text and "shop work batch next" not in text
     assert "- `done`: the batch is `awaiting-merge`" in text
     assert "- `refused`: the batch is abandoned" in text and "`shop work batch status batch-1`" in text

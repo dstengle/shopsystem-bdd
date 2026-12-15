@@ -1,8 +1,8 @@
-"""Handlers of the driving instruction of a batch (batches r466-r469, i1532), first in their keys' chains. Of a batch
-opened, LangGraph is installed or missing as batches_handlers_graph_run has it, and the instruction, and the package,
-the version and the installation of the toolchain named beside it, are read from what `work batch start` prints. Of a
-batch run with the graph runner, the run is batches_handlers_graph_run's, whose graph ends refused on its failed build,
-or broken: its stand-in `claude` kills the graph that asked it. Its response then holds no driving instruction, and
+"""Handlers of the driving instruction of a batch (batches r467, r468, r476, r477, i1532), first in their keys' chains.
+Of a batch opened, LangGraph is installed or missing as batches_handlers_graph_run has it, and the instruction, and the
+package, the version and the installation of the toolchain named beside it, are read from what `work batch start`
+prints. Of a batch run, the run is batches_handlers_graph_run's, whose graph ends refused on its failed build, or
+broken: its stand-in `claude` kills the graph that asked it. Its response then holds no driving instruction, and
 the driving run is read from what batch_driving keeps. An instruction holds the whole request: each path it names
 exists, or is the run's own log."""
 import sys
@@ -16,7 +16,7 @@ import tools_grammar
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 G = next(m for m in list(sys.modules.values())
          if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_graph_run.py"))
-OPENED, RUN = {"g467", "g468"}, {"g466", "g469"}
+OPENED, RUN = {"g467", "g468"}, {"g476", "g477"}
 BATCH, SAID = "batch-1", "driving instruction: "
 DRIVER = {"`graph runner`": "graph-runner"}
 KILLING = """#!%s
@@ -86,7 +86,7 @@ def chosen(step):
     driver, request = _instruction(step)
     assert driver == DRIVER[step.values[-1]], (step.text, driver)
     log = batch_driver.path(step.repo, BATCH).with_name("node-runs.jsonl")
-    assert "work batch run %s --graph-runner`" % BATCH in request and str(log) in request, (step.text, request)
+    assert "work batch run %s`" % BATCH in request and str(log) in request, (step.text, request)
 
 
 @first("ThenDoes", "name", OPENED)

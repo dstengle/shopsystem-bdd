@@ -3,7 +3,7 @@ about driving it: the driver to drive it by, the graph runner alone, and the who
 session looks nothing up. Where the graph library is missing, `work batch start` names it beside the instruction, with
 its pinned version and the installation of the toolchain that brings it (`opened`); no other driver is offered.
 
-The request is `work batch run <batch> --graph-runner` run in the background, its end waited on and never polled, by
+The request is `work batch run <batch>` run in the background, its end waited on and never polled, by
 the interpreter running this, the one the graph library is looked for in (graph_library), never the project's own,
 with the path of its node runs' log (langgraph_log)."""
 import shlex
@@ -25,7 +25,7 @@ def lacking():
 
 
 def _graph_runner(root, batch):
-    command = "%s %s --root %s work batch run %s --graph-runner" % (
+    command = "%s %s --root %s work batch run %s" % (
         shlex.quote(sys.executable), shlex.quote(str(plugin_home.script("shop"))),
         shlex.quote(str(root)), batch)
     return ("run `%s` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; "

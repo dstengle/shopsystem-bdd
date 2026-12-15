@@ -1,8 +1,10 @@
 """Handlers of the driving run that holds a batch (batches r413-r417, i1472), first in their keys' chains. Over
-batches_world's batch b1, every task of it done, the driving run d1 a Given names is kept by a first `work batch run
-batch-1 --json` in a session of its own, whose process is a stand-in that runs until the test ends (`running`) or is
-killed before the When (`lost`). The When is a second run, in another session, or the driver's `work batch end` of the
-driving run the first one's response named. The Thens read the response and batch_driving's `kept` and `holder`."""
+batches_world's batch b1, every task of it done, the driving run d1 a Given names is the graph runner's, taken in a
+session of its own as `work batch run` takes it (batch_driving's `take`), its process a stand-in that runs until the
+test ends (`running`) or is killed before the When (`lost`). The When is a second run, `work batch run batch-1 --json`
+in another session, whose graph's agents are batches_handlers_stand_in's (i1639), or the driver's `work batch end` of
+d1. The Thens read the response, the driving runs as the graph's first agent found them while the run held the batch,
+and batch_driving's `kept` and `holder`."""
 import json
 import os
 import subprocess
@@ -11,6 +13,7 @@ from pathlib import Path
 
 import batch_driver
 import batch_driving
+import batch_plan
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 GROUPS = {"g413", "g414", "g415", "g416", "g417"}
@@ -59,9 +62,16 @@ def given_batch(step):
     world(step)["batch"] = "building" if said == "awaiting-merge" else said
 
 
+def stand_in():
+    """batches_handlers_stand_in, the stand-in `claude` of the run's graph."""
+    return next(m for m in list(sys.modules.values())
+                if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_stand_in.py"))
+
+
 def _run(step, *words, session, pid):
     """`work batch <words>` as `session`, whose process is `pid`: its response."""
-    step.context["env"] = {"CLAUDE_CODE_SESSION_ID": session, "CLAUDE_PID": str(pid)}
+    step.context["env"] = {"CLAUDE_CODE_SESSION_ID": session, "CLAUDE_PID": str(pid),
+                           **stand_in().env(step, T.outside(step), BATCH)}
     done = step.context["result"] = T.run_batch(step, *words, "--json")
     return json.loads(done.stdout)
 
@@ -85,12 +95,15 @@ def _prepared(step):
     if w["status"] is None:
         assert batch_driving.kept(step.repo, BATCH) == [], step.text
         return
-    stand_in = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
-    step.request.addfinalizer(lambda: (stand_in.kill(), stand_in.wait()))
-    w["d1"] = _run(step, "run", BATCH, session=FIRST, pid=stand_in.pid)["content"]["driving run"]
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+    step.request.addfinalizer(lambda: (process.kill(), process.wait()))
+    step.request.getfixturevalue("monkeypatch").setenv("CLAUDE_CODE_SESSION_ID", FIRST)
+    w["d1"] = batch_driving.take(step.repo, batch_plan.find(step.repo, BATCH), batch_driving.GRAPH_RUNNER)
+    batch_driving.runs_in(step.repo, w["d1"], process.pid)
+    step.request.getfixturevalue("monkeypatch").delenv("CLAUDE_CODE_SESSION_ID")
     if w["status"] == "lost":
-        stand_in.kill()
-        stand_in.wait()
+        process.kill()
+        process.wait()
 
 
 @first("WhenRuns", "`work batch run`")
@@ -127,17 +140,19 @@ def names(step):
     [error] = w["said"]["errors"]
     if step.names:
         assert error["names"] == ["driving run:%s" % w["d1"]], (step.text, error)
-        assert batch_driving.WORKFLOW in w["d1"] and FIRST in w["d1"], (step.text, w["d1"])
+        assert batch_driving.GRAPH_RUNNER in w["d1"] and FIRST in w["d1"], (step.text, w["d1"])
     else:
         assert error["reason"] == step.nps[0].strip("`"), (step.text, error)
 
 
 def _newest(step):
-    """The driving run the When's run keeps, which its response names: it alone holds the batch."""
-    said, held = world(step)["said"], batch_driving.holder(step.repo, BATCH)
-    assert held and held["name"] == said["content"]["driving run"], (step.text, said, held)
-    assert held["session"] == SECOND and held["name"] != world(step).get("d1"), (step.text, held)
-    assert [r["name"] for r in batch_driving.kept(step.repo, BATCH) if r["status"] == "running"] == [held["name"]]
+    """The driving run the When's run keeps, which its response names: it alone held the batch while the run's graph
+    ran, as its first agent found the driving runs."""
+    said = world(step)["said"]
+    assert said["outcome"] == "done" and stand_in().asked(T.outside(step)), (step.text, said)
+    running = [r for r in stand_in().held(T.outside(step)) if r["status"] == "running"]
+    assert [r["name"] for r in running] == [said["content"]["driving run"]], (step.text, said, running)
+    assert running[0]["session"] == SECOND and running[0]["name"] != world(step).get("d1"), (step.text, running)
 
 
 def keeps(step):
