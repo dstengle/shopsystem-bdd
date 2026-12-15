@@ -519,3 +519,4 @@ module: specification
 - **serve** (verb, state) → relation product feature.serves. A product feature is something a job of the product needs done. Forms: serves, served. Frame: <product feature> serves <job>.
 - **declare** (verb, action) → operation product.declare feature. The person writes a product feature of the product with its id, the jobs that need it and the names of the use cases and queries it is made of. Forms: declares, declared. Frame: <actor> declares <product feature>.
 - **drop** (verb, action) → operation product.drop feature. The person takes a product feature out of the product. Forms: drops, dropped. Frame: <actor> drops <product feature>.
+- **show** (verb, action) → operation product.show feature. The person reads a product feature with the items placed under it, each with its status, and its progress, the delivered items of all of them (decision 0209). Forms: shows, shown. Frame: <actor> shows <product feature>.

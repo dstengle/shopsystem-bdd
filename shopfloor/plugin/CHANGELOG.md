@@ -72,6 +72,8 @@ been renamed or retired since.
   neither a use case nor a query; `shop spec drop feature <id>` takes it out, and a job a feature serves is not
   dropped. `shop work feature <item> --under <feature>` writes `feature: <id>` in the item, in place of any feature it
   named before, refused for a feature the product does not hold.
+- `shop spec show feature <product feature>` shows a product feature with the items placed under it, each with its status, and its progress, the delivered items of all; a product feature the product does not hold is refused, naming it (i1617).
+- **work backlog shows upcoming work by epic and product feature** (i1618, items r142, r143): once an epic holds an item not yet delivered, `shop work backlog` ends with an `upcoming by epic and feature` section listing each such item under its epic and, within the epic, under the product feature it moves forward, or `no product feature`; each item's row gives its epic and feature in their own columns, and `--json` gives each row's `epic` and the groups as `upcoming`.
 
 ## 0.78.0: the domain model declares aggregates and use cases, and an aggregate's structural rules are read, tested and checked with no requirement written for them
 

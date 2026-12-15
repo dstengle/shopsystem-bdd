@@ -12,6 +12,7 @@ hand."""
 import json
 
 import backlog_items
+import backlog_upcoming
 import batch_plan
 
 WEIGHT = {"low-value": 1, "medium-value": 2, "high-value": 3, "low-urgency": 1, "medium-urgency": 2,
@@ -107,27 +108,35 @@ def tables(root):
     items = backlog_items.items(root)
     if not items:
         return "the backlog is empty\n"
-    by_name = {i.name: i for i in items}
-    placed = any(i.capability for i in items)     # a capability column once an item belongs to one (items r125)
-    columns = COLUMNS[:3] + ("capability",) + COLUMNS[3:] if placed else COLUMNS
+    by_name, holding = {i.name: i for i in items}, backlog_upcoming.epic_of(root)
+    # a capability, epic or feature column once an item has one (items r125, r142)
+    extra = {"capability": lambda i: i.capability, "epic": lambda i: getattr(holding.get(i.name), "name", None),
+             "feature": lambda i: i.feature}
+    extra = {k: f for k, f in extra.items() if any(f(i) for i in items)}
+    columns = COLUMNS[:3] + tuple(extra) + COLUMNS[3:]
     out = []
     for state, its in ordered(items):
         lines = ["## %s (%d)" % (state, len(its)), "", "| %s |" % " | ".join(columns),
                  "|" + "---|" * len(columns)]
         for n, item in enumerate(its, 1):
             found = score(item)
-            cells = [str(n), item.name, item.title, *([item.capability] if placed else []), item.provenance,
+            cells = [str(n), item.name, item.title, *(f(item) for f in extra.values()), item.provenance,
                      item.value, item.urgency, item.size, "%.2f" % found if found is not None else None,
                      "; ".join(waiting_on(item, by_name, root))]
             lines.append("| %s |" % " | ".join(map(cell, cells)))
         out.append("\n".join(lines) + "\n")
-    return "\n".join(out)
+    upcoming = backlog_upcoming.text(root, [i for _, its in ordered(items) for i in its])
+    return "\n".join(out + ([upcoming] if upcoming else []))
 
 
 def as_json(root):
     items = backlog_items.items(root)
-    by_name = {i.name: i for i in items}
-    return {"items": [row_json(item, by_name, n, root) for _, its in ordered(items) for n, item in enumerate(its, 1)]}
+    by_name, holding = {i.name: i for i in items}, backlog_upcoming.epic_of(root)
+    rows = [row_json(item, by_name, n, root) for _, its in ordered(items) for n, item in enumerate(its, 1)]
+    for row in rows:     # the epic that holds the item (items r142)
+        row.update({"epic": holding[row["id"]].name} if row["id"] in holding else {})
+    upcoming = backlog_upcoming.as_json(root, [i for _, its in ordered(items) for i in its])
+    return {"items": rows, **({"upcoming": upcoming} if upcoming else {})}     # once an epic holds an item (r142)
 
 
 def show(args):

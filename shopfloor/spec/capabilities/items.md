@@ -427,3 +427,9 @@ declined, withdrawn, answered and listed.
 ### [g141] An item placed under a second product feature moves only that one forward
 - [r141] While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
 
+### [g142] The backlog gives each item not yet delivered under its epic and the product feature it moves forward
+- [r142] While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.
+
+### [g143] The backlog gives an item not yet delivered that moves no product feature forward under its epic alone
+- [r143] While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
+

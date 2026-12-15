@@ -2446,3 +2446,44 @@ shall [x3: agent the person (constant), x5: service the backlog service (constan
     keep(e2, subject: x5, object: x1)
     complete(e3, subject: x5, object: x6)
 ```
+
+## r142
+From: i1618 r142.
+
+```reading
+While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.
+shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded context" (indexical), x6: service the backlog service (constant)]
+  while [x1: epic, x2: item, x3: product feature]
+    not
+      status(x2) = `delivered`
+    in(x2, x1)
+    move forward(subject: x2, object: x3)
+  when
+    request(e1, backlog.list, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x2)
+    in(x2, x1)
+    return(e3, subject: x6, object: x1)
+    move forward(subject: x2, object: x3)
+    return(e4, subject: x6, object: x3)
+```
+
+## r143
+From: i1618 r143.
+
+```reading
+While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
+shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded context" (indexical), x6: service the backlog service (constant)]
+  while [x1: epic, x2: item]
+    not
+      status(x2) = `delivered`
+    in(x2, x1)
+    not [x3: product feature]
+      move forward(subject: x2, object: x3)
+  when
+    request(e1, backlog.list, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x2)
+    in(x2, x1)
+    return(e3, subject: x6, object: x1)
+```
