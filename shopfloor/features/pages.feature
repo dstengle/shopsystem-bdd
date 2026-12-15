@@ -588,25 +588,6 @@ Feature: Pages
     And the pages service returns the number of requirements of the capability c1
     And the pages service returns the number of requirements of the capability c1 whose progress is `unbuilt`
 
-  @g44 @r44
-  Scenario: The front page links each of the last five merged batches with its merge date
-    Given a batch b1
-    And the status of the batch b1 is `merged`
-    And a batch b2
-    And the batch b1 precedes the batch b2
-    And a batch b3
-    And the batch b1 precedes the batch b3
-    And a batch b4
-    And the batch b1 precedes the batch b4
-    And a batch b5
-    And the batch b1 precedes the batch b5
-    And a merge date m1
-    And the batch b1 has the merge date m1
-    When the person opens this front page
-    Then the pages service returns the link l1
-    And the link l1 is for the batch b1
-    And the pages service returns the merge date m1
-
   @g45 @r45
   Scenario: The front page does not link a batch merged before the last five
     Given a batch b1
@@ -1045,3 +1026,26 @@ Feature: Pages
     Then the item i1 has the benefit b2
     And the pages service returns the page p1
     And the page p1 holds the benefit b2
+
+  @g75 @r75
+  Scenario: The front page links each of the last five merged batches with the day the merge commit of its branch was made
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a batch b5
+    And the batch b1 precedes the batch b5
+    And a batch b6
+    And the batch b1 precedes the batch b6
+    And a branch b2
+    And the batch b1 has the branch b2
+    And a kept change k1
+    And the kept change k1 merges the branch b2
+    And a merge date m1
+    And the kept change k1 has the merge date m1
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the batch b1
+    And the pages service returns the merge date m1
