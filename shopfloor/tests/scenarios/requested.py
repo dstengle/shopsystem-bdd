@@ -85,7 +85,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          "items#g53": "readiness", "items#g54": "readiness",                     # b516: universal conditions only
          **{"items#g%d" % n: "readiness" for n in (55, 131, 132)},             # b581: two groups of one title; i1426
          **{"items#g%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 74, 78)},   # b654 (b790), b648, b688, b694, b705, b845, b1061
-         **{"items#g%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127), 139, 140, 141, 147, 148, 149)},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214; i1611; i1621
+         **{"items#g%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127), 139, 140, 141, 147, 148, 149, *range(153, 166))},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214; i1611; i1621; i1631
          **{"checking#g%d" % n: "design-model-check" for n in range(52, 58)},
          "checking#g63": "design-model-check", "consistency#g52": "design-model-check",    # b538: senses; b319
          **{"reviews#g%d" % n: "batches" for n in (9, 24, 27, 28, 29, 30, 31, 32, 33, 34)},  # b492: a base merge resubmitted; i1270, i1372; i1367, i1418; i1421; i1434

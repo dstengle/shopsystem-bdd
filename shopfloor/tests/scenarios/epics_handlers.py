@@ -100,6 +100,10 @@ def given_does(step):
             had["quotes"].append(second)
         else:
             had[kind] = second
+    elif subject == "no question" and step.term == "on":
+        return None     # `no question is on the item i1`: an item is written with none
+    elif subject.startswith("the question ") and step.term == "on":
+        world.setdefault("asked", {}).setdefault(second, []).append(first)     # epics r44, r45 (i1631)
     elif subject.startswith("the dependency ") and step.term == "on":
         world["deps"][first] = second
     elif subject.startswith("the item ") and step.term == "has":

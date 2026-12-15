@@ -226,11 +226,14 @@ warning w_unserved_job  a job nothing serves  (3)
 
 **The session does:** its `shaping-items` skill takes this up. It keeps your words as a quote (`shop work quote`,
 which reads your message from the session's transcript, so it is not run here), writes the idea down as an item in
-the backlog, shapes it, and opens on the item a new capability, `notes`, in a new module of the model, `notes-cli`.
+the backlog, refines it once its notes hold the context you gave, shapes it, and opens on the item a new capability,
+`notes`, in a new module of the model, `notes-cli`.
 
 ```console
 $ shop work idea "A command-line notes tool"
 i1 "A command-line notes tool" idea
+$ shop work refine i1 --note "the person said what a note holds, what is listed and what is refused"
+i1 "A command-line notes tool" refined
 $ shop work shape i1 --note "the person adds a note with a title and a tag, lists the notes and removes one; a note without a title is refused, and a removed note is not removed again"
 i1 "A command-line notes tool" shaped
 $ shop work line i1 --capability notes --narrator "the person" --module notes-cli "Adding, listing and removing notes."
@@ -818,13 +821,15 @@ the trace of the job clear-notes:
 > Keep the notes behind a port of their own, note storage, so the file they're kept in can be swapped for another
 > store later.
 
-**The session does:** it shapes a second item and opens on it a capability of a new kind of module: a **driven port**,
-`note-storage`, what the notes service asks of whatever stores the notes, made a port by `--port`. Its model is the
+**The session does:** it refines and shapes a second item and opens on it a capability of a new kind of module: a
+**driven port**, `note-storage`, what the notes service asks of whatever stores the notes, made a port by `--port`. Its model is the
 note storage service with two operations, store a note and fetch the notes, each with its outcome, and its words:
 
 ```console
 $ shop work idea "The notes kept by a note storage port"
 i2 "The notes kept by a note storage port" idea
+$ shop work refine i2 --note "the person said the notes are kept behind a port of their own, so the store can be swapped"
+i2 "The notes kept by a note storage port" refined
 $ shop work shape i2 --note "the notes service stores and fetches the notes through a driven port, note storage, so the store can be swapped"
 i2 "The notes kept by a note storage port" shaped
 $ shop work line i2 --capability note-storage --narrator "the notes service" --module note-storage --port "Storing and fetching the notes the notes service keeps."

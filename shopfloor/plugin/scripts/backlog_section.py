@@ -46,7 +46,7 @@ from plumbing import layout
 
 SECTION = "Requirements"
 OLD = "area"     # the field of an item of a release before 0.46.0, which no upgrade step rewrites
-TAKES = ("idea", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
+TAKES = ("idea", "refined", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
 Group = namedtuple("Group", "id title requirements given relied", defaults=((), ()))   # relied: (r<n>, ids) (b705)
 Block = namedtuple("Block", "capability terms groups relations retired language new retires serves graphs",
                    defaults=((), (), None, None, (), (), ()))     # serves: (g<n>, job) pairs (backlog_serves, b641)

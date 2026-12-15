@@ -21,6 +21,8 @@ def args_of(command):
     verb = command.split()[1]
     return [verb, "b1"] + {"refuse": ["out of scope"], "answer": ["The first"],
                            "shape": ["--note", "Parse every line."],
+                           "refine": ["--note", "The person wants every line parsed."],
+                           "send-back": ["--question", "Which lines?"],
                            "withdraw": ["--reason", "Nobody wants it."],
                            "suspend": ["--question", "Which reading holds?"]}.get(verb, [])
 
@@ -87,9 +89,34 @@ def test_withdraw_writes_the_reason(backlog_repo):
 
 
 def test_shape_keeps_its_note(backlog_repo):
-    write_item(backlog_repo, "b1")
+    write_item(backlog_repo, "b1", status="refined")
     assert work(backlog_repo, "shape", "b1", "--note", "the lines are drafted").returncode == 0
     assert backlog_items.find(backlog_repo, "b1").sections["Notes"] == "the lines are drafted"
+
+
+def test_send_back_keeps_the_question_and_refine_answers_it(backlog_repo):
+    """i1631: the question a refined item is sent back with kept under ## Question; refining the idea again with the
+    context the person gave moves it under ## Answers with the note, and the note under ## Notes."""
+    write_item(backlog_repo, "b1", status="refined")
+    assert work(backlog_repo, "send-back", "b1", "--question", "Which lines?").returncode == 0
+    item = backlog_items.find(backlog_repo, "b1")
+    assert item.status == "idea" and item.question.strip() == "Which lines?"
+    assert work(backlog_repo, "refine", "b1", "--note", "Every line of the file.").returncode == 0
+    item = backlog_items.find(backlog_repo, "b1")
+    assert item.status == "refined" and "Question" not in item.sections
+    assert item.sections["Answers"] == "- Q: Which lines?\n  A: Every line of the file."
+    assert item.sections["Notes"] == "Every line of the file."
+
+
+def test_refine_with_no_note_and_send_back_with_no_question_are_refused(backlog_repo):
+    write_item(backlog_repo, "b1")
+    write_item(backlog_repo, "b2", status="shaped")
+    before = state(backlog_repo)
+    done = work(backlog_repo, "refine", "b1")
+    assert done.returncode == 1 and "--note" in done.stderr, done.stderr
+    done = work(backlog_repo, "send-back", "b2")
+    assert done.returncode == 1 and "--question" in done.stderr, done.stderr
+    assert state(backlog_repo) == before
 
 
 @pytest.mark.parametrize("verb, text", [("refuse", ""), ("refuse", "a\nb"), ("answer", ""), ("answer", "a\nb")])

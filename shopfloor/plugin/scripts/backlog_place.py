@@ -9,7 +9,7 @@ import re
 from backlog_items import CAPABILITY, Refused, commit, find, label
 from plumbing import layout
 
-OPEN = ("idea", "shaped", "ready", "in-batch", "needs-input")
+OPEN = ("idea", "refined", "shaped", "ready", "in-batch", "needs-input")
 
 
 def place(root, name, capability):

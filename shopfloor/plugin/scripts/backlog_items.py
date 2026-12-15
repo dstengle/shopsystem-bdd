@@ -11,7 +11,7 @@ from pathlib import Path
 from plumbing import layout, shop_files
 from plumbing.shop_files import LINE_BREAKS, Refused
 
-STATUSES = ("idea", "shaped", "ready", "in-batch", "delivered", "needs-input", "refused", "withdrawn")
+STATUSES = ("idea", "refined", "shaped", "ready", "in-batch", "delivered", "needs-input", "refused", "withdrawn")
 PROVENANCES = ("own", "peer", "product")
 RATINGS = {"value": ("low-value", "medium-value", "high-value"),
            "urgency": ("low-urgency", "medium-urgency", "high-urgency"),

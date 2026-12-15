@@ -11,17 +11,18 @@ from backlog_items import (
     label,
     next_name,
     one_line,
-    shaping_note,
 )
 from plumbing import shop_files
 
 # The moves of an item's status that a command makes, before -> after: the glossary's transitions of `status` of item
-# by `work shape`, `work refuse`, `work withdraw`, `work answer`, `work ready` and `work reopen`, and tracking's
-# operations execution requests (backlog_lifecycle, b578).
-TRANSITIONS = {"work shape": {"idea": "shaped"},
-               "work refuse": {"idea": "refused", "shaped": "refused"},
-               "work withdraw": {"idea": "withdrawn", "shaped": "withdrawn", "ready": "withdrawn",
-                                 "needs-input": "withdrawn"},
+# by `work refine`, `work shape`, `work send-back`, `work refuse`, `work withdraw`, `work answer`, `work ready` and
+# `work reopen`, and tracking's operations execution requests (backlog_lifecycle, b578; i1631, decision 0213).
+TRANSITIONS = {"work refine": {"idea": "refined"},
+               "work shape": {"refined": "shaped"},
+               "work send-back": {"refined": "idea", "shaped": "idea"},
+               "work refuse": {"idea": "refused", "refined": "refused", "shaped": "refused"},
+               "work withdraw": {"idea": "withdrawn", "refined": "withdrawn", "shaped": "withdrawn",
+                                 "ready": "withdrawn", "needs-input": "withdrawn"},
                "work answer": {"needs-input": "shaped"},
                "work ready": {"shaped": "ready"},
                "work reopen": {"ready": "shaped"},
@@ -94,25 +95,54 @@ def add_note(item, note):
 
 
 def shape(root, name, note=None):
-    """`idea` -> `shaped` (r37), with a line under ## Notes when one is given; an idea with no shaping note and no
-    `--note` refused, naming the option (r43)."""
+    """`refined` -> `shaped` (items r163), with a line under ## Notes when one is given; an item that is not
+    `refined` refused, naming it (r164): an idea is refined first (decision 0213)."""
+    note = text_line(note, "note") if note is not None else None
+    return move(root, name, "work shape", lambda item: add_note(item, note), reason="item not refined")
+
+
+def refine(root, name, note):
+    """`idea` -> `refined` (items r165), the note that says the context it now holds under ## Notes, and the question
+    it was sent back with, if any, kept answered by it under ## Answers; an item that is not `idea` refused, naming it
+    (r153), and no note refused, naming the option (r154)."""
+    if note is None:
+        item = find(root, name)
+        if item.status == "idea":
+            raise Refused("work refine: %s takes a note, the --note option, saying the context it holds" % label(item),
+                          reason="no note", names=["note"])
     note = text_line(note, "note") if note is not None else None
 
     def write(item):
-        if note is None and not shaping_note(item):
-            raise Refused("work shape: %s has no shaping note; give it one with the --note option" % label(item))
         add_note(item, note)
-    return move(root, name, "work shape", write)
+        question = item.sections.pop("Question", None)
+        if question:
+            pair = "- Q: %s\n  A: %s" % (" ".join(question.split()), note)
+            had = item.sections.get("Answers")
+            item.sections["Answers"] = "%s\n%s" % (had, pair) if had else pair
+    return move(root, name, "work refine", write, reason="item not an idea")
+
+
+def send_back(root, name, question):
+    """`refined` or `shaped` -> `idea` (items r155), the question kept under ## Question for the person; an item that
+    is neither refused, naming it (r156)."""
+    question = text_line(question, "question") if question is not None else None
+
+    def write(item):
+        if question is None:
+            raise Refused("work send-back: %s takes the question, the --question option" % label(item),
+                          names=["question"])
+        item.sections["Question"] = question
+    return move(root, name, "work send-back", write, reason="item not refined or shaped")
 
 
 def refuse(root, name, reason):
-    """`idea` or `shaped` -> `refused` (r13, r14), the reason under ## Refused."""
+    """`idea`, `refined` or `shaped` -> `refused` (items r157), the reason under ## Refused."""
     reason = text_line(reason, "reason")
     return move(root, name, "work refuse", lambda item: item.sections.__setitem__("Refused", reason))
 
 
 def withdraw(root, name, reason):
-    """`idea`, `shaped`, `ready` or `needs-input` -> `withdrawn` (items#r42), the reason under its `## Withdrawn` as
+    """`idea`, `refined`, `shaped`, `ready` or `needs-input` -> `withdrawn` (items#r159), the reason under its `## Withdrawn` as
     `work merge` keeps its own (b465)."""
     reason = text_line(reason, "reason")
     return move(root, name, "work withdraw", lambda item: item.sections.__setitem__("Withdrawn", reason))

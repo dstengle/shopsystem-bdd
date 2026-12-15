@@ -3,7 +3,7 @@ takes its place, with the reason; each one commit of the item's file, read just 
 another commit wrote to it is kept (backlog.annotate, backlog.merge)."""
 from backlog_items import Refused, commit, find, label
 
-OPEN = ("idea", "shaped", "ready", "needs-input")
+OPEN = ("idea", "refined", "shaped", "ready", "needs-input")
 
 
 def with_note(item, note):

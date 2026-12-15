@@ -21,6 +21,7 @@ import backlog_items
 import backlog_lifecycle
 import backlog_note
 import backlog_place
+import backlog_refine
 import backlog_reports
 import backlog_review
 import backlog_retire_capability
@@ -142,6 +143,7 @@ def main(argv=None):
     q.add_argument("request")
     q.add_argument("--line", nargs=3, action="append", default=[], metavar=("N", "REQUIREMENT", "VERSION"))
     backlog_cli.add_parsers(sub)
+    backlog_refine.add_parsers(sub)
     backlog_lifecycle.add_parsers(sub)
     backlog_chore.add_parser(sub)
     backlog_note.add_parsers(sub)
@@ -170,7 +172,7 @@ def main(argv=None):
                **conversation_cli.COMMANDS, **request_cli.COMMANDS, **decision_write.COMMANDS, **epic_cli.COMMANDS,
                **record_write.COMMANDS, **observation_write.COMMANDS, **backlog_chore.COMMANDS,
                **backlog_note.COMMANDS, **backlog_reports.COMMANDS, **backlog_review.COMMANDS, **backlog_split.COMMANDS,
-               **backlog_place.COMMANDS, **backlog_describe.COMMANDS,
+               **backlog_place.COMMANDS, **backlog_describe.COMMANDS, **backlog_refine.COMMANDS,
                **backlog_retire_capability.COMMANDS,
                **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_inspect.COMMANDS,
                **shop_locate.COMMANDS, **spec_page_cli.COMMANDS}[args.cmd]
