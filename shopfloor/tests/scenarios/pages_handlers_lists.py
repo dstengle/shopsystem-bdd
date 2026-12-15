@@ -1,9 +1,8 @@
 """Handlers of the mention lists' scenarios of features/pages.feature (i1582): the shop of pages_testing with three
 quotes and two design-decisions more, which the notes of the item `i1` name as a range and as a list (NOTE), and
 `work open <artifact name> --json` run for what a scenario opens: each artifact the lists name, for its link back to
-`i1`; the requirement `kitchen#r2` `i1` holds, for its links and its titles under Why it is here; or the text that holds
-the lists, `i1`, for its links. The scenario of r79 says the artifact name opened identifies the quote; the line says it
-identifies the text that holds the list, and that text, `i1`, is what is opened."""
+`i1`; the requirement `kitchen#r2` `i1` holds, for its links and its titles under Why it is here; or the item that holds
+the lists, `i1`, for its links. What is opened is what the scenario's artifact name identifies."""
 import json
 import sys
 
@@ -54,8 +53,11 @@ def when_opened(step):
     write(step.repo)
     W.init(step.repo)
     said = scenario(step)
+    opened = {"the artifact name a2 identifies the requirement r1": ["kitchen#r2"],
+              "the artifact name a2 identifies the item i1": ["i1"]}
     names = ([*QUOTES, "decision 0012"] if " does not identify " in said else
-             ["kitchen#r2"] if " identifies the requirement r1" in said else ["i1"])
+             next((names for given, names in opened.items() if given in said), None))
+    assert names, ("no artifact the scenario opens is in its fixture", said)
     step.context["listed"] = [(name, step.run("work", "open", name, "--json")) for name in names]
     return None
 
@@ -84,11 +86,12 @@ def then_returns(step):
 
 @local("ThenDoes")
 def then_does(step):
-    """The link back is for the text that holds the list; the links are for each artifact the list names."""
+    """The link back is for the item that holds the list; the links are for each artifact the list names."""
     if not mine(step):
         return False
     for name, page in pages(step):
         if step.text.startswith("the link back "):
+            assert step.text.endswith(" is for the item i1"), (step.text, "the list's holder is the item i1")
             assert "i1" in [link["for"] for link in page["links_back"]], (step.text, name, page["links_back"])
         else:
             opens = [link["opens"] for link in page["links"]]

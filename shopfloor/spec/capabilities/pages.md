@@ -228,7 +228,7 @@ An artifact of the shop opened by its name as a readable page that links every a
 - [r75] While a batch is `merged` and the batch precedes fewer than five batches and a kept change merges the branch of the batch, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the kept change.
 
 ### [g76] Each artifact that a range or a list of names names links back to the artifact that names it
-- [r76] While a text holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+- [r76] While an item holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the item, when the person opens the artifact name, the pages service shall return a link back for the item.
 
 ### [g77] The page of a requirement links each quote that a range or a list of quotes in its item names, with the first words of the quote
 - [r77] While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
@@ -236,6 +236,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g78] The page of a requirement links each design-decision that a list of decisions in its item names, with its title
 - [r78] While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
 
-### [g79] The page of an artifact links each quote that a range or a list of quotes in its text names
-- [r79] While a text holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the text, the pages service shall return a link for the quote.
+### [g79] The page of an item links each quote that a range or a list of quotes in the item names
+- [r79] While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.
 
