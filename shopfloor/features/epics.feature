@@ -364,19 +364,6 @@ Feature: Epics
     When the session s1 shows the flow
     Then the epics service does not return the item i1
 
-  @g34 @r34
-  Scenario: The flow names an idea of a started epic to shape
-    Given an epic e1
-    And the status of the epic e1 is `started`
-    And an item i1
-    And the status of the item i1 is `idea`
-    And the epic e1 holds the item i1
-    And a session s1
-    When the session s1 shows the flow
-    Then the epics service returns the item i1
-    And the epics service returns the flow step f1
-    And the instruction of the flow step f1 is `shape item`
-
   @g35 @r35
   Scenario: The flow names a shaped item of a started epic to ready
     Given an epic e1
@@ -470,3 +457,68 @@ Feature: Epics
     When the session s1 notes the follow-up f1 from the follow-up f1
     Then the follow-up f1 moves forward the product feature p1
     And the epics service keeps the follow-up f1
+
+  @g43 @r43
+  Scenario: The flow names a refined item of a started epic to shape
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `refined`
+    And the epic e1 holds the item i1
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service returns the item i1
+    And the epics service returns the flow step f1
+    And the instruction of the flow step f1 is `shape item`
+
+  @g44 @r44
+  Scenario: The flow names an idea of a started epic with a question on it to ask the person, with the question
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `idea`
+    And the epic e1 holds the item i1
+    And a question q1
+    And the question q1 is on the item i1
+    And the question q1 exists
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service returns the item i1
+    And the question q1 is on the item i1
+    And the epics service returns the question q1
+    And the epics service returns the flow step f1
+    And the instruction of the flow step f1 is `ask the person`
+
+  @g45 @r45
+  Scenario: The flow gives the ideas to ask the person about together, before the other items
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `idea`
+    And the epic e1 holds the item i1
+    And a question q1
+    And the question q1 is on the item i1
+    And the question q1 exists
+    And an item i2
+    And the status of the item i2 is `refined`
+    And the epic e1 holds the item i2
+    And a session s1
+    When the session s1 shows the flow
+    Then the status of the item i2 is `refined`
+    And the status of the item i1 is `idea`
+    And the item i1 precedes the item i2
+    And the epics service returns the item i2
+
+  @g46 @r46
+  Scenario: The flow names an idea of a started epic with no question on it to refine
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `idea`
+    And the epic e1 holds the item i1
+    And no question is on the item i1
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service returns the item i1
+    And the epics service returns the flow step f1
+    And the instruction of the flow step f1 is `refine item`

@@ -270,11 +270,6 @@ module: tracking
 - **release note** (noun) → object release note. The note of the next release, holding each item delivered since the newest release tag. Plural: release notes.
 - **draft** (verb, action) → operation epics.draft. The person has the release note drafted with each delivered item under the epic that holds it. Forms: drafts, drafted. Frame: <actor> drafts <release note>.
 - **precede** (verb, state) → relation epic.precedes. An epic comes before an item in no epic where a release note is drafted. Forms: precedes, preceded. Frame: <epic> precedes <item>.
-- **flow step** (noun) → object flow step. The next step the flow names for an item of a started epic, which a session takes without asking the person: shaping the item, readying it or batching it. Plural: flow steps.
-- **instruction** (attribute) → attribute flow step.instruction. What a flow step asks a session to do with its item.
-- **shape item** (noun) → value flow step.instruction shape item.
-- **ready item** (noun) → value flow step.instruction ready item.
-- **batch item** (noun) → value flow step.instruction batch item.
 - **show** (verb, action) → operation epics.show flow. A session reads the flow: each item of a started epic with its flow step. Forms: shows, shown. Frame: <actor> shows the flow.
 - **follow-up** (noun) → object follow-up. An item a session notes while delivering another item: a bug, a review finding or a needed follow-up. Plural: follow-ups.
 - **note** (verb, action) → operation epics.note follow-up. A session writes a follow-up of an item it is delivering into the backlog. Forms: notes, noted. Frame: <actor> notes <follow-up> from <item>.
@@ -315,3 +310,13 @@ module: tracking
 - **withheld** (noun) → value item.go-ahead withheld. An item with no go-ahead of its own, as every item is until the person gives it one.
 - **give** (verb, action) → operation backlog.give go-ahead. The person gives an item its own go-ahead to be built (decision 0213). Forms: gives, given. Frame: <actor> gives the go-ahead to <item>.
 - **withdraw** (verb, action) → operation backlog.withdraw go-ahead. The person takes back the go-ahead of an item. Forms: withdraws, withdrawn. Frame: <actor> withdraws the go-ahead of <item>.
+- **refined** (adjective) → value item.status refined. An idea into which the context the person holds is written, in its notes, so that one who never saw the conversation could write its lines from the item and the spec alone, with no question to the person (decision 0213).
+- **refine** (verb, action) → operation backlog.refine. A session marks an idea refined once its notes hold the context the person gave, which the note it refines the item with says. Forms: refines, refined. Frame: <actor> refines <item>.
+- **send back** (verb, action) → operation backlog.send back. A session that shapes an item and has a question for the person returns the item to refinement, an idea again, with the question kept on it. Forms: sends back, sent back. Frame: <actor> sends back <item>.
+- **flow step** (noun) → object flow step. The next step the flow names for an item of a started epic: refining the item, asking the person its question, shaping it, readying it or batching it. Plural: flow steps.
+- **instruction** (attribute) → attribute flow step.instruction. What a flow step asks a session to do with its item.
+- **refine item** (noun) → value flow step.instruction refine item.
+- **ask the person** (noun) → value flow step.instruction ask the person.
+- **shape item** (noun) → value flow step.instruction shape item.
+- **ready item** (noun) → value flow step.instruction ready item.
+- **batch item** (noun) → value flow step.instruction batch item.

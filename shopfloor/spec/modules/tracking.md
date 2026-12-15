@@ -34,8 +34,8 @@ object session kind of agent
   relations: runs → plugin (one)
 
 object item kind of file
-  attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input; provenance: own | peer | product; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
-  lifecycle status: idea → shaped; shaped → ready; ready → shaped; ready → in-batch; in-batch → delivered; in-batch → needs-input; in-batch → ready; needs-input → shaped; idea → refused; shaped → refused; idea → withdrawn; shaped → withdrawn; ready → withdrawn; needs-input → withdrawn
+  attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input | refined; provenance: own | peer | product; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
+  lifecycle status: idea → refined; refined → shaped; refined → idea; shaped → idea; shaped → ready; ready → shaped; ready → in-batch; in-batch → delivered; in-batch → needs-input; in-batch → ready; needs-input → shaped; idea → refused; refined → refused; shaped → refused; idea → withdrawn; refined → withdrawn; shaped → withdrawn; ready → withdrawn; needs-input → withdrawn
   relations: has → dependency | request line | title | shaping note | scenario | requirement | task | defect (many); holds → relation row | universal condition | upstream entry | given block | requirement | capability | term | requirement id | requirement group | chore (many); proposes → requirement (many); meets → readiness bar | bar check (many)
   relations: holds → model line (many)
   relations: holds → operation table | operation (many)
@@ -149,7 +149,7 @@ object brainstorming session kind of session
 
 service backlog
   operation note idea(title, note)  outcomes: done → the item | refused: git identity missing
-  operation shape(item, note)  outcomes: done | refused: item not an idea, no note
+  operation shape(item, note)  outcomes: done | refused: item not refined
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done
   operation ready(item)
@@ -181,6 +181,8 @@ service backlog
   operation describe(item, plain title, benefit)  outcomes: done | refused: plain title exceeding the plain title limit
   operation give go-ahead(item)  outcomes: done
   operation withdraw go-ahead(item)  outcomes: done
+  operation refine(item, note)  outcomes: done | refused: item not an idea, no note
+  operation send back(item, question)  outcomes: done | refused: item not refined or shaped
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
@@ -344,9 +346,6 @@ service epics
 object release note kind of text
   relations: holds → item (many)
 
-object flow step kind of text
-  attributes: instruction: shape item | ready item | batch item
-
 object follow-up kind of item
 
 object item id form kind of artifact
@@ -381,4 +380,7 @@ object plain title kind of text
 object benefit kind of text
 
 object plain title limit
+
+object flow step kind of text
+  attributes: instruction: refine item | ask the person | shape item | ready item | batch item
 ```

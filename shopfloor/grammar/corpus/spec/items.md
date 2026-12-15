@@ -199,36 +199,6 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
     keep(e2, subject: x3, object: x4)
 ```
 
-## r14
-From: backlog#r37, reworded in request words (0.38.0).
-
-```reading
-While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
-shall [x2: agent the person (constant), x3: service the backlog service (constant)]
-  while [x1: item]
-    status(x1) = `idea`
-  when
-    request(e1, backlog.shape, subject: x2, object: x1)
-  response
-    initiates(e2, subject: x3, status(x1) = `shaped`)
-```
-
-## r15
-From: backlog#r38, reworded in request words (0.38.0).
-
-```reading
-While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.
-shall [x2: agent the person (constant), x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
-  while [x1: item]
-    not
-      status(x1) = `idea`
-  if
-    request(e1, backlog.shape, subject: x2, object: x1)
-  response
-    refuse(e2, subject: x3, object: x4)
-    name(e3, subject: x3, object: x1)
-```
-
 ## r16
 From: backlog#r25, reworded in request words (0.38.0).
 
@@ -265,24 +235,6 @@ shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded
   response
     return(e2, subject: x6, object: x3)
     return(e3, subject: x6, object: x2)
-```
-
-## r19
-From: backlog#r40, reworded in request words (0.38.0).
-
-```reading
-While the status of an item is one of `idea` or `shaped`, when the person declines the item, the backlog service shall set the status of the item to `refused`.
-shall [x2: agent the person (constant), x3: service the backlog service (constant)]
-  while [x1: item]
-    or
-      case
-        status(x1) = `idea`
-      case
-        status(x1) = `shaped`
-  when
-    request(e1, backlog.decline, subject: x2, object: x1)
-  response
-    initiates(e2, subject: x3, status(x1) = `refused`)
 ```
 
 ## r20
@@ -395,24 +347,6 @@ shall [x2: agent the person (constant), x3: backlog "the backlog of this bounded
     return(e7, subject: x4, object: x9)
     size(x1) = x10
     return(e8, subject: x4, object: x10)
-```
-
-## r27
-From: backlog#r43, reworded in request words (0.38.0).
-
-```reading
-While the status of an item is `idea` and the item has no shaping note, if the person shapes the item without a note, then the backlog service shall refuse the request and name the note.
-shall [x3: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical), x6: parameter note (constant)]
-  while [x1: item]
-    status(x1) = `idea`
-    not [x2: shaping note]
-      of(x2, x1)
-  if
-    request(e1, backlog.shape, subject: x3, object: x1)
-    noparam(e1, note)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x6)
 ```
 
 ## r28
@@ -561,29 +495,6 @@ shall [x2: agent the person (constant), x3: service the backlog service (constan
     name(e3, subject: x3, object: x1)
 ```
 
-## r38
-From: b281 r38.
-
-```reading
-While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person annotates the item with a note, the backlog service shall keep the item.
-shall [x2: agent the person (constant), x3: service the backlog service (constant)]
-  while [x1: item]
-    or
-      case
-        status(x1) = `idea`
-      case
-        status(x1) = `shaped`
-      case
-        status(x1) = `ready`
-      case
-        status(x1) = `needs-input`
-  when
-    request(e1, backlog.annotate, subject: x2, object: x1)
-    param(e1, note, some)
-  response
-    keep(e2, subject: x3, object: x1)
-```
-
 ## r39
 From: b281 r39.
 
@@ -643,30 +554,6 @@ shall [x4: agent the person (constant), x5: service the backlog service (constan
     name(e4, subject: x5, object: x3)
 ```
 
-## r42
-Retires: r18. From: b465 r42.
-
-```reading
-While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
-shall [x2: agent the person (constant), x4: service the backlog service (constant)]
-  while [x1: item]
-    or
-      case
-        status(x1) = `idea`
-      case
-        status(x1) = `shaped`
-      case
-        status(x1) = `ready`
-      case
-        status(x1) = `needs-input`
-  when [x3: reason]
-    request(e1, backlog.withdraw, subject: x2, object: x1)
-    param(e1, reason, x3)
-  response
-    initiates(e2, subject: x4, status(x1) = `withdrawn`)
-    keep(e3, subject: x4, object: x1)
-```
-
 ## r43
 From: b484 r43.
 
@@ -680,32 +567,6 @@ shall [x1: agent the person (constant), x4: service the backlog service (constan
   response
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
-```
-
-## r44
-Retires: r33. From: b484 r44.
-
-```reading
-While a successor exists and the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
-shall [x3: agent the person (constant), x5: service the backlog service (constant)]
-  while [x1: successor, x2: item]
-    exists(x1)
-    or
-      case
-        status(x2) = `idea`
-      case
-        status(x2) = `shaped`
-      case
-        status(x2) = `ready`
-      case
-        status(x2) = `needs-input`
-  when [x4: reason]
-    request(e1, backlog.merge, subject: x3, object: x2)
-    param(e1, successor, x1)
-    param(e1, reason, x4)
-  response
-    initiates(e2, subject: x5, status(x2) = `withdrawn`)
-    keep(e3, subject: x5, object: x2)
 ```
 
 ## r45
@@ -768,33 +629,6 @@ shall [x2: agent the person (constant), x3: service the backlog service (constan
   response
     refuse(e2, subject: x3, object: x4)
     name(e3, subject: x3, object: x1)
-```
-
-## r48
-From: b459 r48.
-
-```reading
-While the status of an item is one of `idea`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person retitles the item with a title, the backlog service shall keep the item and the title of the item.
-shall [x2: agent the person (constant), x4: service the backlog service (constant)]
-  while [x1: item]
-    or
-      case
-        status(x1) = `idea`
-      case
-        status(x1) = `shaped`
-      case
-        status(x1) = `ready`
-      case
-        status(x1) = `in-batch`
-      case
-        status(x1) = `needs-input`
-  when [x3: title]
-    request(e1, backlog.retitle, subject: x2, object: x1)
-    param(e1, title, x3)
-  response [x5: title]
-    keep(e2, subject: x4, object: x1)
-    of(x5, x1)
-    keep(e3, subject: x4, object: x5)
 ```
 
 ## r49
@@ -1450,22 +1284,6 @@ shall [x3: agent the person (constant), x4: service the backlog service (constan
   response [x5: item]
     not
       refer#6(subject: x5, to: x2)
-    keep(e2, subject: x4, object: x5)
-```
-
-## r89
-From: b1095 r89.
-
-```reading
-While an item refers to a report and the status of the item is `idea`, when the person shapes the item, the backlog service shall keep an entry on the report.
-shall [x3: agent the person (constant), x4: service the backlog service (constant)]
-  while [x1: item, x2: report]
-    refer#6(subject: x1, to: x2)
-    status(x1) = `idea`
-  when
-    request(e1, backlog.shape, subject: x3, object: x1)
-  response [x5: entry]
-    on(x5, x2)
     keep(e2, subject: x4, object: x5)
 ```
 
@@ -2610,4 +2428,265 @@ shall [x4: agent the person (constant), x5: service the backlog service (constan
     distinct(x6, x1)
     move forward(subject: x6, object: x3)
     keep(e2, subject: x5, object: x6)
+```
+
+## r153
+From: i1631 r153.
+
+```reading
+While the status of an item is not `idea`, if a session refines the item, then the backlog service shall refuse the request and name the item.
+shall [x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: item]
+    not
+      status(x1) = `idea`
+  if [x2: session]
+    request(e1, backlog.refine, subject: x2, object: x1)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x1)
+```
+
+## r154
+From: i1631 r154.
+
+```reading
+While the status of an item is `idea`, if a session refines the item without a note, then the backlog service shall refuse the request and name the note.
+shall [x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical), x5: parameter note (constant)]
+  while [x1: item]
+    status(x1) = `idea`
+  if [x2: session]
+    request(e1, backlog.refine, subject: x2, object: x1)
+    noparam(e1, note)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x5)
+```
+
+## r155
+From: i1631 r155.
+
+```reading
+While the status of an item is one of `refined` or `shaped`, when a session sends back the item with a question, the backlog service shall set the status of the item to `idea` and keep the question on the item.
+shall [x4: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+  when [x2: session, x3: question]
+    request(e1, backlog.send back, subject: x2, object: x1)
+    param(e1, question, x3)
+  response
+    initiates(e2, subject: x4, status(x1) = `idea`)
+    on(x3, x1)
+    keep(e3, subject: x4, object: x3)
+```
+
+## r156
+From: i1631 r156.
+
+```reading
+While the status of an item is not `refined` or `shaped`, if a session sends back the item, then the backlog service shall refuse the request and name the item.
+shall [x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: item]
+    not
+      status(x1) = `refined`
+    not
+      status(x1) = `shaped`
+  if [x2: session]
+    request(e1, backlog.send back, subject: x2, object: x1)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x1)
+```
+
+## r157
+Retires: r19. From: i1631 r157.
+
+```reading
+While the status of an item is one of `idea`, `refined` or `shaped`, when the person declines the item, the backlog service shall set the status of the item to `refused`.
+shall [x2: agent the person (constant), x3: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+  when
+    request(e1, backlog.decline, subject: x2, object: x1)
+  response
+    initiates(e2, subject: x3, status(x1) = `refused`)
+```
+
+## r158
+Retires: r38. From: i1631 r158.
+
+```reading
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person annotates the item with a note, the backlog service shall keep the item.
+shall [x2: agent the person (constant), x3: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `needs-input`
+  when
+    request(e1, backlog.annotate, subject: x2, object: x1)
+    param(e1, note, some)
+  response
+    keep(e2, subject: x3, object: x1)
+```
+
+## r159
+Retires: r42. From: i1631 r159.
+
+```reading
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
+shall [x2: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `needs-input`
+  when [x3: reason]
+    request(e1, backlog.withdraw, subject: x2, object: x1)
+    param(e1, reason, x3)
+  response
+    initiates(e2, subject: x4, status(x1) = `withdrawn`)
+    keep(e3, subject: x4, object: x1)
+```
+
+## r160
+Retires: r44. From: i1631 r160.
+
+```reading
+While a successor exists and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: successor, x2: item]
+    exists(x1)
+    or
+      case
+        status(x2) = `idea`
+      case
+        status(x2) = `refined`
+      case
+        status(x2) = `shaped`
+      case
+        status(x2) = `ready`
+      case
+        status(x2) = `needs-input`
+  when [x4: reason]
+    request(e1, backlog.merge, subject: x3, object: x2)
+    param(e1, successor, x1)
+    param(e1, reason, x4)
+  response
+    initiates(e2, subject: x5, status(x2) = `withdrawn`)
+    keep(e3, subject: x5, object: x2)
+```
+
+## r161
+Retires: r48. From: i1631 r161.
+
+```reading
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person retitles the item with a title, the backlog service shall keep the item and the title of the item.
+shall [x2: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `in-batch`
+      case
+        status(x1) = `needs-input`
+  when [x3: title]
+    request(e1, backlog.retitle, subject: x2, object: x1)
+    param(e1, title, x3)
+  response [x5: title]
+    keep(e2, subject: x4, object: x1)
+    of(x5, x1)
+    keep(e3, subject: x4, object: x5)
+```
+
+## r162
+Retires: r89. From: i1631 r162.
+
+```reading
+While an item refers to a report and the item is `refined`, when a session shapes the item, the backlog service shall keep an entry on the report.
+shall [x4: service the backlog service (constant)]
+  while [x1: item, x2: report]
+    refer#6(subject: x1, to: x2)
+    status(x1) = `refined`
+  when [x3: session]
+    request(e1, backlog.shape, subject: x3, object: x1)
+  response [x5: entry]
+    on(x5, x2)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r163
+Retires: r14. From: i1631 r163.
+
+```reading
+While an item is `refined`, when a session shapes the item, the backlog service shall set the status of the item to `shaped`.
+shall [x3: service the backlog service (constant)]
+  while [x1: item]
+    status(x1) = `refined`
+  when [x2: session]
+    request(e1, backlog.shape, subject: x2, object: x1)
+  response
+    initiates(e2, subject: x3, status(x1) = `shaped`)
+```
+
+## r164
+Retires: r15. From: i1631 r164.
+
+```reading
+While an item is not `refined`, if a session shapes the item, then the backlog service shall refuse the request and name the item.
+shall [x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: item]
+    not
+      status(x1) = `refined`
+  if [x2: session]
+    request(e1, backlog.shape, subject: x2, object: x1)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x1)
+```
+
+## r165
+From: i1631 r165.
+
+```reading
+While the status of an item is `idea`, when a session refines the item with a note, the backlog service shall set the status of the item to `refined` and keep the item.
+shall [x3: service the backlog service (constant)]
+  while [x1: item]
+    status(x1) = `idea`
+  when [x2: session]
+    request(e1, backlog.refine, subject: x2, object: x1)
+    param(e1, note, some)
+  response
+    initiates(e2, subject: x3, status(x1) = `refined`)
+    keep(e3, subject: x3, object: x1)
 ```

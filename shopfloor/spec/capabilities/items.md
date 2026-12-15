@@ -7,7 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89]
+unbuilt: []
 ---
 
 # Items
@@ -61,14 +62,6 @@ declined, withdrawn, answered and listed.
 ### [g13] An idea noted is kept as an item
 - [r13] When the person notes an idea, the backlog service shall keep an item whose status is `idea`.
 
-### [g14] An idea shaped becomes shaped
-- [r14] While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status
-  of the item to `shaped`.
-
-### [g15] Only an idea is shaped
-- [r15] While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse
-  the request and name the item.
-
 ### [g16] An item rated keeps its value, urgency and size
 - [r16] When the person rates an item with the value `high-value` and the urgency `low-urgency` and the size `small`,
   the backlog service shall set the value of the item to `high-value`, set the urgency of the item to `low-urgency`, set
@@ -77,10 +70,6 @@ declined, withdrawn, answered and listed.
 ### [g17] The backlog gives an open item's dependencies
 - [r17] While an item is not `delivered` and a dependency on the item exists and another item has the dependency, when
   the person lists the backlog, the backlog service shall return the item and the dependency.
-
-### [g19] An idea or a shaped item declined becomes refused
-- [r19] While the status of an item is one of `idea` or `shaped`, when the person declines the item, the backlog service
-  shall set the status of the item to `refused`.
 
 ### [g20] An item that needs input answered becomes shaped
 - [r20] While the status of an item is `needs-input`, when the person answers the item, the backlog service shall set
@@ -108,10 +97,6 @@ declined, withdrawn, answered and listed.
   the item, the status of the item, the provenance of the item, the value of the item, the urgency of the item and the
   size of the item.
 
-### [g27] An idea with no shaping note is not shaped without a note
-- [r27] While the status of an item is `idea` and the item has no shaping note, if the person shapes the item without a
-  note, then the backlog service shall refuse the request and name the note.
-
 ### [g28] The backlog names the note an idea with no shaping note waits on
 - [r28] While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the
   backlog service shall return the item and name the note.
@@ -125,9 +110,6 @@ declined, withdrawn, answered and listed.
 
 ### [g32] Only a ready item is reopened
 - [r32] While an item is not `ready`, if the person reopens the item, then the backlog service shall refuse the request and name the item.
-
-### [g38] A note on an open item is kept
-- [r38] While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person annotates the item with a note, the backlog service shall keep the item.
 
 ### [g39] A closed item takes no note
 - [r39] While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person annotates the item, then the backlog service shall refuse the request and name the item.
@@ -150,12 +132,6 @@ declined, withdrawn, answered and listed.
 ### [g41] An item a model line of which violates a rule is not readied
 - [r41] While an item is `shaped` and a model line in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the model line and the rule.
 
-### [g42] An open item withdrawn with its reason becomes withdrawn
-- [r42] While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
-
-### [g44] An open item merged into a successor is withdrawn
-- [r44] While a successor exists and the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
-
 ### [g45] An item is not merged into a closed successor
 - [r45] While the status of a successor is one of `delivered`, `refused` or `withdrawn` and the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, if the person merges the item with the successor and a reason, then the backlog service shall refuse the request and name the successor.
 
@@ -167,9 +143,6 @@ declined, withdrawn, answered and listed.
 
 ### [g47] An in-batch item takes no note
 - [r47] While the status of an item is `in-batch`, if the person annotates the item, then the backlog service shall refuse the request and name the item.
-
-### [g48] An open item retitled keeps its id and takes the new title
-- [r48] While the status of an item is one of `idea`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person retitles the item with a title, the backlog service shall keep the item and the title of the item.
 
 ### [g49] A closed item is not retitled
 - [r49] While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person retitles the item, then the backlog service shall refuse the request and name the item.
@@ -278,9 +251,6 @@ declined, withdrawn, answered and listed.
 
 ### [g88] An item unlinked from a report no longer names the report
 - [r88] While an item refers to a report, when the person unlinks the item from the report, the backlog service shall keep an item that does not refer to the report.
-
-### [g89] A report is told when an item it refers to is shaped
-- [r89] While an item refers to a report and the status of the item is `idea`, when the person shapes the item, the backlog service shall keep an entry on the report.
 
 ### [g90] A report is told when an item it refers to is readied
 - [r90] While an item refers to a report and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall keep an entry on the report.
@@ -452,4 +422,43 @@ declined, withdrawn, answered and listed.
 
 ### [g152] An item split from an item that moves forward a product feature moves it forward too
 - [r152] While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.
+
+### [g163] A refined item shaped becomes shaped
+- [r163] While an item is `refined`, when a session shapes the item, the backlog service shall set the status of the item to `shaped`.
+
+### [g164] Only a refined item is shaped
+- [r164] While an item is not `refined`, if a session shapes the item, then the backlog service shall refuse the request and name the item.
+
+### [g165] An idea refined with a note becomes refined
+- [r165] While the status of an item is `idea`, when a session refines the item with a note, the backlog service shall set the status of the item to `refined` and keep the item.
+
+### [g153] Only an idea is refined
+- [r153] While the status of an item is not `idea`, if a session refines the item, then the backlog service shall refuse the request and name the item.
+
+### [g154] An idea is not refined without a note
+- [r154] While the status of an item is `idea`, if a session refines the item without a note, then the backlog service shall refuse the request and name the note.
+
+### [g155] A refined or shaped item sent back with a question becomes an idea that keeps the question
+- [r155] While the status of an item is one of `refined` or `shaped`, when a session sends back the item with a question, the backlog service shall set the status of the item to `idea` and keep the question on the item.
+
+### [g156] Only a refined or shaped item is sent back
+- [r156] While the status of an item is not `refined` or `shaped`, if a session sends back the item, then the backlog service shall refuse the request and name the item.
+
+### [g157] An idea, a refined item or a shaped item declined becomes refused
+- [r157] While the status of an item is one of `idea`, `refined` or `shaped`, when the person declines the item, the backlog service shall set the status of the item to `refused`.
+
+### [g158] A note on an open item, a refined one among them, is kept
+- [r158] While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person annotates the item with a note, the backlog service shall keep the item.
+
+### [g159] An open item withdrawn, a refined one among them, becomes withdrawn
+- [r159] While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
+
+### [g160] An open item merged into a successor, a refined one among them, becomes withdrawn
+- [r160] While a successor exists and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.
+
+### [g161] An open item retitled, a refined one among them, keeps the new title
+- [r161] While the status of an item is one of `idea`, `refined`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person retitles the item with a title, the backlog service shall keep the item and the title of the item.
+
+### [g162] A refined item shaped that refers to a report keeps an entry on the report
+- [r162] While an item refers to a report and the item is `refined`, when a session shapes the item, the backlog service shall keep an entry on the report.
 
