@@ -1339,3 +1339,82 @@ shall [x5: agent the person (constant), x6: front page "the front page of the sh
     of(x9, x3)
     return(e3, subject: x7, object: x9)
 ```
+
+## r76
+From: i1582 r76.
+
+```reading
+While a text holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+shall [x5: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: text, x2: mention list, x3: artifact mention, x4: artifact name]
+    in(x2, x1)
+    stand#2(subject: x3, for: x4)
+    in(x3, x2)
+    not
+      identify#2(subject: x4, object: x2)
+  when
+    request(e1, pages.open, subject: x5, object: x4)
+  response [x7: link back]
+    for(x7, x2)
+    return(e2, subject: x6, object: x7)
+```
+
+## r77
+From: i1582 r77.
+
+```reading
+While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
+shall [x6: agent the person (constant), x8: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: mention list, x4: artifact mention, x5: quote]
+    in(x2, x1)
+    in(x3, x1)
+    in(x4, x3)
+    identify#3(subject: x4, object: x5)
+  when [x7: artifact name]
+    identify#2(subject: x7, object: x2)
+    request(e1, pages.open, subject: x6, object: x7)
+  response [x9: link, x10: artifact title]
+    for(x9, x5)
+    return(e2, subject: x8, object: x9)
+    of(x10, x5)
+    return(e3, subject: x8, object: x10)
+```
+
+## r78
+From: i1582 r78.
+
+```reading
+While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
+shall [x6: agent the person (constant), x8: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: mention list, x4: artifact mention, x5: design-decision]
+    in(x2, x1)
+    in(x3, x1)
+    in(x4, x3)
+    identify#3(subject: x4, object: x5)
+  when [x7: artifact name]
+    identify#2(subject: x7, object: x2)
+    request(e1, pages.open, subject: x6, object: x7)
+  response [x9: link, x10: artifact title]
+    for(x9, x5)
+    return(e2, subject: x8, object: x9)
+    of(x10, x5)
+    return(e3, subject: x8, object: x10)
+```
+
+## r79
+From: i1582 r79.
+
+```reading
+While a text holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the text, the pages service shall return a link for the quote.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: text, x2: mention list, x3: artifact mention, x4: quote]
+    in(x2, x1)
+    in(x3, x2)
+    identify#3(subject: x3, object: x4)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x4)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: link]
+    for(x8, x4)
+    return(e2, subject: x7, object: x8)
+```

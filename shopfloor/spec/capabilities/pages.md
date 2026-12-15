@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44]
-unbuilt: []
+unbuilt: [r76, r77, r78, r79]
 ---
 
 # Pages
@@ -226,4 +226,16 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g75] The front page links each of the last five merged batches with the day the merge commit of its branch was made
 - [r75] While a batch is `merged` and the batch precedes fewer than five batches and a kept change merges the branch of the batch, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the kept change.
+
+### [g76] Each artifact that a range or a list of names names links back to the artifact that names it
+- [r76] While a text holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+
+### [g77] The page of a requirement links each quote that a range or a list of quotes in its item names, with the first words of the quote
+- [r77] While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
+
+### [g78] The page of a requirement links each design-decision that a list of decisions in its item names, with its title
+- [r78] While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
+
+### [g79] The page of an artifact links each quote that a range or a list of quotes in its text names
+- [r79] While a text holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the text, the pages service shall return a link for the quote.
 
