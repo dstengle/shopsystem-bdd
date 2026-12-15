@@ -16,12 +16,6 @@ from product_layer import name_of
 
 REQUIREMENT = re.compile(r"- \[(r[1-9]\d*)\] ")
 ANCHOR = re.compile(r"<a [^>]*>.*?</a>", re.DOTALL)
-STYLE = """
-.details{margin:1rem 0;color:#555}.details summary{cursor:pointer}
-.serves{border-left:4px solid #9db8dd;padding-left:.8rem;color:#444}h3.serves{margin-top:2.5rem;font-weight:normal}
-.requirement h3,.requirement h4{font-size:1.05rem;margin-bottom:.3rem}.requirement ul{margin-top:.3rem}
-.id,.also{color:#767676;font-size:.85rem;font-weight:normal}.also{margin:.3rem 0}
-.unbuilt{background:#fdecc8;color:#5c3c00;border-radius:1rem;padding:.1rem .6rem;font-size:.85rem;white-space:nowrap}"""
 
 
 @dataclass

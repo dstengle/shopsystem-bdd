@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 import spec_batch_merges
 import spec_page_batch
-from spec_page_front import ENDED, STYLE, artifacts, section
+from spec_page_front import ENDED, artifacts, section
 from spec_page_html import split
 from spec_page_shell import HOME, anchor, box_of, shell, titled, whole
 from spec_pages import Shop
@@ -86,5 +86,5 @@ def opened(root, names=None):
     main = "\n".join(["<h2>Being built</h2>", *(shown or ['<p class="none">There is %s.</p>' % NONE]),
                       merged_last(work, shop, batches)])
     work.html = shell(work.title, '<header><p class="kind">work page</p><h1>%s</h1></header>\n<main>\n%s\n</main>' % (
-        html.escape(work.title), main), STYLE, shop=shop)
+        html.escape(work.title), main), shop=shop)
     return work

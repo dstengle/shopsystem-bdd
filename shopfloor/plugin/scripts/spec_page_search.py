@@ -24,7 +24,6 @@ HEADINGS = {"capability": "Capabilities", "requirement": "Requirements", "item":
             "batch": "Batches", "design-decision": "Design-decisions", "directive": "Directives", "quote": "Quotes",
             "review": "Reviews", "handoff": "Handoffs", FILE: "Python files"}
 KINDS = tuple(HEADINGS)     # in the order of the page: what the shop does now, then its history, then its code
-STYLE = "\n.found{list-style:none;padding:0}.found li{margin:.4rem 0}h2{font-size:1.15rem}"
 
 
 @dataclass
@@ -120,8 +119,7 @@ def opened(root, phrase, names=None):
         out += [section(kind, list(found)) for kind, found in groupby(every, key=lambda a: a.kind)]
     elif made.words:
         out.append("<p>%s</p>" % NONE)
-    made.html = shell("Search: %s" % phrase if made.words else "Search", "\n".join([*out, "</main>"]), STYLE, phrase,
-                      shop)
+    made.html = shell("Search: %s" % phrase if made.words else "Search", "\n".join([*out, "</main>"]), phrase, shop)
     return made
 
 

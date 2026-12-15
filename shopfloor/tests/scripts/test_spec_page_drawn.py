@@ -15,7 +15,8 @@ import spec_page_html
 import spec_page_names
 import spec_page_server
 from plumbing import layout
-from spec_page_shell import STYLE, whole
+from spec_page_shell import whole
+from spec_page_style import CSS as STYLE
 
 
 @pytest.fixture

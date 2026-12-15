@@ -3,7 +3,9 @@
 the files when it is asked for (spec_page_html), so it is as they stand then, what did not change held in memory from
 one page to the next, and a link is the address of the other
 artifact's page here; the address `/` is the front page's (spec_page_front, i1555), with a search phrase in its query
-the page of that search (spec_page_search, i1558), which the search box of every page asks for, and with `work` in it the work page (spec_page_work, i1623). The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
+the page of that search (spec_page_search, i1558), which the search box of every page asks for, with `work` in it the
+work page (spec_page_work, i1623), and at an address of its own the shared stylesheet (spec_page_style, i1595), which
+every page links. The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
 name, so that no site the browser has open reads the shop through it."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -11,12 +13,14 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import spec_page_front
 import spec_page_html
 import spec_page_search
+import spec_page_style
 import spec_page_work
 from plumbing.shop_refused import Refused
 from spec_page_shell import SEARCH, shell
 
 HOST = "127.0.0.1"
-POLICY = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"      # no script; the search box asks here
+POLICY = "default-src 'none'; style-src 'self'; form-action 'self'"     # no script; the stylesheet and search box here
+PAGE = "text/html; charset=utf-8"
 
 
 def handler(root):
@@ -28,6 +32,8 @@ def handler(root):
             if host not in (HOST, "localhost"):
                 return self.answer(403, shell("Not answered", "<p>Asked of another host.</p>"))
             asked = urlsplit(self.path)
+            if asked.path == spec_page_style.ADDRESS:
+                return self.answer(200, spec_page_style.CSS, spec_page_style.TYPE)
             name = unquote(asked.path)[1:]
             try:
                 return self.answer(200, self.page(name, parse_qs(asked.query, keep_blank_values=True)).html)
@@ -45,10 +51,10 @@ def handler(root):
                 return spec_page_work.opened(root, names)
             return spec_page_front.opened(root, names)
 
-        def answer(self, status, text):
+        def answer(self, status, text, kind=PAGE):
             data = text.encode("utf-8", "replace")
             self.send_response(status)
-            for key, value in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(data))),
+            for key, value in (("Content-Type", kind), ("Content-Length", str(len(data))),
                                ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
                                ("Content-Security-Policy", POLICY)):
                 self.send_header(key, value)
