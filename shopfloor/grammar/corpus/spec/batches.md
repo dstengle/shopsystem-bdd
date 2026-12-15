@@ -5404,3 +5404,22 @@ shall [x12: service the batches service (constant), x15: agent the driver (const
     param(e3, branch, x17)
     param(e3, batch brief, x18)
 ```
+
+## r462
+From: i1622 r462.
+
+```reading
+While a batch is `building` and the batch has a task, when the person monitors the batch, the batches service shall return the task, the agent time of the task and the cost of the batch.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: task]
+    status(x1) = `building`
+    of(x2, x1)
+  when
+    request(e1, batches.monitor, subject: x3, object: x1)
+  response [x5: agent time, x6: cost]
+    return(e2, subject: x4, object: x2)
+    of(x5, x2)
+    return(e3, subject: x4, object: x5)
+    of(x6, x1)
+    return(e4, subject: x4, object: x6)
+```
