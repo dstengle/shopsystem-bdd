@@ -17,3 +17,8 @@ queries = ["batches.monitor", "backlog.show"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
 queries = ["epics.show roadmap", "epics.show", "backlog.list"]
+
+[features."see-a-feature-s-progress"]
+serves = ["see-where-the-work-stands"]
+use_cases = []
+queries = ["product.show feature"]
