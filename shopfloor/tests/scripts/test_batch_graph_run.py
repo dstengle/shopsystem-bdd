@@ -75,11 +75,16 @@ def test_a_batch_awaiting_its_merge_names_its_proposed_change(batch, monkeypatch
 
 def test_a_missing_library_refuses_every_batch_but_one_awaiting_its_merge(batch, monkeypatch):
     monkeypatch.setattr(graph_library, "installed", lambda: False)
-    for status in ("building", "in-review", "abandoned"):
+    for status in ("building", "in-review"):
         batch.status = status
         with pytest.raises(Refused) as refused:
             batch_graph_run.driven(".", "batch-1")
         assert refused.value.names == list(graph_library.NAMES)
+    batch.status = "abandoned"      # r337 and r472 both: the response carries both refusals
+    response = batch_graph_run.driven(".", "batch-1")
+    assert response.outcome == "refused"
+    assert [(e["reason"], e["names"]) for e in response.errors] == [
+        (batch_graph_run.ABANDONED, ["batch:batch-1"]), (graph_library.MISSING, list(graph_library.NAMES))]
     batch.status = "awaiting-merge"
     assert batch_graph_run.driven(".", "batch-1").outcome == "done"
 
