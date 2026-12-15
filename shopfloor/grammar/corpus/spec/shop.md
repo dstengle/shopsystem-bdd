@@ -15,23 +15,6 @@ shall [x1: agent the person (constant), x4: service the shop service (constant),
     complete(e3, subject: x4, object: x6)
 ```
 
-## r3
-From: b576 r3.
-
-```reading
-While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id, then the shop service shall refuse the request and name the id.
-shall [x3: shop "the shop the request is made in" (indexical), x4: agent the person (constant), x6: service the shop service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: bounded context, x2: id]
-    of(x2, x1)
-    in(x1, x3)
-  if [x5: bounded context]
-    request(e1, shop.keep, subject: x4, object: x5)
-    param(e1, id, x2)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x2)
-```
-
 ## r4
 From: b576 r4.
 
@@ -320,32 +303,6 @@ shall [x6: agent the person (constant), x7: service the shop service (constant),
     name(e3, subject: x7, object: x2)
 ```
 
-## r21
-From: b1011 r21.
-
-```reading
-When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
-shall [x1: agent the person (constant), x5: service the shop service (constant), x6: shop "the shop the request is made in" (indexical), x12: request "the request the trigger makes" (indexical)]
-  when [x2: bounded context, x3: id, x4: project folder]
-    request(e1, shop.keep, subject: x1, object: x2)
-    param(e1, id, x3)
-    param(e1, project folder, x4)
-  response [x7: shop file, x8: index file, x9: layout file, x10: shop directory, x11: pytest configuration]
-    in(x2, x6)
-    keep(e2, subject: x5, object: x2)
-    in(x4, x7)
-    keep(e3, subject: x5, object: x7)
-    in(x8, x4)
-    keep(e4, subject: x5, object: x8)
-    in(x9, x4)
-    keep(e5, subject: x5, object: x9)
-    in(x10, x4)
-    keep(e6, subject: x5, object: x10)
-    in(x11, x4)
-    keep(e7, subject: x5, object: x11)
-    complete(e8, subject: x5, object: x12)
-```
-
 ## r22
 From: b1048 r22.
 
@@ -446,4 +403,86 @@ shall [x3: artifact the delivery settings form (constant), x4: agent the person 
   response
     fail(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x2)
+```
+
+## r29
+Retires: r21. From: i1652 r29.
+
+```reading
+When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep a context scaffold in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
+shall [x1: agent the person (constant), x5: service the shop service (constant), x6: shop "the shop the request is made in" (indexical), x12: request "the request the trigger makes" (indexical)]
+  when [x2: bounded context, x3: id, x4: project folder]
+    request(e1, shop.keep, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, project folder, x4)
+  response [x7: shop file, x8: context scaffold, x9: layout file, x10: shop directory, x11: pytest configuration]
+    in(x2, x6)
+    keep(e2, subject: x5, object: x2)
+    in(x4, x7)
+    keep(e3, subject: x5, object: x7)
+    in(x8, x4)
+    keep(e4, subject: x5, object: x8)
+    in(x9, x4)
+    keep(e5, subject: x5, object: x9)
+    in(x10, x4)
+    keep(e6, subject: x5, object: x10)
+    in(x11, x4)
+    keep(e7, subject: x5, object: x11)
+    complete(e8, subject: x5, object: x12)
+```
+
+## r30
+From: i1652 r30.
+
+```reading
+When the person entrusts a bounded context with an id and a project folder and a context purpose, the shop service shall keep an index file in the project folder that has the context purpose and complete the request.
+shall [x1: agent the person (constant), x6: service the shop service (constant), x8: request "the request the trigger makes" (indexical)]
+  when [x2: bounded context, x3: id, x4: project folder, x5: context purpose]
+    request(e1, shop.keep, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, project folder, x4)
+    param(e1, context purpose, x5)
+  response [x7: index file]
+    in(x7, x4)
+    of(x5, x7)
+    keep(e2, subject: x6, object: x7)
+    complete(e3, subject: x6, object: x8)
+```
+
+## r31
+Retires: r3. From: i1652 r31.
+
+```reading
+While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id and without a project folder, then the shop service shall refuse the request and name the id.
+shall [x3: shop "the shop the request is made in" (indexical), x4: agent the person (constant), x6: service the shop service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: id]
+    of(x2, x1)
+    in(x1, x3)
+  if [x5: bounded context]
+    request(e1, shop.keep, subject: x4, object: x5)
+    param(e1, id, x2)
+    noparam(e1, project folder)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```
+
+## r32
+From: i1652 r32.
+
+```reading
+While a bounded context that has an id is in the shop and a shop file holds a project folder, when the person entrusts a bounded context with the id and the project folder, the shop service shall keep a context scaffold in the project folder and complete the request.
+shall [x3: shop "the shop the request is made in" (indexical), x6: agent the person (constant), x8: service the shop service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: id, x4: shop file, x5: project folder]
+    of(x2, x1)
+    in(x1, x3)
+    in(x5, x4)
+  when [x7: bounded context]
+    request(e1, shop.keep, subject: x6, object: x7)
+    param(e1, id, x2)
+    param(e1, project folder, x5)
+  response [x9: context scaffold]
+    in(x9, x5)
+    keep(e2, subject: x8, object: x9)
+    complete(e3, subject: x8, object: x10)
 ```

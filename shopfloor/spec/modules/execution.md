@@ -145,7 +145,7 @@ object review limit
 object amendment kind of kept change
 
 service shop
-  operation keep(bounded context, id, project folder)  outcomes: done → the bounded context | refused: id outside the product, id kept already, id not in the context id form, project folder outside the shop folder
+  operation keep(bounded context, id, project folder, context purpose)  outcomes: done → the bounded context | refused: id outside the product, id kept already, id not in the context id form, project folder outside the shop folder
   operation list(shop)  outcomes: returned → every bounded context
   operation inspect(shop)  outcomes: passed | failed
   operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form, shop file of a shop folder with no context
@@ -210,6 +210,7 @@ object shop file kind of file
 
 object project folder kind of context folder
   relations: holds → index file | shop directory | pytest configuration (many)
+  relations: holds → context scaffold (one)
 
 object pytest configuration kind of file
 
