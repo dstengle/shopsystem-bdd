@@ -1283,3 +1283,57 @@ shall [x3: agent the person (constant), x4: service the pages service (constant)
   response
     return(e2, subject: x4, object: x2)
 ```
+
+## r72
+From: i1621 r72.
+
+```reading
+While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: item, x2: plain title, x3: page, x4: link]
+    of(x2, x1)
+    for(x4, x1)
+    of(x4, x3)
+  when [x6: artifact name]
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: page, x9: plain title]
+    of(x9, x1)
+    in(x9, x8)
+    return(e2, subject: x7, object: x8)
+```
+
+## r73
+From: i1621 r73.
+
+```reading
+While an item has no plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the title of the item.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: item, x3: page, x4: link]
+    not [x2: plain title]
+      of(x2, x1)
+    for(x4, x1)
+    of(x4, x3)
+  when [x6: artifact name]
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: page, x9: title]
+    of(x9, x1)
+    in(x9, x8)
+    return(e2, subject: x7, object: x8)
+```
+
+## r74
+From: i1621 r74.
+
+```reading
+While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: item, x2: benefit]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: page, x7: benefit]
+    of(x7, x1)
+    in(x7, x6)
+    return(e2, subject: x5, object: x6)
+```

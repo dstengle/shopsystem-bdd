@@ -2320,3 +2320,39 @@ Feature: Items
     When the session s1 starts
     Then the backlog service does not notify the session s1 of the item i1
     And the backlog service notifies the session s1 of the names listing
+
+  @g147 @r147
+  Scenario: An item described with a plain title and a benefit keeps both
+    Given an item i1
+    And a plain title p1
+    And a benefit b1
+    When the person describes the item i1 with the plain title p1 and the benefit b1
+    Then the backlog service keeps the plain title p2
+    And the item i1 has the plain title p2
+    And the backlog service keeps the benefit b2
+    And the item i1 has the benefit b2
+
+  @g148 @r148
+  Scenario: An item described with a plain title over the plain title limit is refused
+    Given a plain title p1
+    And the plain title p1 exceeds the plain title limit
+    And an item i1
+    When the person describes the item i1 with the plain title p1
+    Then the backlog service refuses this request
+    And the backlog service names the plain title p1
+    And the backlog service names the plain title limit
+
+  @g149 @r149
+  Scenario: An item shown gives its plain title and its benefit
+    Given a plain title p1
+    And an item i1
+    And the item i1 has the plain title p1
+    And a benefit b1
+    And the item i1 has the benefit b1
+    And a plain title p2
+    And the item i1 has the plain title p2
+    And a benefit b2
+    And the item i1 has the benefit b2
+    When the person shows the item i1
+    Then the backlog service returns the plain title p2
+    And the backlog service returns the benefit b2
