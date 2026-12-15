@@ -50,15 +50,16 @@ anything.
 
 ## Batches driven by the graph runner
 
-From the release after 0.75, a repository whose `.shop/delivery.toml` sets no `[batch] driver` has its batches driven by
-the graph runner, where the batch workflow drove them before. You change nothing: `shop work batch start` prints the
-request that starts the driver, and the session follows it.
+From the release after 0.78, every batch is driven by the graph runner: the batch workflow no longer drives one, and
+the driver setting `[batch] driver` of `.shop/delivery.toml` is gone. You change nothing: `shop work batch start`
+prints the request that starts the graph runner, and the session follows it.
 
-- **The graph runner needs LangGraph 1.3.0**, which `shop tools install` installs. While it is missing, the batch
-  workflow drives your batches as before, and `shop work batch start` says so, naming the version to install.
-- **A run of the graph that ends refused or broken** is carried on by the batch workflow.
-- **To stay with the batch workflow**, type "Keep the batch workflow as this repository's batch driver." The session
-  sets `batch.driver` to `batch-workflow`. A driver your settings already name is followed as before.
+- **The graph runner needs LangGraph 1.3.0**, which `shop tools install` installs. While it is missing,
+  `shop work batch start` says so, naming the version and the command that installs the toolchain: run it once.
+- **A run of the graph that ends refused or broken** holds the batch no more: once what it names is settled, the
+  session runs the graph runner on the batch again.
+- **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
+  next edit it. `shop work settings set` no longer takes `batch.driver`.
 
 ## From 0.77 to 0.78
 

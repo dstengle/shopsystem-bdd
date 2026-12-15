@@ -19,7 +19,7 @@ import batch_plan
 from plumbing import layout, plugin_home
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g420", "g421", "g422", "g423", "g428", "g429", "g455", "g456", "g457"}
+GROUPS = {"g420", "g421", "g422", "g423", "g455", "g456", "g457", "g466", "g469"}
 BATCH, ITEM, URL = "batch-1", "i1", T.URL % 1
 LIBRARY = "langgraph"
 FAILURE = "the build cannot go on"
