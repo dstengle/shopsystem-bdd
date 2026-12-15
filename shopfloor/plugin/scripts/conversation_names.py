@@ -1,10 +1,10 @@
 """`work names` (capability conversation r4; workflow simplification plan 8, D8): one table of every item and every
 batch with its name beside its id, items then batches by number, a batch named by the labels of its tasks' items; and
-the SessionStart hook's `work names --hook` (items r79, r80, r82, r83, r134, b1121): the table of the items not
-delivered, refused or withdrawn, at most the names limit of them in the backlog's rank order, of the batches not merged
-or abandoned and of the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
-under one line telling the session to name things by their names, and a line naming the names listing for the items
-past the limit; silent when there is nothing to name and never failing a session's start (design goal 10). Standard
+the SessionStart hook's `work names --hook` (items r80, r82, r83, r144-r146, i1616): the table of the items shaped,
+ready or needing input, at most the names limit of them in the backlog's rank order, of the batches not merged or
+abandoned and of the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
+under one line telling the session to name things by their names, and a line naming the names listing for the open
+items not listed (the ideas, the items in a batch, those past the limit); silent when there is nothing to name and never failing a session's start (design goal 10). Standard
 library only."""
 import shlex
 
@@ -19,7 +19,8 @@ from plumbing.shop_files import Refused
 HOOK_LINE = ("The names of this repository's items, batches and requests: tell the person each by its name beside its id "
              '(b3 "Fix the parser"), never by its id alone.')
 EMPTY = "there is no item in .shop/backlog/ and no batch in .shop/batches/"
-NAMES_LIMIT = 50        # the items a starting session is told of by name (items r79, r134)
+NAMES_LIMIT = 50        # the items a starting session is told of by name (items r144, r145)
+NAMED_ITEM = ("shaped", "ready", "needs-input")     # the items the hook's table can list (items r144-r146)
 CLOSED_ITEM = ("delivered", "refused", "withdrawn")
 CLOSED_BATCH = ("merged", "abandoned")
 
@@ -46,16 +47,18 @@ def rows(root):
 
 
 def open_rows(root):
-    """(rows, past): (id, name, status) of the items not delivered, refused or withdrawn, the first NAMES_LIMIT of
-    them in the backlog's rank order, then of every batch not merged or abandoned, then of every context request not
-    delivered, refused or withdrawn (items r114); and the number of open items past the limit (items r79, r134)."""
+    """(rows, past): (id, name, status) of the items shaped, ready or needing input, the first NAMES_LIMIT of them in
+    the backlog's rank order, then of every batch not merged or abandoned, then of every context request not
+    delivered, refused or withdrawn (items r114); and the number of open items not listed, the ideas, the items in a
+    batch and those past the limit (items r144-r146)."""
     items = backlog_items.items(root)
     by_name = {i.name: i for i in items}
-    ranked = [i for _, its in ordered([i for i in items if i.status not in CLOSED_ITEM]) for i in its]
+    ranked = [i for _, its in ordered([i for i in items if i.status in NAMED_ITEM]) for i in its]
     batches = [b for b in batch_plan.batches(root) if b.status not in CLOSED_BATCH]
     found = [(i.name, i.title, i.status) for i in ranked[:NAMES_LIMIT]] + _batch_rows(by_name, batches)
     found += conversation_requests.open_rows(root)
-    return found, max(0, len(ranked) - NAMES_LIMIT)
+    unlisted = len([i for i in items if i.status not in CLOSED_ITEM]) - min(len(ranked), NAMES_LIMIT)
+    return found, unlisted
 
 
 def _table(found):
@@ -82,9 +85,9 @@ def hook_text(cwd):
         found, past = open_rows(root)
         if not found and not past:
             return ""
-        more = ["%d more items not delivered, refused or withdrawn are not listed; `%s` prints every item and batch."
-                % (past, names_listing())] if past else []
-        return "\n".join([HOOK_LINE, _table(found)] + more)
+        more = ["%d more items (ideas, items in a batch and shaped or ready items past the first %d) are not listed; "
+                "`%s` prints every item and batch." % (past, NAMES_LIMIT, names_listing())] if past else []
+        return "\n".join([HOOK_LINE] + ([_table(found)] if found else []) + more)
     except Refused as why:
         return "work names: %s" % why
     except Exception:  # noqa: BLE001  (a hook never fails a session's start: D8)

@@ -82,20 +82,33 @@ def test_the_hook_says_why_before_the_table(named):
 
 
 def test_the_hook_names_the_open_items_in_rank_order_up_to_the_limit(backlog_repo):
-    """items r79, r134 (b1121): the open items, the first 50 in the backlog's rank order (in-batch before shaped), the
-    batches not merged or abandoned, and the names listing for the open items past the limit."""
-    for n in range(1, 53):
+    """items r144-r146 (i1616): the items shaped, ready or needing input, the first 50 in the backlog's rank order
+    (needs-input before ready before shaped), never an idea or an item in a batch, the batches not merged or abandoned,
+    and the names listing for the open items not listed."""
+    for n in range(1, 51):
         item(backlog_repo, n, "Item number %d" % n, "shaped")
+    item(backlog_repo, 51, "Asked", "needs-input")
+    item(backlog_repo, 52, "Readied", "ready")
     item(backlog_repo, 53, "Batched", "in-batch")
     item(backlog_repo, 54, "Exit", "withdrawn")
+    item(backlog_repo, 55, "Thought", "idea")
     batch(backlog_repo, 1, "b53")
     batch(backlog_repo, 2, "b1", status="merged")
     batch(backlog_repo, 3, "b2", status="abandoned")
     lines = hook(commit(backlog_repo)).stdout.splitlines()
     rows = [line.split(" | ")[0][2:] for line in lines if line.startswith("| b")]
-    assert rows == ["b53"] + ["b%d" % n for n in range(1, 50)] + ["batch-1"], rows
-    assert lines[-1] == ("3 more items not delivered, refused or withdrawn are not listed; `python3 %s work names` "
-                         "prints every item and batch." % plugin_home.script("shop")), lines[-1]
+    assert rows == ["b51", "b52"] + ["b%d" % n for n in range(1, 49)] + ["batch-1"], rows
+    assert lines[-1] == ("4 more items (ideas, items in a batch and shaped or ready items past the first 50) are not "
+                         "listed; `python3 %s work names` prints every item and batch." % plugin_home.script("shop")), \
+        lines[-1]
+
+
+def test_the_hook_names_the_listing_for_ideas_alone(backlog_repo):
+    """items r146 (i1616): a backlog of ideas alone lists no item, only the names listing."""
+    item(backlog_repo, 1, "Thought", "idea")
+    lines = hook(commit(backlog_repo)).stdout.splitlines()
+    assert not [line for line in lines if line.startswith("|")], lines
+    assert lines[-1].startswith("1 more items (ideas,"), lines
 
 
 def test_nothing_to_name_is_silent_in_the_hook(backlog_repo):
