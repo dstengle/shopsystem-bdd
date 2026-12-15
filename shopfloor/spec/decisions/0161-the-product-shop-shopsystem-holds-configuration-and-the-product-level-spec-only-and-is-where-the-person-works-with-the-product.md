@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-product-shop-sh
 kind: design-decision
 summary: "The product's shop is a repository named shopsystem with no code: its domain map, jobs, actors and product-level spec, made from an empty repository by the plugin as any new product is; the user experience is a context of its own whose application services run there over messaging and observation."
 date: 2026-12-02
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-151, quote-142]
 ---
