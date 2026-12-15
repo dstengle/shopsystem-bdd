@@ -107,6 +107,7 @@ def main(argv=None):
     __import__("product_cli").add_parsers(sub)
     __import__("product_assign_cli").add_parsers(sub)
     __import__("product_drop_cli").add_parsers(sub)
+    __import__("product_show_feature").add_parsers(sub)
     __import__("product_trace_cli").add_parser(sub)
     __import__("spec_coupling").add_parser(sub)
     __import__("spec_derive_cli").add_parser(sub)
@@ -138,7 +139,7 @@ def main(argv=None):
                "obtain": lambda x: __import__("contract_obtain").obtain(x.root, x.context, x.version),
                "constructs": cmd_constructs, "catalogue": lambda x: __import__("model_catalogue_write").cmd(x),
                **__import__("product_cli").COMMANDS, **__import__("product_assign_cli").COMMANDS,
-               **__import__("product_drop_cli").COMMANDS,
+               **__import__("product_drop_cli").COMMANDS, **__import__("product_show_feature").COMMANDS,
                **__import__("product_trace_cli").COMMANDS, **__import__("spec_coupling").COMMANDS,
                **__import__("spec_derive_cli").COMMANDS,
                **__import__("spec_graph_render").COMMANDS, **__import__("shipped_graph").COMMANDS}[args.cmd]
