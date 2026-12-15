@@ -2868,6 +2868,7 @@ requirements = [
 
 [operations."pages.open work page"]
 command = "work open"
+cli-only = { options = ["--feature"] }
 requirements = [
   "pages#r57: While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.",
   "pages#r58: While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.",
