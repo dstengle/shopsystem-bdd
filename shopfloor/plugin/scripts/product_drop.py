@@ -3,7 +3,7 @@ it (`unassign`), and a job, a product actor, a subdomain or a bounded context dr
 `drop_actor`, `drop_subdomain`, `drop_context`), in the product dict of product_layer, kept by the store the caller
 gives (product_store's). Nothing is dropped while something still refers to it, the refusal naming everything that
 does at once, each with what to do of it (`_free`, b842, r92-r95): of a job, each job that needs it, the bounded
-context that holds it and each subdomain that serves it; of a product actor, each job that has it (among its actors or
+context that holds it, each subdomain that serves it and each product feature that serves it (i1611); of a product actor, each job that has it (among its actors or
 in its job statement) and each bounded context that maps it; of a subdomain, each bounded context that addresses it; of
 a bounded context, each job it holds. A job a bounded context holds is unassigned whether or not it is a job of the
 product, by the text it is held under (b988, r96); one it does not hold is refused naming it, as a job outside the
@@ -63,6 +63,10 @@ def drop_job(product, job):
     found += [("job a subdomain serves", "subdomain:%s" % subdomain,
                "the subdomain %s serves the job %s: declare it again without the job first" % (subdomain, job))
               for subdomain, entry in product.get("subdomains", {}).items() if job in entry.get("serves", [])]
+    found += [("job a product feature serves", "product feature:%s" % feature,
+               "the product feature %s serves the job %s: declare it again without the job, or drop it first" % (
+                   feature, job))
+              for feature, entry in product.get("features", {}).items() if job in entry.get("serves", [])]
     _free(found)
     return {**product, "jobs": {k: v for k, v in product.get("jobs", {}).items() if k != job}}
 

@@ -1,17 +1,19 @@
-"""`spec unassign <job> --from <bounded context>` and `spec drop job|actor|subdomain|context <it>` (b795, product
-r45-r57): the product service's operations unassign, drop job, drop actor, drop subdomain and drop context requested
-on the command line, product_drop's, which product_use_case's `change` loads the product for and keeps, and what was
+"""`spec unassign <job> --from <bounded context>` and `spec drop job|actor|subdomain|context|feature <it>` (b795, product
+r45-r57; i1611, r108): the product service's operations unassign, drop job, drop actor, drop subdomain, drop context
+and drop feature requested on the command line, product_drop's and product_feature's, which product_use_case's `change` loads the product for and keeps, and what was
 taken back printed.
 A refusal names the parameter, which the CLI adapter spells as its option or positional (the dests are the
 parameters' names), or the job, the subdomain or the bounded context that still refers to what is dropped."""
 import product_drop
+import product_feature
 from product_use_case import change
 
 # `spec drop <what>`: the operation, its parameter's dest, and the words of what it drops
 DROPS = {"job": (product_drop.drop_job, "job", "the job"),
          "actor": (product_drop.drop_actor, "product_actor", "the product actor"),
          "subdomain": (product_drop.drop_subdomain, "subdomain", "the subdomain"),
-         "context": (product_drop.drop_context, "bounded_context", "the bounded context")}
+         "context": (product_drop.drop_context, "bounded_context", "the bounded context"),
+         "feature": (product_feature.drop_feature, "product_feature", "the product feature")}
 
 
 def cmd_unassign(args):
@@ -43,6 +45,8 @@ def add_parsers(sub):
         .add_argument("subdomain", help="the subdomain's id")
     what.add_parser("context", help="drop a bounded context that holds no job") \
         .add_argument("bounded_context", metavar="bounded context", help="the bounded context's id")
+    what.add_parser("feature", help="drop a product feature") \
+        .add_argument("product_feature", metavar="product feature", help="the product feature's id")
 
 
 COMMANDS = {"unassign": cmd_unassign, "drop": cmd_drop}
