@@ -70,12 +70,12 @@ def declaring(root, header):
 
 
 def _entry(root, term):
-    """The vocabulary entry `term` names (its word, or `<word> → <element>`); refused, naming the term, when no layer
-    holds one or two do."""
+    """The vocabulary entry `term` names (its word, `<word> → <element>`, or `<word> →` for the entry with no arrow,
+    which means no element: b1634); refused, naming the term, when no layer holds one or two do."""
     import spec_vocabulary
-    word, _, ref = (x.strip() for x in term.partition("→"))
-    found = [e for e in spec_vocabulary.entries(root) if e.term == word and (not ref or " ".join(e.ref.split()) ==
-                                                                               " ".join(ref.split()))]
+    word, arrow, ref = (x.strip() for x in term.partition("→"))
+    found = [e for e in spec_vocabulary.entries(root) if e.term == word and (not arrow or " ".join(
+        (e.ref or "").split()) == " ".join(ref.split()))]
     if not found:
         raise Refused("work line: no module holds the term %s" % term, reason="term not in the vocabulary",
                       names=["term:%s" % term])
