@@ -521,3 +521,6 @@ module: specification
 - **drop** (verb, action) → operation product.drop feature. The person takes a product feature out of the product. Forms: drops, dropped. Frame: <actor> drops <product feature>.
 - **show** (verb, action) → operation product.show feature. The person reads a product feature with the items placed under it, each with its status, and its progress, the delivered items of all of them (decision 0209). Forms: shows, shown. Frame: <actor> shows <product feature>.
 - **`nothing waits on the person`** (proper noun) → object nothing waits on the person. The words on the page of a batch that tell the person that no item of the batch waits on their answer to a question.
+- **open** (verb, action) → operation pages.open work page. The person asks for the work page, with no artifact name. Forms: opens, opened. Frame: <actor> opens <work page>.
+- **work page** (noun) → object work page. The page of the work in flight in the shop, of no one artifact: the batch being built with each of its items, and the batches merged last. Plural: work pages. This: the work page of the shop the request is made in.
+- **`no batch being built`** (proper noun) → object no batch being built. The words on the work page that tell the person that no batch of the shop is open.
