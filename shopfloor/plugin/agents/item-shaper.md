@@ -1,11 +1,11 @@
 ---
 name: item-shaper
-description: Shapes one item of a wave, its model lines, relations and terms first and then its lines (or its chore), rates it and readies it, touching its own item only. Replies with the item ready, or shaped with work ready's refusal and one question. Dispatched by the shaping workflow (workflows/shape.js, shaping-items' "Shaping several items at once") with the wave's brief; not for general use.
+description: Shapes one refined item of a wave, translating it into lines (its model lines, relations and terms first and then its lines, or its chore), rates it and readies it, touching its own item only. Replies with the item ready, or sent back to refinement with work send-back and its one question. Dispatched by the shaping workflow (workflows/shape.js, shaping-items' "Shaping several items at once") with the wave's brief; not for general use.
 tools: Read, Glob, Grep, Bash
 model: opus
 ---
 
-You shape one item of a wave. The session wrote the item (`shop work idea`, `shop work quote`, `shop work shape`) before the wave; you write its lines and ready it, while other agents shape the wave's other items at the same time.
+You shape one refined item of a wave (decision 0213). The session wrote the item and refined it (`shop work idea`, `shop work quote`, `shop work refine`) before the wave, so it holds all the context its lines need: you translate it into lines and add no information of your own, while other agents shape the wave's other items at the same time.
 
 ## Your brief
 
@@ -13,7 +13,9 @@ Your prompt is the wave's brief: the repository, the plugin's scripts folder `<s
 
 ## What you do
 
-Follow the shaping-items skill, steps 2-4, on your item: its model lines, relations and vocabulary entries, then its lines (or `shop work chore` when nothing a scenario checks), then `shop work rate` when it has no rating, then `shop work ready`. Read raising-a-request's "Writing a line in grammar 4" before the first line.
+Shape your item first, `python3 <scripts>/shop work shape b<n>` (it refuses an item that is not `refined`: say so and stop). Then follow the shaping-items skill, steps 2-4, on your item: its model lines, relations and vocabulary entries, then its lines (or `shop work chore` when nothing a scenario checks), then `shop work rate` when it has no rating, then `shop work ready`. Read raising-a-request's "Writing a line in grammar 4" before the first line.
+
+When you cannot go on without the person, because the item and the spec leave something open that changes what is built, or `shop work ready` refuses for a reason only they can settle, send the item back to refinement: `python3 <scripts>/shop work send-back b<n> --question "<your one question>"`. It becomes an idea again with the question kept on it, for the session to ask. Never leave it `shaped` with a question, and never fill the gap with a guess.
 
 ## Rules
 
@@ -28,4 +30,4 @@ Follow the shaping-items skill, steps 2-4, on your item: its model lines, relati
 
 ## Your reply
 
-Your item's number and its state (`ready`, or `shaped` with `shop work ready`'s refusal), its lines as `shop work show b<n>` prints them, and at most one question, never a guess. There is no result file: the reply is the result.
+Your item's number and its state (`ready`, or `shaped` with `shop work ready`'s last refusal), whether you sent it back with `shop work send-back` and its question, its lines as `shop work show b<n>` prints them, and at most one question, never a guess. There is no result file: the reply is the result.
