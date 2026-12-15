@@ -71,7 +71,8 @@ def granted(step):
     for path in sorted(layout.located(step.repo).backlog.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         head = text.split("\n---\n", 1)[0]
-        if path.stem in said or not re.search(r"^status: ready$", head, re.M) or re.search(r"^go_ahead:", head, re.M):
+        ready = re.search(r"^status: ready$", head, re.MULTILINE)
+        if path.stem in said or not ready or re.search(r"^go_ahead:", head, re.MULTILINE):
             continue
         path.write_text(text.replace("\n---\n", "\ngo_ahead: granted\n---\n", 1), encoding="utf-8")
 

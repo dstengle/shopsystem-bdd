@@ -18,8 +18,8 @@ def cmd_mark(args):
 
 
 def add_parsers(sub):
-    for verb, words in (("mark", "mark a product feature for implementation: each ready item that moves it forward "
-                                 "may be built"),
+    for verb, words in (("mark", ("mark a product feature for implementation: each ready item that moves it forward "
+                                  "may be built")),
                         ("unmark", "take back the mark of a product feature")):
         what = sub.add_parser(verb, help=words).add_subparsers(dest="what", required=True)
         what.add_parser("feature", help=words).add_argument("product_feature", metavar="product feature",
