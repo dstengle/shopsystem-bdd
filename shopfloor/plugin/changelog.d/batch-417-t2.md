@@ -1,0 +1,1 @@
+- A handoff gives each started epic on one line with its numbers of items not delivered and withdrawn, in place of every item not delivered, so a session's start reads fewer tokens (handoffs r11, i1615).

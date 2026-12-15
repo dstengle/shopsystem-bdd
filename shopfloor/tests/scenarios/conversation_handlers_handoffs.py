@@ -175,11 +175,22 @@ def kept(step):
     return found
 
 
+def epic_counted(step, told):
+    """`the number of items in the epic e1 whose status is (not) v`: the epic's line of the handoff gives that number,
+    counted from the statuses the Givens gave the epic's items (handoffs#r11)."""
+    w, value = world(step), step.values[-1].strip("`")
+    statuses = [w["items"].get(name) or "ready" for name in w["held"].get(step.names[0], [])]
+    want = sum(1 for s in statuses if (s != value) == (" is not " in told))
+    words = "not delivered" if " is not " in told else value
+    line = re.search(r"^- epic-%d \".*$" % number(step.names[0]), kept(step).body, re.MULTILINE)
+    assert line and re.search(r"\b%d %s\b" % (want, words), line.group(0)), (step.text, want, kept(step).body)
+
+
 @local("ThenDoes")
 def handoff_does(step):
     """`work` writes the handoff hN (in its commit), sets the status of a handoff, writes the number of live
-    directives, this plugin, this installed plugin, an item of a started epic; the handoff hN holds the summary, the
-    batch, the item, the epic; the session runs this plugin."""
+    directives, this plugin, this installed plugin, the number of items of a started epic not delivered or withdrawn;
+    the handoff hN holds the summary, the batch, the item, the epic; the session runs this plugin."""
     if not mine(step):
         return False
     if step.term == "refuse":
@@ -209,8 +220,8 @@ def handoff_does(step):
         assert kept(step).plugin == version, (step.text, version)
     elif told == "this installed plugin":
         assert kept(step).installed == INSTALLED, step.text
-    elif step.term == "write" and told.startswith("the item "):
-        assert re.search(r"^  - %s\b" % B.ident(step.names[0]), kept(step).body, re.MULTILINE), (step.text, kept(step).body)
+    elif step.term == "write" and told.startswith("the number of items in the epic "):
+        epic_counted(step, told)
     elif step.term == "holds":
         body = kept(step).body
         thing = step.names[1]
@@ -225,15 +236,6 @@ def handoff_does(step):
             assert re.search(r"^- epic-%d \"" % number(thing), body, re.MULTILINE), (step.text, body)
     else:
         return False
-    return None
-
-
-@local("ThenDoesNot")
-def handoff_does_not(step):
-    """`work` does not write the item i3: no line of the handoff names it."""
-    if not mine(step) or not (step.nps or [""])[0].startswith("the item "):
-        return False
-    assert not re.search(r"\b%s\b" % B.ident(step.names[0]), kept(step).body), (step.text, kept(step).body)
     return None
 
 
