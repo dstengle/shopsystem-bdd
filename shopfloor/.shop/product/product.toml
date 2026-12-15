@@ -2,3 +2,8 @@
 id = "missingmass.io/shopsystem"
 purpose = "Lets one product owner make a product with agents: say what they want in plain words, keep it as checkable requirement lines, and see it built, reviewed and delivered in batches."
 actors = ["the product owner"]
+
+[jobs."see-where-the-work-stands"]
+actors = ["the product owner"]
+statement = "When they open the shop between conversations with its agents, the product owner wants to see the batch being built with its items and the work coming up by epic and feature, so they can tell how far the product has come and what to decide next."
+needs = []
