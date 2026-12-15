@@ -2,7 +2,16 @@
 few words the pages show in place of its title, and a benefit, one sentence of what it gives the person, its file then
 saying `plain_title:` and `benefit:`, one commit of that file (items r147); a plain title longer than the plain title
 limit refused, naming it and the limit, nothing written (r148). `work show` gives both (r149)."""
-from backlog_items import DESCRIBED, Refused, commit, find, label, one_line, parse, render
+from backlog_items import (
+    DESCRIBED,
+    Refused,
+    commit,
+    find,
+    label,
+    one_line,
+    parse,
+    render,
+)
 
 LIMIT = 60      # the plain title limit: the characters a plain title may have (spec/vocabulary/tracking.md)
 WHAT = {"plain_title": "plain title", "benefit": "benefit"}
