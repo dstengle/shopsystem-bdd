@@ -428,6 +428,18 @@ $ shop work place --item b250 --capability items
 b250 "work show prints the status of an item" belongs to items
 ```
 
+#### `shop work feature`
+
+Places an item under the one product feature its work moves forward, kept as `feature:` in its file in place of any
+it moved forward before, in one commit of the item. A product feature the product file does not hold (`shop spec
+feature` declares one) is refused, named, and nothing is written.\
+Synopsis: `shop work feature <item> --under <product feature>`
+
+```console
+$ shop work feature i250 --under browse-items
+i250 "work show prints the status of an item" moves forward browse-items
+```
+
 #### `shop work link report`
 
 Links an item to a report, a fault or a wish a user filed as an issue of the plugin's repository: the item names the
@@ -1857,6 +1869,21 @@ $ shop spec job j1 --actor "the developer" --statement "When a change is wanted,
 declared the job j1
 ```
 
+### `shop spec feature`
+
+Declares a product feature, something the product can do that a job needs, with its id, the jobs it serves and the
+use cases and queries it is made of, by name, of this bounded context or of another, kept in the product file in one
+commit; a product feature declared again replaces the one of its id. An id missing or not of the product feature id
+form, lower-case words joined by hyphens (as `browse-items`), is refused naming the id, before anything else; a
+product feature with no `--job`, or with a job that is no job of the product, is refused naming `--job`; and one with
+no `--use-case` and no `--query` is refused naming the product feature.\
+Synopsis: `shop spec feature <id> --job <job> [--job ...] [--use-case <use case> ...] [--query <query> ...]`
+
+```console
+$ shop spec feature browse-items --job j1 --query backlog.list
+declared the product feature browse-items
+```
+
 ### `shop spec subdomain`
 
 Declares a subdomain of the product's domain map with its id, its subdomain type and the jobs it serves, kept in the
@@ -2076,12 +2103,24 @@ unassigned the job j1 from the bounded context bounded-context/missingmass.io/sh
 
 Takes a job out of the product file, in one commit. A job still referred to is refused naming everything that
 refers to it at once, each with what to do of it: every job that needs it, the bounded context that holds it (`shop spec
-unassign` it first) and every subdomain that serves it. A job the product does not hold is refused naming it.\
+unassign` it first), every subdomain that serves it and every product feature that serves it (declare it again
+without the job, or drop it first). A job the product does not hold is refused naming it.\
 Synopsis: `shop spec drop job <job>`
 
 ```console
 $ shop spec drop job j1
 dropped the job j1
+```
+
+### `shop spec drop feature`
+
+Takes a product feature out of the product file, in one commit. A product feature the product does not hold is
+refused naming it.\
+Synopsis: `shop spec drop feature <product feature>`
+
+```console
+$ shop spec drop feature browse-items
+dropped the product feature browse-items
 ```
 
 ### `shop spec drop actor`
