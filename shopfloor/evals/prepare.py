@@ -270,6 +270,10 @@ def _made(attempt, folder):
     git("commit", "-q", "-m", "The notes tool")
     lay.backlog.mkdir(parents=True, exist_ok=True)
     (lay.backlog / (named.group(1) + ".md")).write_text(item, encoding="utf-8")
+    for path in lay.backlog.glob("*.md"):   # the person's go-ahead for each item the attempt builds (decision 0213)
+        text = path.read_text(encoding="utf-8")
+        if "\ngo_ahead:" not in text:
+            path.write_text(text.replace("\nstatus: ready\n", "\nstatus: ready\ngo_ahead: granted\n", 1), encoding="utf-8")
     git("add", "-A")
     git("commit", "-q", "-m", "work ready: %s" % named.group(1))
     git("push", "-q", "-u", "origin", "main")

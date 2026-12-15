@@ -307,7 +307,8 @@ Synopsis: `shop work ready name`
 The bar applies the item's lines to a temporary copy of `spec/` and the construct catalogue and checks that they
 parse (using no construct the catalogue has no entry of), that `shop spec logic` finds
 no clash naming them, and that `shop features generate` writes their scenarios. A line from a request must be settled.
-Readying is the decision to build: a ready item goes into the next batch.
+A ready item goes into the next batch once the person gives it the go-ahead (`shop work go-ahead`) or marks the
+product feature it moves forward (`shop spec mark feature`).
 
 ```console
 $ shop work ready b250
@@ -393,6 +394,30 @@ Synopsis: `shop work withdraw name --reason REASON`
 ```console
 $ shop work withdraw b252 --reason "work backlog's tables are read in a terminal's own colours"
 b252 "A colour theme for work backlog" withdrawn
+```
+
+#### `shop work go-ahead`
+
+Gives an item the person's own go-ahead to be built, whatever product feature it moves forward, kept as `go_ahead:
+granted` in its file, in one commit of the item. `shop work batch start` builds a ready item only with its go-ahead or
+a product feature it moves forward marked for implementation (`shop spec mark feature`), and names each ready item it
+leaves out for having neither.\
+Synopsis: `shop work go-ahead <item>`
+
+```console
+$ shop work go-ahead i250
+i250 "work show prints the status of an item" has the go-ahead
+```
+
+#### `shop work withdraw go-ahead`
+
+Takes back the go-ahead of an item, kept as `go_ahead: withheld` in its file, in one commit of the item: `shop work
+batch start` then leaves it out unless the product feature it moves forward is marked.\
+Synopsis: `shop work withdraw go-ahead <item>`
+
+```console
+$ shop work withdraw go-ahead i250
+i250 "work show prints the status of an item" has its go-ahead withheld
 ```
 
 #### `shop work merge`
@@ -1452,16 +1477,18 @@ Synopsis: `shop work epic note [--since SINCE] [--json]`
 
 #### `shop work epic flow`
 
-Prints the flow: being in a started epic is the person's go-ahead, so for each `started` epic in rank order it names
-each of its items that is `idea`, `shaped` or `ready` with the next step a session takes without asking: `shape item`,
-`ready item` or `batch item`. An item in no started epic (a draft or closed epic's, or one in no epic) is not in it;
-`shop work batch start` fills a batch from the highest-ranked started epic first. Writes nothing.\
+Prints the flow: for each `started` epic in rank order it names each of its items that is `idea`, `shaped` or `ready`
+with the next step a session takes: `shape item`, `ready item` or `batch item`. An item in no started epic (a draft or
+closed epic's, or one in no epic) is not in it; `shop work batch start` fills a batch from the highest-ranked started
+epic first, but builds an item only with its own go-ahead or a marked product feature: starting an epic is no
+go-ahead. Writes nothing.\
 Synopsis: `shop work epic flow [--json]`
 
 #### `shop work epic follow-up`
 
 Writes a follow-up a session notes while delivering an item (a bug, a review finding, a needed follow-up) as an idea
-whose note names that item, and, when an epic that is not closed holds the item, joins it to that epic; each change
+whose note names that item and which moves forward the product feature that item moves forward, and, when an epic
+that is not closed holds the item, joins it to that epic; each change
 committed alone. An item that does not exist is refused, naming it.\
 Synopsis: `shop work epic follow-up --from ITEM title`
 
@@ -2090,6 +2117,29 @@ Synopsis: `shop spec drop feature <product feature>`
 ```console
 $ shop spec drop feature browse-items
 dropped the product feature browse-items
+```
+
+### `shop spec mark feature`
+
+Marks a product feature for implementation, kept as `mark = "marked"` in its table of the product file, in one
+commit: `shop work batch start` builds each ready item that moves it forward (`shop work feature`), with no go-ahead
+of the item's own. A product feature the product does not hold is refused naming it.\
+Synopsis: `shop spec mark feature <product feature>`
+
+```console
+$ shop spec mark feature browse-items
+the product feature browse-items is marked
+```
+
+### `shop spec unmark feature`
+
+Takes back the mark of a product feature, kept as `mark = "unmarked"`, in one commit: a ready item that moves it
+forward is then built only with its own go-ahead. A product feature the product does not hold is refused naming it.\
+Synopsis: `shop spec unmark feature <product feature>`
+
+```console
+$ shop spec unmark feature browse-items
+the product feature browse-items is unmarked
 ```
 
 ### `shop spec drop actor`

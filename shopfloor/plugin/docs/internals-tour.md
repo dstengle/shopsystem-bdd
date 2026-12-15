@@ -221,8 +221,9 @@ copy of `spec/` with b250's lines applied to it, it checked that each line parse
 the rest of the spec, and that `shop features generate` can write the group's scenario with no bracketed placeholder.
 All three held, so the item moved to `ready`. Had one failed, `shop work ready` would have refused and named the reason.
 
-Claude doesn't ask you to approve the line. The bar is the check, and readying is the decision to build. If you'd
-rather look first, tell it so; you can read every line in the item file or in the pull request.
+Claude doesn't ask you to approve the line: the bar is the check. Whether it is built is yours: a ready item goes
+into a batch once you give it the go-ahead (`shop work go-ahead`) or mark the product feature it moves forward. You
+can read every line in the item file or in the pull request.
 
 ## Stop 4: the backlog
 

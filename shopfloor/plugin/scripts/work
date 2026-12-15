@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import backlog_chore
 import backlog_cli
 import backlog_describe
+import backlog_go_ahead
 import backlog_items
 import backlog_lifecycle
 import backlog_note
@@ -40,10 +41,6 @@ import shop_locate
 import spec_page_cli
 from adapter_cli_respond import prepare, respond
 from plumbing import layout, shop_files
-
-
-def cmd_withdraw(args):
-    return backlog_cli.withdraw(args)
 
 
 def cmd_list(args):
@@ -114,9 +111,7 @@ def main(argv=None):
     s = sub.add_parser("show", help="where an item, a request, a quote or a directive stands (default: as `shop work list`)")
     s.add_argument("target", nargs="?", help="an item b<n>, a request q<n>, a quote quote-<n> or a directive directive-<n>")
     s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
-    w = sub.add_parser("withdraw", help="move an item b<n> to withdrawn")
-    w.add_argument("name")
-    w.add_argument("--reason", required=True, help="why, written under the item's ## Withdrawn")
+    backlog_go_ahead.add_parsers(sub)
     q = sub.add_parser("request", help="ask an upstream (or this context): open the request's issue, and the request")
     q.add_argument("title")
     q.add_argument("--from", dest="asker", help="the asker: this context, its default (r111)")
@@ -169,7 +164,7 @@ def main(argv=None):
     observation_write.add_parser(sub)
     request_cli.add_parsers(sub)
     args = prepare(ap).parse_args(argv)
-    handler = {"show": cmd_show, "list": cmd_list, "answer": cmd_answer, "withdraw": cmd_withdraw,
+    handler = {"show": cmd_show, "list": cmd_list, "answer": cmd_answer, **backlog_go_ahead.COMMANDS,
                "request": cmd_request, "outcome": cmd_outcome, "ask": cmd_ask, "reply": cmd_reply, "turn": cmd_turn,
                "resolve": cmd_resolve, **backlog_cli.COMMANDS, **backlog_lifecycle.COMMANDS, **batch_cli.COMMANDS,
                **conversation_cli.COMMANDS, **request_cli.COMMANDS, **decision_write.COMMANDS, **epic_cli.COMMANDS,

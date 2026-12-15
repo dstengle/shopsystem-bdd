@@ -89,8 +89,9 @@ things, or that clashes with another line, is refused before anyone builds it. C
 items are ready and what their lines say. You can read them in the item's file (`.shop/backlog/b<n>.md`) and again in
 the pull request, and change them there.
 
-**To start a batch.** Readying an item is the decision to build it. When an item is `ready` and no batch is open,
-Claude starts one. Nothing waits on you between the start of a batch and its reviewed pull request.
+**To start a batch.** What is built is yours to say: give a ready item the go-ahead ("go ahead with i3"), or mark
+the product feature it moves forward, and with no batch open Claude starts one. `shop work batch start` leaves out and
+names each ready item with neither. Nothing waits on you between the start of a batch and its reviewed pull request.
 
 What it will ask: to merge a pull request, to accept a request, and to upgrade the repository when the plugin is
 newer (see below). Those are yours.

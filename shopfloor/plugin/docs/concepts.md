@@ -534,8 +534,9 @@ work ready: b2 "notes remove keeps the note" is not passing:
   L1 notes#r4 and #r5 clash: on "the person runs `notes remove` on a note", r4 obliges and r5 forbids `notes` to delete a note
 ```
 
-Nothing is committed and the item stays `shaped`. Readying is the decision to build, so Claude doesn't ask you to
-approve lines: the bar is the check. Read more:
+Nothing is committed and the item stays `shaped`. Claude doesn't ask you to approve lines: the bar is the check. What
+is built is yours to say: a ready item goes into a batch only once you give it the go-ahead or mark the product
+feature it moves forward. Read more:
 [The readiness bar, on a copy of `spec/`](how-it-works.md#the-readiness-bar-on-a-copy-of-spec) and
 [`shop work ready`](reference/commands.md#shop-work-ready).
 
