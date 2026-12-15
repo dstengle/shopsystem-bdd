@@ -200,3 +200,21 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g63] The work page links, under each started epic, each product feature an item of the epic moves forward, with how many items it has, how many are delivered and how many are in a batch
 - [r63] While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.
 
+### [g66] The page of a product feature gives its progress, its delivered items of all its items
+- [r66] When the person opens a product feature, the pages service shall return the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
+
+### [g67] The page of a product feature gives each job it serves with the job statement
+- [r67] While a product feature serves a job and the job has a job statement, when the person opens the product feature, the pages service shall return the job and the job statement of the job.
+
+### [g68] The page of a product feature gives each query it is made of by name
+- [r68] While a product feature has a query name, when the person opens the product feature, the pages service shall return the query name.
+
+### [g69] The page of a product feature links each item that moves it forward with its title and its status
+- [r69] While an item moves forward a product feature, when the person opens the product feature, the pages service shall return a link for the item, the title of the item and the status of the item.
+
+### [g70] A product feature the product does not hold has no page
+- [r70] If the person opens a product feature that is not in the product, then the pages service shall refuse the request and name the product feature.
+
+### [g71] The page of a product feature gives each use case it is made of by name
+- [r71] While a product feature has a use case name, when the person opens the product feature, the pages service shall return the use case name.
+

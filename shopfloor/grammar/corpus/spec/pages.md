@@ -1185,3 +1185,101 @@ shall [x4: agent the person (constant), x5: work page "the work page of the shop
     in(x2, x1)
     return(e3, subject: x6, object: x1)
 ```
+
+## r66
+From: i1626 r66.
+
+```reading
+When the person opens a product feature, the pages service shall return the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
+shall [x1: agent the person (constant), x3: service the pages service (constant)]
+  when [x2: product feature]
+    request(e1, pages.open feature page, subject: x1, object: x2)
+  response [x4: number, x6: number]
+    return(e2, subject: x3, object: x2)
+    number x4 of [x5: item]
+      move forward(subject: x5, object: x2)
+    return(e3, subject: x3, object: x4)
+    number x6 of [x7: item]
+      move forward(subject: x7, object: x2)
+      status(x7) = `delivered`
+    return(e4, subject: x3, object: x6)
+```
+
+## r67
+From: i1626 r67.
+
+```reading
+While a product feature serves a job and the job has a job statement, when the person opens the product feature, the pages service shall return the job and the job statement of the job.
+shall [x4: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: product feature, x2: job, x3: job statement]
+    serve#3(subject: x1, object: x2)
+    of(x3, x2)
+  when
+    request(e1, pages.open feature page, subject: x4, object: x1)
+  response [x6: job statement]
+    return(e2, subject: x5, object: x2)
+    of(x6, x2)
+    return(e3, subject: x5, object: x6)
+```
+
+## r68
+From: i1626 r68.
+
+```reading
+While a product feature has a query name, when the person opens the product feature, the pages service shall return the query name.
+shall [x3: agent the person (constant), x4: service the pages service (constant)]
+  while [x1: product feature, x2: query name]
+    of(x2, x1)
+  when
+    request(e1, pages.open feature page, subject: x3, object: x1)
+  response
+    return(e2, subject: x4, object: x2)
+```
+
+## r69
+From: i1626 r69.
+
+```reading
+While an item moves forward a product feature, when the person opens the product feature, the pages service shall return a link for the item, the title of the item and the status of the item.
+shall [x3: agent the person (constant), x4: service the pages service (constant)]
+  while [x1: item, x2: product feature]
+    move forward(subject: x1, object: x2)
+  when
+    request(e1, pages.open feature page, subject: x3, object: x2)
+  response [x5: link, x6: title, x7: status]
+    for(x5, x1)
+    return(e2, subject: x4, object: x5)
+    of(x6, x1)
+    return(e3, subject: x4, object: x6)
+    status(x1) = x7
+    return(e4, subject: x4, object: x7)
+```
+
+## r70
+From: i1626 r70.
+
+```reading
+If the person opens a product feature that is not in the product, then the pages service shall refuse the request and name the product feature.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: product feature]
+    not
+      in(x2, x3)
+    request(e1, pages.open feature page, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r71
+From: i1626 r71.
+
+```reading
+While a product feature has a use case name, when the person opens the product feature, the pages service shall return the use case name.
+shall [x3: agent the person (constant), x4: service the pages service (constant)]
+  while [x1: product feature, x2: use case name]
+    of(x2, x1)
+  when
+    request(e1, pages.open feature page, subject: x3, object: x1)
+  response
+    return(e2, subject: x4, object: x2)
+```

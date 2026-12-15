@@ -70,8 +70,9 @@ def add_parser(sub):
                        help="open the work page in place of a name: each batch being built with its items, and the "
                             "batches merged last")
     asked.add_argument("--feature", metavar="product feature",
-                       help="open the page of a product feature in place of a name: each item placed under it with "
-                            "its status, and how many of them are delivered")
+                       help="open the page of a product feature in place of a name: how many of its items are "
+                            "delivered, each job it serves with its job statement, its use cases and queries, and "
+                            "each item placed under it with its status")
 
 
 COMMANDS = {"open": cmd_open}

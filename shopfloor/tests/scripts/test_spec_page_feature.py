@@ -8,6 +8,7 @@ import threading
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 
+import pages_front_testing as F
 import pages_upcoming_testing as U
 import pages_work_testing as T
 import pytest
@@ -69,3 +70,20 @@ def test_the_page_of_a_product_feature_gives_what_spec_show_feature_gives(shop):
     assert json.loads(ran.stdout)["content"]["product feature"] == "stir-soup", ran.stderr
     with pytest.raises(Refused):
         spec_page_feature.opened(shop, "no-such-feature")
+
+
+def test_the_page_draws_its_jobs_its_use_cases_its_queries_and_its_items_under_their_groups(shop):
+    """Each job with its job statement, each use case and query name escaped, and each item under the heading of its
+    status: delivered, in a batch, not started, and refused or withdrawn last (i1626)."""
+    for feature, (jobs, use_cases, queries) in U.FEATURES.items():
+        page = spec_page_feature.opened(shop, feature).html
+        assert all(html.escape(F.STATEMENTS[job]) in page for job in jobs), page
+        assert all("<li>%s</li>" % html.escape(name) in page for name in use_cases + queries), page
+        assert ("It serves no job." in page) == (not jobs) and ("no query" in page) == (not queries), page
+        statuses = [U.every()[name][0] for name in expected(feature)[0]]
+        for heading, held in (("Delivered", {"delivered"}), ("In a batch", {"in-batch"}),
+                              ("Refused or withdrawn", {"refused", "withdrawn"})):
+            assert ("<h3>%s</h3>" % heading in page) == bool(held & set(statuses)), (heading, page)
+        heads = [page.index("<h3>%s</h3>" % h) for h in ("Delivered", "In a batch", "Not started") if
+                 "<h3>%s</h3>" % h in page]
+        assert heads == sorted(heads) and (len(heads) == 3 or feature != "stir-soup"), page
