@@ -8,7 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101]
-unbuilt: []
+unbuilt: [r109, r110]
 ---
 
 # Product
@@ -256,4 +256,10 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g108] A product feature is dropped from the product
 - [r108] When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
+
+### [g109] A product feature is shown with the items placed under it, each with its status, and its progress
+- [r109] When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
+
+### [g110] A product feature the product does not hold is refused when shown
+- [r110] If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
 

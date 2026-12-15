@@ -2848,3 +2848,12 @@ requirements = [
 [operations."backlog.place feature".parameters]
 item = { positional = 1, example = "item-1" }
 "product feature" = { option = "--under", example = "f1" }
+
+[operations."product.show feature"]
+command = "spec show feature"
+requirements = [
+  "product#r109: When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.",
+  "product#r110: If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
+]
+[operations."product.show feature".parameters]
+"product feature" = { positional = 1, example = "f1" }

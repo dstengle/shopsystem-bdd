@@ -536,6 +536,7 @@ service product
   operation reassign(job, bounded context)  outcomes: done → the job | refused: job not assigned, job assigned already, id not in the context id form, bounded context outside the product, job outside the product
   operation declare feature(product feature, id, job, use case name, query name)  outcomes: done → the product feature | refused: job outside the product, product feature with no use case name and no query name
   operation drop feature(product feature)  outcomes: done → the product feature | refused: product feature outside the product
+  operation show feature(product feature)  outcomes: returned → the product feature | refused: product feature outside the product
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)
