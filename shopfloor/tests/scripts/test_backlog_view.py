@@ -108,6 +108,13 @@ def test_needs_input_prints_the_first_line_of_its_question(backlog_repo):
     assert line.endswith("| question: First? |") and "Second" not in line
 
 
+def test_an_idea_s_question_is_not_listed():
+    """i1631 f1: backlog r28 names only an idea's shaping note in what it waits on, never its question."""
+    sent_back = item(status="idea", sections={"Question": "Which lines?"})
+    assert backlog_view.first_line(sent_back) is None
+    assert not any(said.startswith("question:") for said in backlog_view.waiting_on(sent_back, {}))
+
+
 def test_json_is_one_object_in_table_order(backlog_repo):
     write_item(backlog_repo, "b1", status="idea")
     write_item(backlog_repo, "b2", status="shaped", **RATED)
