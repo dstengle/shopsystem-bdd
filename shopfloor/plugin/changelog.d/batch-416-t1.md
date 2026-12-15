@@ -1,1 +1,0 @@
-- `shop spec show feature <product feature>` shows a product feature with the items placed under it, each with its status, and its progress, the delivered items of all; a product feature the product does not hold is refused, naming it (i1617).
