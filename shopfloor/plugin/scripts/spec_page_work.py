@@ -38,18 +38,18 @@ class Work:
     def link(self, artifact, shown):
         """The HTML link for `artifact`, read as `shown`, noted."""
         self.links.append({"for": artifact.name, "opens": artifact.name, "kind": artifact.kind,
-                           "title": artifact.title})
+                           "title": artifact.shown})
         return anchor(artifact.name, shown)
 
 
 def titled_link(work, artifact):
     """The HTML of the name of an artifact, a link, beside its title."""
     return work.link(artifact, artifact.name) + (
-        " " + html.escape(artifact.title) if artifact.title != artifact.name else "")
+        " " + html.escape(artifact.shown) if artifact.shown != artifact.name else "")
 
 
 def row(work, name, item):
-    cells = (whole(work.link(item, name)), whole(html.escape(item.title), False),
+    cells = (whole(work.link(item, name)), whole(html.escape(item.shown), False),
              '<span class="status">%s</span>' % html.escape(item.status or ""),
              html.escape(item.fields.get("feature") or "")) if item else (
                  whole(html.escape(name)), "no item of this name can be read", "", "")
@@ -62,7 +62,7 @@ def being_built(work, shop, batch):
     found = [(name, shop.readable(name)) for name in spec_page_batch.names(body)]
     items = [(name, item if item and item.kind == "item" else None) for name, item in found]
     work.building.append({"name": batch.name, "status": batch.status, "items": [
-        {"name": name, "title": item and item.title, "status": item and item.status,
+        {"name": name, "title": item and item.shown, "status": item and item.status,
          "feature": item and item.fields.get("feature") or None} for name, item in items]})
     head = '<h3>%s <span class="status">%s</span></h3>' % (titled_link(work, batch), html.escape(batch.status or ""))
     table = '<table>\n<tr><th>item</th><th>title</th><th>status</th><th>product feature</th></tr>\n%s\n</table>' % (

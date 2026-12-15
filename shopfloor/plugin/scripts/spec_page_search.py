@@ -36,7 +36,7 @@ class Search:
     def as_dict(self):
         return {"kind": "search", "home": HOME, "search_box": box_of(self.phrase),
                 "no_matches": bool(self.words) and not self.found,
-                "results": [{"for": a.name, "kind": a.kind, "title": a.title} for a in self.found]}
+                "results": [{"for": a.name, "kind": a.kind, "title": a.shown} for a in self.found]}
 
 
 @dataclass
@@ -91,7 +91,7 @@ def matched(shop, phrase, words):
 def listed(found):
     """The HTML list of the artifacts `found`, each a link with its kind and its title, marked when it is retired."""
     lines = ['<li><span class="kind">%s</span> %s%s%s</li>' % (
-        html.escape(a.kind), anchor(a.name, a.name), " " + html.escape(a.title) if a.title != a.name else "",
+        html.escape(a.kind), anchor(a.name, a.name), " " + html.escape(a.shown) if a.shown != a.name else "",
         ' <span class="status">retired</span>' if retired(a) else "") for a in found]
     return "\n".join(['<ul class="found">', *lines, "</ul>"])
 

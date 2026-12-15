@@ -26,7 +26,7 @@ def held(shop, epic):
 
 
 def told(item):
-    return {"name": item.name, "title": item.title, "status": item.status}
+    return {"name": item.name, "title": item.shown, "status": item.status}
 
 
 def entry(shop, every, epic, items):

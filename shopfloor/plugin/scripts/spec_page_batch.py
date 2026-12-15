@@ -49,7 +49,7 @@ def stages(status):
 
 
 def row(writer, name, item):
-    cells = (whole(writer.link(name, item)), whole(html.escape(item.title), False),
+    cells = (whole(writer.link(name, item)), whole(html.escape(item.shown), False),
              '<span class="status">%s</span>' % html.escape(item.status or ""),
              html.escape(item.fields.get("feature") or "")) if item else (
                  whole(html.escape(name)), "no item of this name can be read", "", "")
@@ -61,7 +61,7 @@ def waiting(writer, items):
     if not items:
         return '<p class="waits">%s</p>' % NOTHING_WAITS
     return "\n".join("<h3>%s %s</h3>\n<ul>%s</ul>" % (
-        writer.link(name, item), html.escape(item.title),
+        writer.link(name, item), html.escape(item.shown),
         "".join("<li>%s</li>" % writer.inline(q) for q in questions(item))) for name, item in items)
 
 
@@ -73,7 +73,7 @@ def main(writer, head, body):
     status = writer.page.artifact.status
     writer.page.told.update(
         stages=list(STAGES), next=NEXT.get(status, "unknown"),
-        items=[{"name": name, "title": item and item.title, "status": item and item.status,
+        items=[{"name": name, "title": item and item.shown, "status": item and item.status,
                 "feature": item and item.fields.get("feature") or None} for name, item in items],
         waiting=[{"name": name, "questions": questions(item)} for name, item in waits],
         nothing_waits=None if waits else NOTHING_WAITS)
