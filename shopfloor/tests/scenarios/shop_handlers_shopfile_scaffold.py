@@ -4,8 +4,8 @@ shop_handlers_shopfile takes (`ours`). `a context purpose c1` is `PURPOSE`, give
 `--purpose`. The tracked files of the given block (r32) are written into the scenario's repository: the shop file
 names the project folder, the project folder's own context configuration the id, and the shop's context
 configuration is written holding that id (this shop holds the bounded context); then `work context keep <id> --project
-<folder>` runs for it again. The Thens: `work` writes the context scaffold c1 (each of its files tracked at the head,
-the head moved), the project folder holds it (each file there, the index file with its title and imports), and the
+<folder>` runs for it again, then once more with `--purpose` (its index file has no context purpose). The Thens: `work` writes the context scaffold c1 (each of its files tracked at the head,
+the head moved), the project folder holds it (each file there, the index file with its title and imports, and the context purpose of the keeping with `--purpose`), and the
 index file has the context purpose (its text under the index's `## Purpose`)."""
 import sys
 
@@ -75,6 +75,8 @@ def again(step, tracked):
     step.context["head"] = W.init(step.repo)
     F.world(step)["project"] = folder
     step.context["result"] = step.run("work", "context", "keep", ident, "--project", folder)
+    # an index file kept with no context purpose is given one kept again with `--purpose` (r30, i1652 f1)
+    step.context["purposed"] = step.run("work", "context", "keep", ident, "--project", folder, "--purpose", PURPOSE)
 
 
 def scaffold(step):
@@ -107,6 +109,10 @@ def then(step):
         text = layout.default(project).index.read_text()
         head = text.split("\n---\n", 1)[0]
         assert "\ntitle: " in head and "\nimports: [" in head, text
+        if "purposed" in step.context:
+            again = step.context["purposed"]
+            assert again.returncode == 0, again.stdout + again.stderr
+            assert "## Purpose\n\n%s\n" % PURPOSE in text, text
 
 
 W.local("GivenK")(given_purpose)

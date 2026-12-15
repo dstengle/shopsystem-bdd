@@ -8,8 +8,9 @@ title, imports and context purpose, the universal conditions, the modules, vocab
 shop directory, the scenario conftest; `scaffolded`), the layout file `context.toml` of the default layout, the
 project's own context configuration (its own id) and the pytest configuration `pytest.ini` (`founded`). An id kept
 already is completed so in its project folder, an index file it holds given the title and imports it lacks
-(`completed`). A project folder the shop folder does not hold (one that resolves outside it) is refused naming it,
-before anything is written (shop r22)."""
+(`completed`) and the context purpose, given one, under its `## Purpose` when it holds none (`purposed`). A project
+folder the shop folder does not hold (one that resolves outside it) is refused naming it, before anything
+is written (shop r22)."""
 import os
 from pathlib import Path
 
@@ -65,19 +66,31 @@ def completed(text, name):
     return "\n".join(lines) + sep + rest
 
 
+def purposed(text, purpose):
+    """The text of an index file kept already given the context purpose `purpose` under its `## Purpose`, the heading
+    added where it has none, when it holds no purpose text yet (shop r30, i1652)."""
+    said = purpose.strip() if purpose else ""
+    lines = text.split("\n")
+    if not said:
+        return text
+    if "## Purpose" not in lines:
+        return text.rstrip("\n") + "\n\n## Purpose\n\n%s\n" % said
+    at = lines.index("## Purpose")
+    end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("#")), len(lines))
+    if any(line.strip() for line in lines[at + 1:end]):
+        return text
+    return "\n".join(lines[:at + 1] + ["", said] + lines[end:])
+
+
 def founded(root, ident, ids, project, render, purpose=None):
     """The id kept after `ids` (the configuration of `root`, written with `render`), listed in the shop file and
     founded in the folder `project` with the context scaffold, each file it does not hold already, all committed at
-    once; an id kept already (shop r32) is completed there, refused, naming it, when the shop file lists its name
-    under another folder."""
+    once; an id kept already (shop r32) is completed there, the shop file listing its name under that folder."""
     top = shop_folder(root)
     folder = held(top, project)
     rel = Path(os.path.relpath(folder, top)).as_posix()
     name = ident.rsplit("/", 1)[-1]
     data = shop_layout.read(top)
-    if ident in ids and data.get("contexts", {}).get(name, rel) != rel:
-        raise Refused("{names} is kept already in this shop in the project folder %s" % data["contexts"][name],
-                      reason="id kept already", names=["id:%s" % ident])
     entries = dict(data.get("contexts", {}), **{name: rel})
     laid = layout.default(folder)
     files = {layout.of(root).contexts_file: render(ids if ident in ids else ids + [ident]),
@@ -86,7 +99,7 @@ def founded(root, ident, ids, project, render, purpose=None):
            laid.contexts_file: render([ident]), folder / shop_layout.PYTEST: pytest_text()}
     files.update({path: text for path, text in new.items() if not path.exists()})
     if laid.index.is_file():
-        files[laid.index] = completed(laid.index.read_text(encoding="utf-8"), name)
+        files[laid.index] = purposed(completed(laid.index.read_text(encoding="utf-8"), name), purpose)
     files = {path: text for path, text in files.items()
              if not path.is_file() or path.read_text(encoding="utf-8") != text}
     if not files:
