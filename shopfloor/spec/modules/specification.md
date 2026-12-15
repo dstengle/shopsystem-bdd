@@ -802,6 +802,7 @@ service pages
   operation open front page(front page)  outcomes: returned → the page
   operation search(search phrase)  outcomes: returned → the page
   operation open work page(work page)  outcomes: returned → the page
+  operation open feature page(product feature)  outcomes: returned → the page | refused: product feature outside the product
 
 object artifact mention
   relations: identifies → text (one, optional)

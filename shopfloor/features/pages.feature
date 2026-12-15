@@ -930,3 +930,71 @@ Feature: Pages
     Then the pages service returns the item i1
     And the epic e1 holds the item i1
     And the pages service returns the epic e1
+
+  @g66 @r66
+  Scenario: The page of a product feature gives its progress, its delivered items of all its items
+    Given a product feature p1
+    And an item i1
+    And the item i1 moves forward the product feature p1
+    And an item i2
+    And the item i2 moves forward the product feature p1
+    And an item i3
+    And the item i3 moves forward the product feature p1
+    And the status of the item i3 is `delivered`
+    And an item i4
+    And the item i4 moves forward the product feature p1
+    And the status of the item i4 is `delivered`
+    When the person opens the product feature p1
+    Then the pages service returns the product feature p1
+    And the pages service returns the number of items that move forward the product feature p1
+    And the pages service returns the number of items that move forward the product feature p1 whose status is `delivered`
+
+  @g67 @r67
+  Scenario: The page of a product feature gives each job it serves with the job statement
+    Given a product feature p1
+    And a job j1
+    And the product feature p1 serves the job j1
+    And a job statement j2
+    And the job j1 has the job statement j2
+    And a job statement j3
+    And the job j1 has the job statement j3
+    When the person opens the product feature p1
+    Then the pages service returns the job j1
+    And the pages service returns the job statement j3
+
+  @g68 @r68
+  Scenario: The page of a product feature gives each query it is made of by name
+    Given a query name q1
+    And a product feature p1
+    And the product feature p1 has the query name q1
+    When the person opens the product feature p1
+    Then the pages service returns the query name q1
+
+  @g69 @r69
+  Scenario: The page of a product feature links each item that moves it forward with its title and its status
+    Given an item i1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens the product feature p1
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+    And the pages service returns the status of the item i1
+
+  @g70 @r70
+  Scenario: A product feature the product does not hold has no page
+    Given a product feature p1
+    And this product does not hold the product feature p1
+    When the person opens the product feature p1
+    Then the pages service refuses this request
+    And the pages service names the product feature p1
+
+  @g71 @r71
+  Scenario: The page of a product feature gives each use case it is made of by name
+    Given a use case name u1
+    And a product feature p1
+    And the product feature p1 has the use case name u1
+    When the person opens the product feature p1
+    Then the pages service returns the use case name u1
