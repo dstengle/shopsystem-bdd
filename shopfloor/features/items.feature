@@ -140,21 +140,6 @@ Feature: Items
     Then the backlog service keeps the item i2
     And the status of the item i2 is `idea`
 
-  @g14 @r14
-  Scenario: An idea shaped becomes shaped
-    Given an item i1
-    And the status of the item i1 is `idea`
-    When the person shapes the item i1
-    Then the backlog service sets the status of the item i1 to `shaped`
-
-  @g15 @r15
-  Scenario: Only an idea is shaped
-    Given an item i1
-    And the status of the item i1 is not `idea`
-    When the person shapes the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the item i1
-
   @g16 @r16
   Scenario: An item rated keeps its value, urgency and size
     Given an item i1
@@ -176,20 +161,6 @@ Feature: Items
     When the person lists this backlog
     Then the backlog service returns the item i2
     And the backlog service returns the dependency d1
-
-  @g19 @r19
-  Scenario: An idea or a shaped item declined becomes refused (case 1)
-    Given an item i1
-    And the status of the item i1 is `idea`
-    When the person declines the item i1
-    Then the backlog service sets the status of the item i1 to `refused`
-
-  @g19 @r19
-  Scenario: An idea or a shaped item declined becomes refused (case 2)
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    When the person declines the item i1
-    Then the backlog service sets the status of the item i1 to `refused`
 
   @g20 @r20
   Scenario: An item that needs input answered becomes shaped
@@ -266,15 +237,6 @@ Feature: Items
     And the backlog service returns the value of the item i1
     And the backlog service returns the urgency of the item i1
     And the backlog service returns the size of the item i1
-
-  @g27 @r27
-  Scenario: An idea with no shaping note is not shaped without a note
-    Given an item i1
-    And the status of the item i1 is `idea`
-    And the item i1 has no shaping note
-    When the person shapes the item i1 without a note
-    Then the backlog service refuses this request
-    And the backlog service names the note
 
   @g28 @r28
   Scenario: The backlog names the note an idea with no shaping note waits on
@@ -371,34 +333,6 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the item i1
 
-  @g38 @r38
-  Scenario: A note on an open item is kept (case 1)
-    Given an item i1
-    And the status of the item i1 is `idea`
-    When the person annotates the item i1 with a note
-    Then the backlog service keeps the item i1
-
-  @g38 @r38
-  Scenario: A note on an open item is kept (case 2)
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    When the person annotates the item i1 with a note
-    Then the backlog service keeps the item i1
-
-  @g38 @r38
-  Scenario: A note on an open item is kept (case 3)
-    Given an item i1
-    And the status of the item i1 is `ready`
-    When the person annotates the item i1 with a note
-    Then the backlog service keeps the item i1
-
-  @g38 @r38
-  Scenario: A note on an open item is kept (case 4)
-    Given an item i1
-    And the status of the item i1 is `needs-input`
-    When the person annotates the item i1 with a note
-    Then the backlog service keeps the item i1
-
   @g39 @r39
   Scenario: A closed item takes no note (case 1)
     Given an item i1
@@ -450,42 +384,6 @@ Feature: Items
     And the backlog service names the model line m1
     And the backlog service names the rule r1
 
-  @g42 @r42
-  Scenario: An open item withdrawn with its reason becomes withdrawn (case 1)
-    Given an item i1
-    And the status of the item i1 is `idea`
-    And a reason r1
-    When the person withdraws the item i1 with the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
-  @g42 @r42
-  Scenario: An open item withdrawn with its reason becomes withdrawn (case 2)
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a reason r1
-    When the person withdraws the item i1 with the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
-  @g42 @r42
-  Scenario: An open item withdrawn with its reason becomes withdrawn (case 3)
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And a reason r1
-    When the person withdraws the item i1 with the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
-  @g42 @r42
-  Scenario: An open item withdrawn with its reason becomes withdrawn (case 4)
-    Given an item i1
-    And the status of the item i1 is `needs-input`
-    And a reason r1
-    When the person withdraws the item i1 with the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
   @g43 @r43
   Scenario: An item is not merged into itself
     Given a successor s1
@@ -493,50 +391,6 @@ Feature: Items
     When the person merges the successor s1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
-
-  @g44 @r44
-  Scenario: An open item merged into a successor is withdrawn (case 1)
-    Given a successor s1
-    And the successor s1 exists
-    And an item i1
-    And the status of the item i1 is `idea`
-    And a reason r1
-    When the person merges the item i1 with the successor s1 and the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
-  @g44 @r44
-  Scenario: An open item merged into a successor is withdrawn (case 2)
-    Given a successor s1
-    And the successor s1 exists
-    And an item i1
-    And the status of the item i1 is `shaped`
-    And a reason r1
-    When the person merges the item i1 with the successor s1 and the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
-  @g44 @r44
-  Scenario: An open item merged into a successor is withdrawn (case 3)
-    Given a successor s1
-    And the successor s1 exists
-    And an item i1
-    And the status of the item i1 is `ready`
-    And a reason r1
-    When the person merges the item i1 with the successor s1 and the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
-
-  @g44 @r44
-  Scenario: An open item merged into a successor is withdrawn (case 4)
-    Given a successor s1
-    And the successor s1 exists
-    And an item i1
-    And the status of the item i1 is `needs-input`
-    And a reason r1
-    When the person merges the item i1 with the successor s1 and the reason r1
-    Then the backlog service sets the status of the item i1 to `withdrawn`
-    And the backlog service keeps the item i1
 
   @g45 @r45
   Scenario: An item is not merged into a closed successor (case 1)
@@ -685,56 +539,6 @@ Feature: Items
     When the person annotates the item i1
     Then the backlog service refuses this request
     And the backlog service names the item i1
-
-  @g48 @r48
-  Scenario: An open item retitled keeps its id and takes the new title (case 1)
-    Given an item i1
-    And the status of the item i1 is `idea`
-    And a title t1
-    When the person retitles the item i1 with the title t1
-    Then the backlog service keeps the item i1
-    And the backlog service keeps the title t2
-    And the item i1 has the title t2
-
-  @g48 @r48
-  Scenario: An open item retitled keeps its id and takes the new title (case 2)
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a title t1
-    When the person retitles the item i1 with the title t1
-    Then the backlog service keeps the item i1
-    And the backlog service keeps the title t2
-    And the item i1 has the title t2
-
-  @g48 @r48
-  Scenario: An open item retitled keeps its id and takes the new title (case 3)
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And a title t1
-    When the person retitles the item i1 with the title t1
-    Then the backlog service keeps the item i1
-    And the backlog service keeps the title t2
-    And the item i1 has the title t2
-
-  @g48 @r48
-  Scenario: An open item retitled keeps its id and takes the new title (case 4)
-    Given an item i1
-    And the status of the item i1 is `in-batch`
-    And a title t1
-    When the person retitles the item i1 with the title t1
-    Then the backlog service keeps the item i1
-    And the backlog service keeps the title t2
-    And the item i1 has the title t2
-
-  @g48 @r48
-  Scenario: An open item retitled keeps its id and takes the new title (case 5)
-    Given an item i1
-    And the status of the item i1 is `needs-input`
-    And a title t1
-    When the person retitles the item i1 with the title t1
-    Then the backlog service keeps the item i1
-    And the backlog service keeps the title t2
-    And the item i1 has the title t2
 
   @g49 @r49
   Scenario: A closed item is not retitled (case 1)
@@ -1215,16 +1019,6 @@ Feature: Items
     When the person unlinks the item i1 from the report r1
     Then the backlog service keeps the item i2
     And the item i2 does not refer to the report r1
-
-  @g89 @r89
-  Scenario: A report is told when an item it refers to is shaped
-    Given an item i1
-    And a report r1
-    And the item i1 refers to the report r1
-    And the status of the item i1 is `idea`
-    When the person shapes the item i1
-    Then the backlog service keeps the entry e1
-    And the entry e1 is on the report r1
 
   @g90 @r90
   Scenario: A report is told when an item it refers to is readied
@@ -2397,3 +2191,306 @@ Feature: Items
     When the person splits the item i1 with the requirement r1
     Then the backlog service keeps the item i2
     And the item i2 moves forward the product feature p1
+
+  @g153 @r153
+  Scenario: Only an idea is refined
+    Given an item i1
+    And the status of the item i1 is not `idea`
+    And a session s1
+    When the session s1 refines the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g154 @r154
+  Scenario: An idea is not refined without a note
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a session s1
+    When the session s1 refines the item i1 without a note
+    Then the backlog service refuses this request
+    And the backlog service names the note
+
+  @g155 @r155
+  Scenario: A refined or shaped item sent back with a question becomes an idea that keeps the question (case 1)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    And a session s1
+    And a question q1
+    When the session s1 sends back the item i1 with the question q1
+    Then the backlog service sets the status of the item i1 to `idea`
+    And the question q1 is on the item i1
+    And the backlog service keeps the question q1
+
+  @g155 @r155
+  Scenario: A refined or shaped item sent back with a question becomes an idea that keeps the question (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a session s1
+    And a question q1
+    When the session s1 sends back the item i1 with the question q1
+    Then the backlog service sets the status of the item i1 to `idea`
+    And the question q1 is on the item i1
+    And the backlog service keeps the question q1
+
+  @g156 @r156
+  Scenario: Only a refined or shaped item is sent back
+    Given an item i1
+    And the status of the item i1 is not `refined`
+    And the status of the item i1 is not `shaped`
+    And a session s1
+    When the session s1 sends back the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g157 @r157
+  Scenario: An idea, a refined item or a shaped item declined becomes refused (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    When the person declines the item i1
+    Then the backlog service sets the status of the item i1 to `refused`
+
+  @g157 @r157
+  Scenario: An idea, a refined item or a shaped item declined becomes refused (case 2)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    When the person declines the item i1
+    Then the backlog service sets the status of the item i1 to `refused`
+
+  @g157 @r157
+  Scenario: An idea, a refined item or a shaped item declined becomes refused (case 3)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    When the person declines the item i1
+    Then the backlog service sets the status of the item i1 to `refused`
+
+  @g158 @r158
+  Scenario: A note on an open item, a refined one among them, is kept (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    When the person annotates the item i1 with a note
+    Then the backlog service keeps the item i1
+
+  @g158 @r158
+  Scenario: A note on an open item, a refined one among them, is kept (case 2)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    When the person annotates the item i1 with a note
+    Then the backlog service keeps the item i1
+
+  @g158 @r158
+  Scenario: A note on an open item, a refined one among them, is kept (case 3)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    When the person annotates the item i1 with a note
+    Then the backlog service keeps the item i1
+
+  @g158 @r158
+  Scenario: A note on an open item, a refined one among them, is kept (case 4)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    When the person annotates the item i1 with a note
+    Then the backlog service keeps the item i1
+
+  @g158 @r158
+  Scenario: A note on an open item, a refined one among them, is kept (case 5)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    When the person annotates the item i1 with a note
+    Then the backlog service keeps the item i1
+
+  @g159 @r159
+  Scenario: An open item withdrawn, a refined one among them, becomes withdrawn (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g159 @r159
+  Scenario: An open item withdrawn, a refined one among them, becomes withdrawn (case 2)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g159 @r159
+  Scenario: An open item withdrawn, a refined one among them, becomes withdrawn (case 3)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g159 @r159
+  Scenario: An open item withdrawn, a refined one among them, becomes withdrawn (case 4)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g159 @r159
+  Scenario: An open item withdrawn, a refined one among them, becomes withdrawn (case 5)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g160 @r160
+  Scenario: An open item merged into a successor, a refined one among them, becomes withdrawn (case 1)
+    Given a successor s1
+    And the successor s1 exists
+    And an item i1
+    And the status of the item i1 is `idea`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g160 @r160
+  Scenario: An open item merged into a successor, a refined one among them, becomes withdrawn (case 2)
+    Given a successor s1
+    And the successor s1 exists
+    And an item i1
+    And the status of the item i1 is `refined`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g160 @r160
+  Scenario: An open item merged into a successor, a refined one among them, becomes withdrawn (case 3)
+    Given a successor s1
+    And the successor s1 exists
+    And an item i1
+    And the status of the item i1 is `shaped`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g160 @r160
+  Scenario: An open item merged into a successor, a refined one among them, becomes withdrawn (case 4)
+    Given a successor s1
+    And the successor s1 exists
+    And an item i1
+    And the status of the item i1 is `ready`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g160 @r160
+  Scenario: An open item merged into a successor, a refined one among them, becomes withdrawn (case 5)
+    Given a successor s1
+    And the successor s1 exists
+    And an item i1
+    And the status of the item i1 is `needs-input`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service sets the status of the item i1 to `withdrawn`
+    And the backlog service keeps the item i1
+
+  @g161 @r161
+  Scenario: An open item retitled, a refined one among them, keeps the new title (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a title t1
+    When the person retitles the item i1 with the title t1
+    Then the backlog service keeps the item i1
+    And the backlog service keeps the title t2
+    And the item i1 has the title t2
+
+  @g161 @r161
+  Scenario: An open item retitled, a refined one among them, keeps the new title (case 2)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    And a title t1
+    When the person retitles the item i1 with the title t1
+    Then the backlog service keeps the item i1
+    And the backlog service keeps the title t2
+    And the item i1 has the title t2
+
+  @g161 @r161
+  Scenario: An open item retitled, a refined one among them, keeps the new title (case 3)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a title t1
+    When the person retitles the item i1 with the title t1
+    Then the backlog service keeps the item i1
+    And the backlog service keeps the title t2
+    And the item i1 has the title t2
+
+  @g161 @r161
+  Scenario: An open item retitled, a refined one among them, keeps the new title (case 4)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a title t1
+    When the person retitles the item i1 with the title t1
+    Then the backlog service keeps the item i1
+    And the backlog service keeps the title t2
+    And the item i1 has the title t2
+
+  @g161 @r161
+  Scenario: An open item retitled, a refined one among them, keeps the new title (case 5)
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And a title t1
+    When the person retitles the item i1 with the title t1
+    Then the backlog service keeps the item i1
+    And the backlog service keeps the title t2
+    And the item i1 has the title t2
+
+  @g161 @r161
+  Scenario: An open item retitled, a refined one among them, keeps the new title (case 6)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And a title t1
+    When the person retitles the item i1 with the title t1
+    Then the backlog service keeps the item i1
+    And the backlog service keeps the title t2
+    And the item i1 has the title t2
+
+  @g162 @r162
+  Scenario: A refined item shaped that refers to a report keeps an entry on the report
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `refined`
+    And a session s1
+    When the session s1 shapes the item i1
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+
+  @g163 @r163
+  Scenario: A refined item shaped becomes shaped
+    Given an item i1
+    And the status of the item i1 is `refined`
+    And a session s1
+    When the session s1 shapes the item i1
+    Then the backlog service sets the status of the item i1 to `shaped`
+
+  @g164 @r164
+  Scenario: Only a refined item is shaped
+    Given an item i1
+    And the status of the item i1 is not `refined`
+    And a session s1
+    When the session s1 shapes the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g165 @r165
+  Scenario: An idea refined with a note becomes refined
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a session s1
+    When the session s1 refines the item i1 with a note
+    Then the backlog service sets the status of the item i1 to `refined`
+    And the backlog service keeps the item i1

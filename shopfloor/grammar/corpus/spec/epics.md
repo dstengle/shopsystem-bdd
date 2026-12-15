@@ -549,24 +549,6 @@ shall [x4: service the epics service (constant)]
       return(e2, subject: x4, object: x1)
 ```
 
-## r34
-From: b1210 r34.
-
-```reading
-While an epic whose status is `started` holds an item whose status is `idea`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.
-shall [x4: service the epics service (constant)]
-  while [x1: epic, x2: item]
-    status(x1) = `started`
-    status(x2) = `idea`
-    in(x2, x1)
-  when [x3: session]
-    request(e1, epics.show flow, subject: x3, the flow)
-  response [x5: flow step]
-    return(e2, subject: x4, object: x2)
-    instruction(x5) = `shape item`
-    return(e3, subject: x4, object: x5)
-```
-
 ## r35
 From: b1210 r35.
 
@@ -706,4 +688,88 @@ shall [x5: service the epics service (constant)]
   response
     move forward(subject: x4, object: x2)
     keep(e2, subject: x5, object: x4)
+```
+
+## r43
+From: i1631 r43.
+
+```reading
+While an epic whose status is `started` holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.
+shall [x4: service the epics service (constant)]
+  while [x1: epic, x2: item]
+    status(x1) = `started`
+    status(x2) = `refined`
+    in(x2, x1)
+  when [x3: session]
+    request(e1, epics.show flow, subject: x3, the flow)
+  response [x5: flow step]
+    return(e2, subject: x4, object: x2)
+    instruction(x5) = `shape item`
+    return(e3, subject: x4, object: x5)
+```
+
+## r44
+From: i1631 r44.
+
+```reading
+While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists, when a session shows the flow, the epics service shall return the item, the question on the item and a flow step whose instruction is `ask the person`.
+shall [x5: service the epics service (constant)]
+  while [x1: epic, x2: item, x3: question]
+    status(x1) = `started`
+    status(x2) = `idea`
+    in(x2, x1)
+    on(x3, x2)
+    exists(x3)
+  when [x4: session]
+    request(e1, epics.show flow, subject: x4, the flow)
+  response [x6: flow step]
+    return(e2, subject: x5, object: x2)
+    on(x3, x2)
+    return(e3, subject: x5, object: x3)
+    instruction(x6) = `ask the person`
+    return(e4, subject: x5, object: x6)
+```
+
+## r45
+From: i1631 r45.
+
+```reading
+While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists and the epic holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item whose status is `refined` that the item whose status is `idea` precedes.
+shall [x6: service the epics service (constant)]
+  while [x1: epic, x2: item, x3: question, x4: item]
+    status(x1) = `started`
+    status(x2) = `idea`
+    in(x2, x1)
+    on(x3, x2)
+    exists(x3)
+    status(x4) = `refined`
+    in(x4, x1)
+  when [x5: session]
+    request(e1, epics.show flow, subject: x5, the flow)
+  response
+    status(x4) = `refined`
+    status(x2) = `idea`
+    precede#3(subject: x2, object: x4)
+    return(e2, subject: x6, object: x4)
+```
+
+## r46
+Retires: r34. From: i1631 r46.
+
+```reading
+While an epic whose status is `started` holds an item whose status is `idea` and no question on the item exists, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `refine item`.
+shall [x5: service the epics service (constant)]
+  while [x1: epic, x2: item]
+    status(x1) = `started`
+    status(x2) = `idea`
+    in(x2, x1)
+    not [x3: question]
+      on(x3, x2)
+      exists(x3)
+  when [x4: session]
+    request(e1, epics.show flow, subject: x4, the flow)
+  response [x6: flow step]
+    return(e2, subject: x5, object: x2)
+    instruction(x6) = `refine item`
+    return(e3, subject: x5, object: x6)
 ```
