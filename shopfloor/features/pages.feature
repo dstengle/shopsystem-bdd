@@ -1053,16 +1053,16 @@ Feature: Pages
   @g76 @r76
   Scenario: Each artifact that a range or a list of names names links back to the artifact that names it
     Given a mention list m1
-    And a text t1
-    And the text t1 holds the mention list m1
+    And an item i1
+    And the item i1 holds the mention list m1
     And an artifact mention a1
     And an artifact name a2
     And the artifact mention a1 stands for the artifact name a2
     And the mention list m1 holds the artifact mention a1
-    And the artifact name a2 does not identify the mention list m1
+    And the artifact name a2 does not identify the item i1
     When the person opens the artifact name a2
     Then the pages service returns the link back l1
-    And the link back l1 is for the mention list m1
+    And the link back l1 is for the item i1
 
   @g77 @r77
   Scenario: The page of a requirement links each quote that a range or a list of quotes in its item names, with the first words of the quote
@@ -1105,16 +1105,16 @@ Feature: Pages
     And the pages service returns the artifact title a3
 
   @g79 @r79
-  Scenario: The page of an artifact links each quote that a range or a list of quotes in its text names
+  Scenario: The page of an item links each quote that a range or a list of quotes in the item names
     Given a mention list m1
-    And a text t1
-    And the text t1 holds the mention list m1
+    And an item i1
+    And the item i1 holds the mention list m1
     And an artifact mention a1
     And the mention list m1 holds the artifact mention a1
     And a quote q1
     And the artifact mention a1 identifies the quote q1
     And an artifact name a2
-    And the artifact name a2 identifies the quote q1
+    And the artifact name a2 identifies the item i1
     When the person opens the artifact name a2
     Then the pages service returns the link l1
     And the link l1 is for the quote q1

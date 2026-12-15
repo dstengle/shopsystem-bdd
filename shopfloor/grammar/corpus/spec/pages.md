@@ -1344,18 +1344,18 @@ shall [x5: agent the person (constant), x6: front page "the front page of the sh
 From: i1582 r76.
 
 ```reading
-While a text holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+While an item holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the item, when the person opens the artifact name, the pages service shall return a link back for the item.
 shall [x5: agent the person (constant), x6: service the pages service (constant)]
-  while [x1: text, x2: mention list, x3: artifact mention, x4: artifact name]
+  while [x1: item, x2: mention list, x3: artifact mention, x4: artifact name]
     in(x2, x1)
     stand#2(subject: x3, for: x4)
     in(x3, x2)
     not
-      identify#2(subject: x4, object: x2)
+      identify#2(subject: x4, object: x1)
   when
     request(e1, pages.open, subject: x5, object: x4)
   response [x7: link back]
-    for(x7, x2)
+    for(x7, x1)
     return(e2, subject: x6, object: x7)
 ```
 
@@ -1405,14 +1405,14 @@ shall [x6: agent the person (constant), x8: service the pages service (constant)
 From: i1582 r79.
 
 ```reading
-While a text holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the text, the pages service shall return a link for the quote.
+While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.
 shall [x5: agent the person (constant), x7: service the pages service (constant)]
-  while [x1: text, x2: mention list, x3: artifact mention, x4: quote]
+  while [x1: item, x2: mention list, x3: artifact mention, x4: quote]
     in(x2, x1)
     in(x3, x2)
     identify#3(subject: x3, object: x4)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x4)
+    identify#2(subject: x6, object: x1)
     request(e1, pages.open, subject: x5, object: x6)
   response [x8: link]
     for(x8, x4)
