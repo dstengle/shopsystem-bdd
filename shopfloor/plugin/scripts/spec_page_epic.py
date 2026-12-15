@@ -39,7 +39,7 @@ def without_items(head):
 
 
 def row(writer, name, item):
-    cells = (whole(writer.link(name, item)), whole(html.escape(item.title), False),
+    cells = (whole(writer.link(name, item)), whole(html.escape(item.shown), False),
              '<span class="status">%s</span>' % html.escape(item.status or "")) if item else (
                  whole(html.escape(name)), "no item of this name can be read", "")
     return "<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in cells)
@@ -74,7 +74,7 @@ def main(writer, head, body):
     """The HTML of an epic's fields and text, and of its items below them."""
     groups, told = grouped(writer), writer.page.told
     told.update(
-        items=[{"name": name, "title": item and item.title, "status": item and item.status}
+        items=[{"name": name, "title": item and item.shown, "status": item and item.status}
                for items in groups.values() for name, item in items],
         items_counted=len(groups[LEFT]) + len(groups[DELIVERED]), delivered=len(groups[DELIVERED]))
     return "\n".join([

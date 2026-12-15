@@ -59,6 +59,8 @@ object item kind of file
   relations: holds → graph line (many)
   relations: cites → quote | design-decision (many)
   relations: moves forward → product feature (one, optional)
+  relations: has → plain title (one, optional)
+  relations: has → benefit (one, optional)
 
 object backlog
 
@@ -175,6 +177,7 @@ service backlog
   operation display(message)  outcomes: returned → the message
   operation place(item, capability)  outcomes: done | refused: capability that does not exist, item closed
   operation place feature(item, product feature)  outcomes: done | refused: product feature outside the product
+  operation describe(item, plain title, benefit)  outcomes: done | refused: plain title exceeding the plain title limit
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
@@ -368,4 +371,11 @@ object graph line kind of text
 object file name limit
 
 object names listing kind of text
+
+object plain title kind of text
+  relations: exceeds → plain title limit (many)
+
+object benefit kind of text
+
+object plain title limit
 ```

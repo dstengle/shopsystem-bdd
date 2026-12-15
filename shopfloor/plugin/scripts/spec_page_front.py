@@ -48,7 +48,7 @@ class Front:
     def link(self, artifact, shown, **marks):
         """The HTML link for `artifact`, read as `shown`, noted with the job statement or the purpose it `marks`."""
         self.links.append({"for": artifact.name, "opens": artifact.name, "kind": artifact.kind,
-                           "title": artifact.title, **marks})
+                           "title": artifact.shown, **marks})
         return anchor(artifact.name, shown)
 
     def headed(self, title):
@@ -148,7 +148,7 @@ def capabilities(front, shop, live):
 def named(front, artifact):
     """The HTML of the name of an artifact, a link, beside its title."""
     return front.link(artifact, artifact.name) + (
-        " " + html.escape(artifact.title) if artifact.title != artifact.name else "")
+        " " + html.escape(artifact.shown) if artifact.shown != artifact.name else "")
 
 
 def flying(front, title, some, none):
@@ -165,7 +165,7 @@ def recent(front, shop, batches):
     for batch, day in spec_batch_merges.last(shop, batches, RECENT):
         items = [item for item in map(shop.readable, done(batch)) if item and item.status == "delivered"]
         front.merged.append({"name": batch.name, "merge_date": day,
-                             "items": [{"name": item.name, "title": item.title} for item in items]})
+                             "items": [{"name": item.name, "title": item.shown} for item in items]})
         out.append(named(front, batch) + (' <span class="date">merged on %s</span>' % day if day else "") + (
             "\n" + listed("shown", [named(front, item) for item in items]) if items else ""))
     return section(front.headed("What changed recently"), "shown", out, "No batch is merged yet.")

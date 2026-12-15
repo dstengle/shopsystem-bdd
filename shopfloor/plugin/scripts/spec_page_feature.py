@@ -56,7 +56,7 @@ def placed(shop, feature):
     declared = product.get("features", {}).get(feature)
     if declared is None:
         product_show_feature.show(shop.layout.folder, feature)      # its refusal, naming it
-    items = [{"id": i.name, "title": i.title, "status": i.status}
+    items = [{"id": i.name, "title": i.shown, "status": i.status}
              for i in artifacts(shop, "item", shop.layout.backlog) if i.fields.get("feature") == feature]
     jobs = product.get("jobs", {})
     return {"product feature": feature, "items": items, "count": len(items),

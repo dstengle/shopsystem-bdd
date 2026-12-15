@@ -60,6 +60,11 @@ class Artifact:
     def status(self):
         return self.fields.get("status") or None
 
+    @property
+    def shown(self):
+        """What a page gives it by: an item's plain title where it has one, else its title (i1621)."""
+        return self.fields.get("plain_title") or self.title
+
 
 def first_words(body):
     """The first words of a quote or a directive: its first `> ` lines, cut at WORDS characters."""

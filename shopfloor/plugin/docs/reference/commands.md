@@ -510,6 +510,20 @@ $ shop work retitle b250 "work show prints the status and the batch of an item"
 b250 "work show prints the status and the batch of an item"
 ```
 
+#### `shop work describe`
+
+Gives an item a plain title, a few words the pages show in place of its title, and a benefit, one sentence of what it
+gives the person, each in place of any before, in one commit of the item; `shop work show` gives both. A plain title
+longer than the plain title limit, 60 characters, is refused, naming it and the limit, and nothing is written.\
+Synopsis: `shop work describe item [--plain PLAIN] [--benefit BENEFIT]`
+
+```console
+$ shop work describe b250 --plain "An item's status" --benefit "You see where an item stands without opening it."
+b250 "work show prints the status and the batch of an item" is described
+  plain title: An item's status
+  benefit: You see where an item stands without opening it.
+```
+
 #### `shop work split`
 
 Moves requirement lines of an item that is `idea` or `shaped` to a new item, numbered next, that derives from it
