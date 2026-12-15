@@ -7,8 +7,8 @@ group: service
 module: execution
 specifies: service shop
 language: codified-2
-retired: [g2, r2, g28, r28]
-unbuilt: []
+retired: [g2, r2, g28, r28, g21, r21, g3, r3]
+unbuilt: [r29, r30, r31, r32]
 ---
 
 # Shop
@@ -19,9 +19,6 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 ## Behaviour
 ### [g1] A bounded context entrusted to the shop is kept
 - [r1] When the person entrusts a bounded context with an id, the shop service shall keep the bounded context in the shop and complete the request.
-
-### [g3] A bounded context is not kept twice under one id
-- [r3] While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id, then the shop service shall refuse the request and name the id.
 
 ### [g4] The bounded contexts the shop keeps are listed
 - [r4] When the person lists the shop, the shop service shall return every bounded context that is in the shop.
@@ -74,9 +71,6 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 ### [g20] A shop folder that lists context folders and holds no bounded context is not located
 - [r20] While a shop folder holds a shop file that holds a context folder and the shop folder holds no index file and the shop folder holds no layout file, if the person locates the shop folder, then the shop service shall refuse the request and name the shop file.
 
-### [g21] A bounded context kept with a project folder is founded there and listed in the shop file
-- [r21] When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
-
 ### [g22] Keeping a bounded context refuses a project folder outside the shop folder
 - [r22] If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.
 
@@ -94,4 +88,32 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g27] A shop whose settings hold a node setting outside the delivery settings form fails its inspection naming the node setting
 - [r27] While a settings file holds a node setting and the node setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the node setting.
+
+### [g32] A bounded context kept with a project folder is founded there with the context scaffold and listed in the shop file
+- [r29] When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep a context scaffold in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
+
+### [g29] A bounded context kept with a project folder and a context purpose has the context purpose in its index file
+- [r30] When the person entrusts a bounded context with an id and a project folder and a context purpose, the shop service shall keep an index file in the project folder that has the context purpose and complete the request.
+
+### [g30] A bounded context is not kept twice under one id without a project folder
+- [r31] While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id and without a project folder, then the shop service shall refuse the request and name the id.
+
+### [g31] A bounded context kept again with its project folder completes the context scaffold there
+- [r32] While a bounded context that has an id is in the shop and a shop file holds a project folder, when the person entrusts a bounded context with the id and the project folder, the shop service shall keep a context scaffold in the project folder and complete the request.
+
+```given
+the tracked file `shop.toml` holds:
+  [contexts]
+  messaging = "messaging"
+the tracked file `messaging/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/messaging
+  kind: bounded-context
+  language: codified-2
+  ---
+
+  # messaging
+the tracked file `messaging/.shop/contexts.toml` holds:
+  contexts = ["bounded-context/example.org/acme/messaging"]
+```
 
