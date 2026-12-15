@@ -1324,3 +1324,46 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       keep(e2, subject: x3, object: x2)
     complete(e3, subject: x3, object: x5)
 ```
+
+## r109
+From: i1617 r109.
+
+```reading
+When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
+shall [x1: agent the person (constant), x3: service the product service (constant)]
+  when [x2: product feature]
+    request(e1, product.show feature, subject: x1, object: x2)
+  response [x7: number, x9: number]
+    return(e2, subject: x3, object: x2)
+    every [x4: item]
+      move forward(subject: x4, object: x2)
+      scope
+        return(e3, subject: x3, object: x4)
+    every [x5: item]
+      move forward(subject: x5, object: x2)
+      scope [x6: status]
+        status(x5) = x6
+        return(e4, subject: x3, object: x6)
+    number x7 of [x8: item]
+      move forward(subject: x8, object: x2)
+    return(e5, subject: x3, object: x7)
+    number x9 of [x10: item]
+      move forward(subject: x10, object: x2)
+      status(x10) = `delivered`
+    return(e6, subject: x3, object: x9)
+```
+
+## r110
+From: i1617 r110.
+
+```reading
+If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: product feature]
+    not
+      in(x2, x3)
+    request(e1, product.show feature, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```

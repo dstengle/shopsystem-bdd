@@ -902,6 +902,47 @@ Feature: Product
     And the product service does not keep the product feature p1
     And the product service completes this request
 
+  @g109 @r109
+  Scenario: A product feature is shown with the items placed under it, each with its status, and its progress
+    Given a product feature p1
+    And an item i1
+    And the item i1 moves forward the product feature p1
+    And an item i2
+    And the item i2 moves forward the product feature p1
+    And an item i3
+    And the item i3 does not move forward the product feature p1
+    And an item i4
+    And the item i4 moves forward the product feature p1
+    And an item i5
+    And the item i5 moves forward the product feature p1
+    And an item i6
+    And the item i6 moves forward the product feature p1
+    And an item i7
+    And the item i7 moves forward the product feature p1
+    And an item i8
+    And the item i8 moves forward the product feature p1
+    And the status of the item i8 is `delivered`
+    And an item i9
+    And the item i9 moves forward the product feature p1
+    And the status of the item i9 is `delivered`
+    When the person shows the product feature p1
+    Then the product service returns the product feature p1
+    And the product service returns the item i1
+    And the product service returns the item i2
+    And the product service does not return the item i3
+    And the product service returns the status of the item i4
+    And the product service returns the status of the item i5
+    And the product service returns the number of items that move forward the product feature p1
+    And the product service returns the number of items that move forward the product feature p1 whose status is `delivered`
+
+  @g110 @r110
+  Scenario: A product feature the product does not hold is refused when shown
+    Given a product feature p1
+    And this product does not hold the product feature p1
+    When the person shows the product feature p1
+    Then the product service refuses this request
+    And the product service names the product feature p1
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1

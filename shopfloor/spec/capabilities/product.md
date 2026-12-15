@@ -257,3 +257,9 @@ the product detail `p1` holds "v = '😀'"
 ### [g108] A product feature is dropped from the product
 - [r108] When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
 
+### [g109] A product feature is shown with the items placed under it, each with its status, and its progress
+- [r109] When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
+
+### [g110] A product feature the product does not hold is refused when shown
+- [r110] If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+

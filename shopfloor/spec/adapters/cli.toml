@@ -583,6 +583,8 @@ requirements = [
   "items#r28: While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the backlog service shall return the item and name the note.",
   "items#r111: While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.",
   "items#r125: While an item belongs to a capability, when the person lists the backlog, the backlog service shall return the item and the capability that the item belongs to.",
+  "items#r142: While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.",
+  "items#r143: While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.",
 ]
 
 [operations."drafting.draft"]
@@ -2848,3 +2850,12 @@ requirements = [
 [operations."backlog.place feature".parameters]
 item = { positional = 1, example = "item-1" }
 "product feature" = { option = "--under", example = "f1" }
+
+[operations."product.show feature"]
+command = "spec show feature"
+requirements = [
+  "product#r109: When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.",
+  "product#r110: If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
+]
+[operations."product.show feature".parameters]
+"product feature" = { positional = 1, example = "f1" }
