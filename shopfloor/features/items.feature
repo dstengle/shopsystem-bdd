@@ -2194,3 +2194,32 @@ Feature: Items
     And the backlog service names the requirement r3
     And the backlog service names the requirement r4
     And the backlog service does not name the requirement r5
+
+  @g139 @r139
+  Scenario: An item placed under a product feature moves it forward
+    Given an item i1
+    And a product feature p1
+    When the person places the item i1 under the product feature p1
+    Then the item i1 moves forward the product feature p1
+    And the backlog service keeps the item i1
+    And the backlog service completes this request
+
+  @g140 @r140
+  Scenario: An item placed under a product feature the product does not hold is refused
+    Given a product feature p1
+    And this product does not hold the product feature p1
+    And an item i1
+    When the person places the item i1 under the product feature p1
+    Then the backlog service refuses this request
+    And the backlog service names the product feature p1
+
+  @g141 @r141
+  Scenario: An item placed under a second product feature moves only that one forward
+    Given an item i1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    And a product feature p2
+    When the person places the item i1 under the product feature p2
+    Then the item i1 moves forward the product feature p2
+    And the backlog service keeps the item i1
+    And the backlog service completes this request

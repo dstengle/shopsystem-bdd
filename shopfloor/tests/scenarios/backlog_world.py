@@ -67,6 +67,7 @@ def write_item(step, name, **fields):
     tail += "request_lines: [%s]\n" % ", ".join(had["request_lines"]) if had.get("request_lines") else ""
     tail += "reports: [%s]\n" % ", ".join(had["reports"]) if had.get("reports") else ""     # b1094
     tail += "capability: %s\n" % had["capability"] if had.get("capability") else ""     # b1214
+    tail += "feature: %s\n" % had["feature"] if had.get("feature") else ""     # i1611
     body = "\n## Question\n\n%s\n" % QUESTION if had["status"] == "needs-input" else ""
     body += "".join("\n## %s\n\n%s\n" % kv for kv in had.get("sections", {}).items())
     path = step.repo / rel

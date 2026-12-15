@@ -1,7 +1,9 @@
 """`work place --item b<n> --capability <name>` (backlog.place, b1214): an open item put in the capability it belongs
 to, the part of the product it is for, its file then saying `capability: <name>`, one commit of that file (items
 r122); a capability with no capability file refused, naming it (r123), and a closed item refused, naming it (r124),
-both said when both hold, nothing written."""
+both said when both hold, nothing written. `work feature <item> --under <product feature>` (backlog.place feature,
+i1611): an item placed under the one product feature its work moves forward, its file then saying `feature: <id>`, one
+commit of that file (items r139, r141); a product feature the product file does not hold refused, naming it (r140)."""
 import re
 
 from backlog_items import CAPABILITY, Refused, commit, find, label
@@ -30,12 +32,30 @@ def place(root, name, capability):
     return item
 
 
+def under(root, name, feature):
+    """The item `name` placed under the product feature `feature` it moves forward, in place of any it moved forward
+    before; a product feature the product does not hold refused naming it (items r139-r141)."""
+    import product_store
+    item = find(root, name)
+    if feature not in product_store.read(root).get("features", {}):
+        raise Refused("work feature: {names} %s is no product feature of the product: spec feature declares one"
+                      % feature, reason="product feature outside the product", names=["product feature:%s" % feature])
+    if item.feature == feature:
+        return item
+    item.feature = feature
+    commit(root, item, "work feature: %s under %s" % (label(item), feature))
+    return item
+
+
 def add_parsers(sub):
     p = sub.add_parser("place", help="put an item that is not delivered, refused or withdrawn in the capability it "
                                      "belongs to, the part of the product it is for")
     p.add_argument("--item", required=True, help="the item, b<n>")
     p.add_argument("--capability", required=True, help="the capability, the name of its file under the spec's "
                                                        "capabilities")
+    p = sub.add_parser("feature", help="place an item under the product feature its work moves forward")
+    p.add_argument("item", help="the item, i<n>")
+    p.add_argument("--under", dest="product_feature", required=True, help="the product feature's id")
 
 
 def cmd_place(args):
@@ -44,4 +64,10 @@ def cmd_place(args):
     return 0
 
 
-COMMANDS = {"place": cmd_place}
+def cmd_feature(args):
+    item = under(args.root, args.item, args.product_feature)
+    print("%s moves forward %s" % (label(item), item.feature))
+    return 0
+
+
+COMMANDS = {"place": cmd_place, "feature": cmd_feature}

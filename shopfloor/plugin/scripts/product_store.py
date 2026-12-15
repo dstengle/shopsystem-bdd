@@ -1,11 +1,12 @@
 """Where the product layer is kept (b602; decision 0102): the product file `.shop/product/product.toml` of the shop,
 written and committed only by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`,
-`plays`, `unassign` and `drop` (`kept`).
+`plays`, `unassign`, `feature` and `drop` (`kept`).
 Its form: `id` and `purpose`, `actors = [...]`, a table `[jobs."<id>"]` of each job with its `actors`, `statement`
 and `needs` and, once it is reassigned, `earlier`, the bounded contexts that held it before, in order (b677), and the
 domain map (b642): a table `[subdomains."<id>"]` of each subdomain with its `type` and `serves`, and
 `[contexts."<id>"]` of each bounded context with its `addresses`, `shop`, none for a provider, the `jobs` assigned to
-it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675) (`render`,
+it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675), and a table
+`[features."<id>"]` of each product feature with the jobs it `serves`, its `use_cases` and `queries` (i1611) (`render`,
 `read`); a product detail, any other key or table of the file, kept whole by `read` and written back by `render` after
 the parts of the form (b673, product r8-r10); a file that does not read refused naming it, and one whose parts are not
 of their types (its jobs no table of jobs, its actors no list of texts) refused as product not in the product form,
@@ -20,10 +21,11 @@ from product_layer import REL, empty  # noqa: F401  REL is product_store.REL to 
 
 HEADER = ("# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, "
           "`context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.\n")
-FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts")
+FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts", "features")
 # each table of tables of the form: its fields in order, and those that are lists of texts
 TABLES = {"jobs": (("actors", "statement", "needs", "earlier"), ("actors", "needs", "earlier")),
-          "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs"))}
+          "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs")),
+          "features": (("serves", "use_cases", "queries"),) * 2}
 
 
 def _literal(value):
@@ -56,7 +58,7 @@ def render(product):
     for ident, job in product.get("jobs", {}).items():
         job = {"actors": [], "statement": "", "needs": [], **job}
         lines += ["\n[jobs.%s]\n" % literal(ident)] + _table(("jobs", ident), job, ("actors", "statement", "needs"))
-    for part in ("subdomains", "contexts"):
+    for part in ("subdomains", "contexts", "features"):
         for ident, entry in product.get(part, {}).items():
             lines += ["\n[%s.%s]\n" % (part, literal(ident))] + _table((part, ident), entry,
                                                                             [f for f in TABLES[part][0] if f in entry])

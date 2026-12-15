@@ -418,3 +418,12 @@ declined, withdrawn, answered and listed.
 ### [g138] An item whose If line holds in every state of a line it takes precedence over, so that line could never apply, is refused, naming both lines
 - [r138] While the status of an item is one of `shaped` or `ready` and a requirement in the item covers another requirement, if the person readies the item, then the backlog service shall refuse the request and name the requirement and every requirement in the item that covers the requirement.
 
+### [g139] An item placed under a product feature moves it forward
+- [r139] When the person places an item under a product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
+
+### [g140] An item placed under a product feature the product does not hold is refused
+- [r140] If the person places an item under a product feature that is not in the product, then the backlog service shall refuse the request and name the product feature.
+
+### [g141] An item placed under a second product feature moves only that one forward
+- [r141] While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
+
