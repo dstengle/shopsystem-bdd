@@ -1,0 +1,1 @@
+- The work page's Up next shows each started epic with the product features its items move forward, each with how many of its items are delivered and in a batch and the epic's items still to deliver, and the epic's items in no product feature counted together (i1624).

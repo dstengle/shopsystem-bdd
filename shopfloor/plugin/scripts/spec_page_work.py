@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 import spec_batch_merges
 import spec_page_batch
+import spec_page_upcoming
 from spec_page_front import ENDED, artifacts, section
 from spec_page_html import split
 from spec_page_shell import HOME, anchor, box_of, shell, titled, whole
@@ -25,13 +26,14 @@ class Work:
     title: str
     building: list = field(default_factory=list)    # each batch being built: a name, a status and its items
     merged: list = field(default_factory=list)      # the batches merged last: a name and a merge date
+    upcoming: list = field(default_factory=list)    # each started epic with its product features (spec_page_upcoming)
     links: list = field(default_factory=list)
     html: str = ""
 
     def as_dict(self):
         return {"kind": "work page", "title": self.title, "home": HOME, "search_box": box_of(),
                 "building": self.building, "no_batch": None if self.building else NONE, "merged": self.merged,
-                "links": self.links}
+                "upcoming": self.upcoming, "links": self.links}
 
     def link(self, artifact, shown):
         """The HTML link for `artifact`, read as `shown`, noted."""
@@ -84,7 +86,7 @@ def opened(root, names=None):
     batches = artifacts(shop, "batch", shop.layout.batches)
     shown = [being_built(work, shop, batch) for batch in batches if batch.status not in ENDED]
     main = "\n".join(["<h2>Being built</h2>", *(shown or ['<p class="none">There is %s.</p>' % NONE]),
-                      merged_last(work, shop, batches)])
+                      spec_page_upcoming.upcoming(work, shop), merged_last(work, shop, batches)])
     work.html = shell(work.title, '<header><p class="kind">work page</p><h1>%s</h1></header>\n<main>\n%s\n</main>' % (
         html.escape(work.title), main), shop=shop)
     return work
