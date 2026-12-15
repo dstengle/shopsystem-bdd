@@ -7,3 +7,8 @@ actors = ["the product owner"]
 actors = ["the product owner"]
 statement = "When they open the shop between conversations with its agents, the product owner wants to see the batch being built with its items and the work coming up by epic and feature, so they can tell how far the product has come and what to decide next."
 needs = []
+
+[features."see-the-current-batch"]
+serves = ["see-where-the-work-stands"]
+use_cases = []
+queries = ["batches.monitor", "backlog.show"]
