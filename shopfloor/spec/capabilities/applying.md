@@ -155,3 +155,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g73] A requirement group's graph line on an item is applied with the group
 - [r73] While an item holds a requirement group that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that joins the operation.
 
+### [g74] An item applied that retires one operation keeps neither the operation nor its operation table
+- [r74] While an item retires a model line that specifies an operation, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the operation and keep an adapter contract that does not hold the operation.
+

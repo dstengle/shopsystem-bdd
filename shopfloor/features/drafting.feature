@@ -1511,3 +1511,24 @@ Feature: Drafting
     When the person retires the term t2 in the item i1
     Then the item i1 holds the term t2
     And the drafting service keeps the term t2
+
+  @g145 @r145
+  Scenario: A model line of one operation retired in an item is kept
+    Given a model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And an item i1
+    When the person retires the model line m1 in the item i1
+    Then the item i1 holds the model line m1
+    And the drafting service keeps the model line m1
+
+  @g146 @r146
+  Scenario: Retiring a model line of an operation that the domain model does not hold is refused
+    Given a model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And this domain model does not hold the operation o1
+    And an item i1
+    When the person retires the model line m1 in the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the model line m1

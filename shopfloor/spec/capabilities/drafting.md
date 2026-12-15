@@ -430,3 +430,9 @@ capabilities, retirements, rewordings and chores.
 ### [g144] A term meaning no element retired in an item is kept when another term has its word
 - [r144] While a term has a word and another term that means no element has the word, when the person retires the term in an item, the drafting service shall keep the term in the item.
 
+### [g145] A model line of one operation retired in an item is kept
+- [r145] When the person retires a model line that specifies an operation in an item, the drafting service shall keep the model line in the item.
+
+### [g146] Retiring a model line of an operation that the domain model does not hold is refused
+- [r146] While a model line specifies an operation and the domain model does not hold the operation, if the person retires the model line in an item, then the drafting service shall refuse the request and name the model line.
+
