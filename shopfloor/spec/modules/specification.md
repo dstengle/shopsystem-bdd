@@ -800,6 +800,7 @@ service pages
   operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
   operation open front page(front page)  outcomes: returned → the page
   operation search(search phrase)  outcomes: returned → the page
+  operation open work page(work page)  outcomes: returned → the page
 
 object artifact mention
   relations: identifies → text (one, optional)
@@ -898,4 +899,8 @@ use case product.declare feature: adds product feature
 use case product.drop feature: removes product feature
 
 object nothing waits on the person kind of text
+
+object work page kind of page
+
+object no batch being built kind of text
 ```
