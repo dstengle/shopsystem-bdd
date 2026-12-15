@@ -1,7 +1,7 @@
 """A fix of a batch's refused submit (batches r161-r163, b713): "the fix f1 exists" is a commit on the first task's
-branch, citing its item, made after `work batch review`'s whole-suite run was refused (batches_handlers_next's
-`refused_submit`, which runs batches_world's `AFTER_SUBMIT`); "no fix exists" makes none, so no task's branch moves after the
-submit."""
+branch, citing its item, made after `work batch review`'s whole-suite run was refused (by a handler that runs
+batches_world's `AFTER_SUBMIT`); "no fix exists" makes none, so no task's branch moves after the submit. `a fix f1` is
+also the Given of reviews' fix submitted again."""
 import sys
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",

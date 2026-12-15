@@ -1,8 +1,8 @@
 """The routing decisions of batches.run's submit, brief, review, conclude and correct lines (decision 0193,
 i1381, batches r267, r269, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r373, r402-r404, r412, r460,
 r461, i1361, i1397, i1403, i1417, i1483, i1486, i1490, i1560): one function a transition line, registered with batch_route_build's
-`decides` beside the entry, build, repair, finish and park lines. A refused submit's repairs are the ones `work batch next`'s `fix task` names, through
-the queries it shares (batch_queries): every task of the later of two conflicting tasks' item, with the files and the
+`decides` beside the entry, build, repair, finish and park lines. A refused submit's repairs are named through
+batch_queries: every task of the later of two conflicting tasks' item, with the files and the
 earlier task's branch (r341), and only the task whose own kept change cites no item, with that kept change and its
 branch (r342), or, when no task has it of its own, every task whose branch holds it: one whose own line merges
 another task's branch with that branch, to merge it again as it now stands (r359), one whose line merges none with

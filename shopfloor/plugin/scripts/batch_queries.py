@@ -1,7 +1,6 @@
-"""The collection queries a batch's drivers share (decision 0193): `work batch next`'s poll (batch_next) and `work
-batch route`'s routing decisions (batch_route_build) read a batch through these alone, so the workflow and the graph
-read one batch alike. Each reads the batch's tasks, branches and items as they stand and changes nothing: the tasks of
-an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
+"""The collection queries a batch's driver reads (decision 0193): `work batch route`'s routing decisions
+(batch_route_build) read a batch through these alone (the poll of `work batch next` retired, i1637). Each reads the
+batch's tasks, branches and items as they stand and changes nothing: the tasks of an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
 tasks whose branch holds a kept change citing their item, or whose item holds no requirement and no chore
 (`built`, `nothing_to_build`), whether a task's branch holds an amendment citing its item (`amended`),
 the first two tasks whose branches conflict (`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
