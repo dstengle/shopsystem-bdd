@@ -40,6 +40,7 @@ object kept change
   relations: merges → branch (many)
   relations: joins → requirement group (many)
   relations: writes → passage (many)
+  relations: has → merge date (one, optional)
 
 object batch kind of file
   attributes: status: building | in-review | awaiting-merge | merged | abandoned
@@ -62,6 +63,7 @@ object batch kind of file
   relations: has → merge date (one, optional)
   relations: precedes → batch (many)
   relations: has → cost (one)
+  relations: has → branch (one)
 
 object batch plan kind of file
 

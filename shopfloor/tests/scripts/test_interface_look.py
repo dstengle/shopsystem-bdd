@@ -2,6 +2,7 @@
 status of the page shown, and what it cut (i1588). A stand-in browser of a few pages is asked the same calls as
 playwright's page; the browser itself runs in the skill's docker image, not here."""
 import re
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
@@ -33,8 +34,8 @@ class Element:
         return self.label
 
     def matches(self, selector):
-        if selector.startswith("#"):
-            return self.attributes.get("id") == selector[1:]
+        if selector.startswith(("#", "id=")):
+            return self.attributes.get("id") == selector.removeprefix("#").removeprefix("id=")
         tag, name = re.fullmatch(r"([a-z]*)(?:\[name=([\w-]+)\])?", selector).groups()
         return self.tag == tag and name in (None, self.attributes.get("name"))
 
@@ -55,15 +56,32 @@ class Found:
         return self.elements[0].text
 
 
+class TimeoutError(Exception):
+    """A stand-in for playwright's TimeoutError, named as playwright's, which look.py knows by its name."""
+
+
 class Browser:
-    """A stand-in for playwright's page: its pages by path, each a status and its elements."""
+    """A stand-in for playwright's page: its pages by path, each a status and its elements. A key starts the
+    navigation to the page /pressed (or none, when that page is not there), which ends only when it is waited for."""
 
     def __init__(self, pages):
-        self.pages, self.url, self.pictures = pages, "about:blank", []
-        self.keyboard = SimpleNamespace(press=lambda _key: self.open("/pressed"))
+        self.pages, self.url, self.pictures, self.leading = pages, "about:blank", [], None
+        self.keyboard = SimpleNamespace(press=self.press)
 
     def open(self, path):
         self.url = BASE + path
+
+    def press(self, _key):
+        self.leading = "/pressed" if "/pressed" in self.pages else None
+
+    @contextmanager
+    def expect_navigation(self, timeout):
+        assert timeout > 0
+        yield
+        if self.leading is None:
+            raise TimeoutError("no navigation in %d ms" % timeout)
+        self.open(self.leading)
+        self.leading = None
 
     def shown(self):
         return self.pages[self.url[len(BASE):].partition("#")[0]]
@@ -109,10 +127,16 @@ def looked(capsys, pages, *actions):
     return capsys.readouterr().out.splitlines()
 
 
+def section(capsys, heading, *elements):
+    """The lines under the heading of a look at a page of those elements, up to the next heading."""
+    lines = looked(capsys, {"/": page_of(*elements)}, "goto:/")
+    under = lines[lines.index(heading) + 1:]
+    return under[:next((at for at, line in enumerate(under) if line.isupper()), len(under))]
+
+
 def fields(capsys, *elements):
     """The lines of the fields of a page of those elements."""
-    lines = looked(capsys, {"/": page_of(*elements)}, "goto:/")
-    return lines[lines.index("FIELDS") + 1:]
+    return section(capsys, "FIELDS", *elements)
 
 
 @pytest.mark.parametrize("element, line", [
@@ -136,6 +160,39 @@ def test_a_field_nobody_can_fill_is_left_out_and_still_counted(capsys):
     kept = fields(capsys, Element("input", type="hidden"), Element("input", type="checkbox"),
                   Element("input", visible=False), Element("input", editable=False), Element("input", label="Last"))
     assert kept == ["type::nth-match(input, 5)= label 'Last'"]
+
+
+@pytest.mark.parametrize("element, line", [
+    (Element("input", name="q", **{"aria-labelledby": "h s"}), "type:input[name=q]= label 'Find a page' name 'q'"),
+    (Element("input", label="Plain", **{"aria-labelledby": "h", "aria-label": "Said"}), "type:input= label 'Find'"),
+    (Element("input", label="Plain", **{"aria-labelledby": "gone", "aria-label": "Said"}), "type:input= label 'Said'"),
+    (Element("input", label="Plain", **{"aria-labelledby": "gone"}), "type:input= label 'Plain'"),
+])
+def test_a_label_is_read_from_aria_labelledby_first(capsys, element, line):
+    heading, said = Element("h2", "Find", id="h"), Element("span", "a page", id="s")
+    assert fields(capsys, heading, said, element) == [line]
+
+
+def test_the_controls_type_does_not_fill_are_listed_apart(capsys):
+    controls = [Element("select", id="country", label="Country"), Element("input", type="checkbox", name="keep"),
+                Element("input", type="RADIO", label="Large"), Element("input", type="hidden", name="token"),
+                Element("select", visible=False)]
+    assert fields(capsys, *controls) == []
+    assert section(capsys, "NOT TYPED", *controls) == [
+        "select #country label 'Country'", "checkbox input[name=keep] name 'keep'",
+        "radio :nth-match(input, 2) label 'Large'"]
+
+
+def test_no_list_of_controls_where_there_are_none(capsys):
+    assert "NOT TYPED" not in looked(capsys, {"/": page_of(Element("input"))}, "goto:/")
+
+
+@pytest.mark.parametrize("pages, at", [
+    ({"/": page_of(), "/pressed": page_of(status=500)}, "/pressed"),
+    ({"/": page_of()}, "/"),
+])
+def test_a_key_is_looked_at_on_the_page_it_leads_to(capsys, pages, at):
+    assert looked(capsys, pages, "goto:/", "press:Enter")[0].startswith("AT %s%s |" % (BASE, at))
 
 
 def test_every_selector_printed_is_one_type_takes(capsys):

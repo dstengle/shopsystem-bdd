@@ -1,7 +1,8 @@
 """look.py <base> <png> <action>...: one look at an interface in a browser, by the skill reviewing-an-interface.
 
 Does the actions in order, each call from a fresh browser, then prints where it is with the status of the page shown,
-the page's visible text, its numbered links and each field a person can fill, says what of these it cut, and saves a
+the page's visible text, its numbered links, each field a person can fill and the controls type does not fill (select,
+checkbox, radio), says what of these it cut, and saves a
 picture of the window to <png>. It runs in the skill's docker image, which holds the browser. The actions:
 
   goto:</path>               open the path under <base>
@@ -9,7 +10,7 @@ picture of the window to <png>. It runs in the skill's docker image, which holds
   nth:<n>                    click the link of that number, as the last look printed it
   type:<selector>=<text>     fill the field, its selector as the last look printed it; an = inside the selector's
                              [...] is the selector's own
-  press:<key>                press the key (Enter, Tab, ...)
+  press:<key>                press the key (Enter, Tab, ...), then wait for the page it leads to, if any
   back                       go back one page
   scroll:<px>                scroll down by so many pixels
   size:<width>x<height>      size the window (1280x900 until then)
@@ -19,6 +20,7 @@ import re
 import sys
 
 TIMEOUT = 5000          # ms a click waits for its link
+LEADS = 2000            # ms a key is given to start a navigation to another page
 SETTLE = 150            # ms the page is given after a key or a scroll
 TEXT_LIMIT = 6000       # characters of the page's text printed
 LINK_LIMIT = 150        # links printed
@@ -28,8 +30,9 @@ TYPED = re.compile(r"((?:\[[^\]]*\]|[^\[=])+)=(.*)", re.DOTALL)
 PLAIN = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")  # an id or a name a selector takes unquoted
 FIELDS = ("input", "textarea", "[contenteditable]:not([contenteditable=false])")
 NOT_FILLED = {"hidden", "submit", "button", "image", "reset", "checkbox", "radio", "file"}  # the inputs no text fills
+CHOSEN = ("checkbox", "radio")  # the inputs a person sets, listed with select as controls type does not fill
 STATUS = "performance.getEntriesByType('navigation')[0]?.responseStatus"  # of the document shown, however reached
-LABEL = "e => e.getAttribute('aria-label') || Array.from(e.labels || []).map(label => label.innerText).join(' ')"
+LABELS = "e => Array.from(e.labels || []).map(label => label.innerText).join(' ')"
 
 
 def type_into(page, value):
@@ -41,7 +44,14 @@ def type_into(page, value):
 
 
 def press(page, value):
-    page.keyboard.press(value)
+    """Press the key and wait for the page it leads to, so the look is of that page; a key that opens no page (Tab,
+    a key a script takes) is given LEADS ms to start one."""
+    try:
+        with page.expect_navigation(timeout=LEADS):
+            page.keyboard.press(value)
+    except Exception as error:  # playwright's TimeoutError, known by its name: playwright is only in the image
+        if type(error).__name__ != "TimeoutError":
+            raise
     page.wait_for_timeout(SETTLE)
 
 
@@ -93,19 +103,43 @@ def selector_of(page, kind, number, field):
     return ":nth-match(%s, %d)" % (kind, number)
 
 
-def report_fields(page):
-    """Print each field a person can fill: the `type` action that fills it, and its label, placeholder and name."""
-    print("FIELDS")
-    for kind in FIELDS:
+def label_of(page, field):
+    """The field's label as a screen reader takes it: the text of the elements aria-labelledby names, else its
+    aria-label, else the text of its <label>s."""
+    named = (field.get_attribute("aria-labelledby") or "").split()
+    by = " ".join(one.inner_text().strip() for ident in named for one in page.locator("id=" + ident).all())
+    return by.strip() or (field.get_attribute("aria-label") or "").strip() or field.evaluate(LABELS)
+
+
+def named_by(page, field):
+    """What names the field: its label, placeholder and name, those it has."""
+    said = (("label", label_of(page, field)), ("placeholder", field.get_attribute("placeholder")),
+            ("name", field.get_attribute("name")))
+    return " ".join("%s %r" % (what, text.strip()) for what, text in said if text and text.strip())
+
+
+def shown(kinds, page):
+    """Each element of those kinds a person can see, with its kind, its number among its kind and its type."""
+    for kind in kinds:
         for number, field in enumerate(page.locator(kind).all(), 1):
-            if (field.get_attribute("type") or "").lower() in NOT_FILLED:
-                continue
-            if not (field.is_visible() and field.is_editable()):
-                continue
-            said = (("label", field.evaluate(LABEL)), ("placeholder", field.get_attribute("placeholder")),
-                    ("name", field.get_attribute("name")))
-            named = " ".join("%s %r" % (what, text.strip()) for what, text in said if text and text.strip())
-            print("type:%s=" % selector_of(page, kind, number, field), named or "no name, label or placeholder")
+            if field.is_visible():
+                yield kind, number, field, (field.get_attribute("type") or "").lower()
+
+
+def report_fields(page):
+    """Print each field a person can fill: the `type` action that fills it, and its label, placeholder and name. Then
+    the controls a person sets and type does not fill, select, checkbox and radio, each with its selector."""
+    print("FIELDS")
+    for kind, number, field, typed in shown(FIELDS, page):
+        if typed not in NOT_FILLED and field.is_editable():
+            print("type:%s=" % selector_of(page, kind, number, field),
+                  named_by(page, field) or "no name, label or placeholder")
+    controls = [(typed if kind == "input" else kind, kind, number, field)
+                for kind, number, field, typed in shown(("select", "input"), page) if kind == "select" or typed in CHOSEN]
+    if controls:
+        print("NOT TYPED")
+    for what, kind, number, field in controls:
+        print(what, selector_of(page, kind, number, field), named_by(page, field) or "no name, label or placeholder")
 
 
 def report(page, errors):

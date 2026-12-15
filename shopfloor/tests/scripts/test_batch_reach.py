@@ -6,6 +6,7 @@ from pathlib import Path
 
 import batch_git
 import batch_reach
+from plumbing import layout
 
 FILES = {
     "spec/capabilities/batches.md": "", "spec/capabilities/review.md": "", "spec/capabilities/items.md": "",
@@ -98,3 +99,19 @@ def test_a_scenario_handler_or_a_feature_reaches_the_bound_check(tmp_path):
         assert "tests/scripts/test_other.py" in left, path
     head = change(tmp_path, "src/y.txt")
     assert "tests/scripts/test_bound.py" in batch_reach.unreached(batch_git.git, tmp_path, since, head, [])
+
+
+def test_a_test_that_reads_a_touched_file_is_reached(tmp_path):
+    """batches r463 (i1516): a test whose text names a file the change touches reads it, and is reached; a test that
+    names only a longer name holding the file's is not."""
+    lay = layout.located(tmp_path)
+    lay.script_tests.mkdir(parents=True)
+    (lay.script_tests / "test_guard.py").write_text("LIMIT = open('src/bounds.txt').read()\n")
+    (lay.script_tests / "test_longer.py").write_text("NAME = 'src/old-bounds.txt.bak'\n")
+    since = repo(tmp_path)
+    head = change(tmp_path, "src/bounds.txt")
+    left = batch_reach.unreached(batch_git.git, tmp_path, since, head, [])
+    assert lay.relative(lay.script_tests / "test_guard.py") not in left
+    assert lay.relative(lay.script_tests / "test_longer.py") in left
+    assert batch_reach.reads("see `bounds.txt`.", "src/bounds.txt")
+    assert not batch_reach.reads("my_bounds.txt", "src/bounds.txt")

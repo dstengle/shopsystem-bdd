@@ -6,8 +6,9 @@ A phrase matches an artifact whose name, title and text hold between them each o
 word's forms (spec_page_search_words). What the phrase names stands first, above the others: the artifact it is the name
 of, also with its words joined by hyphens (`graph runner`), then those it is the title of. All that is found, what the
 phrase names again among it, stands under a heading for each kind (KINDS) with how many of it there are, the first SHOWN
-of a kind shown and the rest folded; within a kind what is live before what is retired, which is marked, then those whose
-name and title alone hold the words before the others. A phrase of no words gives the search box alone."""
+of a kind shown and the rest folded; within a kind what is live before what is retired, which is marked, a superseded or
+rejected design-decision after those accepted, marked with its status, as retired (i1572); then those whose name and
+title alone hold the words before the others. A phrase of no words gives the search box alone."""
 import html
 from dataclasses import dataclass, field
 from itertools import groupby
@@ -24,6 +25,7 @@ HEADINGS = {"capability": "Capabilities", "requirement": "Requirements", "item":
             "batch": "Batches", "design-decision": "Design-decisions", "directive": "Directives", "quote": "Quotes",
             "review": "Reviews", "handoff": "Handoffs", FILE: "Python files"}
 KINDS = tuple(HEADINGS)     # in the order of the page: what the shop does now, then its history, then its code
+WITHDRAWN = ("superseded", "rejected")      # the statuses of a design-decision no longer in force
 
 
 @dataclass
@@ -56,8 +58,11 @@ def artifacts(shop):
 
 
 def retired(artifact):
-    """Whether the artifact is retired: a requirement by its progress, any other by its status."""
-    return "retired" in (artifact.status, artifact.fields.get("progress"))
+    """What marks the artifact as no longer in force, or "": "retired" for a requirement by its progress or any other by
+    its status, and its status for a design-decision superseded or rejected (WITHDRAWN)."""
+    if "retired" in (artifact.status, artifact.fields.get("progress")):
+        return "retired"
+    return artifact.status if artifact.kind == "design-decision" and artifact.status in WITHDRAWN else ""
 
 
 def named(shop, phrase):
@@ -82,17 +87,19 @@ def matched(shop, phrase, words):
         else:
             continue
         kind, name = order(artifact, KINDS)
-        every.append(((kind, retired(artifact), rank, name), artifact))
+        gone = bool(retired(artifact))
+        every.append(((kind, gone, rank, name), artifact))
         if is_first:
-            first.append(((not is_own, retired(artifact), kind, name), artifact))
+            first.append(((not is_own, gone, kind, name), artifact))
     return [[artifact for _, artifact in sorted(found, key=lambda f: f[0])] for found in (first, every)]
 
 
 def listed(found):
-    """The HTML list of the artifacts `found`, each a link with its kind and its title, marked when it is retired."""
+    """The HTML list of the artifacts `found`, each a link with its kind and its title, marked when it is retired,
+    superseded or rejected."""
     lines = ['<li><span class="kind">%s</span> %s%s%s</li>' % (
         html.escape(a.kind), anchor(a.name, a.name), " " + html.escape(a.shown) if a.shown != a.name else "",
-        ' <span class="status">retired</span>' if retired(a) else "") for a in found]
+        ' <span class="status">%s</span>' % retired(a) if retired(a) else "") for a in found]
     return "\n".join(['<ul class="found">', *lines, "</ul>"])
 
 

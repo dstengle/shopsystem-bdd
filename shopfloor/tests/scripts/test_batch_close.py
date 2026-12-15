@@ -44,6 +44,14 @@ def test_merged_delivers_the_in_batch_items(reviewed, batch_outside):
     assert git(reviewed, "status", "--porcelain") == ""
 
 
+def test_merged_names_the_merge_commit_whose_day_is_the_merge_date(reviewed, batch_outside):
+    """i1580: the commit that records the merge names the merge commit of the batch's branch."""
+    merge(reviewed, batch_outside)
+    oid = git(reviewed, "rev-parse", "HEAD").strip()
+    assert work(reviewed, "batch", "merged", "batch-1").returncode == 0
+    assert git(reviewed, "log", "-1", "--format=%(trailers:key=Merge-commit,valueonly)").strip() == oid
+
+
 def test_merged_leaves_a_parked_item(both_done, batch_outside):  # noqa: F811
     assert work(both_done, "batch", "park", "batch-1", "b2", "--question", "Which?").returncode == 0
     assert work(both_done, "batch", "review", "batch-1").returncode == 0

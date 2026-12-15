@@ -27,6 +27,8 @@ Your session runs inside a container, such as a devcontainer (the file `/.docker
 docker run -d --name interface-look --network container:<the output of hostname> --ipc host mcr.microsoft.com/playwright/python:v1.49.0-noble sleep infinity
 ```
 
+When docker answers that there is no such container, `hostname` is not the name docker knows yours by: use the container's real name, as `docker ps` lists it, or, where your container itself runs with `--network host`, the command with `--network host` above.
+
 Then, in both:
 
 ```
@@ -41,7 +43,7 @@ docker exec interface-look python3 /tmp/look.py http://127.0.0.1:<port> /tmp/<wh
 docker cp interface-look:/tmp/<who>.png <a scratch folder>/<who>.png
 ```
 
-It prints the address, the status of the page shown, the title, the page's text, its numbered links, and each field a person can fill, with the selector `type` takes and its label, placeholder or name. It says what it cut and how much there is in all: what is missing after such a line may still be on the page. Put an action in single quotes when it holds a space, a bracket or a parenthesis. The actions are `goto:/path`, `click:<link text>`, `nth:<link number>`, `type:<selector>=<text>`, `press:<key>`, `back`, `scroll:<px>`, `size:<width>x<height>` and `full` (the whole page in the picture). Each `<who>` has a picture of its own, so two never overwrite each other. At the end: `docker rm -f interface-look`.
+It prints the address, the status of the page shown, the title, the page's text, its numbered links, and each field a person can fill, with the selector `type` takes and its label, placeholder or name; under `NOT TYPED`, the select, checkbox and radio controls `type` does not fill. After `press`, it waits for the page the key leads to. It says what it cut and how much there is in all: what is missing after such a line may still be on the page. Put an action in single quotes when it holds a space, a bracket or a parenthesis. The actions are `goto:/path`, `click:<link text>`, `nth:<link number>`, `type:<selector>=<text>`, `press:<key>`, `back`, `scroll:<px>`, `size:<width>x<height>` and `full` (the whole page in the picture). Each `<who>` has a picture of its own, so two never overwrite each other. At the end: `docker rm -f interface-look`.
 
 **No docker: ask the person** to start it, or to look at the pages themselves and say what they see. Say in the report which pages nobody looked at; never claim a look that was not made.
 
