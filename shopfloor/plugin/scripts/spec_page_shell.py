@@ -21,8 +21,8 @@ PIECE = re.compile(r"(?P<link><a [^>]*>[^<]+</a>)|(?P<tag><[^>]*>)|[^\s<>]+")
 ICON = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" '
         'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">%s</svg>')
 MENU = (        # each entry of the menu: what it reads, the address it leads to, the drawing of its icon
-    ("Work", "/#in-flight", '<rect x="2" y="3" width="4" height="12" rx="1"/><rect x="7.5" y="3" width="4" height="8" '
-                            'rx="1"/><rect x="13" y="3" width="3" height="5" rx="1"/>'),
+    ("Work", "/#in-flight", ('<rect x="2" y="3" width="4" height="12" rx="1"/><rect x="7.5" y="3" width="4" height="8" '
+                             'rx="1"/><rect x="13" y="3" width="3" height="5" rx="1"/>')),
     ("Product", "/", '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2"/>'),
     ("Requirements", "/#what-it-does", '<path d="M3 4h12M3 9h12M3 14h7"/>'),
     ("Goals", "/#started-epics", '<path d="M4 16V3M4 3h10l-2.5 3.5L14 10H4"/>'),
