@@ -12,8 +12,10 @@ branch is there), the kept changes it holds (the commits on its branch after the
 the files they touch, relative to the context folder as git merge-tree gives them (i1376), and the kept changes of an
 earlier task they conflict with (git merge-tree, batch_merge's `clashes`); the proposed
 change (the pull request); its reviews and their review findings with their status; and each task's refused finishes
-in a row with their reason (batch_refusals). The ids: `batch-<n>`, `t<k>`, the item's, the worktree's name, the full
-commit hash, the file's path, the pull request's URL, `review-<k>`, `f<m>`, `t<k>-refused-<j>`, the reason's text."""
+in a row with their reason (batch_refusals); and of a building batch, each task's agent time and the batch's cost so
+far (batch_spend, r462). The ids: `batch-<n>`, `t<k>`, the item's, the worktree's name, the full commit hash, the
+file's path, the pull request's URL, `review-<k>`, `f<m>`, `t<k>-refused-<j>`, the reason's text, `t<k>-agent-time`,
+`batch-<n>-cost`."""
 import posixpath
 
 import backlog_items
@@ -22,7 +24,9 @@ import batch_findings
 import batch_git
 import batch_merge
 import batch_refusals
+import batch_spend
 import batch_tasks
+import measure_cost
 from plumbing.shop_files import Refused
 
 INVERSE = {"has": "of", "holds": "in"}
@@ -37,7 +41,9 @@ FORM = {"batch": (None, ("status",), ("holds", "has")),
         "review": ("reviews", (), ("of", "holds")),
         "review finding": ("review findings", ("grade", "triage", "status"), ("in", "on", "cites")),
         "refused finish": ("refused finishes", (), ("of", "has")),
-        "reason": ("reasons", (), ("of",))}
+        "reason": ("reasons", (), ("of",)),
+        "agent time": ("agent times", (), ("of",)),
+        "cost": ("costs", (), ("of",))}
 
 
 class Things:
@@ -193,6 +199,19 @@ def _reviews(root, batch, kept, things):
                 things.relate("review finding", f.fid, "cites", None, f.item)
 
 
+def _spent(root, batch, things):
+    """A building batch's spend so far (batch_spend, r462): each task's agent time, `t<k>-agent-time`, and the batch's
+    cost, `batch-<n>-cost`."""
+    found = batch_spend.spent(root, batch)
+    for task, seconds in found["agent time"].items():
+        ident = "%s-agent-time" % task
+        things.add("agent time", ident, seconds=seconds, duration=measure_cost.duration(seconds))
+        things.relate("task", task, "has", "agent time", ident)
+    ident = "%s-cost" % batch.name
+    things.add("cost", ident, dollars=found["cost"])
+    things.relate("batch", batch.name, "has", "cost", ident)
+
+
 def monitored(root, batch, legacy):
     """The batch `batch` in the read object form, with `legacy`'s keys kept beside its own, and under each kind's key
     the objects of that kind it returns."""
@@ -200,6 +219,8 @@ def monitored(root, batch, legacy):
     things.add("batch", batch.name, status=batch.status, **{k: v for k, v in legacy.items() if k != "status"})
     kept = _tasks(root, batch, things)
     _reviews(root, batch, kept, things)
+    if batch.status == "building":
+        _spent(root, batch, things)
     out = dict(things.of("batch")[0])
     for kind, (key, _, _) in FORM.items():
         if key is not None:
