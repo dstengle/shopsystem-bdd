@@ -1255,3 +1255,41 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
       scope
         return(e4, subject: x5, object: x7)
 ```
+
+## r67
+From: i1635 r67.
+
+```reading
+While a requirement of a capability uses `every` and `and-response` and the requirement obliges an act and the requirement forbids the act, when the person examines this specification, the specification service shall return `L1` and return the requirement.
+shall [x3: thing `every` (parameter), x4: thing `and-response` (parameter), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: agent `L1` (constant)]
+  while [x1: requirement, x2: capability, x5: act]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    oblige(subject: x1, object: x5)
+    forbid(subject: x1, object: x5)
+  when
+    request(e1, specification.examine, subject: x6, object: x7)
+  response
+    return(e2, subject: x8, object: x9)
+    return(e3, subject: x8, object: x1)
+```
+
+## r68
+From: i1635 r68.
+
+```reading
+While a requirement of a capability repeats a restriction, when the person examines this specification, the specification service shall return `L2`, the requirement and a finding that uses `holds-exactly` and complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: agent `L2` (constant), x9: thing `holds-exactly` (parameter), x10: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: capability, x3: restriction]
+    of(x1, x2)
+    repeat#2(subject: x1, object: x3)
+  when
+    request(e1, specification.examine, subject: x4, object: x5)
+  response [x8: finding]
+    return(e2, subject: x6, object: x7)
+    return(e3, subject: x6, object: x1)
+    use(subject: x8, object: x9)
+    return(e4, subject: x6, object: x8)
+    complete(e5, subject: x6, object: x10)
+```

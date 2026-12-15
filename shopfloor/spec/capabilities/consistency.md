@@ -8,6 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: [g5, r5, g51, r51]
+unbuilt: [r67, r68]
 ---
 
 # Consistency
@@ -257,4 +258,10 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g66] spec logic names two invariants that cannot both hold
 - [r66] While an invariant contradicts another invariant, when the person examines this specification, the specification service shall return `L1` and return the invariant and every invariant that contradicts the invariant.
+
+### [g67] spec logic finds the clash of two responses of one line
+- [r67] While a requirement of a capability uses `every` and `and-response` and the requirement obliges an act and the requirement forbids the act, when the person examines this specification, the specification service shall return `L1` and return the requirement.
+
+### [g68] spec logic names holds-exactly for a line that says one restriction twice
+- [r68] While a requirement of a capability repeats a restriction, when the person examines this specification, the specification service shall return `L2`, the requirement and a finding that uses `holds-exactly` and complete the request.
 
