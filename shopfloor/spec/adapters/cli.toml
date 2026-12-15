@@ -190,6 +190,8 @@ requirements = [
   "consistency#r64: While this specification holds an invariant and a requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and no invariant rules out the joint precondition, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r65: While an invariant rules out the precondition of a requirement and the requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and no invariant rules out the joint precondition, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r66: While an invariant contradicts another invariant, when the person examines this specification, the specification service shall return `L1` and return the invariant and every invariant that contradicts the invariant.",
+  "consistency#r67: While a requirement of a capability uses `every` and `and-response` and the requirement obliges an act and the requirement forbids the act, when the person examines this specification, the specification service shall return `L1` and return the requirement.",
+  "consistency#r68: While a requirement of a capability repeats a restriction, when the person examines this specification, the specification service shall return `L2`, the requirement and a finding that uses `holds-exactly` and complete the request.",
 ]
 [operations."specification.examine".parameters]
 capability = { positional = 1 }
@@ -2769,10 +2771,10 @@ requirements = [
   "pages#r72: While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.",
   "pages#r73: While an item has no plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the title of the item.",
   "pages#r74: While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.",
-  "pages#r76: While a text holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.",
+  "pages#r76: While an item holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the item, when the person opens the artifact name, the pages service shall return a link back for the item.",
   "pages#r77: While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.",
   "pages#r78: While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.",
-  "pages#r79: While a text holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the text, the pages service shall return a link for the quote.",
+  "pages#r79: While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }

@@ -9,7 +9,8 @@ The shown atoms are the findings:
       solve of check.lp's part `witness` for every pair (spec_solve_pairs). A pre-state that breaks an invariant, a
       line of always or never, is none, unless one of the two says the broken state by itself; and two invariants that
       cannot both hold, `contra(I,J)`, are an L1 (spec_solve_invariant, b542). (error)
-  L2  two statements whose grammar 4 trees are equal: a tree is one meaning already (spec_meaning). (warning)
+  L2  two statements whose grammar 4 trees are equal: a tree is one meaning already (spec_meaning); or `repeats(R)`:
+      R says one restriction twice, which holds exactly says once (spec_solve_pairs, i1635). (warning)
   L3  `bad_set`: a set no transition allows. (error)
   L4  `unreachable`: a value a pre-state needs that no transition path reaches. (warning)
   L5  `lint`: an untriggered positive event obligation, with the requirements that react to its event. (warning)
@@ -151,7 +152,8 @@ def run(root, capability=None, extra=None, entail=True):
     if capability is not None:
         found = [f for f in found if _names(f, scope)]
     if entail:
-        found += l2(ctx.statements, scope) + spec_entail.findings(root, ctx, scope)
+        found += l2(ctx.statements, scope) + [f for f in spec_solve_pairs.repeats(atoms) if _names(f, scope)]
+        found += spec_entail.findings(root, ctx, scope)
     if requirement is not None:
         found = [f for f in found if f.code == "L0" or requirement in {split(i) for i in f.ids}]
     if not done and scope:

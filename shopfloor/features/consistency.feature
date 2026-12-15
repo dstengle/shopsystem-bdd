@@ -971,3 +971,31 @@ Feature: Consistency
     And the specification service returns the invariant i3
     And the specification service returns the invariant i4
     And the specification service does not return the invariant i5
+
+  @g67 @r67
+  Scenario: spec logic finds the clash of two responses of one line
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `every`
+    And the requirement r1 uses `and-response`
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And the requirement r1 forbids the act a1
+    When the person examines this specification
+    Then the specification service returns `L1`
+    And the specification service returns the requirement r1
+
+  @g68 @r68
+  Scenario: spec logic names holds-exactly for a line that says one restriction twice
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a restriction r2
+    And the requirement r1 repeats the restriction r2
+    When the person examines this specification
+    Then the specification service returns `L2`
+    And the specification service returns the requirement r1
+    And the specification service returns the finding f1
+    And the finding f1 uses `holds-exactly`
+    And the specification service completes this request

@@ -1,5 +1,6 @@
 """The findings of `model logic` that a pair of requirements gives (design-r3 §6), read off the shown atoms of
-`grammar/check.lp`: the L1 of each pair that clashes and of each requirement that contradicts itself, the L6 of each
+`grammar/check.lp`: the L1 of each pair that clashes and of each requirement that contradicts itself, the L2 of each
+requirement that says one restriction twice (`repeats`), the L6 of each
 pair whose clash depends on a prose condition, each pair's witness (its merged pre-state) from one normal solve of the
 part `witness` for all of them, and the pairs set aside: a pair that shares a code no unification keeps one thing
 (`coded(A,B)` never `fit(A,B)`), checked no further while every other pair's findings are kept (b120)."""
@@ -25,6 +26,20 @@ def pairs(found):
         pair = tuple(sorted({spec_lf_core.split(a), spec_lf_core.split(b)}, key=order))
         by_pair[pair].append((a, b, "self" if len(pair) == 1 else why, *rest))
     return sorted(by_pair.items(), key=lambda kv: [order(i) for i in kv[0]])
+
+
+def repeats(atoms):
+    """The L2 of each requirement that says one restriction twice, check.lp's `repeats(R)` among the shown `atoms`
+    (i1635): an act obliged on every thing that meets a restriction and forbidden on a thing that does not, which
+    holds exactly says once."""
+    out = []
+    for atom in atoms:
+        sym = clingo.parse_term(atom)
+        if sym.name == "repeats":
+            rid = spec_lf_core.split(sym.arguments[0].string)
+            out.append(Finding("L2", [rid], "%s repeats a restriction: it obliges an act on every thing that meets "
+                               "it and forbids the act on a thing that does not; say it once with holds exactly" % rid))
+    return out
 
 
 def clashes(ctl, solve, words, clashed, maybes=()):
