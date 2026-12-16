@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-447
 kind: batch
-status: building
+status: abandoned
 base: main
 forked_from: 723f987b60248a8606964c74dcb38f51f0804a0a
 branch: shopfloor/batch-447
