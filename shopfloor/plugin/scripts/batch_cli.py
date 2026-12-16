@@ -56,9 +56,11 @@ def add_parsers(sub):
     s.add_argument("batch")
     s.add_argument("--finding", required=True, help="the findings file of the person's comment on the pull request")
     import batch_findings_read
+    import batch_graph_node
     import batch_route
     batch_route.add_parser(cmds)
     batch_findings_read.add_parser(cmds)
+    batch_graph_node.add_parser(cmds)
 
 
 def _item(root, name):
@@ -216,9 +218,15 @@ def findings(args):
     return batch_findings_read.cmd_findings(args)
 
 
+def node(args):
+    import batch_graph_node
+    return batch_graph_node.cmd_node(args)
+
+
 def cmd_batch(args):
-    return {"findings": findings,"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
-            "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen,
+    return {"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
+            "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen, "findings": findings,
+            "node": node,
             "run": run, "route": route, "end": end, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
 
 

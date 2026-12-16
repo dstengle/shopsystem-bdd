@@ -12,8 +12,8 @@ With `--project <folder>` the bounded context is founded in that project folder 
 context purpose `--purpose` gives (shop_project, shop r29, r30), and one kept already is completed there (shop r32).
 `work context paths` (b1021, shop r14-r16) returns the folders of the bounded context its context folder keeps
 (plumbing/layout's `located`): the one `--context-folder` names, a relative one read from the current directory, else the context folder of `--root`, a layout file out of
-its form refused naming it (`paths`); with them its shop directory's backlog, settings file, plugin version file and scratch
-folder (shop r33)."""
+its form refused naming it (`paths`); with them its shop directory's backlog, settings file, plugin version file and
+scratch folder (shop r33)."""
 import tomllib
 from pathlib import Path
 

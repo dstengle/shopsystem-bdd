@@ -152,9 +152,10 @@ def linked(ran, last):
     return [{"operation": op, "invokes": {"plugin agent": op}} for op, _, _ in ran], table
 
 
-def run(step, graph, table, inputs=None):
+def run(step, graph, table, inputs=None, node=None):
     """The graph written by langgraph_source and run as `python3 <graph> --inputs <json>`, with its stand-ins
-    and its routing table; its final state or its refusal kept as the world's `ran`, each route call as `routed`."""
+    and its routing table, its one graph node `node` alone where given (`--node`, graph-runner r39); its final state or
+    its refusal kept as the world's `ran`, each route call as `routed`."""
     w, repo = world(step), step.repo
     (repo / NODE).write_text(STAND_IN)
     (repo / ROUTE).write_text(ROUTER)
@@ -168,7 +169,8 @@ def run(step, graph, table, inputs=None):
     path.write_text(langgraph_source.source(repo, graph))
     env = {**os.environ, "PATH": os.pathsep.join([str(repo / BIN), os.environ.get("PATH", "")])}
     ran = subprocess.run([sys.executable, str(path), "--inputs", json.dumps(inputs or {}), "--run-folder",
-                          str(repo / RUNS)], capture_output=True, text=True, cwd=repo, timeout=120, env=env)
+                          str(repo / RUNS)] + (["--node", node] if node else []),
+                         capture_output=True, text=True, cwd=repo, timeout=120, env=env)
     try:
         w["ran"] = json.loads(ran.stdout)
     except ValueError:

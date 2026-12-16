@@ -6,9 +6,11 @@ entry operation takes (r20), the route refuses a node run (r8) or the run ends w
 already ran, the outcome and cost of each; a script command's bad usage or a route that does not answer its failure
 as broken in the same form, `"outcome": "broken"` (decision 0115).
 
+`--node <operation>` runs that one graph node alone for the request, never routed (langgraph_alone, graph-runner r39).
+
 The file holds langgraph_prompts', langgraph_lookups', langgraph_log's, langgraph_choices', langgraph_reply's,
-langgraph_nodes' and langgraph_runtime's source, as they are but their import of each other, and no condition evaluator: the route command
-decides every next request. Then the constants it reads: the graph as data (`GRAPH`), the context folder it runs in (`CONTEXT`), the
+langgraph_nodes', langgraph_runtime's and langgraph_alone's source, as they are but their import of each other, and
+no condition evaluator: the route command decides every next request. Then the constants it reads: the graph as data (`GRAPH`), the context folder it runs in (`CONTEXT`), the
 plugin's home its agents are applied from (`PLUGIN`), the settings file each agent node run reads its agent, agent
 model and effort from (`SETTINGS`, decision 0200), the folder a batch's driver folder is in (`WORKTREES`) and each
 program the CLI adapter contract names, as a path from the context folder
@@ -22,6 +24,7 @@ import re
 import tomllib
 
 import batch_git
+import langgraph_alone
 import langgraph_choices
 import langgraph_log
 import langgraph_lookups
@@ -54,14 +57,19 @@ def main():
     parser.add_argument("--run-folder", help="the folder each node run's reply and the run's log are "
                         "written to (by default the driver folder of the batch the inputs name, else a new one)")
     parser.add_argument("--steps", type=int, default=500, help="the most steps the run takes")
+    parser.add_argument("--node", help="the operation of the one graph node to run alone for the request, never "
+                        "routed (graph-runner r39)")
     args = parser.parse_args()
     inputs = json.loads(args.inputs)
     FOLDER["run"] = RUN_LOG["folder"] = run_folder(args.run_folder, inputs)
     os.makedirs(FOLDER["run"], exist_ok=True)
     try:
-        requested(inputs)
-        final = ended(build().invoke({"inputs": inputs, "cost": 0.0, "trace": [], "runs": []},
-                                     {"recursion_limit": args.steps}))
+        if args.node:
+            final = alone(args.node, inputs)
+        else:
+            requested(inputs)
+            final = ended(build().invoke({"inputs": inputs, "cost": 0.0, "trace": [], "runs": []},
+                                         {"recursion_limit": args.steps}))
     except Refusal as e:
         refuse(e)
         return
@@ -94,7 +102,7 @@ def source(root, graph, own=None):
     i1561)."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_choices,
-                                       langgraph_reply, langgraph_nodes, langgraph_runtime))
+                                       langgraph_reply, langgraph_nodes, langgraph_runtime, langgraph_alone))
     constants = ("\n\nGRAPH = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nSETTINGS = %r\n"
                  "WORKTREES = %r\n"
                  % (json.dumps(graph), programs(root) if own is None else own, str(lay.folder.resolve()),
