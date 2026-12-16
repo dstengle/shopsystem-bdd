@@ -2038,3 +2038,28 @@ Feature: Checking
     And the context request c2 violates `v17`
     When the person validates this specification
     Then the specification service does not return the context request c2
+
+  @g221 @r221
+  Scenario: A context request the product asked of this bounded context on its thread cites its thread as its origin
+    Given the context request `.shop/requests/q1.md` holds:
+      """
+      ---
+      id: request/missingmass.io/shopsystem/shopsystem-bdd/q1
+      kind: request
+      asker: product/example.org/notes
+      upstream: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+      issue: https://github.com/example/upstream/issues/1
+      asked_as: request/example.org/notes/q4
+      status: open
+      turn: upstream
+      ---
+      """
+    And a context request c1
+    And the context request c1 addresses this bounded context
+    And the context request c1 originates from no bounded context
+    And a thread t1
+    And the context request c1 has the thread t1
+    And a context request c2
+    And the context request c2 violates `v17`
+    When the person validates this specification
+    Then the specification service does not return the context request c2
