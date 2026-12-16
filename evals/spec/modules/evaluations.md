@@ -15,6 +15,7 @@ actor the person kind of agent
 
 service evaluations
   operation compare(variation, baseline)  outcomes: returned
+  operation run(evaluation)  outcomes: done | refused
 
 object evaluation
   relations: has → variation | baseline | quality | cost | duration (one)
@@ -36,6 +37,10 @@ object attempt
   attributes: state: finished | broken | not run; result: passed | not passed
   relations: has → question (many)
   relations: meets → hidden check (one, optional)
+  relations: has → batch (one)
+  relations: holds → cost | token | session | duration | budget (many)
+  relations: has → agent process (many)
+  relations: has → toolchain (one)
 
 object quality
   relations: has → verdict (one)
@@ -52,4 +57,30 @@ object verdict
 object hidden check
 
 object question kind of text
+
+service shop program
+  operation run(batch)  outcomes: done
+
+object batch
+  relations: has → run log (one)
+
+object run log kind of file
+  relations: holds → node run (many)
+
+object node run
+  relations: has → cost | session | duration (one)
+  relations: has → token (many)
+
+object token
+
+object session
+
+object agent process
+  attributes: ending: ended | killed
+  relations: has → budget (one)
+
+object budget
+
+object toolchain
+  attributes: presence: installed | missing
 ```

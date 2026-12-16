@@ -140,3 +140,57 @@ Feature: Evaluations
     And the evaluation e1 has the baseline b1
     When the person compares the variation v1 with the baseline b1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
+
+  @g8 @r8
+  Scenario: An evaluation run runs the batch of every attempt through the shop program
+    Given an evaluation e1
+    And an attempt a1
+    And the evaluation e1 has the attempt a1
+    And an attempt a2
+    And the evaluation e1 has the attempt a2
+    When the person runs the evaluation e1
+    Then the shop program runs the batch b1
+    And the attempt a1 has the batch b1
+    And the shop program runs the batch b2
+    And the attempt a2 has the batch b2
+
+  @g9 @r9
+  Scenario: The cost, tokens, session and duration of an attempt come from the node runs of its run log
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a batch b1
+    And the attempt a1 has the batch b1
+    And a run log r1
+    And the batch b1 has the run log r1
+    And a node run n1
+    And the run log r1 holds the node run n1
+    And a cost c1
+    And the node run n1 has the cost c1
+    And a session s1
+    And the node run n1 has the session s1
+    And a duration d1
+    And the node run n1 has the duration d1
+    And a token t1
+    And the node run n1 has the token t1
+    When the person runs the evaluation e1
+    Then the attempt a1 holds the cost c1
+    And the evaluations service keeps the cost c1
+    And the attempt a1 holds the token t1
+    And the evaluations service keeps the token t1
+    And the attempt a1 holds the session s1
+    And the evaluations service keeps the session s1
+    And the attempt a1 holds the duration d1
+    And the evaluations service keeps the duration d1
+
+  @g11 @r11
+  Scenario: A run is refused where the shop program misses its toolchain, naming it
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a toolchain t1
+    And the attempt a1 has the toolchain t1
+    And the presence of the toolchain t1 is `missing`
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the toolchain t1

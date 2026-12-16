@@ -38,3 +38,12 @@ What an evaluation says of a variation: compared with its baseline by quality, c
 ### [g7] A question asked where one is due is not a pass when the hidden check is not met
 - [r7] While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question and the attempt meets no hidden check, when the person compares the variation of the evaluation with the baseline of the evaluation, the evaluations service shall set the result of the attempt to `not passed`.
 
+### [g8] An evaluation run runs the batch of every attempt through the shop program
+- [r8] When the person runs an evaluation, the shop program shall run the batch of every attempt of the evaluation.
+
+### [g9] The cost, tokens, session and duration of an attempt come from the node runs of its run log
+- [r9] While the run log of the batch of an attempt of an evaluation holds a node run and the node run has a cost and the node run has a session and the node run has a duration and the node run has a token, when the person runs the evaluation, the evaluations service shall keep the cost in the attempt, keep the token in the attempt, keep the session in the attempt and keep the duration in the attempt.
+
+### [g11] A run is refused where the shop program misses its toolchain, naming it
+- [r11] While the toolchain of an attempt of an evaluation is `missing`, if the person runs the evaluation, then the evaluations service shall refuse the request and name the toolchain.
+
