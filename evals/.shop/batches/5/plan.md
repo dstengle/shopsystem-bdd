@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/evals/batch-5
 kind: batch
-status: building
+status: abandoned
 base: main
 forked_from: a0e1dd8410e77c0654a7d5dd34dd877c11e25d66
 branch: evals/batch-5
