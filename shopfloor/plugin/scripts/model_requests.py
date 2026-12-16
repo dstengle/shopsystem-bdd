@@ -42,11 +42,14 @@ class RequestReading:
         for ref in as_list(data.get("raised_for")):
             if str(ref).startswith("request/"):     # the kind is judged from the id
                 self.fact("req_raised_for", ident, self.qualify(ref))
+        asked = self.context and str(data["asker"]).strip() == self.context
+        upstream = str(data.get("upstream") or "").strip()
+        theirs = asked and upstream and upstream != self.context    # this context asked another (checking r219)
         for line in section(body, "Resolution"):
             m = re.match(r"^(\d+)\.\s+(\S+)", line)
             if m:
                 self.fact("resolution_of_line", ident, int(m.group(1)))     # entry n resolves line n
-                req = self.resolve_req(m.group(2), where)
+                req = None if theirs else self.resolve_req(m.group(2), where)   # the upstream's id, not this spec's
                 if req:
                     self.fact("resolution", ident, req)
         self.request_lines(ident, data, body)

@@ -37,7 +37,7 @@ a request's resolution names something that is not a requirement of the spec
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r219
 - Fails on:
 
   ```prolog
