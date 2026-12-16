@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-item-goes-from-i
 kind: design-decision
 summary: "An idea is refined with the person until a cold reader could write its lines, then shaped by an agent alone into passing lines; a ready item is built only under a product feature the person marked for implementation, or by its own go-ahead, a batch's review findings always."
 date: 2026-12-15
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-340, quote-341, quote-342]
 ---
