@@ -92,3 +92,8 @@ queries = ["interface.check screen against shared parts"]
 serves = ["try-a-flow-before-it-is-built"]
 use_cases = ["interface.sketch flow"]
 queries = []
+
+[features."see-where-people-get-stuck"]
+serves = ["learn-where-people-get-stuck"]
+use_cases = ["interface.record use"]
+queries = ["interface.sum up use"]
