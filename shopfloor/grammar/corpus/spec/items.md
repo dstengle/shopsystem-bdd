@@ -2732,3 +2732,37 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     initiates(e2, subject: x9, status(x1) = `ready`)
 ```
+
+## r169
+From: i1685 r169.
+
+```reading
+While an item is `shaped` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall set the status of the item to `ready` and keep the intervening change.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x3: intervening change]
+    status(x1) = `shaped`
+    meet(subject: x1, object: x2)
+    touch(subject: x3, object: x1)
+  when
+    request(e1, backlog.ready, subject: x4, object: x1)
+  response
+    initiates(e2, subject: x5, status(x1) = `ready`)
+    keep(e3, subject: x5, object: x3)
+```
+
+## r170
+From: i1685 r170.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall complete the request and keep the intervening change.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: item, x3: intervening change]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    touch(subject: x3, object: x1)
+  when
+    request(e1, backlog.ready, subject: x4, object: x1)
+  response
+    complete(e2, subject: x5, object: x6)
+    keep(e3, subject: x5, object: x3)
+```
