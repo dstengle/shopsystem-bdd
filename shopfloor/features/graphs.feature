@@ -772,3 +772,13 @@ Feature: Graphs
     And a request r1
     When the person starts the graph node g1 for the request r1
     Then the specification service runs the graph node g1 for the request r1
+
+  @g84 @r84
+  Scenario: A graph node the graph runner runs returns its node run
+    Given a graph node g1
+    And a request r2
+    And the specification service runs the graph node g1 for the request r2
+    And a node run n1
+    And the graph node g1 has the node run n1
+    When the graph runner completes the request to run the graph node g1 for the request r2
+    Then the specification service returns the node run n1
