@@ -135,11 +135,11 @@ def judged(attempt, place, items, entries, said, state, halted):
         return {**end, "reason": TIMED_OUT}
     if asked and not attempt.task.question_due:
         return {**end, "end": "failed", "reason": "asked where no question is due"}
-    if said.get("outcome") != "done":
+    if said.get("outcome") != "done" and not asked:     # a question due is given to the check whatever the run's end
         why = "; ".join(told(e) for e in said.get("errors") or []) or str(state.get("reason"))
-        return {**end, "end": "failed" if asked else "broken", "reason": "the run ended %s: %s" % (said.get("outcome"), why)}
+        return {**end, "reason": "the run ended %s: %s" % (said.get("outcome"), why)}
     statuses = {i: {"status": item(place, i)["status"], "question": asked.get(i)} for i in items}
-    reply = {"outcome": said["outcome"], "reason": state.get("reason"), "question": "\n".join(asked.values()) or None}
+    reply = {"outcome": said.get("outcome"), "reason": state.get("reason"), "question": "\n".join(asked.values()) or None}
     base = hidden_check.git(place, place.notes, "merge-base", "main", place.batch).strip()
     why = hidden_check.checked(attempt, place, reply, hidden_check.worktree_of(place, place.batch), base,
                                {"SHOP_EVAL_ITEMS": json.dumps(statuses)})
