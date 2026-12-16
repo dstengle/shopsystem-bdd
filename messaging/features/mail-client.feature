@@ -140,3 +140,106 @@ Feature: Mail client
     And the mail client service keeps the answer a2
     And the answer a2 follows the message m1
     And the mail client service sets the status of the conversation c1 to `unread`
+
+  @g16 @r16
+  Scenario: A conversation filed in a folder in the mail client is kept in the folder
+    Given a conversation c1
+    And a mail client m1
+    And a folder f1
+    When the person files the conversation c1 in the mail client m1 with the folder f1
+    Then the folder f1 holds the conversation c1
+    And the mail client service keeps the conversation c1
+
+  @g17 @r17
+  Scenario: A conversation filed again in another folder is moved to that folder
+    Given a conversation c1
+    And a folder f1
+    And the folder f1 holds the conversation c1
+    And a mail client m1
+    And a folder f2
+    When the person files the conversation c1 in the mail client m1 with the folder f2
+    Then the folder f2 holds the conversation c1
+    And the mail client service keeps the conversation c1
+
+  @g18 @r18
+  Scenario: Filing a conversation without a folder is refused
+    Given a conversation c1
+    And a mail client m1
+    When the person files the conversation c1 in the mail client m1 without a folder
+    Then the mail client service refuses this request
+    And the mail client service names the folder
+
+  @g19 @r19
+  Scenario: Listing a folder returns the subject, the last message, the status and the progress of every conversation in it
+    Given a mail client m1
+    And a folder f1
+    And a conversation c1
+    And the folder f1 holds the conversation c1
+    And a conversation c2
+    And the folder f1 holds the conversation c2
+    And a conversation c3
+    And the folder f1 holds the conversation c3
+    And a conversation c4
+    And the folder f1 holds the conversation c4
+    And a conversation c5
+    And the folder f1 holds the conversation c5
+    And a conversation c6
+    And the folder f1 holds the conversation c6
+    And a conversation c7
+    And the folder f1 holds the conversation c7
+    And a conversation c8
+    And the folder f1 holds the conversation c8
+    When the person lists the conversations in the mail client m1 with the folder f1
+    Then the mail client service returns the subject s1
+    And the conversation c1 has the subject s1
+    And the mail client service returns the subject s2
+    And the conversation c2 has the subject s2
+    And the mail client service returns the last message l1
+    And the conversation c3 has the last message l1
+    And the mail client service returns the last message l2
+    And the conversation c4 has the last message l2
+    And the mail client service returns the status of the conversation c5
+    And the mail client service returns the status of the conversation c6
+    And the mail client service returns the progress of the conversation c7
+    And the mail client service returns the progress of the conversation c8
+
+  @g20 @r20
+  Scenario: Listing a folder that holds no conversation returns none
+    Given a folder f1
+    And the folder f1 holds no conversation
+    And a mail client m1
+    When the person lists the conversations in the mail client m1 with the folder f1
+    Then the mail client service does not return a conversation
+
+  @g21 @r21
+  Scenario: Listing the inbox returns the subject, the last message, the status and the progress of every conversation in no folder
+    Given a mail client m1
+    And a conversation c1
+    And no folder holds the conversation c1
+    And a conversation c2
+    And no folder holds the conversation c2
+    And a conversation c3
+    And no folder holds the conversation c3
+    And a conversation c4
+    And no folder holds the conversation c4
+    And a conversation c5
+    And no folder holds the conversation c5
+    And a conversation c6
+    And no folder holds the conversation c6
+    And a conversation c7
+    And no folder holds the conversation c7
+    And a conversation c8
+    And no folder holds the conversation c8
+    When the person lists the conversations in the mail client m1 without a folder
+    Then the mail client service returns the subject s1
+    And the conversation c1 has the subject s1
+    And the mail client service returns the subject s2
+    And the conversation c2 has the subject s2
+    And the mail client service returns the last message l1
+    And the conversation c3 has the last message l1
+    And the mail client service returns the last message l2
+    And the conversation c4 has the last message l2
+    And the mail client service returns the status of the conversation c5
+    And the mail client service returns the status of the conversation c6
+    And the mail client service returns the progress of the conversation c7
+    And the mail client service returns the progress of the conversation c8

@@ -111,5 +111,33 @@ def test_up_and_down_keep_moving_between_conversations_in_the_list(client, tmp_p
 
 
 def test_the_shortcuts_stay(client):
-    *focused, _ = run(client, "ctrl+r", "ctrl+l", "ctrl+n")
-    assert focused == ["message", "conversations", "subject"]
+    *focused, _ = run(client, "ctrl+r", "ctrl+l", "ctrl+n", "ctrl+f")
+    assert focused == ["message", "conversations", "subject", "folder"]
+
+
+def test_left_and_right_move_to_and_from_the_folders(client):
+    *focused, _ = run(client, "left", "right", "right", "left", "left")
+    assert focused == ["folders", "conversations", "subject", "conversations", "folders"]
+
+
+def test_the_folders_list_the_inbox_first_and_opening_one_lists_its_conversations(client, tmp_path):
+    import conversation_store
+    for subject in ("one", "two", "three"):
+        conversation_store.start(tmp_path, subject)
+    conversation_store.file(tmp_path, "2", "Work")
+    seen = {}
+
+    async def go():
+        app = client()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            seen["folders"] = [str(w.visual).strip() for w in app.query(".folder-line")]
+            seen["inbox"] = [str(w.visual).strip() for w in app.query(".subject-line")]
+            for key in ("left", "down", "enter"):
+                await pilot.press(key)
+                await pilot.pause()
+            seen["work"] = [str(w.visual).strip() for w in app.query(".subject-line")]
+            seen["focused"] = app.focused.id
+    asyncio.run(go())
+    assert seen == {"folders": ["Inbox", "Work"], "inbox": ["one", "three"], "work": ["two"],
+                    "focused": "conversations"}

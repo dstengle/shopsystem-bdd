@@ -36,3 +36,6 @@ module: conversations
 - **idle** (noun) → value conversation.progress idle. No answer is on its way in the conversation.
 - **fail** (verb, action) → operation mail client service.fail. Forms: fails, failed. Redefines: request. Frame: <actor> fails on <message> in <conversation>.
 - **the agent program** (proper noun) → actor the agent program. The program the mail client gives a whole conversation to and that writes its answer.
+- **folder** (noun) → object folder. A name the person files conversations under, to keep them apart from the conversations filed under another name.
+- **file** (verb, action) → operation mail client service.file. Forms: files, filed. Frame: <actor> files <conversation> in <mail client>.
+- **list** (verb, action) → operation mail client service.list. Forms: lists, listed. Frame: <actor> lists the conversations in <mail client>.

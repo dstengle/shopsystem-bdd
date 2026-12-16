@@ -3,7 +3,9 @@ the conversation's id, holding `subject.txt` and a file a message, `<nnn>-<autho
 written, so a conversation reads as plain text without the program. The author is `person` or `agent`. The ids of the
 conversations `unread` are kept one a line in `unread.txt` beside them; every other conversation is `read`. Those
 an answer is on its way to (their progress `answering`) are kept likewise in `answering.txt`, every other one `idle`,
-and the reason the agent program failed on a conversation's last message, a line `<id> <reason>`, in `failed.txt`."""
+and the reason the agent program failed on a conversation's last message, a line `<id> <reason>`, in `failed.txt`. The folders the person
+files conversations in are kept one a line, in the order made, in `folders.txt`, and the folder each conversation is
+in, a line `<id> <folder>`, in `filed.txt`; a conversation with no line there is in no folder, in the inbox."""
 from pathlib import Path
 
 FOLDER = "conversations"
@@ -11,6 +13,8 @@ SUBJECT = "subject.txt"
 UNREAD = "unread.txt"
 ANSWERING = "answering.txt"
 FAILED = "failed.txt"
+FOLDERS = "folders.txt"
+FILED = "filed.txt"
 
 
 class Unknown(Exception):
@@ -135,6 +139,50 @@ def fail(root, conversation, reason):
 def failure(root, conversation):
     """The reason the agent program failed on the conversation's last message, or None."""
     return next((text for n, text in _lines(root, FAILED) if n == str(conversation)), None)
+
+
+class NoFolder(ValueError):
+    """A conversation is filed with no folder's name."""
+
+
+def folders(root):
+    """The name of every folder made, in the order made, kept one a line in `folders.txt`."""
+    path = _home(root) / FOLDERS
+    return [line.strip() for line in path.read_text().splitlines() if line.strip()] if path.is_file() else []
+
+
+def make(root, name):
+    """Make the folder `name`, unless it is made already."""
+    name = " ".join(str(name or "").split())
+    if not name:
+        raise NoFolder("a folder needs a name")
+    if name not in folders(root):
+        _home(root).mkdir(parents=True, exist_ok=True)
+        (_home(root) / FOLDERS).write_text("".join(n + "\n" for n in folders(root) + [name]))
+    return name
+
+
+def file(root, conversation, name):
+    """Keep the conversation in the folder `name`, made by filing into it, and in no other folder; its folder."""
+    _folder(root, conversation)
+    if not " ".join(str(name or "").split()):
+        raise NoFolder("filing a conversation needs a folder: name the folder to file it in")
+    name = make(root, name)
+    _keep_line(root, FILED, conversation, name)
+    return name
+
+
+def folder(root, conversation):
+    """The folder the conversation is in, or None when it is in no folder (in the inbox)."""
+    _folder(root, conversation)
+    return next((name for n, name in _lines(root, FILED) if n == str(conversation)), None)
+
+
+def in_folder(root, name):
+    """The (id, subject) of every conversation in the folder `name`, or with None of every one in no folder, oldest
+    first."""
+    filed = dict(_lines(root, FILED))
+    return [(n, s) for n, s in listed(root) if filed.get(n) == name]
 
 
 def transcript(root, conversation):
