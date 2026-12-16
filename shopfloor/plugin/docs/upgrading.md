@@ -61,6 +61,15 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.79 to 0.80
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**A ready item is built only with your go-ahead (0.80.0).** `shop work batch start` now leaves out each ready item that has neither its own go-ahead (`shop work go-ahead <item>`) nor a product feature marked for implementation (`shop spec mark feature <id>`), naming the command that lets it in; starting an epic is no go-ahead.
+
+**An idea is refined before it is shaped (0.80.0).** A new status, `refined`, sits between `idea` and `shaped`: `shop work shape` now takes a refined item, so an idea is refined first with `shop work refine <item> --note "<the context>"`.
+
 ## From 0.78 to 0.79
 
 Run `shop tools install` if LangGraph is not installed: without it no batch can be run, since the batch workflow it fell back to is retired. A script or skill of your own that calls `shop work batch advance`, `shop work batch next` or `work batch run --graph-runner` is changed to call `shop work batch run <batch>`.
