@@ -5,8 +5,13 @@ the Thens read off what it returns.
 Beside the attempts a scenario names, each arm is given enough of the same standard task that no verdict is
 inconclusive without the rule the scenario is of: the baseline's all passed at $0.50 and 60 s, the variation's all
 passed at $0.10 and 120 s, so quality holds, cost is better and duration worse (`SETTLED`). The attempts a scenario
-names are the variation's."""
+names are the variation's.
+
+An evaluation run (evaluations.run is withheld from the CLI too) is run.py's, in this process: its steps are
+evaluation_runs'."""
 import pytest
+from evaluation_runs import *  # noqa: F403 (the steps of evaluations.run, and linked)
+from evaluation_runs import linked, run_result
 from pytest_bdd import given, parsers, scenarios, then, when
 
 import measure_evaluation
@@ -16,17 +21,16 @@ scenarios("evaluations.feature")
 ENOUGH, SEED, MARGIN = 20, 7, 20
 FIGURES = {"baseline": {"cost": 0.5, "seconds": 60.0}, "variation": {"cost": 0.1, "seconds": 120.0}}
 SETTLED = {"quality": "holds", "cost": "better", "duration": "worse"}
-KINDS = "variation|evaluation|baseline|standard task|arm|attempt|verdict|question|hidden check"
+KINDS = "variation|evaluation|baseline|standard task|arm|attempt|verdict|question|hidden check|batch|run log|node run" \
+        "|cost|session|duration|token|toolchain|agent process|budget|spend limit|time limit|plan|difference|try" \
+        "|transcript|checkout"
+SUBJECTS = "evaluation|standard task|arm|attempt|batch|run log|node run|agent process|plan|transcript"
 
 
 @pytest.fixture
 def world():
-    return {"kinds": {}, "facts": [], "states": {}, "returned": [], "measures": {}}
-
-
-def linked(w, subject, kind, positive=True):
-    """The things of `kind` a Given says `subject` has, holds, calls for or meets."""
-    return [o for s, o, said in w["facts"] if s == subject and said == positive and w["kinds"].get(o) == kind]
+    return {"kinds": {}, "facts": [], "states": {}, "returned": [], "measures": {}, "batches": {}, "held": {},
+            "transcripts": {}}
 
 
 def made(ident, arm, **more):
@@ -61,17 +65,21 @@ def a_thing(world, kind, name):
     world["kinds"][name] = kind
 
 
-@given(parsers.re(r"^the (?P<kind>evaluation|standard task|arm|attempt) (?P<s>\w+) "
-                  r"(?P<verb>has|holds|calls for|meets|does not have) the (?P<other>[a-z ]+) (?P<o>\w+)$"))
+@given(parsers.re(r"^the (?P<kind>%s) (?P<s>\w+) (?P<verb>has|holds|calls for|meets|exceeds|escapes|does not have) "
+                  r"the (?P<other>[a-z ]+) (?P<o>\w+)$" % SUBJECTS))
 def a_fact(world, kind, s, verb, other, o):
     assert world["kinds"][s] == kind and world["kinds"][o] == other
     world["facts"].append((s, o, verb != "does not have"))
 
 
-@given(parsers.re(r"^the (?:standard task|attempt) (?P<s>\w+) (?:calls for no question|meets no hidden check)$"))
-def no_fact(world, s):
-    """Names no second thing, and is no fact: the absence of one."""
+@given(parsers.re(r"^the (?:standard task|attempt) (?P<s>\w+) (?P<absent>calls for no question|meets no hidden check"
+                  r"|has no try|has no question|exceeds no spend limit)$"))
+def no_fact(world, s, absent):
+    """Names no second thing, and is no fact: the absence of one. An attempt of a run that meets no hidden check is
+    given a check it fails (`unmet`)."""
     assert s in world["kinds"]
+    if absent == "meets no hidden check":
+        world["unmet"] = True
 
 
 @given(parsers.re(r"^the state of the attempt (?P<a>\w+) is `(?P<state>[a-z ]+)`$"))
@@ -120,6 +128,9 @@ def sets_standing(world, said, v, value):
 
 @then(parsers.re(r"^the evaluations service sets the result of the attempt (?P<a>\w+) to `(?P<value>[a-z ]+)`$"))
 def sets_result(world, a, value):
+    if "home" in world:       # of an evaluation run
+        assert run_result(world, a) == value
+        return
     found = world["found"]
     assert [x["result"] for x in found["attempts"] if x["attempt"] == a] == [value], found
 
