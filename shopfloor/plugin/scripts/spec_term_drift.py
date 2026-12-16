@@ -74,7 +74,8 @@ def followed(root, prefixes):
     for folder, _, files in _walk(lay) if pending else ():
         for name in (f for f in files if f.endswith(TEXTS)):
             try:
-                text = open(os.path.join(folder, name), encoding="utf-8", errors="ignore").read()
+                with open(os.path.join(folder, name), encoding="utf-8", errors="ignore") as handle:
+                    text = handle.read()
             except OSError:
                 continue
             for p in [p for p, pattern in pending.items() if pattern.search(text)]:
