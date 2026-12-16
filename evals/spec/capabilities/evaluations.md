@@ -8,7 +8,7 @@ module: evaluations
 specifies: service evaluations
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r25, r26, r27, r28, r29]
 ---
 
 # Evaluations
@@ -85,4 +85,19 @@ What an evaluation says of a variation: compared with its baseline by quality, c
 
 ### [g24] An agent past its time limit is killed
 - [r24] While a standard task of an evaluation has a time limit and an attempt of the standard task has an agent process and the agent process exceeds the time limit, when the person runs the evaluation, the evaluations service shall set the ending of the agent process to `killed`.
+
+### [g25] An attempt of a task with a graph node runs that node alone for its batch through the shop program
+- [r25] While a standard task of an evaluation has a graph node and an attempt of the standard task exceeds no spend limit, when the person runs the evaluation, the shop program shall run the graph node for the batch of the attempt.
+
+### [g26] The agent model and the agent effort of an attempt come from the node runs of its run log
+- [r26] While the run log of the batch of an attempt of an evaluation holds a node run and the node run has an agent model and the node run has an agent effort, when the person runs the evaluation, the evaluations service shall keep the agent model in the attempt and keep the agent effort in the attempt.
+
+### [g27] An attempt whose reply is not done and asks no question is broken
+- [r27] While an attempt of an evaluation has a try whose provider is `answered` and the attempt has a reply whose outcome is not `done` and the attempt has no question, when the person runs the evaluation, the evaluations service shall set the state of the attempt to `broken`.
+
+### [g28] A node task built with no question is finished by the shop program, its acceptance kept
+- [r28] While the unit of a standard task of an evaluation is `node` and an attempt of the standard task has a reply whose outcome is `done` and the attempt has no question, when the person runs the evaluation, the shop program shall finish the batch of the attempt.
+
+### [g29] The acceptance of the batch of an attempt is kept in the attempt
+- [r29] While the batch of an attempt of an evaluation has an acceptance, when the person runs the evaluation, the evaluations service shall keep the acceptance in the attempt.
 
