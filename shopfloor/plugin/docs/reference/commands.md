@@ -1728,6 +1728,12 @@ Synopsis: `shop spec check [--json] [--limit LIMIT] [--item b<n>]`
   reported: no `v_s3` of a group the item applies (its scenarios), no `v_a5` of a requirement it applies (the adapter
   contract's annotations); every other violation of its lines is, and fails the check.
 
+In a context with a domain model it warns of a vocabulary drifting from the rest of the spec: an object of the model
+no noun entry means (`w_unnamed_object`), a definition that says only where a file lives (`w_location_definition`),
+a definition naming an id form, as `i<n>`, that no id of the context follows (`w_unseen_id_form`), and a term a
+design-decision lists under its `revises:` field whose entry was last committed before the design-decision was
+(`w_unrevised_term`): write the entry again to clear it.
+
 ```console
 $ shop spec check
 warning w_example  a requirement holds example data: a code or quoted string that names no declared constant  (41)
