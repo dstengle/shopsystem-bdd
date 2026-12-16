@@ -60,7 +60,8 @@ contract:
     no feature file: generate
     removes it ('removed features/<c>.feature') and --check names it while it
     exists. --preview <file>
-    prints the feature of a draft capability file and writes nothing.
+    prints the feature of a draft capability file and writes nothing; of a
+    capability whose every line is retired it prints nothing.
   - vocab prints the step vocabulary: each function of the step grammar 4
     with its type. vocab --check [--tests DIR] [<feature>...] imports DIR's
     world_*.py and *_handlers*.py and exits 1 naming each step of the
@@ -92,7 +93,6 @@ def cmd_generate(args):
     """`features generate`: write, check or preview the features of codified service capabilities (§13.4)."""
     import features_generate
     import features_vocab4
-    import spec_derive_scenarios
     import spec_held
     import spec_read
     root = args.root
@@ -101,11 +101,10 @@ def cmd_generate(args):
     def service(path):
         return frontmatter(read(path))[0].get("group") == "service"
     def retired(path):     # with no group and no requirement an aggregate gives (i1600)
-        cap = spec_read.capability(path)
-        return not cap.groups and bool(cap.retired) and not spec_derive_scenarios.of(root, cap.name)
+        return features_generate.retired(root, path)
     try:
-        if args.preview:
-            sys.stdout.write(features_generate.generate(root, args.preview))
+        if args.preview:     # a capability whose every line is retired previews as nothing (i1664)
+            sys.stdout.write("" if retired(args.preview) else features_generate.generate(root, args.preview))
             return 0
         for name in args.names:
             path = os.path.join(caps, "%s.md" % name)

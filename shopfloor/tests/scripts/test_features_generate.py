@@ -14,7 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cpu_budget
 import shop_run
 import toolchain
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FEATURES = plugin_home.script("features")
@@ -212,6 +212,17 @@ def test_a_service_capability_with_no_group_has_no_feature(repo):
     assert "removed features/x.feature" in done.stdout
     assert not (repo / "features" / "x.feature").exists()
     assert features(repo, "generate", "--check", "x").returncode == 0
+
+
+def test_preview_of_a_capability_whose_every_line_is_retired_prints_nothing(repo):
+    """i1664: `--preview`, which a batch's apply runs, writes no feature where `generate` writes none."""
+    cap = layout.located(repo).capability("x")
+    cap.write_text(
+        "---\nid: capability/example.org/fixture/x\ntitle: X\nnarrator: the person\ngroup: service\n"
+        "language: codified-2\nrests_on: []\nretired: [r1]\n---\n\n# X\n\n## Purpose\nRetired.\n\n## Behaviour\n")
+    done = features(repo, "generate", "--preview", str(cap))
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == ""
 
 
 def test_a_requirement_that_does_not_parse_is_refused_naming_it(tmp_path):

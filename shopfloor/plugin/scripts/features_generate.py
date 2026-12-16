@@ -83,6 +83,14 @@ def generate(root, path, skipped=None):
     return "\n".join(out) + "\n"
 
 
+def retired(root, path):
+    """Whether the capability file is one whose every line is retired, which has no feature (plan 9, D4): no group,
+    ids in its `retired:` and no requirement an aggregate gives it (i1600); `generate`, `--check` and `--preview`
+    alike write none of it (i1664)."""
+    cap = spec_read.capability(path)
+    return not cap.groups and bool(cap.retired) and not spec_derive_scenarios.of(root, cap.name)
+
+
 def scenario_four(root, ctx, cap, group, skipped=None):
     """A codified-2 group's scenarios (features_generate4), one a case of its `or` boxes, or None."""
     refused(ctx, cap, group)
