@@ -109,7 +109,7 @@ def committed(step):
 
 def sets(step):
     """sets the status of the item i1 to `ready`; sets the language of the capability c1 (or of `universal`) to
-    `codified-2` in the item's block for it, and its own file still `codified-1`."""
+    `codified-2` in the item's block for it, and its own file still `codified-1` (or with no language, i1665)."""
     value = step.values[0].strip("`")
     if step.nps[0].startswith("the status of the item "):
         _done(step)
@@ -118,6 +118,9 @@ def sets(step):
     capability = step.context["line"]["recodified"]
     assert re.match(r"\nlanguage: %s$" % value, _block(_requirements(step), capability), re.MULTILINE), step.text
     own = "spec/universal.md" if capability == "universal" else "spec/capabilities/%s.md" % capability
+    if step.context.get("languageless"):
+        assert not re.search(r"(?m)^language:", (step.repo / own).read_text()), own
+        return
     assert "language: codified-1" in (step.repo / own).read_text(), own
 
 
