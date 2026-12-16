@@ -110,23 +110,6 @@ Feature: Applying
     Then the specification service keeps the adapter contract a1
     And the specification service does not keep the operation table o2
 
-  @g12 @r12
-  Scenario: An item applied whose model line specifies a new operation with no table keeps a table of it
-    Given a model line m1
-    And an item i1
-    And the item i1 holds the model line m1
-    And an operation o1
-    And the model line m1 specifies the operation o1
-    And this domain model does not hold the operation o1
-    And the item i1 holds no operation table of the operation o1
-    And a specification s1
-    And an operation table o2
-    And an adapter contract a1
-    When the batches service applies the item i1 to the specification s1
-    Then the operation o1 has the operation table o2
-    And the specification service keeps the adapter contract a1
-    And the adapter contract a1 holds the operation table o2
-
   @g13 @r13
   Scenario: An item applied that holds an operation table beside its requirements keeps it in the adapter contract
     Given an operation table o1
@@ -643,3 +626,38 @@ Feature: Applying
     And the capability c1 has the feature f1
     When the batches service applies the item i1 to the specification s1
     Then the specification service does not keep the feature f1
+
+  @g77 @r77
+  Scenario: An item applied in a bounded context with a command line keeps a table of each operation it adds in the adapter contract
+    Given the cli of this bounded context is `present`
+    And a model line m1
+    And an item i1
+    And the item i1 holds the model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And this domain model does not hold the operation o1
+    And the item i1 holds no operation table of the operation o1
+    And a specification s1
+    And an operation table o2
+    And an adapter contract a1
+    When the batches service applies the item i1 to the specification s1
+    Then the operation o1 has the operation table o2
+    And the specification service keeps the adapter contract a1
+    And the adapter contract a1 holds the operation table o2
+
+  @g78 @r78
+  Scenario: An item applied in a bounded context with no command line writes no table of its operations into an adapter contract
+    Given the cli of this bounded context is `absent`
+    And a model line m1
+    And an item i1
+    And the item i1 holds the model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And this domain model does not hold the operation o1
+    And a specification s1
+    And an adapter contract a1
+    And an operation table o2
+    And the operation o1 has the operation table o2
+    And the adapter contract a1 holds the operation table o2
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service does not keep the adapter contract a1

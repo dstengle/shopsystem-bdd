@@ -3217,3 +3217,21 @@ shall [x2: agent the person (constant), x3: specification "the specification of 
     fail(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x1)
 ```
+
+## r225
+From: i1668 r225.
+
+```reading
+While the cli of this bounded context is `absent` and the domain model holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x2: domain model "the domain model of this bounded context" (indexical), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x3: operation]
+    cli(x1) = `absent`
+    in(x3, x2)
+    not [x4: adapter contract, x5: operation table]
+      of(x5, x3)
+      in(x5, x4)
+  when
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    complete(e2, subject: x8, object: x9)
+```

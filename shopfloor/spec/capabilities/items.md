@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133]
 unbuilt: []
 ---
 
@@ -366,9 +366,6 @@ declined, withdrawn, answered and listed.
 ### [g132] A readied item's group that reaches an outcome of an operation's graph and joins no operation is refused, naming the group and the graph declaration
 - [r132] While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
 
-### [g133] An item whose model line adds an operation it neither exposes nor withholds is not readied
-- [r133] While an item is `shaped` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation and the item does not hold the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
-
 ### [g135] A readied item's line that an If line takes precedence over is named with every If line over it
 - [r135] While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement overrides another requirement and the requirement is in the item, when the person readies the item, the backlog service shall name the requirement and every requirement that overrides the requirement and complete the request.
 
@@ -464,4 +461,10 @@ declined, withdrawn, answered and listed.
 
 ### [g166] A shaped item whose only line is an upstream entry is readied
 - [r166] While an item is `shaped` and the item holds an upstream entry and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [g167] An item whose model line adds an operation it neither exposes nor withholds is not readied, in a bounded context with a command line
+- [r167] While an item is `shaped` and the cli of this bounded context is `present` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation and the item does not hold the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+
+### [g168] In a bounded context with no command line, an item whose model line adds an operation is readied with no table and no withholding
+- [r168] While an item is `shaped` and the item meets the readiness bar and the cli of this bounded context is `absent` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 

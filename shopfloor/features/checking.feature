@@ -2091,3 +2091,12 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the capability c1
+
+  @g225 @r225
+  Scenario: In a bounded context with no command line, an operation needs no table in a CLI adapter contract
+    Given the cli of this bounded context is `absent`
+    And an operation o1
+    And this domain model holds the operation o1
+    And no adapter contract holds an operation table of the operation o1
+    When the person validates this specification
+    Then the specification service completes this request

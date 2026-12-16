@@ -149,28 +149,6 @@ shall [x3: service the batches service (constant), x5: service the specification
       keep(e3, subject: x5, object: x7)
 ```
 
-## r12
-From: b872 r12.
-
-```reading
-While an item holds a model line and the model line specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation, when the batches service applies the item to a specification, the specification service shall keep an adapter contract that holds an operation table of the operation.
-shall [x4: domain model "the domain model of this bounded context" (indexical), x6: service the batches service (constant), x8: service the specification service (constant)]
-  while [x1: item, x2: model line, x3: operation]
-    in(x2, x1)
-    specify#2(subject: x2, object: x3)
-    not
-      in(x3, x4)
-    not [x5: operation table]
-      of(x5, x3)
-      in(x5, x1)
-  when [x7: specification]
-    request(e1, specification.apply, subject: x6, object: x1, to: x7)
-  response [x9: adapter contract, x10: operation table]
-    of(x10, x3)
-    in(x10, x9)
-    keep(e2, subject: x8, object: x9)
-```
-
 ## r13
 From: b872 r13.
 
@@ -866,4 +844,48 @@ shall [x5: service the batches service (constant), x7: service the specification
     not [x8: feature]
       of(x8, x1)
       keep(e2, subject: x7, object: x8)
+```
+
+## r77
+Retires: r12. From: i1668 r77.
+
+```reading
+While the cli of this bounded context is `present` and an item holds a model line and the model line specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation, when the batches service applies the item to a specification, the specification service shall keep an adapter contract that holds an operation table of the operation.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: domain model "the domain model of this bounded context" (indexical), x7: service the batches service (constant), x9: service the specification service (constant)]
+  while [x2: item, x3: model line, x4: operation]
+    cli(x1) = `present`
+    in(x3, x2)
+    specify#2(subject: x3, object: x4)
+    not
+      in(x4, x5)
+    not [x6: operation table]
+      of(x6, x4)
+      in(x6, x2)
+  when [x8: specification]
+    request(e1, specification.apply, subject: x7, object: x2, to: x8)
+  response [x10: adapter contract, x11: operation table]
+    of(x11, x4)
+    in(x11, x10)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r78
+From: i1668 r78.
+
+```reading
+While the cli of this bounded context is `absent` and an item holds a model line and the model line specifies an operation and the domain model does not hold the operation, when the batches service applies the item to a specification, the specification service shall keep no adapter contract that holds an operation table of the operation.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: domain model "the domain model of this bounded context" (indexical), x6: service the batches service (constant), x8: service the specification service (constant)]
+  while [x2: item, x3: model line, x4: operation]
+    cli(x1) = `absent`
+    in(x3, x2)
+    specify#2(subject: x3, object: x4)
+    not
+      in(x4, x5)
+  when [x7: specification]
+    request(e1, specification.apply, subject: x6, object: x2, to: x7)
+  response
+    not [x9: adapter contract, x10: operation table]
+      of(x10, x4)
+      in(x10, x9)
+      keep(e2, subject: x8, object: x9)
 ```

@@ -668,6 +668,9 @@ the context request `.shop/requests/q1.md` holds:
 ### [g224] the check fails a capability with no language, naming its recodification in an item
 - [r224] While a capability has no language, if the person validates this specification, then the specification service shall fail the check and name the capability.
 
+### [g225] In a bounded context with no command line, an operation needs no table in a CLI adapter contract
+- [r225] While the cli of this bounded context is `absent` and the domain model holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
