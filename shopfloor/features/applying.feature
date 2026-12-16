@@ -630,3 +630,16 @@ Feature: Applying
     When the batches service applies the item i1 to the specification s1
     Then this bounded context holds the upstream entry u1
     And the specification service keeps the upstream entry u1
+
+  @g76 @r76
+  Scenario: An item applied that retires every requirement of a capability keeps no feature of the capability
+    Given a requirement id r1
+    And a capability c1
+    And the capability c1 holds the requirement id r1
+    And an item i1
+    And the item i1 holds the requirement id r1
+    And a specification s1
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service does not keep the feature f1

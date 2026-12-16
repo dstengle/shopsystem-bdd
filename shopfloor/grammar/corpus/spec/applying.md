@@ -847,3 +847,23 @@ shall [x3: service the batches service (constant), x5: service the specification
     in(x2, x6)
     keep(e2, subject: x5, object: x2)
 ```
+
+## r76
+From: i1664 r76.
+
+```reading
+While a capability holds a requirement id and an item holds every requirement id that the capability holds, when the batches service applies the item to a specification, the specification service shall keep no feature of the capability.
+shall [x5: service the batches service (constant), x7: service the specification service (constant)]
+  while [x1: capability, x2: requirement id, x3: item]
+    in(x2, x1)
+    every [x4: requirement id]
+      in(x4, x1)
+      scope
+        in(x4, x3)
+  when [x6: specification]
+    request(e1, specification.apply, subject: x5, object: x3, to: x6)
+  response
+    not [x8: feature]
+      of(x8, x1)
+      keep(e2, subject: x7, object: x8)
+```
