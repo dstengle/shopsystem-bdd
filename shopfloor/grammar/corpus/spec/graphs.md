@@ -956,3 +956,17 @@ shall [x1: agent the person (constant), x4: service the specification service (c
   response
     request(e2, graph runner.run node, subject: x4, object: x2, for: x3)
 ```
+
+## r84
+From: i1659 r84.
+
+```reading
+When the graph runner completes the request to run a graph node for a request, the specification service shall return the node run.
+shall [x1: service the graph runner (constant), x5: service the specification service (constant)]
+  when [x2: request, x3: graph node, x4: request]
+    request(x2, graph runner.run node, object: x3, for: x4)
+    complete(e1, subject: x1, object: x2)
+  response [x6: node run]
+    of(x6, x3)
+    return(e2, subject: x5, object: x6)
+```
