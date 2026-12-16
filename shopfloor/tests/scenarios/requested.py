@@ -195,16 +195,12 @@ def lookup_key(handlers, template, term):
 
 
 def _spell(np, operation, absent=()):
-    """A parameter named by a Then ("the tier") as its option ("the `--tier` option"); a thing of a parameter's kind
-    ("the line reason l1") so only when the request was made without that parameter."""
-    found = re.fullmatch(r"(?:the|a|an) (.+?)( [a-z]+\d+)?", np or "")
-    if not operation or found is None or found.group(2) and found.group(1) not in absent:
+    """A parameter named by a Then as its option, over the operation's service's operations (requested_words.spell)."""
+    if not operation:
         return np
     service = operation.split(".")[0]
-    ops = [contract().operations[operation]] + [o for i, o in contract().operations.items()
-                                                if i.split(".")[0] == service and i != operation]
-    param = next((o.parameters[found.group(1)] for o in ops if found.group(1) in o.parameters), None)
-    return "the `%s` option" % param.option if param is not None and param.option else np
+    return W.spell(np, [contract().operations[operation]] + [o for i, o in contract().operations.items()
+                                                         if i.split(".")[0] == service and i != operation], absent)
 
 
 # the operations whose request the handlers took as an event (the person merges the pull request on the host)

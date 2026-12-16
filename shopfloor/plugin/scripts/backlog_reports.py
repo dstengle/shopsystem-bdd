@@ -3,7 +3,8 @@ of both. A report is an issue of the plugin's repository, reached through the is
 exchange (request_gh, `$SHOPSYSTEM_WORK_GH`; decision 0175): the item names it by its URL under `reports:`
 (backlog_items), and the report's record names the item by a comment on its issue whose mark says `linked` or
 `unlinked` and the item's id, the last such comment of the item saying which holds (`refers`). An item that does
-not exist is refused, naming it, before the issue is read (r85)."""
+not exist is refused, naming it, before the issue is read (r85). `work link request` names the job-thread of a
+request kept with none (request_moves.link_thread, context-requests r63)."""
 import json
 import re
 
@@ -89,6 +90,9 @@ def add_parsers(sub):
     q.add_argument("--item", required=True, help="the item, b<n>")
     q.add_argument("--report", required=True, help="the report: its issue's URL, or its number on the plugin's "
                    "repository")
+    q = what.add_parser("request", help="name the job-thread a request kept with none is part of (its part_of)")
+    q.add_argument("request", help="the request, q<n>")
+    q.add_argument("--thread", required=True, help="the job-thread, job-thread/<name>")
     p = sub.add_parser("unlink", help="take the link between an item and a report out of both")
     p.add_argument("--item", required=True, help="the item, b<n>")
     p.add_argument("--report", required=True, help="the report: its issue's URL, or its number on the plugin's "
@@ -96,6 +100,11 @@ def add_parsers(sub):
 
 
 def cmd_link(args):
+    if args.link == "request":      # `work link request` (context-requests r63, i1662)
+        import request_moves
+        request_moves.link_thread(args.root, args.request, args.thread)
+        print("%s is part of %s" % (args.request, args.thread.strip()))
+        return 0
     item, url = link(args.root, args.item, args.report)
     print("%s refers to the report %s" % (label(item), url))
     return 0

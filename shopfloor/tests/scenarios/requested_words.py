@@ -92,3 +92,18 @@ def runs_text(call, chosen):
     things = [m.group(0) for m in re.finditer(r"\bthe (?:[a-z-]+ ){0,2}?[a-z-]+ [a-z]+\d+\b", call.text)
               if not subject.endswith(m.group(0))]
     return "%s runs %s%s" % (subject, chosen, " on " + " and ".join(things) if things else "")
+
+
+def spell(np, ops, absent=()):
+    """A parameter named by a Then ("the tier") as its option ("the `--tier` option"), its parameter one of `ops`'
+    (the operation requested first, then its service's others); a thing of a parameter's kind ("the line reason l1")
+    so only when the request was made without that parameter, or without another parameter of the operation that the
+    same option gives ("the job-thread j1", `--thread`, of a request made without a thread, i1662)."""
+    found = re.fullmatch(r"(?:the|a|an) (.+?)( [a-z]+\d+)?", np or "")
+    param = found and next((o.parameters[found.group(1)] for o in ops if found.group(1) in o.parameters), None)
+    if not param or not param.option:
+        return np
+    gone = {ops[0].parameters[a].option for a in absent if a in ops[0].parameters}
+    if found.group(2) and found.group(1) not in absent and param.option not in gone:
+        return np
+    return "the `%s` option" % param.option

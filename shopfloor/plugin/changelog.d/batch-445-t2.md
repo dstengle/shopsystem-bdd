@@ -1,0 +1,1 @@
+- `work link request <q> --thread job-thread/<name>` names the job-thread of a request kept with none, so `spec check`'s v17 passes it; `work request` with no origin, no job-thread and no request it is raised for is refused, naming the job-thread (i1662).

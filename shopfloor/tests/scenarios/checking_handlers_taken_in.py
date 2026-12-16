@@ -4,7 +4,8 @@ of one this bounded context asked of an upstream, resolved to the upstream's lin
 written at the When: its index, whose id is this bounded context (the request's upstream in g218, its asker in g219),
 and the context request the given block holds, under each section `work sync` writes that the block does not. The
 When runs `spec check`; the Then reads that no row under the group's rule (`v17`, `v3`) names the request, and that
-the request was read (no file problem names it)."""
+the request was read (no file problem names it). Its r220 scenario (i1662), with no given block: a request this
+context raised as part of the job-thread j1, with no origin and raised for no request."""
 import re
 import sys
 from pathlib import Path
@@ -12,8 +13,13 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g218": ("v17", "upstream"), "g219": ("v3", "asker")}     # its rule, and which side is this context
+GROUPS = {"g218": ("v17", "upstream"), "g219": ("v3", "asker"),
+          "g220": ("v17", "upstream")}     # its rule, and which side is this context
 STATE = "taken_in"
+# r220 (i1662): a request this context raised as part of a job-thread, with no origin and raised for no request
+THREADED = ("---\nid: request/missingmass.io/shopsystem/shopsystem-bdd/q1\nkind: request\nasker: internal\n"
+            "upstream: bounded-context/missingmass.io/shopsystem/shopsystem-bdd\npart_of: job-thread/example.org/prod/j1\n"
+            "status: open\nturn: upstream\n---\n")
 INDEX = ("---\nid: %s\nkind: bounded-context\ntitle: Upstream\nlanguage: codified-2\nimports: []\n---\n\n"
          "# Upstream\n\nA context another context asks on its thread.\n")
 SECTIONS = ("Ask", "Lines", "Questions", "Answers", "Outcomes", "Resolution", "Comments")
@@ -53,8 +59,9 @@ def given(step):
 def runs(step):
     if not mine(step) or step.term != "`spec check`":
         return False
-    world = step.context[STATE]
     lay = layout.located(step.repo)
+    world = step.context.setdefault(STATE, {"path": lay.relative(lay.requests / "q1.md"), "text": THREADED,
+                                            "group": group(step)})
     lay.spec.mkdir(parents=True, exist_ok=True)
     side = GROUPS[world["group"]][1]
     this = re.search(r"(?m)^%s: (\S+)$" % side, world["text"]).group(1)
