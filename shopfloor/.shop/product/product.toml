@@ -33,6 +33,11 @@ actors = ["the product owner"]
 statement = "When a new screen or flow is proposed, the product owner wants to try it as a run before it is built, so they can change it while a change is still cheap."
 needs = []
 
+[jobs."weigh-sound-options-with-reasons"]
+actors = ["the product owner"]
+statement = "When a screen's look or flow is to be decided, the product owner wants two or three sound options put to them, each with its reason, so they can pick one knowing what each gives up."
+needs = []
+
 [features."see-the-current-batch"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
