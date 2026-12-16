@@ -4384,3 +4384,94 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     request(e2, backlog.allocate, subject: x14, object: x7)
 ```
+
+## r485
+From: b1027 r485.
+
+```reading
+While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name, when the person opens a batch, the batches service shall keep a workspace of the batch that has a workspace name that holds the context name.
+shall [x4: repository "the repository the request is made in" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: shop file, x3: context folder, x5: context name]
+    count at least 2 [x2: context folder]
+      scope
+        in(x2, x1)
+    in(x4, x3)
+    in(x3, x1)
+    of(x5, x3)
+  when [x7: batch]
+    request(e1, batches.open, subject: x6, object: x7)
+  response [x9: workspace, x10: workspace name]
+    of(x9, x7)
+    in(x5, x10)
+    of(x10, x9)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r486
+From: b1027 r486.
+
+```reading
+While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the context name.
+shall [x4: repository "the repository the request is made in" (indexical), x7: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x10: service the batches service (constant)]
+  while [x1: shop file, x3: context folder, x5: context name, x6: item]
+    count at least 2 [x2: context folder]
+      scope
+        in(x2, x1)
+    in(x4, x3)
+    in(x3, x1)
+    of(x5, x3)
+    status(x6) = `ready`
+    meet#2(subject: x6, object: x7)
+  when [x9: batch]
+    request(e1, batches.open, subject: x8, object: x9)
+  response [x11: task, x12: workspace, x13: workspace name]
+    of(x11, x6)
+    of(x12, x11)
+    in(x5, x13)
+    of(x13, x12)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r487
+From: b1027 r487.
+
+```reading
+While no context folder that holds this repository has a context name, when the person opens a batch, the batches service shall not keep a workspace of the batch that has a workspace name that holds a context name.
+shall [x2: repository "the repository the request is made in" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while
+    not [x1: context folder, x3: context name]
+      in(x2, x1)
+      of(x3, x1)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response
+    not [x7: workspace, x8: workspace name, x9: context name]
+      of(x7, x5)
+      in(x9, x8)
+      of(x8, x7)
+      keep(e2, subject: x6, object: x7)
+```
+
+## r488
+From: b1027 r488.
+
+```reading
+While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.
+shall [x4: repository "the repository the request is made in" (indexical), x9: agent the person (constant), x11: service the backlog service (constant), x12: request "the request the trigger makes" (indexical)]
+  while [x1: shop file, x3: context folder, x5: context name, x6: task, x7: workspace, x8: workspace name]
+    count at least 2 [x2: context folder]
+      scope
+        in(x2, x1)
+    in(x4, x3)
+    in(x3, x1)
+    of(x5, x3)
+    of(x7, x6)
+    in(x4, x7)
+    in(x5, x8)
+    of(x8, x7)
+  if [x10: idea]
+    request(e1, backlog.note idea, subject: x9, object: x10)
+  response
+    refuse(e2, subject: x11, object: x12)
+    name(e3, subject: x11, object: x6)
+```
