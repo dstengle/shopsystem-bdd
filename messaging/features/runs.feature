@@ -1,0 +1,121 @@
+# generated from spec/capabilities/runs.md by features generate; do not edit
+Feature: Runs
+  Narrator: the person
+
+  @g1 @r1
+  Scenario: A message written to a participant in the mail client is kept in its mailbox and the participant is notified
+    Given a conversation c1
+    And a participant p1
+    And the conversation c1 is with the participant p1
+    And a mail client m1
+    And the mail client m1 shows the conversation c1
+    And a message m2
+    When the person writes the message m2 in the mail client m1
+    Then the participant p1 has the mailbox m3
+    And the mailbox m3 holds the conversation c1
+    And the mail client service keeps the conversation c1
+    And the mail client service notifies the participant p1 of the message m2
+
+  @g2 @r2
+  Scenario: The watcher starts a running run on a conversation that holds a message no answer follows
+    Given a message m1
+    And no answer follows the message m1
+    And a conversation c1
+    And the conversation c1 holds the message m1
+    When the watcher starts a run on the conversation c1
+    Then the runs service keeps the run r1
+    And the run r1 is on the conversation c1
+    And the runs service sets the status of the run r1 to `running`
+
+  @g3 @r3
+  Scenario: A second run on a conversation a run is running on is refused, so a message is answered once
+    Given a run r1
+    And a conversation c1
+    And the run r1 is on the conversation c1
+    And the status of the run r1 is `running`
+    When the watcher starts a run on the conversation c1
+    Then the runs service refuses this request
+    And the runs service names the run r1
+
+  @g4 @r4
+  Scenario: A node's response goes to the log of its run
+    Given a node n1
+    And a run r1
+    And the run r1 has the node n1
+    And a message m1
+    And a conversation c1
+    When the node n1 answers the message m1 in the conversation c1
+    Then the run r1 has the log l1
+    And the runs service keeps the node response n2
+    And the log l1 holds the node response n2
+
+  @g6 @r6
+  Scenario: A run started again after a lost run reads the conversation and its branch and retires the lost run's effects
+    Given a run r1
+    And a conversation c1
+    And the run r1 is on the conversation c1
+    And the status of the run r1 is `lost`
+    And a first message f1
+    And the conversation c1 has the first message f1
+    And a last message l1
+    And the conversation c1 has the last message l1
+    And a branch b1
+    And the conversation c1 has the branch b1
+    And an effect e1
+    And the run r1 has the effect e1
+    And an effect e2
+    And the run r1 has the effect e2
+    And an effect e3
+    And the run r1 does not have the effect e3
+    When the watcher starts a run on the conversation c1
+    Then the runs service returns the first message f1
+    And the runs service returns the last message l1
+    And the runs service returns the branch b1
+    And the runs service does not return a node response
+    And the runs service sets the status of the effect e1 to `retired`
+    And the runs service sets the status of the effect e2 to `retired`
+    And the runs service does not set the status of the effect e3 to `retired`
+
+  @g7 @r7
+  Scenario: A run on a conversation with the shop runs in the shop's repository with its skills and live directives
+    Given a conversation c1
+    And the conversation c1 is with the shop
+    And a skill s1
+    And the shop has the skill s1
+    And a skill s2
+    And the shop has the skill s2
+    And a skill s3
+    And the shop does not have the skill s3
+    And a directive d1
+    And the shop has the directive d1
+    And the status of the directive d1 is `live`
+    And a directive d2
+    And the shop has the directive d2
+    And the status of the directive d2 is `live`
+    And a directive d3
+    And the shop has the directive d3
+    And the status of the directive d3 is `dropped`
+    When the watcher starts a run on the conversation c1
+    Then the shop has the repository r1
+    And the runs service keeps the run r2
+    And the repository r1 holds the run r2
+    And the runs service returns the skill s1
+    And the runs service returns the skill s2
+    And the runs service does not return the skill s3
+    And the runs service returns the directive d1
+    And the runs service returns the directive d2
+    And the runs service does not return the directive d3
+
+  @g8 @r8
+  Scenario: No run state is kept in a conversation
+    Given a run state r1
+    And a conversation c1
+    And the conversation c1 holds the run state r1
+    Then the runs service does not keep the run state r1
+
+  @g9 @r9
+  Scenario: No node response is kept in a conversation
+    Given a node response n1
+    And a conversation c1
+    And the conversation c1 holds the node response n1
+    Then the runs service does not keep the node response n1
