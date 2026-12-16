@@ -33,5 +33,8 @@ def test_missing_are_the_requirements_the_probe_found_no_version_of():
 
 def test_a_context_that_holds_no_dependency_file_lacks_nothing(tmp_path, monkeypatch):
     import tools_env
-    monkeypatch.setattr(tools_env, "versions", lambda *a: (_ for _ in ()).throw(AssertionError("probed")))
+    def probed(*_):
+        raise AssertionError("probed")
+
+    monkeypatch.setattr(tools_env, "versions", probed)
     assert context_packages.lacking(tmp_path) is None
