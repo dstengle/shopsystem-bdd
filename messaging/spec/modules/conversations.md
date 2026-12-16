@@ -25,6 +25,10 @@ object conversation kind of file
   relations: has → last message (one, optional)
   attributes: progress: answering | idle
   relations: in → folder (one, optional)
+  relations: has → first message (one)
+  relations: with → participant (many)
+  relations: has → branch (one)
+  relations: holds → node response | run state (many)
 
 object subject kind of text
 
@@ -56,4 +60,43 @@ actor the agent program kind of agent
 object folder kind of text
 
 object new conversation
+
+object participant kind of agent
+  relations: has → mailbox (one); has → repository (one); has → skill (many); has → directive (many)
+
+actor the shop kind of participant
+
+actor the watcher kind of agent
+
+object mailbox
+  relations: holds → conversation (many)
+
+object run
+  attributes: status: running | lost
+  relations: on → conversation (one); in → repository (one); has → run state (one); has → log (one); has → effect (many)
+
+object run state
+
+object log
+  relations: holds → node response (many)
+
+object node kind of agent
+  relations: of → run (one); has → node response (many)
+
+object node response kind of text
+
+object effect
+  attributes: status: pending | retired
+
+object branch kind of text
+
+object first message kind of message
+
+object skill kind of text
+
+object directive kind of text
+  attributes: status: live | dropped
+
+service runs
+  operation start(conversation)  outcomes: done → the run | refused: running run
 ```
