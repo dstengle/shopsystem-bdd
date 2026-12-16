@@ -5,7 +5,8 @@ written at the When: its index, whose id is this bounded context (the request's 
 and the context request the given block holds, under each section `work sync` writes that the block does not. The
 When runs `spec check`; the Then reads that no row under the group's rule (`v17`, `v3`) names the request, and that
 the request was read (no file problem names it). Its r220 scenario (i1662), with no given block: a request this
-context raised as part of the job-thread j1, with no origin and raised for no request."""
+context raised as part of the job-thread j1, with no origin and raised for no request. Its r221 scenario (i1666): a
+request the product asked of this context on its thread (`asked_as` its own id there), which g218's world reads."""
 import re
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
 GROUPS = {"g218": ("v17", "upstream"), "g219": ("v3", "asker"),
-          "g220": ("v17", "upstream")}     # its rule, and which side is this context
+          "g220": ("v17", "upstream"), "g221": ("v17", "upstream")}     # its rule, and which side is this context
 STATE = "taken_in"
 # r220 (i1662): a request this context raised as part of a job-thread, with no origin and raised for no request
 THREADED = ("---\nid: request/missingmass.io/shopsystem/shopsystem-bdd/q1\nkind: request\nasker: internal\n"
