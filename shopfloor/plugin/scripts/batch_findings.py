@@ -68,14 +68,7 @@ def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None, change=No
     (review-guarantees r19-r21). Given the list `unnamed`, a finding not `fix now` that names an item outside the
     batch is kept with no item and (finding, item) appended to it (r14), not refused."""
     slip = form.Slips()
-    sections = form.sections(text, slip)
-    verdict = sections.get("Verdict", "").strip()
-    if not verdict:
-        slip("## Verdict is missing or empty")
-    if "Findings" not in sections:
-        slip("## Findings is missing (write `None.` under it when there are none)")
-    findings = form.findings(sections.get("Findings", "None."), slip, numbered=False)
-    earlier = form.earlier(sections.get("Earlier findings", ""), slip)
+    verdict, findings, earlier = form.reply(text, slip)
     for f in findings:
         if f.item is not None and f.item not in items and unnamed is not None and f.triage != "fix now":
             unnamed.append((f, f.item))
