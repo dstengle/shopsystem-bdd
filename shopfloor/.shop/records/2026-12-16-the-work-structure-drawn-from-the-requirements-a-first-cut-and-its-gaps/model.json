@@ -1,0 +1,551 @@
+{
+ "product": {
+  "kind": null,
+  "module": "specification",
+  "attrs": [],
+  "life": [],
+  "rels": [
+   [
+    "holds",
+    "job",
+    "many"
+   ],
+   [
+    "holds",
+    "bounded context",
+    "many"
+   ],
+   [
+    "holds",
+    "product feature",
+    "many"
+   ]
+  ]
+ },
+ "actor": {
+  "kind": "element",
+  "module": "specification",
+  "attrs": [],
+  "life": [],
+  "rels": [
+   [
+    "triggers",
+    "requirement",
+    "many"
+   ]
+  ]
+ },
+ "job": {
+  "kind": null,
+  "module": "specification",
+  "attrs": [
+   "coordination: port request | long-running process | saga"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "needs",
+    "job",
+    "many"
+   ],
+   [
+    "depends on",
+    "job",
+    "many, derived"
+   ],
+   [
+    "reaches",
+    "requirement",
+    "many, derived"
+   ],
+   [
+    "reaches",
+    "capability",
+    "many, derived"
+   ],
+   [
+    "reaches",
+    "bounded context",
+    "many, derived"
+   ]
+  ]
+ },
+ "product feature": {
+  "kind": null,
+  "module": "specification",
+  "attrs": [
+   "mark: marked | unmarked"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "serves",
+    "job",
+    "one or more"
+   ]
+  ]
+ },
+ "use case": {
+  "kind": null,
+  "module": "specification",
+  "attrs": [],
+  "life": [],
+  "rels": []
+ },
+ "bounded context": {
+  "kind": null,
+  "module": "specification",
+  "attrs": [
+   "availability: available | unreachable",
+   "health: sound | failing",
+   "cli: present | absent"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "has",
+    "job",
+    "many, derived"
+   ],
+   [
+    "holds",
+    "job",
+    "many"
+   ]
+  ]
+ },
+ "epic": {
+  "kind": "file",
+  "module": "tracking",
+  "attrs": [
+   "status: draft | started | closed; rank (number)"
+  ],
+  "life": [
+   "lifecycle status: draft → started; started → closed; draft → closed"
+  ],
+  "rels": [
+   [
+    "has",
+    "quote",
+    "many"
+   ],
+   [
+    "holds",
+    "item",
+    "many"
+   ],
+   [
+    "precedes",
+    "item",
+    "many"
+   ],
+   [
+    "outranks",
+    "epic",
+    "many"
+   ]
+  ]
+ },
+ "slice": null,
+ "item": {
+  "kind": "file",
+  "module": "tracking",
+  "attrs": [
+   "status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input | refined; provenance: own | peer | product; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large",
+   "go-ahead: granted | withheld"
+  ],
+  "life": [
+   "lifecycle status: idea → refined; refined → shaped; refined → idea; shaped → idea; shaped → ready; ready → shaped; ready → in-batch; in-batch → delivered; in-batch → needs-input; in-batch → ready; needs-input → shaped; idea → refused; refined → refused; shaped → refused; idea → withdrawn; refined → withdrawn; shaped → withdrawn; ready → withdrawn; needs-input → withdrawn"
+  ],
+  "rels": [
+   [
+    "has",
+    "request line",
+    "many"
+   ],
+   [
+    "has",
+    "requirement",
+    "many"
+   ],
+   [
+    "has",
+    "task",
+    "many"
+   ],
+   [
+    "holds",
+    "requirement",
+    "many"
+   ],
+   [
+    "holds",
+    "capability",
+    "many"
+   ],
+   [
+    "proposes",
+    "requirement",
+    "many"
+   ],
+   [
+    "derives from",
+    "item",
+    "one"
+   ],
+   [
+    "refers to",
+    "report",
+    "many"
+   ],
+   [
+    "displaces",
+    "item",
+    "many"
+   ],
+   [
+    "follows",
+    "item",
+    "many"
+   ],
+   [
+    "retires",
+    "capability",
+    "many"
+   ],
+   [
+    "precedes",
+    "item",
+    "many"
+   ],
+   [
+    "belongs to",
+    "capability",
+    "one"
+   ],
+   [
+    "cites",
+    "quote",
+    "many"
+   ],
+   [
+    "cites",
+    "design-decision",
+    "many"
+   ],
+   [
+    "moves forward",
+    "product feature",
+    "one, optional"
+   ]
+  ]
+ },
+ "batch": {
+  "kind": "file",
+  "module": "execution",
+  "attrs": [
+   "status: building | in-review | awaiting-merge | merged | abandoned"
+  ],
+  "life": [
+   "lifecycle status: building → in-review; in-review → building; in-review → awaiting-merge; awaiting-merge → merged; in-review → merged; building → abandoned; in-review → abandoned",
+   "lifecycle status: awaiting-merge → in-review",
+   "lifecycle status: awaiting-merge → building"
+  ],
+  "rels": [
+   [
+    "holds",
+    "item",
+    "many"
+   ],
+   [
+    "has",
+    "task",
+    "many"
+   ],
+   [
+    "precedes",
+    "batch",
+    "many"
+   ]
+  ]
+ },
+ "task": {
+  "kind": null,
+  "module": "execution",
+  "attrs": [
+   "status: pending | running | done | failed"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "follows",
+    "task",
+    "many"
+   ]
+  ]
+ },
+ "finding": {
+  "kind": "text",
+  "module": "analysis",
+  "attrs": [],
+  "life": [],
+  "rels": []
+ },
+ "context request": {
+  "kind": "text",
+  "module": "tracking",
+  "attrs": [
+   "status: open | awaiting-asker | awaiting-upstream | accepted | delivered | refused | withdrawn; side: asker | upstream"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "has",
+    "request line",
+    "many"
+   ],
+   [
+    "holds",
+    "request line",
+    "many"
+   ],
+   [
+    "addresses",
+    "bounded context",
+    "many"
+   ],
+   [
+    "originates from",
+    "bounded context",
+    "many"
+   ],
+   [
+    "for",
+    "context request",
+    "many"
+   ]
+  ]
+ },
+ "request line": {
+  "kind": "text",
+  "module": "tracking",
+  "attrs": [
+   "line outcome: accepted | rewritten | refused | withdrawn | question"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "counters",
+    "request line",
+    "many"
+   ]
+  ]
+ },
+ "quote": {
+  "kind": "file",
+  "module": "tracking",
+  "attrs": [],
+  "life": [],
+  "rels": []
+ },
+ "directive": {
+  "kind": "file",
+  "module": "tracking",
+  "attrs": [
+   "status: live | promoted | dropped"
+  ],
+  "life": [
+   "lifecycle status: live → promoted; live → dropped"
+  ],
+  "rels": [
+   [
+    "has",
+    "quote",
+    "many"
+   ]
+  ]
+ },
+ "design-decision": {
+  "kind": "file",
+  "module": "specification",
+  "attrs": [
+   "status: proposed | accepted | rejected | superseded; tier: check | requirement | judgement"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "supersedes",
+    "design-decision",
+    "many"
+   ],
+   [
+    "supersedes (supersede)",
+    "design-decision",
+    "many"
+   ],
+   [
+    "retires",
+    "capability",
+    "many"
+   ]
+  ]
+ },
+ "record": {
+  "kind": "file",
+  "module": "specification",
+  "attrs": [],
+  "life": [],
+  "rels": [
+   [
+    "concerns",
+    "item",
+    "one"
+   ],
+   [
+    "concerns",
+    "batch",
+    "one"
+   ]
+  ]
+ },
+ "handoff": {
+  "kind": "file",
+  "module": "tracking",
+  "attrs": [
+   "status: open | taken | superseded"
+  ],
+  "life": [
+   "lifecycle status: open → taken; open → superseded"
+  ],
+  "rels": [
+   [
+    "holds",
+    "batch",
+    "many"
+   ],
+   [
+    "holds",
+    "item",
+    "many"
+   ],
+   [
+    "holds",
+    "epic",
+    "many"
+   ]
+  ]
+ },
+ "observation": {
+  "kind": null,
+  "module": "tracking",
+  "attrs": [],
+  "life": [],
+  "rels": [
+   [
+    "concerns",
+    "item",
+    "one"
+   ],
+   [
+    "concerns",
+    "batch",
+    "one"
+   ]
+  ]
+ },
+ "report": {
+  "kind": "text",
+  "module": "tracking",
+  "attrs": [
+   "status: open | closed"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "refers to",
+    "item",
+    "many"
+   ]
+  ]
+ },
+ "capability": {
+  "kind": "file",
+  "module": "specification",
+  "attrs": [
+   "group: service | guarantees | model | operations; language: codified-1 | codified-2",
+   "status: live | retired"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "has",
+    "requirement",
+    "many"
+   ],
+   [
+    "replaces",
+    "capability",
+    "many"
+   ]
+  ]
+ },
+ "requirement": {
+  "kind": "text",
+  "module": "specification",
+  "attrs": [
+   "progress: built | unbuilt"
+  ],
+  "life": [],
+  "rels": [
+   [
+    "omits",
+    "requirement",
+    "many"
+   ],
+   [
+    "oblige",
+    "requirement",
+    "many"
+   ],
+   [
+    "overrides",
+    "requirement",
+    "many"
+   ],
+   [
+    "relies on",
+    "requirement",
+    "many"
+   ],
+   [
+    "precludes",
+    "requirement",
+    "many"
+   ],
+   [
+    "covers",
+    "requirement",
+    "many"
+   ]
+  ]
+ },
+ "question": {
+  "kind": "text",
+  "module": "tracking",
+  "attrs": [],
+  "life": [],
+  "rels": [
+   [
+    "on",
+    "item",
+    "many"
+   ],
+   [
+    "on",
+    "context request",
+    "many"
+   ]
+  ]
+ },
+ "go-ahead": null
+}
