@@ -29,4 +29,13 @@ object message kind of text
 
 object answer kind of message
   relations: to → message (one)
+
+service mail client service
+  operation start(mail client)  outcomes: returned → the conversations
+  operation start conversation(mail client, subject)  outcomes: done → the conversation | refused: no subject
+  operation write(mail client, message)  outcomes: done → the answer
+  operation open(mail client, conversation)  outcomes: returned → the conversation
+
+object mail client kind of file
+  relations: shows → conversation (one, optional)
 ```

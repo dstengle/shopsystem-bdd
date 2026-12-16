@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""mail_client: the mail client, a text interface shaped like a mail client over the conversations kept
+(conversation_store) and the agent (agent.py). Starting it lists the conversations by subject; ctrl+n starts a
+conversation with the subject typed, ctrl+l goes to the list and Enter opens the conversation chosen, shown whole;
+ctrl+r writes a message in the conversation shown, kept with the agent's answer, which shows under it. `--root`
+names the context's folder the conversations are kept in, the current folder by default."""
+import argparse
+import sys
+
+from textual import work
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.widgets import Footer, Header, Input, ListItem, ListView, Static
+
+import agent
+import conversation_store as store
+
+
+class ConversationItem(ListItem):
+    """A conversation in the list, by its subject."""
+
+    def __init__(self, conversation, subject):
+        super().__init__(Static(subject, markup=False, classes="subject-line"))
+        self.conversation = conversation
+
+
+class MailClient(App):
+    TITLE = "messaging"
+    CSS = """
+    #conversations { width: 32; border-right: solid $primary; }
+    #shown-subject { text-style: bold; padding: 0 1; }
+    #status { color: $error; padding: 0 1; }
+    .message { padding: 0 1 1 1; }
+    .agent { color: $accent; }
+    """
+    BINDINGS = [Binding("ctrl+n", "new", "New conversation", priority=True),
+                Binding("ctrl+l", "conversations", "Conversations", priority=True),
+                Binding("ctrl+r", "write", "Write", priority=True)]
+
+    def __init__(self, root="."):
+        super().__init__()
+        self.root = root
+        self.shown = None
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with Horizontal():
+            yield ListView(id="conversations")
+            with Vertical():
+                yield Input(placeholder="Subject of a new conversation (ctrl+n)", id="subject")
+                yield Static("", id="status", markup=False)
+                yield Static("", id="shown-subject", markup=False)
+                yield VerticalScroll(id="messages")
+                yield Input(placeholder="Write a message (ctrl+r)", id="message")
+        yield Footer()
+
+    def on_mount(self):
+        self.listing()
+        self.query_one("#conversations").focus()
+
+    def listing(self, select=None):
+        """List every conversation kept by its subject, the one `select` names highlighted."""
+        conversations = self.query_one("#conversations", ListView)
+        conversations.clear()
+        kept = store.listed(self.root)
+        conversations.extend(ConversationItem(conversation, subject) for conversation, subject in kept)
+        ids = [conversation for conversation, _ in kept]
+        if ids:
+            at = ids.index(select) if select in ids else 0
+            self.call_after_refresh(setattr, conversations, "index", at)
+
+    def status(self, text):
+        self.query_one("#status", Static).update(text)
+
+    def action_new(self):
+        self.query_one("#subject", Input).focus()
+
+    def action_conversations(self):
+        self.query_one("#conversations").focus()
+
+    def action_write(self):
+        self.query_one("#message", Input).focus()
+
+    def on_input_submitted(self, event):
+        if event.input.id == "subject":
+            self.start_conversation(event.value)
+        elif event.input.id == "message":
+            self.write(event.value)
+        event.input.value = ""
+
+    def on_list_view_selected(self, event):
+        self.show(event.item.conversation)
+
+    def start_conversation(self, subject):
+        if not subject.strip():
+            self.status("Refused: a conversation needs a subject: type its subject and press Enter")
+            return
+        conversation, _ = store.start(self.root, subject)
+        self.status("")
+        self.listing(select=conversation)
+        self.show(conversation)
+        self.action_write()
+
+    def show(self, conversation):
+        """Show the conversation whole: its subject and every message in it."""
+        self.shown = conversation
+        self.query_one("#shown-subject", Static).update(store.subject(self.root, conversation))
+        messages = self.query_one("#messages", VerticalScroll)
+        messages.remove_children()
+        messages.mount_all(self.message(author, text) for author, text in store.messages(self.root, conversation))
+
+    @staticmethod
+    def message(author, text):
+        return Static("%s:\n%s" % (author, text), markup=False, classes="message " + author)
+
+    def write(self, text):
+        if self.shown is None:
+            self.status("Refused: open a conversation or start one (ctrl+n) to write in it")
+            return
+        if not text.strip():
+            return
+        self.status("")
+        store.add(self.root, self.shown, "person", text)
+        self.query_one("#messages", VerticalScroll).mount(self.message("person", text))
+        self.answer(self.shown)
+
+    @work(thread=True, exclusive=True)
+    def answer(self, conversation):
+        """Ask the agent for its answer to the whole conversation, keep it and show it under the message."""
+        try:
+            answer = agent.answer(store.transcript(self.root, conversation))
+        except agent.AgentError as error:
+            self.call_from_thread(self.status, "The agent did not answer: %s" % error)
+            return
+        store.add(self.root, conversation, "agent", answer)
+        self.call_from_thread(self.shown_answer, conversation, answer)
+
+    def shown_answer(self, conversation, answer):
+        if self.shown == conversation:
+            messages = self.query_one("#messages", VerticalScroll)
+            messages.mount(self.message("agent", answer))
+            messages.scroll_end(animate=False)
+
+
+def main(argv=None):
+    top = argparse.ArgumentParser(prog="mail_client", description=__doc__.splitlines()[0])
+    top.add_argument("--root", default=".", help="the context's folder the conversations are kept in")
+    MailClient(top.parse_args(argv).root).run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
