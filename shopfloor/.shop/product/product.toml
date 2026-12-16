@@ -112,3 +112,8 @@ queries = ["backlog.list"]
 serves = ["hold-a-conversation-on-one-topic"]
 use_cases = ["messaging.branch thread"]
 queries = []
+
+[features."organize-conversations-by-topic-and-label"]
+serves = ["hold-a-conversation-on-one-topic"]
+use_cases = []
+queries = ["messaging.list threads"]
