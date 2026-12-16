@@ -12,9 +12,11 @@ names the context's folder the conversations are kept in, the current folder by 
 import argparse
 import sys
 
+from textual.actions import SkipAction
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.theme import Theme
 from textual.widgets import Footer, Header, Input, ListItem, ListView, Static
 
 import answering
@@ -22,6 +24,12 @@ import conversation_store as store
 
 ANSWERING = "answering…"
 LOOK = 0.2      # seconds between two looks for answers landed
+PARTS = ("subject", "messages", "message")      # the conversation pane's parts, top to bottom
+# the theme the mail client starts in: greys with one muted accent, readable in a dark terminal; Textual's command
+# palette still switches theme
+NEUTRAL = Theme(name="messaging-neutral", dark=True, primary="#8c9096", secondary="#6e7277", accent="#7f97ab",
+                foreground="#d6d6d6", background="#1e1e1e", surface="#262626", panel="#303030",
+                warning="#b8a57e", error="#c47f7f", success="#8fa58f")
 
 
 def shown_progress(progress):
@@ -59,20 +67,26 @@ class MailClient(App):
     #shown-subject { text-style: bold; padding: 0 1; }
     #status { color: $error; padding: 0 1; }
     .message { padding: 0 1 1 1; }
+    .person { color: $foreground; }
     .agent { color: $accent; }
     .last-line { color: $text-muted; text-wrap: nowrap; text-overflow: ellipsis; }
     .status-line { color: $text-muted; }
     .progress-line, #progress { color: $accent; text-style: italic; }
     #progress { padding: 0 1; }
-    .unread .subject-line, .unread .status-line { text-style: bold; color: $warning; }
+    .unread .subject-line, .unread .status-line { text-style: bold; color: $accent; }
     """
     BINDINGS = [Binding("ctrl+n", "new", "New conversation", priority=True),
                 Binding("ctrl+l", "conversations", "Conversations", priority=True),
-                Binding("ctrl+r", "write", "Write", priority=True)]
+                Binding("ctrl+r", "write", "Write", priority=True),
+                *(Binding(key, "arrow('%s')" % key, show=False, priority=True)
+                  for key in ("left", "right", "up", "down"))]
 
     def __init__(self, root="."):
         super().__init__()
+        self.register_theme(NEUTRAL)
+        self.theme = NEUTRAL.name
         self.root = root
+        self.part = PARTS[0]    # the conversation pane's part right comes back to
         self.shown = None
         self.progress = {}      # the progress of each conversation as last seen
         self.failure = ""       # the agent program named when it failed, until its next answer or failure
@@ -131,6 +145,25 @@ class MailClient(App):
 
     def action_write(self):
         self.query_one("#message", Input).focus()
+
+    def action_arrow(self, key):
+        """Left and right move focus between the conversations list and the conversation pane, up and down between
+        the conversation pane's parts; an input keeps left for its cursor until it is at the start, and right always,
+        and the list keeps up and down for its conversations."""
+        at = getattr(self.focused, "id", None)
+        if at == "conversations" and key == "right":
+            self.query_one("#" + self.part).focus()
+            return
+        if at in PARTS:
+            if key == "left" and not (isinstance(self.focused, Input) and self.focused.cursor_position > 0):
+                self.part = at
+                self.query_one("#conversations").focus()
+                return
+            step = {"up": -1, "down": 1}.get(key, 0)
+            if step and 0 <= PARTS.index(at) + step < len(PARTS):
+                self.query_one("#" + PARTS[PARTS.index(at) + step]).focus()
+                return
+        raise SkipAction()
 
     def on_input_submitted(self, event):
         if event.input.id == "subject":
