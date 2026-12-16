@@ -75,6 +75,8 @@ been renamed or retired since.
 - A batch's apply of an item that retires every line of a capability removes the capability's feature file instead of writing a header-only one, and `features generate --preview` of such a capability prints nothing (i1664).
 - `shop spec check` no longer fails `v3` on a request this context asked of an upstream whose resolution names the upstream's requirement (i1661).
 - `work link request <q> --thread job-thread/<name>` names the job-thread of a request kept with none, so `spec check`'s v17 passes it; `work request` with no origin, no job-thread and no request it is raised for is refused, naming the job-thread (i1662).
+- `shop spec check`: a record or an observation whose `about:` is an initiative of the old system (`initiative/<path>/i<n>`, brought from plugin 0.30's queue) no longer fails `v10c` (checking r222, r223, i1667).
+- **A capability the 1.0.0 upgrade left with no `language:` line can be codified** (i1665, issue #10). `shop work line <item> --recodify <capability>` now takes such a capability and writes `language: codified-2` into it once the item is laid. `shop work line <item> --retires <capability>#r<n>@0.29 "<line>"` puts the line into the group whose `Restates:` names that id, keeping the group's id and title, and retires nothing. `spec check`'s `v_p0` now names recodifying in an item before `migrate upgrade`, which has nothing pending for such a file.
 
 ## 0.79.0: the graph runner alone drives a batch, product features with their pages, and spec logic that finds a clash within one line
 
