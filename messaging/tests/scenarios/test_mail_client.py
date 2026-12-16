@@ -3,10 +3,12 @@ Textual's pilot, the stand-in agent in place of a model, and takes what its scre
 conversations kept, a folder a conversation and a file a message; the world they share is mail_client_world's."""
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from mail_client_world import drive, folder, gate, keep_last_messages, kept, kept_messages, keys, opened, row
-from mail_client_world import store, typed, world  # noqa: F401  (world: the steps' fixture)
+import mail_client_progress as progress
+from mail_client_world import drive, folder, gate, keep_last_messages, keep_progress, kept, kept_messages, keys
+from mail_client_world import opened, row, store, typed, world, written  # noqa: F401  (world: the steps' fixture)
 
 scenarios("mail-client.feature")
+globals().update({name: step for name, step in vars(progress).items() if name.startswith("pytestbdd_")})
 
 
 @given(parsers.parse("a mail client {m}"))
@@ -53,6 +55,7 @@ def shows_already(world, m, c):
 def start_mail_client(world, m):
     kept(world)
     keep_last_messages(world)
+    keep_progress(world)
     drive(world)
     world["returned"] = world["screen"]["listed"]
 
@@ -77,9 +80,7 @@ def start_without_subject(world, c, m):
 
 @when(parsers.parse("the person writes the message {m} in the mail client {n}"))
 def write(world, m, n):
-    kept(world)
-    world["answered"] = world["shows"]
-    drive(world, opened(world, world["shows"]), keys("ctrl+r"), typed(world["messages"][m]), keys("enter"))
+    progress.write_answered_later(world, m)
 
 
 @given(parsers.parse("an agent {a}"))
@@ -96,19 +97,23 @@ def status_already(world, c, value):
 @when(parsers.parse("the agent {a} answers the message {m} in the conversation {c}"))
 def agent_answers(world, a, m, c):
     """The person writes the message m in the conversation c; while the mail client shows the conversation the Givens
-    name, the agent's answer lands, held back until then when c is another conversation."""
+    name, the agent's answer lands, held back until then when c is another conversation; with no mail client shown,
+    it lands once the person has quit the mail client, started again afterwards."""
+    if world["shows"] is None:
+        return progress.write_and_quit(world, c, m)
     kept(world)
     world["answered"] = c
-    written = [opened(world, c), keys("ctrl+r"), typed(world["messages"][m]), keys("enter")]
     if c == world["shows"]:
-        drive(world, *written)
+        drive(world, *written(world, c, m))
     else:
-        drive(world, gate(world, False), *written, opened(world, world["shows"]), gate(world, True), waiting=False)
+        drive(world, gate(world, False), *written(world, c, m), opened(world, world["shows"]), gate(world, True),
+              waiting=False)
 
 
 @when(parsers.parse("the person opens the conversation {c} in the mail client {m}"))
 def open_conversation(world, c, m):
     kept(world)
+    keep_progress(world)
     drive(world, opened(world, c))
     world["returned"] = [world["screen"]["subject"]]
 
@@ -223,8 +228,9 @@ def returns_status(world, c):
 def sets_status(world, c, value):
     assert store().status(world["dir"], world["ids"][c]) == value
     assert row(world, c)["status"] == value
-    if value == "unread":       # the answer landed while another conversation was shown, and is not shown there
-        assert world["screen"]["subject"] == (folder(world, world["shows"]) / "subject.txt").read_text().strip()
+    if value == "unread":       # the answer landed while another conversation was shown, or none, and is not shown
+        shows = folder(world, world["shows"]) / "subject.txt" if world["shows"] is not None else None
+        assert world["screen"]["subject"] == (shows.read_text().strip() if shows else "")
         assert all(not text.startswith("Stand-in answer to: ") for _, text in world["screen"]["messages"])
 
 
