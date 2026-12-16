@@ -161,3 +161,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g75] An item applied keeps its upstream entry in this bounded context
 - [r75] While an item holds an upstream entry, when the batches service applies the item to a specification, the specification service shall keep the upstream entry in this bounded context.
 
+### [g76] An item applied that retires every requirement of a capability keeps no feature of the capability
+- [r76] While a capability holds a requirement id and an item holds every requirement id that the capability holds, when the batches service applies the item to a specification, the specification service shall keep no feature of the capability.
+

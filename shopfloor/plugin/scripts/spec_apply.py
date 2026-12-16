@@ -137,7 +137,8 @@ def _annotated(tree):
 
 def generated(tree, capability, command=COMMAND):
     """The capability file's path and, for a service capability, its feature written again from it by the tree's
-    generator (b740); an unresponsive generator raised as it is, another refusal said as `command`'s."""
+    generator (b740), or removed when the generator writes none (every line retired, i1664); an unresponsive
+    generator raised as it is, another refusal said as `command`'s."""
     path = backlog_lines.capability_file(tree, capability)
     changed = [path.relative_to(tree).as_posix()]
     if spec_read.capability(path).frontmatter.get("group") == "guarantees":
@@ -149,6 +150,10 @@ def generated(tree, capability, command=COMMAND):
     except features_generate.GenerateError as err:
         raise Refused("%s: features generate of %s failed: %s" % (command, capability, err)) from None
     feature = layout.located(tree).feature(capability)
+    if text is None:
+        gone = feature.is_file()
+        feature.unlink(missing_ok=True)
+        return changed + ([feature.relative_to(tree).as_posix()] if gone else [])
     feature.parent.mkdir(parents=True, exist_ok=True)
     feature.write_text(text)
     return changed + [feature.relative_to(tree).as_posix()]

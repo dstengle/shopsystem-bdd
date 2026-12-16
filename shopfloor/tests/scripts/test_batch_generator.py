@@ -42,6 +42,7 @@ def test_a_refusal_of_the_trees_generator_is_a_generate_error(tmp_path):
 
 def test_a_tree_with_no_generator_of_its_own_writes_in_this_process(tmp_path, monkeypatch):
     monkeypatch.setattr(features_generate, "generate", lambda tree, path: "in process %s\n" % path.name)
+    monkeypatch.setattr(features_generate, "retired", lambda tree, path: False)
     assert batch_generator.generate(tmp_path, tmp_path / "b.md") == "in process b.md\n"
 
 
