@@ -5,7 +5,8 @@ message, its status, `unread` when an answer landed in it while it was not shown
 progress, `answering…` while an answer is on its way; ctrl+n starts a conversation with the subject typed, ctrl+l goes
 to the list and the conversation highlighted is shown whole; ctrl+r writes a message in the conversation shown,
 answered by the agent in a process of its own (answering.py), so an answer still on its way when the person quits is
-kept when it lands. The mail client looks for answers landed every fraction of a second and shows each under its
+kept when it lands, and keeps the conversation in the mailbox of each participant it is with, who is notified of the
+message (mailboxes). The mail client looks for answers landed every fraction of a second and shows each under its
 message; an agent program that failed, even while no mail client ran, is named on the status line when the mail
 client starts and when its conversation is opened, and stays named until its next answer or failure. The folders
 beside the list, the inbox first, and ctrl+f filing the conversation shown, are mail_client_folders's; the panes, their
@@ -22,6 +23,7 @@ from textual.widgets import Footer, Header, ListItem, ListView, Static
 import answering
 import conversation_store as store
 import mail_client_panes as panes
+import mailboxes
 from mail_client_folders import Folders
 
 ANSWERING = "answering…"
@@ -203,6 +205,7 @@ class MailClient(panes.Panes, Folders, App):
             return
         self.status("")
         store.add(self.root, self.shown, "person", text)
+        mailboxes.deliver(self.root, self.shown)
         store.set_progress(self.root, self.shown, "answering")
         self.progress[self.shown] = "answering"
         messages = self.query_one("#messages", VerticalScroll)

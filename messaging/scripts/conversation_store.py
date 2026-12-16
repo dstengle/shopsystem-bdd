@@ -5,7 +5,9 @@ conversations `unread` are kept one a line in `unread.txt` beside them; every ot
 an answer is on its way to (their progress `answering`) are kept likewise in `answering.txt`, every other one `idle`,
 and the reason the agent program failed on a conversation's last message, a line `<id> <reason>`, in `failed.txt`. The folders the person
 files conversations in are kept one a line, in the order made, in `folders.txt`, and the folder each conversation is
-in, a line `<id> <folder>`, in `filed.txt`; a conversation with no line there is in no folder, in the inbox."""
+in, a line `<id> <folder>`, in `filed.txt`; a conversation with no line there is in no folder, in the inbox. The
+participants a conversation is with, a line `<id> <participant> ...`, are kept in `with.txt`, and the git branch its
+work is done on, a line `<id> <branch>`, in `branches.txt`."""
 from pathlib import Path
 
 FOLDER = "conversations"
@@ -15,6 +17,8 @@ ANSWERING = "answering.txt"
 FAILED = "failed.txt"
 FOLDERS = "folders.txt"
 FILED = "filed.txt"
+WITH = "with.txt"
+BRANCHES = "branches.txt"
 
 
 class Unknown(Exception):
@@ -183,6 +187,29 @@ def in_folder(root, name):
     first."""
     filed = dict(_lines(root, FILED))
     return [(n, s) for n, s in listed(root) if filed.get(n) == name]
+
+
+def participants(root, conversation):
+    """The name of every participant the conversation is with, in the order given."""
+    _folder(root, conversation)
+    return next((text.split() for n, text in _lines(root, WITH) if n == str(conversation)), [])
+
+
+def set_participants(root, conversation, names):
+    """Keep the conversation with the participants `names`, each a name with no space."""
+    _folder(root, conversation)
+    _keep_line(root, WITH, conversation, " ".join(str(name) for name in names) or None)
+
+
+def branch(root, conversation):
+    """The git branch the conversation's work is done on, or None."""
+    _folder(root, conversation)
+    return next((text for n, text in _lines(root, BRANCHES) if n == str(conversation)), None)
+
+
+def set_branch(root, conversation, name):
+    _folder(root, conversation)
+    _keep_line(root, BRANCHES, conversation, name)
 
 
 def transcript(root, conversation):
