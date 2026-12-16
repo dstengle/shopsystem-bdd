@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65]
-unbuilt: []
+retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65, g12, r12]
+unbuilt: [r77, r78]
 ---
 
 # Applying
@@ -43,9 +43,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g11] An item applied that holds an operation keeps no operation table of it
 - [r11] While an item holds an operation, when the batches service applies the item to a specification, the specification service shall keep an adapter contract and keep no operation table of the operation.
-
-### [g12] An item applied whose model line specifies a new operation with no table keeps a table of it
-- [r12] While an item holds a model line and the model line specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation, when the batches service applies the item to a specification, the specification service shall keep an adapter contract that holds an operation table of the operation.
 
 ### [g13] An item applied that holds an operation table beside its requirements keeps it in the adapter contract
 - [r13] While an item holds an operation table and a capability holds a requirement id that the item holds, when the batches service applies the item to a specification, the specification service shall keep an adapter contract that holds the operation table.
@@ -163,4 +160,10 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g76] An item applied that retires every requirement of a capability keeps no feature of the capability
 - [r76] While a capability holds a requirement id and an item holds every requirement id that the capability holds, when the batches service applies the item to a specification, the specification service shall keep no feature of the capability.
+
+### [g77] An item applied in a bounded context with a command line keeps a table of each operation it adds in the adapter contract
+- [r77] While the cli of this bounded context is `present` and an item holds a model line and the model line specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation, when the batches service applies the item to a specification, the specification service shall keep an adapter contract that holds an operation table of the operation.
+
+### [g78] An item applied in a bounded context with no command line writes no table of its operations into an adapter contract
+- [r78] While the cli of this bounded context is `absent` and an item holds a model line and the model line specifies an operation and the domain model does not hold the operation, when the batches service applies the item to a specification, the specification service shall keep no adapter contract that holds an operation table of the operation.
 

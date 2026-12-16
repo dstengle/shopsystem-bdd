@@ -20,6 +20,7 @@ object bounded context
   attributes: health: sound | failing
   relations: addresses → subdomain (one or more); is hosted by → shop (one, optional)
   relations: holds → job | product actor (many)
+  attributes: cli: present | absent
 
 object capability kind of file
   attributes: group: service | guarantees | model | operations; language: codified-1 | codified-2

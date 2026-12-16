@@ -1758,21 +1758,6 @@ Feature: Items
     And the backlog service names the requirement group r1
     And the backlog service names the graph declaration g1
 
-  @g133 @r133
-  Scenario: An item whose model line adds an operation it neither exposes nor withholds is not readied
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a model line m1
-    And an operation o1
-    And the model line m1 specifies the operation o1
-    And the item i1 holds the model line m1
-    And this domain model does not hold the operation o1
-    And the item i1 holds no operation table of the operation o1
-    And the item i1 does not hold the operation o1
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the operation o1
-
   @g135 @r135
   Scenario: A readied item's line that an If line takes precedence over is named with every If line over it (case 1)
     Given an item i1
@@ -2503,5 +2488,36 @@ Feature: Items
     And the item i1 holds the upstream entry u1
     And the item i1 holds no requirement
     And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`
+
+  @g167 @r167
+  Scenario: An item whose model line adds an operation it neither exposes nor withholds is not readied, in a bounded context with a command line
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the cli of this bounded context is `present`
+    And a model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And the item i1 holds the model line m1
+    And this domain model does not hold the operation o1
+    And the item i1 holds no operation table of the operation o1
+    And the item i1 does not hold the operation o1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the operation o1
+
+  @g168 @r168
+  Scenario: In a bounded context with no command line, an item whose model line adds an operation is readied with no table and no withholding
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And the cli of this bounded context is `absent`
+    And a model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And the item i1 holds the model line m1
+    And this domain model does not hold the operation o1
+    And the item i1 holds no operation table of the operation o1
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
