@@ -1026,6 +1026,8 @@ requirements = [
   "batches#r485: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name, when the person opens a batch, the batches service shall keep a workspace of the batch that has a workspace name that holds the context name.",
   "batches#r486: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the context name.",
   "batches#r487: While no context folder that holds this repository has a context name, when the person opens a batch, the batches service shall not keep a workspace of the batch that has a workspace name that holds a context name.",
+  "batches#r489: While a dependency file holds a context package and the context package is `missing`, when the person opens a batch, the batches service shall name the context package and the installation of the toolchain.",
+  "batches#r490: While a dependency file holds a context package and the context package is `installed`, when the person opens a batch, the batches service shall not name the context package.",
 ]
 
 [operations."batches.resume"]
@@ -1231,6 +1233,7 @@ requirements = [
   "toolchain#r39: While the platform is `other-machine` and no analysis tool is `uninstallable`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the platform.",
   "toolchain#r43: While `langgraph` is `missing`, when the person installs the toolchain, the toolchain service shall install the version of `langgraph` that the plugin pins.",
   "toolchain#r44: While the platform is not `other-machine` and `langgraph` is `missing` and `langgraph` is `unavailable` and no analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv` and the management of the Python interpreter is `unmanaged`, if the person installs the toolchain, then the toolchain service shall install every analysis tool whose presence is `missing`, fail the request and name `langgraph` and the version of `langgraph` that the plugin pins.",
+  "toolchain#r47: While a dependency file holds a context package and the context package is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install the context package and change no dependency file.",
 ]
 
 [operations."code analysis.map"]

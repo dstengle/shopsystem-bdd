@@ -3626,3 +3626,26 @@ Feature: Batches
     When the person notes the idea i1
     Then the backlog service refuses this request
     And the backlog service names the task t1
+
+  @g489 @r489
+  Scenario: A batch opened where a context package is missing names it and the installation of the toolchain
+    Given the dependency file `requirements.txt` holds "textual>=8.2"
+    And a context package c1
+    And a dependency file d1
+    And the dependency file d1 holds the context package c1
+    And the presence of the context package c1 is `missing`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service names the context package c1
+    And the batches service names the installation i1
+    And this toolchain has the installation i1
+
+  @g490 @r490
+  Scenario: A batch opened where every context package is installed does not name it
+    Given a context package c1
+    And a dependency file d1
+    And the dependency file d1 holds the context package c1
+    And the presence of the context package c1 is `installed`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service does not name the context package c1

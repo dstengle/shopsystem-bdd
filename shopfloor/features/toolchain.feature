@@ -357,3 +357,15 @@ Feature: Toolchain
     When the person probes this toolchain
     Then the toolchain service fails this check
     And the toolchain service names `langgraph`
+
+  @g47 @r47
+  Scenario: An install in a virtualenv installs each missing context package the dependency file of the repository holds
+    Given the dependency file `requirements.txt` holds "textual>=8.2"
+    And a context package c1
+    And a dependency file d1
+    And the dependency file d1 holds the context package c1
+    And the presence of the context package c1 is `missing`
+    And the environment of this Python interpreter is `virtualenv`
+    When the person installs this toolchain
+    Then the toolchain service installs the context package c1
+    And the toolchain service does not change a dependency file

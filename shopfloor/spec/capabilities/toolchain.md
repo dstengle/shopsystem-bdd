@@ -8,6 +8,7 @@ module: analysis
 specifies: service toolchain
 language: codified-2
 retired: [g5, r5, g23, r23, g24, r24, g13, r13, g27, r27, g29, r29, g30, r30, g31, r31, g32, r32, g7, r7]
+unbuilt: [r47]
 ---
 
 # Toolchain
@@ -152,6 +153,13 @@ Restates: analysis-tools#r17@0.29.
 
 ### [g42] A probe with no missing analysis tool and LangGraph installed gives every analysis tool
 - [r42] While no analysis tool is `missing` and `langgraph` is `installed`, when the person probes the toolchain, the toolchain service shall return every analysis tool and complete the request.
+
+### [g47] An install in a virtualenv installs each missing context package the dependency file of the repository holds
+- [r47] While a dependency file holds a context package and the context package is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install the context package and change no dependency file.
+
+```given
+the dependency file `requirements.txt` holds "textual>=8.2"
+```
 
 ## Dropped
 - analysis-tools#r7@0.29: retired with toolchain#r13 by i1511.
