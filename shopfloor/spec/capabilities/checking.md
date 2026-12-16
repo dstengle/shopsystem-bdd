@@ -615,6 +615,33 @@ the context request `.shop/requests/q1.md` holds:
   ---
 ```
 
+### [g219] A resolution of a context request this bounded context asked of an upstream names the upstream's requirement
+- [r219] While a context request originates from this bounded context and the context request addresses another bounded context, when the person validates this specification, the specification service shall return no context request that violates `v3`.
+
+```given
+the context request `.shop/requests/q1.md` holds:
+  ---
+  id: request/missingmass.io/shopsystem/shopsystem-bdd/q1
+  kind: request
+  asker: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+  upstream: bounded-context/example.org/upstream
+  issue: https://github.com/example/upstream/issues/1
+  status: delivered
+  turn: asker
+  ---
+
+  # A line the upstream holds
+
+  ## Lines
+  1. The upstream keeps a note.
+
+  ## Resolution
+  1. notes#r33 d9fe355007022f1b9113545420f17e4d65866421
+```
+
+### [g220] A context request with a job-thread does not violate v17
+- [r220] While a context request has a job-thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
