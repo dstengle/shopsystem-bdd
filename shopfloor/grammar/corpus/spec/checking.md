@@ -3236,24 +3236,6 @@ shall [x1: bounded context "the bounded context the request is made in" (indexic
     complete(e2, subject: x8, object: x9)
 ```
 
-## r226
-From: i1682 r226.
-
-```reading
-While the domain model holds a model object and no term whose part of speech is `noun` means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.
-shall [x1: domain model "the domain model of this bounded context" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x2: model object]
-    in(x2, x1)
-    not [x3: term]
-      part of speech(x3) = `noun`
-      mean(subject: x3, object: x2)
-  when
-    request(e1, specification.check, subject: x4, object: x5)
-  response
-    name(e2, subject: x6, object: x2)
-    complete(e3, subject: x6, object: x7)
-```
-
 ## r227
 From: i1682 r227.
 
@@ -3303,4 +3285,29 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
     name(e2, subject: x5, object: x2)
     name(e3, subject: x5, object: x1)
     complete(e4, subject: x5, object: x6)
+```
+
+## r230
+Retires: r226. From: i1699 r230.
+
+```reading
+While the domain model holds a model object and no term whose part of speech is `noun` means the model object and no term whose part of speech is `proper noun` means the model object and no term of a pack that this bounded context imports means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.
+shall [x1: domain model "the domain model of this bounded context" (indexical), x7: bounded context "the bounded context the request is made in" (indexical), x8: agent the person (constant), x9: specification "the specification of this bounded context" (indexical), x10: service the specification service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x2: model object]
+    in(x2, x1)
+    not [x3: term]
+      part of speech(x3) = `noun`
+      mean(subject: x3, object: x2)
+    not [x4: term]
+      part of speech(x4) = `proper noun`
+      mean(subject: x4, object: x2)
+    not [x5: term, x6: pack]
+      import#2(subject: x7, object: x6)
+      of(x5, x6)
+      mean(subject: x5, object: x2)
+  when
+    request(e1, specification.check, subject: x8, object: x9)
+  response
+    name(e2, subject: x10, object: x2)
+    complete(e3, subject: x10, object: x11)
 ```
