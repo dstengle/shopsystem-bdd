@@ -20,7 +20,7 @@ def world(tmp_path, request, monkeypatch):
     return {"dir": tmp_path, "subjects": {}, "subject_of": {}, "listed": set(), "messages": {}, "answers": {},
             "conversations": [], "held": [], "ids": {}, "shows": None, "screen": None, "returned": [],
             "unread": set(), "answering": set(), "standing": set(), "answered": None, "gate": gate,
-            "folders": {}, "filed": {}, "empty": set(), "decoy": None}
+            "folders": {}, "filed": {}, "empty": set(), "made": set(), "decoy": None}
 
 
 def store():
@@ -44,7 +44,7 @@ def kept(world):
         subject = world["subjects"].get(world["subject_of"].get(c), "Subject of " + c)
         world["ids"][c] = store().start(world["dir"], subject)[0]
         world["subjects"].setdefault("of " + c, subject)
-    for f in world["empty"]:
+    for f in world["empty"] | world["made"]:
         store().make(world["dir"], world["folders"][f])
     for c, f in world["filed"].items():
         store().file(world["dir"], world["ids"][c], world["folders"][f])
@@ -81,8 +81,10 @@ def keep_last_messages(world):
 
 def screen(app):
     """What the mail client shows: the subjects listed, each conversation's row in the list (its subject, its last
-    message and its status), the conversation shown, its messages and the status line."""
+    message and its status), the conversation shown, its messages, the status line, the folders and those offered
+    when filing, whether a new conversation's subject is asked for and the widget focused."""
     text = lambda widget: str(widget.visual).strip()
+    subject = app.query_one("#subject")
     first = lambda item, kind: next((text(w) for w in item.query(kind)), "")
     rows = [{"subject": first(item, ".subject-line"), "last": first(item, ".last-line"),
              "status": first(item, ".status-line"), "progress": first(item, ".progress-line")}
@@ -91,7 +93,9 @@ def screen(app):
             "subject": text(app.query_one("#shown-subject")),
             "messages": [tuple(text(w).split("\n", 1)) for w in app.query(".message")],
             "status": text(app.query_one("#status")), "progress": next((text(w) for w in app.query("#progress")), ""),
-            "folders": [text(w) for w in app.query(".folder-line")]}
+            "folders": [text(w) for w in app.query(".folder-line")], "offered": list(getattr(app, "offered", [])),
+            "new": (subject.value,) if subject.display else None,
+            "focused": getattr(app.focused, "id", None)}
 
 
 def answering(world):

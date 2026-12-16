@@ -25,6 +25,13 @@ def holds_none(world, f):
     world["empty"].add(f)
 
 
+@given(parsers.parse("the folder {f} does not hold the conversation {c}"))
+def holds_not_already(world, f, c):
+    """The folder f is kept, holding the conversations the Givens file in it or none, and not the conversation c."""
+    assert world["filed"].get(c) != f
+    world["made"].add(f)
+
+
 @given(parsers.parse("no folder holds the conversation {c}"))
 def in_no_folder(world, c):
     assert c not in world["filed"]
@@ -83,6 +90,34 @@ def list_folder(world, m, f):
 @when(parsers.parse("the person lists the conversations in the mail client {m} without a folder"))
 def list_inbox(world, m):
     listed(world, None)
+
+
+@when(parsers.parse("the person lists the folders in the mail client {m}"))
+def list_folders(world, m):
+    """The person files (ctrl+f): the folders offered to complete the folder's name are those listed."""
+    kept(world)
+    drive(world, keys("ctrl+f"))
+    world["returned"] = world["screen"]["offered"]
+
+
+@then(parsers.parse("the mail client service returns the folder {f}"))
+def returns_folder(world, f):
+    assert world["folders"][f] in world["returned"], world["returned"]
+
+
+@then(parsers.parse("the mail client service does not return the folder {f}"))
+def returns_not_folder(world, f):
+    assert world["folders"][f] in store().folders(world["dir"])      # kept, holding no conversation
+    assert world["folders"][f] not in world["returned"]
+
+
+@then(parsers.parse("the mail client service does not return the conversation {c}"))
+def returns_not_conversation(world, c):
+    """The conversation c is neither listed nor shown."""
+    subject = store().subject(world["dir"], world["ids"][c])
+    assert world["returned"] and subject not in world["returned"]
+    assert all(r["subject"] != subject for r in world["screen"]["rows"])
+    assert world["screen"]["subject"] != subject
 
 
 @then(parsers.parse("the folder {f} holds the conversation {c}"))
