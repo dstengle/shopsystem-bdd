@@ -286,6 +286,7 @@ stateDiagram-v2
 | decisions index | The generated file `spec/decisions/index.md`. |
 | defect | A file of a batch that records a fault in the behaviour of the repository's code, with its reproduction, found by a review or after a merge. |
 | definite noun phrase | "the" before a noun. |
+| definition | The sentence of a term's entry after its arrow and element, which says what the term means. |
 | denied |  |
 | dependency | One item's need of another item, written in the item that needs it. |
 | dependency file | A file that lists a project's dependencies (`pyproject.toml`, `requirements.txt`, ...). |
@@ -381,6 +382,7 @@ stateDiagram-v2
 | holder | The bounded context that holds a job of the product. |
 | homonym | A word that two modules each define for an element of their own, so that neither relies on the other for it. |
 | id | The `id` field of a file's frontmatter. |
+| id form | The pattern of an id that a definition names, a letter and `<n>`, as `i<n>`. |
 | idea | A thought the person notes, kept as an item whose status is `idea`. |
 | identifier | A name a Python file may define: a function, a class or a variable. |
 | ignore file | The file `.gitignore` of a repository, which founding a bounded context writes naming `.venv/`, `__pycache__/`, `.pytest_cache/` and `.ruff_cache/`, so that the interpreter and the caches are never committed. |
@@ -421,6 +423,7 @@ stateDiagram-v2
 | link back | A part of the page of an artifact, apart from the links of the artifact's own text, that the person follows to open another artifact that names it. |
 | lint check | The check that lints the change of a task against the base revision of the batch, which finishing the task runs itself and no batch brief gives. |
 | live | The status of a capability whose behaviour is still the context's. |
+| location definition | A definition whose text names a file or a folder where a thing lives and nothing of what the thing is. |
 | log line | The one line `tools probe --log` prints for a researcher's notes, `Probe: tools -> ` and each analysis tool with its presence. |
 | logical form | What a requirement means, as referents, atoms and boxes, printed by `model parse --form`. |
 | long-running process | A job's coordination that is an object of the core whose lifecycle waits on the replies to its requests. |
@@ -436,6 +439,7 @@ stateDiagram-v2
 | model |  |
 | model file | A file `spec/modules/<x>.md` of the domain model, declaring one part of it. |
 | model line | A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the module of one of its capabilities until its batch applies it to `spec/modules/<module>.md`. |
+| model object | An element the domain model declares with an `object` line, as `object term`, which a vocabulary entry whose part of speech is noun is to name. |
 | module | One part of this bounded context's domain model, a file `spec/modules/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). |
 | modules folder | The folder `spec/modules/` of a repository, which holds its model files (decision 0155). |
 | monitor |  |
