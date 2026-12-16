@@ -110,8 +110,8 @@ def _cell(words):
 def text(shown):
     """The work structure as markdown: the flowchart, a state diagram a lifecycle, the term table."""
     out = [HEAD, "## The work objects and how they relate", "",
-           "Each arrow is a relation the domain model declares from one work object to another; a relation worked "
-           "out from others (derived) is left out.", ""] + flowchart(shown)
+           ("Each arrow is a relation the domain model declares from one work object to another; a relation worked "
+            "out from others (derived) is left out."), ""] + flowchart(shown)
     out += ["", "## The lifecycles", ""]
     for diagram in shown["state diagrams"]:
         out += ["### The %s of %s" % (diagram["lifecycle"], diagram["object"]), ""] + state_diagram(diagram) + [""]
