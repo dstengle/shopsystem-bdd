@@ -127,3 +127,8 @@ queries = []
 serves = ["steer-how-the-work-is-done"]
 use_cases = ["messaging.open transaction", "messaging.move transaction"]
 queries = ["messaging.read thread"]
+
+[features."answer-what-the-work-asks-me"]
+serves = ["decide-what-only-i-can-decide"]
+use_cases = ["messaging.ask question", "messaging.answer question"]
+queries = []
