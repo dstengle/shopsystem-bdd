@@ -3117,3 +3117,19 @@ shall [x2: bounded context "the bounded context the request is made in" (indexic
       violate(subject: x7, object: x8)
       return(e2, subject: x6, object: x7)
 ```
+
+## r220
+From: i1662 r220.
+
+```reading
+While a context request has a job-thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x7: rule `v17` (parameter)]
+  while [x1: context request, x2: job-thread]
+    of(x2, x1)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    not [x6: context request]
+      violate(subject: x6, object: x7)
+      return(e2, subject: x5, object: x6)
+```

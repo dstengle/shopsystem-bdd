@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object context request, service context requests
 language: codified-2
-retired: [g19, r19, g29, r29, g1, r1]
-unbuilt: []
+retired: [g19, r19, g29, r29, g1, r1, g5, r5]
+unbuilt: [r62, r63]
 ---
 
 # Context requests
@@ -32,11 +32,6 @@ accepted into an item and resolved once delivered.
 Restates: requests#r29@0.29.
 - [r4] When the person raises a context request for a context request, the context requests service shall keep the
   context request.
-
-### [g5] A context request with neither an origin nor a thread is refused
-Restates: requests#r45@0.29, requests#r31@0.29.
-- [r5] If the person raises a context request without an origin and a thread, then the context requests service shall
-  refuse the request and name the thread.
 
 ### [g6] A context request of an upstream entry with an origin and a thread is refused
 Restates: requests#r30@0.29.
@@ -277,6 +272,14 @@ Restates: requests#r30@0.29.
 ### [g60] A counter-proposal keeps the turn with the upstream
 - [r61] When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, keep the context request and keep the side of the context request.
 
+### [g61] A context request raised for no context request with neither an origin nor a job-thread is refused
+- [r62] If the person raises a context request for no context request without an origin and a thread, then the context requests service shall refuse the request and name the job-thread.
+
+### [g62] A context request linked to a job-thread is kept with the job-thread
+- [r63] When the person links a context request to a job-thread, the context requests service shall keep the context request that has the job-thread.
+
 ## Dropped
 - requests#r11@0.29: retired with context-requests#r29 by b68.
 - requests#r24@0.29: retired with context-requests#r29 by b68.
+- requests#r45@0.29: retired with context-requests#r5 by i1662.
+- requests#r31@0.29: retired with context-requests#r5 by i1662.

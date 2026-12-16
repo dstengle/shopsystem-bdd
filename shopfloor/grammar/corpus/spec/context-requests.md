@@ -46,22 +46,6 @@ shall [x1: agent the person (constant), x4: service the context requests service
     keep(e2, subject: x4, object: x3)
 ```
 
-## r5
-From: requests#r60, reworded in request words (0.38.0).
-
-```reading
-If the person raises a context request without an origin and a thread, then the context requests service shall refuse the request and name the thread.
-shall [x1: agent the person (constant), x3: service the context requests service (constant), x4: request "the request the trigger makes" (indexical)]
-  if [x2: context request]
-    request(e1, context requests.raise, subject: x1, object: x2)
-    noparam(e1, origin)
-    noparam(e1, thread)
-  response [x5: thread]
-    refuse(e2, subject: x3, object: x4)
-    of(x5, x2)
-    name(e3, subject: x3, object: x5)
-```
-
 ## r6
 From: requests#r61, reworded in request words (0.38.0).
 
@@ -1031,4 +1015,35 @@ shall [x4: service the context requests service (constant)]
     keep(e4, subject: x4, object: x3)
     side(x3) = x6
     keep(e5, subject: x4, object: x6)
+```
+
+## r62
+Retires: r5. From: i1662 r62.
+
+```reading
+If the person raises a context request for no context request without an origin and a thread, then the context requests service shall refuse the request and name the job-thread.
+shall [x1: agent the person (constant), x4: service the context requests service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: context request]
+    not [x3: context request]
+      for(x2, x3)
+    request(e1, context requests.raise, subject: x1, object: x2)
+    noparam(e1, origin)
+    noparam(e1, thread)
+  response [x6: job-thread]
+    refuse(e2, subject: x4, object: x5)
+    of(x6, x2)
+    name(e3, subject: x4, object: x6)
+```
+
+## r63
+From: i1662 r63.
+
+```reading
+When the person links a context request to a job-thread, the context requests service shall keep the context request that has the job-thread.
+shall [x1: agent the person (constant), x4: service the context requests service (constant)]
+  when [x2: context request, x3: job-thread]
+    request(e1, context requests.link, subject: x1, object: x2, to: x3)
+  response
+    of(x3, x2)
+    keep(e2, subject: x4, object: x2)
 ```

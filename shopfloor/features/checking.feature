@@ -2000,3 +2000,13 @@ Feature: Checking
     And the context request c2 violates `v17`
     When the person validates this specification
     Then the specification service does not return the context request c2
+
+  @g220 @r220
+  Scenario: A context request with a job-thread does not violate v17
+    Given a job-thread j1
+    And a context request c1
+    And the context request c1 has the job-thread j1
+    And a context request c2
+    And the context request c2 violates `v17`
+    When the person validates this specification
+    Then the specification service does not return the context request c2
