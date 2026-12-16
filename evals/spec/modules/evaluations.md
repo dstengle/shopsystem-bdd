@@ -36,6 +36,8 @@ object standard task
   relations: calls for → question (one, optional)
   relations: has → hidden check (one)
   relations: has → time limit (one)
+  attributes: unit: graph | node | review
+  relations: has → graph node (one, optional)
 
 object attempt
   attributes: state: finished | broken | not run; result: passed | not passed
@@ -49,6 +51,8 @@ object attempt
   relations: has → try (many)
   relations: has → transcript (many)
   relations: has → checkout (one)
+  relations: has → reply (one, optional)
+  relations: holds → agent model | agent effort | acceptance (many)
 
 object quality
   relations: has → verdict (one)
@@ -63,14 +67,19 @@ object verdict
   attributes: standing: better | worse | holds | inconclusive
 
 object hidden check
+  relations: has → wrong build (many)
+  relations: has → reference solution (one, optional)
 
 object question kind of text
 
 service shop program
   operation run(batch)  outcomes: done
+  operation run node(graph node, batch)  outcomes: done
+  operation finish(batch)  outcomes: done | refused
 
 object batch
   relations: has → run log (one)
+  relations: has → acceptance (one, optional)
 
 object run log kind of file
   relations: holds → node run (many)
@@ -78,6 +87,7 @@ object run log kind of file
 object node run
   relations: has → cost | session | duration (one)
   relations: has → token (many)
+  relations: has → agent model | agent effort (one)
 
 object token
 
@@ -112,4 +122,23 @@ object transcript
   relations: escapes → checkout (one, optional)
 
 object checkout
+
+object graph node
+
+object reply kind of response
+
+object acceptance kind of response
+
+object agent model
+
+object agent effort
+
+object build
+  relations: meets → hidden check (one, optional)
+
+object reference solution kind of build
+
+object wrong build kind of build
+
+object sample product kind of build
 ```

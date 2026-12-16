@@ -16,3 +16,7 @@ The statements that are true in every state of every trace, each written once he
 requirement.
 
 ## Behaviour
+- [U1] A reference solution of a hidden check always meets the hidden check.
+- [U2] A wrong build of a hidden check never meets the hidden check.
+- [U3] A sample product never meets a hidden check.
+
