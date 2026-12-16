@@ -133,6 +133,7 @@ Claude picks these up from what you type. You never have to name one.
 | `shopfloor:reviewing-directives` | Goes through your live directives with you and proposes for each to promote it to a backlog item or a lasting rule, keep it, or drop it; acts only on your word. |
 | `shopfloor:reviewing-operations` | Reviews how the system performs across batches every few batches, and turns each trend or outlier that calls for work into a backlog item. |
 | `shopfloor:reviewing-an-interface` | Looks at the pages of an interface in a browser before each merge that changes them, and has personas, agents standing in for people, do the same tasks on it in rounds until nothing blocks them. |
+| `shopfloor:deciding-a-screen` | Before a screen's look or flow is settled, agrees with you first the things it shows, their names and the flow of the task, then puts you two or three options for its look, each with its reason and shown as a run of the screen (for the terminal mail client, a screenshot or a text capture); keeps your pick as a design-decision the screen's item cites. |
 | `shopfloor:analyzing-a-batch` | Measures a closed batch: what it cost, how long it took, and what to change. |
 | `shopfloor:tutorial` | Walks you through [the tutorial](tutorial.md) one step at a time in an empty folder, checking each step; only when you type `/tutorial`. |
 
