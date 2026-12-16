@@ -505,6 +505,17 @@ $ shop work link report --item b250 --report 12
 b250 "work show prints the status of an item" refers to the report https://github.com/dstengle/shopfloor/issues/12
 ```
 
+#### `shop work link request`
+
+Names the job-thread a request kept with none is part of: the request's record names it under `part_of:`, in one
+commit of the request, so `spec check` finds the request part of a job-thread.\
+Synopsis: `shop work link request REQUEST --thread THREAD`
+
+```console
+$ shop work link request q12 --thread job-thread/evals
+q12 is part of job-thread/evals
+```
+
 #### `shop work unlink`
 
 Takes the link between an item and a report back out of both: the item no longer names the report, in one commit of

@@ -8,7 +8,6 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
 ---
 
 # Checking
@@ -614,6 +613,33 @@ the context request `.shop/requests/q1.md` holds:
   turn: upstream
   ---
 ```
+
+### [g219] A resolution of a context request this bounded context asked of an upstream names the upstream's requirement
+- [r219] While a context request originates from this bounded context and the context request addresses another bounded context, when the person validates this specification, the specification service shall return no context request that violates `v3`.
+
+```given
+the context request `.shop/requests/q1.md` holds:
+  ---
+  id: request/missingmass.io/shopsystem/shopsystem-bdd/q1
+  kind: request
+  asker: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+  upstream: bounded-context/example.org/upstream
+  issue: https://github.com/example/upstream/issues/1
+  status: delivered
+  turn: asker
+  ---
+
+  # A line the upstream holds
+
+  ## Lines
+  1. The upstream keeps a note.
+
+  ## Resolution
+  1. notes#r33 d9fe355007022f1b9113545420f17e4d65866421
+```
+
+### [g220] A context request with a job-thread does not violate v17
+- [r220] While a context request has a job-thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

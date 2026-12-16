@@ -37,7 +37,7 @@ a request's resolution names something that is not a requirement of the spec
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r219
 - Fails on:
 
   ```prolog
@@ -910,7 +910,7 @@ a request that is part of no job-thread, cites no origin and is raised for no re
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r218
+- Cited by: checking#r218, checking#r220
 - Fails on:
 
   ```prolog

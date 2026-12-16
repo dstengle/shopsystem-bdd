@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "tests" / "scripts"))
 import request_moves
 import toolchain
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from request_testing import hosted
 
 CONTEXT = "ex.com/prod/ctx"
@@ -68,3 +68,12 @@ def test_a_full_raised_for_is_written_as_given(repo, monkeypatch):
     full = "request/ex.com/prod/app/q3"
     name, _ = request_moves.request(repo, "t", "internal", None, ["observation/o1"], None, raised_for=full)
     assert "\nraised_for: %s\n" % full in (repo / ".shop/requests" / (name + ".md")).read_text()
+
+
+def test_link_request_names_a_thread_as_given_with_no_form_asked_of_it(repo, monkeypatch):
+    """context-requests r63 asks no form of the job-thread, as `work request --thread` asks none (batch-445 f1)."""
+    hosted(repo, repo.parent / (repo.name + "-gh"), monkeypatch=monkeypatch)
+    name, _ = request_moves.request(repo, "t", "internal", None, ["observation/o1"], None, raised_for="q7")
+    request_moves.link_thread(repo, name, "evals")
+    text = (layout.located(repo).requests / (name + ".md")).read_text()
+    assert request_moves.field(text, "part_of") == "evals", text

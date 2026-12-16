@@ -31,14 +31,6 @@ Feature: Context requests
     When the person raises the context request c1
     Then the context requests service keeps the context request c2
 
-  @g5 @r5
-  Scenario: A context request with neither an origin nor a thread is refused
-    Given a context request c1
-    When the person raises the context request c1 without an origin and a thread
-    Then the context requests service refuses this request
-    And the context requests service names the thread t1
-    And the context request c1 has the thread t1
-
   @g6 @r6
   Scenario: A context request of an upstream entry with an origin and a thread is refused
     Given an upstream entry u1
@@ -754,3 +746,20 @@ Feature: Context requests
     And the request line r2 counters the request line r1
     And the context requests service keeps the context request c1
     And the context requests service keeps the side of the context request c1
+
+  @g61 @r62
+  Scenario: A context request raised for no context request with neither an origin nor a job-thread is refused
+    Given a context request c1
+    And the context request c1 is for no context request
+    When the person raises the context request c1 without an origin and a thread
+    Then the context requests service refuses this request
+    And the context requests service names the job-thread j1
+    And the context request c1 has the job-thread j1
+
+  @g62 @r63
+  Scenario: A context request linked to a job-thread is kept with the job-thread
+    Given a context request c1
+    And a job-thread j1
+    When the person links the context request c1 to the job-thread j1
+    Then the context request c1 has the job-thread j1
+    And the context requests service keeps the context request c1

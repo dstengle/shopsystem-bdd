@@ -17,6 +17,7 @@ object context request kind of text
   relations: has → title (many)
   relations: has → short title (one)
   relations: has → first mention (many)
+  relations: has → job-thread (one, optional)
 
 object request line kind of text
   attributes: line outcome: accepted | rewritten | refused | withdrawn | question
@@ -187,7 +188,7 @@ service backlog
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
-    outcomes: done → the context request | refused: thread missing, origin beside a thread, text that does not identify this bounded context, bounded context with no channel, repository rejecting
+    outcomes: done → the context request | refused: job-thread missing, origin beside a thread, text that does not identify this bounded context, bounded context with no channel, repository rejecting
   operation ask(question)  outcomes: done
   operation reply(context request, answer)  outcomes: done | refused: context request asked of this bounded context
   operation offer(context request, capability)  outcomes: done
@@ -204,6 +205,7 @@ service context requests
   operation inspect(context request)  outcomes: returned → the context request
   operation suggest(context request, term proposal) by the person
     outcomes: done → the term proposal | refused: term proposal not in the vocabulary-entry form, context request not this side's turn
+  operation link(context request, job-thread)  outcomes: done
 
 service conversation
   operation quote(message)  outcomes: done → the quote
@@ -386,4 +388,6 @@ object flow step kind of text
   attributes: instruction: refine item | ask the person | shape item | ready item | batch item
 
 object context name kind of text
+
+object job-thread
 ```
