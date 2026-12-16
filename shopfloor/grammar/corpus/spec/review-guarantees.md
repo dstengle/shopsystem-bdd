@@ -409,3 +409,47 @@ shall [x8: agent the driver (constant), x11: service the reviews service (consta
     in(x13, x14)
     return(e3, subject: x11, object: x14)
 ```
+
+## r23
+From: i1658 r23.
+
+```reading
+While a reply conforms to the findings form, when a session reads the reply, the reviews service shall return the triage of every review finding in the reply and the place of every review finding in the reply.
+shall [x2: artifact the findings form (constant), x4: service the reviews service (constant)]
+  while [x1: reply]
+    conforms(x1, x2)
+  when [x3: session]
+    request(e1, reviews.read, subject: x3, object: x1)
+  response
+    every [x5: review finding]
+      in(x5, x1)
+      scope [x6: triage]
+        triage(x5) = x6
+        return(e2, subject: x4, object: x6)
+    every [x7: review finding]
+      in(x7, x1)
+      scope [x8: place]
+        of(x8, x7)
+        return(e3, subject: x4, object: x8)
+```
+
+## r24
+From: i1658 r24.
+
+```reading
+While a reply does not conform to the findings form, if a session reads the reply, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.
+shall [x2: artifact the findings form (constant), x4: service the reviews service (constant), x5: request "the request the trigger makes" (indexical), x7: reason `reply outside the findings form` (parameter)]
+  while [x1: reply]
+    not
+      conforms(x1, x2)
+  if [x3: session]
+    request(e1, reviews.read, subject: x3, object: x1)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    every [x6: slip]
+      in(x6, x1)
+      scope
+        name(e4, subject: x4, object: x6)
+    name(e5, subject: x4, object: x7)
+```

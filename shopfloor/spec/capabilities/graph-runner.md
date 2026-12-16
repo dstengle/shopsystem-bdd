@@ -8,7 +8,7 @@ module: graph-runner
 specifies: service graph runner
 language: codified-2
 retired: [g1, r1, g7, r7, g2, r2, g3, r3, g4, r4, g5, r5, g6, r6, g9, r9, g10, r10, g11, r11, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g8, r8, g24, r24, g25, r25]
-unbuilt: []
+unbuilt: [r39]
 ---
 
 # Graph runner
@@ -88,4 +88,8 @@ Relied on by: graphs#r70
 ### [g36] A node run of a node whose agent role no settings file holds runs its binding's plugin agent, where no node setting gives the node its own
 - [r36] While an adapter contract holds a node binding for an operation and the node binding has an agent role and the node binding has a plugin agent and no settings file holds the agent role and no node setting that has a plugin agent overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the plugin agent.
 Relied on by: graphs#r70
+
+### [g39] One graph node is run alone for a request, its node run kept in a run log with the agent model and the agent effort it ran on
+- [r39] When the specification service runs a graph node for a request, the graph runner shall keep a run log that holds a node run of the graph node, keep an agent model of the node run, keep an agent effort of the node run and complete the request.
+Relied on by: graphs#r83
 

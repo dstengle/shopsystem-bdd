@@ -486,3 +486,24 @@ shall [x3: shop "the shop the request is made in" (indexical), x6: agent the per
     keep(e2, subject: x8, object: x9)
     complete(e3, subject: x8, object: x10)
 ```
+
+## r33
+From: i1658 r33.
+
+```reading
+While this repository has a shop directory that holds a settings file and the shop directory holds a scratch folder, when the person locates the context folder of this repository, the shop service shall return the backlog, the settings file, the plugin version file of this repository and the scratch folder.
+shall [x1: repository "the repository the request is made in" (indexical), x5: agent the person (constant), x7: service the shop service (constant), x8: backlog "the backlog of this bounded context" (indexical)]
+  while [x2: shop directory, x3: settings file, x4: scratch folder]
+    in(x3, x2)
+    of(x2, x1)
+    in(x4, x2)
+  when [x6: context folder]
+    of(x6, x1)
+    request(e1, shop.locate, subject: x5, object: x6)
+  response [x9: plugin version file]
+    return(e2, subject: x7, object: x8)
+    return(e3, subject: x7, object: x3)
+    of(x9, x1)
+    return(e4, subject: x7, object: x9)
+    return(e5, subject: x7, object: x4)
+```

@@ -534,3 +534,4 @@ module: specification
 - **unmarked** (adjective) → value product feature.mark unmarked. A product feature not marked for implementation, as every product feature is until the person marks it.
 - **mark** (verb, action) → operation product.mark. The person marks a product feature for implementation: each ready item that moves it forward may be built (decision 0213). Forms: marks, marked. Frame: <actor> marks <product feature>.
 - **unmark** (verb, action) → operation product.unmark. The person takes back the mark of a product feature, so that no ready item is built for it alone. Forms: unmarks, unmarked. Frame: <actor> unmarks <product feature>.
+- **start** (verb, action) → operation specification.start node. The person has one graph node of a graph run alone by the graph runner, for a request of its operation. Forms: starts, started. Frame: the person starts <graph node> for <request>. Redefines: request.
