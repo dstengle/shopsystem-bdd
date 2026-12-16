@@ -35,6 +35,30 @@ def test_the_agent_program_is_given_only_the_conversation(agent):
         == "olleh\n:nosrep\n\ns :tcejbuS"
 
 
+def test_a_run_s_agent_on_the_shop_s_conversation_is_given_only_the_conversation_in_an_empty_folder(
+        agent, tmp_path, monkeypatch):
+    import conversation_store as store
+    import mailboxes
+    import runs
+    repository = tmp_path / "shop-repository"
+    (repository / ".shop" / "directives").mkdir(parents=True)
+    (repository / ".shop" / "directives" / "1.md").write_text(
+        "---\nid: directive/shop/directive-1\nkind: directive\nstatus: live\ndate: 2026-12-16\nquote: quote-1\n"
+        "---\n\n# directive-1\n\n> The words of d1\n")
+    root = tmp_path / "context"
+    root.mkdir()
+    mailboxes.register(root, "shop", repository)
+    conversation, _ = store.start(root, "s")
+    store.set_participants(root, conversation, ["shop"])
+    store.add(root, conversation, "person", "hello")
+    monkeypatch.setenv("MESSAGING_AGENT", told("import os, sys; print(os.getcwd()); print(sys.stdin.read(), end='')")
+                       ["MESSAGING_AGENT"])
+    run = runs.start(root, conversation).run
+    where, given = runs.answer(run)["response"].split("\n", 1)
+    assert given.rstrip("\n") == "Subject: s\n\nperson:\nhello"
+    assert repository.resolve() not in [Path(where).resolve(), *Path(where).resolve().parents]
+
+
 def test_a_failed_agent_program_is_named(agent):
     with pytest.raises(agent.AgentError) as failed:
         agent.answer("Subject: s\n", told("import sys; sys.exit(4)"))
