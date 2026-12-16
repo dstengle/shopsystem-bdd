@@ -134,14 +134,45 @@ def pieces(words, kinds):
     return out + ([(tuple(fixed), None)] if fixed else [])
 
 
+def written(words, kinds, tokens):
+    """The pieces of a frame's words after its verb as its entry writes them, `tokens` the written words after the
+    verb: a word outside angle brackets is fixed even where it names a kind ("gives the go-ahead to <item>", i1681),
+    a slot the longest kind at its place; None when they do not line up."""
+    out, fixed, i = [], [], 0
+    for tok in tokens:
+        if not tok.startswith("<"):
+            if words[i:i + 1] != [tok]:
+                return None
+            fixed, i = fixed + [tok], i + 1
+            continue
+        found = next((j for j in range(len(words), i, -1) if " ".join(words[i:j]) in kinds), None)
+        if found is None or (out and not fixed):
+            return None
+        out.append((tuple(fixed), " ".join(words[i:found])))
+        fixed, i = [], found
+    return None if i != len(words) else out + ([(tuple(fixed), None)] if fixed else [])
+
+
+def _tokens(term, text, verb):
+    """The words after its verb of the `Frame:` `text` reads, as its entry writes it; None when it gives none."""
+    frames, said = getattr(term, "frames", None) or (), getattr(term, "written", None) or ()
+    if text not in frames or len(said) != len(frames) or "<" not in said[frames.index(text)]:
+        return None
+    words = re.sub(r"(<[^>]+>)", lambda m: m.group(1).replace(" ", "\0"), said[frames.index(text)]).split()
+    at = next((n for n in range(1, len(words)) if words[n:n + len(verb)] == verb), None)
+    return None if at is None else words[at + len(verb):]
+
+
 def frame(term, text, kinds, actors, named=False):
     """(subject kind, pieces) of one `Frame:` of a verb's entry, or None when it does not read; `named`, the actor
     its subject names in place of the frame (b847), "" when it names a kind."""
     words, verb = text.split(), spec_frames.s3(term).split()
+    tokens = _tokens(term, text, verb)
     for n in range(len(words) - len(verb), 0, -1):
         subject = " ".join(words[:n])
         if words[n:n + len(verb)] == verb and (subject in kinds or subject in actors):
-            rest = pieces(words[n + len(verb):], kinds)
+            rest = tokens is not None and written(words[n + len(verb):], kinds, tokens)
+            rest = rest or pieces(words[n + len(verb):], kinds)
             if named:
                 return subject if subject in actors and subject not in kinds else ""
             return None if rest is None else (actors.get(subject, subject), tuple(rest))
