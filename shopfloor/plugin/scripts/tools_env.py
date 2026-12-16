@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import batch_git
+import context_packages
 from plumbing import shop_refused
 from plumbing.domain_envelope import Response, error
 
@@ -91,9 +92,10 @@ def is_python_project():
     return False
 
 
-def versions(python):
-    done = subprocess.run([python, "-c", VERSIONS] + [package for _, package, _, _ in TOOLS],
-                          capture_output=True, text=True)
+def versions(python, packages=None):
+    """{package: its version or None, "virtualenv": bool} of `python`: the analysis tools', or the packages given."""
+    names = [package for _, package, _, _ in TOOLS] if packages is None else list(packages)
+    done = subprocess.run([python, "-c", VERSIONS] + names, capture_output=True, text=True)
     if done.returncode:
         raise Refused("%s does not run: %s" % (python, done.stderr.strip()[-300:]))
     return json.loads(done.stdout)
@@ -163,10 +165,13 @@ def install_analysis(args):
         print(NONE_OF_ITS_OWN)
         return 0
     python, why, found = probed(args)
+    held = context_packages.held(".")
+    found.update(versions(python, [context_packages.name(r) for r in held]) if held else {})
+    refused = context_packages.install(python, why, found, held)
     missing = [tool for tool in TOOLS if not found[tool[1]]]
     if not missing:
         print("every tool is present")
-        return 0
+        return refused
     failed = {}
     if not found["virtualenv"]:
         failed = {tool[0]: ("%s is not a virtualenv (%s): nothing is installed into it" % (python, why), "")
@@ -185,4 +190,4 @@ def install_analysis(args):
             command, error = failed[name]
             print("%s is missing.\n  It is for: %s.\n  Without it: %s.\n  Tried: %s\n  %s"
                   % (name, what, without, command, error.replace("\n", "\n  ")))
-    return 1 if failed else 0
+    return 1 if failed or refused else 0

@@ -1,7 +1,8 @@
 """The driving instruction (batches r467, r468, i1475, i1548, i1532): what the session that started a batch is told
 about driving it: the driver to drive it by, the graph runner alone, and the whole request that starts it, so that the
 session looks nothing up. Where the graph library is missing, `work batch start` names it beside the instruction, with
-its pinned version and the installation of the toolchain that brings it (`opened`); no other driver is offered.
+its pinned version and the installation of the toolchain that brings it, and so each context package missing from
+the project's interpreter (`opened`); no other driver is offered.
 
 The request is `work batch run <batch>` run in the background, its end waited on and never polled, by
 the interpreter running this, the one the graph library is looked for in (graph_library), never the project's own,
@@ -11,6 +12,7 @@ import sys
 from pathlib import Path
 
 import batch_driver
+import context_packages
 import graph_library
 import langgraph_log
 import tools_grammar
@@ -43,6 +45,7 @@ def said(instruction):
 
 
 def opened(root, batch):
-    """The lines a batch just opened is told with: its driving instruction, and the graph library named where it is
-    missing."""
-    return [said(of(root, batch)), *([] if graph_library.installed() else [lacking()])]
+    """The lines a batch just opened is told with: its driving instruction, the graph library named where it is
+    missing, and each context package missing from the project's interpreter (context_packages, i1656)."""
+    packages = context_packages.lacking(root)
+    return [said(of(root, batch)), *([] if graph_library.installed() else [lacking()]), *filter(None, [packages])]

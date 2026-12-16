@@ -697,3 +697,13 @@ graph: batches.run
 ### [g488] A task's branch that carries the context name is read as a task's, so nothing is kept on it
 - [r488] While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.
 
+### [g489] A batch opened where a context package is missing names it and the installation of the toolchain
+- [r489] While a dependency file holds a context package and the context package is `missing`, when the person opens a batch, the batches service shall name the context package and the installation of the toolchain.
+
+```given
+the dependency file `requirements.txt` holds "textual>=8.2"
+```
+
+### [g490] A batch opened where every context package is installed does not name it
+- [r490] While a dependency file holds a context package and the context package is `installed`, when the person opens a batch, the batches service shall not name the context package.
+

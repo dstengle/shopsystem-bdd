@@ -620,3 +620,13 @@ Feature: Applying
     And the domain model d1 does not hold the operation o1
     And the specification service keeps the adapter contract a1
     And the adapter contract a1 does not hold the operation o1
+
+  @g75 @r75
+  Scenario: An item applied keeps its upstream entry in this bounded context
+    Given an upstream entry u1
+    And an item i1
+    And the item i1 holds the upstream entry u1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then this bounded context holds the upstream entry u1
+    And the specification service keeps the upstream entry u1

@@ -51,6 +51,7 @@ object log line kind of text
 object size limit
 
 object dependency file kind of file
+  relations: holds → context package (many)
 
 object feature file kind of file
   relations: has → docstring | tag | scenario outline | rule block | scenario (many)
@@ -158,4 +159,6 @@ object pip installation kind of text
 object installation kind of text
 
 object virtualenv creation kind of text
+
+object context package kind of analysis tool
 ```
