@@ -19,3 +19,10 @@ module: conversations
 - **open** (verb, action) → operation conversations.open. Forms: opens, opened. Frame: <actor> opens <conversation>.
 - **list** (verb, action) → operation conversations.list. Forms: lists, listed. Frame: <actor> lists the conversations.
 - **follow** (verb, state) → relation message.after. Forms: follows, followed. Frame: <message> follows <message>.
+- **the mail client service** (proper noun) → service mail client service. What answers the requests the person makes in a mail client.
+- **mail client** (noun) → object mail client. The text interface, shaped like a mail client, that the person starts to hold conversations in.
+- **start** (verb, action) → operation mail client service.start. Forms: starts, started. Redefines: request. Frame: the person starts <mail client>.
+- **start** (verb, action) → operation mail client service.start conversation. Forms: starts, started. Redefines: request. Frame: the person starts <conversation> in <mail client>.
+- **write** (verb, action) → operation mail client service.write. Forms: writes, written. Frame: <actor> writes <message> in <mail client>.
+- **open** (verb, action) → operation mail client service.open. Forms: opens, opened. Frame: <actor> opens <conversation> in <mail client>.
+- **show** (verb, state) → relation mail client.shows. Forms: shows, shown. Frame: <mail client> shows <conversation>.
