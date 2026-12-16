@@ -268,6 +268,7 @@ TABLE = WITHIN.ROWS + INVARIANT.ROWS + PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY
     (("requirement use refusal",), requirement("refusing"), {}),
     (("capability is `codified-2`",), capability("recodified"), {}),
     (("capability is `codified-1`",), capability("old"), {"c1": "thing"}),
+    (("capability has no language",), capability("languageless"), {"c1": "thing"}),     # i1665
     (("capability has requirement", "requirement conform language reference"), capability("recodified"), {},
      ("requirement has translation",)),
     (("capability has requirement", "requirement has no translation"), capability("unread"), {"r1": "shelf#r1"}),

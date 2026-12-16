@@ -56,12 +56,12 @@ def capability(step):
         H.write(repo, "features/%s.feature" % name, H.feature(name, "@r1", "@r2", "@r3", "@r4"))
         H.says(step, "r1", "%s#r1" % name)
         return
-    if word in ("recodified", "old"):     # a codified-2 capability, or beside it `thing` in the old language
+    if word in ("recodified", "old", "languageless"):     # codified-2, or beside it `thing` old or with no language
         C2.context(repo, H.PATH, NEW, RECODIFIED)
         step.context.setdefault("ids", {})[name] = RECODIFIED if word == "recodified" else "thing"
-        if word == "old":       # each group its scenario, so the old language is all `spec check` finds
+        if word != "recodified":       # each group its scenario, so the old language is all `spec check` finds
             H.write(repo, "spec/capabilities/thing.md", C2.capability("thing", OLD, H.PATH).replace(
-                "language: codified-2", "language: codified-1"))
+                "language: codified-2\n", "" if word == "languageless" else "language: codified-1\n"))
             H.write(repo, "features/%s.feature" % RECODIFIED, H.feature(RECODIFIED, "@r1", "@r2"))
             H.write(repo, "features/thing.feature", H.feature("thing", "@r1"))
         return
