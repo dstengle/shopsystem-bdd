@@ -324,3 +324,21 @@ Feature: Shop
     And the shop service keeps the pytest configuration p2
     And the project folder p1 holds the pytest configuration p2
     And the shop service completes this request
+
+  @g33 @r33
+  Scenario: The shop program runs one node of a batch's graph and gives a review reply's findings, and a context's paths name its backlog, delivery settings, plugin-version file and scratch folder
+    Given a settings file s2
+    And a shop directory s1
+    And the shop directory s1 holds the settings file s2
+    And this repository has the shop directory s1
+    And a scratch folder s3
+    And the shop directory s1 holds the scratch folder s3
+    And a context folder c1
+    And this repository has the context folder c1
+    And a plugin version file p1
+    And this repository has the plugin version file p1
+    When the person locates the context folder c1
+    Then the shop service returns this backlog
+    And the shop service returns the settings file s2
+    And the shop service returns the plugin version file p1
+    And the shop service returns the scratch folder s3

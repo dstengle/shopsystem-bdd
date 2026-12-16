@@ -944,3 +944,15 @@ shall [x1: specification "the specification of this bounded context" (indexical)
     not [x8: file]
       change(e4, subject: x6, object: x8)
 ```
+
+## r83
+From: i1658 r83.
+
+```reading
+When the person starts a graph node for a request, the specification service shall run the graph node for the request.
+shall [x1: agent the person (constant), x4: service the specification service (constant)]
+  when [x2: graph node, x3: request]
+    request(e1, specification.start node, subject: x1, object: x2, for: x3)
+  response
+    request(e2, graph runner.run node, subject: x4, object: x2, for: x3)
+```

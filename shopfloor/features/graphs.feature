@@ -765,3 +765,10 @@ Feature: Graphs
     Then the specification service fails this check
     And the specification service names the shipped graph s1
     And the specification service does not change a file
+
+  @g83 @r83
+  Scenario: One graph node is started alone for a request of its operation
+    Given a graph node g1
+    And a request r1
+    When the person starts the graph node g1 for the request r1
+    Then the specification service runs the graph node g1 for the request r1

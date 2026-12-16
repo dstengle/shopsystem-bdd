@@ -112,6 +112,7 @@ service reviews
   operation review(change)  outcomes: done → the review | failed
   operation conclude(review, batch)  outcomes: done | refused: reply outside the findings form
   operation mend(review, slip) by the driver  outcomes: done → the review | failed
+  operation read(reply)  outcomes: returned → every review finding | refused: reply outside the findings form
 
 object capability form kind of artifact
 

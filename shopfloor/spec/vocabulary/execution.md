@@ -197,3 +197,4 @@ module: execution
 - **follow** (verb, state) → relation task.follows. A task comes after another task of the same batch in the order the batch merges them, the tasks of a parked item left out. Forms: follows, followed. Frame: <task> follows <task>.
 - **precede** (verb, state) → relation batch.precedes. A batch was merged before another batch was, so that a batch that is not merged neither precedes a batch nor is preceded by one. Forms: precedes, preceded. Frame: <batch> precedes <batch>.
 - **merge date** (noun) → object merge date. The day on which a batch was merged. Plural: merge dates.
+- **read** (verb, action) → operation reviews.read. A reply of a review read for whether it conforms to the findings form, giving back each review finding of it with its triage and its place. Forms: reads, read. Frame: <actor> reads <reply>.

@@ -89,3 +89,7 @@ Relied on by: graphs#r70
 - [r36] While an adapter contract holds a node binding for an operation and the node binding has an agent role and the node binding has a plugin agent and no settings file holds the agent role and no node setting that has a plugin agent overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the plugin agent.
 Relied on by: graphs#r70
 
+### [g39] One graph node is run alone for a request, its node run kept in a run log with the agent model and the agent effort it ran on
+- [r39] When the specification service runs a graph node for a request, the graph runner shall keep a run log that holds a node run of the graph node, keep an agent model of the node run, keep an agent effort of the node run and complete the request.
+Relied on by: graphs#r83
+

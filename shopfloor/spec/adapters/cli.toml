@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "measurement.compare arms", "reviews.mend"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "measurement.compare arms", "reviews.mend", "graph runner.run node"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2176,6 +2176,7 @@ requirements = [
   "shop#r16: While a context folder holds a layout file that does not conform to the layout file form, if the person locates the context folder, then the shop service shall refuse the request and name the layout file.",
   "shop#r17: While a context folder holds this repository and this repository holds no index file and this repository holds no layout file, when the person locates the context folder of this repository, the shop service shall return the default layout.",
   "shop#r20: While a shop folder holds a shop file that holds a context folder and the shop folder holds no index file and the shop folder holds no layout file, if the person locates the shop folder, then the shop service shall refuse the request and name the shop file.",
+  "shop#r33: While this repository has a shop directory that holds a settings file and the shop directory holds a scratch folder, when the person locates the context folder of this repository, the shop service shall return the backlog, the settings file, the plugin version file of this repository and the scratch folder.",
 ]
 [operations."shop.locate".parameters]
 "context folder" = { option = "--context-folder", example = "." }
@@ -2936,3 +2937,21 @@ requirements = [
 [operations."backlog.send back".parameters]
 item = { positional = 1 }
 question = { option = "--question" }
+
+[operations."reviews.read"]
+command = "work batch findings"
+requirements = [
+  "review-guarantees#r23: While a reply conforms to the findings form, when a session reads the reply, the reviews service shall return the triage of every review finding in the reply and the place of every review finding in the reply.",
+  "review-guarantees#r24: While a reply does not conform to the findings form, if a session reads the reply, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.",
+]
+[operations."reviews.read".parameters]
+reply = { option = "--reply", example = "reply.md" }
+
+[operations."specification.start node"]
+command = "work batch node"
+requirements = [
+  "graphs#r83: When the person starts a graph node for a request, the specification service shall run the graph node for the request.",
+]
+[operations."specification.start node".parameters]
+"graph node" = { option = "--node", example = "reviews.review" }
+request = { option = "--request", example = "batch-12" }

@@ -152,3 +152,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g82] A shipped graph that has fallen behind the specification's graph declaration fails its audit
 - [r82] While this specification holds a graph declaration for an operation and a shipped graph for the operation differs from the graph declaration, if the person renews the shipped graph with the audit, then the specification service shall fail the check, name the shipped graph and change no file.
 
+### [g83] One graph node is started alone for a request of its operation
+- [r83] When the person starts a graph node for a request, the specification service shall run the graph node for the request.
+
