@@ -43,6 +43,11 @@ actors = ["the product owner"]
 statement = "When something in the product feels wrong to them, the product owner wants to say it once in their own words, so they can trust it is put right and stays right without saying it again."
 needs = []
 
+[jobs."be-covered-in-what-i-would-not-raise"]
+actors = ["the product owner"]
+statement = "When a screen is made, the product owner wants what they would not think to raise, such as access, errors and empty states, covered and told to them, so they can trust the product without knowing every concern of a user experience."
+needs = []
+
 [features."see-the-current-batch"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
