@@ -259,15 +259,15 @@ a record is about something that is not standing
 - Fails on:
 
   ```prolog
-  about("r","q").
-  node("q","request").
+  about("r","i").
+  node("i","initiative").
   ```
 
 - Passes on:
 
   ```prolog
-  about("r","i1").
-  old_initiative("i1").
+  about("r","b3").
+  held("b3").
   ```
 
 ## v11
@@ -2327,7 +2327,7 @@ an item older than the records policy cites a record in its `source:` (history, 
 
 ## v_p0
 
-a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade`
+a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `migrate upgrade`
 
 - Purpose: Every spec file is in the current controlled language, so every line can be parsed, checked and tested.
 - Since: b123
