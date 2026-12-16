@@ -1,1 +1,0 @@
-- `shop spec check` no longer fails `v3` on a request this context asked of an upstream whose resolution names the upstream's requirement (i1661).
