@@ -77,3 +77,8 @@ queries = ["product.show feature"]
 serves = ["be-covered-in-what-i-would-not-raise"]
 use_cases = ["interface.walk screen"]
 queries = []
+
+[features."check-every-screen-against-what-felt-wrong"]
+serves = ["say-what-feels-wrong-once"]
+use_cases = ["interface.keep rule of channel"]
+queries = ["interface.check every screen"]
