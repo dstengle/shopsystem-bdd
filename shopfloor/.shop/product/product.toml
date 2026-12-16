@@ -53,6 +53,11 @@ actors = ["the product owner"]
 statement = "When a new screen is added, the product owner wants it to belong with the screens already there in its names, look and flow, so they can grow the product without it coming apart."
 needs = []
 
+[jobs."learn-where-people-get-stuck"]
+actors = ["the product owner"]
+statement = "When people use the product, the product owner wants to learn where they get stuck, so they can decide what to improve next."
+needs = []
+
 [features."see-the-current-batch"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
