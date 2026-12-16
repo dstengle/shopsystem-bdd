@@ -1,23 +1,12 @@
 """items#r166's Givens (i1657), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in
 readiness_world's codified spec: the item's only line its `### index` block of one upstream entry, as `work line <item>
 --upstream` writes it, of an upstream spec/index.md does not name; it holds no requirement and meets the bar."""
-import importlib.util
 import sys
-from pathlib import Path
 
-
-def shared(name, file):
-    """A world module loaded once by path, the one the other handler modules load under the same name."""
-    if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(file))
-        sys.modules[name] = module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-    return sys.modules[name]
-
-
-W = shared("shop_work_queue_world", "work_queue_world.py")
-B = shared("shop_backlog_world", "backlog_world.py")
-R = shared("shop_readiness_world", "readiness_world.py")
+# the world modules readiness_handlers_givens.py loaded before this one, under these names
+W = sys.modules["shop_work_queue_world"]
+B = sys.modules["shop_backlog_world"]
+R = sys.modules["shop_readiness_world"]
 ENTRY = R.PIECES["--upstream"][1]       # an upstream entry of the upstream-entry form
 
 
