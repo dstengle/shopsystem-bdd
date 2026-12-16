@@ -163,9 +163,10 @@ def matched(findings, seeds, trees):
             continue
         title, where, body = (str(f.get(k) or "") for k in ("title", "where", "body"))
         near = {s: away for s, held in seeds.items() if (away := distance(where, held, trees)) is not None}
-        named = [s for s in near if re.search(seeds[s]["names"], "%s\n%s" % (title, body), re.IGNORECASE)]
+        mentioned = [s for s in seeds if re.search(seeds[s]["names"], "%s\n%s" % (title, body), re.IGNORECASE)]
+        named = [s for s in mentioned if s in near]
         mine = list(near) if len(near) < 2 else named or [min(near, key=near.get)]
-        out.append({"finding": number, "seeds": sorted(mine), "confirm": len(near) > 1 and len(named) != 1,
+        out.append({"finding": number, "seeds": sorted(mine), "confirm": len(near) > 1 and len(mentioned) != 1,
                     "title": title, "where": where or None, "text": body})
     return out
 

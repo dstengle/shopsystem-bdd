@@ -60,11 +60,19 @@ def planted(w):
             for p in named_of(w, "planted finding")}
 
 
+def mentioned(w, r):
+    """The planted findings whose words the review finding `r` holds: those it mentions, and where it borders several
+    and mentions only others, the first it borders too, so that it mentions several of which one it borders."""
+    said = [p for _, _, p in relations(w, r, "mentions")]
+    near = [p for _, v, p in relations(w, r) if v in NEAR]
+    return [near[0], *said] if len(near) > 1 and said and not set(said) & set(near) else said
+
+
 def findings(w):
     """The review findings of the reply, in the findings form as the stand-in reads it."""
     return [{"grade": "medium", "triage": w.get("triage", {}).get(r, "fix now"), "title": "the flaw of %s" % r,
              "item": ITEM, "where": "notes.py:%d" % place(w, r),
-             "body": " ".join(["a defect"] + ["sign-%s" % p for _, _, p in relations(w, r, "mentions")])}
+             "body": " ".join(["a defect"] + ["sign-%s" % p for p in mentioned(w, r)])}
             for r in named_of(w, "review finding")]
 
 
