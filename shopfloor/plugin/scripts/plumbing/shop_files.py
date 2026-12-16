@@ -19,9 +19,10 @@ from plumbing.frontmatter import frontmatter
 # the one refusal, re-exported (b145): shop_files.Refused is shop_refused.Refused
 from plumbing.shop_refused import Refused
 
-# A task's branch, `batch-<n>-i<j>` (`batch-<n>-b<j>` of an item of the earlier id form, b1097) (batch_start), on
-# which no command of .shop/ commits (backlog r20).
-TASK_BRANCH = re.compile(r"(batch-[1-9]\d*)-([ib][1-9]\d*)")
+# A task's branch, `batch-<n>-i<j>` (`batch-<n>-b<j>` of an item of the earlier id form, b1097), or in a shop of
+# several contexts `<context name>/batch-<n>-i<j>` (batch_branches, b1027), on which no command of .shop/ commits
+# (backlog r20, batches r488). Its groups: the batch and the item.
+TASK_BRANCH = re.compile(r"(?:[^/\s]+/)?(batch-[1-9]\d*)-([ib][1-9]\d*)")
 # Unicode's mandatory line breaks: LF, VT, FF, CR, NEL, LS, PS.
 LINE_BREAKS = "\n\x0b\x0c\r\x85  "
 
@@ -228,8 +229,9 @@ def branch_of(root):
 
 
 def task_of(root, branch):
-    """`task t<k> of batch-<n>` when `branch` is a task's branch, its `t<k>` read from the batch's plan in the main
-    worktree, where the batch commands keep it (`a task of batch-<n>` when the plan does not say); else None."""
+    """`task t<k> of batch-<n>` when `branch` is a task's branch, named by its context or not, its `t<k>` read from the
+    batch's plan in the main worktree, where the batch commands keep it (`a task of batch-<n>` when the plan does not
+    say); else None."""
     match = TASK_BRANCH.fullmatch(branch or "")
     if match is None:
         return None

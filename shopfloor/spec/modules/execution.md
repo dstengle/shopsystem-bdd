@@ -193,6 +193,7 @@ object head
 object context folder kind of file
   relations: holds → layout file (one)
   relations: holds → repository (many)
+  relations: has → context name (one, optional)
 
 object layout file kind of file
   relations: has → spec folder (one)

@@ -320,3 +320,4 @@ module: tracking
 - **shape item** (noun) → value flow step.instruction shape item.
 - **ready item** (noun) → value flow step.instruction ready item.
 - **batch item** (noun) → value flow step.instruction batch item.
+- **context name** (noun) → object context name. The name a shop file lists a bounded context by, beside its context folder, which a batch's branch and its tasks' branches carry when the shop file lists several bounded contexts. Plural: context names.
