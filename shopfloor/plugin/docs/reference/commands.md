@@ -508,8 +508,7 @@ b250 "work show prints the status of an item" refers to the report https://githu
 #### `shop work link request`
 
 Names the job-thread a request kept with none is part of: the request's record names it under `part_of:`, in one
-commit of the request, so `spec check` finds the request part of a job-thread. A thread that is no
-`job-thread/<name>` is refused, named.\
+commit of the request, so `spec check` finds the request part of a job-thread.\
 Synopsis: `shop work link request REQUEST --thread THREAD`
 
 ```console
