@@ -1,12 +1,16 @@
 """The conversations kept on disk: a folder a conversation under `conversations/` in the context's folder, named by
 the conversation's id, holding `subject.txt` and a file a message, `<nnn>-<author>.txt`, numbered in the order
 written, so a conversation reads as plain text without the program. The author is `person` or `agent`. The ids of the
-conversations `unread` are kept one a line in `unread.txt` beside them; every other conversation is `read`."""
+conversations `unread` are kept one a line in `unread.txt` beside them; every other conversation is `read`. Those
+an answer is on its way to (their progress `answering`) are kept likewise in `answering.txt`, every other one `idle`,
+and the reason the agent program failed on a conversation's last message, a line `<id> <reason>`, in `failed.txt`."""
 from pathlib import Path
 
 FOLDER = "conversations"
 SUBJECT = "subject.txt"
 UNREAD = "unread.txt"
+ANSWERING = "answering.txt"
+FAILED = "failed.txt"
 
 
 class Unknown(Exception):
@@ -88,6 +92,49 @@ def set_status(root, conversation, value):
     _folder(root, conversation)
     unread = [n for n in _unread(root) if n != str(conversation)] + ([str(conversation)] if value == "unread" else [])
     (_home(root) / UNREAD).write_text("".join(n + "\n" for n in unread))
+
+
+def _lines(root, name):
+    """The (id, text) of each line of the file `name` beside the conversations."""
+    path = _home(root) / name
+    kept = path.read_text().splitlines() if path.is_file() else []
+    return [tuple((line.split(" ", 1) + [""])[:2]) for line in kept if line.strip()]
+
+
+def _keep_line(root, name, conversation, text):
+    """Keep `text` as the conversation's line of the file `name`, or none when `text` is None."""
+    kept = [(n, t) for n, t in _lines(root, name) if n != str(conversation)]
+    kept += [(str(conversation), text)] if text is not None else []
+    _home(root).mkdir(parents=True, exist_ok=True)
+    (_home(root) / name).write_text("".join("%s %s\n" % line for line in kept))
+
+
+def progress(root, conversation):
+    """`answering` while an agent writes the answer to the conversation's last message, else `idle`."""
+    _folder(root, conversation)
+    return "answering" if any(n == str(conversation) for n, _ in _lines(root, ANSWERING)) else "idle"
+
+
+def set_progress(root, conversation, value):
+    """Set the conversation's progress to `answering` (an answer is on its way, any failure before it forgotten) or
+    `idle`."""
+    if value not in ("answering", "idle"):
+        raise ValueError("a conversation's progress is answering or idle, not %r" % value)
+    _folder(root, conversation)
+    _keep_line(root, ANSWERING, conversation, "" if value == "answering" else None)
+    if value == "answering":
+        _keep_line(root, FAILED, conversation, None)
+
+
+def fail(root, conversation, reason):
+    """The agent program failed on the conversation's last message: no answer is on its way, and `reason` names it."""
+    _keep_line(root, FAILED, conversation, " ".join(reason.split()))
+    set_progress(root, conversation, "idle")
+
+
+def failure(root, conversation):
+    """The reason the agent program failed on the conversation's last message, or None."""
+    return next((text for n, text in _lines(root, FAILED) if n == str(conversation)), None)
 
 
 def transcript(root, conversation):

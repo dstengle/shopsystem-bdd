@@ -3,6 +3,7 @@ before the mail client starts, the mail client driven with Textual's pilot and w
 import asyncio
 import shlex
 import sys
+import time
 
 import pytest
 
@@ -18,7 +19,7 @@ def world(tmp_path, request, monkeypatch):
     monkeypatch.setenv("STAND_IN_GATE", str(gate))
     return {"dir": tmp_path, "subjects": {}, "subject_of": {}, "listed": set(), "messages": {}, "answers": {},
             "conversations": [], "held": [], "ids": {}, "shows": None, "screen": None, "returned": [],
-            "unread": set(), "answered": None, "gate": gate}
+            "unread": set(), "answering": set(), "standing": set(), "answered": None, "gate": gate}
 
 
 def store():
@@ -45,6 +46,21 @@ def kept(world):
         store().add(world["dir"], world["ids"][c], "person", world["messages"][m])
     for c in world["unread"]:
         store().set_status(world["dir"], world["ids"][c], "unread")
+    for c in world["answering"]:
+        answer_on_its_way(world, c)
+
+
+def answer_on_its_way(world, c):
+    """Set the conversation c `answering` with no agent writing its answer: it stands so until the person writes."""
+    store().set_progress(world["dir"], world["ids"][c], "answering")
+    world["standing"].add(world["ids"][c])
+
+
+def keep_progress(world):
+    """Set every second conversation kept `answering`, so the mail client has both progresses to show."""
+    for at, c in enumerate(world["conversations"]):
+        if at % 2:
+            answer_on_its_way(world, c)
 
 
 def keep_last_messages(world):
@@ -63,24 +79,65 @@ def screen(app):
     text = lambda widget: str(widget.visual).strip()
     first = lambda item, kind: next((text(w) for w in item.query(kind)), "")
     rows = [{"subject": first(item, ".subject-line"), "last": first(item, ".last-line"),
-             "status": first(item, ".status-line")} for item in app.query("#conversations ListItem")]
+             "status": first(item, ".status-line"), "progress": first(item, ".progress-line")}
+            for item in app.query("#conversations ListItem")]
     return {"listed": [text(w) for w in app.query(".subject-line")], "rows": rows,
             "subject": text(app.query_one("#shown-subject")),
             "messages": [tuple(text(w).split("\n", 1)) for w in app.query(".message")],
-            "status": text(app.query_one("#status"))}
+            "status": text(app.query_one("#status")), "progress": next((text(w) for w in app.query("#progress")), "")}
 
 
-def row(world, c):
-    """The row of the list that shows the conversation c, by its subject."""
+def answering(world):
+    """The conversations kept whose answer an agent is writing (none the Givens set `answering` with no agent)."""
+    return [c for c, _ in store().listed(world["dir"])
+            if store().progress(world["dir"], c) == "answering" and c not in world["standing"]]
+
+
+async def settled(world, app, pilot):
+    """Wait until every answer on its way has landed and the mail client has shown it."""
+    for _ in range(1500):
+        seen = getattr(app, "progress", {})     # the progress of each conversation as the mail client saw it last
+        if not answering(world) and all(v != "answering" or c in world["standing"] for c, v in seen.items()):
+            return
+        await pilot.pause(0.02)
+    raise AssertionError("an answer is still on its way: %s" % answering(world))
+
+
+def landed(world):
+    """Wait, with no mail client started, until every answer on its way has landed."""
+    for _ in range(1500):
+        if not answering(world):
+            return
+        time.sleep(0.02)
+    raise AssertionError("an answer is still on its way: %s" % answering(world))
+
+
+def snapped(world, name):
+    """Keep what the mail client shows at this point under `name`."""
+    async def action(pilot):
+        world[name] = dict(screen(pilot.app), kept={c: store().progress(world["dir"], c)
+                                                    for c, _ in store().listed(world["dir"])})
+    return action
+
+
+def written(world, c, m):
+    """Open the conversation c and write the message m in it."""
+    world["standing"].discard(world["ids"][c])
+    return [opened(world, c), keys("ctrl+r"), typed(world["messages"][m]), keys("enter")]
+
+
+def row(world, c, shown=None):
+    """The row of the list that shows the conversation c, by its subject, on the screen `shown` or the last one."""
     subject = (folder(world, c) / "subject.txt").read_text().strip()
-    rows = [r for r in world["screen"]["rows"] if r["subject"] == subject]
-    assert len(rows) == 1, world["screen"]["rows"]
+    rows = [r for r in (shown or world["screen"])["rows"] if r["subject"] == subject]
+    assert len(rows) == 1, (shown or world["screen"])["rows"]
     return rows[0]
 
 
-def drive(world, *actions, waiting=True):
+def drive(world, *actions, waiting=True, settle=True):
     """Start the mail client on the world's folder, run each action with the pilot, and keep what it shows. Not
-    `waiting`, an answer still being written goes on through the actions after it, waited for at the end."""
+    `waiting`, an answer still being written goes on through the actions after it, waited for at the end; not
+    `settle`, the mail client quits with it still on its way."""
     from mail_client import MailClient
 
     async def run():
@@ -90,9 +147,10 @@ def drive(world, *actions, waiting=True):
             for action in actions:
                 await action(pilot)
                 if waiting:
-                    await app.workers.wait_for_complete()
+                    await settled(world, app, pilot)
                 await pilot.pause()
-            await app.workers.wait_for_complete()
+            if settle:
+                await settled(world, app, pilot)
             await pilot.pause()
             world["screen"] = screen(app)
     asyncio.run(run())

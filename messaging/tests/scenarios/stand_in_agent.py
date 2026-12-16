@@ -1,7 +1,8 @@
 """A stand-in for the agent in the scenarios: no model, it answers the conversation given on stdin with a text that
 names the last message written in it and how many lines it was given, so a test sees which message it answered.
 When `$STAND_IN_GATE` names a file, it answers only once that file is there, so a test chooses when the answer
-lands (as while the person reads another conversation)."""
+lands (as while the person reads another conversation). When `$STAND_IN_FAIL` is set, it fails: it exits 3 with no
+answer."""
 import os
 import pathlib
 import sys
@@ -10,6 +11,9 @@ import time
 
 def main():
     lines = [line for line in sys.stdin.read().splitlines() if line.strip()]
+    if os.environ.get("STAND_IN_FAIL"):
+        print("the stand-in agent fails as asked", file=sys.stderr)
+        return 3
     gate = os.environ.get("STAND_IN_GATE")
     waited = 0.0
     while gate and not pathlib.Path(gate).exists() and waited < 30:
