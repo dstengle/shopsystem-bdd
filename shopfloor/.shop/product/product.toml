@@ -137,3 +137,8 @@ queries = []
 serves = ["see-where-the-work-stands"]
 use_cases = ["messaging.send notice"]
 queries = []
+
+[features."find-a-thread-again"]
+serves = ["hold-a-conversation-on-one-topic"]
+use_cases = []
+queries = ["messaging.list threads", "messaging.search threads", "messaging.read thread"]
