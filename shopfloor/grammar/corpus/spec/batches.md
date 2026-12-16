@@ -238,7 +238,7 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     in(x1, x2)
     status(x1) = `in-batch`
     not
-      meet#2(subject: x1, object: x3)
+      meet(subject: x1, object: x3)
   if
     request(e1, batches.amend, subject: x4, object: x1)
   response
@@ -468,7 +468,7 @@ While an item is `ready` and the item meets the readiness bar and the item holds
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x7: agent the person (constant), x9: service the batches service (constant)]
   while [x1: item, x3: requirement, x4: requirement, x5: design-decision, x6: requirement id]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     in(x3, x1)
     status(x5) = `accepted`
     enforce(subject: x4, object: x5)
@@ -491,7 +491,7 @@ While an item is `ready` and the item meets the readiness bar and the item holds
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x11: agent the person (constant), x13: service the batches service (constant)]
   while [x1: item, x3: requirement, x4: requirement, x5: design-decision, x6: requirement id, x7: requirement, x8: requirement id, x9: item, x10: requirement]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     in(x3, x1)
     status(x5) = `accepted`
     enforce(subject: x4, object: x5)
@@ -500,7 +500,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     enforce(subject: x7, object: x5)
     of(x8, x7)
     distinct(x9, x1)
-    meet#2(subject: x9, object: x2)
+    meet(subject: x9, object: x2)
     distinct(x10, x7)
     in(x10, x9)
     retire(subject: x10, object: x8)
@@ -520,7 +520,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item]
     status(x1) = `ready`
     not
-      meet#2(subject: x1, object: x2)
+      meet(subject: x1, object: x2)
     not
       exceed#4(subject: x1, object: x3)
   when [x5: batch]
@@ -529,7 +529,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     request(e2, backlog.reopen, subject: x6, object: x1)
     every [x7: bar check]
       not
-        meet#2(subject: x1, object: x7)
+        meet(subject: x1, object: x7)
       scope
         name(e3, subject: x6, object: x7)
 ```
@@ -542,7 +542,7 @@ While an item is `ready` and the item meets the readiness bar and the item holds
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x7: agent the person (constant), x9: service the batches service (constant)]
   while [x1: item, x3: term, x4: pack, x5: capability, x6: requirement id]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     of(x3, x4)
     in(x3, x1)
     in(x6, x1)
@@ -562,7 +562,7 @@ While an item is `ready` and the item meets the readiness bar and the item holds
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
   while [x1: item, x3: operation table, x4: capability, x5: requirement id]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     in(x3, x1)
     in(x5, x1)
     in(x5, x4)
@@ -784,7 +784,7 @@ While an item is `ready` and the item meets the readiness bar and the item moves
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x10: service the batches service (constant)]
   while [x1: item, x3: term, x4: element, x5: module, x6: capability, x7: requirement id]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     mean(subject: x3, object: x4)
     move(subject: x1, object: x3)
     in(x4, x5)
@@ -900,7 +900,7 @@ While an item is `ready` and the item meets the readiness bar and a scenario of 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x9: service the batches service (constant)]
   while [x1: item, x3: scenario, x4: requirement, x5: requirement id, x6: workspace, x7: batch]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     of(x3, x1)
     of(x4, x1)
     of(x5, x4)
@@ -967,7 +967,7 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item, x2: requirement]
     status(x1) = `ready`
     in(x2, x1)
-    meet#2(subject: x1, object: x3)
+    meet(subject: x1, object: x3)
     count at most 10 [x4: requirement]
       scope
         in(x4, x1)
@@ -1027,7 +1027,7 @@ While an item is `ready` and the item meets the readiness bar and the item id of
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: artifact the item id form (constant), x5: agent the person (constant), x7: service the batches service (constant)]
   while [x1: item, x3: item id]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     of(x3, x1)
     conforms(x3, x4)
   when [x6: batch]
@@ -2628,7 +2628,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item, x3: requirement group, x4: operation]
     status(x1) = `ready`
     not
-      meet#2(subject: x1, object: x2)
+      meet(subject: x1, object: x2)
     not [x5: graph declaration]
       of(x5, x4)
     join#2(subject: x3, object: x4)
@@ -2774,7 +2774,7 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item, x2: chore]
     status(x1) = `ready`
     in(x2, x1)
-    meet#2(subject: x1, object: x3)
+    meet(subject: x1, object: x3)
   when [x5: batch]
     request(e1, batches.open, subject: x4, object: x5)
   response [x7: batch brief, x8: chore check, x9: task, x10: workspace]
@@ -3326,7 +3326,7 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item, x2: requirement]
     status(x1) = `ready`
     in(x2, x1)
-    meet#2(subject: x1, object: x3)
+    meet(subject: x1, object: x3)
   when [x5: batch]
     request(e1, batches.open, subject: x4, object: x5)
   response [x7: batch brief, x8: test invocation, x10: test invocation, x11: task, x12: workspace]
@@ -3373,7 +3373,7 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item, x2: requirement, x5: virtual environment]
     status(x1) = `ready`
     in(x2, x1)
-    meet#2(subject: x1, object: x3)
+    meet(subject: x1, object: x3)
     in(x5, x4)
   when [x7: batch]
     request(e1, batches.open, subject: x6, object: x7)
@@ -3526,7 +3526,7 @@ While an item is `ready` and the item meets the readiness bar, when the person o
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x5: service the batches service (constant)]
   while [x1: item]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
   when [x4: batch]
     request(e1, batches.open, subject: x3, object: x4)
   response [x6: batch brief]
@@ -3625,7 +3625,7 @@ While an item is `ready` and the item meets the readiness bar and a requirement 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x9: agent the person (constant), x10: service the batches service (constant)]
   while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     in(x3, x1)
     not [x4: requirement id]
       retire(subject: x3, object: x4)
@@ -3649,7 +3649,7 @@ While an item is `ready` and the item meets the readiness bar and the item holds
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x14: agent the person (constant), x15: service the batches service (constant)]
   while [x1: item, x5: requirement, x6: capability, x7: scenario, x8: requirement id, x9: workspace, x10: batch, x11: requirement, x12: capability, x13: requirement id]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     not [x3: requirement]
       not [x4: requirement id]
         retire(subject: x3, object: x4)
@@ -4169,7 +4169,7 @@ While an item is `ready` and the item meets the readiness bar and the item has n
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the review limit (constant), x13: agent the person (constant), x15: service the batches service (constant)]
   while [x1: item, x6: port line, x7: operation, x8: port line, x9: operation outcome]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     not [x3: dependency, x4: item]
       not
         status(x4) = `delivered`
@@ -4208,7 +4208,7 @@ While an item is `ready` and the item meets the readiness bar and the item has n
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the review limit (constant), x7: agent the person (constant), x9: service the batches service (constant)]
   while [x1: item]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     not [x3: dependency, x4: item]
       not
         status(x4) = `delivered`
@@ -4245,7 +4245,7 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: session, x2: project folder, x3: item]
     work(subject: x1, in: x2)
     status(x3) = `ready`
-    meet#2(subject: x3, object: x4)
+    meet(subject: x3, object: x4)
     not [x5: dependency, x6: item]
       not
         status(x6) = `delivered`
@@ -4279,7 +4279,7 @@ While an item is `ready` and the item meets the readiness bar and a requirement 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x12: agent the review limit (constant), x14: agent the person (constant), x15: service the batches service (constant)]
   while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch, x9: item]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     in(x3, x1)
     not [x4: requirement id]
       retire(subject: x3, object: x4)
@@ -4291,7 +4291,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     distinct(x9, x1)
     displace(subject: x1, object: x9)
     status(x9) = `ready`
-    meet#2(subject: x9, object: x2)
+    meet(subject: x9, object: x2)
     not [x10: dependency, x11: item]
       not
         status(x11) = `delivered`
@@ -4319,13 +4319,13 @@ While an item is `ready` and the item meets the readiness bar and a requirement 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the review limit (constant), x10: agent the person (constant), x12: service the batches service (constant)]
   while [x1: item, x3: requirement, x4: rule, x5: item]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     of(x3, x1)
     violate(subject: x3, object: x4)
     distinct(x5, x1)
     displace(subject: x1, object: x5)
     status(x5) = `ready`
-    meet#2(subject: x5, object: x2)
+    meet(subject: x5, object: x2)
     not [x6: dependency, x7: item]
       not
         status(x7) = `delivered`
@@ -4353,7 +4353,7 @@ While an item is `ready` and the item meets the readiness bar and a requirement 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x10: agent the review limit (constant), x12: agent the person (constant), x14: service the batches service (constant)]
   while [x1: item, x3: requirement, x4: rule, x5: dependency, x6: item, x7: item]
     status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
+    meet(subject: x1, object: x2)
     of(x3, x1)
     violate(subject: x3, object: x4)
     on(x5, x1)
@@ -4361,11 +4361,11 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     distinct(x6, x1)
     of(x5, x6)
     status(x6) = `ready`
-    meet#2(subject: x6, object: x2)
+    meet(subject: x6, object: x2)
     distinct(x7, x6)
     displace(subject: x6, object: x7)
     status(x7) = `ready`
-    meet#2(subject: x7, object: x2)
+    meet(subject: x7, object: x2)
     not [x8: dependency, x9: item]
       not
         status(x9) = `delivered`
@@ -4421,7 +4421,7 @@ shall [x4: repository "the repository the request is made in" (indexical), x7: r
     in(x3, x1)
     of(x5, x3)
     status(x6) = `ready`
-    meet#2(subject: x6, object: x7)
+    meet(subject: x6, object: x7)
   when [x9: batch]
     request(e1, batches.open, subject: x8, object: x9)
   response [x11: task, x12: workspace, x13: workspace name]

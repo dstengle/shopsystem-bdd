@@ -52,7 +52,7 @@ with a `## Moved` table naming each id's new one (`spec/moves.json`).
 | specification | module | decisions, checking, consistency, records, scenarios, parsing, product, applying, graphs, pages, aggregates |
 | tracking | module | items, drafting, context-requests, request-watch, quotes, directives, shaping-guarantees, epics, handoffs |
 | execution | module | batches, reviews, review-guarantees, shop |
-| measurement | module | measurement, trials, evaluations |
+| measurement | module | measurement, trials |
 | analysis | module | toolchain, code-analysis, feature-reading |
 | upgrades | module | upgrades |
 | registry | port | contract-registry |

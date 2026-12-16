@@ -60,7 +60,6 @@ object role kind of text
 
 object cost
   relations: has → trend (one)
-  relations: has → verdict (one)
 
 object ratio kind of text
 
@@ -82,7 +81,6 @@ service measurement
   operation conduct(trial)  outcomes: done → the measurement
   operation hand(trial, session)  outcomes: done
   operation review batches(batch)  outcomes: done → the operational review
-  operation compare arms(variation, baseline)  outcomes: returned
 
 object test run
   relations: has → duration (many)
@@ -94,7 +92,6 @@ object opening time
 
 object duration
   relations: has → trend (one)
-  relations: has → verdict (one)
 
 object opening phase
   relations: has → duration (one)
@@ -133,35 +130,6 @@ object tool run
 
 object signal kind of text
   relations: has → trend (one)
-
-object evaluation
-  relations: has → variation | baseline | quality | cost | duration (one)
-  relations: has → standard task | attempt | verdict (many); holds → arm (many)
-
-object arm
-  relations: has → attempt (many)
-
-object variation kind of arm
-
-object baseline kind of arm
-
-object standard task
-  relations: has → attempt (many)
-  relations: calls for → question (one, optional)
-  relations: has → hidden check (one)
-
-object attempt
-  attributes: state: finished | broken | not run; result: passed | not passed
-  relations: has → question (many)
-  relations: meets → hidden check (one, optional)
-
-object quality
-  relations: has → verdict (one)
-
-object verdict
-  attributes: standing: better | worse | holds | inconclusive
-
-object hidden check
 
 object run log kind of file
   relations: holds → node run (many)
