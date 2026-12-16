@@ -18,8 +18,6 @@ from pathlib import Path
 LOG = "node-runs.jsonl"
 KINDS = {"output_tokens": ("output",), "new_input_tokens": ("input", "cache creation"),
          "cache_read_tokens": ("cache read",)}
-REVIEW = "reviews.review"
-REPAIRS = ("implementers.repair", "implementers.correct", "implementers.look at")
 
 
 def located(said, notes, batch):
@@ -84,14 +82,11 @@ def killed(entry):
 
 
 def figures(entries, budget):
-    """{cost, each kind of token, seconds, denials, reviews, repairs, agents} of an attempt, from its node runs."""
+    """{cost, each kind of token, seconds, agents} of an attempt, from its node runs."""
     agents = [e for e in entries if e.get("session")]
     cost = sum(budget if killed(e) else number(e.get("cost")) or 0.0 for e in entries)
     told = {k: [tokens(e, k) for e in agents] for k in KINDS}
     return {"cost": round(cost, 6), **{k: None if None in found else sum(found) for k, found in told.items()},
             "seconds": span(entries),
-            "denials": sum(len(e.get("permission denials") or []) for e in agents),
-            "reviews": sum(e.get("operation") == REVIEW for e in agents),
-            "repairs": sum(e.get("operation") in REPAIRS for e in agents),
             "agents": [{"operation": e.get("operation"), "session": e.get("session"), "seconds": number(e.get("duration")),
                         "cost": number(e.get("cost")), **{k: tokens(e, k) for k in KINDS}} for e in agents]}
