@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """mail_client: the mail client, a text interface shaped like a mail client over the conversations kept
-(conversation_store) and the agent (agent.py). Starting it lists the conversations by subject; ctrl+n starts a
-conversation with the subject typed, ctrl+l goes to the list and Enter opens the conversation chosen, shown whole;
+(conversation_store) and the agent (agent.py). Starting it lists the conversations by subject, each with its last
+message and its status, `unread` when an answer landed in it while another was shown, until it is opened; ctrl+n
+starts a conversation with the subject typed, ctrl+l goes to the list and Enter opens the conversation chosen, shown
+whole;
 ctrl+r writes a message in the conversation shown, kept with the agent's answer, which shows under it. `--root`
 names the context's folder the conversations are kept in, the current folder by default."""
 import argparse
@@ -18,11 +20,24 @@ import conversation_store as store
 
 
 class ConversationItem(ListItem):
-    """A conversation in the list, by its subject."""
+    """A conversation in the list: its subject, its last message and its status, `unread` while an answer kept in it
+    has not been read."""
 
-    def __init__(self, conversation, subject):
-        super().__init__(Static(subject, markup=False, classes="subject-line"))
+    def __init__(self, conversation, subject, last, status):
+        super().__init__(Static(subject, markup=False, classes="subject-line"),
+                         Static("", markup=False, classes="last-line"),
+                         Static("", markup=False, classes="status-line"))
         self.conversation = conversation
+        self.kept = (last, status)
+
+    def on_mount(self):
+        self.update(*self.kept)
+
+    def update(self, last, status):
+        """Show `last`, the (author, text) of the conversation's last message or None, and its status."""
+        self.query_one(".last-line", Static).update("%s: %s" % (last[0], (last[1].splitlines() or [""])[0]) if last else "")
+        self.query_one(".status-line", Static).update(status)
+        self.set_class(status == "unread", "unread")
 
 
 class MailClient(App):
@@ -33,6 +48,9 @@ class MailClient(App):
     #status { color: $error; padding: 0 1; }
     .message { padding: 0 1 1 1; }
     .agent { color: $accent; }
+    .last-line { color: $text-muted; text-wrap: nowrap; text-overflow: ellipsis; }
+    .status-line { color: $text-muted; }
+    .unread .subject-line, .unread .status-line { text-style: bold; color: $warning; }
     """
     BINDINGS = [Binding("ctrl+n", "new", "New conversation", priority=True),
                 Binding("ctrl+l", "conversations", "Conversations", priority=True),
@@ -64,11 +82,18 @@ class MailClient(App):
         conversations = self.query_one("#conversations", ListView)
         conversations.clear()
         kept = store.listed(self.root)
-        conversations.extend(ConversationItem(conversation, subject) for conversation, subject in kept)
+        conversations.extend(ConversationItem(conversation, subject, store.last(self.root, conversation),
+                                              store.status(self.root, conversation)) for conversation, subject in kept)
         ids = [conversation for conversation, _ in kept]
         if ids:
             at = ids.index(select) if select in ids else 0
             self.call_after_refresh(setattr, conversations, "index", at)
+
+    def row(self, conversation):
+        """Show the conversation's last message and its status again in its row of the list."""
+        for item in self.query(ConversationItem):
+            if item.conversation == conversation:
+                item.update(store.last(self.root, conversation), store.status(self.root, conversation))
 
     def status(self, text):
         self.query_one("#status", Static).update(text)
@@ -103,8 +128,11 @@ class MailClient(App):
         self.action_write()
 
     def show(self, conversation):
-        """Show the conversation whole: its subject and every message in it."""
+        """Show the conversation whole: its subject and every message in it; once opened, it is read."""
         self.shown = conversation
+        if store.status(self.root, conversation) == "unread":
+            store.set_status(self.root, conversation, "read")
+            self.row(conversation)
         self.query_one("#shown-subject", Static).update(store.subject(self.root, conversation))
         messages = self.query_one("#messages", VerticalScroll)
         messages.remove_children()
@@ -123,11 +151,13 @@ class MailClient(App):
         self.status("")
         store.add(self.root, self.shown, "person", text)
         self.query_one("#messages", VerticalScroll).mount(self.message("person", text))
+        self.row(self.shown)
         self.answer(self.shown)
 
-    @work(thread=True, exclusive=True)
+    @work(thread=True)
     def answer(self, conversation):
-        """Ask the agent for its answer to the whole conversation, keep it and show it under the message."""
+        """Ask the agent for its answer to the whole conversation and keep it there. Each answer is a worker of its
+        own, so moving to another conversation, or writing in one, never stops an answer still being written."""
         try:
             answer = agent.answer(store.transcript(self.root, conversation))
         except agent.AgentError as error:
@@ -137,10 +167,14 @@ class MailClient(App):
         self.call_from_thread(self.shown_answer, conversation, answer)
 
     def shown_answer(self, conversation, answer):
+        """Show the answer kept under the message when its conversation is shown; else mark the conversation unread."""
         if self.shown == conversation:
             messages = self.query_one("#messages", VerticalScroll)
             messages.mount(self.message("agent", answer))
             messages.scroll_end(animate=False)
+        else:
+            store.set_status(self.root, conversation, "unread")
+        self.row(conversation)
 
 
 def main(argv=None):
