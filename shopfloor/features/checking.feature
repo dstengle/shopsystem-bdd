@@ -2038,3 +2038,11 @@ Feature: Checking
     And the context request c2 violates `v17`
     When the person validates this specification
     Then the specification service does not return the context request c2
+
+  @g224 @r224
+  Scenario: the check fails a capability with no language, naming its recodification in an item
+    Given a capability c1
+    And the capability c1 has no language
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the capability c1

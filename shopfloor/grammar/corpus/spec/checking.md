@@ -3151,3 +3151,18 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
       violate(subject: x6, object: x7)
       return(e2, subject: x5, object: x6)
 ```
+
+## r224
+From: i1665 r224.
+
+```reading
+While a capability has no language, if the person validates this specification, then the specification service shall fail the check and name the capability.
+shall [x2: agent the person (constant), x3: specification "the specification of this bounded context" (indexical), x4: service the specification service (constant), x5: check "the check the trigger makes" (indexical)]
+  while [x1: capability]
+    language(x1) = none
+  if
+    request(e1, specification.check, subject: x2, object: x3)
+  response
+    fail(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+```

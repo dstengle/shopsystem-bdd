@@ -8,6 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
+unbuilt: [r147, r148]
 ---
 
 # Drafting
@@ -434,4 +435,10 @@ capabilities, retirements, rewordings and chores.
 
 ### [g146] Retiring a model line of an operation that the domain model does not hold is refused
 - [r146] While a model line specifies an operation and the domain model does not hold the operation, if the person retires the model line in an item, then the drafting service shall refuse the request and name the model line.
+
+### [g147] Recodifying a capability with no language sets its language
+- [r147] While a capability has no language, when the person recodifies the capability in an item, the drafting service shall set the language of the capability in the item to `codified-2` and keep the item.
+
+### [g148] A line drafted with a 0.29 id goes into the group that restates the id
+- [r148] While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.
 
