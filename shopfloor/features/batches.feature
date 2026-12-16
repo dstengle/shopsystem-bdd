@@ -3553,3 +3553,76 @@ Feature: Batches
     And a batch b1
     When the person opens the batch b1
     Then the batches service allocates the item i3
+
+  @g485 @r485
+  Scenario: In a shop of several bounded contexts, a batch's branch carries the context name of the context it is opened in
+    Given a context folder c3
+    And a shop file s1
+    And the shop file s1 holds the context folder c3
+    And a context folder c1
+    And the context folder c1 holds this repository
+    And the shop file s1 holds the context folder c1
+    And a context name c2
+    And the context folder c1 has the context name c2
+    And a batch b1
+    When the person opens the batch b1
+    Then the workspace name w1 holds the context name c2
+    And the batches service keeps the workspace w2
+    And the batch b1 has the workspace w2
+    And the workspace w2 has the workspace name w1
+
+  @g486 @r486
+  Scenario: In a shop of several bounded contexts, each task's branch carries the context name of the context its batch is opened in
+    Given a context folder c3
+    And a shop file s1
+    And the shop file s1 holds the context folder c3
+    And a context folder c1
+    And the context folder c1 holds this repository
+    And the shop file s1 holds the context folder c1
+    And a context name c2
+    And the context folder c1 has the context name c2
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a batch b1
+    When the person opens the batch b1
+    Then the workspace name w1 holds the context name c2
+    And the workspace w2 has the workspace name w1
+    And the batches service keeps the task t1
+    And the item i1 has the task t1
+    And the task t1 has the workspace w2
+
+  @g487 @r487
+  Scenario: In a shop of one bounded context, a batch's branch carries no context name
+    Given no context folder holds this repository
+    And a batch b1
+    And a workspace w1
+    And a workspace name w2
+    And a context name c1
+    And the batch b1 has the workspace w1
+    And the workspace name w2 holds the context name c1
+    And the workspace w1 has the workspace name w2
+    When the person opens the batch b1
+    Then the batches service does not keep the workspace w1
+
+  @g488 @r488
+  Scenario: A task's branch that carries the context name is read as a task's, so nothing is kept on it
+    Given a context folder c3
+    And a shop file s1
+    And the shop file s1 holds the context folder c3
+    And a context folder c1
+    And the context folder c1 holds this repository
+    And the shop file s1 holds the context folder c1
+    And a context name c2
+    And the context folder c1 has the context name c2
+    And a workspace w1
+    And a task t1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds this repository
+    And a workspace name w2
+    And the workspace name w2 holds the context name c2
+    And the workspace w1 has the workspace name w2
+    And an idea i1
+    When the person notes the idea i1
+    Then the backlog service refuses this request
+    And the backlog service names the task t1

@@ -83,6 +83,7 @@ object title kind of text
 
 object workspace name kind of text
   relations: holds → item id (one)
+  relations: holds → context name (one, optional)
 
 object shaping note kind of text
   relations: holds → old number (many)
@@ -383,4 +384,6 @@ object plain title limit
 
 object flow step kind of text
   attributes: instruction: refine item | ask the person | shape item | ready item | batch item
+
+object context name kind of text
 ```
