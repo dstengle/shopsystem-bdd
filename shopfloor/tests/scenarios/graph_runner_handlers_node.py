@@ -13,6 +13,7 @@ import sys
 import langgraph_log
 import langgraph_target
 from plumbing import layout, toml_edit
+from vocab import handler
 
 W = sys.modules["shop_work_queue_world"]
 X = sys.modules["shop_graph_runner_world"]
@@ -83,3 +84,10 @@ def ran_then(step):
     else:
         return False
     return None
+
+
+@handler("WhenRequests", "graph runner.run node")
+def untaken(step):
+    """The graph runner's key of its run of one graph node, which `features vocab --check` reads: what is left when
+    the local above takes no step."""
+    raise AssertionError("no handler of this scenario's feature took the step: %s" % step.text)

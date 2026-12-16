@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PR_REVIEW_TESTS = ("test_batch_findings.py", "test_batch_brief.py", "test_batch_reviewed.py", "test_batch_fix_loop.py",
                    "test_agent_pr_reviewer.py", "test_skill_building_a_batch.py", "test_langgraph_reply.py",
-                   "test_review_slips.py", "test_langgraph_mend.py")
+                   "test_review_slips.py", "test_langgraph_mend.py", "test_batch_findings_read.py")
 CAP = REPO / "spec" / "capabilities" / "review-guarantees.md"     # pr-review's lines moved here (spec/moves.json)
 SKIPS = {"skip", "skipif", "xfail"}
 
