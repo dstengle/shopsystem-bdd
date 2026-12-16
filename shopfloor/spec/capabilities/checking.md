@@ -671,6 +671,18 @@ the context request `.shop/requests/q1.md` holds:
 ### [g225] In a bounded context with no command line, an operation needs no table in a CLI adapter contract
 - [r225] While the cli of this bounded context is `absent` and the domain model holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
 
+### [g226] An object of the domain model with no noun entry is a warning
+- [r226] While the domain model holds a model object and no term whose part of speech is `noun` means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.
+
+### [g227] A definition that only says where a file lives is a warning
+- [r227] While a term has a location definition, when the person validates this specification, the specification service shall name the term and complete the request.
+
+### [g228] A definition naming an id form no file of its kind has is a warning
+- [r228] While a definition of a term uses an id form and no id follows the id form, when the person validates this specification, the specification service shall name the term and the id form and complete the request.
+
+### [g229] A term a design-decision revises whose entry was not written again after it is a warning
+- [r229] While a design-decision revises a term and the term predates the design-decision, when the person validates this specification, the specification service shall name the term and the design-decision and complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

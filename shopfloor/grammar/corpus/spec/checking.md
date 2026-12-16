@@ -3235,3 +3235,72 @@ shall [x1: bounded context "the bounded context the request is made in" (indexic
   response
     complete(e2, subject: x8, object: x9)
 ```
+
+## r226
+From: i1682 r226.
+
+```reading
+While the domain model holds a model object and no term whose part of speech is `noun` means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.
+shall [x1: domain model "the domain model of this bounded context" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: model object]
+    in(x2, x1)
+    not [x3: term]
+      part of speech(x3) = `noun`
+      mean(subject: x3, object: x2)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    name(e2, subject: x6, object: x2)
+    complete(e3, subject: x6, object: x7)
+```
+
+## r227
+From: i1682 r227.
+
+```reading
+While a term has a location definition, when the person validates this specification, the specification service shall name the term and complete the request.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: term, x2: location definition]
+    of(x2, x1)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    name(e2, subject: x5, object: x1)
+    complete(e3, subject: x5, object: x6)
+```
+
+## r228
+From: i1682 r228.
+
+```reading
+While a definition of a term uses an id form and no id follows the id form, when the person validates this specification, the specification service shall name the term and the id form and complete the request.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: definition, x2: term, x3: id form]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    not [x4: id]
+      follow#4(subject: x4, object: x3)
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    name(e2, subject: x7, object: x2)
+    name(e3, subject: x7, object: x3)
+    complete(e4, subject: x7, object: x8)
+```
+
+## r229
+From: i1682 r229.
+
+```reading
+While a design-decision revises a term and the term predates the design-decision, when the person validates this specification, the specification service shall name the term and the design-decision and complete the request.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: design-decision, x2: term]
+    revise(subject: x1, object: x2)
+    predate(subject: x2, object: x1)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    name(e2, subject: x5, object: x2)
+    name(e3, subject: x5, object: x1)
+    complete(e4, subject: x5, object: x6)
+```

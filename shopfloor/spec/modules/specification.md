@@ -75,12 +75,15 @@ object term
   relations: spells → element (many)
   relations: has → word (one)
   relations: fits → element (many)
+  relations: has → definition (one)
+  relations: predates → design-decision (many)
 
 object design-decision kind of file
   attributes: status: proposed | accepted | rejected | superseded; tier: check | requirement | judgement
   relations: supersedes → design-decision (many); has → route | index entry | section | id (many); holds → qualifier (many); supersedes (supersede) → design-decision (many); verifies → universal condition (many)
   relations: has → enforcer | foundation (many)
   relations: retires → capability (many)
+  relations: revises → term (many)
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
@@ -183,6 +186,7 @@ object section kind of text
 object id kind of text
   relations: matches → adapter spec (one)
   relations: covers → id (many)
+  relations: follows → id form (one)
 
 object precondition kind of text
   relations: has → comparison (many); holds → count (many)
@@ -949,4 +953,12 @@ object work structure page kind of file
 object work relation kind of relation
 
 object derived relation kind of relation
+
+object model object kind of element
+
+object definition kind of text
+
+object location definition kind of definition
+
+object id form kind of text
 ```

@@ -1047,3 +1047,23 @@ changed = []
 purpose = "A requirement derived from an aggregate is tested only once it reads in the grammar, so one that does not is named and no structural rule goes untested in silence."
 since = "i1600"
 changed = []
+
+[rules.w_unnamed_object]
+purpose = "Each object of the domain model has a noun a line can call it by, so no object is left that the vocabulary does not say."
+since = "i1682"
+changed = []
+
+[rules.w_location_definition]
+purpose = "A definition says what its term is, not only where its file lives, so a reader learns the thing and not its path."
+since = "i1682"
+changed = []
+
+[rules.w_unseen_id_form]
+purpose = "An id form a definition names is one the ids of the context are written in, so a definition does not keep a form the files no longer have."
+since = "i1682"
+changed = []
+
+[rules.w_unrevised_term]
+purpose = "A term a design-decision revises has its entry written again after the design-decision, so the vocabulary says what the design-decision changed."
+since = "i1682"
+changed = []

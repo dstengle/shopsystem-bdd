@@ -3,7 +3,8 @@
 In a context with a domain model (`spec/modules/`): `model_problem(S, Why)` of each of domain_model_check's v_m8, the
 vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unresolved(T, Why)` (v_t19),
 `named_twice(T, Why)` (v_t20), `misfit(T, Why)` (v_t22), `unnamed_relation(R, Why)` (w_unnamed_relation,
-spec_relation_phrases) and `retired_import(C, P)` (v_t21), and
+spec_relation_phrases), `unnamed_object`, `location_definition`, `unseen_id_form` and `unrevised_term(T, Why)` (the
+w_ warnings of spec_term_drift, i1682) and `retired_import(C, P)` (v_t21), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
 whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
 each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration and `node_binding(B, O)` of each node binding (model_graphs); the facts of the aggregates and the use cases (domain_model_aggregates) and
@@ -29,6 +30,7 @@ import model_domain_lines
 import model_graphs
 import spec_packs
 import spec_relation_phrases
+import spec_term_drift
 import spec_vocabulary
 from backlog_items import RECORDS_POLICY
 from model_parse import as_list, frontmatter
@@ -36,7 +38,9 @@ from plumbing import layout
 from plumbing.frontmatter import module_of
 
 FACTS = {"v_t18": "elementless", "v_t19": "unresolved", "v_t20": "named_twice", "v_t22": "misfit",
-         spec_relation_phrases.CODE: "unnamed_relation"}
+         spec_relation_phrases.CODE: "unnamed_relation", spec_term_drift.UNNAMED: "unnamed_object",
+         spec_term_drift.LOCATION: "location_definition", spec_term_drift.UNSEEN: "unseen_id_form",
+         spec_term_drift.UNREVISED: "unrevised_term"}
 
 
 def uses(form):
@@ -85,7 +89,8 @@ class DomainReading:
             self.fact(name, *args)
         for name, *args in model_graphs.binding_facts(self.root):     # the graph adapter contract's (i1413)
             self.fact(name, *args)
-        for code, term, why in spec_vocabulary.problems(self.root) + spec_relation_phrases.problems(self.root):
+        for code, term, why in (spec_vocabulary.problems(self.root) + spec_relation_phrases.problems(self.root)
+                                + spec_term_drift.problems(self.root)):     # i1682
             if code == "v_t21":
                 self.fact("retired_import", self.context, term)
             else:

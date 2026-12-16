@@ -67,6 +67,7 @@ been renamed or retired since.
 
 - `shop spec show work` prints the work structure from the domain model and the vocabulary as markdown with Mermaid: a flowchart of the work objects (product, job, epic, item, batch, context request, quote, directive, design-decision and the rest) and the relations between them that are not derived, a state diagram of each lifecycle, and a table of each noun with its meaning; `--write` keeps it as the new docs page `work-structure.md`, linked from the docs' index and concepts page, and `--check` fails naming that page when it is stale (i1680).
 - `shop work ready` no longer undoes a change another command committed to the item while the readiness bar ran (such as `shop work withdraw go-ahead`): the bar checks the item as read, and the item is read again before it is set to `ready`, the bar run again when the change touched its requirement lines (i1685).
+- `shop spec check` warns of a vocabulary drifting from the rest of the spec: an object of the domain model no noun entry means (`w_unnamed_object`), a definition that says only where a file lives (`w_location_definition`), a definition naming an id form no id of the context follows (`w_unseen_id_form`), and a term a design-decision lists under a new `revises:` field whose entry was last committed before the design-decision (`w_unrevised_term`) (i1682).
 
 ## 0.80.0: a go-ahead before a ready item is built, a refined step before shaping, and screens checked once
 
