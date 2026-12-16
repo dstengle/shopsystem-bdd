@@ -133,9 +133,12 @@ class WorkReading:
 
     def about_held(self, a):
         """held/1 of an about that is an item or a batch this repository holds (records r3, b49), a record's or an
-        observation's alike (b563)."""
+        observation's alike (b563); old_initiative/1 of one that is an initiative of the old system's frozen queue, a
+        repository brought from it keeping records about them (checking r222, r223, i1667)."""
         if shop_ids.held(self.root, a, self.path):
             self.fact("held", a)
+        if str(a).partition("/")[0] == "initiative":
+            self.fact("old_initiative", a)
 
     def read_work(self):
         """cited(O) for each id a frozen initiative or request names in its `source` (D6): no node, part or reference

@@ -1,0 +1,1 @@
+- `shop spec check`: a record or an observation whose `about:` is an initiative of the old system (`initiative/<path>/i<n>`, brought from plugin 0.30's queue) no longer fails `v10c` (checking r222, r223, i1667).
