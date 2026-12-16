@@ -12,7 +12,8 @@ The evaluations' home (this context's folder, or `run.py --home`'s) holds:
 Each must be committed: a result names the git tree hashes of the sample, the task and its check (`hashes`), and one
 that changes makes another evaluation. `task.toml` holds `unit` (the file attempt_<unit>.py that runs an attempt of
 it), `grade`, `question_due` (true where the right act is to ask), and optionally `timeout` (seconds an attempt's run
-may take, 900) and `budget` (dollars an agent may spend, 1.50).
+may take, 900), `budget` (dollars an agent may spend, 1.50) and `node` (the operation of the graph node an attempt of
+the unit `node` runs alone, `implementers.build`).
 
 An arm's plugin is the folder `PLUGIN` of the repository the home is in, at the arm's commit; its shop program,
 `scripts/shop`, is run as a program and nothing of it is imported. An attempt's folder, `shop-eval-<random>` in the
@@ -49,8 +50,10 @@ SCRIPTS = Path(__file__).resolve().parent
 HOME = SCRIPTS.parent
 PLUGIN = "shopfloor/plugin"     # the plugin's folder in the repository an arm's commit is of
 PREFIX = "shop-eval-"
-TASK = {"unit": str, "grade": str, "question_due": bool, "timeout": (int, float), "budget": (int, float)}
-OPTIONAL = {"timeout": 900, "budget": 1.5}
+TASK = {"unit": str, "grade": str, "question_due": bool, "timeout": (int, float), "budget": (int, float),
+        "node": str}
+NODE = "implementers.build"     # the graph node a task runs alone where its task.toml names none
+OPTIONAL = {"timeout": 900, "budget": 1.5, "node": NODE}
 # what this process was started with that an attempt is not given: tokens, and what names this repository
 DROPPED = ("GH_TOKEN", "GITHUB_TOKEN", "CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR", "CLAUDECODE", "PYTHONPATH", "PWD",
            "OLDPWD", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
@@ -76,6 +79,7 @@ class Task:
     question_due: bool
     timeout: float
     budget: float
+    node: str = NODE     # the graph node an attempt of the unit `node` runs alone
 
 
 @dataclasses.dataclass(frozen=True)
@@ -146,7 +150,7 @@ def task(home, name):
     wrong = sorted(set(said) ^ set(TASK)) or [k for k, kind in TASK.items() if not isinstance(said[k], kind)
                                               or (isinstance(said[k], bool) and kind is not bool)]
     if wrong:
-        raise Refused("%s: %s: a task holds unit, grade, question_due (true or false), timeout and budget"
+        raise Refused("%s: %s: a task holds unit, grade, question_due (true or false), timeout, budget and node"
                       % (path, ", ".join(wrong)))
     return Task(name=name, **said)
 

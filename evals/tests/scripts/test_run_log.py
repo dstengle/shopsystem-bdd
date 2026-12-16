@@ -17,7 +17,15 @@ def test_an_attempt_s_figures_are_the_sums_of_its_node_runs():
     assert found["cache_read_tokens"] == 10
     assert found["seconds"] == 22.5     # from the first start to the end of the last
     assert [a["session"] for a in found["agents"]] == ["s1", "s2"]
-    assert set(found) == {"cost", "output_tokens", "new_input_tokens", "cache_read_tokens", "seconds", "agents"}
+    assert set(found) == {"cost", "output_tokens", "new_input_tokens", "cache_read_tokens", "seconds", "agents",
+                          "models", "efforts"}
+
+
+def test_an_attempt_keeps_the_agent_models_and_efforts_its_node_runs_ran_on_each_once():
+    review = {**AGENT, "operation": "reviews.review", "model": "opus", "effort": "high"}
+    found = run_log.figures([{**AGENT, "model": "sonnet"}, review, {**review, "session": "s3"}, SCRIPT], 1.5)
+    assert found["models"] == ["sonnet", "opus"] and found["efforts"] == ["high"]
+    assert [(a["model"], a["effort"]) for a in found["agents"]] == [("sonnet", None), ("opus", "high"), ("opus", "high")]
 
 
 def test_a_killed_agent_is_counted_at_its_budget_and_its_tokens_are_unknown():

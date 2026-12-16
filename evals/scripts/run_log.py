@@ -3,13 +3,14 @@
 The shop program keeps the log of a batch's graph run in the batch's driver folder, beside the graph run it names in
 its answer to `work batch run` (`graph run`): `node-runs.jsonl` (`LOG`), one JSON object a line for each node run, with
 its `operation`, `start`, `duration` (seconds), `outcome`, `reason`, `cost` (dollars), `tokens` ({input, output,
-cache read, cache creation}), `permission denials` and the `session` of its agent; a node run of a script has no
-session. A line that is no entry is passed over.
+cache read, cache creation}), `permission denials`, the `session` of its agent and the agent `model` and `effort` it
+ran on; a node run of a script has no session. A line that is no entry is passed over.
 
 An attempt's cost is the sum of its node runs' costs, the node run of an agent that was killed (`killed`: it tells no
 cost and did not end done) counted at the task's budget, so that a spend is never told too low; its tokens the sum
 of each kind (`KINDS`), None where an agent's node run tells none; its time from the start of its first node run to the
-end of its last; each agent's node run is told in `agents`.
+end of its last; its agent models and agent efforts (`models`, `efforts`) those its node runs ran on, each once; each
+agent's node run is told in `agents`.
 Standard library only."""
 import datetime
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 LOG = "node-runs.jsonl"
 KINDS = {"output_tokens": ("output",), "new_input_tokens": ("input", "cache creation"),
          "cache_read_tokens": ("cache read",)}
+CHOICES = {"models": "model", "efforts": "effort"}     # an attempt's figure: the field of a node run it is read off
 
 
 def located(said, notes, batch):
@@ -87,6 +89,16 @@ def figures(entries, budget):
     cost = sum(budget if killed(e) else number(e.get("cost")) or 0.0 for e in entries)
     told = {k: [tokens(e, k) for e in agents] for k in KINDS}
     return {"cost": round(cost, 6), **{k: None if None in found else sum(found) for k, found in told.items()},
-            "seconds": span(entries),
+            "seconds": span(entries), **{k: chosen(entries, name) for k, name in CHOICES.items()},
             "agents": [{"operation": e.get("operation"), "session": e.get("session"), "seconds": number(e.get("duration")),
-                        "cost": number(e.get("cost")), **{k: tokens(e, k) for k in KINDS}} for e in agents]}
+                        "cost": number(e.get("cost")), **{k: tokens(e, k) for k in KINDS},
+                        **{name: text(e.get(name)) for name in CHOICES.values()}} for e in agents]}
+
+
+def text(value):
+    return value if isinstance(value, str) and value else None
+
+
+def chosen(entries, name):
+    """The agent models (`name` model) or agent efforts (`effort`) the node runs ran on, each once, in their order."""
+    return list(dict.fromkeys(text(e.get(name)) for e in entries if text(e.get(name))))
