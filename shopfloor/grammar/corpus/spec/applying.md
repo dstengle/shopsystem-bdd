@@ -832,3 +832,18 @@ shall [x4: service the batches service (constant), x6: service the specification
       in(x3, x8)
     keep(e3, subject: x6, object: x8)
 ```
+
+## r75
+From: i1657 r75.
+
+```reading
+While an item holds an upstream entry, when the batches service applies the item to a specification, the specification service shall keep the upstream entry in this bounded context.
+shall [x3: service the batches service (constant), x5: service the specification service (constant), x6: bounded context "the bounded context the request is made in" (indexical)]
+  while [x1: item, x2: upstream entry]
+    in(x2, x1)
+  when [x4: specification]
+    request(e1, specification.apply, subject: x3, object: x1, to: x4)
+  response
+    in(x2, x6)
+    keep(e2, subject: x5, object: x2)
+```
