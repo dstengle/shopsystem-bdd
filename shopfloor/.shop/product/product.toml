@@ -132,3 +132,8 @@ queries = ["messaging.read thread"]
 serves = ["decide-what-only-i-can-decide"]
 use_cases = ["messaging.ask question", "messaging.answer question"]
 queries = []
+
+[features."be-told-what-happened"]
+serves = ["see-where-the-work-stands"]
+use_cases = ["messaging.send notice"]
+queries = []
