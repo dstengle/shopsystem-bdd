@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65]
-unbuilt: []
+unbuilt: [r76]
 ---
 
 # Applying
@@ -160,4 +160,7 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g75] An item applied keeps its upstream entry in this bounded context
 - [r75] While an item holds an upstream entry, when the batches service applies the item to a specification, the specification service shall keep the upstream entry in this bounded context.
+
+### [g76] An item applied that retires every requirement of a capability keeps no feature of the capability
+- [r76] While a capability holds a requirement id and an item holds every requirement id that the capability holds, when the batches service applies the item to a specification, the specification service shall keep no feature of the capability.
 
