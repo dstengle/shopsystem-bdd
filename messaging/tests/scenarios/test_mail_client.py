@@ -80,6 +80,34 @@ def start_without_subject(world, c, m):
     new_conversation(world, c, "")
 
 
+@given(parsers.parse("a new conversation {n}"))
+def a_new_conversation(world, n):
+    pass
+
+
+@when(parsers.parse("the person starts the new conversation {n} in the mail client {m}"))
+def start_new(world, n, m):
+    """With a conversation holding a message shown, the person asks for a new conversation (ctrl+n)."""
+    world["conversations"].append("shown")
+    world["messages"]["shown"] = "A message of the conversation shown before"
+    world["held"].append(("shown", "shown"))
+    kept(world)
+    drive(world, opened(world, "shown"), keys("ctrl+n"))
+
+
+@then(parsers.parse("the mail client service returns the new conversation {n}"))
+def returns_new(world, n):
+    """The new conversation's subject is asked for, none typed yet, and nothing is kept for it."""
+    assert world["screen"]["new"] == ("",) and world["screen"]["focused"] == "subject"
+    assert world["screen"]["subject"] == ""
+    assert len(store().listed(world["dir"])) == len(world["conversations"])
+
+
+@then("the mail client service does not return a message")
+def returns_no_message(world):
+    assert world["screen"]["messages"] == [] and world["screen"]["progress"] == ""
+
+
 @when(parsers.parse("the person writes the message {m} in the mail client {n}"))
 def write(world, m, n):
     progress.write_answered_later(world, m)
