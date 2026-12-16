@@ -31,3 +31,8 @@ module: conversations
 - **unread** (adjective) → value conversation.status unread. An answer was kept in the conversation while the person was not showing it.
 - **last message** (noun) → object last message. The message written last in a conversation.
 - **answer** (verb, action) → operation mail client service.answer. Forms: answers, answered. Frame: <actor> answers <message> in <conversation>.
+- **progress** (attribute) → attribute conversation.progress. Whether an agent is writing the answer to the last message of a conversation.
+- **answering** (noun) → value conversation.progress answering. An agent is writing the answer to the last message of the conversation, which is on its way.
+- **idle** (noun) → value conversation.progress idle. No answer is on its way in the conversation.
+- **fail** (verb, action) → operation mail client service.fail. Forms: fails, failed. Redefines: request. Frame: <actor> fails on <message> in <conversation>.
+- **the agent program** (proper noun) → actor the agent program. The program the mail client gives a whole conversation to and that writes its answer.

@@ -23,6 +23,7 @@ object conversation kind of file
   relations: has → subject (one); holds → message (many)
   attributes: status: read | unread
   relations: has → last message (one, optional)
+  attributes: progress: answering | idle
 
 object subject kind of text
 
@@ -38,9 +39,12 @@ service mail client service
   operation write(mail client, message)  outcomes: done → the answer
   operation open(mail client, conversation)  outcomes: returned → the conversation
   operation answer(conversation, message)  outcomes: done → the answer
+  operation fail(conversation, message)  outcomes: done
 
 object mail client kind of file
   relations: shows → conversation (one, optional)
 
 object last message kind of message
+
+actor the agent program kind of agent
 ```
