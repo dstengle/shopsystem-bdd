@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/evals/batch-9
 kind: batch
-status: in-review
+status: building
 base: main
 forked_from: 8d9983d0bb8e00e7650e6ae1b8fd1b3350cec55d
 branch: evals/batch-9
