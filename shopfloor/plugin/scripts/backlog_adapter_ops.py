@@ -66,15 +66,16 @@ def lay(into, blocks, files):
     """The item's model lines laid (backlog_model), then its adapter blocks (backlog_adapter), then the table of each
     operation the model lines add that nothing names in the CLI contract, the contract's path added to `files`; in a
     context with no command line (context_cli), the table of no operation they add, any the contract held taken out
-    (applying r78)."""
+    (applying r78), the item's tables and withholdings of other operations laid (applying r10, r11, r13)."""
     import context_cli
     wanted = declared(blocks)
     before = set(_held(into)) if wanted else set()
-    backlog_model.lay(into, blocks, files)
-    backlog_adapter.lay(into, blocks, files)
-    path = backlog_adapter.contract_path(into, backlog_adapter.PORT)
     absent = bool(wanted) and context_cli.absent(into)
-    new =[i for i in wanted if i not in before and (absent or i not in _given(blocks))]
+    added = [i for i in wanted if i not in before]
+    backlog_model.lay(into, blocks, files)
+    backlog_adapter.lay(into, blocks, files, untabled=set(added) if absent else ())
+    path = backlog_adapter.contract_path(into, backlog_adapter.PORT)
+    new = added if absent else [i for i in added if i not in _given(blocks)]
     if not new or not path.is_file():
         return
     text = was = path.read_text(encoding="utf-8")
