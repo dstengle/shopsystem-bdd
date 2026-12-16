@@ -34,6 +34,9 @@ the word (2A(A-1) = 480 of the 528 senses' funs, 420 of 468 before it), again th
 driving instruction, is another word of two entries (2A(A-1) = 4, 532 in all), a word's own pairs, not a generator.
 `SENSES` went from 540 to 560 with i1547's graph library lines: the graph library's `availability` is the 4th attribute
 entry of the word (2A(A-1) = 24 of the 544 senses' funs, 12 of 532 before it), and 560 holds a 5th (520 + 40).
+`FUNS_PER_KIND` went from 42 to 43 with i1668's no command line lines (19417 funs for 462 kinds, 42.03 a kind, 19389
+before it): the bounded context's attribute `cli` and its values `present` and `absent` add 28 funs and no kind, the
+funs of a term of one kind, not a generator that multiplies.
 """
 import json
 import pathlib
@@ -60,7 +63,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
-FUNS_PER_KIND = 42
+FUNS_PER_KIND = 43
 SENSES = 560
 LOADED = 18.1
 BUDGET = 25.0
