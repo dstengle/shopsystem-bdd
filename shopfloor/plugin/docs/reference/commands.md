@@ -2020,6 +2020,24 @@ product feature see-a-feature-s-progress: 1 of 2 items delivered
   b251 ready "work show prints an item's dependencies"
 ```
 
+### `shop spec show work`
+
+Prints the work structure of the bounded context, drawn from its domain model and its vocabulary as markdown with
+Mermaid: a flowchart of the work objects (product, job, slice, use case, bounded context, epic, item, batch, task,
+context request, quote, directive, design-decision, record, handoff, report and question, those the model declares)
+with an arrow for each relation of one to another that is not derived, a state diagram of each lifecycle of a work
+object, and a table of each noun of the vocabulary with its meaning. It writes nothing unless asked to.\
+Synopsis: `shop spec show work [--write | --check] [--json]`
+
+- `--write`: keep it as the work structure page, the plugin's [work-structure.md](../work-structure.md).
+- `--check`: write nothing; fail, naming the work structure page, when the page differs from it.
+- `--json`: print it as JSON, `{"work objects", "arrows", "derived relations", "state diagrams", "terms", "text"}`.
+
+```console
+$ shop spec show work --check
+current plugin/docs/work-structure.md
+```
+
 ### `shop spec coupling`
 
 Prints the coupling between the modules of the domain model (`spec/modules/`), writing nothing, each module a bounded
