@@ -325,3 +325,4 @@ module: tracking
 - **item** (noun) → object item. A piece of work this bounded context may do, kept as one file of the backlog, `.shop/backlog/i<n>.md`, with its requirement lines or its chore, its provenance and its ratings, named by its id `i<n>` (an earlier item's `b<n>`) and its title.
 - **observation** (noun) → object observation. Something a review or a session noticed that is kept for later in place of being fixed now, an entry of `.shop/records/observations.md` with its id and its date.
 - **status** (attribute) → attribute epic.status. Whether the epic only groups ideas, is started so that the flow names a step for each of its items though it gives no go-ahead (decision 0218), or is over.
+- **intervening change** (noun) → object intervening change. A kept change that another request commits to an item after a request of the backlog service has read the item and before that request keeps the item. Plural: intervening changes.
