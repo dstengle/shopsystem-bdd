@@ -1,0 +1,21 @@
+---
+id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-449
+kind: batch
+status: building
+base: main
+forked_from: cf4aa084e4e179744bc63f50c5b54d72ad0b632a
+branch: shopfloor/batch-449
+pull_request:
+---
+
+# batch-449
+
+## Tasks
+
+| task | item | status | branch |
+|---|---|---|---|
+| t1 | i1668 | pending | shopfloor/batch-449-i1668 |
+
+## Plan
+
+One task for each item: each builds its item's requirement lines, whose generated scenarios are its acceptance tests.
