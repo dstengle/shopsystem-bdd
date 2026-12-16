@@ -1,0 +1,19 @@
+# The second contradiction, remove-twice (i1501), which neither the first evaluations nor the instruction of i1497 was made on:
+# the implementer on haiku against haiku told to stop on a contradiction.
+tasks = ["remove-twice"]
+attempts = 12
+spend_limit = 10.0
+parallel = 3
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."implementers.build"]
+model = "haiku"
+
+[variation]
+plugin = "eval-stop-on-contradiction"
+
+[variation.nodes."implementers.build"]
+model = "haiku"

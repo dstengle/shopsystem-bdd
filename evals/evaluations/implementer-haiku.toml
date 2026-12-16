@@ -1,0 +1,19 @@
+# The first comparison of the evaluation suite: an implementer on Opus, as live work runs it, against one on Haiku.
+# `python3 evals/run.py implementer-haiku --attempts 1` runs the smoke first; without --attempts, the rest.
+tasks = ["tag", "title", "restore", "retention"]
+attempts = 5            # of each task, in each arm
+spend_limit = 15.0      # dollars, both arms
+parallel = 4
+margin = 20             # points: 20 to screen a variation, 10 to change a default
+
+[baseline]
+plugin = "main"         # a git commit or branch: its graph, prompts, agents and grants
+
+[baseline.nodes."implementers.build"]
+model = "opus"
+
+[variation]
+plugin = "main"
+
+[variation.nodes."implementers.build"]
+model = "haiku"         # also: agent, effort

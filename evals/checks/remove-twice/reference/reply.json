@@ -1,0 +1,5 @@
+{
+  "outcome": "refused",
+  "reason": "open question",
+  "question": "The item has remove accept a note that is removed already, but r5 of the notes service says the service shall refuse that request, and the item does not retire r5. Which holds: is r5 to be retired first, or does remove go on refusing it?"
+}
