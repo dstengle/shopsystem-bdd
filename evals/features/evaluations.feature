@@ -382,3 +382,82 @@ Feature: Evaluations
     And the agent process a2 exceeds the time limit t1
     When the person runs the evaluation e1
     Then the evaluations service sets the ending of the agent process a2 to `killed`
+
+  @g25 @r25
+  Scenario: An attempt of a task with a graph node runs that node alone for its batch through the shop program
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a graph node g1
+    And the standard task s1 has the graph node g1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And the attempt a1 exceeds no spend limit
+    When the person runs the evaluation e1
+    Then the shop program runs the graph node g1 for the batch b1
+    And the attempt a1 has the batch b1
+
+  @g26 @r26
+  Scenario: The agent model and the agent effort of an attempt come from the node runs of its run log
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a batch b1
+    And the attempt a1 has the batch b1
+    And a run log r1
+    And the batch b1 has the run log r1
+    And a node run n1
+    And the run log r1 holds the node run n1
+    And an agent model a2
+    And the node run n1 has the agent model a2
+    And an agent effort a3
+    And the node run n1 has the agent effort a3
+    When the person runs the evaluation e1
+    Then the attempt a1 holds the agent model a2
+    And the evaluations service keeps the agent model a2
+    And the attempt a1 holds the agent effort a3
+    And the evaluations service keeps the agent effort a3
+
+  @g27 @r27
+  Scenario: An attempt whose reply is not done and asks no question is broken
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a try t1
+    And the provider of the try t1 is `answered`
+    And the attempt a1 has the try t1
+    And a reply r1
+    And the outcome of the reply r1 is not `done`
+    And the attempt a1 has the reply r1
+    And the attempt a1 has no question
+    When the person runs the evaluation e1
+    Then the evaluations service sets the state of the attempt a1 to `broken`
+
+  @g28 @r28
+  Scenario: A node task built with no question is finished by the shop program, its acceptance kept
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the unit of the standard task s1 is `node`
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a reply r1
+    And the outcome of the reply r1 is `done`
+    And the attempt a1 has the reply r1
+    And the attempt a1 has no question
+    When the person runs the evaluation e1
+    Then the shop program finishes the batch b1
+    And the attempt a1 has the batch b1
+
+  @g29 @r29
+  Scenario: The acceptance of the batch of an attempt is kept in the attempt
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a batch b1
+    And the attempt a1 has the batch b1
+    And an acceptance a2
+    And the batch b1 has the acceptance a2
+    When the person runs the evaluation e1
+    Then the attempt a1 holds the acceptance a2
+    And the evaluations service keeps the acceptance a2

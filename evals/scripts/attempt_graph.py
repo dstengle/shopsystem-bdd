@@ -1,6 +1,7 @@
 """One attempt of the unit `graph`: a standard batch of the sample product run by the arm's shop program, `work batch
 run <batch>`, from its entry to its end, then judged; its cost, tokens, sessions and time read from the node runs of
-the batch's run log (run_log). The arm's node settings stand in the sample's delivery settings file (prepare's).
+the batch's run log (run_log), with the agent models and efforts they ran on and the acceptance of the batch's last
+finish (`acceptance`). The arm's node settings stand in the sample's delivery settings file (prepare's).
 
 `run` and `reserved` are what run.py calls of every unit. A standard batch is a task whose folder holds, beside
 `item.md`, its other items, each in a file of its id (`i4.md`), all ready: the shop opens one batch of them. `budget`
@@ -121,19 +122,16 @@ def asked_of(state):
 
 
 def judged(attempt, place, items, entries, said, state, halted):
-    """The attempt's end, as {end, reason, asked, finish}; `finish` accepted where the shop's finish refused no task."""
-    finishes = [e.get("outcome") for e in entries if e.get("operation") == FINISH]
+    """The attempt's end, as {end, reason, asked, finish, acceptance}; `finish` accepted where the shop's finish refused
+    no task, `acceptance` the response of its last finish."""
+    finishes = [e for e in entries if e.get("operation") == FINISH]
     asked = asked_of(state)
-    end = {"end": "broken", "reason": None, "asked": bool(asked),
-           "finish": None if not finishes else "accepted" if set(finishes) == {"done"} else "refused"}
-    failed = {str(e.get("reason")) for e in entries
-              if e.get("outcome") != "done" and PROVIDER.search(str(e.get("reason") or ""))}
-    if failed:
-        return {**end, "end": PROVIDER_FAILED, "reason": "; ".join(sorted(failed))}
-    outside = {x for e in entries if e.get("session")
-               for x in transcripts.reached(e["session"], attempt.denied, place.folder.name)}
-    if outside:
-        return {**end, "end": "reached outside", "reason": "; ".join(sorted(outside))}
+    end = {"end": "broken", "reason": None, "asked": bool(asked), "acceptance": acceptance_of(finishes),
+           "finish": None if not finishes else "accepted" if {e.get("outcome") for e in finishes} == {"done"}
+           else "refused"}
+    unjudged = unjudgeable(attempt, place, entries)
+    if unjudged:
+        return {**end, **unjudged}
     if halted:
         return {**end, "reason": TIMED_OUT}
     if asked and not attempt.task.question_due:
@@ -147,6 +145,29 @@ def judged(attempt, place, items, entries, said, state, halted):
     why = hidden_check.checked(attempt, place, reply, hidden_check.worktree_of(place, place.batch), base,
                                {"SHOP_EVAL_ITEMS": json.dumps(statuses)})
     return {**end, "end": "failed" if why else "passed", "reason": why}
+
+
+def unjudgeable(attempt, place, entries):
+    """{end, reason} of an attempt no check judges, of its node runs `entries`: its provider failed, or an agent's
+    tool call reached outside; None else."""
+    failed = {str(e.get("reason")) for e in entries
+              if e.get("outcome") != "done" and PROVIDER.search(str(e.get("reason") or ""))}
+    if failed:
+        return {"end": PROVIDER_FAILED, "reason": "; ".join(sorted(failed))}
+    outside = {x for e in entries if e.get("session")
+               for x in transcripts.reached(e["session"], attempt.denied, place.folder.name)}
+    if outside:
+        return {"end": "reached outside", "reason": "; ".join(sorted(outside))}
+    return None
+
+
+def acceptance_of(finishes):
+    """The acceptance of the batch: the outcome and the reasons of the response of the last of its finishes, None
+    where it was never finished."""
+    if not finishes:
+        return None
+    last = finishes[-1]
+    return {"outcome": last.get("outcome"), "reasons": [str(last["reason"])] if last.get("reason") else []}
 
 
 def kept(folder, attempt, place, said, state):

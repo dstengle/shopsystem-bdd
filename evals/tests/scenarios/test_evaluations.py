@@ -24,7 +24,7 @@ FIGURES = {"baseline": {"cost": 0.5, "seconds": 60.0}, "variation": {"cost": 0.1
 SETTLED = {"quality": "holds", "cost": "better", "duration": "worse"}
 KINDS = "variation|evaluation|baseline|standard task|arm|attempt|verdict|question|hidden check|batch|run log|node run" \
         "|cost|session|duration|token|toolchain|agent process|budget|spend limit|time limit|plan|difference|try" \
-        "|transcript|checkout"
+        "|transcript|checkout|graph node|reply|agent model|agent effort|acceptance"
 SUBJECTS = "evaluation|standard task|arm|attempt|batch|run log|node run|agent process|plan|transcript"
 
 

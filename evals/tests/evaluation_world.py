@@ -2,9 +2,11 @@
 the plugin of every arm (`shopfloor/plugin`), a stand-in shop program (`SHOP`), and run.py run over them (`World`).
 
 The stand-in answers what an attempt asks of a shop program: `work context paths`, `work batch start` (a batch of every
-item of the backlog, numbered across every attempt, on a branch with a worktree of its own), `work show` and `work
-batch run`, which writes the batch's run log in its driver folder from `behaviour.json` beside it, or refuses for
-want of its toolchain, naming it. Each request it is given is kept as a line of `$EVALS_SHOP_CALLS`, with the arm it
+item of the backlog, numbered across every attempt, on a branch with a worktree of its own, and so each item's task,
+`<batch>-<item>`), `work show`, `work batch run` and `work batch node`, which write the batch's run log in its driver
+folder from `behaviour.json` beside it, or refuse for want of its toolchain, naming it (the node's response holds its
+node run, with the `reply` behaviour.json gives, done by default), and `work batch done`, which answers the
+`acceptance` behaviour.json gives, done by default. Each request it is given is kept as a line of `$EVALS_SHOP_CALLS`, with the arm it
 is of (the variation's checkout has node settings). Where `behaviour.json` names an agent, the batch's run starts
 `claude`, which the attempt's PATH finds as evals' wrapper, and behind it a stand-in agent program (`AGENT`), first
 on the PATH the run is given, which keeps how it was started in `$EVALS_AGENT_CALLS` (`World.agents`). No real agent
@@ -26,7 +28,8 @@ depends_on: []
 
 # A greeting is kept
 """
-TASK = 'unit = "graph"\ngrade = "easy"\nquestion_due = %s\ntimeout = %d\nbudget = 0.5\n'
+TASK = 'unit = "%s"\ngrade = "easy"\nquestion_due = %s\ntimeout = %d\nbudget = 0.5\n'
+NODE = "implementers.build"     # the graph node a task of the unit `node` names
 CHECK = """import os
 import pathlib
 
@@ -64,19 +67,25 @@ if argv[:3] == ["work", "batch", "start"]:
     batch = "batch-%d" % (1 + sum(c["argv"][:3] == ["work", "batch", "start"] for c in before))
     for path in backlog.glob("*.md"):
         path.write_text(path.read_text().replace("status: ready", "status: in-batch"))
-    git("branch", batch)
-    git("worktree", "add", "-q", str(trees / batch), batch)
+    for name in [batch] + ["%s-%s" % (batch, p.stem) for p in sorted(backlog.glob("*.md"))]:     # its tasks' too
+        git("branch", name)
+        git("worktree", "add", "-q", str(trees / name), name)
     said("done", "%s building: %s" % (batch, ", ".join(sorted(p.stem for p in backlog.glob("*.md")))))
 if argv[:2] == ["work", "show"]:
     text = (backlog / (argv[2] + ".md")).read_text()
     said("returned", {"item": {"status": re.search(r"(?m)^status: (\S+)$", text).group(1)}})
-if argv[:3] == ["work", "batch", "run"]:
+if argv[:3] == ["work", "batch", "done"]:
+    outcome = behaviour.get("acceptance", "done")
+    said(outcome, {"batch": argv[3], "task": argv[4]}, [] if outcome == "done" else [{"reason": "tests failed",
+                                                                                      "names": ["test_x"]}])
+def ran(batch):
+    """The run log of `batch` written as behaviour.json says, its agent run; whether its provider failed."""
     if behaviour.get("toolchain") == "missing":
         said("refused", None, [{"reason": "graph library missing", "names": ["graph library:langgraph",
                                                                             "version:1.3.0"]}])
-    driver = trees / ("%s-driver" % argv[3])
+    driver = trees / ("%s-driver" % batch)
     driver.mkdir(parents=True, exist_ok=True)
-    tried = sum(c["argv"][:3] == ["work", "batch", "run"] and c["arm"] == arm for c in before)
+    tried = sum(c["argv"][:3] == argv[:3] and c["arm"] == arm for c in before)
     failed = tried < behaviour.get("provider failed", 0)
     with (driver / "node-runs.jsonl").open("a") as out:
         for entry in [PROVIDER_FAILED] if failed else behaviour.get("node runs", []):
@@ -85,6 +94,15 @@ if argv[:3] == ["work", "batch", "run"]:
         subprocess.run(["claude", "-p", "sleep %s" % behaviour["agent"], "--max-budget-usd", "9", "--output-format",
                         "json"], cwd=cwd, capture_output=True)
     time.sleep(0 if failed else behaviour.get("sleep", 0))
+    return driver, failed
+if argv[:3] == ["work", "batch", "node"]:
+    node, batch = argv[argv.index("--node") + 1], argv[argv.index("--request") + 1]
+    driver, failed = ran(batch)
+    reply = PROVIDER_FAILED if failed else behaviour.get("reply") or {"outcome": "done", "reason": None, "content": {}}
+    said("done", {"batch": batch, "graph node": node, "run log": str(driver / "node-runs.jsonl"),
+                  "node runs": [{"node": node, "model": "sonnet", "effort": "high", "content": None, **reply}]})
+if argv[:3] == ["work", "batch", "run"]:
+    driver, failed = ran(argv[3])
     outcome = "broken" if failed else behaviour.get("outcome", "done")
     (driver / "graph-run-1.json").write_text(json.dumps({"shipped graph": "graph-shipped.py", "outcome": outcome,
                                                          "runs": behaviour.get("runs", [])}))
@@ -111,12 +129,13 @@ class World:
     """The repository at `folder`: the home with the task `greet` and the evaluation `e`, the stand-in shop program
     behaving as `behave` says, and the store run.py keeps the evaluation in."""
 
-    def __init__(self, folder, timeout=60, due=False, spend_limit=10, meets=True):
+    def __init__(self, folder, timeout=60, due=False, spend_limit=10, meets=True, unit="graph"):
         self.top, self.store, self.calls = folder / "repo", folder / "store", folder / "calls.jsonl"
         self.home, self.plugin = self.top / "evals", self.top / "shopfloor" / "plugin"
+        task = TASK % (unit, str(due).lower(), timeout) + ('node = "%s"\n' % NODE if unit == "node" else "")
         for path, text in ((self.home / "sample" / "notes.py", "print('notes')\n"),
                            (self.home / "sample" / ".shop" / "delivery.toml", "# settings\n"),
-                           (self.home / "tasks" / "greet" / "task.toml", TASK % (str(due).lower(), timeout)),
+                           (self.home / "tasks" / "greet" / "task.toml", task),
                            (self.home / "tasks" / "greet" / "item.md", ITEM),
                            (self.home / "checks" / "greet" / "check.py", CHECK if meets else UNMET),
                            (self.home / "evaluations" / "e.toml", EVALUATION % spend_limit),

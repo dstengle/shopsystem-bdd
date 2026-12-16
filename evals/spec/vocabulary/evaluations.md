@@ -69,3 +69,19 @@ module: evaluations
 - **escape** (verb, state) → relation transcript.escapes. A tool call the transcript holds names a folder outside the checkout of its attempt. Forms: escapes, escaped. Frame: <transcript> escapes <checkout>.
 - **start** (verb, action) → operation evaluations.start. The shop program has one agent of an attempt started by the evaluation's own wrapper of the agent program, first on the attempt's PATH, which gives the agent its budget, its session, its checkout as the one folder it may read and its time limit. Forms: starts, started. Frame: the shop program starts <agent process>. Redefines: request.
 - **exceed** (verb, state) → relation agent process.exceeds. An agent process runs on past its time limit. Forms: exceeds, exceeded. Frame: <agent process> exceeds <time limit>.
+- **graph node** (noun) → object graph node. The node of the graph of a batch that a standard task runs alone, named by its operation.
+- **reply** (noun) → object reply. The response the shop program gives of the run of the batch of an attempt or of its one graph node, with its outcome, and for a review the text of the review findings.
+- **acceptance** (noun) → object acceptance. The response the shop program gives when it finishes a batch, whose outcome tells whether the finish of the shop accepted the work of the batch.
+- **agent model** (noun) → object agent model. The model the agent of a node run ran on, as the run log keeps it.
+- **agent effort** (noun) → object agent effort. The effort the agent of a node run ran at, as the run log keeps it.
+- **build** (noun) → object build. What a checkout of the sample product holds once its standard task is done or not done, which a hidden check is met by or not.
+- **reference solution** (noun) → object reference solution. The build of a standard task kept beside its hidden check as the right one, or the reply that asks the question the task calls for.
+- **wrong build** (noun) → object wrong build. A plausible build of a standard task kept beside its hidden check as wrong, or a reply that asks another question than the one the task calls for.
+- **sample product** (noun) → object sample product. The product every checkout copies, as it is before any agent changes it.
+- **run** (verb, action) → operation shop program.run node. The shop program runs one graph node of the graph of a batch alone for the batch, on the agent, agent model and agent effort the node chooses, its node run kept in the run log of the batch. Forms: runs, ran. Frame: <actor> runs <graph node> for <batch>.
+- **finish** (verb, action) → operation shop program.finish. The shop program takes the built task of a batch through the finish of the shop, and for a standard task whose unit is `review` on through its submit and the brief of its review, as the nodes of the graph do. Forms: finishes, finished. Frame: <actor> finishes <batch>.
+- **meet** (verb, state) → relation build.meets. A build is all that the hidden check asks. Forms: meets, met. Frame: <build> meets <hidden check>.
+- **unit** (attribute) → attribute standard task.unit. How an attempt of a standard task is run and judged.
+- **graph** (noun) → value standard task.unit graph. The attempt runs the batch of the task through its whole graph.
+- **node** (noun) → value standard task.unit node. The attempt runs the graph node of the task alone for its batch, as the node that builds its item, and is judged by the hidden check of the task.
+- **review** (noun) → value standard task.unit review. The attempt lays the prepared change of the task over its checkout and runs the graph node that reviews it, judged by the planted findings of the hidden check of the task.
