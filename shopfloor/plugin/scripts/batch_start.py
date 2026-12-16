@@ -1,5 +1,6 @@
 """`work batch start` (capability batches r1-r3; workflow simplification plan 4, D4-D9, D18; b874): the pick, a new
-branch `batch-<n>` made at the base's HEAD with no commit of its own, each picked item applied to the specification of
+branch `batch-<n>` (`<context name>/batch-<n>` in a shop of several contexts: batch_branches, b1027) made at the
+base's HEAD with no commit of its own, each picked item applied to the specification of
 its task's workspace, and the batch file with the moved items committed on the base.
 
 Each picked item gets its task's worktree `batch-<n>-t<k>` on its branch at opening, where the specification service
@@ -20,6 +21,7 @@ import backlog_items
 import backlog_lifecycle
 import backlog_report_news
 import batch_applied
+import batch_branches
 import batch_driver
 import batch_instruction
 import batch_pick
@@ -53,20 +55,21 @@ def _build(root, base, pick):
     batch_driver.push_prefix(root)      # a malformed `[batch] push` refused before anything is written
     batch_driver.batch_rules(root)      # and a malformed `[batch] rules`
     name = next_name(root)
+    branch = batch_branches.branch(root, name)      # named by the context in a shop of several (r485, r487)
     forked = git(root, "rev-parse", "HEAD").stdout.strip()
     made = []
     try:
-        git(root, "branch", name, forked)
+        git(root, "branch", branch, forked)
         kept, pick = _applied(root, name, forked, pick, made)
         if not kept:
-            _removed(root, name, made)
+            _removed(root, name, branch, made)
             return None, pick
         with phases.phase(phases.COMMIT):
             kept = batch_applied.numbered(root, name, kept)
-            batch = _committed(root, base, name, forked, kept, pick.returned)
+            batch = _committed(root, base, (name, branch), forked, kept, pick.returned)
     except BaseException:
         with phases.phase(phases.COMMIT):
-            _removed(root, name, made)
+            _removed(root, name, branch, made)
         raise
     said = decision_successor.said([s for d in kept for s in d.superseded])
     batch_driver.write(root, batch, pick.picked, [u for d in kept for u in d.unwritten], said)
@@ -98,20 +101,22 @@ def _applied(root, name, forked, pick, made):
     return kept, pick._replace(picked=[d.item for d in kept])
 
 
-def _removed(root, name, made):
-    for tree, branch in made:
-        batch_applied.drop(root, tree, branch)
+def _removed(root, name, branch, made):
+    for tree, made_branch in made:
+        batch_applied.drop(root, tree, made_branch)
     for tree in trees_dir(root).glob("%s-t*" % name) if trees_dir(root).is_dir() else ():
         remove_tree(root, tree)
-    if git(root, "branch", "--list", name).stdout.strip():
-        git(root, "branch", "-D", name)
+    if git(root, "branch", "--list", branch).stdout.strip():
+        git(root, "branch", "-D", branch)
 
 
-def _committed(root, base, name, forked, kept, returned):
-    """The batch's plan, a `pending` task of each kept item on its branch, with the moved items, on the base."""
+def _committed(root, base, named, forked, kept, returned):
+    """The batch's plan, a `pending` task of each kept item on its branch, with the moved items, on the base; `named`
+    is (the batch's name, its branch)."""
+    name, branch = named
     context = shop_files.context_path(root)
     batch = Batch(name=name, ident="batch/%s/%s" % (context, name), status="building", base=base,
-                  forked_from=forked, branch=name, pull_request=None,
+                  forked_from=forked, branch=branch, pull_request=None,
                   tasks=[Task("t%d" % k, d.item.name, "pending", d.branch) for k, d in enumerate(kept, 1)])
     picked = [d.item for d in kept]
     for item in picked:
