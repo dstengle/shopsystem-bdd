@@ -173,17 +173,17 @@ def contract_path(into, port):
     return layout.located(into).adapter_contracts / ("%s.toml" % port)
 
 
-def lay(into, blocks, files):
-    """The item's adapter blocks laid into `into`'s contracts, each path changed added to `files`; a CLI block none in
-    a context with no command line (context_cli, applying r78)."""
-    import context_cli
-    absent = bool(getattr(blocks, "adapters", ())) and context_cli.absent(into)
+def lay(into, blocks, files, untabled=()):
+    """The item's adapter blocks laid into `into`'s contracts, each path changed added to `files`; the CLI tables of
+    the operations in `untabled` left out (those the item's model lines add in a context with no command line,
+    backlog_adapter_ops, applying r78), the rest of the block laid (applying r10, r11, r13)."""
     for block in getattr(blocks, "adapters", ()):
-        if absent and block.port == PORT:
+        kept = [t for t in block.tables if block.port != PORT or t[0] not in untabled]
+        if block.tables and not kept and not block.withheld:
             continue
         path = contract_path(into, block.port)
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        for ident, tables in block.tables:
+        for ident, tables in kept:
             text = adapter_tables.listed(adapter_tables.with_table(text, tables), ident, False)
         for ident in block.withheld:
             text = adapter_tables.listed(adapter_tables.without(text, ident), ident, True)

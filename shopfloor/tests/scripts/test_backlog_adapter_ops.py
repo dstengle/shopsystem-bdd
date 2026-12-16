@@ -74,3 +74,27 @@ def test_an_unoffered_operation_is_refused_whatever_the_contract_holds(tmp_path)
         reasons = backlog_adapter_ops.unoffered(root, _blocks(lines))
         assert len(reasons) == 1 and reasons[0].startswith("notes.pin: "), root
     assert backlog_adapter_ops.unoffered(bare, _blocks(lines, withheld=["notes.pin"])) == []
+
+
+def _absent(root):
+    """`root`'s index saying `cli: absent` (context_cli, i1668)."""
+    index = layout.located(root).index
+    index.write_text(index.read_text().replace("\nkind: ", "\ncli: absent\nkind: ", 1))
+    return root
+
+
+def test_with_no_command_line_only_the_tables_of_new_operations_are_left_out(tmp_path):
+    """i1668 f1: with `cli: absent`, the item's table of an operation the model held is kept (applying r10, r13) and
+    its withholding of one takes the table out (r11); only the table of an operation its model lines add is not
+    written (r78)."""
+    lines = ["service notes", "  operation pin(note)  outcomes: done"]
+    own = adapter_tables.table(_contract(_root(tmp_path / "seed")), "notes.archive").replace(
+        '"notes archive"', '"notes stow"')
+    tabled = _absent(_root(tmp_path / "tabled"))
+    backlog_adapter_ops.lay(tabled, _blocks(lines, tables=[own, PIN]), [])
+    assert adapter_tables.table(_contract(tabled), "notes.archive") == own
+    assert adapter_tables.table(_contract(tabled), "notes.pin") is None
+    withheld = _absent(_root(tmp_path / "withheld"))
+    backlog_adapter_ops.lay(withheld, _blocks(lines, withheld=["notes.archive"]), [])
+    assert adapter_tables.table(_contract(withheld), "notes.archive") is None
+    assert "notes.archive" in adapter_tables.unexposed(_contract(withheld))
