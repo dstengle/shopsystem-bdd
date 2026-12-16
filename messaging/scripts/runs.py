@@ -206,13 +206,9 @@ def answer(run, node="answer"):
     agent's message, and the node response in the run's log. The node response."""
     root, conversation = on(run)
     number = len(store.messages(root, conversation))
-    repository = Path(run).parent.parent
-    shop = repository == mailboxes.repository(root, SHOP)
-    told = "".join("The person's live directive %s: %s\n\n" % d for d in shop_repository.live_directives(repository)) \
-        if shop else ""
     began = time.time()
     try:
-        text = agent.answer(told + store.transcript(root, conversation), folder=repository if shop else None)
+        text = agent.answer(store.transcript(root, conversation))
     except agent.AgentError as error:
         log(run, {"node": node, "message": number, "error": str(error), "seconds": round(time.time() - began, 3)})
         raise
