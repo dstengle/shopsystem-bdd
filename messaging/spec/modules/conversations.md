@@ -1,0 +1,32 @@
+---
+id: module/missingmass.io/shopsystem/messaging/conversations
+kind: module
+imports: []
+---
+
+# Conversations
+
+## Purpose
+
+The person holds a conversation on one topic with an agent: starts it with a subject, writes in it and has the agent's answer kept in it, and lists and opens the conversations kept to carry one on where it stopped.
+
+```model
+actor the person kind of agent
+
+service conversations
+  operation start(subject)  outcomes: done → the conversation | refused: no subject
+  operation write(conversation, message)  outcomes: done → the answer
+  operation open(conversation)  outcomes: returned → the conversation
+  operation list()  outcomes: returned → the conversations
+
+object conversation kind of file
+  relations: has → subject (one); holds → message (many)
+
+object subject kind of text
+
+object message kind of text
+  relations: after → message (one, optional)
+
+object answer kind of message
+  relations: to → message (one)
+```

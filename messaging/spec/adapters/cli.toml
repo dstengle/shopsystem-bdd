@@ -1,0 +1,31 @@
+[operations."conversations.start"]
+command = "conversations start"
+requirements = [
+  "conversations#r1: When the person starts a conversation with a subject, the conversations service shall keep the conversation and return the conversation.",
+  "conversations#r2: If the person starts a conversation without a subject, then the conversations service shall refuse the request and name the subject.",
+]
+[operations."conversations.start".parameters]
+subject = { option = "--subject", example = "subject-1" }
+
+[operations."conversations.write"]
+command = "conversations write"
+requirements = [
+  "conversations#r3: When the person writes a message in a conversation, the conversations service shall keep the message in the conversation, return an answer that follows the message and keep the answer.",
+]
+[operations."conversations.write".parameters]
+conversation = { option = "--conversation", example = "conversation-1" }
+message = { option = "--message", example = "message-1" }
+
+[operations."conversations.list"]
+command = "conversations list"
+requirements = [
+  "conversations#r4: When the person lists the conversations, the conversations service shall return the subject of every conversation.",
+]
+
+[operations."conversations.open"]
+command = "conversations open"
+requirements = [
+  "conversations#r5: When the person opens a conversation, the conversations service shall return the conversation and every message in the conversation.",
+]
+[operations."conversations.open".parameters]
+conversation = { option = "--conversation", example = "conversation-1" }
