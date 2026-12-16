@@ -14,7 +14,7 @@ pull_request: https://github.com/dstengle/shopsystem-bdd/pull/469
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i3 | done | evals/batch-5-i3 |
+| t1 | i3 | pending | evals/batch-5-i3 |
 
 ## Plan
 
