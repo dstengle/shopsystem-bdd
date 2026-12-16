@@ -56,6 +56,7 @@ Step 1 is made for every batch that changes what is drawn. Steps 2 to 6 are made
    - Do two or three real tasks on it, on a small product and on a large one: a search with the words a user would type, a way from one page to another and back.
    - Hold each page against the item's Look notes (step 5).
    - What breaks a requirement line is a defect: fix it before the merge. What no line says goes to the backlog in the same turn, with `python3 <scripts>/shop work idea "<what to change>" --note "<the page and what was seen>"`.
+   - What the person says feels wrong at the look becomes a rule of the channel, checked on every screen (`shopfloor:checking-every-screen`), not a fix of that page alone.
 2. **Prepare a round.** At most as many rounds as the person agreed, three with nothing said.
    - Choose two or three personas who differ in what they know and what they want (one new to the product, one who uses it every day), and write each four to six tasks in the persona's own words, naming no page and no control.
    - Give each a sample that has what a real product has: tests, a history and a delivered batch. A bare sample gives findings about the sample.
