@@ -11,6 +11,8 @@ An evaluation run (evaluations.run is withheld from the CLI too) is run.py's, in
 evaluation_runs', and those of an agent it starts (evaluations.start, withheld too) evaluation_agents'."""
 import pytest
 from evaluation_agents import *  # noqa: F403 (the steps of evaluations.start)
+from evaluation_reviews import *  # noqa: F403 (the steps of a review task, and reviewed)
+from evaluation_reviews import reviewed
 from evaluation_runs import *  # noqa: F403 (the steps of evaluations.run, and linked)
 from evaluation_runs import linked, run_result
 from pytest_bdd import given, parsers, scenarios, then, when
@@ -24,8 +26,10 @@ FIGURES = {"baseline": {"cost": 0.5, "seconds": 60.0}, "variation": {"cost": 0.1
 SETTLED = {"quality": "holds", "cost": "better", "duration": "worse"}
 KINDS = "variation|evaluation|baseline|standard task|arm|attempt|verdict|question|hidden check|batch|run log|node run" \
         "|cost|session|duration|token|toolchain|agent process|budget|spend limit|time limit|plan|difference|try" \
-        "|transcript|checkout|graph node|reply|agent model|agent effort|acceptance"
-SUBJECTS = "evaluation|standard task|arm|attempt|batch|run log|node run|agent process|plan|transcript"
+        "|transcript|checkout|graph node|reply|agent model|agent effort|acceptance|prepared change|planted finding" \
+        "|review finding|recall|precision"
+SUBJECTS = "evaluation|standard task|arm|attempt|batch|run log|node run|agent process|plan|transcript" \
+           "|prepared change|hidden check|variation|baseline"
 
 
 @pytest.fixture
@@ -47,10 +51,11 @@ def evaluation(w):
     due = bool(linked(w, "s1", "question"))
     few = any(kind == "arm" for kind in w["kinds"].values())
     named = [made(n, "variation", state=w["states"].get(n, "finished"), asked=bool(linked(w, n, "question")),
-                  passed=bool(linked(w, n, "hidden check")) if due else not few)
+                  passed=bool(linked(w, n, "hidden check")) if due else not few, **reviewed(w, "variation"))
              for n, kind in w["kinds"].items() if kind == "attempt"]
-    beside = [made(k, arm) for arm in FIGURES if arm == "baseline" or not few for k in range(1, ENOUGH + 1)]
-    return {"s1": {"question_due": due}}, beside + named
+    beside = [made(k, arm, **reviewed(w, arm)) for arm in FIGURES if arm == "baseline" or not few
+              for k in range(1, ENOUGH + 1)]
+    return {"s1": {"question_due": due, "unit": w.get("unit", "graph")}}, beside + named
 
 
 def compared(tasks, attempts):

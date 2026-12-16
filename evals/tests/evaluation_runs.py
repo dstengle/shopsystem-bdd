@@ -2,12 +2,13 @@
 test_evaluations: an evaluation run is run.py's, in this process, over the home of evaluation_world, whose stand-in
 shop program runs each batch as the Givens say (`behaviour`, `made`). The attempts the Givens name are the
 evaluation's in its plan's order, the baseline's first; its figures are `NODE_RUN`'s, an agent's budget the task's."""
+import evaluation_reviews
+from evaluation_facts import end_of, ident_of, linked, said_of
 from evaluation_world import NODE, World
 from pytest_bdd import given, parsers, then, when
 
 import report
 
-IDENTS = ("greet.baseline.1", "greet.variation.1")     # the evaluation's attempts, in its plan's order
 TOOLCHAIN = "langgraph"     # what the stand-in names of the toolchain it misses
 BUDGET = 0.5        # the budget of an agent of the task greet (evaluation_world's TASK)
 NODE_RUN = {"operation": "implementers.build", "start": "2026-12-16T10:00:00.000+00:00", "outcome": "done",
@@ -37,16 +38,6 @@ TIMEOUT, SLEEP = 1, 4       # the task's time limit where an attempt exceeds it,
 LIMIT, AGENT_SLEEP = 60, 30     # the task's time limit else, and how long an agent past its time limit would run
 
 
-def linked(w, subject, kind, positive=True):
-    """The things of `kind` a Given says `subject` has, holds, calls for, exceeds or meets."""
-    return [o for s, o, said in w["facts"] if s == subject and said == positive and w["kinds"].get(o) == kind]
-
-
-def said_of(w, kind, other):
-    """The facts of a thing of `kind` and a thing of `other`, as (subject, object)."""
-    return [(s, o) for s, o, said in w["facts"] if said and w["kinds"].get(s) == kind and w["kinds"].get(o) == other]
-
-
 def behaviour(w):
     """What the stand-in shop program does: refuse where a toolchain is missing, else fail the provider of each arm's
     first runs as the failed tries say, and log each node run a run log holds with only the figures a Given gives it,
@@ -65,37 +56,38 @@ def behaviour(w):
     tries = [t for _, t in said_of(w, "attempt", "try") if w["states"].get(t) == "failed"]
     asks = said_of(w, "attempt", "question") or said_of(w, "standard task", "question")     # asked where one is due
     agent = AGENT_SLEEP if said_of(w, "agent process", "time limit") else 0 if w.get("starts") else None
-    replies = [REPLIES[w["outcomes"][r]] for _, r in said_of(w, "attempt", "reply")]
+    replies = [REPLIES[w.get("outcomes", {}).get(r, True)] for _, r in said_of(w, "attempt", "reply")]
+    if unit_of(w) == "review":      # a review's reply, done unless a Given says not
+        replies = [evaluation_reviews.reply(w, replies[0] if replies else REPLIES[True])]
     return {"node runs": logged, "provider failed": len(tries), "sleep": SLEEP if said_of(w, "attempt", "time limit")
             else 0, "runs": [QUESTION] if asks else [], "agent": agent,
-            "reply": replies[0] if replies else QUESTION if asks else None}
+            "reply": replies[0] if replies else QUESTION if asks else None,
+            "acceptance": evaluation_reviews.acceptance(w)}
 
 
 def unit_of(w):
-    """The unit of the task: the one a Given says, else `node` where the task has a graph node or an attempt a reply
-    (the reply of its node), else `graph`."""
-    return w.get("unit") or ("node" if said_of(w, "standard task", "graph node") or said_of(w, "attempt", "reply")
-                             else "graph")
+    """The unit of the task: the one a Given says, else `review` where the task has a prepared change or a Given names
+    a review finding or a planted finding, `node` where the task has a graph node or an attempt a reply (the reply of
+    its node), else `graph`."""
+    if w.get("unit"):
+        return w["unit"]
+    if evaluation_reviews.of_review(w):
+        return "review"
+    return "node" if said_of(w, "standard task", "graph node") or said_of(w, "attempt", "reply") else "graph"
 
 
 def made(w, tmp_path):
     """The home the Givens describe."""
     due = bool(said_of(w, "standard task", "question"))
     late = said_of(w, "attempt", "time limit") or said_of(w, "agent process", "time limit")
-    home = World(tmp_path, timeout=TIMEOUT if late else LIMIT, due=due, unit=unit_of(w),
-                 spend_limit=1 if said_of(w, "attempt", "spend limit") else 10, meets="unmet" not in w)
+    unit = unit_of(w)
+    home = World(tmp_path, timeout=TIMEOUT if late else LIMIT, due=due, unit=unit,
+                 spend_limit=1 if said_of(w, "attempt", "spend limit") else 10, meets="unmet" not in w,
+                 seeds=evaluation_reviews.planted(w) if unit == "review" else None)
     home.behave(behaviour(w))
     for t, _ in said_of(w, "transcript", "checkout"):      # one of the session of NODE_RUN, reading the home's task
         w["transcripts"][t] = home.transcript(NODE_RUN["session"], home.home / "tasks" / "greet" / "task.toml")
     return home
-
-
-def ident_of(w, a):
-    return IDENTS[[n for n, kind in w["kinds"].items() if kind == "attempt"].index(a)]
-
-
-def end_of(w, a):
-    return w["home"].kept()[ident_of(w, a)]
 
 
 def judged(w):
@@ -198,7 +190,8 @@ def holds(world, a, kind, x):
     world["held"][x] = ident_of(world, a)
 
 
-@then(parsers.re(r"^the evaluations service keeps the (?P<kind>%s|checkout|time limit) (?P<x>\w+)$" % ALSO))
+@then(parsers.re(r"^the evaluations service keeps the (?P<kind>%s|checkout|time limit|prepared change|planted finding) "
+                 r"(?P<x>\w+)$" % ALSO))
 def keeps(world, kind, x):
     """What the attempt holding `x` holds, else what an agent process holding it holds (`held` its check of the
     attempt's end)."""

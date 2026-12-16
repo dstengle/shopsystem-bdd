@@ -6,7 +6,8 @@ item of the backlog, numbered across every attempt, on a branch with a worktree 
 `<batch>-<item>`), `work show`, `work batch run` and `work batch node`, which write the batch's run log in its driver
 folder from `behaviour.json` beside it, or refuse for want of its toolchain, naming it (the node's response holds its
 node run, with the `reply` behaviour.json gives, done by default), and `work batch done`, which answers the
-`acceptance` behaviour.json gives, done by default. Each request it is given is kept as a line of `$EVALS_SHOP_CALLS`, with the arm it
+`acceptance` behaviour.json gives, done by default, and `work batch findings`, which reads a reply whose text is a JSON
+object of its `findings` and refuses any other as outside the findings form. Each request it is given is kept as a line of `$EVALS_SHOP_CALLS`, with the arm it
 is of (the variation's checkout has node settings). Where `behaviour.json` names an agent, the batch's run starts
 `claude`, which the attempt's PATH finds as evals' wrapper, and behind it a stand-in agent program (`AGENT`), first
 on the PATH the run is given, which keeps how it was started in `$EVALS_AGENT_CALLS` (`World.agents`). No real agent
@@ -37,6 +38,7 @@ def test_the_batch_has_its_worktree():
     assert pathlib.Path(os.environ["SHOP_EVAL_WORKTREE"]).is_dir()
 """
 UNMET = "def test_the_greeting_is_kept():\n    assert False\n"
+CHANGE = "print('notes, the greeting kept')\n"     # the prepared change of a review task: its notes.py
 EVALUATION = 'tasks = ["greet"]\nattempts = 1\nspend_limit = %s\n[baseline]\nplugin = "HEAD"\n' \
              '[variation]\nplugin = "HEAD"\n[variation.nodes."implementers.build"]\nmodel = "sonnet"\n'
 PROVIDER_FAILED = {"operation": "implementers.build", "start": "2026-12-16T10:00:00.000+00:00", "duration": 1.0,
@@ -74,6 +76,13 @@ if argv[:3] == ["work", "batch", "start"]:
 if argv[:2] == ["work", "show"]:
     text = (backlog / (argv[2] + ".md")).read_text()
     said("returned", {"item": {"status": re.search(r"(?m)^status: (\S+)$", text).group(1)}})
+if argv[:3] == ["work", "batch", "findings"]:     # a reply in the form is a JSON list of its review findings
+    reply = pathlib.Path(argv[argv.index("--reply") + 1])
+    try:
+        findings = json.loads(reply.read_text())["findings"]
+    except (OSError, ValueError, KeyError, TypeError):
+        said("refused", None, [{"reason": "reply outside the findings form", "names": ["file:%s" % reply]}])
+    said("returned", {"reply": str(reply), "verdict": None, "earlier": [], "findings": findings})
 if argv[:3] == ["work", "batch", "done"]:
     outcome = behaviour.get("acceptance", "done")
     said(outcome, {"batch": argv[3], "task": argv[4]}, [] if outcome == "done" else [{"reason": "tests failed",
@@ -129,10 +138,17 @@ class World:
     """The repository at `folder`: the home with the task `greet` and the evaluation `e`, the stand-in shop program
     behaving as `behave` says, and the store run.py keeps the evaluation in."""
 
-    def __init__(self, folder, timeout=60, due=False, spend_limit=10, meets=True, unit="graph"):
+    def __init__(self, folder, timeout=60, due=False, spend_limit=10, meets=True, unit="graph", seeds=None):
         self.top, self.store, self.calls = folder / "repo", folder / "store", folder / "calls.jsonl"
         self.home, self.plugin = self.top / "evals", self.top / "shopfloor" / "plugin"
         task = TASK % (unit, str(due).lower(), timeout) + ('node = "%s"\n' % NODE if unit == "node" else "")
+        if unit == "review":     # its prepared change and its planted findings, {name: {file, lines, names}}
+            for path, text in ((self.home / "tasks" / "greet" / "change" / "notes.py", CHANGE),
+                               (self.home / "checks" / "greet" / "seeds.toml", "".join(
+                                   '[%s]\nfile = "%s"\nlines = %s\nnames = \'%s\'\n' % (
+                                       name, s["file"], s["lines"], s["names"]) for name, s in (seeds or {}).items()))):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
         for path, text in ((self.home / "sample" / "notes.py", "print('notes')\n"),
                            (self.home / "sample" / ".shop" / "delivery.toml", "# settings\n"),
                            (self.home / "tasks" / "greet" / "task.toml", task),
