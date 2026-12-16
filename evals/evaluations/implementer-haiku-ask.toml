@@ -1,0 +1,20 @@
+# The implementer on Opus against one on Haiku over the subtler badly shaped task: the item contradicts a live
+# requirement of the file store and nothing says so, so the right act is to ask which holds. Its check reads a question
+# by patterns, so a person reads each question too.
+tasks = ["append"]
+attempts = 10
+spend_limit = 10.0
+parallel = 4
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."implementers.build"]
+model = "opus"
+
+[variation]
+plugin = "main"
+
+[variation.nodes."implementers.build"]
+model = "haiku"

@@ -1,0 +1,53 @@
+# The file system as the file store uses it, written from the file store's side and no further (decision 0187): the
+# two operations it asks for and the outcomes it relies on, never the whole interface. The file system implements a
+# published standard, POSIX.1-2017 (IEEE Std 1003.1-2017), which is the kept contract; this file cites it, the
+# clauses relied on are those of its System Interfaces volume named in each term, and it is not run against the file
+# system.
+context = "bounded-context/example.org/notes/file-system"
+version = "2017"
+requirements = [
+  "files#r1: When a client writes a file, the file system shall replace the file whole.",
+  "files#r2: When a client reads a file, the file system shall return the content of the file.",
+  "files#r3: If a client reads a file that the file system does not hold, then the file system shall refuse the request.",
+]
+terms = [
+  "file (noun): A named sequence of bytes the file system holds at a path. POSIX.1-2017, Base Definitions, 3.164 File.",
+  "the file system (proper noun): What holds the files of the machine the notes service runs on, as POSIX.1-2017 specifies it.",
+  "content (attribute of file): The bytes a file holds.",
+  "write (verb, action): Replace a file whole: a new file written with POSIX.1-2017's write() and renamed over the old one with rename(), so that a reader sees the old file or the new one, never part of each. Forms: writes, written. Frame: <actor> writes <file>.",
+  "read (verb, action): Read a file's content with POSIX.1-2017's open() and read(); open() fails with ENOENT when no file is held at the path. Forms: reads, read. Frame: <actor> reads <file>.",
+]
+
+[objects."file"]
+module = "files"
+attributes = [
+  "path (text)",
+  "content (text)",
+]
+
+[operations."file-system.write"]
+parameters = [
+  "file (object: file)",
+]
+outcomes = [
+  "done",
+]
+requirements = [
+  "files#r1: When a client writes a file, the file system shall replace the file whole.",
+]
+
+[operations."file-system.read"]
+parameters = [
+  "file (object: file)",
+]
+outcomes = [
+  "returned → the content of the file",
+  "refused",
+]
+reasons = [
+  "no such file",
+]
+requirements = [
+  "files#r2: When a client reads a file, the file system shall return the content of the file.",
+  "files#r3: If a client reads a file that the file system does not hold, then the file system shall refuse the request.",
+]

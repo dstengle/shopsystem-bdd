@@ -1,0 +1,19 @@
+# The reviewer on Opus, as live work runs it, against one on Haiku, over a change with four seeded defects and the same
+# change without them. `python3 evals/attempt_review.py <folder>` prints each arm's recall and precision.
+tasks = ["review-seeded", "review-clean"]
+attempts = 10
+spend_limit = 15.0
+parallel = 4
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."reviews.review"]
+model = "opus"
+
+[variation]
+plugin = "main"
+
+[variation.nodes."reviews.review"]
+model = "haiku"

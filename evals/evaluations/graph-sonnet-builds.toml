@@ -1,0 +1,37 @@
+# The whole graph of batches.run over a batch of two items, and over one with an item that calls for a question: every
+# node that builds or repairs on Opus against on Sonnet, the reviewer on Opus in both arms (i1225).
+tasks = ["graph-two", "graph-ask"]
+attempts = 5
+spend_limit = 35.0
+parallel = 2
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."implementers.build"]
+model = "opus"
+
+[baseline.nodes."implementers.repair"]
+model = "opus"
+
+[baseline.nodes."implementers.correct"]
+model = "opus"
+
+[baseline.nodes."reviews.review"]
+model = "opus"
+
+[variation]
+plugin = "main"
+
+[variation.nodes."implementers.build"]
+model = "sonnet"
+
+[variation.nodes."implementers.repair"]
+model = "sonnet"
+
+[variation.nodes."implementers.correct"]
+model = "sonnet"
+
+[variation.nodes."reviews.review"]
+model = "opus"

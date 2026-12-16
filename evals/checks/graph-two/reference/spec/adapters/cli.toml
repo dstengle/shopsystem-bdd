@@ -1,0 +1,55 @@
+# The CLI adapter's contract of the notes service: each operation of the domain model with the command that requests
+# it and the option or argument of each parameter, checked both ways against notes.py's argparse by `spec check`.
+adapter = "cli"
+json = "--json"
+
+[programs]
+notes = "notes.py"
+
+[outcomes]
+done = { exit = 0 }
+returned = { exit = 0, content = "stdout" }
+refused = { exit = 1, errors = "stderr" }
+broken = { exit = 1, errors = "stderr" }
+
+[cli-only]
+options = ["--root", "--json"]
+
+[operations."notes.add"]
+command = "notes add"
+requirements = [
+  "notes#r2: If the person adds a note without a title, then the notes service shall refuse the request and name the title.",
+  "notes#r6: When the person adds a note with a title and a tag, the notes service shall store the note under the tag.",
+  "notes#r11: If the person adds a note without a tag, then the notes service shall refuse the request and name the tag.",
+]
+[operations."notes.add".parameters]
+title = { option = "--title", example = "Buy milk" }
+tag = { option = "--tag", repeat = true }
+
+[operations."notes.list"]
+command = "notes list"
+requirements = [
+  "notes#r7: When the person lists the notes, the notes service shall fetch the notes.",
+]
+
+[operations."notes.remove"]
+command = "notes remove"
+requirements = [
+  "notes#r4: When the person removes a note, the notes service shall set the status of the note to `removed`.",
+  "notes#r5: If the person removes a note whose status is `removed`, then the notes service shall refuse the request.",
+  "notes#r8: When the person removes a note whose status is `kept`, the notes service shall store the note.",
+]
+[operations."notes.remove".parameters]
+note = { positional = 1, example = "1" }
+
+[operations."notes.restore"]
+command = "notes restore"
+requirements = [
+  "notes#r12: When the person restores a note whose status is `removed`, the notes service shall set the status of the note to `kept` and store the note.",
+  "notes#r13: If the person restores a note whose status is `kept`, then the notes service shall refuse the request.",
+]
+[operations."notes.restore".parameters]
+note = { positional = 1, example = "1" }
+
+[unexposed]
+operations = ["note-storage.store", "note-storage.fetch"]
