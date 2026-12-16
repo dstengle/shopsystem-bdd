@@ -3117,3 +3117,21 @@ shall [x2: bounded context "the bounded context the request is made in" (indexic
       violate(subject: x7, object: x8)
       return(e2, subject: x6, object: x7)
 ```
+
+## r219
+From: i1661 r219.
+
+```reading
+While a context request originates from this bounded context and the context request addresses another bounded context, when the person validates this specification, the specification service shall return no context request that violates `v3`.
+shall [x2: bounded context "the bounded context the request is made in" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: rule `v3` (parameter)]
+  while [x1: context request, x3: bounded context]
+    originate(subject: x1, from: x2)
+    distinct(x3, x2)
+    address#2(subject: x1, object: x3)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    not [x7: context request]
+      violate(subject: x7, object: x8)
+      return(e2, subject: x6, object: x7)
+```

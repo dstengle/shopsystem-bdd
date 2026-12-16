@@ -2000,3 +2000,31 @@ Feature: Checking
     And the context request c2 violates `v17`
     When the person validates this specification
     Then the specification service does not return the context request c2
+
+  @g219 @r219
+  Scenario: A resolution of a context request this bounded context asked of an upstream names the upstream's requirement
+    Given the context request `.shop/requests/q1.md` holds:
+      """
+      ---
+      id: request/missingmass.io/shopsystem/shopsystem-bdd/q1
+      kind: request
+      asker: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+      upstream: bounded-context/example.org/upstream
+      issue: https://github.com/example/upstream/issues/1
+      status: delivered
+      turn: asker
+      ---
+      # A line the upstream holds
+      ## Lines
+      1. The upstream keeps a note.
+      ## Resolution
+      1. notes#r33 d9fe355007022f1b9113545420f17e4d65866421
+      """
+    And a context request c1
+    And the context request c1 originates from this bounded context
+    And a bounded context b1
+    And the context request c1 addresses the bounded context b1
+    And a context request c2
+    And the context request c2 violates `v3`
+    When the person validates this specification
+    Then the specification service does not return the context request c2
