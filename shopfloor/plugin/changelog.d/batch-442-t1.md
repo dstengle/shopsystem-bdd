@@ -1,1 +1,0 @@
-- A batch's apply of an item that retires every line of a capability removes the capability's feature file instead of writing a header-only one, and `features generate --preview` of such a capability prints nothing (i1664).
