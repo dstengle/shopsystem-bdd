@@ -360,6 +360,8 @@ service specification
   operation renew graph(shipped graph, audit (flag))  outcomes: done | failed → the stale shipped graph
   operation derive(aggregate)  outcomes: returned → every derived requirement | refused: aggregate outside the domain model
   operation start node(graph node, request) by the person  outcomes: done
+  operation show work structure()  outcomes: returned → the work structure
+  operation renew work structure page(work structure page, audit (flag))  outcomes: done | failed → the stale work structure page
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -921,4 +923,30 @@ object record kind of file
   relations: exceeds → file name limit (many)
 
 object slice
+
+object work structure kind of text
+  relations: has → flowchart (one); has → state diagram (many); has → term table (one)
+
+object work object kind of element
+  relations: has → lifecycle (many)
+  relations: has → work relation | derived relation (many)
+
+object flowchart kind of text
+  relations: holds → work object | arrow (many)
+
+object arrow
+  relations: for → relation (one)
+
+object state diagram kind of text
+  relations: for → lifecycle (one); holds → transition (many)
+
+object term table kind of text
+  relations: holds → term (many)
+
+object work structure page kind of file
+  relations: differs from → work structure (one)
+
+object work relation kind of relation
+
+object derived relation kind of relation
 ```
