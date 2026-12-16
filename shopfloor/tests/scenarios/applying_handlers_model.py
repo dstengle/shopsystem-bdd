@@ -4,7 +4,8 @@ taking only a step of a scenario of one of their groups (`mine`). A scenario's w
 built at the When (applying_handlers' `applied`) on readiness_world's codified spec with the domain-model fixture's
 model, vocabulary, CLI contract and notebook beside it (applying_handlers' `fixture`), so the Givens record nothing:
 the item i1 (`b1`) holding a table of `notes.archive` told apart by its parameter's example (g10), `notes.archive`
-withheld (g11), a model line adding `notes.pin` (g12), the table under ids `g1` and `r1` that work-queue holds
+withheld (g11), a model line adding `notes.pin` in a context with a command line (g77) or with none, the contract
+holding its table already (g78), the table under ids `g1` and `r1` that work-queue holds
 already (g13, as g55 the moved term); a model line restating notes' `archive` (g14), `object note` (g15), the event
 `a note is added` (g16), the actor `the person` (g17); `object tag` moved to a module `labels` (g53), shared's `the
 person` moved to notes (g54); notes' event retired (g56), the term `low` (g57), an `object folder` and its term
@@ -141,10 +142,27 @@ def _retiring(step):
     return NOTEBOOK % ("### retirements\n\n%s" % RETIRES[group(step)][0])
 
 
+def _cli(step):
+    """PIN, the index file's `cli:` as the group says (g77 `present`, g78 `absent`, i1668); in g78 the CLI contract
+    holding the table of `notes.pin` (PINNED's, the operation table o2 of the operation o1) before the apply."""
+    from plumbing import layout
+    lay = layout.located(step.repo)
+    absent = group(step) == "g78"
+    lay.index.write_text(re.sub(r"(?m)^(id: .*)$", r"\1\ncli: %s" % ("absent" if absent else "present"),
+                                lay.index.read_text(), count=1))
+    if absent:
+        contract = lay.adapter_contracts / "cli.toml"
+        text = contract.read_text()
+        at = text.index("[environment]")
+        contract.write_text(text[:at] + PINNED[2] + "\n" + text[at:])
+    return PIN
+
+
 WORLDS.update({
     "g10": _tabled,
     "g11": lambda step: "### cli adapter\n\nwithheld: [%s]" % OPERATION,
-    "g12": lambda step: PIN,
+    "g77": _cli,
+    "g78": _cli,
     "g13": _tabled,
     "g14": lambda step: NOTEBOOK % (MODELLED % ("service notes\n" + ARCHIVED[1])),
     "g15": lambda step: NOTEBOOK % (MODELLED % "\n".join(NOTE)),

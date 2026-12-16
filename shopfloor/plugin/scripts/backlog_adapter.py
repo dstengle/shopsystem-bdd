@@ -174,8 +174,13 @@ def contract_path(into, port):
 
 
 def lay(into, blocks, files):
-    """The item's adapter blocks laid into `into`'s contracts, each path changed added to `files`."""
+    """The item's adapter blocks laid into `into`'s contracts, each path changed added to `files`; a CLI block none in
+    a context with no command line (context_cli, applying r78)."""
+    import context_cli
+    absent = bool(getattr(blocks, "adapters", ())) and context_cli.absent(into)
     for block in getattr(blocks, "adapters", ()):
+        if absent and block.port == PORT:
+            continue
         path = contract_path(into, block.port)
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         for ident, tables in block.tables:

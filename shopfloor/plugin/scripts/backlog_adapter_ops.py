@@ -50,8 +50,11 @@ def unoffered(into, blocks):
     """The readiness bar's reason of each operation a model line of the item declares that the domain model at `into`
     does not hold (taken before the lay), of which the item holds no operation table and which it does not withhold
     (items r133, i1431), whatever the CLI adapter contract holds: the lay could write its default table, naming a
-    command that may not exist."""
+    command that may not exist; none in a context with no command line (context_cli, items r168)."""
+    import context_cli
     wanted = declared(blocks)
+    if wanted and context_cli.absent(into):
+        return []
     before = set(_held(into)) if wanted else set()
     given = _given(blocks)
     return ["%s: the item's model lines add the operation, yet the item neither exposes nor withholds it: give it its "
@@ -61,19 +64,25 @@ def unoffered(into, blocks):
 
 def lay(into, blocks, files):
     """The item's model lines laid (backlog_model), then its adapter blocks (backlog_adapter), then the table of each
-    operation the model lines add that nothing names in the CLI contract, the contract's path added to `files`."""
+    operation the model lines add that nothing names in the CLI contract, the contract's path added to `files`; in a
+    context with no command line (context_cli), the table of no operation they add, any the contract held taken out
+    (applying r78)."""
+    import context_cli
     wanted = declared(blocks)
     before = set(_held(into)) if wanted else set()
     backlog_model.lay(into, blocks, files)
     backlog_adapter.lay(into, blocks, files)
     path = backlog_adapter.contract_path(into, backlog_adapter.PORT)
-    new = [i for i in wanted if i not in before and i not in _given(blocks)]
+    absent = bool(wanted) and context_cli.absent(into)
+    new =[i for i in wanted if i not in before and (absent or i not in _given(blocks))]
     if not new or not path.is_file():
         return
     text = was = path.read_text(encoding="utf-8")
-    held = _held(into, unported=True)
+    held = {} if absent else _held(into, unported=True)
     for ident in new:
-        if ident in held and not adapter_tables.table(text, ident) and ident not in adapter_tables.unexposed(text):
+        if absent:
+            text = adapter_tables.without(text, ident)
+        elif ident in held and not adapter_tables.table(text, ident) and ident not in adapter_tables.unexposed(text):
             text = adapter_tables.with_table(text, adapter_tables.of(held[ident], text))
     if text != was:
         path.write_text(text, encoding="utf-8")
