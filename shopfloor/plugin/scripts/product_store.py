@@ -1,5 +1,5 @@
 """Where the product layer is kept (b602; decision 0102): the product file `.shop/product/product.toml` of the shop,
-written and committed only by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`,
+at the shop folder's top level when its shop file lists the context folder (decision 0211, i1679), written and committed only by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`,
 `plays`, `unassign`, `feature` and `drop` (`kept`).
 Its form: `id` and `purpose`, `actors = [...]`, a table `[jobs."<id>"]` of each job with its `actors`, `statement`
 and `needs` and, once it is reassigned, `earlier`, the bounded contexts that held it before, in order (b677), and the
@@ -14,8 +14,9 @@ of their types (its jobs no table of jobs, its actors no list of texts) refused 
 naming it (r11-r13)."""
 import datetime
 import tomllib
+from pathlib import Path
 
-from plumbing import layout, shop_files
+from plumbing import layout, shop_files, shop_layout
 from plumbing.shop_refused import Refused
 from plumbing.toml_edit import literal, name
 from product_layer import REL, empty  # noqa: F401  REL is product_store.REL to its callers
@@ -89,9 +90,21 @@ def _texts(value):
 
 
 def _held(root):
-    """The product file of the context at `root`, and its path from the context folder."""
-    lay = layout.located(root)
-    return lay.product, lay.relative(lay.product)
+    """The product file of the context at `root`, and its path from the context folder: in a shop whose shop file
+    lists the context folder, the product file at the shop folder's top level (decision 0211, product r115, r116), else
+    the context's own."""
+    lay, shop = layout.located(root), _shop(root)
+    path = layout.default(shop).product if shop is not None else lay.product
+    return path, lay.relative(path)
+
+
+def _shop(root):
+    """The shop folder, the top level of the repository of `root`, when its shop file lists `root` as a context folder
+    below it; else None."""
+    top, here = layout.top_level(root), Path(root).resolve()
+    if top is None or top.resolve() == here:
+        return None
+    return top if any(folder.resolve() == here for folder in shop_layout.listed(top).values()) else None
 
 
 def rel(root):
