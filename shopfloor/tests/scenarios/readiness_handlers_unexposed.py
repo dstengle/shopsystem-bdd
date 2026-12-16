@@ -1,8 +1,9 @@
-"""items#r133's Givens (i1431), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in
-the domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service and its CLI adapter
-contract): the item's model line adds the operation `notes.pin` (the operation o1), which the domain model does not
-hold, beside a notebook line that pins a note, and the item holds no `### cli adapter` block, so it neither exposes
-nor withholds the operation. What `work ready` names the operation by (`SAYS`)."""
+"""items#r167's and r168's Givens (i1431, i1668), `local` handlers loaded after readiness_handlers_givens.py and so
+tried before it, in the domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service and its
+CLI adapter contract): the item's model line adds the operation `notes.pin` (the operation o1), which the domain model
+does not hold, beside a notebook line that pins a note, and the item holds no `### cli adapter` block, so it neither
+exposes nor withholds the operation; the index file's `cli:` as the Given says (`present` r167, `absent` r168), and in
+r168 the item meeting the readiness bar as written. What `work ready` names the operation by (`SAYS`)."""
 import re
 import shutil
 import sys
@@ -20,10 +21,11 @@ REQUIREMENTS = ("### notebook\n\n#### [g10] An active note pinned is kept\n- [r1
 
 
 def mine(step):
-    """True when the step is of items' scenario of r133."""
+    """True when the step is of items' scenario of r167 or r168."""
     requested = sys.modules["vocab"].vocab4.requested
     found = requested.scenario(step.request.node)
-    return requested.capability(step.request.node) == "items" and found is not None and "r133" in found.tags
+    return requested.capability(step.request.node) == "items" and found is not None \
+        and bool({"r167", "r168"} & set(found.tags))
 
 
 def _spec(step):
@@ -34,6 +36,18 @@ def _spec(step):
     shutil.copytree(FIXTURE.spec, lay.spec, dirs_exist_ok=True)
     lay.index.write_text(re.sub(r"(?m)^id: .*$", "id: bounded-context/ex.com/prod/ctx", lay.index.read_text(), count=1))
     step.context["unexposed_spec"] = True
+
+
+@W.local("GivenK_A")
+def given_cli(step):
+    """`the cli of this bounded context is `absent``: the index file's `cli:` field says it."""
+    if not mine(step) or not step.text.startswith("the cli of ") or not step.values:
+        return False
+    _spec(step)
+    index = layout.located(step.repo).index
+    text = re.sub(r"(?m)^cli: .*\n", "", index.read_text())
+    index.write_text(re.sub(r"(?m)^(id: .*)$", r"\1\ncli: %s" % step.values[0].strip("`"), text, count=1))
+    return None
 
 
 @W.local("GivenK")
@@ -53,7 +67,7 @@ def given_named(step):
 def given_held(step):
     """`the item i1 holds the model line m1`: the item's REQUIREMENTS, its model line adding `notes.pin` and no
     adapter block; the model line specifies the operation, the domain model does not hold it, the item holds no
-    operation table of it and does not hold it: so the fixture and REQUIREMENTS are."""
+    operation table of it and does not hold it, and it meets the readiness bar: so the fixture and REQUIREMENTS are."""
     if not mine(step) or step.subject.startswith("the status "):
         return False
     if step.subject.startswith("the item ") and step.term in ("holds", "hold") and step.nps \

@@ -50,8 +50,9 @@ def unoffered(into, blocks):
     """The readiness bar's reason of each operation a model line of the item declares that the domain model at `into`
     does not hold (taken before the lay), of which the item holds no operation table and which it does not withhold
     (items r133, i1431), whatever the CLI adapter contract holds: the lay could write its default table, naming a
-    command that may not exist."""
-    wanted = declared(blocks)
+    command that may not exist; none in a context with no command line (context_cli, items r168)."""
+    import context_cli
+    wanted = [] if context_cli.absent(into) else declared(blocks)
     before = set(_held(into)) if wanted else set()
     given = _given(blocks)
     return ["%s: the item's model lines add the operation, yet the item neither exposes nor withholds it: give it its "
