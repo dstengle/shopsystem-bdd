@@ -67,3 +67,5 @@ module: evaluations
 - **transcript** (noun) → object transcript. What Claude Code keeps of an agent process of an attempt, its tool calls among them, found by its session.
 - **checkout** (noun) → object checkout. The attempt's own copy of the sample product, the one folder its agents may read.
 - **escape** (verb, state) → relation transcript.escapes. A tool call the transcript holds names a folder outside the checkout of its attempt. Forms: escapes, escaped. Frame: <transcript> escapes <checkout>.
+- **start** (verb, action) → operation evaluations.start. The shop program has one agent of an attempt started by the evaluation's own wrapper of the agent program, first on the attempt's PATH, which gives the agent its budget, its session, its checkout as the one folder it may read and its time limit. Forms: starts, started. Frame: the shop program starts <agent process>. Redefines: request.
+- **exceed** (verb, state) → relation agent process.exceeds. An agent process runs on past its time limit. Forms: exceeds, exceeded. Frame: <agent process> exceeds <time limit>.

@@ -340,3 +340,45 @@ Feature: Evaluations
     And the attempt a1 meets no hidden check
     When the person runs the evaluation e1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
+
+  @g23 @r23
+  Scenario: An agent of an attempt is started with its budget, its session, its checkout and its time limit
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a time limit t1
+    And the standard task s1 has the time limit t1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a checkout c1
+    And the attempt a1 has the checkout c1
+    And a budget b1
+    And the attempt a1 holds the budget b1
+    And a session s2
+    And the attempt a1 holds the session s2
+    And an agent process a2
+    And the attempt a1 has the agent process a2
+    When the shop program starts the agent process a2
+    Then the agent process a2 holds the budget b1
+    And the evaluations service keeps the budget b1
+    And the agent process a2 holds the session s2
+    And the evaluations service keeps the session s2
+    And the agent process a2 holds the checkout c1
+    And the evaluations service keeps the checkout c1
+    And the agent process a2 holds the time limit t1
+    And the evaluations service keeps the time limit t1
+
+  @g24 @r24
+  Scenario: An agent past its time limit is killed
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a time limit t1
+    And the standard task s1 has the time limit t1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And an agent process a2
+    And the attempt a1 has the agent process a2
+    And the agent process a2 exceeds the time limit t1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the ending of the agent process a2 to `killed`
