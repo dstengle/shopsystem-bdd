@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
-"""runs: the runs service. A run of a graph takes a conversation forward: the watcher notices a conversation whose
-last message no answer follows (`unanswered`) and starts a run on it (`start`), refused while a run on it is running,
-so a message is answered once; the run's node answers the message in the conversation (`answer`), and the run ends
-(`finish`). `take_forward` is that one-node graph, `watch` the watcher's one look over every conversation.
+"""runs: the runs service. A run of a graph takes a conversation forward: the watcher starts a run on a conversation
+whose last message no answer follows (`start`), refused while a run on it is running, so a message is answered once;
+the run's node answers the message in the conversation (`answer`), and the run ends (`finish`). What the watcher picks
+and how it shares the work with the mail client's answer are left to a later item: this module holds no watcher.
 
 A run is kept as a folder `runs/<n>/` of the repository it runs in: the shop's repository when the conversation is
 with the shop (mailboxes keeps it), whose skills and live directives the run is given (shop_repository), else the
@@ -16,10 +15,8 @@ the context's folder names the run on each conversation, a line `<conversation> 
 A run started on a conversation whose run is lost reads the conversation and its branch, as a person would: its first
 message, its last message and its branch, never the lost run's log; and every effect of the lost run is retired,
 never replayed."""
-import argparse
 import json
 import os
-import sys
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -223,37 +220,3 @@ def answer(run, node="answer"):
     response = {"node": node, "message": number, "response": text, "seconds": round(time.time() - began, 3)}
     log(run, response)
     return response
-
-
-def unanswered(root):
-    """The id of every conversation whose last message the person wrote and no answer follows."""
-    return [n for n, _ in store.listed(root) if (store.last(root, n) or ("agent",))[0] == "person"]
-
-
-def take_forward(root, conversation):
-    """The one-node graph: start a run on the conversation, its node answers, and the run ends."""
-    run = start(root, conversation).run
-    try:
-        return answer(run)
-    finally:
-        finish(run)
-
-
-def watch(root):
-    """The watcher's one look: take forward every conversation no answer follows that no run is running on."""
-    for conversation in unanswered(root):
-        try:
-            take_forward(root, conversation)
-        except (Refused, agent.AgentError) as error:
-            print("conversation %s: %s" % (conversation, error), file=sys.stderr)
-
-
-def main(argv=None):
-    top = argparse.ArgumentParser(prog="runs", description="the watcher: take forward each unanswered conversation")
-    top.add_argument("--root", default=".", help="the context's folder the conversations are kept in")
-    watch(top.parse_args(argv).root)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
