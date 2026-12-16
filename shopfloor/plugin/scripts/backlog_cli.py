@@ -227,10 +227,11 @@ def cmd_line(args):
     if args.retires is not None:
         if piece != "text":
             raise backlog_items.Refused("work line: --retires takes a requirement line, not --%s" % piece)
-        item, ident = backlog_lines.retire(args.root, args.name, args.retires, args.text, args.into, args.group,
-                                           args.in_group)
-        print(backlog_lines.added(item, ident, args.text, args.retires))
-        _enforcing(args)
+        item, ident, retired = backlog_lines.retire(args.root, args.name, args.retires, args.text, args.into,
+                                                    args.group, args.in_group)
+        print(backlog_lines.added(item, ident, args.text, retired))
+        if retired is not None:     # a restated 0.29 id is no requirement retired (i1665)
+            _enforcing(args)
         return 0
     if (args.into is None) != (piece in ("universal", "upstream")):
         raise backlog_items.Refused("work line: %s %s --into <capability>" % (

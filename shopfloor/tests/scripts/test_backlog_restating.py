@@ -72,6 +72,7 @@ def test_an_item_recodifies_a_capability_with_no_language_and_fills_its_scaffold
     assert work(ready_repo, "line", "b1", "--recodify", "work-queue").returncode == 0
     done = work(ready_repo, "line", "b1", "--retires", "work-queue#r1@0.29", LINE)
     assert done.returncode == 0 and "work-queue#r5 %s" % LINE in done.stdout, done.stderr
+    assert " retires " not in done.stdout, done.stdout
     held = backlog_items.find(ready_repo, "b1").sections["Requirements"]
     assert "#### [g5] r1@0.29\n- [r5] %s" % LINE in held and "retired:" not in held, held
     backlog_lines.lay_onto(ready_repo, backlog_items.find(ready_repo, "b1"))
