@@ -2974,3 +2974,24 @@ requirements = [
 [operations."context requests.link".parameters]
 "context request" = { positional = 1 }
 job-thread = { option = "--thread" }
+
+[operations."specification.show work structure"]
+command = "spec show work"
+requirements = [
+  "work-structure#r1: While the domain model holds a work object, when the person shows the work structure, the specification service shall return a work structure that has a flowchart that holds the work object.",
+  "work-structure#r2: While a work object has a work relation, when the person shows the work structure, the specification service shall return a work structure that has a flowchart that holds an arrow for the work relation.",
+  "work-structure#r3: While a work object has a derived relation, when the person shows the work structure, the specification service shall not return an arrow for the derived relation.",
+  "work-structure#r5: While a work object has a lifecycle, when the person shows the work structure, the specification service shall return a work structure that has a state diagram for the lifecycle.",
+  "work-structure#r6: While a lifecycle of a work object has a transition, when the person shows the work structure, the specification service shall return a work structure that has a state diagram for the lifecycle that holds the transition.",
+  "work-structure#r7: While the part of speech of a term is `noun`, when the person shows the work structure, the specification service shall return a work structure that has a term table that holds the term.",
+]
+
+[operations."specification.renew work structure page"]
+command = "spec show work"
+cli-only = { options = ["--write"] }
+requirements = [
+  "work-structure#r8: When the person renews the work structure page, the specification service shall keep a work structure page that does not differ from the work structure.",
+  "work-structure#r9: While the work structure page differs from the work structure, if the person renews the work structure page with the audit, then the specification service shall fail the check, name the work structure page and change no file.",
+]
+[operations."specification.renew work structure page".parameters]
+audit = { option = "--check", flag = true }
