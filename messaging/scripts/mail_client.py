@@ -3,35 +3,29 @@
 (conversation_store) and the agent (agent.py). Starting it lists the conversations by subject, each with its last
 message, its status, `unread` when an answer landed in it while it was not shown, until it is opened, and its
 progress, `answering…` while an answer is on its way; ctrl+n starts a conversation with the subject typed, ctrl+l goes
-to the list and Enter opens the conversation chosen, shown whole; ctrl+r writes a message in the conversation shown,
+to the list and the conversation highlighted is shown whole; ctrl+r writes a message in the conversation shown,
 answered by the agent in a process of its own (answering.py), so an answer still on its way when the person quits is
 kept when it lands. The mail client looks for answers landed every fraction of a second and shows each under its
 message; an agent program that failed, even while no mail client ran, is named on the status line when the mail
 client starts and when its conversation is opened, and stays named until its next answer or failure. The folders
-beside the list, the inbox first, and ctrl+f filing the conversation shown, are mail_client_folders's. `--root`
-names the context's folder the conversations are kept in, the current folder by default."""
+beside the list, the inbox first, and ctrl+f filing the conversation shown, are mail_client_folders's; the panes, their
+titles, focus and highlight, and the new conversation's subject asked for, mail_client_panes's. `--root` names the
+context's folder the conversations are kept in, the current folder by default."""
 import argparse
 import sys
 
-from textual.actions import SkipAction
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
-from textual.theme import Theme
-from textual.widgets import Footer, Header, Input, ListItem, ListView, Static
+from textual.widgets import Footer, Header, ListItem, ListView, Static
 
 import answering
 import conversation_store as store
+import mail_client_panes as panes
 from mail_client_folders import Folders
 
 ANSWERING = "answering…"
 LOOK = 0.2      # seconds between two looks for answers landed
-PARTS = ("subject", "messages", "message")      # the conversation pane's parts, top to bottom
-# the theme the mail client starts in: greys with one muted accent, readable in a dark terminal; Textual's command
-# palette still switches theme
-NEUTRAL = Theme(name="messaging-neutral", dark=True, primary="#8c9096", secondary="#6e7277", accent="#7f97ab",
-                foreground="#d6d6d6", background="#1e1e1e", surface="#262626", panel="#303030",
-                warning="#b8a57e", error="#c47f7f", success="#8fa58f")
 
 
 def shown_progress(progress):
@@ -62,11 +56,9 @@ class ConversationItem(ListItem):
         self.set_class(status == "unread", "unread")
 
 
-class MailClient(Folders, App):
+class MailClient(panes.Panes, Folders, App):
     TITLE = "messaging"
-    CSS = """
-    #folders { width: 18; border-right: solid $primary; }
-    #conversations { width: 32; border-right: solid $primary; }
+    CSS = panes.CSS + """
     #shown-subject { text-style: bold; padding: 0 1; }
     #status { color: $error; padding: 0 1; }
     .message { padding: 0 1 1 1; }
@@ -87,30 +79,30 @@ class MailClient(Folders, App):
 
     def __init__(self, root="."):
         super().__init__()
-        self.register_theme(NEUTRAL)
-        self.theme = NEUTRAL.name
+        self.theme = panes.THEME
         self.root = root
-        self.part = PARTS[0]    # the conversation pane's part right comes back to
         self.shown = None
         self.progress = {}      # the progress of each conversation as last seen
         self.failure = ""       # the agent program named when it failed, until its next answer or failure
 
     def compose(self) -> ComposeResult:
         yield Header()
+        yield panes.SubjectField(placeholder="Subject of the new conversation", id="subject")
         with Horizontal():
             yield self.folders_pane()
-            yield ListView(id="conversations")
-            with Vertical():
-                yield Input(placeholder="Subject of a new conversation (ctrl+n)", id="subject")
+            yield panes.Pane(id="conversations")
+            with Vertical(id="reading"):
                 yield Static("", id="status", markup=False)
                 yield Static("", id="shown-subject", markup=False)
                 yield VerticalScroll(id="messages")
                 yield Static("", id="progress", markup=False)
-                yield Input(placeholder="Write a message (ctrl+r)", id="message")
+                yield panes.MessageField(placeholder="Write a message (ctrl+r)", id="message")
                 yield self.folder_input()
         yield Footer()
 
     def on_mount(self):
+        self.composed()
+        self.titled()
         self.folder_listing()
         self.listing()
         # an agent program that failed while no mail client ran is named once the mail client starts again
@@ -119,8 +111,9 @@ class MailClient(Folders, App):
         self.query_one("#conversations").focus()
         self.set_interval(LOOK, self.look)
 
-    def listing(self, select=None):
-        """List every conversation in the folder opened by its subject, the one `select` names highlighted."""
+    def listing(self):
+        """List every conversation in the folder opened by its subject, the one shown highlighted; with the one shown
+        not among them, none is shown."""
         conversations = self.query_one("#conversations", ListView)
         conversations.clear()
         self.progress = {conversation: store.progress(self.root, conversation)
@@ -129,10 +122,11 @@ class MailClient(Folders, App):
         conversations.extend(ConversationItem(conversation, subject, store.last(self.root, conversation),
                                               store.status(self.root, conversation), self.progress[conversation])
                              for conversation, subject in kept)
-        ids = [conversation for conversation, _ in kept]
-        if ids:
-            at = ids.index(select) if select in ids else 0
-            self.call_after_refresh(setattr, conversations, "index", at)
+        self.listed = [conversation for conversation, _ in kept]
+        if self.shown in self.listed:
+            self.highlight()
+        else:
+            self.blank()
 
     def row(self, conversation):
         """Show the conversation's last message, its status and its progress again in its row of the list."""
@@ -144,40 +138,6 @@ class MailClient(Folders, App):
     def status(self, text):
         """Show `text` on the status line; with none, the agent program named when it last failed stays there."""
         self.query_one("#status", Static).update(text or self.failure)
-
-    def action_new(self):
-        self.query_one("#subject", Input).focus()
-
-    def action_conversations(self):
-        self.query_one("#conversations").focus()
-
-    def action_write(self):
-        self.query_one("#message", Input).focus()
-
-    def action_arrow(self, key):
-        """Left and right move focus between the folders, the conversations list and the conversation pane, up and
-        down between the conversation pane's parts; an input keeps left for its cursor until it is at the start, and
-        right always, and the lists keep up and down for their folders and conversations."""
-        at = getattr(self.focused, "id", None)
-        if (at, key) in (("conversations", "left"), ("folders", "right")):
-            self.query_one("#folders" if key == "left" else "#conversations").focus()
-            return
-        if at == "conversations" and key == "right":
-            self.query_one("#" + self.part).focus()
-            return
-        if at == "folder" and key == "left" and self.focused.cursor_position == 0:
-            self.query_one("#conversations").focus()
-            return
-        if at in PARTS:
-            if key == "left" and not (isinstance(self.focused, Input) and self.focused.cursor_position > 0):
-                self.part = at
-                self.query_one("#conversations").focus()
-                return
-            step = {"up": -1, "down": 1}.get(key, 0)
-            if step and 0 <= PARTS.index(at) + step < len(PARTS):
-                self.query_one("#" + PARTS[PARTS.index(at) + step]).focus()
-                return
-        raise SkipAction()
 
     def on_input_submitted(self, event):
         if event.input.id == "subject":
@@ -199,11 +159,12 @@ class MailClient(Folders, App):
             self.status("Refused: a conversation needs a subject: type its subject and press Enter")
             return
         conversation, _ = store.start(self.root, subject)
+        self.composed()
         self.status("")
         self.folder = None      # a new conversation is in no folder: the inbox lists it
         self.folder_listing()
-        self.listing(select=conversation)
         self.show(conversation)
+        self.listing()
         self.action_write()
 
     def show(self, conversation):
