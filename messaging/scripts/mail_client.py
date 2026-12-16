@@ -6,7 +6,8 @@ progress, `answering…` while an answer is on its way; ctrl+n starts a conversa
 to the list and Enter opens the conversation chosen, shown whole; ctrl+r writes a message in the conversation shown,
 answered by the agent in a process of its own (answering.py), so an answer still on its way when the person quits is
 kept when it lands. The mail client looks for answers landed every fraction of a second and shows each under its
-message; an agent program that failed stays named on the status line until its next answer or failure. `--root`
+message; an agent program that failed, even while no mail client ran, is named on the status line when the mail
+client starts and when its conversation is opened, and stays named until its next answer or failure. `--root`
 names the context's folder the conversations are kept in, the current folder by default."""
 import argparse
 import sys
@@ -91,6 +92,9 @@ class MailClient(App):
 
     def on_mount(self):
         self.listing()
+        # an agent program that failed while no mail client ran is named once the mail client starts again
+        self.failure = next((text for text in map(self.named, self.progress) if text), "")
+        self.status("")
         self.query_one("#conversations").focus()
         self.set_interval(LOOK, self.look)
 
@@ -152,6 +156,10 @@ class MailClient(App):
         """Show the conversation whole: its subject, every message in it and whether its answer is on its way; once
         opened, it is read."""
         self.shown = conversation
+        failed = self.named(conversation)       # its agent program failed, perhaps while no mail client ran
+        if failed:
+            self.failure = failed
+            self.status("")
         if store.status(self.root, conversation) == "unread":
             store.set_status(self.root, conversation, "read")
             self.row(conversation)
@@ -199,12 +207,17 @@ class MailClient(App):
             elif was != now:
                 self.row(conversation)
 
+    def named(self, conversation):
+        """The agent program named when it failed on the conversation's last message, kept until its next answer or
+        failure, or "" when it did not."""
+        failure = store.failure(self.root, conversation)
+        return "The agent did not answer in %r: %s" % (store.subject(self.root, conversation), failure) \
+            if failure else ""
+
     def landed(self, conversation):
         """The answer to the conversation landed, or the agent program failed on it: show the answer under its message
         when the conversation is shown, read as it lands, else leave it `unread`; name the agent program that failed."""
-        failure = store.failure(self.root, conversation)
-        self.failure = "The agent did not answer in %r: %s" % (store.subject(self.root, conversation), failure) \
-            if failure else ""
+        self.failure = self.named(conversation)
         self.status("")
         if self.shown == conversation:
             self.show(conversation)
