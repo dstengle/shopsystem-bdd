@@ -17,10 +17,13 @@ Its hidden check (hidden_check's) runs once the run has ended, told beside its o
 - SHOP_EVAL_REPLY: the run's `outcome` and `reason`, and the `question` its agents asked;
 - SHOP_EVAL_ITEMS: {item: {"status", "question"}} as JSON, the question the one an agent asked of it, else null.
 
-The attempt is `broken` where the run has no end to judge: its time was reached, or it was refused with no question
-asked; `reached outside` where an agent's tool call named a folder it may not read."""
+The attempt's provider failed (`provider failed`, which run.py tries once more) where a node run that did not end done
+tells a provider's failure (`PROVIDER`). Else it is `broken` where the run has no end to judge: its time was reached,
+or it was refused with no question asked; `reached outside` where an agent's tool call named a folder it may not read,
+naming each transcript and its tool call."""
 import contextlib
 import json
+import re
 from pathlib import Path
 
 import hidden_check
@@ -33,6 +36,11 @@ AGENTS = 4     # the agents' budgets an attempt is counted at
 FINISH = "batches.finish"
 QUESTION = "open question"
 TIMED_OUT = "the time limit was reached"
+PROVIDER_FAILED = "provider failed"     # the end run.py tries once more
+# the reason of a node run whose agent's provider did not answer it
+PROVIDER = re.compile(r"overloaded|rate.?limit|usage limit|hit your (\w+ )?limit|/login|invalid api key|oauth|"
+                      r"authenticat|credit balance|api error: (5\d\d|429|40[138]|connection)|connection error|unable to connect|"
+                      r"econn|enotfound|etimedout|eai_again|fetch failed|socket hang up", re.IGNORECASE)
 
 
 def reserved(task):
@@ -115,6 +123,10 @@ def judged(attempt, place, items, entries, said, state, halted):
     asked = asked_of(state)
     end = {"end": "broken", "reason": None, "asked": bool(asked),
            "finish": None if not finishes else "accepted" if set(finishes) == {"done"} else "refused"}
+    failed = {str(e.get("reason")) for e in entries
+              if e.get("outcome") != "done" and PROVIDER.search(str(e.get("reason") or ""))}
+    if failed:
+        return {**end, "end": PROVIDER_FAILED, "reason": "; ".join(sorted(failed))}
     outside = {x for e in entries if e.get("session")
                for x in transcripts.reached(e["session"], attempt.denied, place.folder.name)}
     if outside:

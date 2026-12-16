@@ -19,9 +19,15 @@ def test_an_attempt_s_figures_are_the_sums_of_its_node_runs():
     assert [a["session"] for a in found["agents"]] == ["s1", "s2"]
 
 
-def test_an_agent_that_tells_no_cost_is_counted_at_its_budget_and_its_tokens_are_unknown():
-    found = run_log.figures([{**AGENT, "cost": None, "tokens": None}, SCRIPT], 1.5)
+def test_a_killed_agent_is_counted_at_its_budget_and_its_tokens_are_unknown():
+    killed = {**AGENT, "cost": None, "tokens": None, "outcome": "broken", "reason": "timed out"}
+    found = run_log.figures([killed, SCRIPT], 1.5)
     assert found["cost"] == 1.5 and found["output_tokens"] is None
+
+
+def test_an_agent_that_ended_telling_no_cost_is_not_counted_at_its_budget():
+    found = run_log.figures([{**AGENT, "cost": None, "outcome": "done"}, SCRIPT], 1.5)
+    assert found["cost"] == 0
 
 
 def test_a_run_with_no_node_run_spent_nothing():

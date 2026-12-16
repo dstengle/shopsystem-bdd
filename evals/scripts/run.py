@@ -9,7 +9,7 @@ Run in evals/, on a machine with `claude` logged in:
 names another; prepare.py says what else it holds). `--attempts 1` runs the smoke, each task once in each arm; raising
 the number keeps those attempts. Run again, it goes on with the newest folder of that name (`--new` starts another):
 only attempts with no end are run, on the commits the first run resolved. An evaluation whose tasks, arms or sample
-changed since is refused, as its attempts may not be pooled.
+changed since is refused, naming each that differs (`differences`), as its attempts may not be pooled.
 
 Attempts start in a kept order (`order`), `parallel` at once, each only if what is spent, what each running attempt is
 counted at and its own reserve stay within the limit (`Schedule.fits`); the rest are told as not started. An attempt
@@ -95,12 +95,29 @@ def planned(folder, home, name, held, tasks):
             "arms": {a: {"plugin": words[a], "commit": commits[a], "nodes": held[a]["nodes"]} for a in report.ARMS},
             **{k: held[k] for k in MAY_CHANGE}}
     if old:
-        changed = [k for k in plan if k not in MAY_CHANGE and plan[k] != old.get(k)]
+        changed = differences(plan, old)
         if changed:
-            raise prepare.Refused("%s was begun with another %s: --new begins another" % (folder, ", ".join(changed)))
+            raise prepare.Refused("%s was begun with another plan: %s differ; --new begins another"
+                                  % (folder, ", ".join(changed)))
         plan["attempts"] = max(plan["attempts"], old["attempts"])     # an attempt once planned is always told
     prepare.written(path, plan)
     return plan
+
+
+def differences(plan, old):
+    """What of `plan` is not as the plan `old` holds it: each standard task and arm by its name, the sample product,
+    and any other key of a plan that may not change."""
+    named = {"tasks": "the standard task %s", "arms": "the arm %s"}
+    found = []
+    for key in plan:
+        if key in MAY_CHANGE or plan[key] == old.get(key):
+            continue
+        if key in named and isinstance(old.get(key), dict):
+            found += [named[key] % n for n in sorted({*plan[key], *old[key]})
+                      if plan[key].get(n) != old[key].get(n)]
+        else:
+            found.append("the sample product" if key == "sample" else "the %s" % key)
+    return found
 
 
 def order(plan, attempts):

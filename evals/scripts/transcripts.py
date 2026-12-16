@@ -15,7 +15,8 @@ def store():
 
 
 def rows(session):
-    """The rows of the transcript of `session` and of its subagents, each a JSON object."""
+    """(the transcript's file, a row of it) of the transcript of `session` and of its subagents', each row a JSON
+    object."""
     found = []
     for path in sorted(store().glob("*/%s.jsonl" % session)) + sorted(store().glob("*/%s/**/*.jsonl" % session)):
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -24,21 +25,22 @@ def rows(session):
             except ValueError:
                 continue
             if isinstance(row, dict):
-                found.append(row)
+                found.append((path, row))
     return found
 
 
 def reached(session, denied, own):
-    """Each tool call of `session` that names a denied folder or another attempt's, as `<tool>: <the folder>`."""
+    """Each tool call of `session` that names a denied folder or another attempt's, as `<the transcript>: <tool>: <the
+    folder>`."""
     home, named = str(Path.home()), [str(d) for d in denied]
     named += [short + d[len(home):] for d in named if d.startswith(home + os.sep) for short in ("~", "$HOME")]
     outside = re.compile("|".join([re.escape(d) + r"(?![\w.-])" for d in named]
                                   + [prepare.PREFIX + r"(?!%s)\w+" % re.escape(own[len(prepare.PREFIX):])]))
     found = []
-    for row in rows(session):
+    for path, row in rows(session):
         content = (row.get("message") or {}).get("content") if isinstance(row.get("message"), dict) else None
         for block in content if isinstance(content, list) else []:
             if isinstance(block, dict) and block.get("type") == "tool_use":
-                found += ["%s: %s" % (block.get("name"), m) for m in
+                found += ["%s: %s: %s" % (path, block.get("name"), m) for m in
                           outside.findall(json.dumps(block.get("input"), ensure_ascii=False))]
     return found

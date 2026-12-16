@@ -6,9 +6,10 @@ its `operation`, `start`, `duration` (seconds), `outcome`, `reason`, `cost` (dol
 cache read, cache creation}), `permission denials` and the `session` of its agent; a node run of a script has no
 session. A line that is no entry is passed over.
 
-An attempt's cost is the sum of its node runs' costs, an agent's node run with no cost counted at the task's budget,
-so that a spend is never told too low; its tokens the sum of each kind (`KINDS`), None where an agent's node run tells
-none; its time from the start of its first node run to the end of its last; each agent's node run is told in `agents`.
+An attempt's cost is the sum of its node runs' costs, the node run of an agent that was killed (`killed`: it tells no
+cost and did not end done) counted at the task's budget, so that a spend is never told too low; its tokens the sum
+of each kind (`KINDS`), None where an agent's node run tells none; its time from the start of its first node run to the
+end of its last; each agent's node run is told in `agents`.
 Standard library only."""
 import datetime
 import json
@@ -76,11 +77,16 @@ def span(entries):
     return round(max(at + d for at, d in times) - min(at for at, _ in times), 3)
 
 
+def killed(entry):
+    """Whether the node run is of an agent that was killed: it ended with no final result, so it tells no cost and
+    its run did not end done."""
+    return bool(entry.get("session")) and number(entry.get("cost")) is None and entry.get("outcome") != "done"
+
+
 def figures(entries, budget):
     """{cost, each kind of token, seconds, denials, reviews, repairs, agents} of an attempt, from its node runs."""
     agents = [e for e in entries if e.get("session")]
-    costs = [number(e.get("cost")) for e in entries]
-    cost = sum(budget if c is None and e.get("session") else c or 0.0 for c, e in zip(costs, entries))
+    cost = sum(budget if killed(e) else number(e.get("cost")) or 0.0 for e in entries)
     told = {k: [tokens(e, k) for e in agents] for k in KINDS}
     return {"cost": round(cost, 6), **{k: None if None in found else sum(found) for k, found in told.items()},
             "seconds": span(entries),
