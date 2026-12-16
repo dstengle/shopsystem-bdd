@@ -11,3 +11,7 @@ imports: [base, request]
 ## Purpose
 
 ## Composition
+
+| module | kind | capabilities |
+|---|---|---|
+| evaluations | module | evaluations |
