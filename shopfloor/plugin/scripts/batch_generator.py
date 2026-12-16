@@ -65,9 +65,12 @@ def _run(program, *args):
 
 
 def generate(tree, path):
-    """The feature of the capability file `path` as the tree's generator writes it; GenerateError when it refuses."""
+    """The feature of the capability file `path` as the tree's generator writes it, None when it writes none (a
+    capability whose every line is retired, i1664); GenerateError when it refuses."""
     program = _program(tree)
     if program is None:
+        if features_generate.retired(tree, path):
+            return None
         with contextlib.redirect_stderr(io.StringIO()):     # the groups it skips are the bar's to name
             return features_generate.generate(tree, path)
     done = _run(program, "generate", "--root", str(tree), "--preview", str(path))
@@ -75,7 +78,7 @@ def generate(tree, path):
         said = [line for line in done.stderr.splitlines() if line.strip() and "goes in the next release" not in line
                 and not outcome_read.of(line)]
         raise features_generate.GenerateError(said[-1] if said else outcome_read.why(done))
-    return done.stdout
+    return done.stdout or None
 
 
 def generate_all(tree, paths):
