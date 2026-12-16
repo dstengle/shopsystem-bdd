@@ -1,1 +1,0 @@
-- `shop work ready` no longer undoes a change another command committed to the item while the readiness bar ran (such as `shop work withdraw go-ahead`): the bar checks the item as read, and the item is read again before it is set to `ready`, the bar run again when the change touched its requirement lines (i1685).
