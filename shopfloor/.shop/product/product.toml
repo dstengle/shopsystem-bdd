@@ -97,3 +97,8 @@ queries = []
 serves = ["learn-where-people-get-stuck"]
 use_cases = ["interface.record use"]
 queries = ["interface.sum up use"]
+
+[features."decide-a-screen-from-sound-options"]
+serves = ["weigh-sound-options-with-reasons"]
+use_cases = ["interface.decide screen"]
+queries = []
