@@ -2913,11 +2913,17 @@ requirements = [
 
 [operations."backlog.give go-ahead"]
 command = "work go-ahead"
+requirements = [
+  "items#r150: When the person gives the go-ahead to an item, the backlog service shall set the go-ahead of the item to `granted` and complete the request.",
+]
 [operations."backlog.give go-ahead".parameters]
 item = { positional = 1, example = "item-1" }
 
 [operations."backlog.withdraw go-ahead"]
 command = "work withdraw go-ahead"
+requirements = [
+  "items#r151: While the go-ahead of an item is `granted`, when the person withdraws the go-ahead of the item, the backlog service shall set the go-ahead of the item to `withheld` and complete the request.",
+]
 [operations."backlog.withdraw go-ahead".parameters]
 item = { positional = 1, example = "item-1" }
 
