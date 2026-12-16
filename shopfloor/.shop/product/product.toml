@@ -107,3 +107,8 @@ queries = []
 serves = ["steer-how-the-work-is-done"]
 use_cases = ["batches.open batch"]
 queries = ["backlog.list"]
+
+[features."branch-a-thread-off-a-conversation"]
+serves = ["hold-a-conversation-on-one-topic"]
+use_cases = ["messaging.branch thread"]
+queries = []
