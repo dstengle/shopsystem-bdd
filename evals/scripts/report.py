@@ -55,7 +55,7 @@ def compared(plan, ends):
                      "finish accepted": [sum(a["finish"] == "accepted" for a in finished), len(finished)],
                      **{k: sum(a.get(k) or 0 for a in mine) for k in TOKENS}}
     return {"attempts": found["attempts"], "arms": arms, "why": found["why"], "quality": found["quality"],
-            "cost": found["cost"], "time": found["duration"]}
+            "cost": found["cost"], "time": found["duration"], "review": found["review"]}
 
 
 def varied(plan):
@@ -132,6 +132,9 @@ def text(plan, ends, spent):
         dollars(arms[a]["cost for each passed attempt"]) for a in ARMS))
     for name in ("asked where due", "asked where not due", "finish accepted"):
         lines.append("%s: %s against %s" % (name, *("%d/%d" % tuple(arms[a][name]) for a in ARMS)))
+    for name in ("recall", "precision") if found["review"] else ():
+        lines.append("%s of the reviews: %s against %s" % (name, *("%d/%d" % tuple(found["review"][a][name])
+                                                                 for a in ARMS)))
     for title, told in (("not passed", lambda a: a["end"] in JUDGED and a["result"] != PASSED),
                         ("of those, asked where a question is due, though the check failed",
                          lambda a: a["end"] == "failed" and a["asked"] and plan["tasks"][a["task"]]["question_due"]),

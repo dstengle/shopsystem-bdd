@@ -103,18 +103,37 @@ def unsettled(tasks, attempts, ran):
     return why
 
 
+def reviewed(tasks, attempts):
+    """{arm: {recall, precision}}, each [held, of], of the attempts that ran of the standard tasks whose unit is
+    `review`: an attempt's `seeds` are its planted findings and its `found` its fix now findings, each with the `seeds`
+    it holds (None where its reply was not read, so that it holds none). None where no task's unit is `review`."""
+    if not any(t.get("unit") == "review" for t in tasks.values()):
+        return None
+    out = {}
+    for arm in ARMS:
+        mine = [a for a in attempts if a["arm"] == arm and a["state"] != NOT_RUN
+                and tasks[a["task"]].get("unit") == "review"]
+        found = [f for a in mine for f in a.get("found") or []]
+        hit = [{x for f in a.get("found") or [] for x in f["seeds"]} for a in mine]
+        held = [s in h for a, h in zip(mine, hit) for s in a.get("seeds") or []]
+        out[arm] = {"recall": [sum(held), len(held)], "precision": [sum(bool(f["seeds"]) for f in found), len(found)]}
+    return out
+
+
 def compared(tasks, attempts, margin, seed):
-    """The variation compared with the baseline: {attempts, named, why, quality, cost, duration}.
+    """The variation compared with the baseline: {attempts, named, why, quality, cost, duration, review}.
 
     `attempts` are those given, in their order, each with its `result`; `named` those of them broken or not run; `why`
     the reasons every verdict is inconclusive, none when no rule makes it so. `quality` is {verdict, difference, low,
     high} and `cost` and `duration` {verdict, ratio, low, high}, the verdict alone where the attempts give no figure.
-    `margin` is in points; `seed` the resampling's."""
+    `review` is the recall and the precision of each arm (`reviewed`). `margin` is in points; `seed` the
+    resampling's."""
     attempts = [{**a, "result": result(tasks, a)} for a in attempts]
     ran = {arm: {t: [a for a in attempts if (a["arm"], a["task"]) == (arm, t) and a["state"] != NOT_RUN]
                  for t in tasks} for arm in ARMS}
     why = unsettled(tasks, attempts, ran)
     out = {"attempts": attempts, "named": [a for a in attempts if a["state"] != FINISHED], "why": why,
+           "review": reviewed(tasks, attempts),
            **{measure: {"verdict": INCONCLUSIVE} for measure in ("quality", "cost", "duration")}}
     groups = [[a for g in ran[arm].values() for a in g] for arm in ARMS]
     if not all(groups):

@@ -237,7 +237,9 @@ def evaluate(args):
                 a for a in queue if a.ident not in ended)
         finally:
             (folder / "report.md").write_text(report.record(*report.held(folder)), encoding="utf-8")
-        return "%s\nkept in %s" % (report.text(*report.held(folder)), folder)
+        plan, ends, spent = report.held(folder)
+        named = units["review"].text(plan, ends, folder / "replies") if "review" in units else ""
+        return "%s%s\nkept in %s" % (report.text(plan, ends, spent), named, folder)
 
 
 def main(argv=None):

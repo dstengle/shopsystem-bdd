@@ -26,6 +26,7 @@ object evaluation
 
 object arm
   relations: has → attempt (many)
+  relations: has → recall | precision (one)
 
 object variation kind of arm
 
@@ -38,6 +39,7 @@ object standard task
   relations: has → time limit (one)
   attributes: unit: graph | node | review
   relations: has → graph node (one, optional)
+  relations: has → prepared change (one, optional)
 
 object attempt
   attributes: state: finished | broken | not run; result: passed | not passed
@@ -53,6 +55,7 @@ object attempt
   relations: has → checkout (one)
   relations: has → reply (one, optional)
   relations: holds → agent model | agent effort | acceptance (many)
+  relations: has → review finding (many)
 
 object quality
   relations: has → verdict (one)
@@ -69,6 +72,7 @@ object verdict
 object hidden check
   relations: has → wrong build (many)
   relations: has → reference solution (one, optional)
+  relations: has → planted finding (many)
 
 object question kind of text
 
@@ -76,6 +80,7 @@ service shop program
   operation run(batch)  outcomes: done
   operation run node(graph node, batch)  outcomes: done
   operation finish(batch)  outcomes: done | refused
+  operation read(reply)  outcomes: returned | refused
 
 object batch
   relations: has → run log (one)
@@ -122,6 +127,7 @@ object transcript
   relations: escapes → checkout (one, optional)
 
 object checkout
+  relations: holds → prepared change (many)
 
 object graph node
 
@@ -141,4 +147,22 @@ object reference solution kind of build
 object wrong build kind of build
 
 object sample product kind of build
+
+object prepared change
+  relations: has → acceptance (one, optional)
+
+object planted finding
+
+object review finding
+  attributes: triage: fix now | observation | drop
+  relations: borders → planted finding (many)
+  relations: points at → planted finding (one, optional)
+  relations: mentions → planted finding (many)
+  relations: holds → planted finding (many)
+
+object findings form kind of artifact
+
+object recall
+
+object precision
 ```
