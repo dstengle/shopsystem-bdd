@@ -117,3 +117,8 @@ queries = []
 serves = ["hold-a-conversation-on-one-topic"]
 use_cases = []
 queries = ["messaging.list threads"]
+
+[features."talk-with-the-shop-in-a-conversation"]
+serves = ["hold-a-conversation-on-one-topic", "say-what-i-want-built"]
+use_cases = ["messaging.send message", "messaging.take thread forward"]
+queries = []
