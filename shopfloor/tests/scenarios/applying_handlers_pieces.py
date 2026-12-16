@@ -7,7 +7,7 @@ its one group the PASSING line (g3), its block saying `module: tracking` (g52); 
 job `start-work` (g4); the PASSING line's group joining the graph of the operation `queue.start` (g73, i1260); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
 context's own pack `household` (g7), under ids `g1` and `r1` that work-queue holds already (g8); an import of the
 plugin's pack `time` (g9); the capability `shelf` in the fixture's module `notes`, whose model declares the
-service `notes` (g60). The Thens read the reply's changed paths and the specification's files."""
+service `notes` (g60); the item's only piece an upstream entry, its `### index` block (g75, i1657). The Thens read the reply's changed paths and the specification's files."""
 import re
 import sys
 
@@ -23,6 +23,7 @@ SERVICE = "notes"      # the fixture's module, and the service its model declare
 UNIVERSAL, INDEX, SHELF = "spec/universal.md", "spec/index.md", "spec/capabilities/shelf.md"
 NOTED = "When the person adds a note, the notes service shall keep the note."   # a line of notes' words (g60)
 TERM = "- **pantry** (noun): a cupboard food is kept in."
+UPSTREAM = "bounded-context/ex.com/prod/up: the upstream, github: ex/up"     # the item's only piece (g75)
 NEW = ("### shelf\n\nnarrator: a person shelving things\ngroup: service\npurpose: Things kept on a shelf, each found "
        "by its name.%s\n\n#### [g1] Shelving\n- [r1] %s")
 PORT_BLOCK = """### stock-port
@@ -112,6 +113,7 @@ WORLDS.update({
     "g8": _colliding,
     "g9": lambda step: _passing(step) + "\n\n### imports\n\n- pack `%s`" % PLUGIN_PACK,
     "g60": _specified,
+    "g75": lambda step: "### index\n\n- %s" % UPSTREAM,
 })
 
 
@@ -151,6 +153,13 @@ def _group(step):
     return found[0]
 
 
+def _upstream(step):
+    """The index the apply changed holds the item's upstream entry as a bullet of its `## Upstreams` (g75)."""
+    text = kept(step, INDEX)
+    section = re.search(r"(?ms)^## Upstreams\n(.*?)(?=^## |\Z)", text)
+    assert section and "- %s" % UPSTREAM in section.group(1).splitlines(), text
+
+
 def _keeps(step, tag):
     """`the specification service keeps X`: the file the apply changed of each group's X."""
     if tag == "g2":
@@ -167,6 +176,8 @@ def _keeps(step, tag):
         assert '[operations."%s.reserve"]' % PORT not in contract, contract
     elif tag in ("g7", "g8"):
         kept(step, "spec/packs/%s.md" % PACK)
+    elif tag == "g75":
+        _upstream(step)
     else:
         assert PLUGIN_PACK in _imports(kept(step, INDEX)), kept(step, INDEX)
 
@@ -196,6 +207,8 @@ def then(step):
         assert lines[1].startswith("graph:") and OPERATION in [o.strip() for o in lines[1][6:].split(",")], lines
     elif term == "has" and kinds == ["capability", "requirement group"]:
         _group(step)
+    elif term == "holds" and kinds[-1] == "upstream entry":
+        _upstream(step)
     elif term == "holds" and kinds[0] == "module":
         assert re.search(r"(?m)^module: %s$" % MODULE, kept(step, SHELF)), kept(step, SHELF)
         assert any("shelf" in r[2] for r in _row(kept(step, INDEX), MODULE)), kept(step, INDEX)
