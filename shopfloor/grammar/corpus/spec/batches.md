@@ -4475,3 +4475,36 @@ shall [x4: repository "the repository the request is made in" (indexical), x9: a
     refuse(e2, subject: x11, object: x12)
     name(e3, subject: x11, object: x6)
 ```
+
+## r489
+From: i1656 r489.
+
+```reading
+While a dependency file holds a context package and the context package is `missing`, when the person opens a batch, the batches service shall name the context package and the installation of the toolchain.
+shall [x3: agent the person (constant), x5: service the batches service (constant), x6: toolchain "the toolchain of this repository" (indexical)]
+  while [x1: dependency file, x2: context package]
+    in(x2, x1)
+    presence(x2) = `missing`
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response [x7: installation]
+    name(e2, subject: x5, object: x2)
+    of(x7, x6)
+    name(e3, subject: x5, object: x7)
+```
+
+## r490
+From: i1656 r490.
+
+```reading
+While a dependency file holds a context package and the context package is `installed`, when the person opens a batch, the batches service shall not name the context package.
+shall [x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: dependency file, x2: context package]
+    in(x2, x1)
+    presence(x2) = `installed`
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response
+    not
+      name(e2, subject: x5, object: x2)
+```

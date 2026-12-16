@@ -2494,3 +2494,14 @@ Feature: Items
     When the session s1 refines the item i1 with a note
     Then the backlog service sets the status of the item i1 to `refined`
     And the backlog service keeps the item i1
+
+  @g166 @r166
+  Scenario: A shaped item whose only line is an upstream entry is readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And an upstream entry u1
+    And the item i1 holds the upstream entry u1
+    And the item i1 holds no requirement
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`

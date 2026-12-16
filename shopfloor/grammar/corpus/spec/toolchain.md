@@ -631,3 +631,21 @@ shall [x1: graph library `langgraph` (constant), x2: agent the person (constant)
     fail(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x1)
 ```
+
+## r47
+From: i1656 r47.
+
+```reading
+While a dependency file holds a context package and the context package is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install the context package and change no dependency file.
+shall [x3: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x4: agent the person (constant), x5: toolchain "the toolchain of this repository" (indexical), x6: service the toolchain service (constant)]
+  while [x1: dependency file, x2: context package]
+    in(x2, x1)
+    presence(x2) = `missing`
+    environment(x3) = `virtualenv`
+  when
+    request(e1, toolchain.install, subject: x4, object: x5)
+  response
+    request(e2, toolchain.install, subject: x6, object: x2)
+    not [x7: dependency file]
+      change(e3, subject: x6, object: x7)
+```

@@ -8,6 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89]
+unbuilt: []
 ---
 
 # Items
@@ -460,4 +461,7 @@ declined, withdrawn, answered and listed.
 
 ### [g162] A refined item shaped that refers to a report keeps an entry on the report
 - [r162] While an item refers to a report and the item is `refined`, when a session shapes the item, the backlog service shall keep an entry on the report.
+
+### [g166] A shaped item whose only line is an upstream entry is readied
+- [r166] While an item is `shaped` and the item holds an upstream entry and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
