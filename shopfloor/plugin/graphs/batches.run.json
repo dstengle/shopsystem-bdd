@@ -292,7 +292,8 @@
     ],
     "spells": {
       "item": "--item",
-      "review finding": "--finding"
+      "review finding": "--finding",
+      "reply": "--reply"
     }
   },
   "takes": [

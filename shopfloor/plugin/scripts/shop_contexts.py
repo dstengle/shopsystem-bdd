@@ -12,7 +12,8 @@ With `--project <folder>` the bounded context is founded in that project folder 
 context purpose `--purpose` gives (shop_project, shop r29, r30), and one kept already is completed there (shop r32).
 `work context paths` (b1021, shop r14-r16) returns the folders of the bounded context its context folder keeps
 (plumbing/layout's `located`): the one `--context-folder` names, a relative one read from the current directory, else the context folder of `--root`, a layout file out of
-its form refused naming it (`paths`)."""
+its form refused naming it (`paths`); with them its shop directory's backlog, settings file, plugin version file and
+scratch folder (shop r33)."""
 import tomllib
 from pathlib import Path
 
@@ -96,9 +97,12 @@ def listed(root):
 
 def paths(root, folder=None):
     """The folders of the bounded context kept in `folder`, a relative one read from the current directory (default: the
-    context folder of `root`), each printed `<entry>: <path>`."""
+    context folder of `root`), each printed `<entry>: <path>`, then the backlog, the settings file, the plugin version
+    file and the scratch folder of its shop directory (shop r33, i1658)."""
     found = layout.located(Path(folder).resolve() if folder else layout.context_folder(Path(root).resolve()))
     shown = found.shown()
+    shown.update({"backlog": str(found.backlog), "delivery": str(found.delivery),
+                  "plugin-version": str(found.plugin_version), "scratch": str(found.scratch)})
     for key, value in shown.items():
         for path in value if isinstance(value, list) else [value]:
             print("%s: %s" % (key, path))
