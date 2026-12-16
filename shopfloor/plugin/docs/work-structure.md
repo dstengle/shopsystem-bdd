@@ -396,6 +396,7 @@ stateDiagram-v2
 | instance | A thing that a step names by its kind and a name, as "the item i1", one thing within its scenario. |
 | instructions file | A file of a repository that runs the programs of the plugin for a session or a person: the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml` or a page under `docs/`. |
 | interpreter | A `python3` that `model` runs under or tries. |
+| intervening change | A kept change that another request commits to an item after a request of the backlog service has read the item and before that request keeps the item. |
 | invariant | A requirement or a universal condition that uses `always-never`, which says what always or never holds of a thing. |
 | issue host | The host a batch's proposed change is submitted to for its review and merge, and a context request's issue posted on, reached through a driven port whose adapter decides the mechanism. |
 | item | A piece of work this bounded context may do, kept as one file of the backlog, `.shop/backlog/i<n>.md`, with its requirement lines or its chore, its provenance and its ratings, named by its id `i<n>` (an earlier item's `b<n>`) and its title. |

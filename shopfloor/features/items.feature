@@ -2521,3 +2521,25 @@ Feature: Items
     And the item i1 holds no operation table of the operation o1
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
+
+  @g169 @r169
+  Scenario: A shaped item readied while another request changes it keeps that change
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And an intervening change i2
+    And the intervening change i2 touches the item i1
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`
+    And the backlog service keeps the intervening change i2
+
+  @g170 @r170
+  Scenario: A ready item readied again while another request changes it keeps that change
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And an intervening change i2
+    And the intervening change i2 touches the item i1
+    When the person readies the item i1
+    Then the backlog service completes this request
+    And the backlog service keeps the intervening change i2

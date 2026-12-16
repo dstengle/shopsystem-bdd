@@ -468,3 +468,9 @@ declined, withdrawn, answered and listed.
 ### [g168] In a bounded context with no command line, an item whose model line adds an operation is readied with no table and no withholding
 - [r168] While an item is `shaped` and the item meets the readiness bar and the cli of this bounded context is `absent` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
+### [g169] A shaped item readied while another request changes it keeps that change
+- [r169] While an item is `shaped` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall set the status of the item to `ready` and keep the intervening change.
+
+### [g170] A ready item readied again while another request changes it keeps that change
+- [r170] While an item is `ready` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall complete the request and keep the intervening change.
+
