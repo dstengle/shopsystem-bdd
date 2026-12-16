@@ -102,3 +102,8 @@ queries = ["interface.sum up use"]
 serves = ["weigh-sound-options-with-reasons"]
 use_cases = ["interface.decide screen"]
 queries = []
+
+[features."work-every-context-from-the-shop-s-root"]
+serves = ["steer-how-the-work-is-done"]
+use_cases = ["batches.open batch"]
+queries = ["backlog.list"]
