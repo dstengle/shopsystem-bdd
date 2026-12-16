@@ -150,13 +150,9 @@ module: tracking
 - **restore** (verb, action) → operation backlog.restore. Forms: restores, restored. Frame: <actor> restores <item>.
 - **suspend** (verb, action) → operation backlog.suspend. Forms: suspends, suspended. Frame: <actor> suspends <item>.
 - **move** (verb, state) → relation item.moves. An item names a term whose entry its batch takes out of its layer and writes into the layer of the area that holds the element the term means. Forms: moves, moved. Frame: <item> moves <term>.
-- **context request** (noun) → object context request. The one way work enters a bounded context: lines that its asker (another context, the product level, or the context itself) proposes to its upstream (the context asked).
 - **request line** (noun) → object request line. One proposed statement of a request, with its line outcome.
-- **question** (noun) → object question. An open point on a node or a request line, with its readings and a recommended reading.
 - **session** (noun) → object session. One Claude Code conversation with its own id and transcript: the person's, a stage or a dispatch. This: the session that runs the command. Not: conversation, chat.
-- **item** (noun) → object item. One file of the backlog, `.shop/backlog/b<n>.md`: work this bounded context may do, with its requirement lines, its provenance and its ratings, named by its id `b<n>` and its title.
 - **workspace name** (noun) → object workspace name. The name a git branch or an upstream branch is known by.
-- **observation** (noun) → object observation. An entry of `.shop/records/observations.md`, with its id and its date.
 - **thread** (noun) → object thread. The GitHub issue, on the GitHub repository of a request's upstream, that carries the request's conversation.
 - **entry** (noun) → object entry. One step of a request's conversation, posted on its issue.
 - **channel** (noun) → object channel. The repository on GitHub that the issues of the requests to a bounded context are posted on.
@@ -247,14 +243,11 @@ module: tracking
 - **code span** (noun) → object code span. A part of a message written between backticks on one line, such as a command set in a sentence.
 - **rejection** (noun) → object rejection. The words of the shared store's answer that say why it took no change, as the store gives them: rejected because it holds a newer change, access denied, or no such store. Plural: rejections.
 - **`pull first`** (proper noun) → object pull first. The remedy of a change the shared store rejects because it holds a kept change this repository does not hold: take that change into this repository, then share again.
-- **epic** (noun) → object epic. A goal with a finish that the person states, kept as a file under `.shop/epics/` with its title, its goal in the person's words, the quotes it rests on, the items in it and its status. Plural: epics.
 - **goal** (noun) → object goal. What the person wants an epic to bring about, in their words, met when the person closes the epic. Plural: goals.
-- **status** (attribute) → attribute epic.status. Whether the epic only groups ideas, has the person's go-ahead, or is over.
 - **draft** (adjective) → value epic.status draft.
 - **started** (adjective) → value epic.status started.
 - **closed** (adjective) → value epic.status closed.
 - **open** (verb, action) → operation epics.open. The person states an epic with its title, its goal and the quotes it rests on. Forms: opens, opened. Frame: <actor> opens <epic>.
-- **start** (verb, action) → operation epics.start. The person gives an epic the go-ahead, so that its items flow to delivery. Forms: starts, started. Frame: the person starts <epic>. Redefines: request.
 - **join** (verb, action) → operation epics.join. The person puts an item into an epic, the one epic the item is in. Forms: joins, joined. Frame: <actor> joins <item> to <epic>.
 - **remove** (verb, action) → operation epics.remove. The person takes an item back out of an epic. Forms: removes, removed. Frame: <actor> removes <item> from <epic>.
 - **close** (verb, action) → operation epics.close. The person ends an epic once its goal is met or given up. Forms: closes, closed. Frame: <actor> closes <epic>.
@@ -305,7 +298,6 @@ module: tracking
 - **the plain title limit** (proper noun) → object plain title limit. The number of characters a plain title may have, 60.
 - **exceed** (verb, state) → relation plain title.exceeds. A plain title has more characters than the plain title limit. Forms: exceeds, exceeded. Frame: <plain title> exceeds <plain title limit>.
 - **describe** (verb, action) → operation backlog.describe. The person or a session gives an item its plain title and its benefit. Forms: describes, described. Frame: <actor> describes <item>.
-- **go-ahead** (attribute) → attribute item.go-ahead. Whether the person has given an item its own go-ahead to be built, whatever product feature it moves forward (decision 0213).
 - **granted** (noun) → value item.go-ahead granted. An item the person has given its own go-ahead.
 - **withheld** (noun) → value item.go-ahead withheld. An item with no go-ahead of its own, as every item is until the person gives it one.
 - **give** (verb, action) → operation backlog.give go-ahead. The person gives an item its own go-ahead to be built (decision 0213). Forms: gives, given. Frame: <actor> gives the go-ahead to <item>.
@@ -324,3 +316,12 @@ module: tracking
 - **job-thread** (noun) → object job-thread. The thread of work of the product that a request between bounded contexts is part of, named `job-thread/<name>`. Plural: job-threads.
 - **link** (verb, action) → operation context requests.link. The person names the job-thread a context request kept with none is part of. Forms: links, linked. Frame: <actor> links <context request> to <job-thread>.
 - **concern** (verb, state) → relation observation.concerns. An observation concerns the node, the item, the batch or the initiative that it is kept about. Forms: concerns, concerned. Frame: <observation> concerns <to>.
+- **go-ahead** (noun) → object go-ahead. What lets a ready item be built: a slice the item serves marked for building, or the item's own go-ahead from the person (decision 0218).
+- **go-ahead** (attribute) → attribute item.go-ahead. Whether the person has given an item its own go-ahead to be built, whatever slice it serves (decision 0218).
+- **epic** (noun) → object epic. A bounded context's grouping of conceptually related work that the person states, broader than a slice, which may serve several jobs and hold items of several slices, gives no go-ahead (decision 0218), and is kept as a file under `.shop/epics/` with its title, its goal in the person's words, the quotes it rests on, the items in it and its status. Plural: epics.
+- **start** (verb, action) → operation epics.start. The person starts an epic, so that the flow names the next step of each of its items, which gives no go-ahead (decision 0218). Forms: starts, started. Frame: the person starts <epic>. Redefines: request.
+- **context request** (noun) → object context request. Lines that an asker (another bounded context, the product level, or the context itself) proposes to its upstream, the context asked: one way work enters a bounded context, the other a conversation with a person (messaging decision 0001).
+- **question** (noun) → object question. An open point on an item, a context request, a node or a request line, or one that a bounded context's work puts to the person, with its readings and a recommended reading.
+- **item** (noun) → object item. A piece of work this bounded context may do, kept as one file of the backlog, `.shop/backlog/i<n>.md`, with its requirement lines or its chore, its provenance and its ratings, named by its id `i<n>` (an earlier item's `b<n>`) and its title.
+- **observation** (noun) → object observation. Something a review or a session noticed that is kept for later in place of being fixed now, an entry of `.shop/records/observations.md` with its id and its date.
+- **status** (attribute) → attribute epic.status. Whether the epic only groups ideas, is started so that the flow names a step for each of its items though it gives no go-ahead (decision 0218), or is over.

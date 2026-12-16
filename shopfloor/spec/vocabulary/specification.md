@@ -23,7 +23,6 @@ module: specification
 - **object** (noun) → object object. The noun phrase a verb takes after it, or the kind a frame names after its verb.
 - **recipient** (noun) → object recipient. The noun phrase a verb takes after its object and a preposition, or the kind a frame names there.
 - **preposition** (noun) → object preposition. A word such as `to` or `on` that a frame puts before an object or a recipient.
-- **job** (noun) → object job. A job of the product that a capability of a bounded context serves.
 - **index entry** (noun) → object index entry. The row of the decisions index for one design-decision, as `model decisions` writes it from the design-decision's file. Plural: index entries.
 - **catalogue entry** (noun) → object catalogue entry. The entry of the rule catalogue for one rule or of the construct catalogue for one construct, as `spec rules --write` or `spec constructs --write` writes it, with its purpose and the items it came by and was changed by. Plural: catalogue entries.
 - **section** (noun) → object section. A part of a file under a `##` heading.
@@ -263,12 +262,10 @@ module: specification
 - **context purpose** (noun) → object context purpose. What a bounded context is for, in a sentence or two, given when it is founded and written under the `## Purpose` heading of its index file. Plural: context purposes.
 - **index file** (noun) → object index file. The file `spec/index.md` of a bounded context.
 - **requirement id** (noun) → object requirement id. The id `<capability>#r<n>` of a requirement.
-- **capability** (noun) → object capability. One file under `spec/capabilities/`, with a group and a narrator. Plural: capabilities.
 - **requirement** (noun) → object requirement. One codified statement of a capability, named `<capability>#r<n>`, that parses to one tree in the requirement grammar. Not: behaviour requirement, capability requirement, carry, carries, carried, carrying. Redefines: spec.
 - **requirement group** (noun) → object requirement group. The requirements of a capability that together make one scenario, named `<capability>#g<n>`, with a title.
 - **universal condition** (noun) → object universal condition. A statement of `spec/universal.md`, named `U<n>`, true in every state of every trace and never restated in a requirement.
 - **term** (noun) → object term. One entry of this glossary or of a capability's `## Terms`, with a category.
-- **design-decision** (noun) → object design-decision. One file under `spec/decisions/`.
 - **feature** (noun) → object feature. The generated file `features/<capability>.feature`, one scenario for each requirement group.
 - **scenario** (noun) → object scenario. A Gherkin scenario in `features/<capability>.feature`, generated from one requirement group, passing when the one test that binds it passes. Not: test case.
 - **test** (noun) → object test. One test of the repository's suite, a scenario's or a script's, by its pytest id.
@@ -490,7 +487,6 @@ module: specification
 - **mark** (verb, state) → relation link.marks. The link is shown beside the passage, the job statement or the purpose. Forms: marks, marked. Frame: <link> marks <passage>. Frame: <link> marks <job statement>. Frame: <link> marks <purpose>.
 - **front page** (noun) → object front page. The page of the whole shop, of no one artifact: the product, its jobs, the capabilities, the work in flight and the batches merged last. Plural: front pages. This: the front page of the shop the request is made in.
 - **aggregate** (noun) → object aggregate. A thing of the domain model with the parts it holds, changed and saved as one so that its rules hold of it, its `aggregate <object>` line naming the object that is its root and its `holds:` line its parts. Plural: aggregates.
-- **use case** (noun) → object use case. What carries out one operation of a driving port: it loads the aggregate, asks it for the change and saves it, its `use case <service>.<operation>:` line naming the element it adds to or removes from the aggregate that holds it. Plural: use cases.
 - **add** (verb, state) → relation use case.adds. A use case brings a thing of the element's kind into the aggregate that holds the element. Forms: adds, added. Frame: <use case> adds <element>.
 - **remove** (verb, state) → relation use case.removes. A use case takes a thing of the element's kind out of the aggregate that holds the element. Forms: removes, removed. Frame: <use case> removes <element>.
 - **derived requirement** (noun) → object derived requirement. A requirement that the structure of an aggregate gives for the operation of a use case, in the requirement grammar, read from the domain model and written in no capability. Plural: derived requirements.
@@ -532,10 +528,16 @@ module: specification
 - **mark** (verb, action) → operation product.mark. The person marks a product feature for implementation: each ready item that moves it forward may be built (decision 0213). Forms: marks, marked. Frame: <actor> marks <product feature>.
 - **unmark** (verb, action) → operation product.unmark. The person takes back the mark of a product feature, so that no ready item is built for it alone. Forms: unmarks, unmarked. Frame: <actor> unmarks <product feature>.
 - **start** (verb, action) → operation specification.start node. The person has one graph node of a graph run alone by the graph runner, for a request of its operation. Forms: starts, started. Frame: the person starts <graph node> for <request>. Redefines: request.
-- **record** (noun) → object record. A file under `.shop/records/` whose frontmatter id has a record kind. Not: log entry.
 - **concern** (verb, state) → relation record.concerns. A record concerns the node, the item, the batch or the initiative that it is kept about. Forms: concerns, concerned. Frame: <record> concerns <to>.
 - **exceed** (verb, state) → relation record.exceeds. A record exceeds the file name limit when the name of its file, its date, its slug from the title or the slug the request gives, and `.md`, is longer than the file name limit. Forms: exceeds, exceeded. Frame: <record> exceeds <file name limit>.
 - **restate** (verb, state) → relation requirement group.restates. A requirement group names under its `Restates:` the requirement id, with `@0.29`, of a requirement of release 0.29.0 that the requirements of the group say again. Forms: restates, restated. Frame: <requirement group> restates <requirement id>.
 - **cli** (attribute) → attribute bounded context.cli. Whether a bounded context has a command line, as the cli field of its index file says, a bounded context whose index file has no such field having one.
 - **present** (noun) → value bounded context.cli present. A bounded context whose operations a command line requests, each given a table in the CLI adapter's contract or withheld from it.
 - **absent** (noun) → value bounded context.cli absent. A bounded context with no command line, such as a web app whose operations a browser requests over HTTP, whose operations need no table in a CLI adapter's contract and for which none is written.
+- **job** (noun) → object job. A job to be done of the person, a product actor, held by the product above its bounded contexts: slices of work go toward it, and a capability of a bounded context serves it (decision 0216). Plural: jobs.
+- **slice** (noun) → object slice. An increment of work toward a job, which may span bounded contexts and require several use cases across them, and which the person marks for building (decisions 0216, 0218). Plural: slices.
+- **bounded context** (noun) → object bounded context. A part of the product with its own domain model and language, kept with its spec, its work and its code: its modules' services offer its capabilities, its use cases are its contract, and its epics, use cases and items track its own work (decision 0216). Plural: bounded contexts. This: the bounded context the request is made in. Redefines: base.
+- **use case** (noun) → object use case. A single, concrete business action or workflow at a bounded context's application boundary that coordinates domain objects and ports to fulfil a user's or a system's goal: a command, which changes what the context holds by loading the aggregate, asking it for the change and saving it, its `use case <service>.<operation>:` line naming the element it adds to or removes from the aggregate that holds it, or a query, which reads it (decision 0217). Plural: use cases.
+- **capability** (noun) → object capability. What a bounded context offers through a service of a module, or guarantees, said as groups of requirement lines with a narrator, and kept as one file under `spec/capabilities/`. Plural: capabilities.
+- **design-decision** (noun) → object design-decision. A decision of the bounded context's design, with its context, what is decided, the alternatives weighed, its tier and its status, kept as one file under `spec/decisions/`.
+- **record** (noun) → object record. A report a session or an agent writes, an analysis, an investigation, a design or a plan, kept and never edited as a file under `.shop/records/` whose frontmatter id has a record kind. Not: log entry.
