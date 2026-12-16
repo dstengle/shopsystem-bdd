@@ -82,3 +82,8 @@ queries = []
 serves = ["say-what-feels-wrong-once"]
 use_cases = ["interface.keep rule of channel"]
 queries = ["interface.check every screen"]
+
+[features."keep-new-screens-with-the-old"]
+serves = ["keep-new-screens-with-the-old"]
+use_cases = ["interface.keep shared parts"]
+queries = ["interface.check screen against shared parts"]
