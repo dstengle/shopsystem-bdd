@@ -128,3 +128,9 @@ def test_an_observation_about_an_item_held_is_about_something_standing(tmp_path)
         "## observation/ex/prod/ctx/2026-11-24-on-nothing-held\n\nabout: item/ex/prod/ctx/b9\n\nNot held.\n")
     v10c, _ = _records(tmp_path, [], items=[3])
     assert v10c == ["observation/ex/prod/ctx/2026-11-24-on-nothing-held"]
+
+
+def test_a_record_about_an_initiative_of_the_old_system_passes_v10c(tmp_path):
+    v10c, _ = _records(tmp_path, [("2026-12-16-on-an-initiative.md", "analysis", "initiative/ex/prod/ctx/i4"),
+                                  ("2026-12-16-on-nothing-held.md", "analysis", "item/ex/prod/ctx/b9")])
+    assert v10c == ["record/ex/prod/ctx/2026-12-16-on-nothing-held"]
