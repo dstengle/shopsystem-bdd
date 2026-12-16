@@ -5,8 +5,12 @@ The stand-in answers what an attempt asks of a shop program: `work context paths
 item of the backlog, numbered across every attempt, on a branch with a worktree of its own), `work show` and `work
 batch run`, which writes the batch's run log in its driver folder from `behaviour.json` beside it, or refuses for
 want of its toolchain, naming it. Each request it is given is kept as a line of `$EVALS_SHOP_CALLS`, with the arm it
-is of (the variation's checkout has node settings). No agent runs."""
+is of (the variation's checkout has node settings). Where `behaviour.json` names an agent, the batch's run starts
+`claude`, which the attempt's PATH finds as evals' wrapper, and behind it a stand-in agent program (`AGENT`), first
+on the PATH the run is given, which keeps how it was started in `$EVALS_AGENT_CALLS` (`World.agents`). No real agent
+runs."""
 import json
+import os
 import subprocess
 import sys
 
@@ -77,6 +81,9 @@ if argv[:3] == ["work", "batch", "run"]:
     with (driver / "node-runs.jsonl").open("a") as out:
         for entry in [PROVIDER_FAILED] if failed else behaviour.get("node runs", []):
             out.write(json.dumps(entry) + "\n")
+    if behaviour.get("agent") is not None:     # one agent, which runs that many seconds
+        subprocess.run(["claude", "-p", "sleep %s" % behaviour["agent"], "--max-budget-usd", "9", "--output-format",
+                        "json"], cwd=cwd, capture_output=True)
     time.sleep(0 if failed else behaviour.get("sleep", 0))
     outcome = "broken" if failed else behaviour.get("outcome", "done")
     (driver / "graph-run-1.json").write_text(json.dumps({"shipped graph": "graph-shipped.py", "outcome": outcome,
@@ -84,6 +91,15 @@ if argv[:3] == ["work", "batch", "run"]:
     said(outcome, {"batch": argv[3], "status": "awaiting-merge", "graph run": str(driver / "graph-run-1.json")},
          [] if outcome == "done" else [{"reason": "a task failed", "names": ["task:t1"]}])
 said("refused", None, [{"reason": "no such request", "names": argv}])
+'''
+# the agent program the wrapper starts: it keeps how it was started and sleeps as its prompt says
+AGENT = r'''import json, os, sys, time
+with open(os.environ["EVALS_AGENT_CALLS"], "a") as out:
+    out.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(), "pid": os.getpid(),
+                          "settings": sorted(k for k in os.environ if k.startswith("SHOP_EVAL_"))}) + "\n")
+words = sys.argv[sys.argv.index("-p") + 1].split()
+time.sleep(float(words[1]) if words[0] == "sleep" else 0)
+print(json.dumps({"type": "result", "result": "done"}))
 '''
 
 
@@ -108,9 +124,15 @@ class World:
                            (self.plugin / ".claude-plugin" / "plugin.json", '{"version": "9.9.9"}\n')):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-        self.claude = folder / "claude"
+        self.claude, self.agent_calls = folder / "claude", folder / "agents.jsonl"
         self.claude.mkdir()
-        self.env = {"EVALS_SHOP_CALLS": str(self.calls), "CLAUDE_CONFIG_DIR": str(self.claude)}
+        agent = folder / "agent" / "claude"
+        agent.parent.mkdir()
+        agent.write_text("#!%s\n%s" % (sys.executable, AGENT))
+        agent.chmod(0o755)
+        self.env = {"EVALS_SHOP_CALLS": str(self.calls), "CLAUDE_CONFIG_DIR": str(self.claude),
+                    "EVALS_AGENT_CALLS": str(self.agent_calls),
+                    "PATH": os.pathsep.join([str(agent.parent), os.environ.get("PATH", "")])}
         self.behave({})
 
     def behave(self, behaviour):
@@ -167,3 +189,7 @@ class World:
         """Each request of the stand-in that begins with `words`, as {argv, cwd, arm}."""
         held = [json.loads(x) for x in self.calls.read_text().splitlines()] if self.calls.is_file() else []
         return [c for c in held if c["argv"][:len(words)] == list(words)]
+
+    def agents(self):
+        """Each start of the agent program, as {argv, cwd, pid, settings}."""
+        return [json.loads(x) for x in self.agent_calls.read_text().splitlines()] if self.agent_calls.is_file() else []

@@ -5,7 +5,9 @@ the batch's run log (run_log). The arm's node settings stand in the sample's del
 `run` and `reserved` are what run.py calls of every unit. A standard batch is a task whose folder holds, beside
 `item.md`, its other items, each in a file of its id (`i4.md`), all ready: the shop opens one batch of them. `budget`
 of its task.toml is the dollars one agent may spend, the attempt being counted at AGENTS times that; `timeout` the
-seconds the whole run may take, after which the shop program and every agent it started are ended.
+seconds the whole run may take, after which the shop program and every agent it started are ended, and the seconds
+each agent may take, after which evals' wrapper kills it (agent_call); the end keeps each agent it started
+(`processes`).
 
 The shop program refusing the run with no graph run named is a toolchain it misses, LangGraph among them: the
 evaluation is refused, naming what it names.
@@ -26,6 +28,7 @@ import json
 import re
 from pathlib import Path
 
+import agent_call
 import hidden_check
 import prepare
 import run_log
@@ -59,7 +62,7 @@ def run(attempt, folder):
         kept(folder, attempt, place, said, state)
         end = judged(attempt, place, items, entries, said, state, halted)
         return {"batch": place.batch, **run_log.figures(entries, attempt.task.budget), **end,
-                **({"folder": str(place.folder)} if attempt.keep else {})}
+                "processes": agent_call.processes(place.folder), **({"folder": str(place.folder)} if attempt.keep else {})}
 
 
 def told(error):

@@ -24,6 +24,7 @@ HELD = {"cost": lambda end: end["cost"], "token": lambda end: end["output_tokens
         "budget": lambda end: end["cost"]}
 TOLD = {"cost": 0.37, "token": 20, "session": [NODE_RUN["session"]], "duration": 12.5, "budget": BUDGET}
 TIMEOUT, SLEEP = 1, 4       # the task's time limit where an attempt exceeds it, and how long its batch's run takes
+LIMIT, AGENT_SLEEP = 60, 30     # the task's time limit else, and how long an agent past its time limit would run
 
 
 def linked(w, subject, kind, positive=True):
@@ -51,14 +52,16 @@ def behaviour(w):
         logged.append(NODE_RUN)
     tries = [t for _, t in said_of(w, "attempt", "try") if w["states"].get(t) == "failed"]
     asks = said_of(w, "attempt", "question") or said_of(w, "standard task", "question")     # asked where one is due
+    agent = AGENT_SLEEP if said_of(w, "agent process", "time limit") else 0 if w.get("starts") else None
     return {"node runs": logged, "provider failed": len(tries), "sleep": SLEEP if said_of(w, "attempt", "time limit")
-            else 0, "runs": [QUESTION] if asks else []}
+            else 0, "runs": [QUESTION] if asks else [], "agent": agent}
 
 
 def made(w, tmp_path):
     """The home the Givens describe."""
     due = bool(said_of(w, "standard task", "question"))
-    home = World(tmp_path, timeout=TIMEOUT if said_of(w, "attempt", "time limit") else 60, due=due,
+    late = said_of(w, "attempt", "time limit") or said_of(w, "agent process", "time limit")
+    home = World(tmp_path, timeout=TIMEOUT if late else LIMIT, due=due,
                  spend_limit=1 if said_of(w, "attempt", "spend limit") else 10, meets="unmet" not in w)
     home.behave(behaviour(w))
     for t, _ in said_of(w, "transcript", "checkout"):      # one of the session of NODE_RUN, reading the home's task
@@ -96,6 +99,11 @@ def no_answered_try(world, a):
 @when(parsers.re(r"^the person runs the evaluation (?P<e>\w+)$"))
 def runs_evaluation(world, e, tmp_path, monkeypatch, capsys):
     assert world["kinds"][e] == "evaluation"
+    evaluation_run(world, tmp_path, monkeypatch, capsys)
+
+
+def evaluation_run(world, tmp_path, monkeypatch, capsys):
+    """The evaluation the Givens describe, run."""
     home = world["home"] = made(world, tmp_path)
     if said_of(world, "plan", "difference"):       # a first run begins the plan, and the task is changed since
         assert home.run(monkeypatch, capsys)[0] == 0
@@ -128,11 +136,14 @@ def holds(world, a, kind, x):
     world["held"][x] = ident_of(world, a)
 
 
-@then(parsers.re(r"^the evaluations service keeps the (?P<kind>cost|token|session|duration|budget) (?P<x>\w+)$"))
+@then(parsers.re(r"^the evaluations service keeps the (?P<kind>cost|token|session|duration|budget|checkout|time limit) "
+                  r"(?P<x>\w+)$"))
 def keeps(world, kind, x):
-    [end] = [e for e in world["home"].recorded()
-             if "%s.%s.%d" % (e["task"], e["arm"], e["attempt"]) == world["held"][x]]
-    assert HELD[kind](end) == TOLD[kind], end
+    """What the attempt holding `x` holds, else what an agent process holding it holds (`held` its check of the
+    attempt's end)."""
+    ident, check = world["held"][x] if isinstance(world["held"][x], tuple) else (world["held"][x], None)
+    [end] = [e for e in world["home"].recorded() if "%s.%s.%d" % (e["task"], e["arm"], e["attempt"]) == ident]
+    assert check(end) if check else HELD[kind](end) == TOLD[kind], end
 
 
 @then("the evaluations service refuses this request")

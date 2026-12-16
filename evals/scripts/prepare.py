@@ -22,9 +22,12 @@ system's temporary folder, says nothing of its arm:
     remote.git    a bare repository, the only remote
     notes/        the sample with the task's items, committed and pushed, its batch open
     gh_stub.py    the gh the shop is given
+    bin/claude    evals' wrapper of the agent program (agent_call), first on its PATH
+    agents/       what the wrapper keeps of each agent it started
 
-Its environment (`Place.env`) names that gh, a git identity of its own and no token. The node settings of the arm are
-written into the sample's delivery settings file, as `[nodes."<operation>"]`, which the shop program's graph reads."""
+Its environment (`Place.env`) names that gh, a git identity of its own, no token, and the wrapper's settings. The
+node settings of the arm are written into the sample's delivery settings file, as `[nodes."<operation>"]`, which the
+shop program's graph reads."""
 import contextlib
 import dataclasses
 import json
@@ -39,6 +42,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import agent_call
 import shop_program
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -243,7 +247,8 @@ def _made(attempt, folder):
     config.write_text("[user]\n\tname = The Writer\n\temail = writer@example.org\n[init]\n\tdefaultBranch = main\n")
     env = {"SHOPSYSTEM_WORK_GH": shlex.join([sys.executable, str(folder / "gh_stub.py")]), "SHOPSYSTEM_NO_WARM": "1",
            "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1",
-           "PYTHONDONTWRITEBYTECODE": "1"}
+           "PYTHONDONTWRITEBYTECODE": "1", **agent_call.environment(
+               folder, attempt.task.budget, attempt.task.timeout, attempt.denied, notes)}
     place = Place(folder, notes, plugin, "", env)
     held = items(attempt.home, attempt.task.name)
 
