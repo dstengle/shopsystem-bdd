@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/evals/batch-8
 kind: batch
-status: awaiting-merge
+status: merged
 base: main
 forked_from: 880921148b8b2d1e50e4f45c725f7bbd5e446cf8
 branch: evals/batch-8
