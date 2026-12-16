@@ -122,3 +122,8 @@ queries = ["messaging.list threads"]
 serves = ["hold-a-conversation-on-one-topic", "say-what-i-want-built"]
 use_cases = ["messaging.send message", "messaging.take thread forward"]
 queries = []
+
+[features."pass-work-between-contexts-by-messaging"]
+serves = ["steer-how-the-work-is-done"]
+use_cases = ["messaging.open transaction", "messaging.move transaction"]
+queries = ["messaging.read thread"]
