@@ -255,7 +255,7 @@ a record is about something that is not standing
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r222, checking#r223
 - Fails on:
 
   ```prolog

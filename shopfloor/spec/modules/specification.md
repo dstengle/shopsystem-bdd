@@ -113,10 +113,6 @@ object test
 
 object violation
 
-object record kind of file
-  relations: concerns → node | item | batch (one)
-  relations: exceeds → file name limit (many)
-
 object route kind of text
   attributes: kind: scenario | check | judgement | monitor
 
@@ -916,4 +912,8 @@ object no batch being built kind of text
 object mention list kind of text
 
 object L2
+
+object record kind of file
+  relations: concerns → node | item | batch | initiative (one)
+  relations: exceeds → file name limit (many)
 ```

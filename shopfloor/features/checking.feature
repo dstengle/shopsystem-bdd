@@ -2038,3 +2038,23 @@ Feature: Checking
     And the context request c2 violates `v17`
     When the person validates this specification
     Then the specification service does not return the context request c2
+
+  @g222 @r222
+  Scenario: A record about an initiative of the old system passes v10c
+    Given a record r1
+    And an initiative i1
+    And the record r1 concerns the initiative i1
+    And a record r2
+    And the record r2 violates `v10c`
+    When the person validates this specification
+    Then the specification service does not return the record r2
+
+  @g223 @r223
+  Scenario: An observation about an initiative of the old system passes v10c
+    Given an observation o1
+    And an initiative i1
+    And the observation o1 concerns the initiative i1
+    And an observation o2
+    And the observation o2 violates `v10c`
+    When the person validates this specification
+    Then the specification service does not return the observation o2
