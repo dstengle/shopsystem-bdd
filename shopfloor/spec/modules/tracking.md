@@ -112,6 +112,7 @@ object chore kind of text
 object resolution kind of text
 
 object observation
+  relations: concerns → node | item | batch | initiative (one)
 
 object thread
   attributes: status: open | closed; status: open | closed

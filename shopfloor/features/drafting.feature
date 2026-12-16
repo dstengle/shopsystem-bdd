@@ -1532,3 +1532,28 @@ Feature: Drafting
     When the person retires the model line m1 in the item i1
     Then the drafting service refuses this request
     And the drafting service names the model line m1
+
+  @g147 @r147
+  Scenario: Recodifying a capability with no language sets its language
+    Given a capability c1
+    And the capability c1 has no language
+    And an item i1
+    When the person recodifies the capability c1 in the item i1
+    Then the item i1 holds the capability c1
+    And the drafting service sets the language of the capability c1 to `codified-2`
+    And the drafting service keeps the item i1
+
+  @g148 @r148
+  Scenario: A line drafted with a 0.29 id goes into the group that restates the id
+    Given a requirement group r1
+    And a capability c1
+    And the capability c1 has the requirement group r1
+    And a requirement id r2
+    And the requirement group r1 restates the requirement id r2
+    And the requirement group r1 has no requirement
+    And an item i1
+    And a requirement r3
+    When the person drafts the item i1 with the requirement id r2 and the requirement r3
+    Then the item i1 holds the requirement r3
+    And the requirement group r1 has the requirement r3
+    And the drafting service keeps the requirement group r1

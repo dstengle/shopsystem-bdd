@@ -61,6 +61,7 @@ object requirement group
   relations: has → group title (one)
   relations: serves → job (many)
   relations: joins → operation (one, optional)
+  relations: restates → requirement id (many)
 
 object universal condition kind of text
   relations: has → universal condition id | translation (many); entails → step (many)
@@ -112,10 +113,6 @@ object test
   relations: reads → file (many)
 
 object violation
-
-object record kind of file
-  relations: concerns → node | item | batch (one)
-  relations: exceeds → file name limit (many)
 
 object route kind of text
   attributes: kind: scenario | check | judgement | monitor
@@ -916,4 +913,8 @@ object no batch being built kind of text
 object mention list kind of text
 
 object L2
+
+object record kind of file
+  relations: concerns → node | item | batch | initiative (one)
+  relations: exceeds → file name limit (many)
 ```

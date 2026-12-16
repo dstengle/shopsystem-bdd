@@ -632,7 +632,7 @@ From: b463 r41.
 While a model line restates an operation, when the person declares the model line in an item, the drafting service shall keep the model line in the item.
 shall [x3: agent the person (constant), x5: service the drafting service (constant)]
   while [x1: model line, x2: operation]
-    restate#3(subject: x1, object: x2)
+    restate#4(subject: x1, object: x2)
   when [x4: item]
     request(e1, drafting.declare, subject: x3, object: x1, in: x4)
   response
@@ -2119,4 +2119,41 @@ shall [x3: domain model "the domain model of this bounded context" (indexical), 
   response
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x1)
+```
+
+## r147
+From: i1665 r147.
+
+```reading
+While a capability has no language, when the person recodifies the capability in an item, the drafting service shall set the language of the capability in the item to `codified-2` and keep the item.
+shall [x2: agent the person (constant), x4: service the drafting service (constant)]
+  while [x1: capability]
+    language(x1) = none
+  when [x3: item]
+    request(e1, drafting.recodify, subject: x2, object: x1, in: x3)
+  response
+    in(x1, x3)
+    initiates(e2, subject: x4, language(x1) = `codified-2`)
+    keep(e3, subject: x4, object: x3)
+```
+
+## r148
+From: i1665 r148.
+
+```reading
+While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.
+shall [x5: agent the person (constant), x8: service the drafting service (constant)]
+  while [x1: requirement group, x2: capability, x3: requirement id]
+    of(x1, x2)
+    restate#3(subject: x1, object: x3)
+    not [x4: requirement]
+      of(x4, x1)
+  when [x6: item, x7: requirement]
+    request(e1, drafting.draft, subject: x5, object: x6)
+    param(e1, requirement id, x3)
+    param(e1, requirement, x7)
+  response
+    in(x7, x6)
+    of(x7, x1)
+    keep(e2, subject: x8, object: x1)
 ```

@@ -625,6 +625,7 @@ requirements = [
   "drafting#r98: When the person drafts an item with a requirement, the drafting service shall return the requirement id of the requirement and the requirement.",
   "drafting#r113: When the person drafts an item with the requirement id of a requirement of a capability and another capability, the drafting service shall keep an item that holds a requirement of the capability that retires the requirement id.",
   "drafting#r120: When the person drafts an item with a capability and a module, the drafting service shall keep the capability in the item and keep the module that holds the capability in the item.",
+  "drafting#r148: While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.",
 ]
 [operations."drafting.draft".parameters]
 item = { positional = 1 }
@@ -659,6 +660,7 @@ command = "work line"
 requirements = [
   "drafting#r10: When the person recodifies a capability in an item, the drafting service shall set the language of the capability in the item to `codified-2` and keep the item.",
   "drafting#r11: When the person recodifies `universal` in an item, the drafting service shall set the language of the capability in the item to `codified-2` and keep the item.",
+  "drafting#r147: While a capability has no language, when the person recodifies the capability in an item, the drafting service shall set the language of the capability in the item to `codified-2` and keep the item.",
 ]
 [operations."drafting.recodify".parameters]
 item = { positional = 1 }
@@ -2063,6 +2065,10 @@ requirements = [
   "checking#r218: While a context request addresses this bounded context and the context request does not originate from this bounded context and the context request has a thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.",
   "checking#r219: While a context request originates from this bounded context and the context request addresses another bounded context, when the person validates this specification, the specification service shall return no context request that violates `v3`.",
   "checking#r220: While a context request has a job-thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.",
+  "checking#r221: While a context request addresses this bounded context and the context request originates from no bounded context and the context request has a thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.",
+  "checking#r222: While a record concerns an initiative, when the person validates this specification, the specification service shall return no record that violates `v10c`.",
+  "checking#r223: While an observation concerns an initiative, when the person validates this specification, the specification service shall return no observation that violates `v10c`.",
+  "checking#r224: While a capability has no language, if the person validates this specification, then the specification service shall fail the check and name the capability.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

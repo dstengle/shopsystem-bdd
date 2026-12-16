@@ -323,3 +323,4 @@ module: tracking
 - **context name** (noun) → object context name. The name a shop file lists a bounded context by, beside its context folder, which a batch's branch and its tasks' branches carry when the shop file lists several bounded contexts. Plural: context names.
 - **job-thread** (noun) → object job-thread. The thread of work of the product that a request between bounded contexts is part of, named `job-thread/<name>`. Plural: job-threads.
 - **link** (verb, action) → operation context requests.link. The person names the job-thread a context request kept with none is part of. Forms: links, linked. Frame: <actor> links <context request> to <job-thread>.
+- **concern** (verb, state) → relation observation.concerns. An observation concerns the node, the item, the batch or the initiative that it is kept about. Forms: concerns, concerned. Frame: <observation> concerns <to>.
