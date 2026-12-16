@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/messaging/batch-2
 kind: batch
-status: building
+status: abandoned
 base: main
 forked_from: 26b033f77b5951b38c9a27c89c92f94f1ffc8350
 branch: batch-2
