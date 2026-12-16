@@ -1,10 +1,20 @@
 """A stand-in for the agent in the scenarios: no model, it answers the conversation given on stdin with a text that
-names the last message written in it and how many lines it was given, so a test sees which message it answered."""
+names the last message written in it and how many lines it was given, so a test sees which message it answered.
+When `$STAND_IN_GATE` names a file, it answers only once that file is there, so a test chooses when the answer
+lands (as while the person reads another conversation)."""
+import os
+import pathlib
 import sys
+import time
 
 
 def main():
     lines = [line for line in sys.stdin.read().splitlines() if line.strip()]
+    gate = os.environ.get("STAND_IN_GATE")
+    waited = 0.0
+    while gate and not pathlib.Path(gate).exists() and waited < 30:
+        time.sleep(0.02)
+        waited += 0.02
     print("Stand-in answer to: %s (%d lines read)" % (lines[-1] if lines else "", len(lines)))
     return 0
 

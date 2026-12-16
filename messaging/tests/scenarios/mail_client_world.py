@@ -1,0 +1,126 @@
+"""The world of features/mail-client.feature's steps (test_mail_client.py): the conversations the Givens name, kept
+before the mail client starts, the mail client driven with Textual's pilot and what its screen shows."""
+import asyncio
+import shlex
+import sys
+
+import pytest
+
+
+@pytest.fixture
+def world(tmp_path, request, monkeypatch):
+    rootpath = request.config.rootpath
+    monkeypatch.syspath_prepend(str(rootpath / "scripts"))
+    agent = shlex.join([sys.executable, str(rootpath / "tests" / "scenarios" / "stand_in_agent.py")])
+    monkeypatch.setenv("MESSAGING_AGENT", agent)
+    gate = tmp_path / "gate"
+    gate.write_text("open\n")
+    monkeypatch.setenv("STAND_IN_GATE", str(gate))
+    return {"dir": tmp_path, "subjects": {}, "subject_of": {}, "listed": set(), "messages": {}, "answers": {},
+            "conversations": [], "held": [], "ids": {}, "shows": None, "screen": None, "returned": [],
+            "unread": set(), "answered": None, "gate": gate}
+
+
+def store():
+    import conversation_store
+    return conversation_store
+
+
+def folder(world, c):
+    return world["dir"] / "conversations" / world["ids"][c]
+
+
+def kept_messages(world, c):
+    """The (author, text) of each message file of the conversation c, in the order written."""
+    files = sorted(p for p in folder(world, c).iterdir() if p.name != "subject.txt")
+    return [(p.stem.split("-", 1)[1], p.read_text().strip()) for p in files]
+
+
+def kept(world):
+    """The conversations and the messages the Givens name, kept before the mail client starts."""
+    for c in world["conversations"]:
+        subject = world["subjects"].get(world["subject_of"].get(c), "Subject of " + c)
+        world["ids"][c] = store().start(world["dir"], subject)[0]
+    for c, m in world["held"]:
+        store().add(world["dir"], world["ids"][c], "person", world["messages"][m])
+    for c in world["unread"]:
+        store().set_status(world["dir"], world["ids"][c], "unread")
+
+
+def keep_last_messages(world):
+    """Give each conversation kept a last message of its own, and every second one an answer not read, so the list
+    has a last message and a status to show for each."""
+    for at, c in enumerate(world["conversations"]):
+        store().add(world["dir"], world["ids"][c], "person", "A first message of " + c)
+        store().add(world["dir"], world["ids"][c], "agent" if at % 2 else "person", "The last message of " + c)
+        if at % 2:
+            store().set_status(world["dir"], world["ids"][c], "unread")
+
+
+def screen(app):
+    """What the mail client shows: the subjects listed, each conversation's row in the list (its subject, its last
+    message and its status), the conversation shown, its messages and the status line."""
+    text = lambda widget: str(widget.visual).strip()
+    first = lambda item, kind: next((text(w) for w in item.query(kind)), "")
+    rows = [{"subject": first(item, ".subject-line"), "last": first(item, ".last-line"),
+             "status": first(item, ".status-line")} for item in app.query("#conversations ListItem")]
+    return {"listed": [text(w) for w in app.query(".subject-line")], "rows": rows,
+            "subject": text(app.query_one("#shown-subject")),
+            "messages": [tuple(text(w).split("\n", 1)) for w in app.query(".message")],
+            "status": text(app.query_one("#status"))}
+
+
+def row(world, c):
+    """The row of the list that shows the conversation c, by its subject."""
+    subject = (folder(world, c) / "subject.txt").read_text().strip()
+    rows = [r for r in world["screen"]["rows"] if r["subject"] == subject]
+    assert len(rows) == 1, world["screen"]["rows"]
+    return rows[0]
+
+
+def drive(world, *actions, waiting=True):
+    """Start the mail client on the world's folder, run each action with the pilot, and keep what it shows. Not
+    `waiting`, an answer still being written goes on through the actions after it, waited for at the end."""
+    from mail_client import MailClient
+
+    async def run():
+        app = MailClient(world["dir"])
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            for action in actions:
+                await action(pilot)
+                if waiting:
+                    await app.workers.wait_for_complete()
+                await pilot.pause()
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            world["screen"] = screen(app)
+    asyncio.run(run())
+
+
+def typed(text):
+    async def action(pilot):
+        await pilot.press(*["space" if ch == " " else ch for ch in text])
+    return action
+
+
+def keys(*names):
+    async def action(pilot):
+        await pilot.press(*names)
+    return action
+
+
+def opened(world, c):
+    """Open the conversation c from the list: focus the list, go up to its top, down to c and select it."""
+    ids = [world["ids"][k] for k in world["conversations"]]
+    return keys("ctrl+l", *(["up"] * len(ids)), *(["down"] * ids.index(world["ids"][c])), "enter")
+
+
+def gate(world, open_):
+    """Let the stand-in agent answer (open) or hold its answer back until the gate opens."""
+    async def action(pilot):
+        if open_:
+            world["gate"].write_text("open\n")
+        elif world["gate"].exists():
+            world["gate"].unlink()
+    return action

@@ -26,3 +26,8 @@ module: conversations
 - **write** (verb, action) → operation mail client service.write. Forms: writes, written. Frame: <actor> writes <message> in <mail client>.
 - **open** (verb, action) → operation mail client service.open. Forms: opens, opened. Frame: <actor> opens <conversation> in <mail client>.
 - **show** (verb, state) → relation mail client.shows. Forms: shows, shown. Frame: <mail client> shows <conversation>.
+- **status** (attribute) → attribute conversation.status. Whether the person has read the last answer kept in a conversation.
+- **read** (adjective) → value conversation.status read. The person has opened the conversation since its last answer was kept.
+- **unread** (adjective) → value conversation.status unread. An answer was kept in the conversation while the person was not showing it.
+- **last message** (noun) → object last message. The message written last in a conversation.
+- **answer** (verb, action) → operation mail client service.answer. Forms: answers, answered. Frame: <actor> answers <message> in <conversation>.
