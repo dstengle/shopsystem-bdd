@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-product-feature-n
 kind: design-decision
 summary: "A product feature lists each use case and query it is made of by name, and its progress is counted from the items placed under it, never said by hand."
 date: 2026-12-15
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-325, quote-326, design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-feature-is-something-the-product-can-do-that-a-job-needs]
 ---

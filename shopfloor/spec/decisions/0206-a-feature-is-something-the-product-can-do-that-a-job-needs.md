@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-feature-is-someth
 kind: design-decision
 summary: "A feature is of the product, between a job and its use cases, and may cross bounded contexts; it is completed by slices, which with batches are what is executed."
 date: 2026-12-14
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-318, quote-319]
 ---
