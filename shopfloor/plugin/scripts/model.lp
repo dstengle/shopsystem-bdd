@@ -455,8 +455,8 @@ label("w_unnamed_relation", "a relation of the domain model whose phrase stands 
 % fail w_unnamed_relation: unnamed_relation("notes.note.counters","spec/modules/notes.md: the relation counters of note stands for no preposition and no vocabulary entry means it").
 % pass w_unnamed_relation: category("counters","event").
 w_unnamed_relation(R, Why) :- unnamed_relation(R, Why).
-% drift between the vocabulary and the rest of the spec (spec_term_drift; checking r226-r229, i1682)
-label("w_unnamed_object", "an object of the domain model that no vocabulary entry whose part of speech is noun means").
+% drift between the vocabulary and the rest of the spec (spec_term_drift; checking r227-r230, i1682, i1699)
+label("w_unnamed_object", "an object of the domain model that no noun or proper noun entry of the vocabulary means and no noun of an imported pack names").
 % fail w_unnamed_object: unnamed_object("shelf","spec/modules/notes.md: the object shelf of the domain model has no noun entry in the vocabulary").
 % pass w_unnamed_object: category("shelf","kind").
 w_unnamed_object(O, Why) :- unnamed_object(O, Why).

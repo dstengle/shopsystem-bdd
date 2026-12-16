@@ -1,6 +1,7 @@
-"""spec_term_drift: the vocabulary's drift from the rest of the spec (checking r226-r229, i1682): a location
-definition, the id forms a definition names, and a term's entry written again after the design-decision that revises
-it, which no longer predates it."""
+"""spec_term_drift: the vocabulary's drift from the rest of the spec (checking r227-r230, i1682, i1699): an object
+a noun, a proper noun or an imported pack's noun names, and one nothing names; a location definition, the id forms
+a definition names, and a term's entry written again after the design-decision that revises it, which no longer
+predates it."""
 import shutil
 import subprocess
 
@@ -55,6 +56,27 @@ def test_an_id_form_is_followed_by_a_file_name_or_a_text(ctx):
 
 def test_the_fixture_has_no_drift(ctx):
     assert spec_term_drift.problems(ctx) == []
+
+
+def with_objects(root, *names):
+    """The notes module with an object of each name added."""
+    import spec_modules
+    model = next(p for p in spec_modules.files(root) if p.stem == "notes")
+    added = "".join("object %s\n  attributes: name (text)\n\n" % n for n in names)
+    model.write_text(model.read_text().replace("```model\n", "```model\n" + added, 1))
+
+
+def test_an_object_no_noun_proper_noun_or_pack_noun_names_is_unnamed(ctx):
+    with_objects(ctx, "shelf")
+    assert codes(ctx, spec_term_drift.UNNAMED) == ["shelf"]
+
+
+def test_an_object_a_proper_noun_or_an_imported_packs_noun_names_is_not_unnamed(ctx):
+    with_objects(ctx, "shelf", "artifact")         # artifact: a noun of the request pack the fixture imports
+    assert {"shelf", "artifact"} <= set(spec_term_drift.domain_model.load(ctx).objects)
+    vocabulary = layout.located(ctx).vocabulary / "notes.md"
+    vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n- **the shelf** (proper noun) → object shelf.\n")
+    assert codes(ctx, spec_term_drift.UNNAMED) == []
 
 
 def test_an_entry_written_again_after_the_decision_no_longer_predates_it(ctx):
