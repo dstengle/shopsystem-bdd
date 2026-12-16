@@ -1,91 +1,12 @@
 """The step bindings of features/mail-client.feature: a When drives the mail client (scripts/mail_client.py) with
 Textual's pilot, the stand-in agent in place of a model, and takes what its screen shows; a Then reads that and the
-conversations kept, a folder a conversation and a file a message."""
-import asyncio
-import shlex
-import sys
-
-import pytest
+conversations kept, a folder a conversation and a file a message; the world they share is mail_client_world's."""
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from mail_client_world import drive, folder, gate, keep_last_messages, kept, kept_messages, keys, opened, row
+from mail_client_world import store, typed, world  # noqa: F401  (world: the steps' fixture)
+
 scenarios("mail-client.feature")
-
-
-@pytest.fixture
-def world(tmp_path, request, monkeypatch):
-    rootpath = request.config.rootpath
-    monkeypatch.syspath_prepend(str(rootpath / "scripts"))
-    agent = shlex.join([sys.executable, str(rootpath / "tests" / "scenarios" / "stand_in_agent.py")])
-    monkeypatch.setenv("MESSAGING_AGENT", agent)
-    return {"dir": tmp_path, "subjects": {}, "subject_of": {}, "listed": set(), "messages": {}, "answers": {},
-            "conversations": [], "held": [], "ids": {}, "shows": None, "screen": None, "returned": []}
-
-
-def store():
-    import conversation_store
-    return conversation_store
-
-
-def folder(world, c):
-    return world["dir"] / "conversations" / world["ids"][c]
-
-
-def kept_messages(world, c):
-    """The (author, text) of each message file of the conversation c, in the order written."""
-    files = sorted(p for p in folder(world, c).iterdir() if p.name != "subject.txt")
-    return [(p.stem.split("-", 1)[1], p.read_text().strip()) for p in files]
-
-
-def kept(world):
-    """The conversations and the messages the Givens name, kept before the mail client starts."""
-    for c in world["conversations"]:
-        subject = world["subjects"].get(world["subject_of"].get(c), "Subject of " + c)
-        world["ids"][c] = store().start(world["dir"], subject)[0]
-    for c, m in world["held"]:
-        store().add(world["dir"], world["ids"][c], "person", world["messages"][m])
-
-
-def screen(app):
-    """What the mail client shows: the subjects listed, the conversation shown, its messages and the status line."""
-    text = lambda widget: str(widget.visual).strip()
-    return {"listed": [text(w) for w in app.query(".subject-line")],
-            "subject": text(app.query_one("#shown-subject")),
-            "messages": [tuple(text(w).split("\n", 1)) for w in app.query(".message")],
-            "status": text(app.query_one("#status"))}
-
-
-def drive(world, *actions):
-    """Start the mail client on the world's folder, run each action with the pilot, and keep what it shows."""
-    from mail_client import MailClient
-
-    async def run():
-        app = MailClient(world["dir"])
-        async with app.run_test() as pilot:
-            await pilot.pause()
-            for action in actions:
-                await action(pilot)
-                await app.workers.wait_for_complete()
-                await pilot.pause()
-            world["screen"] = screen(app)
-    asyncio.run(run())
-
-
-def typed(text):
-    async def action(pilot):
-        await pilot.press(*["space" if ch == " " else ch for ch in text])
-    return action
-
-
-def keys(*names):
-    async def action(pilot):
-        await pilot.press(*names)
-    return action
-
-
-def opened(world, c):
-    """Open the conversation c from the list: focus the list, go down to it and select it."""
-    at = [world["ids"][k] for k in world["conversations"]].index(world["ids"][c])
-    return keys("ctrl+l", *(["down"] * at), "enter")
 
 
 @given(parsers.parse("a mail client {m}"))
@@ -131,6 +52,7 @@ def shows_already(world, m, c):
 @when(parsers.parse("the person starts the mail client {m}"))
 def start_mail_client(world, m):
     kept(world)
+    keep_last_messages(world)
     drive(world)
     world["returned"] = world["screen"]["listed"]
 
@@ -156,7 +78,32 @@ def start_without_subject(world, c, m):
 @when(parsers.parse("the person writes the message {m} in the mail client {n}"))
 def write(world, m, n):
     kept(world)
+    world["answered"] = world["shows"]
     drive(world, opened(world, world["shows"]), keys("ctrl+r"), typed(world["messages"][m]), keys("enter"))
+
+
+@given(parsers.parse("an agent {a}"))
+def an_agent(world, a):
+    pass
+
+
+@given(parsers.parse("the status of the conversation {c} is `{value}`"))
+def status_already(world, c, value):
+    if value == "unread":
+        world["unread"].add(c)
+
+
+@when(parsers.parse("the agent {a} answers the message {m} in the conversation {c}"))
+def agent_answers(world, a, m, c):
+    """The person writes the message m in the conversation c; while the mail client shows the conversation the Givens
+    name, the agent's answer lands, held back until then when c is another conversation."""
+    kept(world)
+    world["answered"] = c
+    written = [opened(world, c), keys("ctrl+r"), typed(world["messages"][m]), keys("enter")]
+    if c == world["shows"]:
+        drive(world, *written)
+    else:
+        drive(world, gate(world, False), *written, opened(world, world["shows"]), gate(world, True), waiting=False)
 
 
 @when(parsers.parse("the person opens the conversation {c} in the mail client {m}"))
@@ -228,23 +175,57 @@ def keeps_message(world, m):
 def returns_answer(world, a):
     answers = [text for author, text in world["screen"]["messages"] if author == "agent:"]
     assert answers and answers[-1].startswith("Stand-in answer to: ")
-    world["answers"][a] = answers[-1]
+    assert world["answers"].setdefault(a, answers[-1]) == answers[-1]
+    assert store().status(world["dir"], world["ids"][world["answered"]]) == "read"   # read as it lands
+    assert answers[-1] in row(world, world["answered"])["last"]                       # and the list's last message
+    assert row(world, world["answered"])["status"] == "read"
 
 
 @then(parsers.parse("the answer {a} follows the message {m}"))
 def follows(world, a, m):
     assert world["answers"][a].startswith("Stand-in answer to: " + world["messages"][m] + " ")
-    shown = world["screen"]["messages"]
-    at = shown.index(("person:", world["messages"][m]))
-    assert shown[at + 1:at + 2] == [("agent:", world["answers"][a])]
-    messages = kept_messages(world, world["shows"])
+    if world["answered"] == world["shows"]:
+        shown = world["screen"]["messages"]
+        at = shown.index(("person:", world["messages"][m]))
+        assert shown[at + 1:at + 2] == [("agent:", world["answers"][a])]
+    messages = kept_messages(world, world["answered"])
     at = messages.index(("person", world["messages"][m]))
     assert messages[at + 1:at + 2] == [("agent", world["answers"][a])]
 
 
 @then(parsers.parse("the mail client service keeps the answer {a}"))
 def keeps_answer(world, a):
-    assert ("agent", world["answers"][a]) in kept_messages(world, world["shows"])
+    answers = [text for author, text in kept_messages(world, world["answered"]) if author == "agent"]
+    if a not in world["answers"]:
+        assert answers and answers[-1].startswith("Stand-in answer to: "), answers
+        world["answers"][a] = answers[-1]
+    assert world["answers"][a] in answers
+
+
+@then(parsers.parse("the mail client service returns the last message {l}"))
+def returns_last_message(world, l):
+    assert world["screen"]["rows"] and all(r["last"] for r in world["screen"]["rows"]), world["screen"]["rows"]
+
+
+@then(parsers.parse("the conversation {c} has the last message {l}"))
+def has_last_message(world, c, l):
+    author, text = kept_messages(world, c)[-1]
+    assert text.splitlines()[0] in row(world, c)["last"]
+    assert all(text not in r["last"] for r in world["screen"]["rows"] if r is not row(world, c))
+
+
+@then(parsers.parse("the mail client service returns the status of the conversation {c}"))
+def returns_status(world, c):
+    assert row(world, c)["status"] == store().status(world["dir"], world["ids"][c])
+
+
+@then(parsers.parse("the mail client service sets the status of the conversation {c} to `{value}`"))
+def sets_status(world, c, value):
+    assert store().status(world["dir"], world["ids"][c]) == value
+    assert row(world, c)["status"] == value
+    if value == "unread":       # the answer landed while another conversation was shown, and is not shown there
+        assert world["screen"]["subject"] == (folder(world, world["shows"]) / "subject.txt").read_text().strip()
+        assert all(not text.startswith("Stand-in answer to: ") for _, text in world["screen"]["messages"])
 
 
 @then(parsers.parse("the mail client service returns the message {m}"))

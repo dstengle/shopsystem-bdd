@@ -8,7 +8,6 @@ module: conversations
 specifies: service conversations
 language: codified-2
 retired: [g1, r1]
-unbuilt: []
 ---
 
 # Mail client
