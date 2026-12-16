@@ -1,0 +1,1 @@
+- **An item whose only change is an upstream entry is readied and built** (i1657). `shop work ready` no longer refuses an item that holds only an upstream entry (`shop work line <item> --upstream`) with "it has no requirement line", so a context names its upstream before any of its lines needs it, and its batch writes the entry under `## Upstreams` of the context's index.
