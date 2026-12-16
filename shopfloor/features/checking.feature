@@ -2100,3 +2100,45 @@ Feature: Checking
     And no adapter contract holds an operation table of the operation o1
     When the person validates this specification
     Then the specification service completes this request
+
+  @g226 @r226
+  Scenario: An object of the domain model with no noun entry is a warning
+    Given a model object m1
+    And this domain model holds the model object m1
+    And no term means the model object m1
+    When the person validates this specification
+    Then the specification service names the model object m1
+    And the specification service completes this request
+
+  @g227 @r227
+  Scenario: A definition that only says where a file lives is a warning
+    Given a location definition l1
+    And a term t1
+    And the term t1 has the location definition l1
+    When the person validates this specification
+    Then the specification service names the term t1
+    And the specification service completes this request
+
+  @g228 @r228
+  Scenario: A definition naming an id form no file of its kind has is a warning
+    Given a definition d1
+    And a term t1
+    And the term t1 has the definition d1
+    And an id form i1
+    And the definition d1 uses the id form i1
+    And no id follows the id form i1
+    When the person validates this specification
+    Then the specification service names the term t1
+    And the specification service names the id form i1
+    And the specification service completes this request
+
+  @g229 @r229
+  Scenario: A term a design-decision revises whose entry was not written again after it is a warning
+    Given a design-decision d1
+    And a term t1
+    And the design-decision d1 revises the term t1
+    And the term t1 predates the design-decision d1
+    When the person validates this specification
+    Then the specification service names the term t1
+    And the specification service names the design-decision d1
+    And the specification service completes this request
