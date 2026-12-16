@@ -52,7 +52,9 @@ def unoffered(into, blocks):
     (items r133, i1431), whatever the CLI adapter contract holds: the lay could write its default table, naming a
     command that may not exist; none in a context with no command line (context_cli, items r168)."""
     import context_cli
-    wanted = [] if context_cli.absent(into) else declared(blocks)
+    wanted = declared(blocks)
+    if wanted and context_cli.absent(into):
+        return []
     before = set(_held(into)) if wanted else set()
     given = _given(blocks)
     return ["%s: the item's model lines add the operation, yet the item neither exposes nor withholds it: give it its "
@@ -71,8 +73,8 @@ def lay(into, blocks, files):
     backlog_model.lay(into, blocks, files)
     backlog_adapter.lay(into, blocks, files)
     path = backlog_adapter.contract_path(into, backlog_adapter.PORT)
-    absent = context_cli.absent(into)
-    new = [i for i in wanted if i not in before and (absent or i not in _given(blocks))]
+    absent = bool(wanted) and context_cli.absent(into)
+    new =[i for i in wanted if i not in before and (absent or i not in _given(blocks))]
     if not new or not path.is_file():
         return
     text = was = path.read_text(encoding="utf-8")

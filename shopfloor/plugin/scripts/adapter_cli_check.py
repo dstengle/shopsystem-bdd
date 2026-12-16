@@ -62,8 +62,8 @@ def problems(root, model=None):
     """(code, subject, why) of every v_a1-v_a4 of the context at `root`; none when it has no CLI contract or no
     command line (context_cli, checking r225)."""
     import context_cli
-    contract = None if context_cli.absent(root) else adapter_cli.read(root)
-    if contract is None:
+    contract = adapter_cli.read(root)
+    if contract is None or context_cli.absent(root):
         return []
     model = model or domain_model.load(root)
     found, ops = [], {"%s.%s" % (o.service, o.name): o for o in model.operations()}

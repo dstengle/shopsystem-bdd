@@ -10,11 +10,13 @@ ABSENT, PRESENT = "absent", "present"
 
 
 def cli(root):
-    """`absent` when the index file of the context at `root` says `cli: absent`, else `present`."""
-    path = layout.located(root).index
-    if not path.is_file():
+    """`absent` when the index file of the context at `root` says `cli: absent`, else `present`; the file read with no
+    stat of it first, as the readiness bar's copy counts them (test_readiness_speed)."""
+    try:
+        text = layout.located(root).index.read_text(encoding="utf-8")
+    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
         return PRESENT
-    data, _ = frontmatter(path.read_text(encoding="utf-8"))
+    data, _ = frontmatter(text)
     return ABSENT if str(data.get("cli") or "").strip().lower() == ABSENT else PRESENT
 
 

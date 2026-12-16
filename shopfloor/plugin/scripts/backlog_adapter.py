@@ -177,7 +177,7 @@ def lay(into, blocks, files):
     """The item's adapter blocks laid into `into`'s contracts, each path changed added to `files`; a CLI block none in
     a context with no command line (context_cli, applying r78)."""
     import context_cli
-    absent = context_cli.absent(into)
+    absent = bool(getattr(blocks, "adapters", ())) and context_cli.absent(into)
     for block in getattr(blocks, "adapters", ()):
         if absent and block.port == PORT:
             continue
