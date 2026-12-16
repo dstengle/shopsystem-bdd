@@ -4,3 +4,4 @@ record = "shopfloor"
 [contexts]
 shopfloor = "shopfloor"
 messaging = "messaging"
+evals = "evals"

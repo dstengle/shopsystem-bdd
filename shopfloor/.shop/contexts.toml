@@ -1,4 +1,5 @@
 # The bounded contexts this shop keeps, each by its context id; written by `work context keep`.
 contexts = [
   "bounded-context/missingmass.io/shopsystem/messaging",
+  "bounded-context/missingmass.io/shopsystem/evals",
 ]
