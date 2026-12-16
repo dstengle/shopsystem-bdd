@@ -19,6 +19,7 @@ import backlog_graph
 import backlog_port
 import backlog_recodify
 import backlog_renumber
+import backlog_restating
 import backlog_retires
 import backlog_section
 import backlog_serves
@@ -63,7 +64,7 @@ def _spec_of(root, capability, blocks):
     no retired ids."""
     if any(b.capability == capability and b.new for b in blocks):
         return spec_read.Capability(None, capability, {}, [], [], [], [])
-    return spec_read.capability(capability_file(root, capability))
+    return backlog_restating.read(root, capability, blocks)     # one with no language the item recodifies (i1665)
 
 
 def _text(text, what, item, command="work line"):
@@ -122,8 +123,20 @@ def retire(root, name, ident, text, into=None, group=None, in_group=None):
     """`work line --retires <cap>#r<n> <line>`: the line written into the item `name` as `work line` writes it, and the
     old id under its block's `retired:` (backlog_retires), committed; refused, changing nothing, when the capability
     holds no live requirement of that id. The item and the new line's `<cap>#r<n>`; with no `text` (`--no-line`,
-    b271) the old id alone, the block made when the item has none, and None."""
+    b271) the old id alone, the block made when the item has none, and None. A 0.29 id that a group with no
+    requirement restates takes the line into that group, retiring nothing (backlog_restating, i1665)."""
     item = find(root, name)
+    blocks = read(item, "the item %s" % item.name)
+    restated = None if text is None else backlog_restating.restating(root, ident, blocks)
+    if restated is not None and into in (None, restated[0]):
+        takes(item)
+        capability, group = restated
+        block = block_of(blocks, capability)
+        block.groups.extend([] if any(g.id == group.id for g in block.groups) else [Group(group.id, group.title, [])])
+        item.sections[SECTION] = render(blocks)
+        new = add_line_to(root, item, capability, text, in_group=group.id)
+        commit(root, item, "work line: %s into %s, restating %s" % (label(item), new, ident))
+        return item, new
     capability, rid = backlog_retires.check(root, item, ident, into, text is not None)
     new = None if text is None else add_line_to(root, item, into or capability, text, group, in_group)
     blocks = read(item, "the item %s" % item.name)
@@ -197,7 +210,7 @@ def lay_onto(into, item, files=None):
     for block in blocks:
         if block.new:
             backlog_capability.lay(into, block, files)
-        path = capability_file(into, block.capability)
+        path = capability_file(into, block.capability, bare=bool(block.language))     # i1665
         text = path.read_text()
         if block.language:
             text = backlog_recodify.lay(text)
@@ -207,8 +220,9 @@ def lay_onto(into, item, files=None):
             text = _append(text, "Terms", "\n".join(block.terms))
         if block.relations:
             text = backlog_forms.with_lines(text, "Relations", block.relations, backlog_forms.HEADER, "Behaviour")
-        if block.groups:
-            text = _append(text, "Behaviour", "\n\n".join(laid_group(g) for g in block.groups))
+        text, groups = backlog_restating.fill(text, block.groups)     # a scaffold group's lines in place (i1665)
+        if groups:
+            text = _append(text, "Behaviour", "\n\n".join(laid_group(g) for g in groups))
         text = backlog_serves.lay(text, block.serves)       # the jobs its groups serve (b641)
         text = backlog_graph.lay(text, block.graphs)        # the operations whose graphs they join (i1260)
         path.write_text(text)

@@ -667,7 +667,7 @@ w_r1(I, R)    :- cites_record(I, R), not new_item(I).
 
 % ---------------------------------------------------------------- the parse (C2, C25)
 % Every file of the spec is codified (§13.4): the 0.29 reader is gone, so `migrate upgrade` converts one that is not.
-label("v_p0", "a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `migrate upgrade`").
+label("v_p0", "a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade`").
 % fail v_p0: uncodified("spec/index.md").
 % pass v_p0: codified("c").
 v_p0(F)      :- uncodified(F).

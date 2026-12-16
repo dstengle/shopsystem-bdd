@@ -189,6 +189,16 @@ def given_retires(step):
     return None
 
 
+@local("GivenK_A", "capability")
+def given_languageless(step):
+    """i1665: `the capability c1 has no language`: the capability the When recodifies has no `language:` line, as the
+    1.0.0 upgrade left one (`R.codify`'s `languageless`)."""
+    if not R.mine(step) or step.values or step.attribute != "language":
+        return False
+    step.context["languageless"] = step.names[0]
+    return None
+
+
 @local("GivenK_A", "item")
 def given_item_shaped(step):
     """`the item i1 is `shaped``: the backlog's, the item kept as the one a step's lines go onto."""

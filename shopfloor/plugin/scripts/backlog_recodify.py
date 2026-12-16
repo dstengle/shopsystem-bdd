@@ -13,11 +13,11 @@ MARKER, OLD = spec_read.MARKER4, spec_read.MARKER
 
 
 def check(root, item, capability):
-    """Refused unless the item takes lines, `capability` is a codified capability still in the old language, and the
-    item does not switch it already."""
+    """Refused unless the item takes lines, `capability` is a codified capability still in the old language or one
+    with no language (i1665), and the item does not switch it already."""
     takes(item)
-    path = capability_file(root, capability)
-    if not spec_read.codified(path, (OLD,)):
+    path = capability_file(root, capability, bare=True)
+    if spec_read.codified(path, (MARKER,)):
         raise Refused("work line: %s says `language: %s` already" % (capability, MARKER))
     if any(b.capability == capability and b.language for b in read(item, "the item %s" % item.name)):
         raise Refused("work line: %s recodifies %s already" % (label(item), capability))
@@ -42,4 +42,9 @@ def _marked(text, old, new):
 
 
 def lay(text):
+    """The text marked `language: codified-2`: its `codified-1` switched, or, when its frontmatter has no `language:`
+    (i1665), the line added at the end of the frontmatter."""
+    head_end = text.find("\n---", 4)
+    if text.startswith("---\n") and head_end > 0 and not re.search(r"(?m)^language:", text[:head_end]):
+        return text[:head_end] + "\nlanguage: %s" % MARKER + text[head_end:]
     return _marked(text, OLD, MARKER)

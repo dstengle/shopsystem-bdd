@@ -151,7 +151,7 @@ Every line of the spec is parsed in the context's grammar. A line that does not 
 
 | code | `shop spec rules` says | when it fires |
 |---|---|---|
-| `v_p0` | a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `shop migrate upgrade` | Run `shop migrate upgrade`, then reword what it reports. See [upgrading](../upgrading.md). |
+| `v_p0` | a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade` | A capability with no `language:` line (as the 1.0.0 upgrade leaves one) or in `codified-1`: recodify it in an item with `shop work line <item> --recodify <capability>`, then draft each scaffold group's line with `--retires <capability>#r<n>@0.29`, which goes into the group that restates the id. Any other file: run `shop migrate upgrade`. See [upgrading](../upgrading.md). |
 | `v_p1` | a requirement does not parse | Run `shop spec parse "<line>"`: it shows where the parse stopped and the words that may follow. Reword the line under a new id. |
 | `v_p2` | a requirement parses to more than one tree | The line can be read two ways. Reword it until `shop spec parse` prints one tree. |
 | `v_p3` | a line of a group's given block does not parse in the step grammar | Reword the given line in the vocabulary's words. |
