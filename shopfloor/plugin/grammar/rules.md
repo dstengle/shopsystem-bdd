@@ -259,15 +259,15 @@ a record is about something that is not standing
 - Fails on:
 
   ```prolog
-  about("r","i").
-  node("i","initiative").
+  about("r","q").
+  node("q","request").
   ```
 
 - Passes on:
 
   ```prolog
-  about("r","b3").
-  held("b3").
+  about("r","i1").
+  old_initiative("i1").
   ```
 
 ## v11
