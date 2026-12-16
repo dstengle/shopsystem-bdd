@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r226, r227, r228, r229]
 ---
 
 # Checking
@@ -670,6 +670,18 @@ the context request `.shop/requests/q1.md` holds:
 
 ### [g225] In a bounded context with no command line, an operation needs no table in a CLI adapter contract
 - [r225] While the cli of this bounded context is `absent` and the domain model holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
+
+### [g226] An object of the domain model with no noun entry is a warning
+- [r226] While the domain model holds a model object and no term whose part of speech is `noun` means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.
+
+### [g227] A definition that only says where a file lives is a warning
+- [r227] While a term has a location definition, when the person validates this specification, the specification service shall name the term and complete the request.
+
+### [g228] A definition naming an id form no file of its kind has is a warning
+- [r228] While a definition of a term uses an id form and no id follows the id form, when the person validates this specification, the specification service shall name the term and the id form and complete the request.
+
+### [g229] A term a design-decision revises whose entry was not written again after it is a warning
+- [r229] While a design-decision revises a term and the term predates the design-decision, when the person validates this specification, the specification service shall name the term and the design-decision and complete the request.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
