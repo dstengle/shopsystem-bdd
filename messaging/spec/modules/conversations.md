@@ -24,6 +24,7 @@ object conversation kind of file
   attributes: status: read | unread
   relations: has → last message (one, optional)
   attributes: progress: answering | idle
+  relations: in → folder (one, optional)
 
 object subject kind of text
 
@@ -40,6 +41,8 @@ service mail client service
   operation open(mail client, conversation)  outcomes: returned → the conversation
   operation answer(conversation, message)  outcomes: done → the answer
   operation fail(conversation, message)  outcomes: done
+  operation file(mail client, conversation, folder)  outcomes: done | refused: no folder
+  operation list(mail client, folder)  outcomes: returned → the conversations
 
 object mail client kind of file
   relations: shows → conversation (one, optional)
@@ -47,4 +50,6 @@ object mail client kind of file
 object last message kind of message
 
 actor the agent program kind of agent
+
+object folder kind of text
 ```
