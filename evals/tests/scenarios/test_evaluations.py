@@ -8,8 +8,9 @@ passed at $0.10 and 120 s, so quality holds, cost is better and duration worse (
 names are the variation's.
 
 An evaluation run (evaluations.run is withheld from the CLI too) is run.py's, in this process: its steps are
-evaluation_runs'."""
+evaluation_runs', and those of an agent it starts (evaluations.start, withheld too) evaluation_agents'."""
 import pytest
+from evaluation_agents import *  # noqa: F403 (the steps of evaluations.start)
 from evaluation_runs import *  # noqa: F403 (the steps of evaluations.run, and linked)
 from evaluation_runs import linked, run_result
 from pytest_bdd import given, parsers, scenarios, then, when
