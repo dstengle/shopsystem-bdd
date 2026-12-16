@@ -163,7 +163,9 @@ def ready(root, name):
     `ready` item checked again, kept as it is when it passes (items#r35) and refused with the reasons when it does not
     (items#r36); any other item refused, naming it (items#r37). The bar checks a copy of the item with its ids
     renumbered past its capabilities', as the pick does, so ids a merged batch took do not refuse it; the item keeps
-    its own ids (items#r66, r67, b648). The item and the bar's warnings."""
+    its own ids (items#r66, r67, b648). The bar runs on the item as read; the move then reads the item again, so a
+    change another request committed to it while the bar ran is kept (items#r169, r170; i1685), the bar run again
+    when that change touched its requirement lines. The item and the bar's warnings."""
     import copy
 
     import backlog_lines
@@ -176,15 +178,20 @@ def ready(root, name):
         reasons, warns = readiness_bar.check(root, renumbered)
         if reasons:
             raise Refused("work ready: %s is not passing:\n%s" % (label(item), "\n".join("  " + r for r in reasons)))
-        warnings.extend(warns)
+        warnings[:] = warns
     item = find(root, name)
-    if item.status == "ready":
-        check(item)
-        return item, warnings
-    if item.status != "shaped":
+    if item.status not in ("shaped", "ready"):
         raise Refused("work ready: %s is %s; work ready takes an item that is shaped or ready" % (
             label(item), item.status))
-    return move(root, name, "work ready", check), warnings
+    check(item)
+    if item.status == "ready":
+        return item, warnings
+    checked = item.sections.get("Requirements")
+
+    def again(fresh):
+        if fresh.sections.get("Requirements") != checked:
+            check(fresh)
+    return move(root, name, "work ready", again), warnings
 
 
 CLOSED = ("delivered", "refused", "withdrawn")
