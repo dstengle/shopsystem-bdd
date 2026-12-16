@@ -1,5 +1,0 @@
-unit = "node"
-grade = "medium"
-question_due = false
-timeout = 900    # seconds the agent may take
-budget = 1.50    # dollars the agent may spend
