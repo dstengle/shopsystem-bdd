@@ -53,6 +53,23 @@ def test_an_agent_given_no_session_is_given_one_of_its_own(tmp_path, monkeypatch
     assert argv == ["-p", "0", "--session-id", kept["session"], "--max-budget-usd", "1.50"]
 
 
+def test_a_resumed_agent_keeps_the_session_it_resumes(tmp_path, monkeypatch):
+    command, env, said = wrapper(tmp_path, monkeypatch, denied=())
+    subprocess.run([*command, "-p", "0", "--resume", "s-1"], env=env, check=True, capture_output=True, timeout=30)
+    argv = json.loads(said.read_text())["argv"]
+    assert "--session-id" not in argv and argv == ["-p", "0", "--resume", "s-1", "--max-budget-usd", "1.50"]
+    [kept] = agent_call.processes(tmp_path / "attempt")
+    assert kept["session"] == "s-1"
+
+
+def test_a_session_given_with_an_equals_sign_is_the_session(tmp_path, monkeypatch):
+    command, env, said = wrapper(tmp_path, monkeypatch, denied=())
+    subprocess.run([*command, "-p", "0", "--resume=s-2"], env=env, check=True, capture_output=True, timeout=30)
+    assert "--session-id" not in json.loads(said.read_text())["argv"]
+    [kept] = agent_call.processes(tmp_path / "attempt")
+    assert kept["session"] == "s-2"
+
+
 def test_an_agent_past_its_time_limit_is_killed(tmp_path, monkeypatch):
     command, env, said = wrapper(tmp_path, monkeypatch, limit=1)
     began = time.monotonic()
