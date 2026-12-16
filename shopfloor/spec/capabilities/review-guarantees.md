@@ -8,7 +8,6 @@ module: execution
 specifies: guarantees of a review
 language: codified-2
 retired: [g2, r2, g17, r17]
-unbuilt: []
 ---
 
 # Review guarantees
@@ -96,4 +95,10 @@ the findings file findings.md holds "- where: notes.py:64"
 
 ### [g22] A review mended keeps the next reply of the same reviewer in the findings file of its review folder
 - [r22] While a review folder of a batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply of a dispatch, when the driver mends a review of the batch with a slip in the reply, the reviews service shall keep a findings file in the review folder that holds a reply of the dispatch that follows the review brief and return a review that holds the reply.
+
+### [g23] A reply read in the findings form gives back the triage and the place of each of its review findings
+- [r23] While a reply conforms to the findings form, when a session reads the reply, the reviews service shall return the triage of every review finding in the reply and the place of every review finding in the reply.
+
+### [g24] A reply read outside the findings form is refused, naming every slip in it
+- [r24] While a reply does not conform to the findings form, if a session reads the reply, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.
 

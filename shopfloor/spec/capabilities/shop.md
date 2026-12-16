@@ -8,7 +8,6 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2, g28, r28, g21, r21, g3, r3]
-unbuilt: []
 ---
 
 # Shop
@@ -116,4 +115,7 @@ the tracked file `messaging/spec/index.md` holds:
 the tracked file `messaging/.shop/contexts.toml` holds:
   contexts = ["bounded-context/example.org/acme/messaging"]
 ```
+
+### [g33] The shop program runs one node of a batch's graph and gives a review reply's findings, and a context's paths name its backlog, delivery settings, plugin-version file and scratch folder
+- [r33] While this repository has a shop directory that holds a settings file and the shop directory holds a scratch folder, when the person locates the context folder of this repository, the shop service shall return the backlog, the settings file, the plugin version file of this repository and the scratch folder.
 

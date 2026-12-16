@@ -20,7 +20,8 @@ Send of the exit, which sets the run's outcome (r21). The route's refusal refuse
 the node runs that already ran, the outcome and cost of each (r8); a script command's `bad usage` fails the run as
 broken, never routed (decision 0115); a run whose request lacks a thing its entry operation takes is refused before any
 node runs, naming the operation and the thing (`requested`, r20); a run whose node runs all end with no exit is refused,
-naming each node run with no next request (`ended`, r22)."""
+naming each node run with no next request (`ended`, r22). A node run is run and logged by `ran_alone`, which
+langgraph_alone runs one graph node alone with (r39)."""
 import os
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 import uuid
@@ -123,11 +124,10 @@ def routed(operation, said, request, inputs, run):
                         "names": [n for e in errors for n in e.get("names") or []] or [operation]}}
 
 
-def once(node, request, because, inputs):
-    """One node run of `node`, taking the next request `request` (else the run's own), its binding run with the
-    request's things and the reply it follows (`because`), logged, then routed: the node run kept."""
+def ran_alone(node, request, because):
+    """(its id, its arguments, {agent, model, effort} it ran with, its reply) of a node run of `node` taking `request`,
+    its binding run with the request's things and the reply it follows (`because`), logged; never routed."""
     start = begun()
-    request = request or {"operation": node["operation"], **inputs}
     bound = node.get("invokes") or {}
     words, ran = arguments(node, request), {"agent": None, "model": None, "effort": None}
     if "script command" in bound:
@@ -141,15 +141,31 @@ def once(node, request, because, inputs):
         said = reply(None)
     ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])
     log_node_run(ident, node["operation"], request, said, start)
-    if said["outcome"] == "refused" and said["reason"] == BAD_USAGE:     # never routed (decision 0115)
-        way = {"refused": {"outcome": "broken", "reason": BAD_USAGE, "names": [node["operation"]]
-                           + [n for e in said["errors"] for n in e.get("names") or []]}}
-    else:
-        way = routed(node["operation"], said, request, inputs, ident)
-    return {"id": ident, "node": node["operation"], "request": request,
-            "follows": (because or {}).get("run"), "arguments": list(words),
-            **ran,
-            **{k: said[k] for k in ("outcome", "reason", "errors", "content", "cost")},
+    return ident, words, ran, said
+
+
+def kept_run(ident, node, request, because, words, ran, said):
+    """A node run as the run keeps it: its node, request, the run it follows, arguments, what it ran with and its
+    reply."""
+    return {"id": ident, "node": node["operation"], "request": request, "follows": (because or {}).get("run"),
+            "arguments": list(words), **ran, **{k: said[k] for k in ("outcome", "reason", "errors", "content", "cost")}}
+
+
+def unusable(node, said):
+    """The broken way of a node run whose script command's usage was bad (decision 0115), never routed; else None."""
+    if said["outcome"] == "refused" and said["reason"] == BAD_USAGE:
+        return {"refused": {"outcome": "broken", "reason": BAD_USAGE, "names": [node["operation"]]
+                            + [n for e in said["errors"] for n in e.get("names") or []]}}
+    return None
+
+
+def once(node, request, because, inputs):
+    """One node run of `node`, taking the next request `request` (else the run's own), run (`ran_alone`), then
+    routed: the node run kept."""
+    request = request or {"operation": node["operation"], **inputs}
+    ident, words, ran, said = ran_alone(node, request, because)
+    way = unusable(node, said) or routed(node["operation"], said, request, inputs, ident)
+    return {**kept_run(ident, node, request, because, words, ran, said),
             "requests": way.get("requests") or [], "ends": way.get("ends"), "refused": way.get("refused")}
 
 

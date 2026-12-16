@@ -44,6 +44,8 @@ object content kind of text
 
 object shop directory kind of file
   relations: holds → item | directive | quote | batch plan (many)
+  relations: holds → settings file (one)
+  relations: holds → scratch folder (one)
 
 object upgrade step
   attributes: release: 0.24.0 < 0.25.0 < 0.30.0 < 0.31.0 < 0.32.0 < 0.33.0 < 0.34.0
@@ -128,4 +130,6 @@ object instructions file kind of tracked file
   relations: holds → old program name (many)
 
 object old program name kind of text
+
+object scratch folder kind of file
 ```

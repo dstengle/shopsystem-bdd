@@ -948,6 +948,37 @@ $ shop work batch reviewed batch-34
 batch-34 review 1: 1 finding -> awaiting-merge; the pull request https://github.com/ex/ctx/pull/1 is ready for the person's merge
 ```
 
+#### `shop work batch findings`
+
+Reads a reviewer's reply on its own, with no batch to check it against: a reply in the findings form (the one `shop
+work batch reviewed` reads) prints each finding as `<triage>: <title> (<place>)`, and with `--json` returns each
+finding's grade, triage, title, item and place, with the verdict and the earlier findings' statuses. A reply outside
+the form is refused with the `reply outside the findings form` reason, naming the reply and every slip in it at once;
+a reply file that cannot be read is refused naming it.\
+Synopsis: `shop work batch findings --reply REPLY`
+
+```console
+$ shop work batch findings --reply reply.md
+fix now: abandon leaves the initiative started (src/b1.txt:1)
+observation: the message could name the initiative (-)
+```
+
+#### `shop work batch node`
+
+Runs one graph node of a batch's graph alone for the batch: the graph `shop work batch run` would run, kept in the
+batch's driver folder, run with `--node <operation>`. The node runs once, on the agent, agent model and agent effort
+its settings give it, and its node run is kept in the run log `node-runs.jsonl` of the driver folder. It is never
+routed, so nothing runs after it and the batch is not taken from a run that drives it. The response is `done` with the
+node run; an operation no node of the graph runs is refused, naming it. It needs LangGraph installed.\
+Synopsis: `shop work batch node --node NODE --request REQUEST`
+
+```console
+$ shop work batch node --node reviews.review --request batch-34
+batch-34 reviews.review: done
+node run reviews.review-3f9a1c2e: done, agent model opus, agent effort high
+run log: /home/me/notes/.shop/worktrees/batch-34-driver/node-runs.jsonl
+```
+
 #### `shop work batch reopen`
 
 Takes a batch that is `awaiting-merge` back to `building` with the person's comment on its pull request, saved as a
@@ -1043,7 +1074,9 @@ relative folder and `code` a list of relative folders; one out of that form is r
 is the one `--context-folder` names, else the nearest folder at or above `--root` that holds a layout file or
 `spec/index.md`; every command's `--root` defaults to that folder of the current directory. A shop folder whose shop
 file `shop.toml` lists context folders while it holds no layout file and no `spec/index.md` is refused, naming the shop
-file: its bounded contexts are in the folders `shop work locate contexts` prints.\
+file: its bounded contexts are in the folders `shop work locate contexts` prints. After them come four paths of the
+shop folder: its backlog, its delivery settings file `delivery.toml`, the file of the plugin version it was last
+upgraded to, and the scratch folder the plugin keeps files in only while it works.\
 Synopsis: `shop work context paths [--context-folder FOLDER]`
 
 ```console
@@ -1053,6 +1086,10 @@ features: /home/me/notes/features
 tests: /home/me/notes/tests
 code: /home/me/notes/scripts
 shop: /home/me/notes/.shop
+backlog: /home/me/notes/.shop/backlog
+delivery: /home/me/notes/.shop/delivery.toml
+plugin-version: /home/me/notes/.shop/plugin-version
+scratch: /home/me/notes/.shop/scratch
 ```
 
 #### `shop work locate contexts`

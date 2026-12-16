@@ -87,3 +87,4 @@ module: upgrades
 - **old program name** (noun) → object old program name. The old name of a program of the plugin, `work`, `spec`, `model`, `measure`, `migrate`, `tools` or `features`, by which a line of an instructions file runs it with a subcommand `shop` has, in place of `shop <name>`, the line being no output a program printed. Plural: old program names.
 - **`/tutorial`** (proper noun) → object /tutorial. The SessionStart hook's other next step in a repository with no shop directory: what the person types to be walked through the tutorial.
 - **status gate** (noun) → object status gate. A line of a tracked file that runs the program `shop` and reads its exit, as one before `&&`, in an `if` or in a CI step. Plural: status gates.
+- **scratch folder** (noun) → object scratch folder. The folder `.shop/scratch/` of a repository, where the plugin writes files it keeps only while it works and never commits. Plural: scratch folders.

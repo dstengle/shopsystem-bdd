@@ -360,6 +360,7 @@ service specification
   operation start(graph, shared referent) by the person  outcomes: done
   operation renew graph(shipped graph, audit (flag))  outcomes: done | failed → the stale shipped graph
   operation derive(aggregate)  outcomes: returned → every derived requirement | refused: aggregate outside the domain model
+  operation start node(graph node, request) by the person  outcomes: done
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)

@@ -366,3 +366,19 @@ Feature: Graph runner
     Then the graph runner keeps the node run n2
     And the graph node g2 has the node run n2
     And the node run n2 has the agent model a3
+
+  @g39 @r39
+  Scenario: One graph node is run alone for a request, its node run kept in a run log with the agent model and the agent effort it ran on
+    Given a graph node g1
+    And a request r1
+    And a node run n1
+    And a run log r2
+    When the specification service runs the graph node g1 for the request r1
+    Then the graph node g1 has the node run n1
+    And the graph runner keeps the run log r2
+    And the run log r2 holds the node run n1
+    And the graph runner keeps the agent model a1
+    And the node run n1 has the agent model a1
+    And the graph runner keeps the agent effort a2
+    And the node run n1 has the agent effort a2
+    And the graph runner completes the request r1

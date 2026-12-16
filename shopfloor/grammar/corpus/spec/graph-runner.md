@@ -406,3 +406,22 @@ shall [x11: service the specification service (constant), x12: service the graph
     of(x6, x13)
     keep(e2, subject: x12, object: x13)
 ```
+
+## r39
+From: i1658 r39.
+
+```reading
+When the specification service runs a graph node for a request, the graph runner shall keep a run log that holds a node run of the graph node, keep an agent model of the node run, keep an agent effort of the node run and complete the request.
+shall [x1: service the specification service (constant), x4: service the graph runner (constant)]
+  when [x2: graph node, x3: request]
+    request(e1, graph runner.run node, subject: x1, object: x2, for: x3)
+  response [x5: run log, x6: node run, x7: agent model, x8: agent effort]
+    of(x6, x2)
+    in(x6, x5)
+    keep(e2, subject: x4, object: x5)
+    of(x7, x6)
+    keep(e3, subject: x4, object: x7)
+    of(x8, x6)
+    keep(e4, subject: x4, object: x8)
+    complete(e5, subject: x4, object: x3)
+```

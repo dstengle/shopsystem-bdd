@@ -151,6 +151,19 @@ def findings(text, slip, numbered):
     return out
 
 
+def reply(text, slip):
+    """(verdict, findings, earlier) of a reply read in the findings form alone, with no batch to check it against:
+    its sections, its verdict, its findings and its earlier findings' statuses (review-guarantees r19, r23)."""
+    found = sections(text, slip)
+    verdict = found.get("Verdict", "").strip()
+    if not verdict:
+        slip("## Verdict is missing or empty")
+    if "Findings" not in found:
+        slip("## Findings is missing (write `None.` under it when there are none)")
+    return (verdict, findings(found.get("Findings", "None."), slip, numbered=False),
+            earlier(found.get("Earlier findings", ""), slip))
+
+
 def earlier(text, slip):
     """{f<m>: its status, as said} of the `## Earlier findings` section `text`; a finding whose line is out of the
     form answered with none, so that its line is the one slip of it."""
