@@ -199,6 +199,21 @@ def request(root, title, asker, ask_text, sources, thread, raised_for=None, to=N
     return name, url
 
 
+def link_thread(root, ident, thread):
+    """Name the job-thread request `ident` is part of, its `part_of` (context-requests r63): a request kept with none
+    (raised before r62 refused one) is then part of a job-thread, which spec check's v17 reads (checking r220). A
+    thread that is no `job-thread/<name>` is refused, naming the job-thread."""
+    thread = (thread or "").strip()
+    if not re.fullmatch(r"job-thread/\S+", thread):
+        raise Refused("work link request: %r is no job-thread; name one as job-thread/<name>" % thread)
+
+    def edit(text):
+        if field(text, "part_of") is not None:
+            return with_field(text, "part_of", thread)
+        return re.sub(r"(?m)^status:", "part_of: %s\nstatus:" % thread, text, count=1)
+    _change(root, ident, "link request", edit)
+
+
 def ask(root, ident, number, question):
     """Write the next question, on line `number`, as `<n>. line <number>: <question>` (r20); the asker's turn refuses it."""
     def edit(text):

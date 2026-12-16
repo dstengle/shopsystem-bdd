@@ -3,7 +3,8 @@ a `work_queue_world.local` that takes only a step of its group (`mine`). The wor
 written at the When: its index, whose id is the request's upstream (this bounded context), and the context request the
 given block holds: its frontmatter as `work sync` takes one in, naming its issue and asked_as and no part_of, source or
 raised_for, under the sections `work sync` writes. The When runs `spec check`; the Then reads that no row under
-`v17` names the request, and that the request was read (no file problem names it)."""
+`v17` names the request, and that the request was read (no file problem names it). Its r220 scenario (i1662), with
+no given block: a request this context raised as part of the job-thread j1, with no origin and raised for no request."""
 import re
 import sys
 from pathlib import Path
@@ -11,9 +12,13 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUP = "g218"
+GROUPS = ("g218", "g220")
 STATE = "taken_in"
-INDEX = ("---\nid: %s\nkind: bounded-context\ntitle: Upstream\nlanguage: codified-2\nimports: []\n---\n\n"
+# r220 (i1662): a request this context raised as part of a job-thread, with no origin and raised for no request
+THREADED = ("---\nid: request/missingmass.io/shopsystem/shopsystem-bdd/q1\nkind: request\nasker: internal\n"
+            "upstream: bounded-context/missingmass.io/shopsystem/shopsystem-bdd\npart_of: job-thread/example.org/prod/j1\n"
+            "status: open\nturn: upstream\n---\n")
+INDEX =("---\nid: %s\nkind: bounded-context\ntitle: Upstream\nlanguage: codified-2\nimports: []\n---\n\n"
          "# Upstream\n\nA context another context asks on its thread.\n")
 BODY = "\n# Q1\n\n## Ask\n\n## Lines\n\n## Questions\n\n## Answers\n\n## Outcomes\n\n## Resolution\n\n## Comments\n"
 
@@ -25,7 +30,7 @@ def _module(stem):
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "checking" and GROUP in found.tags
+    return found is not None and Path(found.feature.filename).stem == "checking" and set(GROUPS) & set(found.tags)
 
 
 def given_request(step):
@@ -44,8 +49,8 @@ def given(step):
 def runs(step):
     if not mine(step) or step.term != "`spec check`":
         return False
-    world = step.context[STATE]
     lay = layout.located(step.repo)
+    world = step.context.setdefault(STATE, {"path": lay.relative(lay.requests / "q1.md"), "text": THREADED})
     lay.spec.mkdir(parents=True, exist_ok=True)
     upstream = re.search(r"(?m)^upstream: (\S+)$", world["text"]).group(1)
     lay.index.write_text(INDEX % upstream)
