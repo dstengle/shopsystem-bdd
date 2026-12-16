@@ -38,6 +38,11 @@ actors = ["the product owner"]
 statement = "When a screen's look or flow is to be decided, the product owner wants two or three sound options put to them, each with its reason, so they can pick one knowing what each gives up."
 needs = []
 
+[jobs."say-what-feels-wrong-once"]
+actors = ["the product owner"]
+statement = "When something in the product feels wrong to them, the product owner wants to say it once in their own words, so they can trust it is put right and stays right without saying it again."
+needs = []
+
 [features."see-the-current-batch"]
 serves = ["see-where-the-work-stands"]
 use_cases = []
