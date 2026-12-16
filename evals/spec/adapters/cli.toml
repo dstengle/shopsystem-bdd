@@ -1,2 +1,2 @@
 [unexposed]
-operations = ["evaluations.compare"]
+operations = ["evaluations.compare", "evaluations.run", "shop program.run"]

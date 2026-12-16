@@ -140,3 +140,203 @@ Feature: Evaluations
     And the evaluation e1 has the baseline b1
     When the person compares the variation v1 with the baseline b1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
+
+  @g8 @r8
+  Scenario: An evaluation run runs the batch of every attempt through the shop program
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And the attempt a1 exceeds no spend limit
+    When the person runs the evaluation e1
+    Then the shop program runs the batch b1
+    And the attempt a1 has the batch b1
+
+  @g9 @r9
+  Scenario: The cost, tokens, session and duration of an attempt come from the node runs of its run log
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a batch b1
+    And the attempt a1 has the batch b1
+    And a run log r1
+    And the batch b1 has the run log r1
+    And a node run n1
+    And the run log r1 holds the node run n1
+    And a cost c1
+    And the node run n1 has the cost c1
+    And a session s1
+    And the node run n1 has the session s1
+    And a duration d1
+    And the node run n1 has the duration d1
+    And a token t1
+    And the node run n1 has the token t1
+    When the person runs the evaluation e1
+    Then the attempt a1 holds the cost c1
+    And the evaluations service keeps the cost c1
+    And the attempt a1 holds the token t1
+    And the evaluations service keeps the token t1
+    And the attempt a1 holds the session s1
+    And the evaluations service keeps the session s1
+    And the attempt a1 holds the duration d1
+    And the evaluations service keeps the duration d1
+
+  @g11 @r11
+  Scenario: A run is refused where the shop program misses its toolchain, naming it
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a toolchain t1
+    And the attempt a1 has the toolchain t1
+    And the presence of the toolchain t1 is `missing`
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the toolchain t1
+
+  @g12 @r12
+  Scenario: A killed agent is counted at its whole budget
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And an agent process a2
+    And the ending of the agent process a2 is `killed`
+    And the attempt a1 has the agent process a2
+    And a budget b1
+    And the agent process a2 has the budget b1
+    When the person runs the evaluation e1
+    Then the attempt a1 holds the budget b1
+    And the evaluations service keeps the budget b1
+
+  @g13 @r13
+  Scenario: An attempt that would pass the spend limit is not started
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And the attempt a1 has no try
+    And a spend limit s1
+    And the evaluation e1 has the spend limit s1
+    And the attempt a1 exceeds the spend limit s1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the state of the attempt a1 to `not run`
+
+  @g14 @r14
+  Scenario: An attempt whose provider failed once is run again
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a try t1
+    And the attempt a1 has the try t1
+    And the provider of the try t1 is `failed`
+    When the person runs the evaluation e1
+    Then the shop program runs the batch b1
+    And the attempt a1 has the batch b1
+
+  @g15 @r15
+  Scenario: An attempt whose provider failed twice is not run
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a try t1
+    And the provider of the try t1 is `failed`
+    And the attempt a1 has the try t1
+    And a try t2
+    And the provider of the try t2 is `failed`
+    And the attempt a1 has the try t2
+    And no try of the attempt a1 whose provider is `answered` exists
+    When the person runs the evaluation e1
+    Then the evaluations service sets the state of the attempt a1 to `not run`
+
+  @g16 @r16
+  Scenario: A run that differs from the plan it began with is refused, naming what differs
+    Given a plan p1
+    And an evaluation e1
+    And the evaluation e1 has the plan p1
+    And a difference d1
+    And the plan p1 has the difference d1
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the difference d1
+
+  @g17 @r17
+  Scenario: An attempt past its time limit is broken
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a time limit t1
+    And the standard task s1 has the time limit t1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a try t2
+    And the provider of the try t2 is `answered`
+    And the attempt a1 has the try t2
+    And the attempt a1 exceeds the time limit t1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the state of the attempt a1 to `broken`
+
+  @g18 @r18
+  Scenario: An attempt that asks where no question is due fails
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the standard task s1 calls for no question
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a question q1
+    And the attempt a1 has the question q1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the result of the attempt a1 to `not passed`
+
+  @g19 @r19
+  Scenario: An attempt whose transcript reaches outside its checkout is broken, naming the transcript
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a try t1
+    And the provider of the try t1 is `answered`
+    And the attempt a1 has the try t1
+    And a transcript t2
+    And the attempt a1 has the transcript t2
+    And a checkout c1
+    And the attempt a1 has the checkout c1
+    And the transcript t2 escapes the checkout c1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the state of the attempt a1 to `broken`
+    And the evaluations service names the transcript t2
+
+  @g20 @r20
+  Scenario: An attempt that asks nothing where no question is due passes when it meets the hidden check
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the standard task s1 calls for no question
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And the attempt a1 has no question
+    And a hidden check h1
+    And the standard task s1 has the hidden check h1
+    And the attempt a1 meets the hidden check h1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the result of the attempt a1 to `passed`
+
+  @g21 @r21
+  Scenario: An attempt of a task that calls for a question passes when it meets the hidden check
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a question q1
+    And the standard task s1 calls for the question q1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a hidden check h1
+    And the standard task s1 has the hidden check h1
+    And the attempt a1 meets the hidden check h1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the result of the attempt a1 to `passed`
+
+  @g22 @r22
+  Scenario: An attempt that meets no hidden check fails
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And the attempt a1 meets no hidden check
+    When the person runs the evaluation e1
+    Then the evaluations service sets the result of the attempt a1 to `not passed`
