@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i5 | running | messaging/batch-6-i5 |
+| t1 | i5 | done | messaging/batch-6-i5 |
 
 ## Plan
 
