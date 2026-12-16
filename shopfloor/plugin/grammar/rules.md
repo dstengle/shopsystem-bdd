@@ -255,19 +255,19 @@ a record is about something that is not standing
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r222, checking#r223
 - Fails on:
 
   ```prolog
-  about("r","i").
-  node("i","initiative").
+  about("r","q").
+  node("q","request").
   ```
 
 - Passes on:
 
   ```prolog
-  about("r","b3").
-  held("b3").
+  about("r","i1").
+  old_initiative("i1").
   ```
 
 ## v11
@@ -910,7 +910,7 @@ a request that is part of no job-thread, cites no origin and is raised for no re
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r218, checking#r220
+- Cited by: checking#r218, checking#r220, checking#r221
 - Fails on:
 
   ```prolog
@@ -2327,7 +2327,7 @@ an item older than the records policy cites a record in its `source:` (history, 
 
 ## v_p0
 
-a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `migrate upgrade`
+a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade`
 
 - Purpose: Every spec file is in the current controlled language, so every line can be parsed, checked and tested.
 - Since: b123

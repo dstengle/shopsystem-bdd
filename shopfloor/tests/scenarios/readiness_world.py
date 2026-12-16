@@ -115,9 +115,11 @@ def codify(step, old=False):
     (spec / "capabilities" / "legacy.md").unlink()
     index = spec / "index.md"
     index.write_text(re.sub(r"(?m)^id: .*$", "id: bounded-context/ex.com/prod/ctx", index.read_text(), count=1))
-    if old:
+    if old:     # a Given that the capability has no language: no `language:` line at all (i1665)
         path = spec / "capabilities" / ("%s.md" % CAPABILITY)
-        path.write_text(path.read_text().replace("language: codified-2", "language: codified-1"))
+        bare = step.context.get("languageless")
+        path.write_text(path.read_text().replace("language: codified-2\n" if bare else "language: codified-2",
+                                                 "" if bare else "language: codified-1"))
     step.context["codified"] = True
 
 

@@ -206,7 +206,6 @@ module: specification
 - **describe** (verb, action) → operation specification.describe. Forms: describes, described. Frame: <actor> describes <catalogue entry>.
 - **node** (noun) → object node. A thing of the design model that `spec` gives an id, such as a capability, a requirement or a design-decision.
 - **denote** (verb, state) → relation text.denotes. A text is the id of a node, an item or a batch that this repository holds. Forms: denotes, denoted. Frame: <text> denotes <to>.
-- **concern** (verb, state) → relation record.concerns. A record concerns the node, the item or the batch that it is kept about. Forms: concerns, concerned. Frame: <record> concerns <to>.
 - **design** (noun) → object design. A folder `.shop/records/<date>-<topic>/` whose `design.md` says how a piece of work is to be built and which holds the plans that carry the design out.
 - **plan** (noun) → object plan. A file `plan-<k>.md` in the folder of its design: the tasks that carry out the design.
 - **file** (verb, action) → operation records.file design. Forms: files, filed. Frame: <actor> files <design>.
@@ -273,7 +272,6 @@ module: specification
 - **feature** (noun) → object feature. The generated file `features/<capability>.feature`, one scenario for each requirement group.
 - **scenario** (noun) → object scenario. A Gherkin scenario in `features/<capability>.feature`, generated from one requirement group, passing when the one test that binds it passes. Not: test case.
 - **test** (noun) → object test. One test of the repository's suite, a scenario's or a script's, by its pytest id.
-- **record** (noun) → object record. A file under `.shop/records/` whose frontmatter id has a record kind. Not: log entry.
 - **rule** (noun) → object rule. A relation of `scripts/model.lp`, with its code and its plain label: a violation's or a warning's. Redefines: spec.
 - **logical form** (noun) → object logical form. What a requirement means, as referents, atoms and boxes, printed by `model parse --form`.
 - **id** (noun) → object id. The `id` field of a file's frontmatter.
@@ -429,7 +427,6 @@ module: specification
 - **indefinite article** (noun) → object indefinite article. "a" or "an" before a noun, "an" before a word that begins with a vowel sound, as in "an item" and "a batch".
 - **agree** (verb, state) → relation indefinite article.agrees with. An indefinite article is the one the word after it takes, as "an" before "item". Forms: agrees, agreed. Frame: <indefinite article> agrees with <word>.
 - **determiner** (noun) → object determiner. The word before the noun of a noun phrase that says which or how many things it names, as "a", "the", "this", "every" or "no". Plural: determiners.
-- **exceed** (verb, state) → relation record.exceeds. A record exceeds the file name limit when the name of its file, its date, its slug from the title or the slug the request gives, and `.md`, is longer than the file name limit. Forms: exceeds, exceeded. Frame: <record> exceeds <file name limit>.
 - **exceed** (verb, state) → relation design.exceeds. A design exceeds the file name limit when the name of its folder, its date and its slug from the title or the slug the request gives, is longer than the file name limit. Forms: exceeds, exceeded. Frame: <design> exceeds <file name limit>.
 - **agent tool** (noun) → object agent tool. A tool a node binding grants the plugin agent its node runs headless, as Read, Grep or a shell tool such as grep, sed -n or head. Plural: agent tools.
 - **effect** (attribute) → attribute agent tool.effect. Whether an agent tool only reads files, read-only, or writes, moves or deletes a file or reaches the network, writing.
@@ -535,3 +532,7 @@ module: specification
 - **mark** (verb, action) → operation product.mark. The person marks a product feature for implementation: each ready item that moves it forward may be built (decision 0213). Forms: marks, marked. Frame: <actor> marks <product feature>.
 - **unmark** (verb, action) → operation product.unmark. The person takes back the mark of a product feature, so that no ready item is built for it alone. Forms: unmarks, unmarked. Frame: <actor> unmarks <product feature>.
 - **start** (verb, action) → operation specification.start node. The person has one graph node of a graph run alone by the graph runner, for a request of its operation. Forms: starts, started. Frame: the person starts <graph node> for <request>. Redefines: request.
+- **record** (noun) → object record. A file under `.shop/records/` whose frontmatter id has a record kind. Not: log entry.
+- **concern** (verb, state) → relation record.concerns. A record concerns the node, the item, the batch or the initiative that it is kept about. Forms: concerns, concerned. Frame: <record> concerns <to>.
+- **exceed** (verb, state) → relation record.exceeds. A record exceeds the file name limit when the name of its file, its date, its slug from the title or the slug the request gives, and `.md`, is longer than the file name limit. Forms: exceeds, exceeded. Frame: <record> exceeds <file name limit>.
+- **restate** (verb, state) → relation requirement group.restates. A requirement group names under its `Restates:` the requirement id, with `@0.29`, of a requirement of release 0.29.0 that the requirements of the group say again. Forms: restates, restated. Frame: <requirement group> restates <requirement id>.

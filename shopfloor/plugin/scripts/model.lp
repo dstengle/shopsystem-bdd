@@ -75,6 +75,7 @@
 #defined cites_record/2.          % cites_record(I, R): item I's source: names the record R
 #defined new_item/1.              % new_item(I): item I came after the records policy
 #defined held/1.                  % held(X): X is an item or a batch whose file this repository holds (shop_ids)
+#defined old_initiative/1.        % old_initiative(X): X is the id of an initiative of the old system's frozen queue
 % the codified spec (C3, C5-C7, C26, C28)
 #defined member_of/2.             % member_of(Q, G): requirement Q is a statement of group G
 #defined generates/2.             % generates(G, S): scenario S is generated from group G
@@ -204,10 +205,12 @@ label("v10b", "a record is about nothing").
 % pass v10b: node("r","design"). about("r","c"). node("c","capability").
 v10b(R)    :- node(R, K), record(K), not has_about(R).
 label("v10c", "a record is about something that is not standing").
-% fail v10c: about("r","i"). node("i","initiative").
+% fail v10c: about("r","b9").
+% fail v10c: about("r","q"). node("q","request").
 % pass v10c: about("r","c"). node("c","capability").
 % pass v10c: about("r","b3"). held("b3").
-v10c(R)    :- about(R, A), not is_standing(A), not held(A).
+% pass v10c: about("r","i1"). old_initiative("i1").
+v10c(R)    :- about(R, A), not is_standing(A), not held(A), not old_initiative(A).   % checking r222, r223 (i1667)
 
 label("v11", "a capability without exactly one narrator").
 % fail v11: node("c","capability").
@@ -664,7 +667,7 @@ w_r1(I, R)    :- cites_record(I, R), not new_item(I).
 
 % ---------------------------------------------------------------- the parse (C2, C25)
 % Every file of the spec is codified (§13.4): the 0.29 reader is gone, so `migrate upgrade` converts one that is not.
-label("v_p0", "a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `migrate upgrade`").
+label("v_p0", "a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade`").
 % fail v_p0: uncodified("spec/index.md").
 % pass v_p0: codified("c").
 v_p0(F)      :- uncodified(F).

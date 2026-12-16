@@ -7,6 +7,7 @@ import re
 import backlog_forms
 import backlog_graph
 import backlog_relied
+import backlog_restating
 import backlog_serves
 from backlog_section import SECTION, Blocks, Group, read, render
 
@@ -41,7 +42,9 @@ def renumber(root, item, taken):
                  imports=blocks.imports, retirements=blocks.retirements)
     for block in blocks:
         cap = _spec_of(root, block.capability, blocks)
-        used = {g.id for g in cap.groups} | {r.id for g in cap.groups for r in g.requirements}
+        # a group of the item with the id of a group of no requirement fills it, so keeps its id (i1665)
+        used = ({g.id for g in cap.groups} - backlog_restating.filling(cap)) | {
+            r.id for g in cap.groups for r in g.requirements}
         used |= {r for r in cap.retired if re.fullmatch(r"[gr][1-9]\d*", r)} | taken.get(block.capability, set())
         seen = used | {g.id for g in block.groups} | {r for g in block.groups for r, _ in g.requirements}
 

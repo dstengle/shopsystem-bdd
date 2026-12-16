@@ -151,7 +151,7 @@ Every line of the spec is parsed in the context's grammar. A line that does not 
 
 | code | `shop spec rules` says | when it fires |
 |---|---|---|
-| `v_p0` | a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `shop migrate upgrade` | Run `shop migrate upgrade`, then reword what it reports. See [upgrading](../upgrading.md). |
+| `v_p0` | a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade` | A capability with no `language:` line (as the 1.0.0 upgrade leaves one) or in `codified-1`: recodify it in an item with `shop work line <item> --recodify <capability>`, then draft each scaffold group's line with `--retires <capability>#r<n>@0.29`, which goes into the group that restates the id. Any other file: run `shop migrate upgrade`. See [upgrading](../upgrading.md). |
 | `v_p1` | a requirement does not parse | Run `shop spec parse "<line>"`: it shows where the parse stopped and the words that may follow. Reword the line under a new id. |
 | `v_p2` | a requirement parses to more than one tree | The line can be read two ways. Reword it until `shop spec parse` prints one tree. |
 | `v_p3` | a line of a group's given block does not parse in the step grammar | Reword the given line in the vocabulary's words. |
@@ -237,7 +237,7 @@ See [adapter contracts](adapters.md).
 |---|---|---|
 | `v10a` | a source that is not an origin | A `source:` must name an observation, a measurement or a review finding. |
 | `v10b` | a record is about nothing | Add `about:`. `shop work record` writes it (default: the bounded context). |
-| `v10c` | a record is about something that is not standing | Point `about:` at the context, a capability or a decision. |
+| `v10c` | a record is about something that is not standing | Point `about:` at the context, a capability or a decision. A record or an observation about an item or a batch this repository holds, or about an initiative of the old system (`initiative/<path>/i<n>`, brought from plugin 0.30's queue), passes. |
 | `v3` | a request's resolution names something that is not a requirement of the spec | Name requirement ids (`<capability>#r<n>`) in the resolution, never scenarios. A request this context asked of another names the upstream's ids, which this spec does not hold: `v3` does not look them up. |
 | `v17` | a request that is part of no job-thread, cites no origin and is raised for no request | Give the request the origin it came from. Requests written by `shop work request` have one, and a request `shop work sync` takes in from another context cites the issue it was asked on. |
 | `v18d` | an id of a kind kept in .shop/work/ with another context's path, other than the request a request is raised for | Remove the reference to another context's frozen work. |

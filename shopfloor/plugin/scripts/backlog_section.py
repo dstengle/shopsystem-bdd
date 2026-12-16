@@ -276,11 +276,13 @@ def read(item, rel):
     return reader.blocks
 
 
-def capability_file(root, capability):
+def capability_file(root, capability, bare=False):
     """spec/capabilities/<capability>.md of `root`; refused when there is none, or it is not codified (D4), naming
-    the item that holds it as a new capability and its batch, when one does (b450)."""
+    the item that holds it as a new capability and its batch, when one does (b450); with `bare`, one with no
+    `language:` taken, as the 1.0.0 upgrade left one, which the item recodifies (i1665)."""
     path = layout.located(root).capability(capability)
-    if "/" in capability or capability in (UNIVERSAL, INDEX) or not spec_read.codified(path):
+    markers = (*spec_read.MARKERS, "") if bare else spec_read.MARKERS
+    if "/" in capability or capability in (UNIVERSAL, INDEX) or not spec_read.codified(path, markers):
         new = "" if path.exists() else "; a new one is given to an item with `shop work line <item> --capability %s`" % (
             capability)
         holders = [] if path.exists() else __import__("backlog_retract").holders(root, capability)

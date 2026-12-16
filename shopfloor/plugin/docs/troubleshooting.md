@@ -346,13 +346,18 @@ The session's commands refuse the file, generating the features and checking the
 
 ```text
 features: spec/capabilities/notes.md says `language: codified-1`: run `migrate upgrade`
-v_p0  a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `migrate upgrade`  (1)
+v_p0  a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade`  (1)
     spec/capabilities/notes.md
 ```
 
 Plugin 0.33 and later read only `codified-2`. Type "Upgrade this repository to the new plugin": the session shows the
 pending steps and applies them once you type yes. [Upgrading](upgrading.md) walks through the lines it asks you to
 reword.
+
+A capability that the 1.0.0 upgrade left with no `language:` line, its groups `### [g<n>] r<n>@0.29` with a
+`Restates:` line and no requirement, has no step pending. Recodify it in an item, `shop work line <item> --recodify
+notes`, then draft each group's line with `shop work line <item> --retires notes#r<n>@0.29 "<line>"`: the line goes
+into the group that restates the id.
 
 ## A line still says "runs" (0.38.0)
 
