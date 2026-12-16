@@ -22,9 +22,9 @@ def kept(step, rel):
 
 def _contract(step, tag):
     """The adapter contract holds the item's table once (g10, g13), or the table of `notes.pin` written from the model
-    (g12)."""
+    (g77)."""
     text = "\n".join(kept(step, M.CONTRACT))
-    if tag == "g12":
+    if tag == "g77":
         assert text.count('[operations."notes.pin"]') == 1, text
         assert 'command = "notes pin"' in text and '[operations."notes.pin".parameters]' in text, text
     else:
@@ -39,6 +39,17 @@ def _withheld(step, tag):
     text = "\n".join(kept(step, M.CONTRACT))
     assert '[operations."%s"' % M.OPERATION not in text, text
     assert re.search(r'(?ms)^\[unexposed\].*"%s"' % re.escape(M.OPERATION), text), text
+
+
+def _untabled(step, tag):
+    """In a context with no command line (g78): the apply done, no adapter contract of the specification holds a table
+    of `notes.pin`, the other operations' tables kept."""
+    w = world(step)
+    assert w["response"].outcome == "done", (step.text, w["response"])
+    for contract in (w["tree"] / M.CONTRACT).parent.glob("*.toml"):
+        text = contract.read_text()
+        assert '"notes.pin"' not in text, (contract.name, text)
+    assert '[operations."%s"]' % M.OPERATION in (w["tree"] / M.CONTRACT).read_text()
 
 
 def _restated(step, tag):
@@ -99,6 +110,7 @@ def _module(step, tag):
 # things (a keep's object alone, its subject re-keyed to its program): what it reads.
 THENS = {(True, "keep", "adapter contract"): lambda step, tag: kept(step, M.CONTRACT),
          (False, "keep", "operation table"): _withheld,
+         (False, "keep", "adapter contract"): _untabled,
          (True, "has", ("operation", "operation table")): _contract,
          (True, "holds", ("adapter contract", "operation table")): _contract,
          (True, "holds", ("model", "model line")): _restated,      # "this domain model"
