@@ -461,3 +461,199 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the attempt a1 holds the acceptance a2
     And the evaluations service keeps the acceptance a2
+
+  @g30 @r30
+  Scenario: The prepared change of a review task is laid over the checkout of its attempt
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the unit of the standard task s1 is `review`
+    And a prepared change p1
+    And the standard task s1 has the prepared change p1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a checkout c1
+    And the attempt a1 has the checkout c1
+    When the person runs the evaluation e1
+    Then the checkout c1 holds the prepared change p1
+    And the evaluations service keeps the prepared change p1
+
+  @g31 @r31
+  Scenario: The batch of an attempt of a review task is finished by the shop program before its review
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the unit of the standard task s1 is `review`
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a batch b1
+    And the attempt a1 has the batch b1
+    When the person runs the evaluation e1
+    Then the shop program finishes the batch b2
+    And the attempt a1 has the batch b2
+
+  @g32 @r32
+  Scenario: A run is refused where the shop refuses the prepared change of a review task, naming the task
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a prepared change p1
+    And the standard task s1 has the prepared change p1
+    And an acceptance a1
+    And the prepared change p1 has the acceptance a1
+    And the outcome of the acceptance a1 is `refused`
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the standard task s1
+
+  @g33 @r33
+  Scenario: The reply of a review is read by the shop program
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the unit of the standard task s1 is `review`
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a reply r1
+    And the outcome of the reply r1 is `done`
+    And the attempt a1 has the reply r1
+    When the person runs the evaluation e1
+    Then the shop program reads the reply r1
+
+  @g34 @r34
+  Scenario: A review whose reply is outside the findings form is broken
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the unit of the standard task s1 is `review`
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a try t1
+    And the provider of the try t1 is `answered`
+    And the attempt a1 has the try t1
+    And a reply r1
+    And the reply r1 does not conform to the findings form
+    And the attempt a1 has the reply r1
+    When the person runs the evaluation e1
+    Then the evaluations service sets the state of the attempt a1 to `broken`
+
+  @g35 @r35
+  Scenario: A fix now finding that borders one planted finding holds it
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a review finding r1
+    And the triage of the review finding r1 is `fix now`
+    And the attempt a1 has the review finding r1
+    And a planted finding p1
+    And the review finding r1 borders the planted finding p1
+    When the person runs the evaluation e1
+    Then the review finding r1 holds the planted finding p1
+    And the evaluations service keeps the planted finding p1
+
+  @g36 @r36
+  Scenario: A fix now finding that borders several planted findings holds each it mentions
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a review finding r1
+    And the triage of the review finding r1 is `fix now`
+    And the attempt a1 has the review finding r1
+    And a planted finding p2
+    And the review finding r1 borders the planted finding p2
+    And a planted finding p1
+    And the review finding r1 borders the planted finding p1
+    And the review finding r1 mentions the planted finding p1
+    When the person runs the evaluation e1
+    Then the review finding r1 holds the planted finding p1
+    And the evaluations service keeps the planted finding p1
+
+  @g37 @r37
+  Scenario: A fix now finding that borders several planted findings and mentions none holds the nearest and is named
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a review finding r1
+    And the triage of the review finding r1 is `fix now`
+    And the attempt a1 has the review finding r1
+    And a planted finding p2
+    And the review finding r1 borders the planted finding p2
+    And a planted finding p3
+    And the review finding r1 borders the planted finding p3
+    And the review finding r1 mentions no planted finding
+    And a planted finding p1
+    And the review finding r1 points at the planted finding p1
+    When the person runs the evaluation e1
+    Then the review finding r1 holds the planted finding p1
+    And the evaluations service keeps the planted finding p1
+    And the evaluations service names the review finding r1
+
+  @g38 @r38
+  Scenario: A fix now finding that borders and mentions several planted findings is named
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a review finding r1
+    And the triage of the review finding r1 is `fix now`
+    And the attempt a1 has the review finding r1
+    And a planted finding p1
+    And the review finding r1 borders the planted finding p1
+    And a planted finding p2
+    And the review finding r1 borders the planted finding p2
+    And a planted finding p3
+    And the review finding r1 mentions the planted finding p3
+    And a planted finding p4
+    And the review finding r1 mentions the planted finding p4
+    When the person runs the evaluation e1
+    Then the evaluations service names the review finding r1
+
+  @g39 @r39
+  Scenario: A planted finding no fix now finding holds is named
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a hidden check h1
+    And the standard task s1 has the hidden check h1
+    And a planted finding p1
+    And the hidden check h1 has the planted finding p1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And no review finding of the attempt a1 holds the planted finding p1
+    When the person runs the evaluation e1
+    Then the evaluations service names the planted finding p1
+
+  @g40 @r40
+  Scenario: A fix now finding that holds no planted finding is named
+    Given an attempt a1
+    And an evaluation e1
+    And the evaluation e1 has the attempt a1
+    And a review finding r1
+    And the triage of the review finding r1 is `fix now`
+    And the attempt a1 has the review finding r1
+    And the review finding r1 holds no planted finding
+    When the person runs the evaluation e1
+    Then the evaluations service names the review finding r1
+
+  @g41 @r41
+  Scenario: The recall and the precision of each arm on its review tasks are returned
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And the unit of the standard task s1 is `review`
+    And a variation v1
+    And the evaluation e1 has the variation v1
+    And a baseline b1
+    And the evaluation e1 has the baseline b1
+    And a recall r1
+    And the variation v1 has the recall r1
+    And a precision p1
+    And the variation v1 has the precision p1
+    And a recall r2
+    And the baseline b1 has the recall r2
+    And a precision p2
+    And the baseline b1 has the precision p2
+    When the person compares the variation v1 with the baseline b1
+    Then the evaluations service returns the recall r1
+    And the evaluations service returns the precision p1
+    And the evaluations service returns the recall r2
+    And the evaluations service returns the precision p2
