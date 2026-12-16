@@ -15,3 +15,8 @@ imports: [base, request]
 | module | kind | capabilities |
 |---|---|---|
 | evaluations | module | evaluations |
+
+## Upstreams
+
+- bounded-context/missingmass.io/shopsystem/shopsystem-bdd: the shop program, which runs a batch's graph and keeps its run log, github: dstengle/shopsystem-bdd
+
