@@ -7,3 +7,9 @@ imports: [base, request]
 ---
 
 # messaging
+
+## Composition
+
+| module | kind | capabilities |
+|---|---|---|
+| conversations | module | conversations |
