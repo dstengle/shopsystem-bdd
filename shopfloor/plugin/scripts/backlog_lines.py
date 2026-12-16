@@ -122,9 +122,10 @@ def added(item, ident, text, retires=None):
 def retire(root, name, ident, text, into=None, group=None, in_group=None):
     """`work line --retires <cap>#r<n> <line>`: the line written into the item `name` as `work line` writes it, and the
     old id under its block's `retired:` (backlog_retires), committed; refused, changing nothing, when the capability
-    holds no live requirement of that id. The item and the new line's `<cap>#r<n>`; with no `text` (`--no-line`,
-    b271) the old id alone, the block made when the item has none, and None. A 0.29 id that a group with no
-    requirement restates takes the line into that group, retiring nothing (backlog_restating, i1665)."""
+    holds no live requirement of that id. The item, the new line's `<cap>#r<n>` and the id retired; with no `text`
+    (`--no-line`, b271) the old id alone, the block made when the item has none, and None for the new line. A 0.29 id
+    that a group with no requirement restates takes the line into that group, retiring nothing: the id retired is
+    None (backlog_restating, i1665)."""
     item = find(root, name)
     blocks = read(item, "the item %s" % item.name)
     restated = None if text is None else backlog_restating.restating(root, ident, blocks)
@@ -136,7 +137,7 @@ def retire(root, name, ident, text, into=None, group=None, in_group=None):
         item.sections[SECTION] = render(blocks)
         new = add_line_to(root, item, capability, text, in_group=group.id)
         commit(root, item, "work line: %s into %s, restating %s" % (label(item), new, ident))
-        return item, new
+        return item, new, None
     capability, rid = backlog_retires.check(root, item, ident, into, text is not None)
     new = None if text is None else add_line_to(root, item, into or capability, text, group, in_group)
     blocks = read(item, "the item %s" % item.name)
@@ -145,7 +146,7 @@ def retire(root, name, ident, text, into=None, group=None, in_group=None):
     backlog_retires.with_retired(item, capability, rid, new and (
         new.split("#")[1] if new.startswith(capability + "#") else new))
     commit(root, item, "work line: %s %s %s" % (label(item), "%s retires" % new if new else "retires", ident))
-    return item, new
+    return item, new, ident
 
 
 def recodify(root, name, capability):
