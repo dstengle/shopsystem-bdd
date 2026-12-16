@@ -43,6 +43,8 @@ service mail client service
   operation fail(conversation, message)  outcomes: done
   operation file(mail client, conversation, folder)  outcomes: done | refused: no folder
   operation list(mail client, folder)  outcomes: returned → the conversations
+  operation begin(mail client, new conversation)  outcomes: returned
+  operation list folders(mail client)  outcomes: returned → the folders
 
 object mail client kind of file
   relations: shows → conversation (one, optional)
@@ -52,4 +54,6 @@ object last message kind of message
 actor the agent program kind of agent
 
 object folder kind of text
+
+object new conversation
 ```

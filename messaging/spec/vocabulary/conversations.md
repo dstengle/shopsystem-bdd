@@ -39,3 +39,6 @@ module: conversations
 - **folder** (noun) → object folder. A name the person files conversations under, to keep them apart from the conversations filed under another name.
 - **file** (verb, action) → operation mail client service.file. Forms: files, filed. Frame: <actor> files <conversation> in <mail client>.
 - **list** (verb, action) → operation mail client service.list. Forms: lists, listed. Frame: <actor> lists the conversations in <mail client>.
+- **new conversation** (noun) → object new conversation. A conversation the person has asked the mail client for and given no subject yet.
+- **start** (verb, action) → operation mail client service.begin. The person asks the mail client for an empty conversation to give a subject to. Forms: starts, started. Redefines: request. Frame: the person starts <new conversation> in <mail client>.
+- **list** (verb, action) → operation mail client service.list folders. The person asks the mail client for the folders the conversations kept are filed in. Forms: lists, listed. Frame: <actor> lists the folders in <mail client>.

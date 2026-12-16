@@ -169,12 +169,20 @@ Feature: Mail client
     Then the mail client service refuses this request
     And the mail client service names the folder
 
-  @g19 @r19
-  Scenario: Listing a folder returns the subject, the last message, the status and the progress of every conversation in it
-    Given a mail client m1
+  @g20 @r20
+  Scenario: Listing a folder that holds no conversation returns none
+    Given a folder f1
+    And the folder f1 holds no conversation
+    And a mail client m1
+    When the person lists the conversations in the mail client m1 with the folder f1
+    Then the mail client service does not return a conversation
+
+  @g22 @r22
+  Scenario: Listing a folder returns every conversation in it and no conversation of another
+    Given a conversation c1
     And a folder f1
-    And a conversation c1
     And the folder f1 holds the conversation c1
+    And a mail client m1
     And a conversation c2
     And the folder f1 holds the conversation c2
     And a conversation c3
@@ -189,30 +197,27 @@ Feature: Mail client
     And the folder f1 holds the conversation c7
     And a conversation c8
     And the folder f1 holds the conversation c8
+    And a conversation c9
+    And the folder f1 holds the conversation c9
+    And a conversation c10
+    And the folder f1 does not hold the conversation c10
     When the person lists the conversations in the mail client m1 with the folder f1
     Then the mail client service returns the subject s1
-    And the conversation c1 has the subject s1
+    And the conversation c2 has the subject s1
     And the mail client service returns the subject s2
-    And the conversation c2 has the subject s2
+    And the conversation c3 has the subject s2
     And the mail client service returns the last message l1
-    And the conversation c3 has the last message l1
+    And the conversation c4 has the last message l1
     And the mail client service returns the last message l2
-    And the conversation c4 has the last message l2
-    And the mail client service returns the status of the conversation c5
+    And the conversation c5 has the last message l2
     And the mail client service returns the status of the conversation c6
-    And the mail client service returns the progress of the conversation c7
+    And the mail client service returns the status of the conversation c7
     And the mail client service returns the progress of the conversation c8
+    And the mail client service returns the progress of the conversation c9
+    And the mail client service does not return the conversation c10
 
-  @g20 @r20
-  Scenario: Listing a folder that holds no conversation returns none
-    Given a folder f1
-    And the folder f1 holds no conversation
-    And a mail client m1
-    When the person lists the conversations in the mail client m1 with the folder f1
-    Then the mail client service does not return a conversation
-
-  @g21 @r21
-  Scenario: Listing the inbox returns the subject, the last message, the status and the progress of every conversation in no folder
+  @g23 @r23
+  Scenario: Listing the inbox returns every conversation in no folder and no conversation filed in a folder
     Given a mail client m1
     And a conversation c1
     And no folder holds the conversation c1
@@ -230,6 +235,9 @@ Feature: Mail client
     And no folder holds the conversation c7
     And a conversation c8
     And no folder holds the conversation c8
+    And a conversation c9
+    And a folder f1
+    And the folder f1 holds the conversation c9
     When the person lists the conversations in the mail client m1 without a folder
     Then the mail client service returns the subject s1
     And the conversation c1 has the subject s1
@@ -243,3 +251,29 @@ Feature: Mail client
     And the mail client service returns the status of the conversation c6
     And the mail client service returns the progress of the conversation c7
     And the mail client service returns the progress of the conversation c8
+    And the mail client service does not return the conversation c9
+
+  @g24 @r24
+  Scenario: Starting a new conversation in the mail client returns an empty conversation until it has a subject
+    Given a new conversation n1
+    And a mail client m1
+    When the person starts the new conversation n1 in the mail client m1
+    Then the mail client service returns the new conversation n1
+    And the mail client service does not return a message
+
+  @g25 @r25
+  Scenario: Listing the folders in the mail client returns every folder a conversation is filed in
+    Given a mail client m1
+    And a folder f1
+    And a conversation c1
+    And the folder f1 holds the conversation c1
+    And a folder f2
+    And a conversation c2
+    And the folder f2 holds the conversation c2
+    And a folder f3
+    And a conversation c3
+    And the folder f3 does not hold the conversation c3
+    When the person lists the folders in the mail client m1
+    Then the mail client service returns the folder f1
+    And the mail client service returns the folder f2
+    And the mail client service does not return the folder f3
