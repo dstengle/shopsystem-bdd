@@ -47,6 +47,7 @@
 % the domain contract: the domain model, the vocabulary naming its elements, the records policy (model_domain)
 #defined model_problem/2.         % model_problem(S, Why): the domain model breaks its own rules at S (domain_model_check)
 #defined elementless/2.  #defined unresolved/2.  #defined named_twice/2.  #defined retired_import/2.  #defined misfit/2.
+#defined unnamed_object/2.  #defined location_definition/2.  #defined unseen_id_form/2.  #defined unrevised_term/2.   % spec_term_drift (i1682)
 #defined foreign_term/3.          % foreign_term(Q, W, Why): Q uses W, a word of no vocabulary layer its module reads
 #defined adapter_problem/3.       % adapter_problem(Code, S, Why): the CLI contract breaks Code at S (adapter_cli_check)
 #defined contract_op/2.  #defined op_holds/3.   % an adapter contract C holds the operation O, which holds the requirement Q (adapter_annotate)
@@ -454,6 +455,23 @@ label("w_unnamed_relation", "a relation of the domain model whose phrase stands 
 % fail w_unnamed_relation: unnamed_relation("notes.note.counters","spec/modules/notes.md: the relation counters of note stands for no preposition and no vocabulary entry means it").
 % pass w_unnamed_relation: category("counters","event").
 w_unnamed_relation(R, Why) :- unnamed_relation(R, Why).
+% drift between the vocabulary and the rest of the spec (spec_term_drift; checking r226-r229, i1682)
+label("w_unnamed_object", "an object of the domain model that no vocabulary entry whose part of speech is noun means").
+% fail w_unnamed_object: unnamed_object("shelf","spec/modules/notes.md: the object shelf of the domain model has no noun entry in the vocabulary").
+% pass w_unnamed_object: category("shelf","kind").
+w_unnamed_object(O, Why) :- unnamed_object(O, Why).
+label("w_location_definition", "a vocabulary entry whose definition says only where a file lives, nothing of what the thing is").
+% fail w_location_definition: location_definition("shelf","spec/vocabulary/notes.md: the definition of shelf says only where a file lives, nothing of what shelf is").
+% pass w_location_definition: category("shelf","kind").
+w_location_definition(T, Why) :- location_definition(T, Why).
+label("w_unseen_id_form", "a vocabulary entry whose definition names an id form that no id of the context follows").
+% fail w_unseen_id_form: unseen_id_form("shelf","spec/vocabulary/notes.md: the definition of shelf names the id form z<n>, which no id follows").
+% pass w_unseen_id_form: category("shelf","kind").
+w_unseen_id_form(T, Why) :- unseen_id_form(T, Why).
+label("w_unrevised_term", "a term a design-decision revises whose vocabulary entry was last written before the design-decision").
+% fail w_unrevised_term: unrevised_term("shelf","spec/vocabulary/notes.md: the entry of shelf predates the design-decision 0001-shelves, which revises it").
+% pass w_unrevised_term: category("shelf","kind").
+w_unrevised_term(T, Why) :- unrevised_term(T, Why).
 
 % ---------------------------------------------------------------- the domain model (the domain contract, §5.5)
 label("v_m1", "a requirement uses a word that names no element through the vocabulary its capability's module reads").
@@ -789,6 +807,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
+#show w_unnamed_object/2. #show w_location_definition/2. #show w_unseen_id_form/2. #show w_unrevised_term/2.
 #show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_aggregate_undeclared/2. #show v_aggregate_rootless/1. #show v_aggregate_shared/1. #show v_use_case_no_operation/2. #show v_use_case_twice/1. #show v_use_case_adds_unheld/2. #show v_use_case_removes_unheld/2. #show v_restates_derived/2. #show v_derived_unparsed/2. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.
