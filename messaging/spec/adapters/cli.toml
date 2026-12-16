@@ -45,3 +45,6 @@ requirements = [
 ]
 [operations."conversations.open".parameters]
 conversation = { option = "--conversation", example = "conversation-1" }
+
+[unexposed]
+operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open"]
