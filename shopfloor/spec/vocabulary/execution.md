@@ -53,7 +53,6 @@ module: execution
 - **batch summary form** (noun) → object batch summary form. The form a batch summary takes, which the batch brief gives the batch's driver to reply with: each figure of a batch summary under its name.
 - **restate** (verb, state) → relation model line.restates. A model line declares an element that the domain model declares already, under the same name, with the members the element is to have in place of its own. Forms: restates, restated. Frame: <model line> restates <element>.
 - **the review limit** (proper noun) → object review limit. The number of changed lines a pull request review reads in one batch's change, 1000.
-- **review finding** (noun) → object review finding. One graded finding of a review.
 - **workspace** (noun) → object workspace. A working tree `work batch start` makes for one task of a batch, in which the dispatch that builds the task works.
 - **kept change** (noun) → object kept change. One git commit on a branch, with its message and its change. This: the commit the command makes.
 - **batch** (noun) → object batch. Ready items built together on one branch and closed by its pull request, named `batch-<n>`, kept as the directory `.shop/batches/<n>/`. Plural: batches.
@@ -198,3 +197,5 @@ module: execution
 - **precede** (verb, state) → relation batch.precedes. A batch was merged before another batch was, so that a batch that is not merged neither precedes a batch nor is preceded by one. Forms: precedes, preceded. Frame: <batch> precedes <batch>.
 - **merge date** (noun) → object merge date. The day on which a batch was merged. Plural: merge dates.
 - **read** (verb, action) → operation reviews.read. A reply of a review read for whether it conforms to the findings form, giving back each review finding of it with its triage and its place. Forms: reads, read. Frame: <actor> reads <reply>.
+- **review finding** (noun) → object review finding. One graded finding a review raises of a batch's change, which is fixed on the branch, kept as an observation or dropped, and is not a finding that ruff, vulture or import-linter reports.
+- **pull request** (noun) → object pull request. A request on GitHub to merge one branch into the base branch, read by a review before the merge, a batch's being its proposed change. Plural: pull requests.

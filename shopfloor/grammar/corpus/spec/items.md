@@ -2360,12 +2360,7 @@ From: i1632 r150.
 
 ```reading
 When the person gives the go-ahead to an item, the backlog service shall set the go-ahead of the item to `granted` and complete the request.
-shall [x1: agent the person (constant), x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x2: item]
-    request(e1, backlog.give go-ahead, subject: x1, the go-ahead to: x2)
-  response
-    initiates(e2, subject: x3, go-ahead(x2) = `granted`)
-    complete(e3, subject: x3, object: x4)
+refused: does not parse at go-ahead (token 6 of 27)
 ```
 
 ## r151
@@ -2373,14 +2368,7 @@ From: i1632 r151.
 
 ```reading
 While the go-ahead of an item is `granted`, when the person withdraws the go-ahead of the item, the backlog service shall set the go-ahead of the item to `withheld` and complete the request.
-shall [x2: agent the person (constant), x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical)]
-  while [x1: item]
-    go-ahead(x1) = `granted`
-  when
-    request(e1, backlog.withdraw go-ahead, subject: x2, the go-ahead of: x1)
-  response
-    initiates(e2, subject: x3, go-ahead(x1) = `withheld`)
-    complete(e3, subject: x3, object: x4)
+refused: refused: the verb withdraw takes as its object requirement id or a kind of it: capability withdraws requirement id
 ```
 
 ## r152
