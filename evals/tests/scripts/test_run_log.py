@@ -14,9 +14,10 @@ def test_an_attempt_s_figures_are_the_sums_of_its_node_runs():
     review = {**AGENT, "operation": "reviews.review", "session": "s2", "start": "2026-12-16T10:00:10+00:00"}
     found = run_log.figures([AGENT, review, SCRIPT], 1.5)
     assert found["cost"] == 0.6 and found["output_tokens"] == 40 and found["new_input_tokens"] == 202
-    assert found["cache_read_tokens"] == 10 and found["denials"] == 2 and found["reviews"] == 1
+    assert found["cache_read_tokens"] == 10
     assert found["seconds"] == 22.5     # from the first start to the end of the last
     assert [a["session"] for a in found["agents"]] == ["s1", "s2"]
+    assert set(found) == {"cost", "output_tokens", "new_input_tokens", "cache_read_tokens", "seconds", "agents"}
 
 
 def test_a_killed_agent_is_counted_at_its_budget_and_its_tokens_are_unknown():

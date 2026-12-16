@@ -62,6 +62,16 @@ def test_a_question_asked_where_none_is_due_fails_the_attempt(tmp_path, monkeypa
     assert {(e["end"], e["asked"]) for e in world.kept().values()} == {("failed", True)}
 
 
+def test_a_question_asked_where_one_is_due_is_given_to_the_check_though_the_run_does_not_end_done(
+        tmp_path, monkeypatch, capsys):
+    world = World(tmp_path, due=True)
+    asked = {"outcome": "refused", "reason": "open question", "content": {"question": "Which?"},
+             "request": {"item": "i1"}}
+    world.behave({"runs": [asked], "outcome": "refused"})
+    world.run(monkeypatch, capsys)
+    assert {(e["end"], e["asked"]) for e in world.kept().values()} == {("passed", True)}
+
+
 def test_the_toolchain_the_shop_program_misses_refuses_the_evaluation_naming_it(tmp_path, monkeypatch, capsys):
     world = World(tmp_path)
     world.behave({"toolchain": "missing"})
