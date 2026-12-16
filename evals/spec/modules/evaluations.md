@@ -16,6 +16,7 @@ actor the person kind of agent
 service evaluations
   operation compare(variation, baseline)  outcomes: returned
   operation run(evaluation)  outcomes: done | refused
+  operation start(agent process)  outcomes: done
 
 object evaluation
   relations: has → variation | baseline | quality | cost | duration (one)
@@ -85,6 +86,8 @@ object session
 object agent process
   attributes: ending: ended | killed
   relations: has → budget (one)
+  relations: holds → budget | session | checkout | time limit (many)
+  relations: exceeds → time limit (one, optional)
 
 object budget
 

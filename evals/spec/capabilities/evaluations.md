@@ -80,3 +80,9 @@ What an evaluation says of a variation: compared with its baseline by quality, c
 ### [g22] An attempt that meets no hidden check fails
 - [r22] While an attempt of an evaluation meets no hidden check, when the person runs the evaluation, the evaluations service shall set the result of the attempt to `not passed`.
 
+### [g23] An agent of an attempt is started with its budget, its session, its checkout and its time limit
+- [r23] While a standard task of an evaluation has a time limit and an attempt of the standard task has a checkout and the attempt holds a budget and the attempt holds a session, when the shop program starts an agent process of the attempt, the evaluations service shall keep the budget in the agent process, keep the session in the agent process, keep the checkout in the agent process and keep the time limit in the agent process.
+
+### [g24] An agent past its time limit is killed
+- [r24] While a standard task of an evaluation has a time limit and an attempt of the standard task has an agent process and the agent process exceeds the time limit, when the person runs the evaluation, the evaluations service shall set the ending of the agent process to `killed`.
+
