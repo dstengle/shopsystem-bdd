@@ -11,17 +11,6 @@ Feature: Shop
     And the shop service keeps the bounded context b1
     And the shop service completes this request
 
-  @g3 @r3
-  Scenario: A bounded context is not kept twice under one id
-    Given an id i1
-    And a bounded context b1
-    And the bounded context b1 has the id i1
-    And this shop holds the bounded context b1
-    And a bounded context b2
-    When the person entrusts the bounded context b2 with the id i1
-    Then the shop service refuses this request
-    And the shop service names the id i1
-
   @g4 @r4
   Scenario: The bounded contexts the shop keeps are listed
     Given a bounded context b1
@@ -196,26 +185,6 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the shop file s2
 
-  @g21 @r21
-  Scenario: A bounded context kept with a project folder is founded there and listed in the shop file
-    Given a bounded context b1
-    And an id i1
-    And a project folder p1
-    When the person entrusts the bounded context b1 with the id i1 and the project folder p1
-    Then this shop holds the bounded context b1
-    And the shop service keeps the bounded context b1
-    And the shop service keeps the shop file s1
-    And the shop file s1 holds the project folder p1
-    And the shop service keeps the index file i2
-    And the project folder p1 holds the index file i2
-    And the shop service keeps the layout file l1
-    And the project folder p1 holds the layout file l1
-    And the shop service keeps the shop directory s2
-    And the project folder p1 holds the shop directory s2
-    And the shop service keeps the pytest configuration p2
-    And the project folder p1 holds the pytest configuration p2
-    And the shop service completes this request
-
   @g22 @r22
   Scenario: Keeping a bounded context refuses a project folder outside the shop folder
     Given a project folder p1
@@ -279,3 +248,79 @@ Feature: Shop
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the node setting n1
+
+  @g29 @r30
+  Scenario: A bounded context kept with a project folder and a context purpose has the context purpose in its index file
+    Given a bounded context b1
+    And an id i1
+    And a project folder p1
+    And a context purpose c1
+    When the person entrusts the bounded context b1 with the id i1 and the project folder p1 and the context purpose c1
+    Then the shop service keeps the index file i2
+    And the project folder p1 holds the index file i2
+    And the index file i2 has the context purpose c1
+    And the shop service completes this request
+
+  @g30 @r31
+  Scenario: A bounded context is not kept twice under one id without a project folder
+    Given an id i1
+    And a bounded context b1
+    And the bounded context b1 has the id i1
+    And this shop holds the bounded context b1
+    And a bounded context b2
+    When the person entrusts the bounded context b2 with the id i1 and without a project folder
+    Then the shop service refuses this request
+    And the shop service names the id i1
+
+  @g31 @r32
+  Scenario: A bounded context kept again with its project folder completes the context scaffold there
+    Given the tracked file `shop.toml` holds:
+      """
+      [contexts]
+      messaging = "messaging"
+      """
+    And the tracked file `messaging/spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/messaging
+      kind: bounded-context
+      language: codified-2
+      ---
+      # messaging
+      """
+    And the tracked file `messaging/.shop/contexts.toml` holds:
+      """
+      contexts = ["bounded-context/example.org/acme/messaging"]
+      """
+    And an id i1
+    And a bounded context b1
+    And the bounded context b1 has the id i1
+    And this shop holds the bounded context b1
+    And a project folder p1
+    And a shop file s1
+    And the shop file s1 holds the project folder p1
+    And a bounded context b2
+    When the person entrusts the bounded context b2 with the id i1 and the project folder p1
+    Then the shop service keeps the context scaffold c1
+    And the project folder p1 holds the context scaffold c1
+    And the shop service completes this request
+
+  @g32 @r29
+  Scenario: A bounded context kept with a project folder is founded there with the context scaffold and listed in the shop file
+    Given a bounded context b1
+    And an id i1
+    And a project folder p1
+    When the person entrusts the bounded context b1 with the id i1 and the project folder p1
+    Then this shop holds the bounded context b1
+    And the shop service keeps the bounded context b1
+    And the shop service keeps the shop file s1
+    And the shop file s1 holds the project folder p1
+    And the shop service keeps the context scaffold c1
+    And the project folder p1 holds the context scaffold c1
+    And the shop service keeps the layout file l1
+    And the project folder p1 holds the layout file l1
+    And the shop service keeps the shop directory s2
+    And the project folder p1 holds the shop directory s2
+    And the shop service keeps the pytest configuration p2
+    And the project folder p1 holds the pytest configuration p2
+    And the shop service completes this request

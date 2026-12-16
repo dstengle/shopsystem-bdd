@@ -1630,15 +1630,18 @@ term = { option = "--move-term" }
 command = "work context keep"
 requirements = [
   "shop#r1: When the person entrusts a bounded context with an id, the shop service shall keep the bounded context in the shop and complete the request.",
-  "shop#r3: While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id, then the shop service shall refuse the request and name the id.",
   "shop#r6: While the product of the shop has an id, if the person entrusts a bounded context with another id that the id does not cover, then the shop service shall refuse the request and name the id.",
   "shop#r7: If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.",
-  "shop#r21: When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.",
   "shop#r22: If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.",
+  "shop#r29: When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep a context scaffold in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.",
+  "shop#r30: When the person entrusts a bounded context with an id and a project folder and a context purpose, the shop service shall keep an index file in the project folder that has the context purpose and complete the request.",
+  "shop#r31: While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id and without a project folder, then the shop service shall refuse the request and name the id.",
+  "shop#r32: While a bounded context that has an id is in the shop and a shop file holds a project folder, when the person entrusts a bounded context with the id and the project folder, the shop service shall keep a context scaffold in the project folder and complete the request.",
 ]
 [operations."shop.keep".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/language" }
 "project folder" = { option = "--project", example = "language" }
+"context purpose" = { option = "--purpose", example = "Notes kept for a household." }
 
 [operations."shop.list"]
 command = "work context list"
