@@ -11,7 +11,6 @@ module: analysis
 - **analysis tool** (noun) → object analysis tool. A package `tools` probes and installs.
 - **coverage map** (noun) → object coverage map. What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. This: the coverage map of this repository.
 - **reference** (noun) → object reference. A use of a name the project defines, written `path:line`.
-- **finding** (noun) → object finding. What ruff, vulture or import-linter reports.
 - **heading** (noun) → object heading. The line `== <tool> ==` `tools check` prints above an analysis tool's findings.
 - **log line** (noun) → object log line. The one line `tools probe --log` prints for a researcher's notes, `Probe: tools -> ` and each analysis tool with its presence.
 - **size limit** (noun) → object size limit. The number of lines `tools size` allows a Python file.
@@ -100,3 +99,4 @@ module: analysis
 - **macos-arm64** (adjective) → value platform.machine macos-arm64. macOS on Apple silicon, where the grammar tools are installed natively.
 - **other-machine** (adjective) → value platform.machine other-machine. Any other operating system or processor, where the grammar tools are not installed.
 - **context package** (noun) → object context package. A package that a dependency file of this repository holds, which the program of the context needs beyond the plugin's own and its tests run with, so the toolchain service probes and installs it as an analysis tool. Plural: context packages.
+- **finding** (noun) → object finding. What ruff, vulture or import-linter reports of the code, not a review finding, which a review raises of a batch's change.

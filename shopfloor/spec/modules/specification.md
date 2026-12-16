@@ -170,6 +170,7 @@ object job
   relations: reaches → requirement | capability | bounded context (many, derived)
   relations: has → earlier assignment (many)
   relations: has → holder (one, optional)
+  relations: has → slice (many)
 
 object index entry kind of text
 
@@ -918,4 +919,6 @@ object L2
 object record kind of file
   relations: concerns → node | item | batch | initiative (one)
   relations: exceeds → file name limit (many)
+
+object slice
 ```
