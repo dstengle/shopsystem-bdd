@@ -7,7 +7,8 @@ to the list and Enter opens the conversation chosen, shown whole; ctrl+r writes 
 answered by the agent in a process of its own (answering.py), so an answer still on its way when the person quits is
 kept when it lands. The mail client looks for answers landed every fraction of a second and shows each under its
 message; an agent program that failed, even while no mail client ran, is named on the status line when the mail
-client starts and when its conversation is opened, and stays named until its next answer or failure. `--root`
+client starts and when its conversation is opened, and stays named until its next answer or failure. The folders
+beside the list, the inbox first, and ctrl+f filing the conversation shown, are mail_client_folders's. `--root`
 names the context's folder the conversations are kept in, the current folder by default."""
 import argparse
 import sys
@@ -21,6 +22,7 @@ from textual.widgets import Footer, Header, Input, ListItem, ListView, Static
 
 import answering
 import conversation_store as store
+from mail_client_folders import Folders
 
 ANSWERING = "answering…"
 LOOK = 0.2      # seconds between two looks for answers landed
@@ -60,9 +62,10 @@ class ConversationItem(ListItem):
         self.set_class(status == "unread", "unread")
 
 
-class MailClient(App):
+class MailClient(Folders, App):
     TITLE = "messaging"
     CSS = """
+    #folders { width: 18; border-right: solid $primary; }
     #conversations { width: 32; border-right: solid $primary; }
     #shown-subject { text-style: bold; padding: 0 1; }
     #status { color: $error; padding: 0 1; }
@@ -78,6 +81,7 @@ class MailClient(App):
     BINDINGS = [Binding("ctrl+n", "new", "New conversation", priority=True),
                 Binding("ctrl+l", "conversations", "Conversations", priority=True),
                 Binding("ctrl+r", "write", "Write", priority=True),
+                Binding("ctrl+f", "file", "File in a folder", priority=True),
                 *(Binding(key, "arrow('%s')" % key, show=False, priority=True)
                   for key in ("left", "right", "up", "down"))]
 
@@ -94,6 +98,7 @@ class MailClient(App):
     def compose(self) -> ComposeResult:
         yield Header()
         with Horizontal():
+            yield self.folders_pane()
             yield ListView(id="conversations")
             with Vertical():
                 yield Input(placeholder="Subject of a new conversation (ctrl+n)", id="subject")
@@ -102,9 +107,11 @@ class MailClient(App):
                 yield VerticalScroll(id="messages")
                 yield Static("", id="progress", markup=False)
                 yield Input(placeholder="Write a message (ctrl+r)", id="message")
+                yield self.folder_input()
         yield Footer()
 
     def on_mount(self):
+        self.folder_listing()
         self.listing()
         # an agent program that failed while no mail client ran is named once the mail client starts again
         self.failure = next((text for text in map(self.named, self.progress) if text), "")
@@ -113,11 +120,12 @@ class MailClient(App):
         self.set_interval(LOOK, self.look)
 
     def listing(self, select=None):
-        """List every conversation kept by its subject, the one `select` names highlighted."""
+        """List every conversation in the folder opened by its subject, the one `select` names highlighted."""
         conversations = self.query_one("#conversations", ListView)
         conversations.clear()
-        kept = store.listed(self.root)
-        self.progress = {conversation: store.progress(self.root, conversation) for conversation, _ in kept}
+        self.progress = {conversation: store.progress(self.root, conversation)
+                         for conversation, _ in store.listed(self.root)}
+        kept = self.kept_here()
         conversations.extend(ConversationItem(conversation, subject, store.last(self.root, conversation),
                                               store.status(self.root, conversation), self.progress[conversation])
                              for conversation, subject in kept)
@@ -147,12 +155,18 @@ class MailClient(App):
         self.query_one("#message", Input).focus()
 
     def action_arrow(self, key):
-        """Left and right move focus between the conversations list and the conversation pane, up and down between
-        the conversation pane's parts; an input keeps left for its cursor until it is at the start, and right always,
-        and the list keeps up and down for its conversations."""
+        """Left and right move focus between the folders, the conversations list and the conversation pane, up and
+        down between the conversation pane's parts; an input keeps left for its cursor until it is at the start, and
+        right always, and the lists keep up and down for their folders and conversations."""
         at = getattr(self.focused, "id", None)
+        if (at, key) in (("conversations", "left"), ("folders", "right")):
+            self.query_one("#folders" if key == "left" else "#conversations").focus()
+            return
         if at == "conversations" and key == "right":
             self.query_one("#" + self.part).focus()
+            return
+        if at == "folder" and key == "left" and self.focused.cursor_position == 0:
+            self.query_one("#conversations").focus()
             return
         if at in PARTS:
             if key == "left" and not (isinstance(self.focused, Input) and self.focused.cursor_position > 0):
@@ -170,10 +184,15 @@ class MailClient(App):
             self.start_conversation(event.value)
         elif event.input.id == "message":
             self.write(event.value)
+        elif event.input.id == "folder":
+            self.file(event.value)
         event.input.value = ""
 
     def on_list_view_selected(self, event):
-        self.show(event.item.conversation)
+        if event.list_view.id == "folders":
+            self.open_folder(event.item.folder)
+        else:
+            self.show(event.item.conversation)
 
     def start_conversation(self, subject):
         if not subject.strip():
@@ -181,6 +200,8 @@ class MailClient(App):
             return
         conversation, _ = store.start(self.root, subject)
         self.status("")
+        self.folder = None      # a new conversation is in no folder: the inbox lists it
+        self.folder_listing()
         self.listing(select=conversation)
         self.show(conversation)
         self.action_write()

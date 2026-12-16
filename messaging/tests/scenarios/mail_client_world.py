@@ -19,7 +19,8 @@ def world(tmp_path, request, monkeypatch):
     monkeypatch.setenv("STAND_IN_GATE", str(gate))
     return {"dir": tmp_path, "subjects": {}, "subject_of": {}, "listed": set(), "messages": {}, "answers": {},
             "conversations": [], "held": [], "ids": {}, "shows": None, "screen": None, "returned": [],
-            "unread": set(), "answering": set(), "standing": set(), "answered": None, "gate": gate}
+            "unread": set(), "answering": set(), "standing": set(), "answered": None, "gate": gate,
+            "folders": {}, "filed": {}, "empty": set(), "decoy": None}
 
 
 def store():
@@ -42,6 +43,11 @@ def kept(world):
     for c in world["conversations"]:
         subject = world["subjects"].get(world["subject_of"].get(c), "Subject of " + c)
         world["ids"][c] = store().start(world["dir"], subject)[0]
+        world["subjects"].setdefault("of " + c, subject)
+    for f in world["empty"]:
+        store().make(world["dir"], world["folders"][f])
+    for c, f in world["filed"].items():
+        store().file(world["dir"], world["ids"][c], world["folders"][f])
     for c, m in world["held"]:
         store().add(world["dir"], world["ids"][c], "person", world["messages"][m])
     for c in world["unread"]:
@@ -84,7 +90,8 @@ def screen(app):
     return {"listed": [text(w) for w in app.query(".subject-line")], "rows": rows,
             "subject": text(app.query_one("#shown-subject")),
             "messages": [tuple(text(w).split("\n", 1)) for w in app.query(".message")],
-            "status": text(app.query_one("#status")), "progress": next((text(w) for w in app.query("#progress")), "")}
+            "status": text(app.query_one("#status")), "progress": next((text(w) for w in app.query("#progress")), ""),
+            "folders": [text(w) for w in app.query(".folder-line")]}
 
 
 def answering(world):

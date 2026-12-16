@@ -3,12 +3,14 @@ Textual's pilot, the stand-in agent in place of a model, and takes what its scre
 conversations kept, a folder a conversation and a file a message; the world they share is mail_client_world's."""
 from pytest_bdd import given, parsers, scenarios, then, when
 
+import mail_client_filing as folders
 import mail_client_progress as progress
 from mail_client_world import drive, folder, gate, keep_last_messages, keep_progress, kept, kept_messages, keys
 from mail_client_world import opened, row, store, typed, world, written  # noqa: F401  (world: the steps' fixture)
 
 scenarios("mail-client.feature")
-globals().update({name: step for name, step in vars(progress).items() if name.startswith("pytestbdd_")})
+for bound in (progress, folders):
+    globals().update({name: step for name, step in vars(bound).items() if name.startswith("pytestbdd_")})
 
 
 @given(parsers.parse("a mail client {m}"))
@@ -134,8 +136,13 @@ def returns_conversation(world, c):
 
 @then("the mail client service refuses this request")
 def refuses(world):
+    """Refused: nothing is kept but what the Givens kept, each conversation in the folder they filed it in."""
     assert world["screen"]["status"].startswith("Refused")
-    assert store().listed(world["dir"]) == []
+    given = [world["ids"][c] for c in world["conversations"]]
+    assert [n for n, _ in store().listed(world["dir"])] == given
+    for c in world["conversations"]:
+        name = world["folders"].get(world["filed"].get(c))
+        assert store().folder(world["dir"], world["ids"][c]) == name
 
 
 @then(parsers.parse("the mail client service names the subject {s}"))
@@ -160,6 +167,7 @@ def has_subject(world, c, s):
 @then(parsers.parse("the mail client service returns the subject {s}"))
 def returns_subject(world, s):
     assert world["returned"]
+    assert world["decoy"] not in world["returned"]      # a conversation in another folder than the one listed
     if s in world["subjects"]:
         assert world["subjects"][s] in world["returned"]
     world["listed"].add(s)
