@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-ready-item-is-bui
 kind: design-decision
 summary: "An idea is refined with the person until a cold reader could write its lines, then shaped by an agent alone into passing lines; a ready item is built once the person marks the slice it serves for building, or by its own go-ahead, a batch's review findings always; an epic groups conceptually related work, may serve several jobs, and gives no go-ahead."
 date: 2026-12-16
-status: accepted
+status: superseded
 tier: judgement
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-item-goes-from-idea-through-refinement-and-shaping-and-is-built-only-once-the-person-has-given-it-the-go-ahead]
 source: [quote-385, quote-386, quote-340, quote-341, quote-342]
