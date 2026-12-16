@@ -8,14 +8,18 @@ import subprocess
 import spec_unbuilt
 
 WORKS = re.compile(r"\bworks in the project folder ([a-z]+\d+)\b")
+HOLDS = re.compile(r"^the context folder ([a-z]+\d+) holds this repository$")
+NAMED = "the context folder %s has the context name "
 
 
 def name(node):
-    """The project folder the scenario of the test `node` says its session works in, or None."""
+    """The project folder the scenario of the test `node` says its session works in, or the context folder of a shop
+    file's that holds this repository and has a context name (batches r485-r488, b1027), or None."""
     found = spec_unbuilt.scenario_of(getattr(node, "obj", None) or getattr(node, "function", None))
-    for step in (found.steps if found is not None else ()):
-        match = WORKS.search(step.name)
-        if match:
+    steps = [step.name for step in (found.steps if found is not None else ())]
+    for text in steps:
+        match = WORKS.search(text) or HOLDS.match(text)
+        if match and (match.re is WORKS or any(t.startswith(NAMED % match.group(1)) for t in steps)):
             return match.group(1)
     return None
 

@@ -1,5 +1,6 @@
 """Each picked item applied to the specification of its task's workspace at opening (batches r194-r197, r202, b874):
-the task's worktree `batch-<n>-t<k>` made on its branch `batch-<n>-<item>`, from the base's commit the batch forks
+the task's worktree `batch-<n>-t<k>` made on its branch `batch-<n>-<item>` (named by the context in a shop of several:
+batch_branches), from the base's commit the batch forks
 from, or, of an item that depends on an item picked before it, from that item's task branch, so that the dependent's
 workspace holds the lines of the item it depends on (r202; any other picked item it depends on, directly or not, is
 applied there before it). There the specification service applies the item (spec_apply's `apply`), and once the apply
@@ -17,6 +18,7 @@ import os
 from collections import namedtuple
 
 import backlog_items
+import batch_branches
 import batch_laid
 import spec_apply
 import spec_apply_check
@@ -31,10 +33,6 @@ Applied = namedtuple("Applied", "item branch tree changed unwritten superseded u
 def subject(name, item):
     """The subject of the commit that keeps an item applied at opening."""
     return "%s: the requirement lines of %s" % (name, backlog_items.label(item))
-
-
-def branch_of(name, item):
-    return "%s-%s" % (name, item.name)
 
 
 def refused(reply, command=COMMAND):
@@ -117,6 +115,7 @@ def applied(root, name, forked, picked, made, first=0):
     worktree made from its blocker's task branch once that is committed."""
     kept, held, broken, left, decided, laid = {}, {}, [], [], set(), []
     names = [i.name for i in picked]
+    named = batch_branches.branch(root, name)       # named by the context in a shop of several (r486)
     while len(decided) < len(picked):
         wave, jobs, settled = [], [], set(decided)
         for item in picked:
@@ -130,7 +129,8 @@ def applied(root, name, forked, picked, made, first=0):
                 continue
             start = kept[mine[-1]].branch if mine else forked
             before = [kept[n].item for n in mine if n not in held[mine[-1]]] if mine else []
-            tree, branch = tree_path(root, "%s-t%d" % (name, first + names.index(item.name) + 1)), branch_of(name, item)
+            tree, branch = tree_path(root, "%s-t%d" % (name, first + names.index(item.name) + 1)), \
+                batch_branches.task_branch(named, item)
             made.append((tree, branch))
             with phases.phase(phases.COMMIT):
                 add_tree(root, tree, branch, start)
