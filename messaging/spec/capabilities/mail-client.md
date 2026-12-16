@@ -7,7 +7,7 @@ group: service
 module: conversations
 specifies: service conversations
 language: codified-2
-retired: [g1, r1, g4, r4, g5, r5, g6, r6]
+retired: [g1, r1, g4, r4, g5, r5, g6, r6, g19, r19, g21, r21]
 unbuilt: []
 ---
 
@@ -59,12 +59,18 @@ The person holds conversations with an agent in a text interface shaped like a m
 ### [g18] Filing a conversation without a folder is refused
 - [r18] If the person files a conversation in a mail client without a folder, then the mail client service shall refuse the request and name the folder.
 
-### [g19] Listing a folder returns the subject, the last message, the status and the progress of every conversation in it
-- [r19] When the person lists the conversations in a mail client with a folder, the mail client service shall return the subject of every conversation in the folder, the last message of every conversation in the folder, the status of every conversation in the folder and the progress of every conversation in the folder.
-
 ### [g20] Listing a folder that holds no conversation returns none
 - [r20] When the person lists the conversations in a mail client with a folder that holds no conversation, the mail client service shall return no conversation.
 
-### [g21] Listing the inbox returns the subject, the last message, the status and the progress of every conversation in no folder
-- [r21] When the person lists the conversations in a mail client without a folder, the mail client service shall return the subject of every conversation that is in no folder, the last message of every conversation that is in no folder, the status of every conversation that is in no folder and the progress of every conversation that is in no folder.
+### [g22] Listing a folder returns every conversation in it and no conversation of another
+- [r22] While a folder holds a conversation, when the person lists the conversations in a mail client with the folder, the mail client service shall return the subject of every conversation in the folder, the last message of every conversation in the folder, the status of every conversation in the folder and the progress of every conversation in the folder and return no conversation that is not in the folder.
+
+### [g23] Listing the inbox returns every conversation in no folder and no conversation filed in a folder
+- [r23] When the person lists the conversations in a mail client without a folder, the mail client service shall return the subject of every conversation that is in no folder, the last message of every conversation that is in no folder, the status of every conversation that is in no folder and the progress of every conversation that is in no folder and return no conversation that is in a folder.
+
+### [g24] Starting a new conversation in the mail client returns an empty conversation until it has a subject
+- [r24] When the person starts a new conversation in a mail client, the mail client service shall return the new conversation and return no message.
+
+### [g25] Listing the folders in the mail client returns every folder a conversation is filed in
+- [r25] When the person lists the folders in a mail client, the mail client service shall return every folder that holds a conversation.
 
