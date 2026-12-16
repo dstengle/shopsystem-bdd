@@ -4,7 +4,8 @@ is what the shop program starts for every agent of the attempt, and it starts th
 given (`SHOP_EVAL_CLAUDE`) with the attempt's
 
 - budget: `--max-budget-usd`, in place of any the shop program gave;
-- session: `--session-id`, the shop program's where it gave one, else one chosen here before the agent starts;
+- session: `--session-id`, the shop program's where it gave one or the one it resumes (`--resume`, no
+  `--session-id` added), else one chosen here before the agent starts;
 - denied folders: `--disallowedTools Read(/<folder>/**)` of each, all outside the attempt's checkout, the one folder
   it may read;
 - time limit: the agent and every process it started are killed once it has run that many seconds.
@@ -63,13 +64,23 @@ def called(args, session, budget, denied):
             skip = True
         elif not a.startswith("--max-budget-usd="):
             kept.append(a)
-    given = "--session-id" in kept
-    return [*kept, *([] if given else ["--session-id", session]), "--max-budget-usd", budget,
+    return [*kept, *([] if given(kept) else ["--session-id", session]), "--max-budget-usd", budget,
             *(["--disallowedTools", *("Read(/%s/**)" % str(d).strip("/") for d in denied)] if denied else [])]
 
 
+def given(args):
+    """The session the shop program gave: `--session-id <id>`, or the one it resumes, `--resume <id>` or
+    `--resume=<id>`; None where it gave none."""
+    for i, a in enumerate(args):
+        if a in ("--session-id", "--resume") and i + 1 < len(args):
+            return args[i + 1]
+        if a.startswith("--resume="):
+            return a.split("=", 1)[1]
+    return None
+
+
 def session_of(args):
-    return args[args.index("--session-id") + 1] if "--session-id" in args[:-1] else str(uuid.uuid4())
+    return given(args) or str(uuid.uuid4())
 
 
 def written(path, data):
