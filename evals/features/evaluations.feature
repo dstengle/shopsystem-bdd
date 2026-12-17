@@ -658,6 +658,22 @@ Feature: Evaluations
     And the evaluations service returns the recall r2
     And the evaluations service returns the precision p2
 
+  @g42 @r42
+  Scenario: The node settings of an arm are kept in the delivery settings of the checkout of each attempt of the arm
+    Given an arm a1
+    And an evaluation e1
+    And the evaluation e1 holds the arm a1
+    And a node setting n1
+    And the arm a1 has the node setting n1
+    And an attempt a2
+    And the arm a1 has the attempt a2
+    And a checkout c1
+    And the attempt a2 has the checkout c1
+    When the person runs the evaluation e1
+    Then the checkout c1 has the delivery settings d1
+    And the delivery settings d1 holds the node setting n1
+    And the evaluations service keeps the node setting n1
+
   @g43 @r43
   Scenario: A question asked where one is due is named with the result of its attempt for the person to confirm
     Given a standard task s1

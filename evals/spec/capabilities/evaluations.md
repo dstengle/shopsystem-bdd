@@ -137,6 +137,9 @@ What an evaluation says of a variation: compared with its baseline by quality, c
 ### [g41] The recall and the precision of each arm on its review tasks are returned
 - [r41] While the unit of a standard task of an evaluation is `review`, when the person compares the variation of the evaluation with the baseline of the evaluation, the evaluations service shall return the recall of the variation, the precision of the variation, the recall of the baseline and the precision of the baseline.
 
+### [g42] The node settings of an arm are kept in the delivery settings of the checkout of each attempt of the arm
+- [r42] While an arm in an evaluation has a node setting and an attempt of the arm has a checkout, when the person runs the evaluation, the evaluations service shall keep the node setting in the delivery settings of the checkout.
+
 ### [g43] A question asked where one is due is named with the result of its attempt for the person to confirm
 - [r43] While a standard task of an evaluation calls for a question and an attempt of the standard task has a question, when the person compares the variation of the evaluation with the baseline of the evaluation, the evaluations service shall name the question and return the result of the attempt.
 
