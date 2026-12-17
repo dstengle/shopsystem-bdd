@@ -1258,174 +1258,6 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
     name(e3, subject: x7, object: x5)
 ```
 
-## r105
-From: i1611 r105.
-
-```reading
-When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.
-shall [x1: agent the person (constant), x6: service the product service (constant), x7: product "the product this bounded context belongs to" (indexical), x8: request "the request the trigger makes" (indexical)]
-  when [x2: product feature, x3: id, x4: job, x5: use case name]
-    request(e1, product.declare feature, subject: x1, object: x2)
-    param(e1, id, x3)
-    param(e1, job, x4)
-    param(e1, use case name, x5)
-  response
-    in(x2, x7)
-    keep(e2, subject: x6, object: x2)
-    complete(e3, subject: x6, object: x8)
-```
-
-## r106
-From: i1611 r106.
-
-```reading
-When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.
-shall [x1: agent the person (constant), x6: service the product service (constant), x7: product "the product this bounded context belongs to" (indexical), x8: request "the request the trigger makes" (indexical)]
-  when [x2: product feature, x3: id, x4: job, x5: query name]
-    request(e1, product.declare feature, subject: x1, object: x2)
-    param(e1, id, x3)
-    param(e1, job, x4)
-    param(e1, query name, x5)
-  response
-    in(x2, x7)
-    keep(e2, subject: x6, object: x2)
-    complete(e3, subject: x6, object: x8)
-```
-
-## r107
-From: i1611 r107.
-
-```reading
-While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.
-shall [x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  while [x1: product feature]
-    not [x2: use case name]
-      of(x2, x1)
-    not [x3: query name]
-      of(x3, x1)
-  if
-    request(e1, product.declare feature, subject: x4, object: x1)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x1)
-```
-
-## r108
-From: i1611 r108.
-
-```reading
-When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
-shall [x1: agent the person (constant), x3: service the product service (constant), x4: product "the product this bounded context belongs to" (indexical), x5: request "the request the trigger makes" (indexical)]
-  when [x2: product feature]
-    request(e1, product.drop feature, subject: x1, object: x2)
-  response
-    not
-      in(x2, x4)
-      keep(e2, subject: x3, object: x2)
-    complete(e3, subject: x3, object: x5)
-```
-
-## r109
-From: i1617 r109.
-
-```reading
-When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
-shall [x1: agent the person (constant), x3: service the product service (constant)]
-  when [x2: product feature]
-    request(e1, product.show feature, subject: x1, object: x2)
-  response [x7: number, x9: number]
-    return(e2, subject: x3, object: x2)
-    every [x4: item]
-      move forward(subject: x4, object: x2)
-      scope
-        return(e3, subject: x3, object: x4)
-    every [x5: item]
-      move forward(subject: x5, object: x2)
-      scope [x6: status]
-        status(x5) = x6
-        return(e4, subject: x3, object: x6)
-    number x7 of [x8: item]
-      move forward(subject: x8, object: x2)
-    return(e5, subject: x3, object: x7)
-    number x9 of [x10: item]
-      move forward(subject: x10, object: x2)
-      status(x10) = `delivered`
-    return(e6, subject: x3, object: x9)
-```
-
-## r110
-From: i1617 r110.
-
-```reading
-If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: product feature]
-    not
-      in(x2, x3)
-    request(e1, product.show feature, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r111
-From: i1632 r111.
-
-```reading
-When the person marks a product feature, the product service shall set the mark of the product feature to `marked` and complete the request.
-shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x2: product feature]
-    request(e1, product.mark, subject: x1, object: x2)
-  response
-    initiates(e2, subject: x3, mark(x2) = `marked`)
-    complete(e3, subject: x3, object: x4)
-```
-
-## r112
-From: i1632 r112.
-
-```reading
-If the person marks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: product feature]
-    not
-      in(x2, x3)
-    request(e1, product.mark, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r113
-From: i1632 r113.
-
-```reading
-While a product feature is `marked`, when the person unmarks the product feature, the product service shall set the mark of the product feature to `unmarked` and complete the request.
-shall [x2: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
-  while [x1: product feature]
-    mark(x1) = `marked`
-  when
-    request(e1, product.unmark, subject: x2, object: x1)
-  response
-    initiates(e2, subject: x3, mark(x1) = `unmarked`)
-    complete(e3, subject: x3, object: x4)
-```
-
-## r114
-From: i1632 r114.
-
-```reading
-If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: product feature]
-    not
-      in(x2, x3)
-    request(e1, product.unmark, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
 ## r115
 From: i1679 r115.
 
@@ -1466,4 +1298,99 @@ shall [x8: agent the person (constant), x10: service the product service (consta
     in(x7, x9)
     keep(e2, subject: x10, object: x7)
     complete(e3, subject: x10, object: x11)
+```
+
+## r118
+From: i1687 r118.
+
+```reading
+When the person marks a slice, the product service shall set the mark of the slice to `marked` and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: slice]
+    request(e1, product.mark slice, subject: x1, object: x2)
+  response
+    initiates(e2, subject: x3, mark(x2) = `marked`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r119
+From: i1687 r119.
+
+```reading
+If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: slice]
+    not
+      in(x2, x3)
+    request(e1, product.mark slice, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r120
+From: i1687 r120.
+
+```reading
+While a slice is `marked`, when the person unmarks the slice, the product service shall set the mark of the slice to `unmarked` and complete the request.
+shall [x2: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: slice]
+    mark(x1) = `marked`
+  when
+    request(e1, product.unmark slice, subject: x2, object: x1)
+  response
+    initiates(e2, subject: x3, mark(x1) = `unmarked`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r121
+From: i1687 r121.
+
+```reading
+If the person unmarks a slice that is not in the product, then the product service shall refuse the request and name the slice.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: slice]
+    not
+      in(x2, x3)
+    request(e1, product.unmark slice, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r122
+From: i1687 r122.
+
+```reading
+When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked` and complete the request.
+shall [x1: agent the person (constant), x7: service the product service (constant), x8: product "the product this bounded context belongs to" (indexical), x10: request "the request the trigger makes" (indexical)]
+  when [x2: slice, x3: id, x4: job, x5: use case name, x6: bounded context]
+    request(e1, product.declare slice, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, job, x4)
+    param(e1, use case name, x5)
+    param(e1, bounded context, x6)
+  response [x9: slice]
+    in(x2, x8)
+    keep(e2, subject: x7, object: x2)
+    of(x9, x4)
+    keep(e3, subject: x7, object: x9)
+    initiates(e4, subject: x7, mark(x9) = `unmarked`)
+    complete(e5, subject: x7, object: x10)
+```
+
+## r123
+From: i1687 r123.
+
+```reading
+If the person declares a slice with a job that is not in the product, then the product service shall refuse the request and name the job.
+shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: slice, x3: job]
+    not
+      in(x3, x4)
+    request(e1, product.declare slice, subject: x1, object: x2)
+    param(e1, job, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
 ```
