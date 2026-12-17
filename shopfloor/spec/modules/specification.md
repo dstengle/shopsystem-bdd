@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/specification
 kind: module
-imports: [tracking, upgrades, execution, analysis, registry, measurement, graph-runner]
+imports: [tracking, upgrades, execution, analysis, registry, measurement, graph-runner, transactions]
 ---
 
 # The specification
@@ -546,6 +546,8 @@ service product
   operation declare slice(slice, id, job, use case name, bounded context)  outcomes: done → the slice | refused: job outside the product, bounded context outside the product
   operation mark slice(slice)  outcomes: done → the slice | refused: slice outside the product
   operation unmark slice(slice)  outcomes: done → the slice | refused: slice outside the product
+  operation run(slice)  outcomes: done → the slice | refused
+  operation close slice(slice, transaction)  outcomes: done → the slice
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)
@@ -904,6 +906,7 @@ object record kind of file
 
 object slice
   attributes: mark: marked | unmarked
+  attributes: status: open | closed
   relations: has → id (one); has → use case name (one); has → bounded context (one)
 
 object work structure kind of text
@@ -950,4 +953,6 @@ aggregate product
   holds: product actor; job
   holds: product actor; job; subdomain; bounded context
   holds: product actor; job; subdomain; bounded context; slice
+
+graph product.run
 ```
