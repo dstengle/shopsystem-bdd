@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-460
 kind: batch
-status: awaiting-merge
+status: merged
 base: main
 forked_from: 78018f4d6912170bc1ab525b211995582bd3cb72
 branch: shopfloor/batch-460
