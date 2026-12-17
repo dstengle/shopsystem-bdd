@@ -1,9 +1,11 @@
-"""The run of a bounded context for a transaction it receives (context-runs r1-r46, i1688, i1692, i1693, i1705, i1716;
-decision 0219), context.run's graph, each step a node run in order, one run a transaction: the transaction answered
-`accepted` through the transactions port (r1); a delegated one designed by the designers, who keep the design as a
-design-decision (r46), while an `involved` one is not designed here, its run ended accepted, that call the
-person's; the use cases it needs of its upstream contexts found from that design-decision (r16), each a transaction
-it needs. Needing none, the items that serve it are shaped by the shapers from the design-decision (r18); else every
+"""The run of a bounded context for a transaction it receives (context-runs r1-r51, i1688, i1692, i1693, i1705, i1716,
+i1720; decisions 0219, 0220), context.run's graph, each step a node run in order, one run a transaction: the
+transaction answered `accepted` through the transactions port (r1); designed, involved or delegated, by the
+designers, who keep the design as a design-decision (r47). A design-decision that names an external dependency the
+bounded context does not hold is put to the person by the questions port, in a delegated run too, the run waiting for
+their answer, a design-decision (r49); any other is told to them without waiting (r48). The use cases it needs of its
+upstream contexts are found from the person's design-decision (r50), else from the designers' (r51), each a
+transaction it needs. Needing none, the items that serve it are shaped by the shapers from the design-decision (r18); else every
 one is opened to its upstream context (r19, scatter) and its state read (r20), again while it is `open` (r21), each
 read `accepted` or `delivered` having its upstream port stubbed by a test double (r33), and once every one is, the
 items are shaped (r34), so the context builds against its upstreams' accepted contracts before they deliver; one
@@ -22,6 +24,7 @@ receives, its mode set to the one it is received with, `delegated` without one (
 holds it (context_runs), refused naming it while one that holds it is `running` (r41).
 
 The ports are the caller's to give (`Ports`): the transactions port, the designers and the shapers (agent ports), the
+questions (the person asked or told, and an external dependency held read through the context's own port), the
 batches and the backlog (the items that serve a transaction and its resolution), the context's own (its upstream use
 cases found) and the pause between two rounds of reads of the upstream transactions; by default context_ports'
 adapters and a sleep of `POLL` seconds. Each port's request that is refused or fails raises `Refused`; where each node
@@ -41,10 +44,12 @@ POLL = 60
 @dataclass
 class Ports:
     """What the run asks each step of: `transactions` (answer, deliver, open_transaction, read_state), `designers`
-    (design), `shapers` (shape, remedy), `batches` (open, run), `backlog` (serving, resolution), `context` (find, stub,
-    integrate), `measurement` (report) and `pause` (called between two rounds of reads)."""
+    (design), `questions` (ask, tell), `shapers` (shape, remedy), `batches` (open, run), `backlog` (serving,
+    resolution), `context` (find, unheld, stub, integrate), `measurement` (report) and `pause` (called between two
+    rounds of reads)."""
     transactions: Any = transactions_port
     designers: Any = None
+    questions: Any = None
     shapers: Any = None
     batches: Any = None
     backlog: Any = None
@@ -58,7 +63,7 @@ def defaults(ports=None):
     ports = ports or Ports()
     if ports.pause is None:
         ports.pause = lambda: time.sleep(POLL)
-    for name in ("designers", "shapers", "batches", "backlog", "context", "measurement"):
+    for name in ("designers", "questions", "shapers", "batches", "backlog", "context", "measurement"):
         if getattr(ports, name) is None:
             import context_ports
             setattr(ports, name, getattr(context_ports, name.upper()))
@@ -123,13 +128,32 @@ def _stubbed(root, transaction, needed, ports, said):
         ports.pause()
 
 
+def _settled(root, transaction, decision, ports, said):
+    """The design-decision the upstream use cases are found from: where `decision` names an external dependency the
+    bounded context does not hold, the one the person answers when asked (r49, r50); else `decision`, the person told
+    of it without waiting (r48, r51)."""
+    ident, named = transaction["id"], "transaction:%s" % transaction["id"]
+    unheld = _asked("its external dependencies", named, ports.context.unheld, root, transaction, decision)
+    if unheld:
+        said("the design-decision %s names %s, which the bounded context does not hold: the person is asked about the "
+             "transaction %s" % (decision, ", ".join(unheld), ident))
+        answered = _asked("its question", named, ports.questions.ask, root, transaction, decision, unheld)
+        said("the person answers about the transaction %s: the design-decision %s" % (ident, answered))
+        return answered
+    _asked("its telling", named, ports.questions.tell, root, transaction, decision)
+    said("the person is told of the design-decision %s of the transaction %s" % (decision, ident))
+    return decision
+
+
 def _designed(root, transaction, ports, said):
     """(the design-decision of the transaction, {id: status} of each transaction it needs) once every one has its port
-    stubbed: designed, its upstream use cases found (r16) and stubbed, designed again at a counter (r23)."""
+    stubbed: designed (r47), settled with the person (r48-r51), its upstream use cases found and stubbed, designed
+    again at a counter (r23)."""
     ident, named = transaction["id"], "transaction:%s" % transaction["id"]
     while True:
         decision = _asked("its design", named, ports.designers.design, root, transaction)
         said("the transaction %s is designed: the design-decision %s" % (ident, decision))
+        decision = _settled(root, transaction, decision, ports, said)
         needed = _asked("its upstream use cases", named, ports.context.find, root, transaction, decision)
         said("the transaction %s needs %s" % (ident, ", ".join(
             "%s of %s" % (n["use_case"], n["context"]) for n in needed) or "no upstream use case"))
@@ -192,9 +216,6 @@ def run(root, ident, ports=None, said=print):
     named = "transaction:%s" % ident
     transaction = _asked("its answer", named, ports.transactions.answer, root, ident, ACCEPTED)
     said("the transaction %s is accepted" % ident)
-    if context_runs.mode(root, ident) != context_runs.DELEGATED:      # r46: an involved one's design is the person's
-        said("the transaction %s is involved: its design is the person's" % ident)
-        return transaction
     decision, states = _designed(root, transaction, ports, said)
     shaped = _asked("its shaping", named, ports.shapers.shape, root, transaction, decision)
     said("the transaction %s is shaped: %s" % (ident, ", ".join(shaped or ()) or "no item"))
