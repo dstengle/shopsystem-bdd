@@ -40,6 +40,7 @@ object subject kind of text
 
 object message kind of text
   relations: after → message (one, optional)
+  relations: contains → phrase (many)
 
 object answer kind of message
   relations: to → message (one)
@@ -185,4 +186,16 @@ object notice kind of message
 
 object subscription
   relations: to → milestone (one)
+
+service threads
+  operation list(participant)  outcomes: returned → the listing
+  operation search(participant, subject, correspondent, phrase)  outcomes: returned → the conversations
+  operation read(participant, conversation)  outcomes: returned → the conversation
+
+object correspondent kind of participant
+
+object phrase kind of text
+
+object listing
+  relations: of → participant (one); holds → conversation (many)
 ```

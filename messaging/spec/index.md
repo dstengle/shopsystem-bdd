@@ -12,4 +12,4 @@ imports: [base, request]
 
 | module | kind | capabilities |
 |---|---|---|
-| conversations | module | conversations, mail-client, runs, transactions, questions, notices |
+| conversations | module | conversations, mail-client, runs, transactions, questions, notices, threads |

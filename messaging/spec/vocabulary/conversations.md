@@ -134,3 +134,11 @@ module: conversations
 - **pull-request-ready** (noun) → value milestone.type pull-request-ready. A pull request is ready to be merged.
 - **transaction-answered** (noun) → value milestone.type transaction-answered. The recipient of a transaction accepted or countered it.
 - **transaction-delivered** (noun) → value milestone.type transaction-delivered. The recipient of a transaction delivered it.
+- **the threads service** (proper noun) → service threads. What finds the threads a participant is in across every mailbox, a conversation or the conversation of a transaction.
+- **correspondent** (noun) → object correspondent. A participant a thread is searched by, one the thread is held with.
+- **phrase** (noun) → object phrase. Words a thread is searched by, found in a message of the thread.
+- **listing** (noun) → object listing. The threads a list returned to a participant, which may leave out a thread the participant is in.
+- **list** (verb, action) → operation threads.list. Forms: lists, listed. Frame: <actor> lists the threads.
+- **search** (verb, action) → operation threads.search. Forms: searches, searched. Frame: <actor> searches the threads.
+- **read** (verb, action) → operation threads.read. Forms: reads, read. Frame: <actor> reads <conversation>.
+- **contain** (verb, state) → relation message.contains. Forms: contains, contained. Frame: <message> contains <phrase>.
