@@ -1,0 +1,21 @@
+---
+id: batch/missingmass.io/shopsystem/messaging/batch-10
+kind: batch
+status: building
+base: main
+forked_from: 40e82835c12bb9fbcb52ad11482492e0d38ad8bc
+branch: messaging/batch-10
+pull_request:
+---
+
+# batch-10
+
+## Tasks
+
+| task | item | status | branch |
+|---|---|---|---|
+| t1 | i10 | pending | messaging/batch-10-i10 |
+
+## Plan
+
+One task for each item: each builds its item's requirement lines, whose generated scenarios are its acceptance tests.
