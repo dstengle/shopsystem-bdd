@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g4, r4, g11, r11, g22, r22, g24, r24]
-unbuilt: [r28, r29, r30, r31, r33, r35, r36, r37, r39]
+unbuilt: []
 ---
 
 # Context runs

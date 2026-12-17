@@ -55,6 +55,18 @@ command = "work batch run"
 [nodes."context.find upstream use cases"]
 command = "work batch run"
 
+# context.stub upstream port, context.integrate: an upstream port stubbed by the accepted contract and the items'
+# scenarios run once the upstreams deliver, in the run's own process (context_integration, i1693); measurement.report:
+# the defect an integration finds, written as `measure defect` writes one
+[nodes."context.stub upstream port"]
+command = "work batch run"
+
+[nodes."context.integrate"]
+command = "work batch run"
+
+[nodes."measurement.report"]
+command = "measure defect"
+
 # batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there, and the
 # read-only lookups grep, sed -n and head, nothing that writes (decision 0199)
 [nodes."implementers.build"]
@@ -89,6 +101,14 @@ allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash
 role = "judge"
 
 [nodes."shapers.shape"]
+agent = "transaction-shaper"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
+                 "Bash(head:*)"]
+role = "shaper"
+
+# a shaper remedies a delivered item whose integration failed with a new item serving the same transaction (i1693)
+[nodes."shapers.remedy"]
 agent = "transaction-shaper"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
