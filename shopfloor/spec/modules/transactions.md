@@ -25,6 +25,7 @@ object transaction
   relations: needs → transaction (many)
   relations: has → design-decision (one, optional)
   relations: has → test double (one, optional)
+  attributes: mode: involved | delegated
 
 object test double
 ```

@@ -13,21 +13,6 @@ shall [x1: service the context service (constant)]
     param(e2, status, `accepted`)
 ```
 
-## r2
-From: i1688 r2.
-
-```reading
-While a transaction is `accepted`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
-shall [x2: service the transactions service (constant), x4: service the context service (constant)]
-  while [x1: transaction]
-    status(x1) = `accepted`
-  when [x3: request]
-    request(x3, transactions.answer, object: x1)
-    complete(e1, subject: x2, object: x3)
-  response
-    request(e2, designers.design, subject: x4, object: x1)
-```
-
 ## r3
 From: i1688 r3.
 
@@ -528,19 +513,6 @@ shall [x1: service the shapers service (constant), x5: service the context servi
     name(e3, subject: x5, object: x3)
 ```
 
-## r40
-Retires: r15. From: i1705 r40.
-
-```reading
-When the mailbox watcher receives a transaction, the context service shall run the transaction and complete the request.
-shall [x1: agent the mailbox watcher (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x2: transaction]
-    request(e1, context.receive, subject: x1, object: x2)
-  response
-    request(e2, context.run, subject: x3, object: x2)
-    complete(e3, subject: x3, object: x4)
-```
-
 ## r41
 From: i1705 r41.
 
@@ -555,4 +527,78 @@ shall [x3: agent the mailbox watcher (constant), x4: service the context service
   response
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
+```
+
+## r42
+Retires: r40. From: i1716 r42.
+
+```reading
+When the mailbox watcher receives a transaction without a mode, the context service shall set the mode of the transaction to `delegated`, run the transaction and complete the request.
+shall [x1: agent the mailbox watcher (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: transaction]
+    request(e1, context.receive, subject: x1, object: x2)
+    noparam(e1, mode)
+  response
+    initiates(e2, subject: x3, mode(x2) = `delegated`)
+    request(e3, context.run, subject: x3, object: x2)
+    complete(e4, subject: x3, object: x4)
+```
+
+## r43
+From: i1716 r43.
+
+```reading
+When the mailbox watcher receives a transaction with the mode `involved`, the context service shall set the mode of the transaction to `involved`, run the transaction and complete the request.
+shall [x1: agent the mailbox watcher (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: transaction]
+    request(e1, context.receive, subject: x1, object: x2)
+    param(e1, mode, `involved`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `involved`)
+    request(e3, context.run, subject: x3, object: x2)
+    complete(e4, subject: x3, object: x4)
+```
+
+## r44
+From: i1716 r44.
+
+```reading
+When the person changes the mode of a transaction with the mode `involved`, the context service shall set the mode of the transaction to `involved` and complete the request.
+shall [x1: agent the person (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: transaction]
+    request(e1, context.change mode, subject: x1, the mode of: x2)
+    param(e1, mode, `involved`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `involved`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r45
+From: i1716 r45.
+
+```reading
+When the person changes the mode of a transaction with the mode `delegated`, the context service shall set the mode of the transaction to `delegated` and complete the request.
+shall [x1: agent the person (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: transaction]
+    request(e1, context.change mode, subject: x1, the mode of: x2)
+    param(e1, mode, `delegated`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `delegated`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r46
+Retires: r2. From: i1716 r46.
+
+```reading
+While a transaction is `accepted` and the transaction is `delegated`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
+shall [x2: service the transactions service (constant), x4: service the context service (constant)]
+  while [x1: transaction]
+    status(x1) = `accepted`
+    mode(x1) = `delegated`
+  when [x3: request]
+    request(x3, transactions.answer, object: x1)
+    complete(e1, subject: x2, object: x3)
+  response
+    request(e2, designers.design, subject: x4, object: x1)
 ```

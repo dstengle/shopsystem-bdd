@@ -8,14 +8,6 @@ Feature: Context runs
     When the context service runs the transaction t1
     Then the context service answers the transaction t1 with the status `accepted`
 
-  @g2 @r2
-  Scenario: An accepted transaction has its design kept as a design-decision
-    Given a transaction t1
-    And the status of the transaction t1 is `accepted`
-    And the context service answers the transaction t1
-    When the transactions service completes the request to answer the transaction t1
-    Then the context service designs the transaction t1
-
   @g3 @r3
   Scenario: A transaction whose answer is refused ends its run, named
     Given a transaction t1
@@ -339,13 +331,6 @@ Feature: Context runs
     Then the context service refuses the request to run the transaction t1
     And the context service names the item i1
 
-  @g40 @r40
-  Scenario: A transaction that arrives in a bounded context's mailbox is run, received by the mailbox watcher
-    Given a transaction t1
-    When the mailbox watcher receives the transaction t1
-    Then the context service runs the transaction t1
-    And the context service completes this request
-
   @g41 @r41
   Scenario: A transaction received while its context run is running is not run twice, named
     Given a transaction t1
@@ -355,3 +340,42 @@ Feature: Context runs
     When the mailbox watcher receives the transaction t1
     Then the context service refuses this request
     And the context service names the transaction t1
+
+  @g42 @r42
+  Scenario: A transaction the mailbox watcher receives with no mode is run delegated
+    Given a transaction t1
+    When the mailbox watcher receives the transaction t1 without a mode
+    Then the context service sets the mode of the transaction t1 to `delegated`
+    And the context service runs the transaction t1
+    And the context service completes this request
+
+  @g43 @r43
+  Scenario: A transaction the mailbox watcher receives involved is run involved
+    Given a transaction t1
+    When the mailbox watcher receives the transaction t1 with the mode `involved`
+    Then the context service sets the mode of the transaction t1 to `involved`
+    And the context service runs the transaction t1
+    And the context service completes this request
+
+  @g44 @r44
+  Scenario: A context run changed to involved has its transaction involved
+    Given a transaction t1
+    When the person changes the mode of the transaction t1 with the mode `involved`
+    Then the context service sets the mode of the transaction t1 to `involved`
+    And the context service completes this request
+
+  @g45 @r45
+  Scenario: A context run changed to delegated has its transaction delegated
+    Given a transaction t1
+    When the person changes the mode of the transaction t1 with the mode `delegated`
+    Then the context service sets the mode of the transaction t1 to `delegated`
+    And the context service completes this request
+
+  @g46 @r46
+  Scenario: An accepted delegated transaction has its technical design made and kept as a design-decision
+    Given a transaction t1
+    And the status of the transaction t1 is `accepted`
+    And the mode of the transaction t1 is `delegated`
+    And the context service answers the transaction t1
+    When the transactions service completes the request to answer the transaction t1
+    Then the context service designs the transaction t1

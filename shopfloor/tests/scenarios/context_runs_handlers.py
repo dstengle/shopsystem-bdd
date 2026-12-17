@@ -12,7 +12,8 @@ return the item `i1`, which serves the transaction; each batch opened is `batch-
 but the first run of one a Given says is not `delivered`, so that a run with it reaches a second batch. A transaction
 a Given integrates, or whose item a Given reports a defect in or remedies, needs the upstream transaction `u1`, so its
 run integrates it; one whose item has a defect, or whose integration a When refuses, is refused its first integration
-naming the item `i1`. `the mailbox watcher receives the transaction t1` receives it in place of a run (r40); a context
+naming the item `i1`. `the mailbox watcher receives the transaction t1` receives it in place of a run (r40), with the
+mode the When gives it, else none (r42, r43; its mode steps context_runs_handlers_mode's); a context
 run a Given says holds a transaction is kept by context_runs with the status a Given gives it before the When (r41)."""
 import importlib
 import re
@@ -177,9 +178,12 @@ def _run(step, name, failing, w, text):
     context_run = scripts("context_run")
     ports = context_run.Ports(transactions=stand, designers=stand, shapers=stand, batches=stand, backlog=stand,
                               context=stand, measurement=stand, pause=stand.pause)
+    mode = re.search(r" with the mode `(\w+)`", text)     # received with a mode (r43), else without one (r42)
     try:
-        ask = context_run.receive if " receives " in text else context_run.run
-        return stand, ask(step.repo, ident(name), ports, said=w["said"].append), None
+        if " receives " in text:
+            return stand, context_run.receive(step.repo, ident(name), ports, said=w["said"].append,
+                                              mode=mode and mode.group(1)), None
+        return stand, context_run.run(step.repo, ident(name), ports, said=w["said"].append), None
     except Refused as why:
         return stand, None, why
 
