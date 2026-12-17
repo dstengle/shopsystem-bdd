@@ -121,6 +121,10 @@ class Layout:
         return self.shop / "product" / "product.toml"
 
     @property
+    def mailboxes(self):    # the file mailboxes, a thread a folder in one (decision 0162, transactions, i1689)
+        return self.shop / "mailboxes"
+
+    @property
     def modules_table(self):
         return self.shop / "modules.toml"
 
@@ -169,11 +173,9 @@ class Layout:
     def old_folders(self):
         """(folder of the system before the final layout, the folder of this layout it lands in), each a path in the
         context folder, as `migrate run` moves them (b1025)."""
-        old, archive = self.folder, self.records / "archive"
-        return ((old / "decisions", self.decisions), (old / "work", self.work),
-                (old / "docs/superpowers/plans", archive / "plans"),
-                (old / "docs/superpowers/specs", archive / "design-notes"),
-                (old / "docs/superpowers/requests", archive / "requests"),
+        old, archive, sp = self.folder, self.records / "archive", self.folder / "docs/superpowers"
+        return ((old / "decisions", self.decisions), (old / "work", self.work), (sp / "plans", archive / "plans"),
+                (sp / "specs", archive / "design-notes"), (sp / "requests", archive / "requests"),
                 (old / "adrs", self.records / "decision-arguments"), (old / "records", self.records))
 
     def adapter_specs(self):
@@ -205,8 +207,7 @@ class Layout:
 
 
 def holds_context(folder):
-    folder = Path(folder)
-    return (folder / FILE).is_file() or (folder / DEFAULT["spec"] / "index.md").is_file()
+    return (Path(folder) / FILE).is_file() or (Path(folder) / DEFAULT["spec"] / "index.md").is_file()
 
 
 def found(start):
@@ -259,9 +260,8 @@ def _entries(path):
         raise refused(path, "it is not UTF-8") from None
     except tomllib.TOMLDecodeError as why:
         raise refused(path, "it is not TOML: %s" % why) from None
-    other = sorted(set(data) - set(DEFAULT))
-    if other:
-        raise refused(path, "it has no entry %s" % ", ".join(other))
+    if set(data) - set(DEFAULT):
+        raise refused(path, "it has no entry %s" % ", ".join(sorted(set(data) - set(DEFAULT))))
     for key in FOLDERS:
         if key in data and not _relative(data[key]):
             raise refused(path, "%s is not a relative folder" % key)

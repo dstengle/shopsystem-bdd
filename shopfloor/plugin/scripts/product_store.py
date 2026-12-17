@@ -93,12 +93,12 @@ def _held(root):
     """The product file of the context at `root`, and its path from the context folder: in a shop whose shop file
     lists the context folder, the product file at the shop folder's top level (decision 0211, product r115, r116), else
     the context's own."""
-    lay, shop = layout.located(root), _shop(root)
+    lay, shop = layout.located(root), shop_of(root)
     path = layout.default(shop).product if shop is not None else lay.product
     return path, lay.relative(path)
 
 
-def _shop(root):
+def shop_of(root):
     """The shop folder of `root`: the nearest folder above it whose shop file lists `root` as a context folder; else
     None. Found from the shop files alone, so no git is run (a check runs under a PATH that may hold none)."""
     here = Path(root).resolve()
