@@ -22,4 +22,7 @@ service designers
 service shapers
   operation shape(transaction, design-decision)  outcomes: done → every item | failed
   operation remedy(item)  outcomes: done → the item | failed
+
+service shop agent
+  operation answer(conversation message, conversation handoff)  outcomes: done → the conversation answer | failed
 ```
