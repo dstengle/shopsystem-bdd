@@ -43,9 +43,9 @@ Relied on by: context-runs#r1
 
 ### [g7] An accepted transaction delivered is delivered and keeps its resolution
 - [r7] While a transaction is `accepted`, when the context service delivers the transaction with a resolution, the transactions service shall set the status of the transaction to `delivered`, keep the resolution of the transaction and complete the request.
-Relied on by: context-runs#r28, context-runs#r32
+Relied on by: context-runs#r11
 
 ### [g8] A transaction not accepted is not delivered
 - [r8] While the status of a transaction is not `accepted`, if the context service delivers the transaction, then the transactions service shall refuse the request and name the transaction and the status of the transaction.
-Relied on by: context-runs#r28, context-runs#r32
+Relied on by: context-runs#r11
 
