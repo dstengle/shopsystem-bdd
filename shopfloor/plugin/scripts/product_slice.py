@@ -44,7 +44,7 @@ def declare_slice(product, ident, job, use_case, context, reworks=None):
 
 def mark_slice(product, ident, mark, mode=None):
     """The product with the slice `ident`'s mark `mark` (`marked` or `unmarked`: product r119-r121) and, given one, its
-    mode `mode` (r151, r152); one the product does not hold refused naming it."""
+    mode `mode` (r152, r166); one the product does not hold refused naming it."""
     entry = held(product, ident)
     entry = {**entry, "mark": mark, **({"mode": mode} if mode else {})}
     return {**product, "slices": {**product["slices"], ident: entry}}
@@ -58,8 +58,8 @@ def mode_slice(product, ident, mode):
 
 
 def mode_job(product, job, mode):
-    """The product with the job `job`'s mode `mode` and that of every slice of it whose status is `open` (r153-r156);
-    a job the product does not hold refused naming it."""
+    """The product with the job `job`'s mode `mode` and that of every slice of it whose status is `open` (r154-r156,
+    r164, r165); a job the product does not hold refused naming it."""
     if job not in product.get("jobs", {}):
         raise Refused("{names} %s is no job of the product: spec job declares one" % job,
                       reason="job outside the product", names=["parameter:job"])
