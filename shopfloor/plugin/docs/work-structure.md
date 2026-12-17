@@ -710,6 +710,7 @@ stateDiagram-v2
 | variable | A word `<name>=<value>` at the start of a test invocation, set in the environment its tests run in. |
 | verb | A term whose entry names it a verb. |
 | violation | A row of a rule `model check` finds, printed under the rule's code and plain label. |
+| violation detail | The line a violation of a rule names beside the rule's code: the element of the specification the violation is found on. |
 | virtual environment | The directory `.venv`, or `venv` where there is no `.venv`, at the top of a workspace or of the base checkout, whose `bin/python` runs the tests of a task and of a batch in place of the `python3` on `PATH`. |
 | virtualenv |  |
 | virtualenv creation | How the virtualenv `.venv` of the repository is made, after which a session installs the toolchain again with the Python interpreter of that virtualenv. |
