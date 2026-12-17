@@ -334,6 +334,7 @@ stateDiagram-v2
 | event | An element of the domain model that an operation raises, declared by a line that opens with `event`. |
 | examples row | One row of values of an Examples table of a scenario outline. |
 | exit node | A graph node of a graph compiled for the operation of a graph declaration, for one operation outcome of that operation, where the graph ends with that outcome. |
+| external dependency | A library package or a third-party provider that a bounded context reaches through an adapter, so that it can be switched (decision 0220). |
 | externally-managed | An interpreter that pip refuses to install into, as PEP 668 marks it. |
 | fact | One statement `model facts` gives clingo about the repository's files. |
 | failure | The last lines a scenario prints when it breaks in a workspace, its assertion and the end of its traceback. |
