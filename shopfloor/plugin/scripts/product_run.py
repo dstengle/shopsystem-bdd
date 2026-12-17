@@ -12,6 +12,7 @@ The wait between two reads is the environment's `SHOPSYSTEM_TRANSACTION_POLL`, i
 The port, the wait, the check (`checks`: check, report, remedy) and where each node run is said are the caller's to
 give, the transactions port, `time.sleep`, product_check and print by default."""
 import os
+import threading
 import time
 
 import product_check
@@ -25,6 +26,7 @@ POLL = "SHOPSYSTEM_TRANSACTION_POLL"
 DEFAULT_POLL = 60.0
 WAITING = ("open", "accepted")
 ENDING = ("countered", "withdrawn")
+KEEPING = threading.Lock()      # the product file written and committed by one close at a time
 
 
 def poll():
@@ -84,7 +86,9 @@ def run(root, ident, port=transactions_port, wait=time.sleep, said=print, checks
 
 
 def close(root, ident, transaction):
-    """The slice `ident` closed with the delivered `transaction`, kept and committed; the product."""
-    change(root, "spec mark slice: %s closed with the transaction %s" % (ident, transaction["id"]),
-           product_slice.close_slice, ident, transaction)
-    return product_store.read(root)
+    """The slice `ident` closed with the delivered `transaction`, kept and committed; the product. One close at a
+    time, as a goal run runs its slices at once in one process (product_pursue)."""
+    with KEEPING:
+        change(root, "spec mark slice: %s closed with the transaction %s" % (ident, transaction["id"]),
+               product_slice.close_slice, ident, transaction)
+        return product_store.read(root)

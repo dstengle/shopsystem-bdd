@@ -108,6 +108,7 @@ def main(argv=None):
     __import__("product_assign_cli").add_parsers(sub)
     __import__("product_drop_cli").add_parsers(sub)
     __import__("product_mark_cli").add_parsers(sub)
+    __import__("product_pursue_cli").add_parsers(sub)
     __import__("spec_work_structure").add_parsers(sub)
     __import__("product_trace_cli").add_parser(sub)
     __import__("spec_coupling").add_parser(sub)
@@ -141,6 +142,7 @@ def main(argv=None):
                "constructs": cmd_constructs, "catalogue": lambda x: __import__("model_catalogue_write").cmd(x),
                **__import__("product_cli").COMMANDS, **__import__("product_assign_cli").COMMANDS,
                **__import__("product_drop_cli").COMMANDS, **__import__("product_mark_cli").COMMANDS,
+               **__import__("product_pursue_cli").COMMANDS,
                **__import__("spec_work_structure").COMMANDS,
                **__import__("product_trace_cli").COMMANDS, **__import__("spec_coupling").COMMANDS,
                **__import__("spec_derive_cli").COMMANDS,
