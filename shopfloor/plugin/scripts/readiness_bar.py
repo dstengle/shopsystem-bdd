@@ -243,7 +243,7 @@ def _laid(copy, item, blocks, mine):
         _FACTS.pop(str(copy), None)         # the facts before the lay are no item's
         return problems, violations
     before, before_lay = readiness_before.before(copy, unlaid)
-    doubled = backlog_forms.laid_already(copy, blocks) + backlog_adapter_ops.unoffered(copy, blocks)    # b476; i1431
+    doubled = backlog_forms.laid_already(copy, blocks) + backlog_adapter_ops.reasons(copy, blocks)  # b476; i1431, i1700
     spec_apply.lay(copy, item)       # the specification service's lay (b871)
     reasons = ["%s.md: %s" % (b.capability, p) for b in blocks
                for p in spec_read.capability(backlog_lines.capability_file(copy, b.capability)).problems]

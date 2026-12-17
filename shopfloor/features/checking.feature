@@ -2101,15 +2101,6 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g226 @r226
-  Scenario: An object of the domain model with no noun entry is a warning
-    Given a model object m1
-    And this domain model holds the model object m1
-    And no term means the model object m1
-    When the person validates this specification
-    Then the specification service names the model object m1
-    And the specification service completes this request
-
   @g227 @r227
   Scenario: A definition that only says where a file lives is a warning
     Given a location definition l1
@@ -2141,4 +2132,14 @@ Feature: Checking
     When the person validates this specification
     Then the specification service names the term t1
     And the specification service names the design-decision d1
+    And the specification service completes this request
+
+  @g230 @r230
+  Scenario: An object of the domain model that no noun, proper noun or imported pack's noun names is a warning
+    Given a model object m1
+    And this domain model holds the model object m1
+    And no term means the model object m1
+    And this bounded context imports no pack
+    When the person validates this specification
+    Then the specification service names the model object m1
     And the specification service completes this request

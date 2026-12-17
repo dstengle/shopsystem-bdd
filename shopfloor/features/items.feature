@@ -2543,3 +2543,29 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service completes this request
     And the backlog service keeps the intervening change i2
+
+  @g171 @r171
+  Scenario: An item that exposes an operation neither its model lines nor the domain model hold is not readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And an operation table o1
+    And an operation o2
+    And the operation o2 has the operation table o1
+    And the item i1 holds the operation table o1
+    And this domain model does not hold the operation o2
+    And no model line in the item i1 specifies the operation o2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the operation o2
+
+  @g172 @r172
+  Scenario: An item that withholds an operation neither its model lines nor the domain model hold is not readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And an operation o1
+    And the item i1 holds the operation o1
+    And this domain model does not hold the operation o1
+    And no model line in the item i1 specifies the operation o1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the operation o1

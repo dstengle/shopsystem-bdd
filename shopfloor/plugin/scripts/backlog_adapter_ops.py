@@ -1,7 +1,9 @@
 """The operation table of an operation an item's model lines add (b489, batches r92): an operation a model line of the
 item declares that the domain model did not hold before the lay, of which the item holds no operation table and does
 not withhold it, and the CLI adapter contract holds no table nor lists under `[unexposed]`, given its table as `work
-line --expose <service>.<operation>` writes it (adapter_tables' `of`, b482), so the lay raises no v_a1 (`lay`)."""
+line --expose <service>.<operation>` writes it (adapter_tables' `of`, b482), so the lay raises no v_a1 (`lay`). The
+readiness bar's reasons of an operation the item adds unoffered, and of one its CLI adapter block names that no model
+holds (`reasons`)."""
 import re
 
 import adapter_tables
@@ -60,6 +62,27 @@ def unoffered(into, blocks):
     return ["%s: the item's model lines add the operation, yet the item neither exposes nor withholds it: give it its "
             "table with `shop work line --expose` or withhold it with `shop work line --withhold %s`" % (ident, ident)
             for ident in wanted if ident not in before and ident not in given]
+
+
+def unheld(into, blocks):
+    """The readiness bar's reason of each operation the item's CLI adapter block exposes or withholds that neither the
+    domain model at `into` (taken before the lay) nor a model line of the item holds (items r171, r172, i1700): its
+    lay would write an entry of the adapter contract for no operation."""
+    given = [(i, "exposes") for b in getattr(blocks, "adapters", ()) if b.port == backlog_adapter.PORT
+             for i, _ in b.tables]
+    given += [(i, "withholds") for b in getattr(blocks, "adapters", ()) if b.port == backlog_adapter.PORT
+              for i in b.withheld]
+    if not given:
+        return []
+    known = set(_held(into)) | set(declared(blocks))
+    return ["%s: the item's cli adapter block %s the operation, yet neither the domain model nor the item's model "
+            "lines hold it: take it out with `shop work line --drop-adapter %s`" % (ident, how, ident)
+            for ident, how in given if ident not in known]
+
+
+def reasons(into, blocks):
+    """The readiness bar's reasons of the item's operations and adapter blocks: `unoffered`'s, then `unheld`'s."""
+    return unoffered(into, blocks) + unheld(into, blocks)
 
 
 def lay(into, blocks, files):
