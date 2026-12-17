@@ -8,7 +8,7 @@ import readiness_bar
 
 
 class _Model:
-    facts = []
+    facts = ()
 
     def __init__(self, copy):
         self.copy = copy
