@@ -560,3 +560,6 @@ module: specification
 - **status** (attribute) → attribute slice.status. Whether a slice is still open or closed by its run.
 - **open** (adjective) → value slice.status open. A slice not yet closed, as every slice is from its declaration.
 - **closed** (adjective) → value slice.status closed. A slice its run has closed once the transaction opened for it was delivered.
+- **the context service** (proper noun) → service context. A bounded context's own service, which runs each transaction the bounded context receives through its graph, from accepting the transaction to delivering it (decision 0219).
+- **run** (verb, action) → operation context.run. The run of a transaction a bounded context receives, a graph the graph runner runs: the transaction accepted, its design kept as a design-decision, the items that serve it shaped, batches run until every such item is delivered, and the transaction delivered with its resolution (decision 0219). Forms: runs, ran. Frame: <actor> runs <transaction>.
+- **receive** (verb, action) → operation context.receive. A bounded context takes in a transaction asked of it, which starts the run of the transaction by the context service (decision 0219). Forms: receives, received. Frame: <actor> receives <transaction>.

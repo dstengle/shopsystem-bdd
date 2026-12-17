@@ -14,9 +14,12 @@ The transactions one shop asks of another through a driven port: a transaction o
 service transactions
   operation open(transaction, asker, slice, use case name, bounded context)  outcomes: done → the transaction
   operation read state(transaction)  outcomes: returned → the transaction
+  operation answer(transaction, status: accepted | countered, reason)  outcomes: done → the transaction | refused: transaction not open, no reason
+  operation deliver(transaction, resolution)  outcomes: done → the transaction | refused: transaction not accepted
 
 object transaction
   attributes: status: open | accepted | countered | delivered | withdrawn; asker (text)
   lifecycle status: open → accepted; open → countered; open → withdrawn; accepted → delivered; accepted → withdrawn
   relations: for → slice (one); has → use case name (one); has → bounded context (one); has → resolution (one, optional)
+  relations: has → reason (one, optional)
 ```

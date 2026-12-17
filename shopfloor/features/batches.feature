@@ -1039,7 +1039,7 @@ Feature: Batches
     And a review r2
     And the driver concludes the review r2
     And the batch b1 has the review r2
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the reviews service completes the request to conclude the review r2
     Then the batches service completes the request to run the batch b1
 
@@ -1501,7 +1501,7 @@ Feature: Batches
   Scenario: An abandoned batch refuses its run, naming the batch abandoned reason
     Given a batch b1
     And the driver abandons the batch b1
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the batches service completes the request to abandon the batch b1
     Then the batches service refuses the request to run the batch b1
     And the batches service names `batch abandoned`
@@ -1756,7 +1756,7 @@ Feature: Batches
     And the status of the batch b1 is `awaiting-merge`
     And a proposed change p1
     And the batch b1 has the proposed change p1
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the person runs the batch b1
     Then the batches service completes the request to run the batch b1
     And the batches service names the proposed change p1
@@ -1785,7 +1785,7 @@ Feature: Batches
     And the driver builds the task t1
     And a batch b1
     And the batch b1 has the task t1
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the implementers service fails the request to build the task t1
     Then the batches service refuses the request to run the batch b1
     And the batches service names the task t1
@@ -1796,7 +1796,7 @@ Feature: Batches
     And the driver repairs the task t1
     And a batch b1
     And the batch b1 has the task t1
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the implementers service fails the request to repair the task t1
     Then the batches service refuses the request to run the batch b1
     And the batches service names the task t1
@@ -1809,7 +1809,7 @@ Feature: Batches
     And a batch b1
     And the batch b1 has the proposed change p1
     And the review finding r2 is on the proposed change p1
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the implementers service fails the request to correct the review finding r2
     Then the batches service refuses the request to run the batch b1
     And the batches service names the review finding r2
@@ -2022,7 +2022,7 @@ Feature: Batches
     And the scenario s1 breaks in the workspace w1
     And no scenario of an item in the batch b1 breaks in the workspace w1
     And the driver submits the batch b1
-    And the person runs the batch b1
+    And the context service runs the batch b1
     When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
     Then the batches service refuses the request to run the batch b1
     And the batches service names the scenario s1
