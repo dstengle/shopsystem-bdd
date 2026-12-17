@@ -1,0 +1,1 @@
+- A line keeps a thing in a place through a relation its kind inherits: where a transaction is a kind of conversation and a mailbox holds conversations, "keep a transaction in a mailbox" parses, its logical form reading a transaction in a mailbox; and `shop spec check` fails on a relation an object of the domain model declares twice, naming its row under `v_t10` (i1701).

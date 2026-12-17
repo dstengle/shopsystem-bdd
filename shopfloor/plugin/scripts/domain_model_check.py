@@ -1,8 +1,9 @@
 """The domain model's own rules (the domain contract design, §5.5), read with no line: v_m8, a relation or an
 attribute to an undeclared object (a kind of an imported pack declared, b609), an object in a form the model does not
 declare, a transition over a value its attribute does not declare, two operations of one name in a service, an event raised by no operation, an object, service or actor declared twice, and a property
-that refers to a parameter, an operation or an event the model does not declare (domain_model_props); each as
-(code, subject, message), which `model check` reports among its violations (model_spec's facts).
+that refers to a parameter, an operation or an event the model does not declare (domain_model_props); and v_t10, a
+relation row an object declares twice (i1701); each as (code, subject, message), which `model check` reports among
+its violations (model_domain's facts).
 """
 from collections import Counter
 
@@ -37,6 +38,22 @@ def _objects(model, kinds=()):
                        "which its values do not declare" % (obj.where, lc.attribute, obj.name, ", ".join(stray)))
 
 
+ROW_WORDS = {"has": "of", "holds": "in"}     # a relation's phrase -> the word of the relation row it gives
+
+
+def _rows_twice(model):
+    """v_t10 of each relation row an object declares more than once (i1701): `mailbox holds → conversation` twice
+    gives the row `conversation in mailbox` twice; a kind's row taken by a kind under it is no second row."""
+    for obj in model.objects.values():
+        said = Counter((rel.phrase, t) for rel in obj.relations for t in rel.targets)
+        for (phrase, t), n in sorted(said.items()):
+            if n > 1:
+                word = ROW_WORDS.get(phrase, phrase)
+                row = (t, word, obj.name) if phrase in ROW_WORDS else (obj.name, word, t)
+                yield ("v_t10", "%s.%s" % (obj.name, phrase), "%s: the relation row %s is declared %d times "
+                       "(%s %s → %s)" % (obj.where, " ".join(row), n, obj.name, phrase, t))
+
+
 def _services(model):
     for service in model.services.values():
         for name, n in Counter(op.name for op in service.operations).items():
@@ -51,9 +68,9 @@ def _services(model):
 
 
 def problems(model, kinds=()):
-    """v_m8 of `model`, as (code, subject, message) sorted; `kinds` the imported packs' kinds (spec_packs' `kinds`),
-    declared objects for the model."""
+    """v_m8 and v_t10 (a relation row declared twice) of `model`, as (code, subject, message) sorted; `kinds` the
+    imported packs' kinds (spec_packs' `kinds`), declared objects for the model."""
     twice = [("v_m8", name, "%s: the %s %s is declared again" % (where, kind, name))
              for kind, name, where in model.twice]
-    return sorted(set(list(_objects(model, kinds)) + list(_services(model)) + twice +
+    return sorted(set(list(_objects(model, kinds)) + list(_services(model)) + twice + list(_rows_twice(model)) +
                        domain_model_props.problems(model)))
