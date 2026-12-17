@@ -1,7 +1,8 @@
-"""The goal run of a job (product r143-r147, r153, r154, i1696, i1694; decision 0219), product.pursue's graph in the
-product's shop, run in the mode the person chooses, `delegated` by default, with no person node, so that it can run
-overnight: the job and each slice of it whose status is `open` set to that mode, then a slice run (product_run) for each slice of the job
-whose status is `open`, every one that waits for no earlier slice at once (r143), each other one once each of its
+"""The goal run of a job (product r143-r147, r154, r164, r165, i1696, i1694, i1717; decisions 0219, 0220),
+product.pursue's graph in the product's shop, run in the mode the person chooses, `involved` by default, so that the
+behaviour of each entry use case is the person's unless they delegate it, with no person node: the job and each
+slice of it whose status is `open` set to that mode, then a slice run (product_run) for each slice of the job whose
+status is `open`, every one that waits for no earlier slice at once (r143), each other one once each of its
 earlier slices is closed (r144, product_slice's `waits_for`); the run ends done once no slice of the job is `open`
 (r145, r147: at once for a job with none), and refused naming each slice whose run ended open (r146), once every
 slice that can still run has run: a slice after one that ended open never runs. A slice left open that waits for an
@@ -17,7 +18,7 @@ import product_store
 from plumbing.shop_refused import Refused
 from product_use_case import change
 
-DEFAULT_MODE = "delegated"
+DEFAULT_MODE = "involved"
 
 
 def ready(product, job, closed, started):
@@ -29,7 +30,7 @@ def ready(product, job, closed, started):
 
 
 def pursue(root, job, run=None, said=print, mode=DEFAULT_MODE):
-    """The goal run of the job `job` to its end, the job and each open slice of it set to `mode` first (r153, r154):
+    """The goal run of the job `job` to its end, the job and each open slice of it set to `mode` first (r154, r164, r165):
     the job, else refused naming each slice whose run ended open."""
     product = product_store.read(root)
     if job not in product.get("jobs", {}):

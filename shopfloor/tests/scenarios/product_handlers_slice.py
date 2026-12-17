@@ -8,7 +8,7 @@ holds, a slice of `keep-notes` entered by `backlog.idea` in `notes`, with the ma
 Then `spec slice` is run with the values the instances stand for: the slice's id the id the When gives it, else its
 own name; a job, a use case name and a bounded context the When gives none (and does not say it is declared without)
 the defaults above, so that only what the line says is wrong; or `spec mark slice <s>` (`spec unmark slice <s>`),
-with each option the When gives (`--mode <m>`: r151, r152, i1694), a delegated mark's run designing the
+with each option the When gives (`--mode <m>`: r152, r166, i1694, i1717), a delegated mark's run designing the
 slice with a stand-in `claude` first on its PATH (`designer`, the design-decision `DECISION`), a mark's run reading its transaction's state every 0.05 seconds while a stand-in for the bounded context asked
 (`upstream`) accepts and delivers the transaction once it is opened in the file mailbox; the repository stands for
 that bounded context too (its index gives its id), holding no scenario its resolution names, so the slice's check
@@ -114,7 +114,7 @@ def runs(step):
 
 
 def designer():
-    """A folder holding a stand-in `claude`, the slice designer a delegated slice run dispatches (r151), which replies
+    """A folder holding a stand-in `claude`, the slice designer a delegated slice run dispatches (r159), which replies
     with the design-decision `DECISION`; no agent runs."""
     folder = Path(tempfile.mkdtemp(prefix="slice-designer-"))
     (folder / "claude").write_text(STAND_IN % (sys.executable, "design-decision: %s" % DECISION), encoding="utf-8")

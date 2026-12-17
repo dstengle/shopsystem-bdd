@@ -1,0 +1,1 @@
+- `shop spec mark slice <slice>` and `shop spec pursue --job <job>` now run `involved` when no `--mode` is given, so the behaviour of each slice's entry use case is put to the person by default, and run delegated only with `--mode delegated` (product r164-r166 retiring r151, r153, i1717; decision 0220).

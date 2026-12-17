@@ -13,8 +13,8 @@ closes its slice with a delivered transaction (product_run's `close`), or refuse
 refuses that slice's run. The product file holds every slice and job the Givens bring in: a slice of the job that a
 Given says has it, else of `keep-notes`; its status the one a Given gives it, else `open`; the earlier slices a Given
 says it has in its `after`; `no slice of the job j1 whose status is `open` exists` adds a `closed` slice of j1. The
-job pursued is the one the When names, else the job of the slice it names, with the mode the When gives (g153, g154,
-i1694), none where it gives none. The Thens read the stand-in's runs in order (a run of g143's When started before
+job pursued is the one the When names, else the job of the slice it names, with the mode the When gives (g154, g164,
+g165, i1694, i1717), none where it gives none. The Thens read the stand-in's runs in order (a run of g143's When started before
 any run ended, so at once), the goal run's end, and the mode the kept job or slice holds.
 
 A mode changed (g155-g158): the When runs `spec mode job|slice <it> --mode <m>` over the same product file, and the
@@ -30,7 +30,7 @@ from plumbing.shop_refused import Refused
 P = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in [*range(142, 148), *range(153, 159)]}
+GROUPS = {"g%d" % n for n in [*range(142, 148), *range(154, 159), 164, 165]}
 JOB, USE_CASE, CONTEXT = "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
 SLICES = ("slice", "earlier slice", "later slice")
@@ -118,7 +118,7 @@ def requests(step):
     w["runs"] = runs = Runs({named} if "refuses the request to run" in step.text else set())
     w["when"] = step.text
     pairs = dict(zip(options[::2], options[1::2]))
-    given = {"mode": pairs["--mode"]} if "--mode" in pairs else {}     # g154; g153 gives none
+    given = {"mode": pairs["--mode"]} if "--mode" in pairs else {}     # g154, g165; g164 gives none
     try:
         w["ended"], w["refused"] = P.scripts("product_pursue").pursue(step.repo, job, run=runs, said=lambda _: None,
                                                                       **given), None

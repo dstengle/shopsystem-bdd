@@ -1,5 +1,5 @@
 """The run of a slice (product r125-r141, r159-r163, i1689, i1697, i1694, i1695; decisions 0219, 0220), product.run's
-graph in the product's shop, which marking a slice starts (r151, r152): a slice that is `delegated`, as one with no
+graph in the product's shop, which marking a slice starts (r152, r166): a slice that is `delegated`, as one with no
 mode is, first has the behaviour of its entry use case designed by the designers port (product_design), kept as a
 design-decision (r159), a design that fails ending the run refused naming the slice (r161); an `involved` one has it
 put to the person in a conversation by the questions port (product_questions), the run waiting for their answer, kept
