@@ -17,7 +17,11 @@ of the conversation within its budget (handoff), its branch and every checkpoint
 the lost run's log; a message the handoff only references its node reads on demand (`read`); and every effect of the
 lost run is retired, never replayed. A node answering a message, or marking its partial work (`checkpoint`), keeps a
 checkpoint on the conversation's branch, a hidden git ref and never a commit; a conversation with no branch is given
-`conversations/<id>`."""
+`conversations/<id>`.
+
+A node of a run asks a question in a conversation and waits on it (question_store): `wait` gives every answer to it,
+one given before the node waited among them, and `resume` gives a run resumed its state and every answer to each
+question it holds that is answered, none to one withdrawn."""
 import json
 import os
 import time
@@ -30,6 +34,7 @@ import checkpoints
 import conversation_store as store
 import handoff
 import mailboxes
+import question_store as questions
 import shop_repository
 
 FOLDER = "runs"
@@ -158,7 +163,33 @@ def start(root, conversation, host=None):
     if SHOP in store.participants(root, conversation) and repository == mailboxes.repository(root, SHOP):
         started.skills = shop_repository.skills(repository)
         started.directives = shop_repository.live_directives(repository)
+    _STATES[str(run)] = started.state
     return started
+
+
+_STATES = {}        # the state of each run this process hosts, by its folder: held in memory, written nowhere
+
+
+@dataclass
+class Resumed:
+    """What a run resumed is given: its state, held by its host, and every answer to each of its questions answered."""
+    run: Path
+    state: dict = None
+    answers: list = field(default_factory=list)
+
+
+def wait(root, question):
+    """A node of a run waits on the question: every answer to it kept so far, given before it waited or after; none
+    while it waits or once it is withdrawn."""
+    return questions.answers(root, question) if questions.status(root, question) == "answered" else []
+
+
+def resume(run):
+    """The watcher resumes the run where it stopped: its state and every answer to each question it holds that is
+    answered; a question withdrawn gives no answer, and the run goes on without one."""
+    root, _ = on(run)
+    return Resumed(Path(run), _STATES.get(str(run)), [answer for question in questions.held(run)
+                                                      for answer in wait(root, question)])
 
 
 def finish(run):

@@ -10,7 +10,8 @@ message (mailboxes). The mail client looks for answers landed every fraction of 
 message; an agent program that failed, even while no mail client ran, is named on the status line when the mail
 client starts and when its conversation is opened, and stays named until its next answer or failure. A transaction's
 conversation (transaction_store) opens like any other, its messages under their types, with the transaction's state
-under its subject. The folders
+under its subject; a conversation a question was asked in, its state and each question that waits (question_store).
+The folders
 beside the list, the inbox first, and ctrl+f filing the conversation shown, are mail_client_folders's; the panes, their
 titles, focus and highlight, and the new conversation's subject asked for, mail_client_panes's. `--root` names the
 context's folder the conversations are kept in, the current folder by default."""
@@ -26,6 +27,7 @@ import answering
 import conversation_store as store
 import mail_client_panes as panes
 import mailboxes
+import question_store as questions
 import transaction_store as transactions
 from mail_client_folders import Folders
 
@@ -188,7 +190,8 @@ class MailClient(panes.Panes, Folders, App):
         self.query_one("#shown-subject", Static).update(store.subject(self.root, conversation))
         transaction = transactions.of_conversation(self.root, conversation)
         self.query_one("#shown-state", Static).update(
-            "Transaction %s: %s" % (transaction, transactions.state(self.root, transaction)) if transaction else "")
+            "Transaction %s: %s" % (transaction, transactions.state(self.root, transaction)) if transaction
+            else questions.shown(self.root, conversation))
         messages = self.query_one("#messages", VerticalScroll)
         messages.remove_children()
         messages.mount_all(self.message(author, text) for author, text in store.messages(self.root, conversation))
@@ -205,7 +208,8 @@ class MailClient(panes.Panes, Folders, App):
         return Static("%s:\n%s" % (author, text), markup=False, classes="message " + author)
 
     def write(self, text):
-        """Keep the message in the conversation shown and start its answer, on its way until it lands."""
+        """Keep the message in the conversation shown and start its answer, on its way until it lands; a message
+        written while the conversation holds a question that waits answers the question instead, and starts none."""
         if self.shown is None:
             self.status("Refused: open a conversation or start one (ctrl+n) to write in it")
             return
@@ -214,6 +218,11 @@ class MailClient(panes.Panes, Folders, App):
         self.status("")
         store.add(self.root, self.shown, "person", text)
         mailboxes.deliver(self.root, self.shown)
+        if questions.waiting(self.root, self.shown):
+            questions.answer(self.root, self.shown, "person", text)
+            self.show(self.shown)
+            self.row(self.shown)
+            return
         store.set_progress(self.root, self.shown, "answering")
         self.progress[self.shown] = "answering"
         messages = self.query_one("#messages", VerticalScroll)
