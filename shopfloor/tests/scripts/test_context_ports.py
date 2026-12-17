@@ -1,7 +1,9 @@
 """context_ports (context-runs, i1688): the default adapters of a context run. An agent port's reply read off its last
 line, and a run without it, in error or of no bound agent failed naming the transaction; a batch run ending refused
 refused naming the batch; the items that serve a transaction and its resolution, their requirement ids at the
-repository's newest tag, `unreleased` without one."""
+repository's newest tag, `unreleased` without one; the upstream use cases a design-decision names, found by its
+number, file name, path or id (i1692), each once, and a design-decision that is not there failed naming the
+transaction."""
 import json
 import types
 
@@ -10,7 +12,7 @@ import batch_graph_run
 import context_ports
 import langgraph_target
 import pytest
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 
 T = {"id": "s1-1", "use_case": "backlog.idea", "asker": "example.org"}
@@ -65,7 +67,7 @@ def test_a_shaped_item_is_written_serving_the_transaction(tmp_path, monkeypatch)
     kept = []
     monkeypatch.setattr(context_ports.subprocess, "run", replying("items: i1, i2"))
     monkeypatch.setattr(backlog_items, "find", lambda root, name: held[name])
-    monkeypatch.setattr(backlog_items, "commit", lambda root, item, message: kept.append((item.name, item.serves)))
+    monkeypatch.setattr(backlog_items, "commit", lambda root, item, _message: kept.append((item.name, item.serves)))
     assert context_ports.shape(tmp_path, T, "0301") == ["i1", "i2"]
     assert held["i1"].serves == "s1-1" and kept == [("i1", "s1-1")]
 
@@ -110,3 +112,20 @@ def test_the_items_serving_a_transaction_and_its_resolution(tmp_path, monkeypatc
     monkeypatch.setattr(backlog_items, "items", lambda root: held)
     assert context_ports.serving(tmp_path, "s1-1") == [{"name": "i1", "status": "delivered"}]
     assert context_ports.resolution(tmp_path, "s1-1") == "notes#r1 notes#r2 at unreleased"
+
+
+def test_the_upstream_use_cases_are_found_in_the_design_decision(tmp_path):
+    folder = layout.located(tmp_path).decisions
+    folder.mkdir(parents=True)
+    (folder / "0301-notes-are-kept.md").write_text(
+        "# 0301. Notes are kept\n\nIt needs upstream use case `store.keep` of `store` and upstream use case `auth.check`"
+        " of `auth`, and upstream use case `store.keep` of `store` once more.\n", encoding="utf-8")
+    (folder / "0302-nothing-upstream.md").write_text("# 0302. Nothing upstream\n", encoding="utf-8")
+    wanted = [{"use_case": "store.keep", "context": "store"}, {"use_case": "auth.check", "context": "auth"}]
+    path = layout.located(tmp_path).relative(folder / "0301-notes-are-kept.md")
+    for decision in ("0301", "0301-notes-are-kept.md", path, "design-decision/example.org/notes-are-kept"):
+        assert context_ports.find(tmp_path, T, decision) == wanted, decision
+    assert context_ports.find(tmp_path, T, "302") == []
+    with pytest.raises(Refused, match="no design-decision 0399") as why:
+        context_ports.find(tmp_path, T, "0399")
+    assert why.value.names == ["transaction:s1-1"]

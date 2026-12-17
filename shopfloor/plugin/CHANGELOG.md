@@ -66,6 +66,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A context's run (context.run) now finds the use cases its transaction needs of its upstream contexts in the design-decision (each named there as upstream use case `<use case>` of `<context>`, as the transaction-designer agent now writes them), opens one transaction to each upstream, and reads each until it is delivered before it shapes its own items; a counter from an upstream has the transaction designed again and its upstream use cases opened again, without the person (i1692).
+
 ## 0.81.0: slices of a job run through transactions to the context that builds them, the product kept at the shop's top level, and the work structure drawn from the spec
 
 - `shop spec show work` prints the work structure from the domain model and the vocabulary as markdown with Mermaid: a flowchart of the work objects (product, job, epic, item, batch, context request, quote, directive, design-decision and the rest) and the relations between them that are not derived, a state diagram of each lifecycle, and a table of each noun with its meaning; `--write` keeps it as the new docs page `work-structure.md`, linked from the docs' index and concepts page, and `--check` fails naming that page when it is stale (i1680).

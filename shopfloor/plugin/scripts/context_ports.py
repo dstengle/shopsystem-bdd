@@ -9,6 +9,9 @@ writes and readies each item that serves the transaction and ends its reply with
 the port then writes serving the transaction. A run that ends in an error, or a reply without its last line, fails the
 request (`Refused`).
 
+`CONTEXT`: the upstream use cases of a transaction found in its design-decision (i1692), each named there as
+upstream use case `<use case>` of `<context>`, as the designer is asked to write it.
+
 `BATCHES`: a batch opened as `work batch start` opens one (batch_start), and run by batches.run's graph as `work batch
 run` runs it (batch_graph_run's `driven`), refused when the run ends refused, failed or broken.
 
@@ -23,7 +26,8 @@ from types import SimpleNamespace
 from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
-DESIGN, SHAPE = "designers.design", "shapers.shape"
+DESIGN, SHAPE, FIND = "designers.design", "shapers.shape", "context.find upstream use cases"
+NEEDS = re.compile(r"upstream use case `(?P<use_case>[^`]+)` of `(?P<context>[^`]+)`")
 LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE), SHAPE: re.compile(r"^items:\s*(.+?)\s*$", re.MULTILINE)}
 AGENT_TIMEOUT = 3600
 ID = re.compile(r"^- \[(r\d+)\]", re.MULTILINE)
@@ -66,8 +70,10 @@ def design(root, transaction):
     ident = transaction["id"]
     return dispatched(root, DESIGN, ident, (
         "Design how this bounded context implements the use case %s that the transaction %s asks of it (from %s), "
-        "and keep the design call with its reasons as a design-decision (`shop work decision`). End your reply with "
-        "the line `design-decision: <its id>`.") % (transaction.get("use_case"), ident, transaction.get("asker")))
+        "and keep the design call with its reasons as a design-decision (`shop work decision`), naming in it each use "
+        "case this bounded context needs of an upstream context as upstream use case `<use case>` of `<context>`. "
+        "End your reply with the line `design-decision: <its id>`.") % (transaction.get("use_case"), ident,
+                                                                        transaction.get("asker")))
 
 
 def shape(root, transaction, decision):
@@ -87,6 +93,35 @@ def shape(root, transaction, decision):
     except Refused as e:
         raise _failed(SHAPE, ident, e) from e
     return names
+
+
+def _decision_file(root, decision):
+    """The file of the design-decision `decision`: its path, its file name, its number or its id; else None."""
+    from pathlib import PurePath
+
+    from plumbing import layout
+    want = str(decision).strip()
+    name, slug = PurePath(want).name, want.rsplit("/", 1)[-1]
+    for path in sorted(layout.located(root).decisions.glob("*.md")):
+        number, _, rest = path.stem.partition("-")
+        if name in (path.name, path.stem) or slug == rest or want.isdigit() and number.isdigit() and int(want) == int(
+                number):
+            return path
+    return None
+
+
+def find(root, transaction, decision):
+    """[{use_case, context}] of each upstream use case `NEEDS` finds in the design-decision of the transaction, once
+    each; a design-decision that is not there fails the request."""
+    path = _decision_file(root, decision)
+    if path is None:
+        raise _failed(FIND, transaction["id"], "no design-decision %s" % decision)
+    found = []
+    for m in NEEDS.finditer(path.read_text(encoding="utf-8")):
+        need = {"use_case": m.group("use_case"), "context": m.group("context")}
+        if need not in found:
+            found.append(need)
+    return found
 
 
 def open_batch(root):
@@ -148,3 +183,4 @@ DESIGNERS = SimpleNamespace(design=design)
 SHAPERS = SimpleNamespace(shape=shape)
 BATCHES = SimpleNamespace(open=open_batch, run=run_batch)
 BACKLOG = SimpleNamespace(serving=serving, resolution=resolution)
+CONTEXT = SimpleNamespace(find=find)

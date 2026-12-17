@@ -21,3 +21,4 @@ module: transactions
 - **withdrawn** (adjective) → value transaction.status withdrawn. A transaction taken back before its delivery.
 - **answer** (verb, action) → operation transactions.answer. The bounded context a transaction asks accepts the open transaction, or counters it with a reason. Forms: answers, answered. Frame: <actor> answers <transaction>.
 - **deliver** (verb, action) → operation transactions.deliver. The bounded context a transaction asks resolves the accepted transaction with its resolution, the requirement ids and the version that hold its use case. Forms: delivers, delivered. Frame: <actor> delivers <transaction>.
+- **need** (verb, state) → relation transaction.needs. A transaction a bounded context runs needs each transaction its run opens to an upstream context for a use case its design-decision names, and is shaped once every such transaction is delivered (decision 0219). Forms: needs, needed. Frame: <transaction> needs <transaction>.
