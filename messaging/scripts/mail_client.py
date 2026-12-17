@@ -4,7 +4,8 @@
 message, its status, `unread` when an answer landed in it while it was not shown, until it is opened, and its
 progress, `answering…` while an answer is on its way; ctrl+n starts a conversation with the subject typed, ctrl+s one
 with the shop, kept in the shop's mailbox and answered by the shop agent (runs, shop_agent), ctrl+l goes
-to the list and the conversation highlighted is shown whole; ctrl+r writes a message in the conversation shown,
+to the list and the conversation highlighted is shown whole; ctrl+r writes a message in the conversation shown, over
+as many lines as the person starts (Enter sends, or, with `--no-send-on-enter`, Ctrl+Enter),
 answered by the agent in a process of its own (answering.py), so an answer still on its way when the person quits is
 kept when it lands, and keeps the conversation in the mailbox of each participant it is with, who is notified of the
 message (mailboxes). The mail client looks for answers landed every fraction of a second and shows each under its
@@ -87,10 +88,11 @@ class MailClient(panes.Panes, Folders, App):
                 *(Binding(key, "arrow('%s')" % key, show=False, priority=True)
                   for key in ("left", "right", "up", "down"))]
 
-    def __init__(self, root="."):
+    def __init__(self, root=".", send_on_enter=True):
         super().__init__()
         self.theme = panes.THEME
         self.root = root
+        self.send_on_enter = send_on_enter      # turned off, Enter starts a new line and Ctrl+Enter sends
         self.shown = None
         self.progress = {}      # the progress of each conversation as last seen
         self.failure = ""       # the agent program named when it failed, until its next answer or failure
@@ -107,7 +109,8 @@ class MailClient(panes.Panes, Folders, App):
                 yield Static("", id="shown-state", markup=False)
                 yield VerticalScroll(id="messages")
                 yield Static("", id="progress", markup=False)
-                yield panes.MessageField(placeholder="Write a message (ctrl+r)", id="message")
+                field = panes.MessageField if self.send_on_enter else panes.LinesField
+                yield field(placeholder="Write a message (ctrl+r)", id="message")
                 yield self.folder_input()
         yield Footer()
 
@@ -153,11 +156,12 @@ class MailClient(panes.Panes, Folders, App):
     def on_input_submitted(self, event):
         if event.input.id == "subject":
             self.start_conversation(event.value)
-        elif event.input.id == "message":
-            self.write(event.value)
         elif event.input.id == "folder":
             self.file(event.value)
         event.input.value = ""
+
+    def on_writing_sent(self, event):
+        self.write(event.text)
 
     def on_list_view_selected(self, event):
         if event.list_view.id == "folders":
@@ -267,7 +271,10 @@ class MailClient(panes.Panes, Folders, App):
 def main(argv=None):
     top = argparse.ArgumentParser(prog="mail_client", description=__doc__.splitlines()[0])
     top.add_argument("--root", default=".", help="the context's folder the conversations are kept in")
-    MailClient(top.parse_args(argv).root).run()
+    top.add_argument("--no-send-on-enter", dest="send_on_enter", action="store_false",
+                     help="Enter starts a new line in a message and Ctrl+Enter sends it")
+    args = top.parse_args(argv)
+    MailClient(args.root, send_on_enter=args.send_on_enter).run()
     return 0
 
 

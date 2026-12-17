@@ -287,3 +287,44 @@ Feature: Mail client
     And the mailbox m2 holds the conversation c1
     And the mail client service keeps the conversation c1
     And the mail client service returns the conversation c1
+
+  @g27 @r27
+  Scenario: A message written in the mail client over several lines is kept with its line breaks
+    Given a mail client m1
+    And a conversation c1
+    And the mail client m1 shows the conversation c1
+    And a line break l1
+    And a message m2
+    And the message m2 holds the line break l1
+    And a line break l2
+    And the message m2 holds the line break l2
+    And a line break l3
+    And the message m2 holds the line break l3
+    And a line break l4
+    And the message m2 does not hold the line break l4
+    When the person writes the message m2 in the mail client m1
+    Then the conversation c1 holds the message m2
+    And the mail client service keeps the message m2
+    And the mail client service keeps the line break l2
+    And the mail client service keeps the line break l3
+    And the mail client service does not keep the line break l4
+
+  @g28 @r28
+  Scenario: A conversation opened in the mail client shows each message with its line breaks
+    Given a message m1
+    And a conversation c1
+    And the conversation c1 holds the message m1
+    And a line break l1
+    And the message m1 holds the line break l1
+    And a mail client m2
+    And a line break l2
+    And the message m1 holds the line break l2
+    And a line break l3
+    And the message m1 holds the line break l3
+    And a line break l4
+    And the message m1 does not hold the line break l4
+    When the person opens the conversation c1 in the mail client m2
+    Then the mail client service returns the message m1
+    And the mail client service returns the line break l2
+    And the mail client service returns the line break l3
+    And the mail client service does not return the line break l4

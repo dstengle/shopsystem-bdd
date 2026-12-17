@@ -20,7 +20,7 @@ def world(tmp_path, request, monkeypatch):
     return {"dir": tmp_path, "subjects": {}, "subject_of": {}, "listed": set(), "messages": {}, "answers": {},
             "conversations": [], "held": [], "ids": {}, "shows": None, "screen": None, "returned": [],
             "unread": set(), "answering": set(), "standing": set(), "answered": None, "gate": gate,
-            "folders": {}, "filed": {}, "empty": set(), "made": set(), "decoy": None}
+            "folders": {}, "filed": {}, "empty": set(), "made": set(), "decoy": None, "breaks": {}}
 
 
 def store():
@@ -168,8 +168,9 @@ def drive(world, *actions, waiting=True, settle=True):
 
 
 def typed(text):
+    """Type `text`, a line break in it as the key that starts a new line in every terminal (alt+enter)."""
     async def action(pilot):
-        await pilot.press(*["space" if ch == " " else ch for ch in text])
+        await pilot.press(*[{" ": "space", "\n": "alt+enter"}.get(ch, ch) for ch in text])
     return action
 
 
