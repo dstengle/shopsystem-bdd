@@ -2,13 +2,17 @@
 it holds and the focused one a marked border, and the footer names the keys the focused pane takes. The highlight in
 the folders and in the conversations list is the folder and the conversation open: moving it opens them, and the
 conversation shown is always one the list holds, else none is. ctrl+n asks for a new conversation's subject above the
-panes and blanks the conversation pane until the conversation starts, Escape going back to the one shown before. Left
-and right move focus between the panes, up and down between the conversation pane's parts."""
+panes, ctrl+s for that of a new conversation with the shop, and blanks the conversation pane until the conversation
+starts, Escape going back to the one shown before. Left and right move focus between the panes, up and down between
+the conversation pane's parts."""
 from textual.actions import SkipAction
 from textual.binding import Binding
 from textual.widgets import Input, ListView, Static
 
 PARTS = ("messages", "message")      # the conversation pane's parts, top to bottom
+SHOP = "shop"                        # the participant a conversation started with ctrl+s is with
+NEW = "New conversation: its subject (Escape goes back)"
+NEW_WITH = "New conversation with the %s: its subject (Escape goes back)"
 THEME = "ansi-light"                 # Textual's own; the CSS follows the theme's variables, so any theme serves
 CSS = """
 #folders, #conversations, #reading, #subject { border: round $secondary; border-title-color: $text-muted; }
@@ -49,11 +53,12 @@ class Panes:
     part = PARTS[0]     # the conversation pane's part right comes back to
     listed = ()         # the conversations the list holds
     before = None       # the conversation shown when a new one was asked for
+    with_whom = None    # the participant the new conversation asked for is with, the shop's (ctrl+s), or none
 
     def titled(self):
         self.query_one("#folders").border_title = "Folders"
         self.query_one("#reading").border_title = "Conversation"
-        self.query_one("#subject").border_title = "New conversation: its subject (Escape goes back)"
+        self.query_one("#subject").border_title = NEW
 
     def highlight(self):
         """Highlight the conversation shown in the list, or none when none is shown."""
@@ -81,14 +86,21 @@ class Panes:
         elif item.conversation != self.shown and item.conversation in self.listed:
             self.show(item.conversation)
 
-    def action_new(self):
-        """Ask for a new conversation's subject, the conversation pane blank until it starts."""
+    def action_new(self, participant=None):
+        """Ask for a new conversation's subject, the conversation pane blank until it starts; with a participant,
+        the conversation is with it."""
         if not self.composing():
             self.before = self.shown
         self.blank()
+        self.with_whom = participant
         subject = self.query_one("#subject", Input)
+        subject.border_title = NEW_WITH % participant if participant else NEW
         subject.display = True
         subject.focus()
+
+    def action_new_with_shop(self):
+        """Ask for the subject of a new conversation with the shop."""
+        self.action_new(SHOP)
 
     def composing(self):
         return self.query_one("#subject", Input).display
