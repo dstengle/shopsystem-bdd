@@ -92,6 +92,7 @@ use_case = "mail client service.write"
 context = "bounded-context/missingmass.io/shopsystem/messaging"
 mark = "unmarked"
 status = "open"
+after = ["the-shop-answers-in-a-conversation"]
 
 [features]
 
