@@ -1,1 +1,0 @@
-- `spec check` no longer warns `w_unnamed_object` of an object of the domain model that a proper noun entry of the vocabulary or a noun of an imported pack names, only of one nothing names (i1699).
