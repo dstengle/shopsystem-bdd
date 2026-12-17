@@ -107,7 +107,7 @@ class Stand:
             raise Refused("{names}: integrate refused", reason="integrate refused", names=["item:%s" % ITEM])
         return transaction
 
-    def report(self, root, item, says):
+    def report(self, root, item, _says):
         self._take("report", item)
         return "defect-1"
 
