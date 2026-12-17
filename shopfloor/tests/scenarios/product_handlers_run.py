@@ -77,7 +77,7 @@ class Checks:
                           names=["item:%s" % ITEM, "slice:%s" % ident])
         return ident
 
-    def report(self, root, ident, item, says):
+    def report(self, root, ident, item, _says):
         self.calls.append(("report", ident, item))
 
     def remedy(self, root, ident, item):
