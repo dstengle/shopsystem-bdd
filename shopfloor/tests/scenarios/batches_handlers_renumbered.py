@@ -4,9 +4,9 @@ of one of their groups (`mine`). A scenario's world is its group's (`WORLDS`), w
 (batches_world's BEFORE_START), so the Givens record nothing: the item i1 `ready`, its group and requirement ids `g1`
 and `r1`, which its capability holds already (applying_handlers_model's `colliding`), beside a term of the context's own
 pack `household` (g190, applying_handlers_pieces' block, readiness_world's passing line in work-queue), a table of
-`notes.archive` (g191, the same line, the contract holding another table of it before, as no model declares it on the
-codified spec, which the request pack would not read the line in) or the term `the person` moved from shared to notes
-(g206, notebook's line). The Thens read the item's task branch, its workspace's (b874): the item's line applied under an id the pick gave it, in place
+`notes.archive` (g191, notebook's line over the domain-model fixture, whose model holds the operation as an item's table
+must name one (items r171) and whose contract holds another table of it before) or the term `the person` moved from
+shared to notes (g206, notebook's line). The Thens read the item's task branch, its workspace's (b874): the item's line applied under an id the pick gave it, in place
 of `r1`, which the capability keeps, and what the item holds beside it (the pack's term under its `## Glossary`, the
 contract's one table of `notes.archive`, notes' layer holding the term and shared's not)."""
 import re
@@ -44,18 +44,14 @@ def _passing():
 
 
 def _block(step, tag):
-    """The item's `## Requirements`, under colliding ids; g191's contract holding table `o2` of the operation, and
-    the domain-model fixture beside the spec of g206."""
+    """The item's `## Requirements`, under colliding ids; the domain-model fixture beside the spec of g191 and g206."""
     M = _model()
     if tag == "g190":
         pieces = _module("applying_handlers_pieces.py")
         return M.colliding(_passing() + "\n\n### %s pack\n\n%s" % (pieces.PACK, pieces.TERM))
-    if tag == "g191":
-        contract = step.repo / CONTRACT
-        contract.parent.mkdir(parents=True, exist_ok=True)
-        contract.write_text('[programs]\nnotes = "notes.py"\n\n%s\n' % M.table("o2"))
-        return M.colliding(_passing() + "\n\n### cli adapter\n\n```toml\n%s\n```" % M.table("o1"))
     M.A.fixture(step)
+    if tag == "g191":       # the fixture's model holds the operation (items r171), its contract a table of it
+        return M.colliding(M.NOTEBOOK % ("### cli adapter\n\n```toml\n%s\n```" % M.table("o1")))
     return M.colliding(M.NOTEBOOK % MOVED)
 
 
@@ -108,8 +104,8 @@ def _branch(step, rel):
 def renumbered(step, tag):
     """The item's line laid once on the batch's branch under an id other than `r1`, which the capability keeps."""
     R = sys.modules["shop_readiness_world"]
-    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0]) if tag == "g206"
-                        else (R.CAPABILITY, R.PASSING))
+    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0])
+                        if tag in ("g191", "g206") else (R.CAPABILITY, R.PASSING))
     text = _branch(step, "spec/capabilities/%s.md" % capability)
     ids = re.findall(r"(?m)^- \[(r\d+)\] %s$" % re.escape(line), text)
     assert len(ids) == 1 and ids != ["r1"] and re.search(r"(?m)^- \[r1\] ", text), (ids, text)
@@ -124,7 +120,10 @@ def _pack(step):
 def _contract(step):
     M = _model()
     text = _branch(step, CONTRACT)
-    assert M.table("o1") in text and text.count('[operations."%s"]' % M.OPERATION) == 1, text
+    head = '[operations."%s"]' % M.OPERATION
+    assert text.count(head) == 1, text
+    own = re.split(r'(?m)^\[(?!operations\."%s"[.\]])' % re.escape(M.OPERATION), text.split(head)[1])[0]
+    assert all(line in own.split("\n") for line in M.table("o1").split("\n")[1:]), own   # o1's, its requirements kept
 
 
 def _module_term(step):
