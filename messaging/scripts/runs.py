@@ -171,15 +171,10 @@ def start(root, conversation, host=None):
     return started
 
 
-def with_shop(root, conversation):
-    """Whether the conversation is with the shop, whose repository is kept."""
-    return SHOP in store.participants(root, conversation) and mailboxes.repository(root, SHOP) is not None
-
-
 def _for_shop(run):
     """Whether the run is on a conversation with the shop and runs in the shop's repository."""
     root, conversation = on(run)
-    return with_shop(root, conversation) and Path(run).parent.parent == mailboxes.repository(root, SHOP)
+    return SHOP in store.participants(root, conversation) and Path(run).parent.parent == mailboxes.repository(root, SHOP)
 
 
 _STATES = {}        # the state of each run this process hosts, by its folder: held in memory, written nowhere
@@ -253,9 +248,8 @@ def retire(run):
 
 
 def _answered(run, root, conversation, given):
-    """The answer to the conversation's last message and the agent run that wrote it: for a run in the shop's
-    repository, the shop agent's, given the handoff `given` (the conversation's own by default) and the message; else
-    the agent's, given the whole conversation in a folder outside any repository, and no agent run."""
+    """The answer to the last message and its agent run: the shop agent's for a run in the shop's repository, given
+    the handoff `given` (the conversation's by default); else the agent's (agent.py), and no agent run."""
     if not _for_shop(run):
         return agent.answer(store.transcript(root, conversation)), None
     repository = Path(run).parent.parent
@@ -266,8 +260,7 @@ def _answered(run, root, conversation, given):
 
 def answer(run, node="answer", given=None):
     """The run's node answers the last message of its conversation: the answer is kept in the conversation as the
-    agent's message, and the node response in the run's log, naming the shop agent's agent run where there is one.
-    The node response."""
+    agent's message, and the node response, naming the shop agent's agent run if any, in the run's log."""
     root, conversation = on(run)
     number = len(store.messages(root, conversation))
     began = time.time()
