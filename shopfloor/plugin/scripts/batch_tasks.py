@@ -13,7 +13,8 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 change `.shop/`; `done`, once its worktree is as it wants, runs every check of the change (batch_finish's `held`) and
 refuses once, naming what each that failed names, with its reason (r440, r444): batch_finish's, batch_kept's (a feature
 touched, a requirement group joined), batch_changelog's (r437), the tests the change reaches (r367), naming each
-scenario that broke and its failure, backlog_chore's, the lint (batch_lint, r438) and the audit (batch_audit, r443)."""
+scenario that broke and its failure, backlog_chore's, the specification's rules (batch_violations, r500), the lint
+(batch_lint, r438) and the audit (batch_audit, r443)."""
 import shlex
 from pathlib import Path
 
@@ -37,6 +38,7 @@ import batch_refusals
 import batch_rerun
 import batch_serial
 import batch_timings
+import batch_violations
 import delivery_settings
 import outcome_read
 import spec_unbuilt
@@ -214,6 +216,7 @@ def checked(root, batch, task):
         lambda: reached_pass(root, batch, task, tree, since, head, ids, said),
         lambda: backlog_chore.passes(item, tree, said, workspace=tree, root=root),
     ], beside=[
+        lambda: batch_violations.finish(tree, branch, said),      # no rule violated in its workspace (r500)
         lambda: layout_held and batch_lint.refuse(root, batch, tree, branch, said),     # r438
         lambda: batch_audit.refuse(root, tree, ids, branch, said)])     # r443
     return head

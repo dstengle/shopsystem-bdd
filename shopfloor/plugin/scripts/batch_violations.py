@@ -1,16 +1,18 @@
-"""`work batch review`'s check of the merged specification against every rule (reviews r36, i1704): the workspace's
-specification, every branch of the batch merged, solved with model.lp as `spec check` solves it, and the submit refused
-while it violates any rule, naming each rule and what violates it, before the tests run, so a merged batch never leaves
-the context's spec check failing (a group with no scenario, v_s3, is batch_scenarioless's, checked first without a
-solve)."""
+"""The check of a workspace's specification against every rule, solved with model.lp as `spec check` solves it:
+`work batch done`'s of the task's workspace (batches r500, i1706), so a violation the task brings is caught at its
+finish, and `work batch review`'s of the batch's, every branch merged (reviews r37, i1704, i1706), before the tests
+run, so a merged batch never leaves the context's spec check failing. Each refuses while the specification holds a
+violation, naming each rule and the violation detail of each violation, its reason too (a group with no scenario,
+v_s3, is batch_scenarioless's, checked first at review without a solve)."""
 import spec_apply_check
 from plumbing.shop_files import Refused
 
-SHOWN = 3       # the findings named of one rule, the rest counted
+SHOWN = 3       # the violation details named of one rule, the rest counted
 
 
 def violations(tree):
-    """{rule: [its findings as text]} of the specification in the context folder `tree`, by the rules' codes."""
+    """{rule: [the detail of each of its violations]} of the specification in the context folder `tree`, by the
+    rules' codes."""
     found, _, _ = spec_apply_check.past(tree)
     by = {}
     for code, args in sorted(found):
@@ -19,14 +21,28 @@ def violations(tree):
     return by
 
 
-def check(tree, command, batch):
-    """Refused, naming each rule the merged specification in `tree` violates and its findings, when it violates one."""
-    by = violations(tree)
-    if not by:
-        return
-    said = "; ".join("%s: %s%s" % (code, " | ".join(rows[:SHOWN]),
+def said(by):
+    """Each rule's code with the details of its violations, `SHOWN` of them and the rest counted."""
+    return "; ".join("%s: %s%s" % (code, " | ".join(rows[:SHOWN]),
                                    " and %d more" % (len(rows) - SHOWN) if len(rows) > SHOWN else "")
                      for code, rows in by.items())
-    raise Refused("%s: %s: the merged specification violates %s: %s; run `shop spec check` in the batch's workspace and "
-                  "correct it on the task's branch" % (command, batch, ", ".join(by), said),
-                  reason=next(iter(by)), names=["rule:%s" % code for code in by])
+
+
+def check(tree, command, batch):
+    """Refused, naming each rule the merged specification in `tree` violates and its violation details, when it
+    violates one."""
+    by = violations(tree)
+    if by:
+        raise Refused("%s: %s: the merged specification violates %s: %s; run `shop spec check` in the batch's "
+                      "workspace and correct it on the task's branch" % (command, batch, ", ".join(by), said(by)),
+                      reason=said(by), names=["rule:%s" % code for code in by])
+
+
+def finish(tree, branch, prefix):
+    """Refused, naming each rule the specification of the task's workspace `tree` violates and its violation
+    details, when it violates one (r500)."""
+    by = violations(tree)
+    if by:
+        raise Refused("%s: the specification of its workspace violates %s: %s; run `shop spec check` in %s and correct "
+                      "it on %s" % (prefix, ", ".join(by), said(by), tree, branch),
+                      reason=said(by), names=["rule:%s" % code for code in by])

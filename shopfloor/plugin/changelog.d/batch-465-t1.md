@@ -1,0 +1,1 @@
+- `shop work batch done` refuses a task while the specification of its workspace violates a rule (`shop spec check`'s violations), naming each rule and the violation detail, so a graph node left unbound is caught at the task and not at submit; `shop work batch review`'s refusal of a violated rule gives the violation detail in its reason too, not the rule's code alone (i1706).
