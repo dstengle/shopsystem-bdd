@@ -49,7 +49,7 @@ def _send(thread, message):
     return path
 
 
-def open(root, asker, slice_id, use_case, context):      # noqa: A001  the port's operation, by its name
+def open(root, asker, slice_id, use_case, context):      # the port's operation, by its name
     """A transaction for the slice `slice_id` asking `use_case` of `context`, its id `<slice>-<n>` with the next n:
     its thread opened in the mailbox of `context` by the request, from `asker`. Its state, `open`."""
     held = threads(root)

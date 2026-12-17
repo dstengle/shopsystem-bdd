@@ -19,8 +19,6 @@ import re
 import sys
 import threading
 
-import transactions_mailbox
-
 P =sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
@@ -98,6 +96,7 @@ def upstream(repo, ident):
     is opened in the file mailbox, it is accepted, then delivered with the resolution `RESOLUTION`; the event that
     stops it before."""
     stop = threading.Event()
+    transactions_mailbox = P.scripts("transactions_mailbox")     # imported when run (an earlier plugin's audit)
 
     def answer():
         while not stop.wait(0.02):
@@ -142,6 +141,7 @@ def then(step):
         if "job" in world(step)["when"]:
             assert holds(step), P.kept(step)
     elif step.term in ("run", "runs"):      # the slice's run (r135): its transaction opened, delivered, the slice closed
+        transactions_mailbox = P.scripts("transactions_mailbox")
         held = [t for t in transactions_mailbox.threads(step.repo) if t.rpartition("-")[0] == world(step)["when"]["id"]]
         assert done.returncode == 0 and len(held) == 1, (said, held)
         assert transactions_mailbox.read(step.repo, held[0])["status"] == "delivered", held

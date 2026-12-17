@@ -9,10 +9,10 @@ that reads on never hangs. The product file holds the slice `s1` of the job `kee
 runs the slice (the completion of an open, a read or a close is one of its node runs), but `the product service closes
 the slice s1 with the transaction t1`, which closes it with a delivered transaction. The Thens read the port's
 requests in order, the run's end (its transaction, or its refusal and what it names) and the kept product file."""
+import itertools
 import sys
 from pathlib import Path
 
-import product_run
 import product_store
 from plumbing.shop_refused import Refused
 
@@ -85,6 +85,7 @@ def requests(step):
     status = w["status"]
     w["port"] = port = Port(([status] if status else []) + (["delivered"] if status in WAITING or not status else []))
     w["said"], w["waits"] = [], []
+    product_run = P.scripts("product_run")     # imported when run, so an audit by an earlier plugin loads this file
     try:
         if "closes the slice" in step.text:
             w["transaction"] = {"id": "%s-1" % SLICE, "status": "delivered", "slice": SLICE, "resolution": RESOLUTION}
@@ -103,7 +104,7 @@ def _slice(step):
 
 def _reads_after(calls, status):
     """Whether a read of the transaction follows the request whose answer was `status` (the open, with None)."""
-    for (kind, got), (after, again) in zip(calls, calls[1:]):
+    for (kind, got), (after, again) in itertools.pairwise(calls):
         if (status is None and kind == "open" or status is not None and got["status"] == status) and (
                 after == "read" and again["id"] == got["id"]):
             return True
@@ -155,3 +156,6 @@ W.local("WhenRequests")(requests)
 W.local("WhenHappens")(requests)
 for _template in ("ThenDoes", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
+sys.modules["vocab"].handler("WhenRequests", "product.run")(requests)     # claims `features vocab --check` sees
+sys.modules["vocab"].handler("WhenRequests", "product.close slice")(requests)
+sys.modules["vocab"].handler("ThenDoes", "open")(then)

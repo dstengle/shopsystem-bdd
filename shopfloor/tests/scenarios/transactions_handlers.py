@@ -5,13 +5,20 @@ scenario's repository: `the product service opens the transaction t1` opens one 
 id, else `s1`), with the asker `example.org`, the use case name `backlog.idea` and the bounded context
 `bounded-context/example.org/notes`; `... reads the state of the transaction t1` reads the state of one opened just
 before. The Thens read the transaction the port gave back, and the thread the adapter keeps of it, read again."""
+import importlib
 import sys
 
-import transactions_mailbox
-import transactions_port
+from plumbing import plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 ASKER, USE_CASE, CONTEXT = "example.org", "backlog.idea", "bounded-context/example.org/notes"
+
+
+def scripts(name):
+    """The plugin's module `name`, imported when a step runs, so an audit by an earlier plugin loads this file."""
+    if str(plugin_home.SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
+    return importlib.import_module(name)
 
 
 def mine(step):
@@ -41,6 +48,7 @@ def requests(step):
     w = world(step)
     name = step.names[-1]
     W.init(step.repo)
+    transactions_port = scripts("transactions_port")
     opened = transactions_port.open_transaction(step.repo, ASKER, w["for"].get(name, "s1"), USE_CASE, CONTEXT)
     w["opened"] = opened
     if "read" in step.text:
@@ -57,6 +65,7 @@ def then(step):
         return False
     w = world(step)
     opened = w["opened"]
+    transactions_mailbox = scripts("transactions_mailbox")
     if "status of" in step.text:
         want = step.text.rsplit("`", 2)[-2]
         assert opened["status"] == want, opened
@@ -81,3 +90,6 @@ for _template in ("GivenK", "GivenK_A", "GivenDoes"):
 W.local("WhenRequests")(requests)
 for _template in ("ThenDoes", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
+sys.modules["vocab"].handler("WhenRequests", "transactions.open")(requests)     # claims `features vocab --check` sees
+sys.modules["vocab"].handler("WhenRequests", "transactions.read state")(requests)
+sys.modules["vocab"].handler("ThenK_A", "transaction")(then)

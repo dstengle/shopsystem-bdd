@@ -22,8 +22,8 @@ def cmd_mark(args):
 
 
 def add_parsers(sub):
-    for verb, words in (("mark", "mark a slice of a job for building and run it, until the transaction it opens for "
-                                 "its entry use case is delivered"),
+    for verb, words in (("mark", ("mark a slice of a job for building and run it, until the transaction it opens for "
+                                  "its entry use case is delivered")),
                         ("unmark", "take back the mark of a slice")):
         what = sub.add_parser(verb, help=words).add_subparsers(dest="what", required=True)
         what.add_parser("slice", help=words).add_argument("slice", help="the slice's id")
