@@ -1,7 +1,8 @@
-"""The Thens of features/context-runs.feature (context-runs r1-r39, i1688, i1692, i1693; decision 0219), beside
-context_runs_handlers (`C`), whose Whens run each transaction over stand-in ports that keep its requests in order:
-each Then reads those requests in order (each step's request following the one before it, or after it where a line
-says it waits) and the run's end, its transaction delivered or its refusal and what it names."""
+"""The Thens of features/context-runs.feature (context-runs r1-r41, i1688, i1692, i1693, i1705; decision 0219),
+beside context_runs_handlers (`C`), whose Whens run each transaction over stand-in ports that keep its requests in
+order: each Then reads those requests in order (each step's request following the one before it, or after it where a
+line says it waits) and the run's end, its transaction delivered or its refusal and what it names; a received
+transaction refused before any request (r41)."""
 import sys
 
 C = sys.modules[next(n for n, m in list(sys.modules.items())
@@ -123,6 +124,8 @@ def then(step):
         return None
     if "refuses the request to run" in text:
         assert refused is not None and calls[-1][0] == w["stand"].failing, (refused, calls)
+    elif " refuses " in text:     # this request: a received transaction its running context run holds, not run again
+        assert refused is not None and calls == [], (refused, calls)
     elif "names the transaction" in text:
         assert refused is not None and "transaction:%s" % T in refused.names and T in str(refused), refused
     elif "names the batch" in text:
@@ -152,7 +155,7 @@ def then(step):
 
 for _template in ("ThenDoes", "ThenDoesNot", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
-for _verb in ("answer", "design", "shape", "find", "stub", "integrate", "report", "remedy"):
+for _verb in ("answer", "design", "shape", "find", "stub", "integrate", "report", "remedy", "refuse"):
     sys.modules["vocab"].handler("ThenDoes", _verb)(then)
 for _verb in ("open", "design", "read", "integrate"):
     sys.modules["vocab"].handler("ThenDoesNot", _verb)(then)
