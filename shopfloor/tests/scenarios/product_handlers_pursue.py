@@ -117,7 +117,8 @@ def requests(step):
     job = named if w["kinds"].get(named) == "job" else w["job"].get(named, JOB)
     w["runs"] = runs = Runs({named} if "refuses the request to run" in step.text else set())
     w["when"] = step.text
-    given = {"mode": v for k, v in zip(options[::2], options[1::2]) if k == "--mode"}     # g154; g153 gives none
+    pairs = dict(zip(options[::2], options[1::2]))
+    given = {"mode": pairs["--mode"]} if "--mode" in pairs else {}     # g154; g153 gives none
     try:
         w["ended"], w["refused"] = P.scripts("product_pursue").pursue(step.repo, job, run=runs, said=lambda _: None,
                                                                       **given), None
@@ -136,7 +137,6 @@ def _mode(step):
     entry = kept.get("jobs" if w["kinds"].get(name) == "job" else "slices", {}).get(name, {})
     value = step.text.rsplit("`", 2)[-2]
     assert (entry.get("mode") != value) if " does not set " in step.text else (entry.get("mode") == value), kept
-    return None
 
 
 def then(step):

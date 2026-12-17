@@ -235,5 +235,5 @@ sys.modules["vocab"].handler("WhenRequests", "product.run")(requests)     # clai
 sys.modules["vocab"].handler("WhenRequests", "product.close slice")(requests)
 sys.modules["vocab"].handler("WhenRequests", "product.check slice")(requests)
 sys.modules["vocab"].handler("WhenRequests", "designers.design slice")(requests)
-for _verb in ("open", "check", "design"):      # report and remedy: context_runs_handlers_then claims them; W.local chains both
+for _verb in ("open", "check"):     # design, report, remedy: context_runs_handlers_then claims them; W.local chains both
     sys.modules["vocab"].handler("ThenDoes", _verb)(then)
