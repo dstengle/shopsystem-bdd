@@ -135,10 +135,3 @@ agent = "pr-reviewer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 role = "reviewer"
-
-# shop.converse: the shop agent answers a conversation message (shop_converse, i1711), a fresh agent run headless in
-# the context folder that acts on the shop as the message asks, bypassPermissions as every session of the shop runs
-[nodes."shop agent.answer"]
-agent = "shop-agent"
-permission_mode = "bypassPermissions"
-role = "judge"
