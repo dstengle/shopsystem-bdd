@@ -279,6 +279,9 @@ stateDiagram-v2
 | context run | One run of the context service's graph on a transaction the bounded context receives, from receiving the transaction until the run ends. |
 | context scaffold | The files founding a bounded context writes in a repository: `spec/index.md` (the id given, its last part the title, `language: codified-2`, `imports: [request]`), `spec/universal.md` (`language: codified-2`, no condition), `spec/modules/`, `spec/vocabulary/`, `spec/capabilities/`, `.shop/backlog/`, `.shop/records/README.md` (an empty records index), `.shop/plugin-version` (the release of the plugin), `.shop/delivery.toml` (every key commented out at its default), `features/` and `tests/scenarios/conftest.py`, in which the check finds no violation and generation writes nothing. |
 | contract | What this bounded context publishes at a version in its own words, `contract.toml`: its objects, its operations with their parameters, outcomes and reasons, the requirements that govern each operation, its events, and the properties of its operations and events. |
+| conversation answer | The shop's answer to a conversation message, which messaging's shop agent port posts in the message's conversation. |
+| conversation handoff | What a run that takes forward a conversation message reads first of the message's conversation, within a budget of tokens, the rest of the conversation referenced and read on demand. |
+| conversation message | A message the person writes in a conversation with the shop, which messaging's shop agent port hands to the shop to answer. |
 | core line | A requirement of a capability that no driven port holds. |
 | core subdomain | A subdomain whose subdomain type is `core` (decision 0128). |
 | corpus | The files under `grammar/corpus/spec/` of a bounded context: each requirement of a capability with the logical form it is meant to have. |
