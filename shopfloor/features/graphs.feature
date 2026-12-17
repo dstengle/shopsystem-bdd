@@ -688,58 +688,6 @@ Feature: Graphs
     And the graph g2 conforms to the Mermaid flowchart
     And the specification service names the operation outcome o2
 
-  @g79 @r79
-  Scenario: A graph compiled with the langgraph target holds no agent model, which each node run reads from the settings file
-    Given a node binding n1
-    And an operation o1
-    And the node binding n1 is for the operation o1
-    And an adapter contract a1
-    And the adapter contract a1 holds the node binding n1
-    And an agent role a2
-    And the node binding n1 has the agent role a2
-    And a settings file s1
-    And the settings file s1 holds the agent role a2
-    And an agent model a3
-    And the agent role a2 has the agent model a3
-    And a requirement r1
-    And a specification s2
-    And the specification s2 holds the requirement r1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And an agent model a4
-    When the person compiles the specification s2 with the langgraph target and the operation o2
-    Then the specification service returns the graph g2
-    And the graph g2 holds no agent model
-
-  @g80 @r80
-  Scenario: A graph compiled with the langgraph target holds no agent effort, which each node run reads from the settings file
-    Given a node binding n1
-    And an operation o1
-    And the node binding n1 is for the operation o1
-    And an adapter contract a1
-    And the adapter contract a1 holds the node binding n1
-    And an agent role a2
-    And the node binding n1 has the agent role a2
-    And a settings file s1
-    And the settings file s1 holds the agent role a2
-    And an agent effort a3
-    And the agent role a2 has the agent effort a3
-    And a requirement r1
-    And a specification s2
-    And the specification s2 holds the requirement r1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And an agent effort a4
-    When the person compiles the specification s2 with the langgraph target and the operation o2
-    Then the specification service returns the graph g2
-    And the graph g2 holds no agent effort
-
   @g81 @r81
   Scenario: A shipped graph renewed is the graph of the specification's graph declaration
     Given a graph declaration g1
@@ -782,3 +730,297 @@ Feature: Graphs
     And the graph node g1 has the node run n1
     When the graph runner completes the request to run the graph node g1 for the request r2
     Then the specification service returns the node run n1
+
+  @g85 @r85
+  Scenario: A graph compiled with the langgraph target holds each agent tool the node binding of a graph node grants, on the graph node
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent tool a2
+    And the node binding n1 grants the agent tool a2
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the agent tool a2
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g86 @r86
+  Scenario: A graph compiled with the langgraph target holds the reviewer a node binding has, on the graph node
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a reviewer r1
+    And the node binding n1 has the reviewer r1
+    And a requirement r2
+    And a specification s1
+    And the specification s1 holds the requirement r2
+    And the requirement r2 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r2
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r2 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the reviewer r1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g87 @r87
+  Scenario: A graph compiled with the langgraph target gives a graph node the agent model of a node setting that overrides its node binding
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a node setting n2
+    And a settings file s1
+    And the settings file s1 holds the node setting n2
+    And the node setting n2 overrides the node binding n1
+    And an agent model a2
+    And the node setting n2 has the agent model a2
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the agent model a2
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g88 @r88
+  Scenario: A graph compiled with the langgraph target gives a graph node the agent model of its agent role, where no node setting gives it its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent model a3
+    And the agent role a2 has the agent model a3
+    And no node setting overrides the node binding n1
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the agent model a3
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g89 @r89
+  Scenario: A graph compiled with the langgraph target gives a graph node opus, where no settings file holds its agent role and no node setting gives it its own agent model
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And no settings file holds the agent role a2
+    And no node setting overrides the node binding n1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the variant of the agent model a3 is `opus`
+    And the graph node g2 has the agent model a3
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g90 @r90
+  Scenario: A graph compiled with the langgraph target gives a graph node the agent effort of a node setting that overrides its node binding
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a node setting n2
+    And a settings file s1
+    And the settings file s1 holds the node setting n2
+    And the node setting n2 overrides the node binding n1
+    And an agent effort a2
+    And the node setting n2 has the agent effort a2
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the agent effort a2
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g91 @r91
+  Scenario: A graph compiled with the langgraph target gives a graph node the agent effort of its agent role, where no node setting gives it its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent effort a3
+    And the agent role a2 has the agent effort a3
+    And no node setting overrides the node binding n1
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the agent effort a3
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g92 @r92
+  Scenario: A graph compiled with the langgraph target gives a graph node the plugin agent of a node setting that overrides its node binding
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a node setting n2
+    And a settings file s1
+    And the settings file s1 holds the node setting n2
+    And the node setting n2 overrides the node binding n1
+    And a plugin agent p1
+    And the node setting n2 has the plugin agent p1
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the plugin agent p1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g93 @r93
+  Scenario: A graph compiled with the langgraph target gives a graph node the plugin agent of its agent role, where no node setting gives it its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And a plugin agent p1
+    And the agent role a2 has the plugin agent p1
+    And no node setting overrides the node binding n1
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the plugin agent p1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
+
+  @g94 @r94
+  Scenario: A graph compiled with the langgraph target gives a graph node the plugin agent of its node binding, where no settings file holds its agent role and no node setting gives it its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a plugin agent p1
+    And the node binding n1 has the plugin agent p1
+    And no settings file holds the agent role a2
+    And no node setting overrides the node binding n1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a graph g3
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the plugin agent p1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph node g2
