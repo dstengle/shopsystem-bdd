@@ -120,11 +120,14 @@ def predates(root, entry, decision):
 
 def _unnamed(model, found, packed=()):
     """Each object of the model that no noun or proper noun entry means and no noun of an imported pack (its kinds,
-    `packed`) names (checking r230)."""
+    `packed`, or a function giving them, called only when an object no entry means is left: the packs are read only
+    then, so a readiness bar's copy stats `spec/index.md` no more often, b430) names (checking r230)."""
     named = {(e.element.module, e.element.id) for e in found if e.element and e.element.kind == "object"
              and spec_vocabulary.part(e.label) in ("noun", "proper noun")}
-    for name, obj in sorted(model.objects.items()):
-        if (obj.module, name) not in named and name not in packed:
+    left = [(name, obj) for name, obj in sorted(model.objects.items()) if (obj.module, name) not in named]
+    packed = set(packed()) if left and callable(packed) else packed
+    for name, obj in left:
+        if name not in packed:
             yield (UNNAMED, name, "%s: the object %s of the domain model has no noun or proper noun entry in the "
                    "vocabulary and no imported pack's noun names it (write `- **<word>** (noun) → object %s.`)" % (
                        obj.where.rpartition(":")[0] or obj.where, name, name))
@@ -156,7 +159,7 @@ def problems(root):
         return []
     root = layout.located(root).folder
     found = spec_vocabulary.entries(root)
-    out = list(_unnamed(domain_model.load(root), found, set(spec_packs.kinds(root))))
+    out = list(_unnamed(domain_model.load(root), found, lambda: spec_packs.kinds(root)))
     out += [(LOCATION, e.term, "%s: the definition of %s says only where a file lives, nothing of what %s is" % (
         e.where, e.term, e.term)) for e in found if located_only(definition(e))]
     out += list(_unseen(root, found)) + list(_unrevised(root, found))
