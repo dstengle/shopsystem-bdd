@@ -196,7 +196,7 @@ def cmd_line(args):
     if args.capability is not None:
         import backlog_capability
         return backlog_capability.cmd(args)
-    if args.expose is not None or args.withhold is not None:
+    if args.expose is not None or args.withhold is not None or args.drop_adapter is not None:
         return __import__("backlog_adapter").cmd(args)
     if args.pack is not None:
         return __import__("backlog_pack").cmd(args)

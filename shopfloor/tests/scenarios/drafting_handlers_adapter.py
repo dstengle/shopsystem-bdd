@@ -24,11 +24,11 @@ W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 local = W.local
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-TAGS = {"r31", "r32", "r33", "r34", "r42"}
+TAGS = {"r31", "r32", "r33", "r34", "r42", "r149", "r150"}
 
 
 def mine(step):
-    """True when the step is of drafting's scenarios of r31-r34."""
+    """True when the step is of drafting's scenarios of r31-r34, r42, r149 and r150."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return sys.modules["vocab"].origin(step.request.node) == "drafting" and found is not None \
         and bool(TAGS & set(found.tags))
@@ -120,9 +120,10 @@ def _block(world):
 
 @local("WhenRuns")
 def run(step):
-    """`work line <item> --expose <tables>` or `--withhold <operation>` (the request re-keyed by the CLI contract)."""
+    """`work line <item> --expose <tables>`, `--withhold <operation>` or `--drop-adapter <operation>` (the request
+    re-keyed by the CLI contract)."""
     options = {code.strip("`") for code, _ in getattr(step, "options", ()) or ()}
-    if not mine(step) or not options & {"--expose", "--withhold"}:
+    if not mine(step) or not options & {"--expose", "--withhold", "--drop-adapter"}:
         return False
     world = _world(step)
     item = re.search(r"\bthe item (i\d+)", step.text).group(1)
@@ -139,6 +140,10 @@ def run(step):
             world["form"] = FORM % (op, op.split(".")[1], op)
         given = _operation(world, name) if _generated(step) else text(world, name)
         B.run_work(step, "line", B.ident(item), "--expose", given)
+    elif "--drop-adapter" in options:
+        name = re.search(r"\bthe operation (o\d+)", step.text).group(1)
+        step.context["dropped"] = world["operations"][name]
+        B.run_work(step, "line", B.ident(item), "--drop-adapter", world["operations"][name])
     else:
         name = re.search(r"\bthe operation (o\d+)", step.text).group(1)
         B.run_work(step, "line", B.ident(item), "--withhold", world["operations"][name])
@@ -195,10 +200,18 @@ def kept(step):
 @local("ThenDoesNot")
 def not_kept(step):
     """the drafting service does not keep the operation table o4: the item holds none of its tables, and of the
-    operation exposed only the new operation table (the one it held before taken out, its withholding too)."""
-    if not mine(step) or "operation table" not in step.text:
+    operation exposed only the new operation table (the one it held before taken out, its withholding too); of an
+    operation removed (r149, r150), the item i1 does not hold the operation table o1 (or the operation o1) and the
+    drafting service does not keep it: `work` exited 0 and committed the item naming the operation nowhere."""
+    if not mine(step) or ("operation table" not in step.text and "dropped" not in step.context):
         return False
     world, item = _world(step), _done(step)
+    if "dropped" in step.context:
+        kind = "operation table" if "operation table" in step.text else "operation"
+        name = re.search(r"\bthe %s (o\d+)" % kind, step.text).group(1)
+        assert not _held(world, item, kind, name), (step.text, item)
+        assert step.context["dropped"] not in item and "### cli adapter" not in item, item
+        return None
     name = re.search(r"\bthe operation table (o\d+)", step.text).group(1)
     assert not _held(world, item, "operation table", name), (step.text, item)
     op = _operation(world, step.context["exposed"])

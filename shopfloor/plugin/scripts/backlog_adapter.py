@@ -8,7 +8,8 @@ requests, then a ` ```toml ` fence of operation tables in the contract's own syn
 "<tables>"` keeps one operation's tables (`[operations."<service>.<operation>"]` with its command and its
 parameters) in place of that operation's own (given `<service>.<operation>` alone, the tables adapter_tables' `of`
 writes from the domain model's operation), refused when the domain model, with the item's model lines laid, has no
-such operation; `work line <item> --withhold <service>.<operation>` keeps the operation withheld, its table out.
+such operation; `work line <item> --withhold <service>.<operation>` keeps the operation withheld, its table out;
+`work line <item> --drop-adapter <service>.<operation>` takes the operation out of the block, table and withholding.
 `lay` puts each table into the contract in place of the operation's own and out of `[unexposed]`, and each withheld
 operation into `[unexposed]` with its table out (the contract made when missing)."""
 import re
@@ -36,6 +37,8 @@ def add_arguments(p):
                    'operation (its command after the operation, each parameter an option with an example)')
     p.add_argument("--withhold", metavar="SERVICE.OPERATION", help="an operation no command of the CLI adapter "
                    "requests, kept under the contract's [unexposed] with its table out")
+    p.add_argument("--drop-adapter", metavar="SERVICE.OPERATION", help="an operation taken out of the item's CLI "
+                   "adapter block, its table or its withholding, so its batch writes no entry for it")
 
 
 class Lines:
@@ -155,16 +158,45 @@ def withhold(root, name, ident):
     return _changed(root, name, change)
 
 
+def drop(root, name, ident):
+    """`work line <item> --drop-adapter <service>.<operation>`: the operation taken out of the item's CLI adapter
+    block, its tables and its withholding (drafting r149, r150), the block gone once it holds nothing; an operation
+    the item neither exposes nor withholds changes nothing."""
+    ident = ident.strip()
+    if not adapter_tables.IDENT.match(ident):
+        raise Refused("work line: --drop-adapter takes an operation `<service>.<operation>`, not %s" % ident)
+    from backlog_section import read
+    item = find(root, name)
+    if not any(b.port == PORT and ident in [t for t, _ in b.tables] + list(b.withheld)
+               for b in read(item, "the item %s" % item.name).adapters):
+        return item, "the item neither exposes nor withholds %s: nothing changed" % ident
+
+    def change(blocks, at):
+        block = blocks.adapters[at]
+        block = block._replace(tables=tuple(t for t in block.tables if t[0] != ident),
+                               withheld=tuple(w for w in block.withheld if w != ident))
+        if block.tables or block.withheld:
+            blocks.adapters[at] = block
+        else:
+            del blocks.adapters[at]
+        return "the operation %s taken out of the cli adapter" % ident
+    return _changed(root, name, change)
+
+
 def cmd(args):
-    """`work line --expose` and `--withhold`: one of them, and no other piece."""
+    """`work line --expose`, `--withhold` and `--drop-adapter`: one of them, and no other piece."""
     from backlog_cli import PIECES
-    if (args.expose is None) == (args.withhold is None) or args.into or args.retires or args.retirement_list \
+    given = [v for v in (args.expose, args.withhold, args.drop_adapter) if v is not None]
+    if len(given) != 1 or args.into or args.retires or args.retirement_list \
             or any(getattr(args, k) is not None for k in PIECES):
-        raise Refused("work line: give one of --expose and --withhold, with no --into, line or other piece")
+        raise Refused("work line: give one of --expose, --withhold and --drop-adapter, with no --into, line or other "
+                      "piece")
     if args.expose is not None:
         item, said = expose(args.root, args.name, args.expose)
-    else:
+    elif args.withhold is not None:
         item, said = withhold(args.root, args.name, args.withhold)
+    else:
+        item, said = drop(args.root, args.name, args.drop_adapter)
     print("%s: %s" % (label(item), said))
     return 0
 
