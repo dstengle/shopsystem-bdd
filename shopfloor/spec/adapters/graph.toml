@@ -51,10 +51,6 @@ command = "work batch run"
 [nodes."transactions.deliver"]
 command = "work batch run"
 
-# context.find upstream use cases: read from the transaction's design-decision in the run's own process (i1692)
-[nodes."context.find upstream use cases"]
-command = "work batch run"
-
 # batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there, and the
 # read-only lookups grep, sed -n and head, nothing that writes (decision 0199)
 [nodes."implementers.build"]
