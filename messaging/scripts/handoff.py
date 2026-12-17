@@ -1,5 +1,5 @@
 """handoff: what a run started on a conversation reads of it first, within the conversation's budget of tokens. A
-handoff holds the conversation's first message, every key outcome of the conversation, the partial work of an
+handoff holds the conversation's first message, every key outcome of the conversation, the partial work of every
 interrupted turn and the latest turns, taken newest first while the budget holds them; every other message it
 references by its number, read on demand (runs.read). A turn is a message of the conversation and the work done to
 answer it: `interrupted` when its run was lost before an answer followed it, its partial work then what the lost run's
@@ -91,21 +91,37 @@ def add_outcome(root, conversation, text):
     _write(root, OUTCOMES, _lines(root, OUTCOMES) + [(str(conversation), " ".join(str(text).split()))])
 
 
-def _turns(root, conversation, lost):
-    """Every turn of the conversation, and the partial work of the interrupted one: the last message, when a lost run
-    was on it and no answer of the agent's follows it."""
+def _answered(run, number):
+    """Whether the run's log holds its answer to the message numbered `number` or a later one: it was not lost on it."""
+    import runs     # runs starts a run with a handoff, so it is read here, once both are loaded
+    return Path(run).is_dir() and any("response" in r and r.get("message", 0) >= number for r in runs.responses(run))
+
+
+def _turns(root, conversation, lost, repository):
+    """Every turn of the conversation, and the partial work of each interrupted one, in the order of the turns: the
+    last message, when a lost run was on it and no answer of the agent's follows it; and an earlier person's message no
+    answer of the agent's follows, on which a run marked partial work in a checkpoint and was lost before answering."""
     kept = [Turn(n, author, text) for n, (author, text) in enumerate(store.messages(root, conversation), start=1)]
-    if lost is None or not kept or kept[-1].author == "agent":
-        return kept, []
-    kept[-1].status = "interrupted"
     branch = store.branch(root, conversation)
-    marked = checkpoints.of_run(Path(lost).parent.parent, branch, lost) if branch else []
-    return kept, [c.work for c in marked if c.message == kept[-1].number and c.work]
+    repository = Path(lost).parent.parent if repository is None and lost is not None else repository
+    marked = [c for c in checkpoints.on(repository, branch) if c.work] if repository is not None and branch else []
+    marked = [c for c in marked if not _answered(c.run, c.message)]
+    partial = []
+    for turn in kept:
+        if turn.author == "agent" or (turn.number < len(kept) and kept[turn.number].author == "agent"):
+            continue
+        last = turn.number == len(kept)
+        works = [c.work for c in marked if c.message == turn.number and (not last or c.run == str(lost))]
+        if (last and lost is not None) or works:
+            turn.status = "interrupted"
+            partial += works
+    return kept, partial
 
 
-def of(root, conversation, lost=None):
-    """The handoff of the conversation, `lost` the folder of the lost run whose turn was interrupted, if any."""
-    turns, partial = _turns(root, conversation, lost)
+def of(root, conversation, lost=None, repository=None):
+    """The handoff of the conversation, `lost` the folder of the lost run whose turn was interrupted, if any, and
+    `repository` the one its runs run in (the lost run's by default), whose checkpoints hold each partial work."""
+    turns, partial = _turns(root, conversation, lost, repository)
     found = Handoff(str(conversation), budget(root, conversation), outcomes=outcomes(root, conversation),
                     partial=partial)
     if not turns:

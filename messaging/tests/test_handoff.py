@@ -56,6 +56,20 @@ def test_a_handoff_always_holds_the_partial_work_of_an_interrupted_turn_and_ever
     assert found.tokens() <= 1000
 
 
+def test_an_earlier_turn_whose_run_answered_a_later_message_is_not_interrupted(modules, tmp_path, monkeypatch):
+    store, handoff, runs, _ = modules
+    monkeypatch.setattr(runs.agent, "answer", lambda transcript: "Both are done")
+    conversation, _ = store.start(tmp_path, "s")
+    store.add(tmp_path, conversation, "person", "Message 1")
+    run = runs.start(tmp_path, conversation).run
+    runs.checkpoint(run, work="Half of message 1 is done")
+    store.add(tmp_path, conversation, "person", "Message 2")
+    runs.answer(run)
+    runs.finish(run)
+    found = runs.start(tmp_path, conversation).handoff
+    assert found.first.status == "ended" and found.partial == []
+
+
 def test_what_a_handoff_always_holds_is_clipped_to_a_share_of_the_budget_when_it_alone_overflows(modules, tmp_path):
     store, handoff, _, _ = modules
     conversation = long(store, tmp_path, turns=3, chars=8000)
