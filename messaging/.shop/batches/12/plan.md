@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/messaging/batch-12
 kind: batch
-status: in-review
+status: building
 base: main
 forked_from: 8e8af2bd586904cd6426c13bb9d28e2a44ca7bd3
 branch: messaging/batch-12
