@@ -18,6 +18,7 @@ import spec_read_given
 import spec_rgl_steps
 import spec_steps4
 import spec_steps4_code
+import spec_steps4_invariant
 from spec_solve_pairs import order
 
 ALLOWED = {"given": ("SCond", "_Given", "_HoldsBlock", "_HoldsText")}
@@ -111,8 +112,9 @@ def _worded(root, ctx, gid, trees, skipped):
     try:
         forms = [(i, spec_lf.form(vocab, tree)) for i, tree in trees]
         # a permission obliges nothing, and a necessity's scenario waits on its decision's route (I17): neither has a
-        # step, and a group of only such lines has no scenario, as a logic-only group of codified-1 (D9)
-        forms = [(i, f) for i, f in forms if f.modality == "shall"]
+        # step, and a group of only such lines has no scenario, as a logic-only group of codified-1 (D9); but an
+        # invariant that holds every thing of a thing is checked by a world of it (spec_steps4_invariant, i1702)
+        forms = [(i, f) for i, f in forms if f.modality == "shall" or spec_steps4_invariant.mine(f)]
         if not forms:
             return None
         found = spec_steps4.cases(vocab, forms, entailed(root, ctx), asks(vocab, ctx))
