@@ -1,8 +1,11 @@
-"""A submit whose merged specification violates a rule (reviews r36, i1704): "the workspace w1 has the specification
-s1" and "the specification s1 violates the rule r1" are a commit on the first item's branch that adds the module
-`ledger` (`MODULE`), whose aggregate `ledger` holds `entry`, an element no model declares, so the batch's workspace,
-every branch merged, holds a specification spec check fails as v_aggregate_undeclared (`RULE`). The Thens:
-`work batch review` refused, naming the rule."""
+"""A finish or a submit whose workspace's specification holds a violation of a rule (batches r500, reviews r37, i1706):
+"the workspace w1 has the specification s1", "the rule r1 has the violation v1" and "the specification s1 holds the
+violation v1" are a commit on the first task's branch that adds the module `ledger` (`MODULE`), whose aggregate
+`ledger` holds `entry`, an element no model declares, so the task's workspace, and the batch's with every branch
+merged, holds a specification spec check fails as v_aggregate_undeclared (`RULE`), its violation detail the aggregate
+and the element (`DETAIL`). The Thens: `work batch done` or `work batch review` refused, naming the rule and the
+violation detail."""
+import re
 import sys
 
 import spec_modules
@@ -13,6 +16,7 @@ four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
 NAME = "ledger"
 RULE = "v_aggregate_undeclared"
+DETAIL = "aggregate ledger, entry"
 MODULE = ("---\nid: module/ex.com/prod/ctx/%s\nkind: module\nimports: []\n---\n\n# Ledger\n\n## Purpose\n\nThe ledger "
           "of entries.\n\n```model\nobject ledger\n  attributes: name (text)\n\naggregate ledger\n  holds: ledger; "
           "entry\n```\n" % NAME)
@@ -24,33 +28,40 @@ def _world(step):
 
 @four("GivenK", "specification", *BOTH)
 @four("GivenK", "rule", *BOTH)
+@four("GivenK", "violation", *BOTH)
 def introduced(step):
-    """The specification and the rule: what the Givens of them say, built once the batch is made."""
+    """The specification, the rule and the violation: what the Givens of them say, built once the batch is made."""
 
 
 @four("GivenDoes", "has", *BOTH)
-def has_specification(step):
-    """The workspace has the specification: the batch's workspace, every branch merged."""
-    (k1, _), (k2, spec) = parts(step)
-    if (k1, k2) != ("worktree", "specification"):
+def has_given(step):
+    """The workspace has the specification (the task's, or the batch's with every branch merged); the rule has the
+    violation."""
+    (k1, n1), (k2, n2) = parts(step)
+    if (k1, k2) == ("worktree", "specification"):
+        step.context["violations"] = {"specification": n2}
+    elif (k1, k2) == ("rule", "violation") and _world(step) is not None:
+        _world(step).update(rule=n1, violation=n2)
+    else:
         return False
-    step.context["violations"] = {"specification": spec}
 
 
-@four("GivenDoes", "violate", *BOTH)
-def violates(step):
-    """The specification violates the rule: the module `ledger`, its aggregate holding an undeclared element."""
-    (k1, _), (k2, rule) = parts(step)
-    if _world(step) is None or (k1, k2) != ("specification", "rule"):
+@four("GivenDoes", "holds", *BOTH)
+def holds(step):
+    """The specification holds the violation: the module `ledger`, its aggregate holding an undeclared element."""
+    (k1, n1), (k2, n2) = parts(step)
+    if _world(step) is None or (k1, k2) != ("specification", "violation"):
         return False
-    _world(step)["rule"] = rule
+    assert (n1, n2) == (_world(step)["specification"], _world(step).get("violation")), (step.text, _world(step))
+    _world(step)["held"] = True
 
 
 def add_module(step, name):
-    """The module committed on the first in-batch item's branch of the batch `name`, citing the item."""
-    if _world(step) is None:
+    """The module committed on the branch of the first task's item of the batch `name`, citing the item."""
+    if not (_world(step) or {}).get("held"):
         return
-    item = next(i for i, f in step.context["given"]["item"].items() if f["batch"] == name)
+    tasks = step.context["given"]["task"].values()
+    item = next(t["item"] for t in tasks if t.get("batch", "b1") == name)
     branch = "%s-%s" % (T.batch_name(step, name), B.ident(item))
     top = T.outside(step) / ("tree-%s-ledger" % branch)
     T.git(step, "worktree", "add", "-q", str(top), branch)
@@ -66,11 +77,33 @@ def add_module(step, name):
 T.AFTER_BATCH.append(add_module)
 
 
+def _refused(step):
+    done = step.context["result"]
+    assert done.returncode == 1, (step.text, done.stdout, done.stderr)
+    return done.stderr
+
+
 @four("ThenDoes", "name", *BOTH)
 def names(step):
-    """The refusal names the rule the merged specification violates."""
+    """The refusal names the rule the specification violates, or the violation's detail beside the rule's code."""
     k, name = parts(step)[1]
-    if _world(step) is None or (k, name) != ("rule", _world(step).get("rule")):
+    if _world(step) is None or k not in ("rule", "violation detail"):
         return False
-    done = step.context["result"]
-    assert done.returncode == 1 and RULE in done.stderr, (step.text, done.stdout, done.stderr)
+    if k == "rule":
+        if name != _world(step).get("rule"):
+            return False
+        assert RULE in _refused(step), (step.text, step.context["result"].stderr)
+    else:
+        _world(step)["detail"] = name
+        said = _refused(step)
+        assert re.search(r"%s: [^;\n]*%s" % (RULE, re.escape(DETAIL)), said), (step.text, said)
+
+
+@four("ThenDoes", "has", *BOTH)
+def has_detail(step):
+    """The violation has the violation detail the refusal names: the aggregate and the element it holds."""
+    (k1, n1), (k2, n2) = parts(step)
+    if _world(step) is None or (k1, k2) != ("violation", "violation detail"):
+        return False
+    assert (n1, n2) == (_world(step).get("violation"), _world(step).get("detail")), (step.text, _world(step))
+    assert DETAIL in _refused(step), (step.text, step.context["result"].stderr)

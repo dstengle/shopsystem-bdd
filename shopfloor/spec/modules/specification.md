@@ -117,6 +117,7 @@ object test
   relations: reads → file (many)
 
 object violation
+  relations: has → violation detail (one)
 
 object route kind of text
   attributes: kind: scenario | check | judgement | monitor
@@ -125,6 +126,7 @@ object rule
   relations: has → catalogue entry (many)
   attributes: severity: error | warning
   relations: has → remedy (one)
+  relations: has → violation (many)
 
 object decisions index kind of file
   relations: holds → index entry (many); lacks → index entry (many)
@@ -332,6 +334,7 @@ object specification
   relations: holds → invariant (many)
   relations: holds → use case (many)
   relations: holds → aggregate (many)
+  relations: holds → violation (many)
 service language
   operation parse(text, logical form (flag))
     outcomes: returned → the reading | refused: requirement not in the language, requirement of more than one logical form, reading rule broken, construct with no catalogue entry, fragment
@@ -962,4 +965,6 @@ service context
   operation find upstream use cases(transaction, design-decision)  outcomes: done → every transaction | failed
 
 graph context.run
+
+object violation detail kind of text
 ```

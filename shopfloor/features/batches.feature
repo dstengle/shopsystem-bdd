@@ -3521,3 +3521,24 @@ Feature: Batches
     And the task t2 has the workspace w1
     And the batches service applies the item i1 to the specification s1
     And the workspace w1 has the specification s1
+
+  @g500 @r500
+  Scenario: A finish whose workspace specification holds a violation is refused, naming the rule and the violation detail
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a specification s1
+    And the workspace w1 has the specification s1
+    And a violation v1
+    And a rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the rule r1
+    And the batches service names the violation detail v2
+    And the violation v1 has the violation detail v2
