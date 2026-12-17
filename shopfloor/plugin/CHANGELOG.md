@@ -68,6 +68,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop work ready` no longer refuses an item for a `v_graph_unbound` violation of its laid specification, an operation a graph member line requests with no node binding: the binding is the graph adapter contract's, which only the batch writes, and the batch's finish check still refuses a node its implementer leaves unbound; every other violation is still refused, naming the rule and the violation detail (items r176 retiring r175, i1713).
+
 ## 0.83.1: a task's spec violation sent back to its implementer, and an item not readied while its laid spec violates a rule
 
 - `shop work batch done` refuses a task whose workspace specification violates a rule with the `specification violating a rule` reason, and `shop work batch run` routes that refusal back to the task's implementer to repair (at most twice in a row) instead of ending the run; `shop work ready` refuses an item whose specification with its lines laid in holds any new violation of a rule, naming the rule and the violation detail even where the violation names none of the item's groups, requirements or model lines (i1709).
