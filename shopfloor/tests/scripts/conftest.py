@@ -105,8 +105,8 @@ def ready_repo(backlog_repo):
 
 
 # What the fixture's work-queue#g1 holds that spec check fails, which `batch_repo` takes out (reviews r36, i1704)
-UNRULED = ("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
-           "exit successfully.\n", "\n```given\nan initiative i1 that is `proposed`\n```\n")
+UNRULED = (("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
+           "exit successfully.\n"), "\n```given\nan initiative i1 that is `proposed`\n```\n")
 
 
 @pytest.fixture

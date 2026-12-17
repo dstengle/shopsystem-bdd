@@ -35,8 +35,8 @@ import batch_rebuild
 import batch_refusals
 import batch_rerun
 import batch_scenarioless
-import batch_violations
 import batch_timings
+import batch_violations
 from batch_commits import uncited
 from batch_git import (
     discard,

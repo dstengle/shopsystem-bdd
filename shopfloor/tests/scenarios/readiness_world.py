@@ -217,8 +217,8 @@ def batch_group(step, title, k, line):
 
 # What the fixture's work-queue#g1 holds that spec check fails, taken out for a batch's world: its second statement
 # (v15l) and its given block (v15m), so a batch's merged specification violates no rule (reviews r36, i1704).
-UNRULED = ("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
-           "exit successfully.\n", "\n```given\nan initiative i1 that is `proposed`\n```\n")
+UNRULED = (("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
+           "exit successfully.\n"), "\n```given\nan initiative i1 that is `proposed`\n```\n")
 
 
 def featured(step):
