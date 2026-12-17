@@ -72,6 +72,7 @@ object new conversation
 
 object participant kind of agent
   relations: has → mailbox (one); has → repository (one); has → skill (many); has → directive (many)
+  relations: has → registered repository (one, optional)
 
 actor the shop kind of participant
 
@@ -87,6 +88,8 @@ object run
   attributes: status: running | lost
   relations: on → conversation (one); in → repository (one); has → run state (one); has → log (one); has → effect (many)
   relations: holds → question (many)
+  relations: in → context folder (one, optional)
+  relations: in → registered repository (one, optional)
 
 object run state
 
@@ -203,4 +206,14 @@ object agent run
   relations: in → repository (one, optional)
   relations: holds → message (one)
   relations: holds → handoff (one, optional)
+
+object shop file kind of file
+  relations: lists → bounded context (many); has → record context (one)
+
+object record context kind of bounded context
+  relations: has → context folder (one)
+
+object context folder kind of file
+
+object registered repository kind of file
 ```

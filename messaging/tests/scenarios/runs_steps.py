@@ -29,7 +29,8 @@ def keep_shop(world):
             "---\n\n# directive-%d\n\n> The words of %s\n" % (at, status, at, at, d))
         world["named"][d] = "directive-%d" % at
     world["shop"]["repository"] = repository
-    mailboxes().register(world["dir"], "shop", repository)
+    if not world["shop"].get("unregistered"):
+        mailboxes().register(world["dir"], "shop", repository)
 
 
 @given(parsers.parse("the conversation {c} is with the shop"))

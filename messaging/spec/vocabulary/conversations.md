@@ -143,3 +143,8 @@ module: conversations
 - **read** (verb, action) → operation threads.read. Forms: reads, read. Frame: <actor> reads <conversation>.
 - **contain** (verb, state) → relation message.contains. Forms: contains, contained. Frame: <message> contains <phrase>.
 - **agent run** (noun) → object agent run. One fresh run of an agent program that answers one message of a conversation and is never resumed or held for another message.
+- **shop file** (noun) → object shop file. The shop.toml of a shop, found up from the folder of this bounded context, that lists the bounded contexts of the shop and names its record context.
+- **record context** (noun) → object record context. The bounded context a shop file names as its record, whose folder is the repository of the shop when none is registered.
+- **context folder** (noun) → object context folder. The folder of a bounded context that a shop file gives under its contexts.
+- **registered repository** (noun) → object registered repository. The repository registered for the mailbox of a participant, which wins over any other.
+- **list** (verb, state) → relation shop file.lists. Forms: lists, listed. Frame: <shop file> lists <bounded context>.
