@@ -1,1 +1,0 @@
-- `work decision --supersedes` names each requirement, item, use case and design-decision that cites the decision it supersedes, and declares an unmarked, open slice that reworks it for each job served by each product use case that cites it (product r148-r150).
