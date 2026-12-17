@@ -1,4 +1,4 @@
-"""The person's go-ahead at the opening of a batch (batches r491-r497, i1632, i1687; decision 0213). The go-ahead of an
+"""The person's go-ahead at the opening of a batch (batches r492-r498, i1632, i1687, i1691; decisions 0213, 0219). The go-ahead of an
 item is backlog_handlers_go_ahead's Given.
 
 Just before `work batch start` runs (batches_world's `ON_START`): every ready item of the backlog is given the go-ahead
@@ -14,9 +14,10 @@ B, T = sys.modules["shop_backlog_world"], sys.modules["shop_batches_world"]
 
 
 def spoken(step):
-    """The scenario's items whose go-ahead a Given says."""
+    """The scenario's items whose go-ahead a Given says, or what transaction they serve (i1691)."""
     texts = " ".join(sys.modules["shop_work_queue_world"].scenario_texts(step))
-    return set(re.findall(r"\bthe go-ahead of the item (i\d+)\b", texts))
+    found = re.findall(r"\bthe go-ahead of the item (i\d+)\b|\bthe item (i\d+) serves\b", texts)
+    return {said or serving for said, serving in found}
 
 
 def granted(step):

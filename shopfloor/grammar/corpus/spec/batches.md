@@ -4265,23 +4265,6 @@ shall [x3: agent the person (constant), x5: service the batches service (constan
       name(e2, subject: x5, object: x2)
 ```
 
-## r491
-Retires: r478. From: i1687 r491.
-
-```reading
-While an item is `ready` and the go-ahead of the item is `withheld`, when the person opens a batch, the batches service shall not allocate the item and name the item.
-shall [x2: agent the person (constant), x4: service the batches service (constant)]
-  while [x1: item]
-    status(x1) = `ready`
-    go-ahead(x1) = `withheld`
-  when [x3: batch]
-    request(e1, batches.open, subject: x2, object: x3)
-  response
-    not
-      request(e2, backlog.allocate, subject: x4, object: x1)
-    name(e3, subject: x4, object: x1)
-```
-
 ## r492
 Retires: r479. From: i1687 r492.
 
@@ -4474,4 +4457,56 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     request(e1, batches.open, subject: x11, object: x12)
   response
     request(e2, backlog.allocate, subject: x13, object: x7)
+```
+
+## r498
+Retires: r491. From: i1691 r498.
+
+```reading
+While an item is `ready` and the go-ahead of the item is `withheld` and the item serves no transaction whose status is `accepted`, when the person opens a batch, the batches service shall not allocate the item and name the item.
+shall [x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: item]
+    status(x1) = `ready`
+    go-ahead(x1) = `withheld`
+    not [x2: transaction]
+      status(x2) = `accepted`
+      serve#4(subject: x1, object: x2)
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response
+    not
+      request(e2, backlog.allocate, subject: x5, object: x1)
+    name(e3, subject: x5, object: x1)
+```
+
+## r499
+From: i1691 r499.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item serves a transaction whose status is `accepted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the review limit (constant), x7: agent the person (constant), x9: service the batches service (constant)]
+  while [x1: item, x6: transaction]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    not [x3: dependency, x4: item]
+      not
+        status(x4) = `delivered`
+      on(x3, x4)
+      of(x3, x1)
+    not
+      exceed#4(subject: x1, object: x5)
+    status(x6) = `accepted`
+    serve#4(subject: x1, object: x6)
+  when [x8: batch]
+    request(e1, batches.open, subject: x7, object: x8)
+  response [x10: batch, x11: batch plan, x12: task, x13: workspace, x14: specification]
+    request(e2, backlog.allocate, subject: x9, object: x1)
+    in(x1, x10)
+    keep(e3, subject: x9, object: x10)
+    of(x11, x10)
+    keep(e4, subject: x9, object: x11)
+    of(x12, x1)
+    of(x13, x12)
+    of(x14, x13)
+    request(e5, specification.apply, subject: x9, object: x1, to: x14)
 ```

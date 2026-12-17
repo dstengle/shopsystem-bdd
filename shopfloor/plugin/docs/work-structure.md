@@ -360,7 +360,7 @@ stateDiagram-v2
 | git identity | The author name and email git commits with, from `git config user.name` and `git config user.email` or the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` variables. |
 | given block | The fenced `given` block of a requirement group, the example data its scenario starts from. |
 | given step | A step of a scenario that opens with `Given`, or with `And` or `But` under one. |
-| go-ahead | What lets a ready item be built: a slice the item serves marked for building, or the item's own go-ahead from the person (decision 0218). |
+| go-ahead | What lets a ready item be built: a transaction the item serves that its bounded context has accepted, or the item's own go-ahead from the person (decision 0219). |
 | goal | What the person wants an epic to bring about, in their words, met when the person closes the epic. |
 | grammar tool | One of the tools a codified specification is parsed and compiled with, which `tools install` installs and `tools probe` probes: `gf`, `pgf` and `gf-rgl`. |
 | granted | An item the person has given its own go-ahead. |
