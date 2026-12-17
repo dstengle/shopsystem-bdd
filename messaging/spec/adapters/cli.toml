@@ -155,5 +155,36 @@ requirements = [
 participant = { option = "--participant", example = "participant-1" }
 milestone = { option = "--milestone", example = "milestone-1" }
 
+[operations."threads.list"]
+command = "threads list"
+requirements = [
+  "threads#r1: When a participant lists the threads, the threads service shall return a listing of the participant that holds every conversation with the participant and the subject of every conversation with the participant.",
+]
+[operations."threads.list".parameters]
+participant = { option = "--participant", example = "participant-1" }
+
+[operations."threads.search"]
+command = "threads search"
+requirements = [
+  "threads#r2: When a participant searches the threads with a subject, the threads service shall return every conversation with the participant that has the subject.",
+  "threads#r3: While a mailbox holds a conversation with a correspondent, when a participant that has the mailbox searches the threads with the correspondent, the threads service shall return the conversation.",
+  "threads#r4: When a participant searches the threads with a phrase, the threads service shall return every conversation with the participant that holds a message that contains the phrase.",
+  "threads#r6: While a mailbox holds a conversation with a participant and a listing of the participant does not hold the conversation, when the participant searches the threads with the subject of the conversation, the threads service shall return the conversation and keep the conversation in the mailbox.",
+]
+[operations."threads.search".parameters]
+participant = { option = "--participant", example = "participant-1" }
+subject = { option = "--subject", example = "subject-1" }
+correspondent = { option = "--correspondent", example = "correspondent-1" }
+phrase = { option = "--phrase", example = "phrase-1" }
+
+[operations."threads.read"]
+command = "threads read"
+requirements = [
+  "threads#r5: When a participant reads a conversation, the threads service shall return the conversation and every message in the conversation.",
+]
+[operations."threads.read".parameters]
+participant = { option = "--participant", example = "participant-1" }
+conversation = { option = "--conversation", example = "conversation-1" }
+
 [unexposed]
 operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start", "runs.read", "runs.wait", "runs.resume"]
