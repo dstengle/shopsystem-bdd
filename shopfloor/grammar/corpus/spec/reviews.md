@@ -647,3 +647,25 @@ shall [x6: rule `v_s3` (parameter), x7: agent the person (constant), x8: service
     name(e3, subject: x8, object: x5)
     name(e4, subject: x8, object: x6)
 ```
+
+## r36
+From: i1704 r36.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and the specification of the workspace of the batch violates a rule, if the person submits the batch, then the batches service shall refuse the request and name the rule.
+shall [x6: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: batch, x3: workspace, x4: specification, x5: rule]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x3, x1)
+    of(x4, x3)
+    violate(subject: x4, object: x5)
+  if
+    request(e1, batches.submit, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
+```

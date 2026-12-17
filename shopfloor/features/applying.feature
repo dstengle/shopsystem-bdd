@@ -661,3 +661,17 @@ Feature: Applying
     And the adapter contract a1 holds the operation table o2
     When the batches service applies the item i1 to the specification s1
     Then the specification service does not keep the adapter contract a1
+
+  @g79 @r79
+  Scenario: An item applied that retires an element keeps no aggregate holding it
+    Given a model line m1
+    And an element e1
+    And the model line m1 restates the element e1
+    And an item i1
+    And the item i1 retires the model line m1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the aggregate a2
+    And the aggregate a2 does not hold the element e1

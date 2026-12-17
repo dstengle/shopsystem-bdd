@@ -889,3 +889,21 @@ shall [x1: bounded context "the bounded context the request is made in" (indexic
       in(x10, x9)
       keep(e2, subject: x8, object: x9)
 ```
+
+## r79
+From: i1704 r79.
+
+```reading
+While an item retires a model line that restates an element and an aggregate holds the element, when the batches service applies the item to a specification, the specification service shall keep an aggregate that does not hold the element.
+shall [x5: service the batches service (constant), x7: service the specification service (constant)]
+  while [x1: item, x2: model line, x3: element, x4: aggregate]
+    restate(subject: x2, object: x3)
+    retire#7(subject: x1, object: x2)
+    in(x3, x4)
+  when [x6: specification]
+    request(e1, specification.apply, subject: x5, object: x1, to: x6)
+  response [x8: aggregate]
+    not
+      in(x3, x8)
+    keep(e2, subject: x7, object: x8)
+```
