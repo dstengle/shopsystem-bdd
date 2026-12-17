@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129, g135, r135, g143, r143, g125, r125]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129, g135, r135, g143, r143, g125, r125, g151, r151, g153, r153]
 unbuilt: []
 ---
 
@@ -345,15 +345,8 @@ graph: product.pursue
 ### [g150] A superseded design-decision that no use case cites has no slice declared, named
 - [r150] When the person enters a design-decision over a design-decision that no use case cites, the product service shall not keep a slice and name the design-decision.
 
-### [g151] A slice the person marks with no mode is marked, delegated and run
-- [r151] When the person marks a slice without a mode, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `delegated`, run the slice and complete the request.
-
 ### [g152] A slice the person marks involved is marked, involved and run
 - [r152] When the person marks a slice with the mode `involved`, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `involved`, run the slice and complete the request.
-
-### [g153] A goal run with no mode runs delegated, every open slice of its job with no open earlier slice run at once
-graph: product.pursue
-- [r153] When the person pursues a job without a mode, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and run every slice of the job whose status is `open` that waits for no earlier slice.
 
 ### [g154] A goal run chosen involved runs involved, every open slice of its job with no open earlier slice run at once
 graph: product.pursue
@@ -390,4 +383,15 @@ graph: product.run
 ### [g163] A slice whose entry use case the person has answered opens a transaction for its use case name to the bounded context that holds it
 graph: product.run
 - [r163] When the questions service completes the request to ask the person about a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
+
+### [g166] A slice the person marks with no mode is marked, involved and run
+- [r166] When the person marks a slice without a mode, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `involved`, run the slice and complete the request.
+
+### [g164] A goal run with no mode runs involved, every open slice of its job with no open earlier slice run at once
+graph: product.pursue
+- [r164] When the person pursues a job without a mode, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and run every slice of the job whose status is `open` that waits for no earlier slice.
+
+### [g165] A goal run chosen delegated runs delegated, every open slice of its job with no open earlier slice run at once
+graph: product.pursue
+- [r165] When the person pursues a job with the mode `delegated`, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and run every slice of the job whose status is `open` that waits for no earlier slice.
 

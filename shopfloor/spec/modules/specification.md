@@ -552,13 +552,13 @@ service product
   operation drop context(bounded context)  outcomes: done → the bounded context | refused: bounded context that holds a job, bounded context outside the product, id not in the context id form
   operation reassign(job, bounded context)  outcomes: done → the job | refused: job not assigned, job assigned already, id not in the context id form, bounded context outside the product, job outside the product
   operation declare slice(slice, id, job, use case name, bounded context)  outcomes: done → the slice | refused: job outside the product, bounded context outside the product
-  operation mark slice(slice, mode: involved)  outcomes: done → the slice | refused: slice outside the product
+  operation mark slice(slice, mode: involved | delegated)  outcomes: done → the slice | refused: slice outside the product
   operation unmark slice(slice)  outcomes: done → the slice | refused: slice outside the product
   operation run(slice)  outcomes: done → the slice | refused
   operation close slice(slice, transaction)  outcomes: done → the slice
   operation check slice(slice, transaction)  outcomes: done → the slice | refused: item
   operation order slice(slice, earlier slice)  outcomes: done → the slice
-  operation pursue(job, mode: involved) by the person  outcomes: done → the job | refused
+  operation pursue(job, mode: involved | delegated) by the person  outcomes: done → the job | refused
   operation change mode(job, mode: involved | delegated) by the person  outcomes: done → the job
   operation change slice mode(slice, mode: involved | delegated) by the person  outcomes: done → the slice
 
