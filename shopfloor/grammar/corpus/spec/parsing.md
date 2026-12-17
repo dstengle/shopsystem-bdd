@@ -862,7 +862,7 @@ From: i1439 r56.
 
 ```reading
 If the person parses a requirement that uses `ordered` and a code that the value order of a term does not hold, then the language service shall refuse the request and name the code and a noun phrase whose indefinite article agrees with the word of the noun phrase.
-shall [x1: agent the person (constant), x3: thing `ordered` (parameter), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
+shall [x1: agent the person (constant), x3: thing `ordered` (constant), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
   if [x2: requirement, x4: code, x5: term, x6: value order]
     use(subject: x2, object: x3)
     of(x6, x5)
