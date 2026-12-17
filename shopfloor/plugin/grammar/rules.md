@@ -1405,7 +1405,7 @@ a relation of the domain model whose phrase stands for no preposition and that n
 
 ## w_unnamed_object
 
-an object of the domain model that no vocabulary entry whose part of speech is noun means
+an object of the domain model that no noun or proper noun entry of the vocabulary means and no noun of an imported pack names
 
 - Purpose: Each object of the domain model has a noun a line can call it by, so no object is left that the vocabulary does not say.
 - Since: i1682
