@@ -79,6 +79,13 @@ shop = "shopsystem-bdd"
 addresses = ["conversations"]
 shop = "shopsystem-bdd"
 
+[slices."the-shop-answers-in-a-conversation"]
+job = "talk-to-the-shop"
+use_case = "mail client service.write"
+context = "bounded-context/missingmass.io/shopsystem/messaging"
+mark = "unmarked"
+status = "open"
+
 [features]
 
 [features.see-the-current-batch]
