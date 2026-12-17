@@ -9,7 +9,9 @@ Run in evals/, on a machine with `claude` logged in:
 names another; prepare.py says what else it holds). `--attempts 1` runs the smoke, each task once in each arm; raising
 the number keeps those attempts. Run again, it goes on with the newest folder of that name (`--new` starts another):
 only attempts with no end are run, on the commits the first run resolved. An evaluation whose tasks, arms or sample
-changed since is refused, naming each that differs (`differences`), as its attempts may not be pooled.
+changed since is refused, naming each that differs (`differences`), as its attempts may not be pooled. An evaluation
+whose file is out of form, or whose arm sets a graph node its plugin holds in none of its graphs (`unheld`), is
+refused naming the key or the node, and keeps no plan: the plan is written once both arms are made.
 
 Attempts start in a kept order (`order`), `parallel` at once, each only if what is spent, what each running attempt is
 counted at and its own reserve stay within the limit (`Schedule.fits`); the rest are told as not started. An attempt
@@ -61,6 +63,9 @@ def evaluation(home, name):
         nodes = held[arm].setdefault("nodes", {})
         if set(held[arm]) != {"plugin", "nodes"} or not isinstance(held[arm]["plugin"], str):
             wrong.append(arm)
+        if not isinstance(nodes, dict):
+            wrong.append("%s.nodes" % arm)
+            continue
         wrong += ["%s.nodes.%s" % (arm, n) for n, said in nodes.items()
                   if not isinstance(said, dict) or not all(k in SETTINGS and isinstance(v, str) for k, v in said.items())]
     if wrong:
@@ -82,7 +87,7 @@ def folder_of(store, name, new):
 
 
 def planned(folder, home, name, held, tasks):
-    """The plan `folder` keeps of the evaluation, written when it has none; refused when what it compares changed."""
+    """The plan `folder` keeps of the evaluation, as its run would write it; refused when what it compares changed."""
     trees, path = prepare.hashes(home, held["tasks"]), folder / "plan.json"
     old = json.loads(path.read_text()) if path.is_file() else None
     words = {a: held[a]["plugin"] for a in report.ARMS}
@@ -100,8 +105,14 @@ def planned(folder, home, name, held, tasks):
             raise prepare.Refused("%s was begun with another plan: %s differ; --new begins another"
                                   % (folder, ", ".join(changed)))
         plan["attempts"] = max(plan["attempts"], old["attempts"])     # an attempt once planned is always told
-    prepare.written(path, plan)
     return plan
+
+
+def unheld(arm):
+    """The graph nodes `arm` sets that its plugin holds in none of its graphs (`graphs/*.json`)."""
+    held = {n["operation"] for g in (arm.plugin / "graphs").glob("*.json")
+            for n in json.loads(g.read_text(encoding="utf-8"))["nodes"]}
+    return sorted(set(arm.nodes) - held)
 
 
 def differences(plan, old):
@@ -228,6 +239,11 @@ def evaluate(args):
         plan = planned(folder, home, name, held, tasks)
         arms = {a: prepare.arm(a, plan["arms"][a]["commit"], plan["arms"][a]["nodes"], folder / "arms", home)
                 for a in report.ARMS}
+        for arm in arms.values():
+            if unheld(arm):
+                raise prepare.Refused("the plugin of the %s, at %s, holds no graph node %s"
+                                      % (arm.name, arm.commit[:9], ", ".join(unheld(arm))))
+        prepare.written(folder / "plan.json", plan)     # once both arms are made, so a refused run keeps none
         ended = {p.stem for p in (folder / "attempts").glob("*.json")}
         denied = tuple(sorted({*prepare.repositories(home), str(home), str(store)}))
         queue = [prepare.Attempt(tasks[t], arms[a], k, home, denied, args.keep)

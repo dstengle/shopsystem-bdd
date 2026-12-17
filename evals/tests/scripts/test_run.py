@@ -13,6 +13,7 @@ from evaluation_world import World
     ('tasks = ["greet"]\n', 'tasks = []\n', "tasks"),
     ('[variation]\nplugin = "HEAD"\n', '[variation]\nplugin = 3\n', "variation"),
     ('model = "sonnet"', 'colour = "red"', "variation.nodes.implementers.build"),
+    ('[baseline]\nplugin = "HEAD"\n', '[baseline]\nplugin = "HEAD"\nnodes = 3\n', "baseline.nodes"),
     ('spend_limit = 10\n', 'spend_limit = 10\nextra = 1\n', "extra"),
 ])
 def test_an_evaluation_out_of_form_is_refused(tmp_path, old, new, says):
