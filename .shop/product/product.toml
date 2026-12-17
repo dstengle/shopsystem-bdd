@@ -86,6 +86,13 @@ context = "bounded-context/missingmass.io/shopsystem/messaging"
 mark = "unmarked"
 status = "open"
 
+[slices."the-shop-answers-through-a-graph"]
+job = "talk-to-the-shop"
+use_case = "mail client service.write"
+context = "bounded-context/missingmass.io/shopsystem/messaging"
+mark = "unmarked"
+status = "open"
+
 [features]
 
 [features.see-the-current-batch]
