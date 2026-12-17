@@ -201,5 +201,5 @@ for _template in ("ThenDoes", "ThenPrints", "ThenK_A", "ThenExitsOk"):
 sys.modules["vocab"].handler("WhenRequests", "product.run")(requests)     # claims `features vocab --check` sees
 sys.modules["vocab"].handler("WhenRequests", "product.close slice")(requests)
 sys.modules["vocab"].handler("WhenRequests", "product.check slice")(requests)
-for _verb in ("open", "check", "report", "remedy"):
+for _verb in ("open", "check"):      # report and remedy: context_runs_handlers_then claims them; W.local chains both
     sys.modules["vocab"].handler("ThenDoes", _verb)(then)
