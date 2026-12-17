@@ -80,7 +80,7 @@ class Stand:
         self._take("find", transaction["id"], decision)
         return [{"use_case": "uc-%s" % n, "context": "ctx-%s" % n} for n in self.needs]
 
-    def open_transaction(self, root, asker, slice_id, use_case, context):
+    def open_transaction(self, root, _asker, _slice_id, use_case, context):
         self._take("open_transaction", use_case[3:], context)
         return {"id": use_case[3:], "status": "open"}
 
