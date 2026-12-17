@@ -155,7 +155,7 @@ def then(step):
 
 for _template in ("ThenDoes", "ThenDoesNot", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
-for _verb in ("answer", "design", "shape", "find", "stub", "integrate", "report", "remedy", "refuse"):
+for _verb in ("answer", "design", "shape", "find", "stub", "integrate", "report", "remedy"):
     sys.modules["vocab"].handler("ThenDoes", _verb)(then)
 for _verb in ("open", "design", "read", "integrate"):
     sys.modules["vocab"].handler("ThenDoesNot", _verb)(then)
