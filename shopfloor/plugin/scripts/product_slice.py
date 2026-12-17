@@ -20,8 +20,9 @@ def _given(value, parameter, words):
                       names=["parameter:%s" % parameter])
 
 
-def declare_slice(product, ident, job, use_case, context):
-    """The product with the slice of `ident` of the job `job`; refused as above, in that order."""
+def declare_slice(product, ident, job, use_case, context, reworks=None):
+    """The product with the slice of `ident` of the job `job`, of a rework the superseded design-decision it `reworks`
+    (i1698, product r149); refused as above, in that order."""
     if not ident or not WORDS.fullmatch(ident):
         raise Refused("{names} %r is not of the slice id form: lower-case words joined by hyphens, as add-a-note"
                       % (ident or ""), reason="id not in the slice id form", names=["parameter:id"])
@@ -34,7 +35,8 @@ def declare_slice(product, ident, job, use_case, context):
     if context not in product.get("contexts", {}):
         raise Refused("{names} %s is no bounded context of the product: spec context declares one" % context,
                       reason="bounded context outside the product", names=["parameter:bounded context"])
-    entry = {"job": job, "use_case": use_case, "context": context, "mark": "unmarked", "status": "open"}
+    entry = {"job": job, "use_case": use_case, "context": context, "mark": "unmarked", "status": "open",
+             **({"reworks": reworks} if reworks else {})}
     return {**product, "slices": {**product.get("slices", {}), ident: entry}}
 
 
