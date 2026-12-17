@@ -5,8 +5,8 @@ a fresh agent run, a folder `agent-runs/<n>/` of the folder it is given (the run
 agent run answers one message and is never resumed or held for another.
 
 Its first adapter is Claude Code run headless in the shop's repository, so the repository's CLAUDE.md, skills, live
-directives and shop commands reach it: the agent program (command: Claude Code with the shop's TOOLS allowed and no
-prompt; `MESSAGING_AGENT` replaces its whole command line) runs in the repository, is given the handoff and the message as text on its stdin, the message last, and its stdout is its
+directives and shop commands reach it: the agent program (command: Claude Code run bypassing permissions, so it
+never prompts; `MESSAGING_AGENT` replaces its whole command line) runs in the repository, is given the handoff and the message as text on its stdin, the message last, and its stdout is its
 answer. No session is resumed or held: each message gets a run of its own."""
 import dataclasses
 import json
@@ -19,10 +19,9 @@ import agent
 
 FOLDER = "agent-runs"
 HANDOFF, MESSAGE, ANSWER = "handoff.json", "message.txt", "answer.txt"
-# The tools the shop agent may use with no prompt, in its one place: it reads and searches, runs the shop's commands
-# through python3, git, skills and workflows; no Edit or Write, so the shop changes only through its own commands.
-TOOLS = ("Read", "Glob", "Grep", "Skill", "Workflow", "Bash(python3:*)", "Bash(git:*)")
-PERMISSION_MODE = "dontAsk"
+# The shop agent runs bypassing permissions, as every session of the shop runs now, so no tool it needs waits for an
+# approval no one can give in a conversation; permissions are not part of messaging for now.
+PERMISSION_MODE = "bypassPermissions"
 
 
 @dataclass
@@ -47,10 +46,10 @@ def _keep(home):
 
 def command(environ=None):
     """The shop agent's command line: `MESSAGING_AGENT` where it is set, whole, else Claude Code run headless with
-    the shop's tools allowed and every other tool denied, never prompting."""
+    permissions bypassed, never prompting."""
     if (os.environ if environ is None else environ).get(agent.VARIABLE, "").strip():
         return agent.command(environ)
-    return list(agent.AGENT) + ["--permission-mode", PERMISSION_MODE, "--allowedTools", *TOOLS]
+    return list(agent.AGENT) + ["--permission-mode", PERMISSION_MODE]
 
 
 def brief(handoff, message):
