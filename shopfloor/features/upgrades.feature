@@ -1000,7 +1000,7 @@ Feature: Upgrades
     When the person founds this bounded context with the context id c1
     Then the upgrades service refuses this request
     And the upgrades service names the index file i1
-    # entailed: U17
+    And the upgrades service does not change a file
 
   @g35 @r35
   Scenario: A repository that has a shop directory is not founded on and nothing changes
@@ -1011,7 +1011,7 @@ Feature: Upgrades
     When the person founds this bounded context with the context id c1
     Then the upgrades service refuses this request
     And the upgrades service names the shop directory s1
-    # entailed: U17
+    And the upgrades service does not change a file
 
   @g36 @r36
   Scenario: An upgrade rewrites a scenario conftest of the old form

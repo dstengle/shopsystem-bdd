@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2962,15 +2962,6 @@ job = { option = "--job", example = "j1" }
 "use case name" = { option = "--use-case", example = "backlog.idea" }
 "bounded context" = { option = "--context", example = "bounded-context/example.org/notes/notes-cli" }
 
-[operations."product.mark slice"]
-command = "spec mark slice"
-requirements = [
-  "product#r119: If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.",
-  "product#r135: When the person marks a slice, the product service shall set the mark of the slice to `marked`, run the slice and complete the request.",
-]
-[operations."product.mark slice".parameters]
-slice = { positional = 1, example = "s1" }
-
 [operations."product.unmark slice"]
 command = "spec unmark slice"
 requirements = [
@@ -2979,15 +2970,6 @@ requirements = [
 ]
 [operations."product.unmark slice".parameters]
 slice = { positional = 1, example = "s1" }
-
-[operations."product.pursue"]
-command = "spec pursue"
-requirements = [
-  "product#r143: When the person pursues a job, the product service shall run every slice of the job whose status is `open` that waits for no earlier slice.",
-  "product#r147: While a job has no slice whose status is `open`, when the person pursues the job, the product service shall complete the request.",
-]
-[operations."product.pursue".parameters]
-job = { option = "--job", example = "job-1" }
 
 [operations."product.order slice"]
 command = "spec order slice"
@@ -3006,3 +2988,45 @@ requirements = [
 [operations."shop.converse".parameters]
 "conversation message" = { option = "--message" }
 "conversation handoff" = { option = "--handoff" }
+
+[operations."product.change mode"]
+command = "spec mode job"
+requirements = [
+  "product#r155: When the person changes the mode of a job with the mode `involved`, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and complete the request.",
+  "product#r156: When the person changes the mode of a job with the mode `delegated`, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and complete the request.",
+]
+[operations."product.change mode".parameters]
+job = { positional = 1, example = "job-1" }
+mode = { option = "--mode", example = "involved" }
+
+[operations."product.change slice mode"]
+command = "spec mode slice"
+requirements = [
+  "product#r157: When the person changes the mode of a slice with the mode `involved`, the product service shall set the mode of the slice to `involved` and complete the request.",
+  "product#r158: When the person changes the mode of a slice with the mode `delegated`, the product service shall set the mode of the slice to `delegated` and complete the request.",
+]
+[operations."product.change slice mode".parameters]
+slice = { positional = 1, example = "s1" }
+mode = { option = "--mode", example = "involved" }
+
+[operations."product.pursue"]
+command = "spec pursue"
+requirements = [
+  "product#r147: While a job has no slice whose status is `open`, when the person pursues the job, the product service shall complete the request.",
+  "product#r153: When the person pursues a job without a mode, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and run every slice of the job whose status is `open` that waits for no earlier slice.",
+  "product#r154: When the person pursues a job with the mode `involved`, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and run every slice of the job whose status is `open` that waits for no earlier slice.",
+]
+[operations."product.pursue".parameters]
+job = { option = "--job", example = "job-1" }
+mode = { option = "--mode", example = "involved" }
+
+[operations."product.mark slice"]
+command = "spec mark slice"
+requirements = [
+  "product#r119: If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.",
+  "product#r151: When the person marks a slice without a mode, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `delegated`, run the slice and complete the request.",
+  "product#r152: When the person marks a slice with the mode `involved`, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `involved`, run the slice and complete the request.",
+]
+[operations."product.mark slice".parameters]
+slice = { positional = 1, example = "s1" }
+mode = { option = "--mode", example = "involved" }

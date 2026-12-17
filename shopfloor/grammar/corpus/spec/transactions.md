@@ -1,20 +1,5 @@
 # transactions: every live line with its intended reading
 
-## r1
-From: i1689 r1.
-
-```reading
-When the product service opens a transaction for a slice, the transactions service shall keep the transaction whose status is `open` and complete the request.
-shall [x1: service the product service (constant), x4: service the transactions service (constant), x5: request "the request the trigger makes" (indexical)]
-  when [x2: transaction, x3: slice]
-    for(x2, x3)
-    request(e1, transactions.open, subject: x1, object: x2)
-  response
-    status(x2) = `open`
-    keep(e2, subject: x4, object: x2)
-    complete(e3, subject: x4, object: x5)
-```
-
 ## r2
 From: i1689 r2.
 
@@ -130,4 +115,19 @@ shall [x2: service the context service (constant), x3: service the transactions 
     name(e3, subject: x3, object: x1)
     status(x1) = x5
     name(e4, subject: x3, object: x5)
+```
+
+## r9
+Retires: r1. From: i1694 r9.
+
+```reading
+When the product service opens a transaction for a slice, the transactions service shall keep the transaction whose status is `open` and complete the request.
+shall [x1: service the product service (constant), x4: service the transactions service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: transaction, x3: slice]
+    for(x2, x3)
+    request(e1, transactions.open, subject: x1, object: x2)
+  response
+    status(x2) = `open`
+    keep(e2, subject: x4, object: x2)
+    complete(e3, subject: x4, object: x5)
 ```

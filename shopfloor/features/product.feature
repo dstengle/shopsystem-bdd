@@ -935,15 +935,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the job j1
 
-  @g125 @r125
-  Scenario: A slice run opens a transaction for the slice's use case name to the bounded context that holds it
-    Given a slice s1
-    When the product service runs the slice s1
-    Then the transaction t1 is for the slice s1
-    And the slice s1 has the use case name u1
-    And the slice s1 has the bounded context b1
-    And the product service opens the transaction t1 with the use case name u1 and the bounded context b1
-
   @g126 @r126
   Scenario: A transaction opened has its state read
     Given a transaction t1
@@ -1027,14 +1018,6 @@ Feature: Product
     And the product service sets the status of the slice s2 to `open`
     And the product service completes this request
 
-  @g135 @r135
-  Scenario: A slice the person marks is marked for building and run
-    Given a slice s1
-    When the person marks the slice s1
-    Then the product service sets the mark of the slice s1 to `marked`
-    And the product service runs the slice s1
-    And the product service completes this request
-
   @g136 @r136
   Scenario: A slice whose transaction is delivered is checked end to end through its entry use case
     Given a transaction t1
@@ -1106,26 +1089,6 @@ Feature: Product
     Then the product service keeps the earlier slice e2
     And the earlier slice e1 has the earlier slice e2
     And the product service completes this request
-
-  @g143 @r143
-  Scenario: A goal run runs at once every open slice of its job that no open earlier slice precedes
-    Given a job j1
-    And a slice s1
-    And the job j1 has the slice s1
-    And the status of the slice s1 is `open`
-    And the slice s1 waits for no earlier slice
-    And a slice s2
-    And the job j1 has the slice s2
-    And the status of the slice s2 is `open`
-    And the slice s2 waits for no earlier slice
-    And a slice s3
-    And the job j1 has the slice s3
-    And the slice s3 waits for no earlier slice
-    And the status of the slice s3 is `closed`
-    When the person pursues the job j1
-    Then the product service runs the slice s1
-    And the product service runs the slice s2
-    And the product service does not run the slice s3
 
   @g144 @r144
   Scenario: A slice closed in a goal run has each open slice it precedes run once no open earlier slice precedes that slice
@@ -1234,6 +1197,168 @@ Feature: Product
     When the person enters the design-decision d1 over the design-decision d2
     Then the product service does not keep a slice
     And the product service names the design-decision d2
+
+  @g151 @r151
+  Scenario: A slice the person marks with no mode is marked, delegated and run
+    Given a slice s1
+    When the person marks the slice s1 without a mode
+    Then the product service sets the mark of the slice s1 to `marked`
+    And the product service sets the mode of the slice s1 to `delegated`
+    And the product service runs the slice s1
+    And the product service completes this request
+
+  @g152 @r152
+  Scenario: A slice the person marks involved is marked, involved and run
+    Given a slice s1
+    When the person marks the slice s1 with the mode `involved`
+    Then the product service sets the mark of the slice s1 to `marked`
+    And the product service sets the mode of the slice s1 to `involved`
+    And the product service runs the slice s1
+    And the product service completes this request
+
+  @g153 @r153
+  Scenario: A goal run with no mode runs delegated, every open slice of its job with no open earlier slice run at once
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And a slice s3
+    And the job j1 has the slice s3
+    And the status of the slice s3 is `closed`
+    And a slice s4
+    And the job j1 has the slice s4
+    And the status of the slice s4 is `open`
+    And the slice s4 waits for no earlier slice
+    And a slice s5
+    And the job j1 has the slice s5
+    And the status of the slice s5 is `open`
+    And the slice s5 waits for no earlier slice
+    And a slice s6
+    And the job j1 has the slice s6
+    And the slice s6 waits for no earlier slice
+    And the status of the slice s6 is `closed`
+    When the person pursues the job j1 without a mode
+    Then the product service sets the mode of the job j1 to `delegated`
+    And the product service sets the mode of the slice s1 to `delegated`
+    And the product service sets the mode of the slice s2 to `delegated`
+    And the product service does not set the mode of the slice s3 to `delegated`
+    And the product service runs the slice s4
+    And the product service runs the slice s5
+    And the product service does not run the slice s6
+
+  @g154 @r154
+  Scenario: A goal run chosen involved runs involved, every open slice of its job with no open earlier slice run at once
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And a slice s3
+    And the job j1 has the slice s3
+    And the status of the slice s3 is `closed`
+    And a slice s4
+    And the job j1 has the slice s4
+    And the status of the slice s4 is `open`
+    And the slice s4 waits for no earlier slice
+    And a slice s5
+    And the job j1 has the slice s5
+    And the status of the slice s5 is `open`
+    And the slice s5 waits for no earlier slice
+    And a slice s6
+    And the job j1 has the slice s6
+    And the slice s6 waits for no earlier slice
+    And the status of the slice s6 is `closed`
+    When the person pursues the job j1 with the mode `involved`
+    Then the product service sets the mode of the job j1 to `involved`
+    And the product service sets the mode of the slice s1 to `involved`
+    And the product service sets the mode of the slice s2 to `involved`
+    And the product service does not set the mode of the slice s3 to `involved`
+    And the product service runs the slice s4
+    And the product service runs the slice s5
+    And the product service does not run the slice s6
+
+  @g155 @r155
+  Scenario: A goal run changed to involved has its job and every open slice of it involved
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And a slice s3
+    And the job j1 has the slice s3
+    And the status of the slice s3 is `closed`
+    When the person changes the mode of the job j1 with the mode `involved`
+    Then the product service sets the mode of the job j1 to `involved`
+    And the product service sets the mode of the slice s1 to `involved`
+    And the product service sets the mode of the slice s2 to `involved`
+    And the product service does not set the mode of the slice s3 to `involved`
+    And the product service completes this request
+
+  @g156 @r156
+  Scenario: A goal run changed to delegated has its job and every open slice of it delegated
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And a slice s3
+    And the job j1 has the slice s3
+    And the status of the slice s3 is `closed`
+    When the person changes the mode of the job j1 with the mode `delegated`
+    Then the product service sets the mode of the job j1 to `delegated`
+    And the product service sets the mode of the slice s1 to `delegated`
+    And the product service sets the mode of the slice s2 to `delegated`
+    And the product service does not set the mode of the slice s3 to `delegated`
+    And the product service completes this request
+
+  @g157 @r157
+  Scenario: A slice run changed to involved has its slice involved
+    Given a slice s1
+    When the person changes the mode of the slice s1 with the mode `involved`
+    Then the product service sets the mode of the slice s1 to `involved`
+    And the product service completes this request
+
+  @g158 @r158
+  Scenario: A slice run changed to delegated has its slice delegated
+    Given a slice s1
+    When the person changes the mode of the slice s1 with the mode `delegated`
+    Then the product service sets the mode of the slice s1 to `delegated`
+    And the product service completes this request
+
+  @g159 @r159
+  Scenario: A delegated slice run has the behaviour of its entry use case designed and kept as a design-decision
+    Given a slice s1
+    And the mode of the slice s1 is `delegated`
+    When the product service runs the slice s1
+    Then the product service designs the slice s1
+
+  @g160 @r160
+  Scenario: A slice whose entry use case is designed opens a transaction for its use case name to the bounded context that holds it
+    Given a slice s1
+    And the product service designs the slice s1
+    When the designers service completes the request to design the slice s1
+    Then the transaction t1 is for the slice s1
+    And the slice s1 has the use case name u1
+    And the slice s1 has the bounded context b1
+    And the product service opens the transaction t1 with the use case name u1 and the bounded context b1
+
+  @g161 @r161
+  Scenario: A slice whose entry use case's design fails ends its run open, named
+    Given a slice s1
+    And the product service designs the slice s1
+    And the product service runs the slice s1
+    When the designers service fails the request to design the slice s1
+    Then the product service refuses the request to run the slice s1
+    And the product service names the slice s1
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
