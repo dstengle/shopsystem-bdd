@@ -18,6 +18,7 @@ service implementers
 
 service designers
   operation design(transaction)  outcomes: done → the design-decision | failed
+  operation design slice(slice)  outcomes: done → the design-decision | failed
 
 service shapers
   operation shape(transaction, design-decision)  outcomes: done → every item | failed

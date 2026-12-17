@@ -1361,23 +1361,6 @@ shall [x1: agent the person (constant), x4: product "the product this bounded co
     name(e3, subject: x5, object: x3)
 ```
 
-## r125
-From: i1689 r125.
-
-```reading
-When the product service runs a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
-shall [x1: service the product service (constant)]
-  when [x2: slice]
-    request(e1, product.run, subject: x1, object: x2)
-  response [x3: transaction, x4: use case name, x5: bounded context]
-    for(x3, x2)
-    of(x4, x2)
-    of(x5, x2)
-    request(e2, transactions.open, subject: x1, object: x3)
-    param(e2, use case name, x4)
-    param(e2, bounded context, x5)
-```
-
 ## r126
 From: i1689 r126.
 
@@ -1513,20 +1496,6 @@ shall [x1: agent the person (constant), x7: service the product service (constan
     complete(e6, subject: x7, object: x10)
 ```
 
-## r135
-Retires: r118. From: i1689 r135.
-
-```reading
-When the person marks a slice, the product service shall set the mark of the slice to `marked`, run the slice and complete the request.
-shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x2: slice]
-    request(e1, product.mark slice, subject: x1, object: x2)
-  response
-    initiates(e2, subject: x3, mark(x2) = `marked`)
-    request(e3, product.run, subject: x3, object: x2)
-    complete(e4, subject: x3, object: x4)
-```
-
 ## r136
 Retires: r129. From: i1697 r136.
 
@@ -1636,24 +1605,6 @@ shall [x1: agent the person (constant), x4: service the product service (constan
     of(x5, x3)
     keep(e2, subject: x4, object: x5)
     complete(e3, subject: x4, object: x6)
-```
-
-## r143
-From: i1696 r143.
-
-```reading
-When the person pursues a job, the product service shall run every slice of the job whose status is `open` that waits for no earlier slice.
-shall [x1: agent the person (constant), x3: service the product service (constant)]
-  when [x2: job]
-    request(e1, product.pursue, subject: x1, object: x2)
-  response
-    every [x4: slice]
-      of(x4, x2)
-      status(x4) = `open`
-      not [x5: earlier slice]
-        wait for(subject: x4, object: x5)
-      scope
-        request(e2, product.run, subject: x3, object: x4)
 ```
 
 ## r144
@@ -1790,4 +1741,199 @@ shall [x1: agent the person (constant), x5: service the product service (constan
     not [x6: slice]
       keep(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
+```
+
+## r151
+Retires: r135. From: i1694 r151.
+
+```reading
+When the person marks a slice without a mode, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `delegated`, run the slice and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: slice]
+    request(e1, product.mark slice, subject: x1, object: x2)
+    noparam(e1, mode)
+  response
+    initiates(e2, subject: x3, mark(x2) = `marked`)
+    initiates(e3, subject: x3, mode(x2) = `delegated`)
+    request(e4, product.run, subject: x3, object: x2)
+    complete(e5, subject: x3, object: x4)
+```
+
+## r152
+From: i1694 r152.
+
+```reading
+When the person marks a slice with the mode `involved`, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `involved`, run the slice and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: slice]
+    request(e1, product.mark slice, subject: x1, object: x2)
+    param(e1, mode, `involved`)
+  response
+    initiates(e2, subject: x3, mark(x2) = `marked`)
+    initiates(e3, subject: x3, mode(x2) = `involved`)
+    request(e4, product.run, subject: x3, object: x2)
+    complete(e5, subject: x3, object: x4)
+```
+
+## r153
+Retires: r143. From: i1694 r153.
+
+```reading
+When the person pursues a job without a mode, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and run every slice of the job whose status is `open` that waits for no earlier slice.
+shall [x1: agent the person (constant), x3: service the product service (constant)]
+  when [x2: job]
+    request(e1, product.pursue, subject: x1, object: x2)
+    noparam(e1, mode)
+  response
+    initiates(e2, subject: x3, mode(x2) = `delegated`)
+    every [x4: slice]
+      of(x4, x2)
+      status(x4) = `open`
+      scope
+        initiates(e3, subject: x3, mode(x4) = `delegated`)
+    every [x5: slice]
+      of(x5, x2)
+      status(x5) = `open`
+      not [x6: earlier slice]
+        wait for(subject: x5, object: x6)
+      scope
+        request(e4, product.run, subject: x3, object: x5)
+```
+
+## r154
+From: i1694 r154.
+
+```reading
+When the person pursues a job with the mode `involved`, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and run every slice of the job whose status is `open` that waits for no earlier slice.
+shall [x1: agent the person (constant), x3: service the product service (constant)]
+  when [x2: job]
+    request(e1, product.pursue, subject: x1, object: x2)
+    param(e1, mode, `involved`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `involved`)
+    every [x4: slice]
+      of(x4, x2)
+      status(x4) = `open`
+      scope
+        initiates(e3, subject: x3, mode(x4) = `involved`)
+    every [x5: slice]
+      of(x5, x2)
+      status(x5) = `open`
+      not [x6: earlier slice]
+        wait for(subject: x5, object: x6)
+      scope
+        request(e4, product.run, subject: x3, object: x5)
+```
+
+## r155
+From: i1694 r155.
+
+```reading
+When the person changes the mode of a job with the mode `involved`, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: job]
+    request(e1, product.change mode, subject: x1, the mode of: x2)
+    param(e1, mode, `involved`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `involved`)
+    every [x4: slice]
+      of(x4, x2)
+      status(x4) = `open`
+      scope
+        initiates(e3, subject: x3, mode(x4) = `involved`)
+    complete(e4, subject: x3, object: x5)
+```
+
+## r156
+From: i1694 r156.
+
+```reading
+When the person changes the mode of a job with the mode `delegated`, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: job]
+    request(e1, product.change mode, subject: x1, the mode of: x2)
+    param(e1, mode, `delegated`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `delegated`)
+    every [x4: slice]
+      of(x4, x2)
+      status(x4) = `open`
+      scope
+        initiates(e3, subject: x3, mode(x4) = `delegated`)
+    complete(e4, subject: x3, object: x5)
+```
+
+## r157
+From: i1694 r157.
+
+```reading
+When the person changes the mode of a slice with the mode `involved`, the product service shall set the mode of the slice to `involved` and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: slice]
+    request(e1, product.change slice mode, subject: x1, the mode of: x2)
+    param(e1, mode, `involved`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `involved`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r158
+From: i1694 r158.
+
+```reading
+When the person changes the mode of a slice with the mode `delegated`, the product service shall set the mode of the slice to `delegated` and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: slice]
+    request(e1, product.change slice mode, subject: x1, the mode of: x2)
+    param(e1, mode, `delegated`)
+  response
+    initiates(e2, subject: x3, mode(x2) = `delegated`)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r159
+Retires: r125. From: i1694 r159.
+
+```reading
+While a slice is `delegated`, when the product service runs the slice, the product service shall design the slice.
+shall [x2: service the product service (constant)]
+  while [x1: slice]
+    mode(x1) = `delegated`
+  when
+    request(e1, product.run, subject: x2, object: x1)
+  response
+    request(e2, designers.design slice, subject: x2, object: x1)
+```
+
+## r160
+From: i1694 r160.
+
+```reading
+When the designers service completes the request to design a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
+shall [x1: service the designers service (constant), x4: service the product service (constant)]
+  when [x2: request, x3: slice]
+    request(x2, designers.design slice, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x5: transaction, x6: use case name, x7: bounded context]
+    for(x5, x3)
+    of(x6, x3)
+    of(x7, x3)
+    request(e2, transactions.open, subject: x4, object: x5)
+    param(e2, use case name, x6)
+    param(e2, bounded context, x7)
+```
+
+## r161
+From: i1694 r161.
+
+```reading
+If the designers service fails the request to design a slice, then the product service shall refuse the request to run the slice and name the slice.
+shall [x1: service the designers service (constant), x4: service the product service (constant)]
+  if [x2: request, x3: slice]
+    request(x2, designers.design slice, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x5: request]
+    request(x5, product.run, object: x3)
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
 ```

@@ -198,6 +198,7 @@ def committed(step):
 
 def refused(step, what):
     assert step.context["done"].returncode != 0, M.said(step)
+    step.context["refused"] = True
     if what == "uncommitted change":
         assert "u1.md" in M.said(step), M.said(step)
     elif what == "tracked file":
@@ -291,10 +292,9 @@ def exits_ok(step):
 
 @local("ThenChangesNothing")
 def changes_nothing_at_all(step):
-    """`the upgrades service does not change a file` (a session with no shop directory; an upgrade with none pending)."""
+    """`the upgrades service does not change a file` (no shop directory; no upgrade pending; a refused founding)."""
     if not M.migration(step):
         return False
-    ok(step)
-    old = step.context["old"]
-    assert old.git("status", "--porcelain").stdout == "", old.git("status", "--porcelain").stdout
+    assert step.context.get("refused") or step.context["done"].returncode == 0, M.said(step)
+    assert (status := step.context["old"].git("status", "--porcelain").stdout) == "", status
     return None

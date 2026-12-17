@@ -47,6 +47,7 @@ def test_a_slice_waits_for_its_open_earlier_slice_only():
 def test_a_goal_run_never_runs_a_slice_after_one_that_ended_open(tmp_path, monkeypatch):
     product = product_slice.order_slice(_product(boil="cook", serve="cook", wash="cook"), "serve", "boil")
     monkeypatch.setattr(product_store, "read", lambda root: product)
+    monkeypatch.setattr(product_pursue, "change", lambda *given: None)     # the mode kept: no repository here
     ran = []
 
     def run(root, ident):

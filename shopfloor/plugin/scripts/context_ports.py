@@ -30,24 +30,27 @@ from plumbing.shop_refused import Refused
 DESIGN, SHAPE, FIND, REMEDY = "designers.design", "shapers.shape", "context.find upstream use cases", "shapers.remedy"
 NEEDS = re.compile(r"upstream use case `(?P<use_case>[^`]+)` of `(?P<context>[^`]+)`")
 ITEMS = re.compile(r"^items:\s*(.+?)\s*$", re.MULTILINE)
-LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE), SHAPE: ITEMS, REMEDY: ITEMS}
+DESIGN_SLICE = "designers.design slice"
+DECIDED = re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE)
+LAST = {DESIGN: DECIDED, DESIGN_SLICE: DECIDED, SHAPE: ITEMS, REMEDY: ITEMS}
 AGENT_TIMEOUT = 3600
 ID = re.compile(r"^- \[(r\d+)\]", re.MULTILINE)
 
 
-def _failed(operation, ident, why):
+def _failed(operation, ident, why, kind="transaction"):
     return Refused("{names}: %s failed: %s" % (operation, why), reason="%s failed" % operation,
-                   names=["transaction:%s" % ident])
+                   names=["%s:%s" % (kind, ident)])
 
 
-def dispatched(root, operation, ident, prompt, run=None):
-    """The last line `LAST` holds of the reply of the plugin agent bound to `operation`, run headless for the
-    transaction `ident` (by `run`, else subprocess.run); refused as failed (see the module)."""
+def dispatched(root, operation, ident, prompt, run=None, default=None, kind="transaction"):
+    """The last line `LAST` holds of the reply of the plugin agent bound to `operation` (`default` where the graph
+    adapter contract binds none), run headless for the `kind` `ident`, a transaction by default (by `run`, else
+    subprocess.run); refused as failed, naming it (see the module)."""
     import langgraph_target
     run = run or subprocess.run
-    binding = langgraph_target.contract(root)["nodes"].get(operation) or {}
+    binding = langgraph_target.contract(root)["nodes"].get(operation) or default or {}
     if not binding.get("agent"):
-        raise _failed(operation, ident, "no plugin agent is bound to it in the graph adapter contract")
+        raise _failed(operation, ident, "no plugin agent is bound to it in the graph adapter contract", kind)
     args = ["claude", "-p", prompt, "--output-format", "json", "--plugin-dir", str(plugin_home.HOME),
             "--agent", binding["agent"]]
     if binding.get("permission_mode"):
@@ -58,12 +61,12 @@ def dispatched(root, operation, ident, prompt, run=None):
         done = run(args, capture_output=True, text=True, cwd=str(root), timeout=AGENT_TIMEOUT)
         result = json.loads(done.stdout or "{}")
     except (OSError, ValueError, subprocess.TimeoutExpired) as e:
-        raise _failed(operation, ident, e) from e
+        raise _failed(operation, ident, e, kind) from e
     said = str(result.get("result") or "")
     found = LAST[operation].findall(said)
     if done.returncode != 0 or result.get("is_error") or not found:
         raise _failed(operation, ident, said.strip().splitlines()[-1] if said.strip() else done.stderr.strip()
-                      or "no reply")
+                      or "no reply", kind)
     return found[-1]
 
 

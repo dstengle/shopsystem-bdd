@@ -4,7 +4,8 @@
 `interface-persona` (opus; Bash and Read alone; stands in for one person using an interface, i1554),
 `transaction-designer` (opus; keeps a transaction's design call as a design-decision, i1688), `transaction-shaper`
 (opus; writes and readies the items that serve a transaction, i1688), `shop-agent` (opus; answers a message of a
-conversation with the shop, i1711) and `trial-runner` (sonnet), and no agent can start an agent.
+conversation with the shop, i1711), `slice-designer` (opus; keeps the design call of a delegated slice's entry use
+case as a design-decision, i1694) and `trial-runner` (sonnet), and no agent can start an agent.
 building-a-batch's step 4 dispatches each running task to `batch-implementer`. A reviewer's findings are its reply
 (plan-9 rulings Q2)."""
 import re
@@ -15,7 +16,7 @@ from plumbing import plugin_home
 AGENTS = plugin_home.AGENTS
 REVIEWERS = ("architecture-reviewer", "pr-reviewer")
 AGENTS_2_0 = ("architecture-reviewer", "batch-implementer", "interface-persona", "item-shaper", "pr-reviewer",
-              "shop-agent", "transaction-designer", "transaction-shaper", "trial-runner")
+              "shop-agent", "slice-designer", "transaction-designer", "transaction-shaper", "trial-runner")
 SKILLS = plugin_home.SKILLS
 FORMULATOR = "feature-" + "formulator"     # spelled so, the plan's grep for it finds no file
 SHELL = ("Bash",)
@@ -86,7 +87,8 @@ class RoleBoundaries(unittest.TestCase):
 
     def test_each_agent_names_its_model(self):
         expected = {"architecture-reviewer": "opus", "batch-implementer": "opus", "interface-persona": "opus",
-                    "item-shaper": "opus", "pr-reviewer": "opus", "shop-agent": "opus", "transaction-designer": "opus",
+                    "item-shaper": "opus", "pr-reviewer": "opus", "shop-agent": "opus", "slice-designer": "opus",
+                    "transaction-designer": "opus",
                     "transaction-shaper": "opus",
                     "trial-runner": "sonnet"}
         for name, model in expected.items():
