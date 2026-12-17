@@ -115,7 +115,7 @@ QUESTIONS = {
 
 def laid(folder, over):
     """The folder's files laid over the worktree `over`; the reply they are judged with."""
-    shutil.copytree(folder, over, dirs_exist_ok=True, ignore=shutil.ignore_patterns("reply.json"))
+    shutil.copytree(folder, over, dirs_exist_ok=True, ignore=shutil.ignore_patterns("reply.json", "__pycache__"))
     reply = folder / "reply.json"
     return json.loads(reply.read_text(encoding="utf-8")) if reply.is_file() else BUILT
 
@@ -129,7 +129,8 @@ def given(name, over):
 def test_every_harder_task_has_its_check_and_its_wrong_builds():
     assert set(OWN) == HARD
     assert {n for n in HARD if prepare.task(EVALS, n).question_due} == ASKS
-    assert {"%s/%s" % (p.parent.parent.name, p.name) for p in CHECKS.glob("*/wrong/*")} == set(WRONG)
+    assert {"%s/%s" % (p.parent.parent.name, p.name) for p in CHECKS.glob("*/wrong/*")
+            if p.name != "__pycache__"} == set(WRONG)
 
 
 @pytest.mark.parametrize("name", OWN)

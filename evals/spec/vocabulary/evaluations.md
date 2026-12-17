@@ -99,3 +99,9 @@ module: evaluations
 - **border** (verb, state) → relation review finding.borders. The place of a review finding is in the file of the planted finding and within three lines of it. Forms: borders, bordered. Frame: <review finding> borders <planted finding>.
 - **point** (verb, state) → relation review finding.points at. Of the planted findings a review finding borders, the one fewest lines from its place. Forms: points, pointed. Frame: <review finding> points at <planted finding>.
 - **mention** (verb, state) → relation review finding.mentions. The title or the text of a review finding holds the words the planted finding is told by. Forms: mentions, mentioned. Frame: <review finding> mentions <planted finding>.
+- **node setting** (noun) → object node setting. The agent, the agent model and the agent effort an arm of an evaluation sets for one graph node, each where the arm sets it, which the shop program runs the graph node on.
+- **delivery settings** (noun) → object delivery settings. The file of the delivery settings of the checkout of an attempt, whose node settings the shop program reads when it runs a graph node.
+- **evaluation file** (noun) → object evaluation file. The file of the home that says an evaluation, its standard tasks, its limits and the plugin and the node settings of each arm.
+- **key** (noun) → object key. One key of an evaluation file with its value, as `baseline.nodes` or `attempts`.
+- **the evaluation form** (proper noun) → object evaluation form. The keys an evaluation file holds and the kind of the value of each, an arm with its plugin and a table of its nodes.
+- **plugin** (noun) → object plugin. The plugin of the shop an arm runs, taken from the commit or the branch the evaluation file says for the arm.

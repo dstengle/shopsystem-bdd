@@ -92,9 +92,10 @@ def replied(content):
 
 
 def judged(attempt, place, entries, reply, halted, worktree, base):
-    """The attempt's end, as {end, reason, asked, finish, acceptance}."""
+    """The attempt's end, as {end, reason, asked, question, finish, acceptance}."""
     asked = reply["question"] is not None
-    end = {"end": "broken", "reason": None, "asked": asked, "finish": None, "acceptance": None}
+    end = {"end": "broken", "reason": None, "asked": asked, "question": reply["question"], "finish": None,
+           "acceptance": None}
     unjudged = attempt_graph.unjudgeable(attempt, place, entries)
     if unjudged:
         return {**end, **unjudged}

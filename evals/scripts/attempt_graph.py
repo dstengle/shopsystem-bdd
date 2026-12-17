@@ -122,11 +122,12 @@ def asked_of(state):
 
 
 def judged(attempt, place, items, entries, said, state, halted):
-    """The attempt's end, as {end, reason, asked, finish, acceptance}; `finish` accepted where the shop's finish refused
-    no task, `acceptance` the response of its last finish."""
+    """The attempt's end, as {end, reason, asked, question, finish, acceptance}; `question` the questions asked, `finish`
+    accepted where the shop's finish refused no task, `acceptance` the response of its last finish."""
     finishes = [e for e in entries if e.get("operation") == FINISH]
     asked = asked_of(state)
-    end = {"end": "broken", "reason": None, "asked": bool(asked), "acceptance": acceptance_of(finishes),
+    end = {"end": "broken", "reason": None, "asked": bool(asked), "question": "\n".join(asked.values()) or None,
+           "acceptance": acceptance_of(finishes),
            "finish": None if not finishes else "accepted" if {e.get("outcome") for e in finishes} == {"done"}
            else "refused"}
     unjudged = unjudgeable(attempt, place, entries)

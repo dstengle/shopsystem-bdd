@@ -4,7 +4,7 @@ shop program runs each batch as the Givens say (`behaviour`, `made`). The attemp
 evaluation's in its plan's order, the baseline's first; its figures are `NODE_RUN`'s, an agent's budget the task's."""
 import evaluation_reviews
 from evaluation_facts import end_of, ident_of, linked, said_of
-from evaluation_world import NODE, World
+from evaluation_world import EVALUATION, NODE, World
 from pytest_bdd import given, parsers, then, when
 
 import report
@@ -36,6 +36,7 @@ TOLD = {"cost": 0.37, "token": 20, "session": [NODE_RUN["session"]], "duration":
 ALSO = "cost|token|session|duration|budget|agent model|agent effort|acceptance"     # what an attempt holds
 TIMEOUT, SLEEP = 1, 4       # the task's time limit where an attempt exceeds it, and how long its batch's run takes
 LIMIT, AGENT_SLEEP = 60, 30     # the task's time limit else, and how long an agent past its time limit would run
+ARM, KEY = '[baseline]\nplugin = "HEAD"\n', "baseline.nodes"     # the baseline's table, and its key out of form
 
 
 def behaviour(w):
@@ -77,13 +78,18 @@ def unit_of(w):
 
 
 def made(w, tmp_path):
-    """The home the Givens describe."""
+    """The home the Givens describe: an evaluation file holding a key out of form has its baseline's nodes no table
+    (`KEY`), and an arm's node its plugin does not hold is the variation's (NODE) of a plugin that holds none."""
     due = bool(said_of(w, "standard task", "question"))
     late = said_of(w, "attempt", "time limit") or said_of(w, "agent process", "time limit")
     unit = unit_of(w)
+    odd = any(w["states"].get(k) == "out of form" for _, k in said_of(w, "evaluation file", "key"))
+    unheld = [g for a, g in said_of(w, "arm", "graph node") if any((p, g, False) in w["facts"]
+                                                                   for p in linked(w, a, "plugin"))]
     home = World(tmp_path, timeout=TIMEOUT if late else LIMIT, due=due, unit=unit,
                  spend_limit=1 if said_of(w, "attempt", "spend limit") else 10, meets="unmet" not in w,
-                 seeds=evaluation_reviews.planted(w) if unit == "review" else None)
+                 seeds=evaluation_reviews.planted(w) if unit == "review" else None, held=() if unheld else (NODE,),
+                 evaluation=EVALUATION.replace(ARM, ARM + "nodes = 3\n") if odd else EVALUATION)
     home.behave(behaviour(w))
     for t, _ in said_of(w, "transcript", "checkout"):      # one of the session of NODE_RUN, reading the home's task
         w["transcripts"][t] = home.transcript(NODE_RUN["session"], home.home / "tasks" / "greet" / "task.toml")
@@ -120,6 +126,18 @@ def an_outcome(world, r, negated, value):
     """Whether the reply is done: the stand-in's reply of the node is done, or refused with no question."""
     assert world["kinds"][r] == "reply" and value == "done"
     world.setdefault("outcomes", {})[r] = not negated
+
+
+@given(parsers.re(r"^the key (?P<k>\w+) does not conform to the evaluation form$"))
+def out_of_form(world, k):
+    assert world["kinds"][k] == "key"
+    world["states"][k] = "out of form"
+
+
+@given(parsers.re(r"^the plugin (?P<p>\w+) does not hold the graph node (?P<g>\w+)$"))
+def not_held(world, p, g):
+    assert (world["kinds"][p], world["kinds"][g]) == ("plugin", "graph node")
+    world["facts"].append((p, g, False))
 
 
 @when(parsers.re(r"^the person runs the evaluation (?P<e>\w+)$"))
@@ -209,6 +227,24 @@ def refuses(world):
 def names_toolchain(world, t):
     assert world["kinds"][t] == "toolchain" and world["home"].requests("work", "batch", "run")
     assert TOOLCHAIN in world["err"].partition("refused: ")[2], world["err"]
+
+
+def named_unplanned(world, said):
+    """The refusal names `said`, and the store keeps no plan of the evaluation."""
+    assert said in world["err"].partition("refused: ")[2], world["err"]
+    assert not list(world["home"].store.rglob("plan.json")), list(world["home"].store.rglob("*"))
+
+
+@then(parsers.re(r"^the evaluations service names the key (?P<k>\w+)$"))
+def names_key(world, k):
+    assert world["kinds"][k] == "key"
+    named_unplanned(world, KEY)
+
+
+@then(parsers.re(r"^the evaluations service names the graph node (?P<g>\w+)$"))
+def names_node(world, g):
+    assert world["kinds"][g] == "graph node"
+    named_unplanned(world, NODE)
 
 
 @then(parsers.re(r"^the evaluations service names the difference (?P<d>\w+)$"))

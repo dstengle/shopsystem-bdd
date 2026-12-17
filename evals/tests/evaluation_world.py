@@ -1,5 +1,6 @@
 """What the tests of an evaluation's run share: a repository of its own holding an evaluations' home (`evals/`) and, as
 the plugin of every arm (`shopfloor/plugin`), a stand-in shop program (`SHOP`), and run.py run over them (`World`).
+The plugin's graph holds the graph nodes `World`'s `held` names.
 
 The stand-in answers what an attempt asks of a shop program: `work context paths`, `work batch start` (a batch of every
 item of the backlog, numbered across every attempt, on a branch with a worktree of its own, and so each item's task,
@@ -55,12 +56,13 @@ def said(outcome, content=None, errors=()):
 def git(*words):
     return subprocess.run(["git", *words], cwd=cwd, check=True, capture_output=True, text=True).stdout
 settings = cwd / ".shop" / "delivery.toml"
-arm = "variation" if settings.is_file() and "[nodes." in settings.read_text() else "baseline"
+held = settings.read_text() if settings.is_file() else None     # the delivery settings of the checkout
+arm = "variation" if held and "[nodes." in held else "baseline"
 with open(str(calls) + ".lock", "w") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
     before = [json.loads(x) for x in calls.read_text().splitlines()] if calls.is_file() else []
     with calls.open("a") as out:
-        out.write(json.dumps({"argv": argv, "cwd": str(cwd), "arm": arm}) + "\n")
+        out.write(json.dumps({"argv": argv, "cwd": str(cwd), "arm": arm, "settings": held}) + "\n")
 backlog, trees = cwd / ".shop" / "backlog", cwd / ".shop" / "worktrees"
 if argv[:3] == ["work", "context", "paths"]:
     said("returned", {"backlog": str(backlog), "delivery": str(cwd / ".shop" / "delivery.toml"),
@@ -138,7 +140,9 @@ class World:
     """The repository at `folder`: the home with the task `greet` and the evaluation `e`, the stand-in shop program
     behaving as `behave` says, and the store run.py keeps the evaluation in."""
 
-    def __init__(self, folder, timeout=60, due=False, spend_limit=10, meets=True, unit="graph", seeds=None):
+    def __init__(self, folder, timeout=60, due=False, spend_limit=10, meets=True, unit="graph", seeds=None,
+                 held=(NODE,), evaluation=EVALUATION):
+        """`held` the operations of the graph nodes the plugin holds, `evaluation` the text of the file `e`."""
         self.top, self.store, self.calls = folder / "repo", folder / "store", folder / "calls.jsonl"
         self.home, self.plugin = self.top / "evals", self.top / "shopfloor" / "plugin"
         task = TASK % (unit, str(due).lower(), timeout) + ('node = "%s"\n' % NODE if unit == "node" else "")
@@ -154,8 +158,10 @@ class World:
                            (self.home / "tasks" / "greet" / "task.toml", task),
                            (self.home / "tasks" / "greet" / "item.md", ITEM),
                            (self.home / "checks" / "greet" / "check.py", CHECK if meets else UNMET),
-                           (self.home / "evaluations" / "e.toml", EVALUATION % spend_limit),
+                           (self.home / "evaluations" / "e.toml", evaluation % spend_limit),
                            (self.plugin / "scripts" / "shop", SHOP),
+                           (self.plugin / "graphs" / "batches.run.json",
+                            json.dumps({"entry": "batches.run", "nodes": [{"operation": n} for n in held]})),
                            (self.plugin / ".claude-plugin" / "plugin.json", '{"version": "9.9.9"}\n')):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
@@ -221,7 +227,7 @@ class World:
         return json.loads(text.split("```json\n", 1)[1].rsplit("\n```", 1)[0])["ends"]
 
     def requests(self, *words):
-        """Each request of the stand-in that begins with `words`, as {argv, cwd, arm}."""
+        """Each request of the stand-in that begins with `words`, as {argv, cwd, arm, settings}."""
         held = [json.loads(x) for x in self.calls.read_text().splitlines()] if self.calls.is_file() else []
         return [c for c in held if c["argv"][:len(words)] == list(words)]
 
