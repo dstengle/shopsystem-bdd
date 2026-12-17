@@ -73,6 +73,16 @@ command = "work batch run"
 [nodes."context.stub upstream port"]
 command = "work batch run"
 
+# questions.ask about transaction, questions.tell about transaction: a transaction's design-decision put to the person
+# in a conversation, kept in the file mailbox for messaging's questions service, where it names an external dependency
+# the bounded context does not hold, the run waiting for their answer, else told to them, in the run's own process
+# (context_questions, i1720)
+[nodes."questions.ask about transaction"]
+command = "work batch run"
+
+[nodes."questions.tell about transaction"]
+command = "work batch run"
+
 [nodes."context.integrate"]
 command = "work batch run"
 
