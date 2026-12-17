@@ -63,6 +63,7 @@ object item kind of file
   relations: has → benefit (one, optional)
   attributes: go-ahead: granted | withheld
   relations: serves → transaction (one, optional)
+  relations: has → specification (one)
 
 object backlog
 
