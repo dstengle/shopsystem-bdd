@@ -1623,3 +1623,104 @@ shall [x1: service the shapers service (constant), x6: service the product servi
     name(e3, subject: x6, object: x5)
     name(e4, subject: x6, object: x3)
 ```
+
+## r142
+From: i1696 r142.
+
+```reading
+When the person orders a slice after an earlier slice, the product service shall keep the earlier slice of the slice and complete the request.
+shall [x1: agent the person (constant), x4: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  when [x2: slice, x3: earlier slice]
+    request(e1, product.order slice, subject: x1, object: x2, after: x3)
+  response [x5: earlier slice]
+    of(x5, x3)
+    keep(e2, subject: x4, object: x5)
+    complete(e3, subject: x4, object: x6)
+```
+
+## r143
+From: i1696 r143.
+
+```reading
+When the person pursues a job, the product service shall run every slice of the job whose status is `open` that waits for no earlier slice.
+shall [x1: agent the person (constant), x3: service the product service (constant)]
+  when [x2: job]
+    request(e1, product.pursue, subject: x1, object: x2)
+  response
+    every [x4: slice]
+      of(x4, x2)
+      status(x4) = `open`
+      not [x5: earlier slice]
+        wait for(subject: x4, object: x5)
+      scope
+        request(e2, product.run, subject: x3, object: x4)
+```
+
+## r144
+From: i1696 r144.
+
+```reading
+While a later slice has an earlier slice and the status of the later slice is `open` and the later slice waits for no earlier slice, when the product service completes the request to run the earlier slice, the product service shall run the later slice.
+shall [x4: service the product service (constant)]
+  while [x1: later slice, x2: earlier slice]
+    of(x2, x1)
+    status(x1) = `open`
+    not [x3: earlier slice]
+      wait for(subject: x1, object: x3)
+  when [x5: request]
+    request(x5, product.run, object: x2)
+    complete(e1, subject: x4, object: x5)
+  response
+    request(e2, product.run, subject: x4, object: x1)
+```
+
+## r145
+From: i1696 r145.
+
+```reading
+While a job has no slice whose status is `open`, when the product service completes the request to run a slice of the job, the product service shall complete the request to pursue the job.
+shall [x3: service the product service (constant)]
+  while [x1: job]
+    not [x2: slice]
+      status(x2) = `open`
+      of(x2, x1)
+  when [x4: request, x5: slice]
+    of(x5, x1)
+    request(x4, product.run, object: x5)
+    complete(e1, subject: x3, object: x4)
+  response [x6: request]
+    request(x6, product.pursue, object: x1)
+    complete(e2, subject: x3, object: x6)
+```
+
+## r146
+From: i1696 r146.
+
+```reading
+If the product service refuses the request to run a slice of a job, then the product service shall refuse the request to pursue the job and name the slice.
+shall [x1: service the product service (constant)]
+  if [x2: request, x3: slice, x4: job]
+    of(x3, x4)
+    request(x2, product.run, object: x3)
+    refuse(e1, subject: x1, object: x2)
+  response [x5: request]
+    request(x5, product.pursue, object: x4)
+    refuse(e2, subject: x1, object: x5)
+    name(e3, subject: x1, object: x3)
+```
+
+## r147
+From: i1696 r147.
+
+```reading
+While a job has no slice whose status is `open`, when the person pursues the job, the product service shall complete the request.
+shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: job]
+    not [x2: slice]
+      status(x2) = `open`
+      of(x2, x1)
+  when
+    request(e1, product.pursue, subject: x3, object: x1)
+  response
+    complete(e2, subject: x4, object: x5)
+```

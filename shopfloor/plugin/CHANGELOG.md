@@ -68,6 +68,7 @@ been renamed or retired since.
 ## Unreleased
 
 - A slice's run (`spec mark slice`) now checks the slice end to end through its entry use case once the bounded context that holds it delivers its transaction, running there the scenarios of the requirement ids the delivery names, and closes the slice only once they pass; a check that fails naming an item of that bounded context records a defect on the item, has a new item remedy it serving the same transaction, and ends the run with the slice open, naming the slice and the item (product r136-r141, i1697).
+- A job's goal run, `spec pursue --job <job>`, runs every open slice of the job, those that wait for no earlier slice at once and each other one once its earlier slices are closed, unattended, ending once no slice of the job is open or naming each slice whose run ended open; `spec order slice --slice <slice> --after <earlier slice>` orders a slice after an earlier slice of the same job (product r142-r147, i1696).
 
 ## 0.82.0: a context's run asks its upstream contexts for what it needs, builds against what they accept and integrates once they deliver
 

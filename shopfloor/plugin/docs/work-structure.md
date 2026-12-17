@@ -314,6 +314,7 @@ stateDiagram-v2
 | duration | The time a thing took from its start to its end. |
 | earlier assignment | A bounded context that held a job before the job was reassigned, kept with the job as its history. |
 | earlier handoff | A handoff kept before the one a session hands off. |
+| earlier slice | A slice of the same job that a slice depends on: in the goal run of the job the slice runs only once each earlier slice it has is closed. |
 | element | One thing the domain model declares, an object, an attribute, a value, a relation, a service, an operation, an event or an actor, which a vocabulary entry names after its arrow. |
 | element form | The form that the model line of an element says its text conforms to. |
 | enforcer | A test or a requirement id that a design-decision names under its `enforced_by` as what holds it. |
@@ -412,6 +413,7 @@ stateDiagram-v2
 | judge | The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. |
 | judgement |  |
 | kept change | One git commit on a branch, with its message and its change. |
+| later slice | A slice that has an earlier slice, run in a goal run only once each of its earlier slices is closed. |
 | layout file | The file `context.toml` of a context folder, which says where the bounded context keeps its spec, features, tests, code and shop directory, each entry optional. |
 | layout path | A file path of the bounded context or of the plugin that a Python file under `scripts`, `hooks` or `tests` builds where it uses it: a layout folder name (`spec`, `features`, `tests`, `.shop`, `scripts` and the folders under them) joined onto a root, or a root taken from the current directory or from `__file__`, never a subcommand's name. |
 | layout rule | The code rule `layout`: every path of a file of the context is got from its layout module, and no other Python file adds a layout path. |

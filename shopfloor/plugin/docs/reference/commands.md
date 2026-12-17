@@ -2198,6 +2198,36 @@ $ shop spec unmark slice add-a-note
 the slice add-a-note is unmarked
 ```
 
+### `shop spec order slice`
+
+Orders a slice of a job after an earlier slice of the same job, kept as the slice's `after` in its table of the
+product file, in one commit: the goal run of the job runs the slice only once the earlier slice is closed. An earlier
+slice of another job, or one that would make a ring of slices each after the other, is refused naming it.\
+Synopsis: `shop spec order slice --slice <slice> --after <earlier slice>`
+
+```console
+$ shop spec order slice --slice list-the-notes --after add-a-note
+the slice list-the-notes comes after the earlier slice add-a-note
+```
+
+### `shop spec pursue`
+
+Runs the goal run of a job, with no person in it, so that it can run overnight: a slice run (as `shop spec mark
+slice` runs a slice it marks) for each open slice of the job, those that wait for no open earlier slice at once and
+each other one once its earlier slices are closed, each step printed. It ends done once no slice
+of the job is open, at once for a job with none; a slice whose run ends open ends it refused naming that slice, and
+a slice after it never runs. A job the product does not hold is refused naming it.\
+Synopsis: `shop spec pursue --job <job>`
+
+```console
+$ shop spec pursue --job take-notes
+the goal run of take-notes runs the slice add-a-note
+the goal run of take-notes: the slice add-a-note is closed
+the goal run of take-notes runs the slice list-the-notes
+the goal run of take-notes: the slice list-the-notes is closed
+the goal run of take-notes is done: no slice of it is open
+```
+
 ### `shop spec drop actor`
 
 Takes a product actor out of the product file, in one commit. One still referred to is refused naming every job
