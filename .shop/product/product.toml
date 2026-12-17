@@ -75,6 +75,10 @@ serves = ["hold-a-conversation-on-one-topic", "talk-to-the-shop"]
 addresses = ["making-a-product-with-agents"]
 shop = "shopsystem-bdd"
 
+[contexts."bounded-context/missingmass.io/shopsystem/messaging"]
+addresses = ["conversations"]
+shop = "shopsystem-bdd"
+
 [features]
 
 [features.see-the-current-batch]
