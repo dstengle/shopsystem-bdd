@@ -132,8 +132,8 @@ def holds(step):
 
 def then(step):
     """This product holds the slice; the product service keeps it (one commit of the product file, a change from the
-    head before the run, the slice in it); the job has it; the product service sets its mark to `v` (the mark in the
-    kept file, of one commit); the product service names x (an error exit, x's value and its option)."""
+    head before the run, the slice in it); the job has it; the product service sets its attribute (mark, status, mode,
+    ...) to `v` (that key of the slice in the kept file, of one commit); the product service names x (an error exit, x's value and its option)."""
     if not ours(step) or "when" not in world(step):
         return False
     done = step.context["result"]
@@ -144,8 +144,8 @@ def then(step):
         assert done.returncode == 0, said
         assert P.git(step.repo, "show", "--name-only", "--format=", "HEAD").split() == [P.REL]
         assert P.git(step.repo, "rev-parse", "HEAD").strip() != step.context["head"]
-        found = re.search(r"the (mark|status) of .* to `([^`]+)`", step.text)
-        if found:
+        found = re.search(r"the (\w+) of the slice .* to `([^`]+)`", step.text)
+        if found:       # whichever attribute the line sets (mark, status, mode, ...): the kept slice holds it
             assert (kept(step) or {}).get(found.group(1)) == found.group(2), P.kept(step)
         if "job" in world(step)["when"]:
             assert holds(step), P.kept(step)
