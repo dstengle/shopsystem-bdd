@@ -216,3 +216,27 @@ Feature: Runs
     Then the runs service keeps the answer a1
     And the conversation c1 holds the answer a1
     And the answer a1 follows the last message l1
+
+  @g23 @r23
+  Scenario: A run on a conversation with the shop that has no registered repository runs in the context folder of the record context of the shop file that lists this bounded context
+    Given a shop file s1
+    And the shop file s1 lists this bounded context
+    And the shop has no registered repository
+    And a conversation c1
+    And the conversation c1 is with the shop
+    When the watcher starts a run on the conversation c1
+    Then the shop file s1 has the record context r1
+    And the record context r1 has the context folder c2
+    And the runs service keeps the run r2
+    And the context folder c2 holds the run r2
+
+  @g24 @r24
+  Scenario: A run on a conversation with the shop that has a registered repository runs in the registered repository
+    Given a registered repository r1
+    And the shop has the registered repository r1
+    And a conversation c1
+    And the conversation c1 is with the shop
+    When the watcher starts a run on the conversation c1
+    Then the shop has the registered repository r2
+    And the runs service keeps the run r3
+    And the registered repository r2 holds the run r3

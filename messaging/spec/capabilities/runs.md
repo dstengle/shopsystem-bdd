@@ -8,7 +8,7 @@ module: conversations
 specifies: service runs
 language: codified-2
 retired: [g6, r6, g4, r4, g7, r7]
-unbuilt: []
+unbuilt: [r23, r24]
 ---
 
 # Runs
@@ -61,4 +61,10 @@ A conversation is taken forward by a run of a graph: a message written to a part
 
 ### [g22] The shop agent's answer to the last message of a conversation with the shop is kept in the conversation
 - [r22] When the shop agent completes the request to answer the last message of a conversation through the shop agent, the runs service shall keep an answer in the conversation that follows the last message.
+
+### [g23] A run on a conversation with the shop that has no registered repository runs in the context folder of the record context of the shop file that lists this bounded context
+- [r23] While a shop file lists this bounded context and the shop has no registered repository, when the watcher starts a run on a conversation with the shop, the runs service shall keep a run in the context folder of the record context of the shop file.
+
+### [g24] A run on a conversation with the shop that has a registered repository runs in the registered repository
+- [r24] While the shop has a registered repository, when the watcher starts a run on a conversation with the shop, the runs service shall keep a run in the registered repository of the shop.
 
