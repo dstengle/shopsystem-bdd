@@ -1,0 +1,140 @@
+"""The default adapters of a context run's ports (context-runs, i1688; decision 0219), which context_run gives the steps
+its caller leaves out.
+
+`DESIGNERS` and `SHAPERS`, the agent ports: the plugin agent the graph adapter contract binds to designers.design or
+shapers.shape (graph.toml, langgraph_target's `contract`), run headless as `claude -p` in the context folder with the
+grants of its binding, its prompt naming the transaction (and the design-decision it is shaped from). The designer
+keeps the design as a design-decision and ends its reply with `design-decision: <id>`; the shaper readies each item
+that serves the transaction and ends its reply with `items: <item>, ...`. A run that ends in an error, or a reply
+without its last line, fails the request (`Refused`).
+
+`BATCHES`: a batch opened as `work batch start` opens one (batch_start), and run by batches.run's graph as `work batch
+run` runs it (batch_graph_run's `driven`), refused when the run ends refused, failed or broken.
+
+`BACKLOG`: the items that serve the transaction, each {name, status} (an item's `serves:`), and the transaction's
+resolution, the requirement ids of their lines and the version that holds them, the newest tag of the context's
+repository (`unreleased` without one): `<capability>#r<n> ... at <version>`."""
+import json
+import re
+import subprocess
+from types import SimpleNamespace
+
+from plumbing import plugin_home
+from plumbing.shop_refused import Refused
+
+DESIGN, SHAPE = "designers.design", "shapers.shape"
+LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE), SHAPE: re.compile(r"^items:\s*(.+?)\s*$", re.MULTILINE)}
+AGENT_TIMEOUT = 3600
+ID = re.compile(r"^- \[(r\d+)\]", re.MULTILINE)
+
+
+def _failed(operation, ident, why):
+    return Refused("{names}: %s failed: %s" % (operation, why), reason="%s failed" % operation,
+                   names=["transaction:%s" % ident])
+
+
+def dispatched(root, operation, ident, prompt, run=None):
+    """The last line `LAST` holds of the reply of the plugin agent bound to `operation`, run headless for the
+    transaction `ident` (by `run`, else subprocess.run); refused as failed (see the module)."""
+    import langgraph_target
+    run = run or subprocess.run
+    binding = langgraph_target.contract(root)["nodes"].get(operation) or {}
+    if not binding.get("agent"):
+        raise _failed(operation, ident, "no plugin agent is bound to it in the graph adapter contract")
+    args = ["claude", "-p", prompt, "--output-format", "json", "--plugin-dir", str(plugin_home.HOME),
+            "--agent", binding["agent"]]
+    if binding.get("permission_mode"):
+        args += ["--permission-mode", binding["permission_mode"]]
+    if binding.get("allowed_tools"):
+        args += ["--allowedTools", *binding["allowed_tools"]]
+    try:
+        done = run(args, capture_output=True, text=True, cwd=str(root), timeout=AGENT_TIMEOUT)
+        result = json.loads(done.stdout or "{}")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        raise _failed(operation, ident, e) from e
+    said = str(result.get("result") or "")
+    found = LAST[operation].findall(said)
+    if done.returncode != 0 or result.get("is_error") or not found:
+        raise _failed(operation, ident, said.strip().splitlines()[-1] if said.strip() else done.stderr.strip()
+                      or "no reply")
+    return found[-1]
+
+
+def design(root, transaction):
+    """The design-decision a designer keeps for the transaction."""
+    ident = transaction["id"]
+    return dispatched(root, DESIGN, ident, (
+        "Design how this bounded context implements the use case %s that the transaction %s asks of it (from %s), "
+        "and keep the design call with its reasons as a design-decision (`shop work decision`). End your reply with "
+        "the line `design-decision: <its id>`.") % (transaction.get("use_case"), ident, transaction.get("asker")))
+
+
+def shape(root, transaction, decision):
+    """[each item] a shaper readies for the transaction from its design-decision."""
+    ident = transaction["id"]
+    said = dispatched(root, SHAPE, ident, (
+        "Shape and ready the items that serve the transaction %s, the use case %s, from the design-decision %s: each "
+        "item names the transaction it serves. End your reply with the line `items: <item>, ...`.") % (
+        ident, transaction.get("use_case"), decision))
+    return [x.strip() for x in said.split(",") if x.strip()]
+
+
+def open_batch(root):
+    """The id of the batch `work batch start` opens; refused where it opens none."""
+    import batch_start
+    batch, _pick = batch_start.start(root)
+    if batch is None:
+        raise Refused("no batch is opened: no item is ready to build", reason="no batch opened")
+    return batch.name
+
+
+def run_batch(root, batch):
+    """The batch `batch` run by its graph; refused naming it when the run ends refused, failed or broken."""
+    import batch_graph_run
+    from plumbing.domain_envelope import ERRING
+    response = batch_graph_run.driven(root, batch)
+    if response.outcome in ERRING:
+        why = "; ".join(e["reason"] for e in response.errors) or response.outcome
+        raise Refused("{names}: its run ends %s: %s" % (response.outcome, why), reason="batch run %s" % response.outcome,
+                      names=["batch:%s" % batch])
+    return response
+
+
+def _serving(root, ident):
+    import backlog_items
+    return [i for i in backlog_items.items(root) if i.serves == ident]
+
+
+def serving(root, ident):
+    """[{name, status}] of each item that serves the transaction `ident`."""
+    return [{"name": i.name, "status": i.status} for i in _serving(root, ident)]
+
+
+def ids(item):
+    """[`<capability>#r<n>`] of the lines of the item's `## Requirements`, each under its capability's heading."""
+    out, capability = [], None
+    for line in (item.sections.get("Requirements") or "").splitlines():
+        if line.startswith("### "):
+            capability = line[4:].strip() if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", line[4:].strip()) else None
+        found = ID.match(line)
+        if found and capability:
+            out.append("%s#%s" % (capability, found.group(1)))
+    return out
+
+
+def version(root):
+    """The newest tag of the context's repository, else `unreleased`."""
+    done = subprocess.run(["git", "-C", str(root), "describe", "--tags", "--abbrev=0"], capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 and done.stdout.strip() else "unreleased"
+
+
+def resolution(root, ident):
+    """The resolution of the transaction `ident`: the requirement ids that hold its use case and their version."""
+    held = [x for i in _serving(root, ident) for x in ids(i)]
+    return "%s at %s" % (" ".join(held) or "no requirement", version(root))
+
+
+DESIGNERS = SimpleNamespace(design=design)
+SHAPERS = SimpleNamespace(shape=shape)
+BATCHES = SimpleNamespace(open=open_batch, run=run_batch)
+BACKLOG = SimpleNamespace(serving=serving, resolution=resolution)
