@@ -2516,8 +2516,8 @@ Feature: Items
     And the epic e1 holds the item i1
     And the backlog service returns the epic e1
 
-  @g175 @r175
-  Scenario: An item whose specification with its lines laid in holds a violation is not readied, naming the rule and the violation detail
+  @g176 @r176
+  Scenario: An item whose specification with its lines laid in holds a violation other than v_graph_unbound is not readied, naming the rule and the violation detail; a graph node binding is left to the batch
     Given an item i1
     And the status of the item i1 is `shaped`
     And a specification s1
@@ -2526,6 +2526,7 @@ Feature: Items
     And a rule r1
     And the rule r1 has the violation v1
     And the specification s1 holds the violation v1
+    And the cause of the violation v1 is not `unbound graph node`
     When the person readies the item i1
     Then the backlog service refuses this request
     And the backlog service names the rule r1

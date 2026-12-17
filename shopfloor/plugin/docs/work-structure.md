@@ -651,6 +651,7 @@ stateDiagram-v2
 | sonnet |  |
 | spec folder | The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. |
 | specification | The bounded context's model, vocabulary, requirements and decisions. |
+| specification content | The violation is one of a rule other than `v_graph_unbound`: the lines, model or vocabulary of the specification break it. |
 | stage directory | The directory `.shop/work/<initiative>/runs/<work-item>/` of a work-item's stages. |
 | stage row | The figures a measurement gives for one logged stage: its work-item, stage, agent, session and turns. |
 | start-up | The work of the session that started a batch, from the batch's start to its dispatch of the batch's driver, or to the batch's build when it dispatched no driver. |
@@ -702,6 +703,7 @@ stateDiagram-v2
 | trigger | The When or If clause of a requirement: the event it answers. |
 | trigger referent | A referent that the trigger of a requirement names and a fan-out of its response ranges over, as the batch of "every task of the batch", which the request of a run of the graph names. |
 | turn | Whose move a context request waits on, the asker's or the upstream's. |
+| unbound graph node | The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract. |
 | unbuilt mark | The words on the page of a capability, beside a requirement, that tell the person that the requirement is not built. |
 | uncommitted change | A change to the working tree of a repository that no commit holds: a file git does not track, or a change to a tracked file. |
 | unit | A unit of the time pack after a number, such as `days`. |
