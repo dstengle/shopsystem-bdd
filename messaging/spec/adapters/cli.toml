@@ -115,4 +115,4 @@ requirements = [
 work = { option = "--work", example = "work-1" }
 
 [unexposed]
-operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start"]
+operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start", "runs.read"]

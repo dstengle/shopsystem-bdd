@@ -5,12 +5,14 @@ a conversation and a file a message. The world is runs_world's; the steps on wha
 conversation never holds are runs_steps'."""
 from pytest_bdd import given, parsers, scenarios, then, when
 
+import runs_handoff_steps
 import runs_steps
 from mail_client_world import drive, kept, store, world, written  # noqa: F401  (world: the steps' fixture)
 from runs_world import asked, kept_participants, kept_runs, mailboxes, runs, rw, text_of  # noqa: F401  (rw: fixture)
 
 scenarios("runs.feature")
-globals().update({name: step for name, step in vars(runs_steps).items() if name.startswith("pytestbdd_")})
+for steps in (runs_steps, runs_handoff_steps):
+    globals().update({name: step for name, step in vars(steps).items() if name.startswith("pytestbdd_")})
 
 
 @given(parsers.parse("a conversation {c}"))
@@ -77,26 +79,6 @@ def a_node(rw, n):
 @given(parsers.parse("the run {r} has the node {n}"))
 def run_has_node(rw, r, n):
     rw["has"][r] = n
-
-
-@given(parsers.parse("a first message {f}"))
-def a_first_message(rw, f):
-    text_of(rw, f)
-
-
-@given(parsers.parse("the conversation {c} has the first message {f}"))
-def has_first(rw, c, f):
-    rw["firsts"][c] = f
-
-
-@given(parsers.parse("a last message {m}"))
-def a_last_message(rw, m):
-    text_of(rw, m)
-
-
-@given(parsers.parse("the conversation {c} has the last message {m}"))
-def has_last(rw, c, m):
-    rw["lasts"][c] = m
 
 
 @given(parsers.parse("a branch {b}"))
