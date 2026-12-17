@@ -219,6 +219,7 @@ object pytest configuration kind of file
 object shop folder kind of context folder
   relations: holds → shop file | index file (one)
   relations: holds → project folder (many)
+  relations: holds → product file (one, optional)
 
 object issue host
   attributes: access: granted | denied

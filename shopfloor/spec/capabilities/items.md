@@ -474,3 +474,9 @@ declined, withdrawn, answered and listed.
 ### [g170] A ready item readied again while another request changes it keeps that change
 - [r170] While an item is `ready` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall complete the request and keep the intervening change.
 
+### [g171] An item that exposes an operation neither its model lines nor the domain model hold is not readied
+- [r171] While an item is `shaped` and the item holds an operation table of an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+
+### [g172] An item that withholds an operation neither its model lines nor the domain model hold is not readied
+- [r172] While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+

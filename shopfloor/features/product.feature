@@ -974,6 +974,45 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the product feature p1
 
+  @g115 @r115
+  Scenario: A product declared from a project folder of a shop is kept in the product file at the shop's top level
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And a shop file s3
+    And the shop file s3 holds the project folder p1
+    And a shop folder s2
+    And the shop folder s2 holds the shop file s3
+    And a product p2
+    And an id i1
+    And a purpose p3
+    When the person declares the product p2 with the id i1 and the purpose p3
+    Then the shop folder s2 holds the product file p4
+    And the product file p4 holds the product p2
+    And the product service keeps the product p2
+    And the product service completes this request
+
+  @g116 @r116
+  Scenario: A job assigned from a project folder of a shop is read from the product file at the shop's top level
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And a shop file s3
+    And the shop file s3 holds the project folder p1
+    And a shop folder s2
+    And the shop folder s2 holds the shop file s3
+    And a product p3
+    And a product file p2
+    And the product file p2 holds the product p3
+    And the shop folder s2 holds the product file p2
+    And a job j1
+    And the product p3 holds the job j1
+    And a bounded context b1
+    When the person assigns the job j1 to the bounded context b1
+    Then the bounded context b1 holds the job j1
+    And the product service keeps the job j1
+    And the product service completes this request
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1

@@ -442,3 +442,9 @@ capabilities, retirements, rewordings and chores.
 ### [g148] A line drafted with a 0.29 id goes into the group that restates the id
 - [r148] While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.
 
+### [g149] An operation exposed in an item and removed from it leaves no operation table in the item
+- [r149] While an item holds an operation table of an operation, when the person removes the operation from the item, the drafting service shall not keep the operation table in the item.
+
+### [g150] An operation withheld in an item and removed from it is no longer withheld in the item
+- [r150] While an item holds an operation, when the person removes the operation from the item, the drafting service shall not keep the operation in the item.
+
