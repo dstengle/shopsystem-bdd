@@ -657,3 +657,22 @@ Feature: Evaluations
     And the evaluations service returns the precision p1
     And the evaluations service returns the recall r2
     And the evaluations service returns the precision p2
+
+  @g43 @r43
+  Scenario: A question asked where one is due is named with the result of its attempt for the person to confirm
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a question q1
+    And the standard task s1 calls for the question q1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a question q2
+    And the attempt a1 has the question q2
+    And a variation v1
+    And the evaluation e1 has the variation v1
+    And a baseline b1
+    And the evaluation e1 has the baseline b1
+    When the person compares the variation v1 with the baseline b1
+    Then the evaluations service names the question q2
+    And the evaluations service returns the result of the attempt a1

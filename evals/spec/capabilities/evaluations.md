@@ -8,7 +8,7 @@ module: evaluations
 specifies: service evaluations
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r43]
 ---
 
 # Evaluations
@@ -136,4 +136,7 @@ What an evaluation says of a variation: compared with its baseline by quality, c
 
 ### [g41] The recall and the precision of each arm on its review tasks are returned
 - [r41] While the unit of a standard task of an evaluation is `review`, when the person compares the variation of the evaluation with the baseline of the evaluation, the evaluations service shall return the recall of the variation, the precision of the variation, the recall of the baseline and the precision of the baseline.
+
+### [g43] A question asked where one is due is named with the result of its attempt for the person to confirm
+- [r43] While a standard task of an evaluation calls for a question and an attempt of the standard task has a question, when the person compares the variation of the evaluation with the baseline of the evaluation, the evaluations service shall name the question and return the result of the attempt.
 
