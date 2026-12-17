@@ -2191,13 +2191,17 @@ dropped the job j1
 
 ### `shop spec mark slice`
 
-Marks a slice for building, kept as `mark = "marked"` in its table of the product file, in one commit. A slice the
-product does not hold is refused naming it.\
-Synopsis: `shop spec mark slice <slice>`
+Marks a slice for building, kept as `mark = "marked"` in its table of the product file with its run's mode, `mode =
+"delegated"` unless `--mode involved` is given, in one commit, then runs the slice: a delegated one first has the
+behaviour of its entry use case decided by the slice designer, kept as a design-decision, and then a transaction for
+that use case is opened to the bounded context that holds it, each step printed, until the transaction is delivered
+and the slice closed. A design that fails ends the run naming the slice, which stays open. A slice the product does
+not hold is refused naming it.\
+Synopsis: `shop spec mark slice <slice> [--mode involved|delegated]`
 
 ```console
-$ shop spec mark slice add-a-note
-the slice add-a-note is marked
+$ shop spec mark slice add-a-note --mode involved
+the slice add-a-note is marked, involved
 ```
 
 ### `shop spec unmark slice`
@@ -2225,20 +2229,44 @@ the slice list-the-notes comes after the earlier slice add-a-note
 
 ### `shop spec pursue`
 
-Runs the goal run of a job, with no person in it, so that it can run overnight: a slice run (as `shop spec mark
-slice` runs a slice it marks) for each open slice of the job, those that wait for no open earlier slice at once and
+Runs the goal run of a job, so that it can run overnight: the job and each open slice of it set to the mode given,
+`delegated` unless `--mode involved` is given, in one commit, then a slice run (as `shop spec mark slice` runs a
+slice it marks) for each open slice of the job, those that wait for no open earlier slice at once and
 each other one once its earlier slices are closed, each step printed. It ends done once no slice
 of the job is open, at once for a job with none; a slice whose run ends open ends it refused naming that slice, and
 a slice after it never runs. A job the product does not hold is refused naming it.\
-Synopsis: `shop spec pursue --job <job>`
+Synopsis: `shop spec pursue --job <job> [--mode involved|delegated]`
 
 ```console
 $ shop spec pursue --job take-notes
+the goal run of take-notes is delegated, and each open slice of it
 the goal run of take-notes runs the slice add-a-note
 the goal run of take-notes: the slice add-a-note is closed
 the goal run of take-notes runs the slice list-the-notes
 the goal run of take-notes: the slice list-the-notes is closed
 the goal run of take-notes is done: no slice of it is open
+```
+
+### `shop spec mode job`
+
+Makes the goal run of a job involved or delegated while it runs: the job's `mode` and that of each open slice of it
+kept in the product file, in one commit. A job the product does not hold is refused naming it.\
+Synopsis: `shop spec mode job <job> --mode involved|delegated`
+
+```console
+$ shop spec mode job take-notes --mode involved
+the job take-notes is involved, and each open slice of it
+```
+
+### `shop spec mode slice`
+
+Makes the run of a slice involved or delegated while it runs: the slice's `mode` kept in the product file, in one
+commit. A slice the product does not hold is refused naming it.\
+Synopsis: `shop spec mode slice <slice> --mode involved|delegated`
+
+```console
+$ shop spec mode slice add-a-note --mode delegated
+the slice add-a-note is delegated
 ```
 
 ### `shop spec drop actor`

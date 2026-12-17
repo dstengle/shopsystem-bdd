@@ -13,8 +13,12 @@ closes its slice with a delivered transaction (product_run's `close`), or refuse
 refuses that slice's run. The product file holds every slice and job the Givens bring in: a slice of the job that a
 Given says has it, else of `keep-notes`; its status the one a Given gives it, else `open`; the earlier slices a Given
 says it has in its `after`; `no slice of the job j1 whose status is `open` exists` adds a `closed` slice of j1. The
-job pursued is the one the When names, else the job of the slice it names. The Thens read the stand-in's runs in
-order (a run of g143's When started before any run ended, so at once), and the goal run's end."""
+job pursued is the one the When names, else the job of the slice it names, with the mode the When gives (g153, g154,
+i1694), none where it gives none. The Thens read the stand-in's runs in order (a run of g143's When started before
+any run ended, so at once), the goal run's end, and the mode the kept job or slice holds.
+
+A mode changed (g155-g158): the When runs `spec mode job|slice <it> --mode <m>` over the same product file, and the
+Thens read its exit, its one commit of the product file and the mode the kept job or slice holds."""
 import sys
 import threading
 import time
@@ -26,7 +30,7 @@ from plumbing.shop_refused import Refused
 P = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in range(142, 148)}
+GROUPS = {"g%d" % n for n in [*range(142, 148), *range(153, 159)]}
 JOB, USE_CASE, CONTEXT = "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
 SLICES = ("slice", "earlier slice", "later slice")
@@ -101,18 +105,37 @@ def requests(step):
     (step.repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
     (step.repo / P.REL).write_text(product_store.render(product(w)), encoding="utf-8")
     step.context["head"] = W.init(step.repo)
+    options = [x.strip("`") for option in getattr(step, "options", None) or () for x in option]
     if " orders " in step.text or "order slice" in (step.term or ""):
         w["ordered"] = step.names[:2]
         w["result"] = step.run("spec", "order", "slice", "--slice", step.names[0], "--after", step.names[1])
+        return None
+    if getattr(step, "operation", None) in ("product.change mode", "product.change slice mode"):     # g155-g158
+        w["result"] = step.run("spec", "mode", w["kinds"][step.names[-1]], step.names[-1], *options)
         return None
     named = step.names[-1]
     job = named if w["kinds"].get(named) == "job" else w["job"].get(named, JOB)
     w["runs"] = runs = Runs({named} if "refuses the request to run" in step.text else set())
     w["when"] = step.text
+    given = {"mode": v for k, v in zip(options[::2], options[1::2]) if k == "--mode"}     # g154; g153 gives none
     try:
-        w["ended"], w["refused"] = P.scripts("product_pursue").pursue(step.repo, job, run=runs, said=lambda _: None), None
+        w["ended"], w["refused"] = P.scripts("product_pursue").pursue(step.repo, job, run=runs, said=lambda _: None,
+                                                                      **given), None
     except Refused as why:
         w["ended"], w["refused"] = None, why
+    return None
+
+
+def _mode(step):
+    """`the product service sets (does not set) the mode of the job j1 (the slice s1) to `m``: the kept job or slice
+    holds that mode (does not), the request done."""
+    w = world(step)
+    done = w.get("result")
+    assert (done.returncode == 0 if done else w["refused"] is None), done.stdout + done.stderr if done else w["refused"]
+    name, kept = step.names[-1], P.kept(step)
+    entry = kept.get("jobs" if w["kinds"].get(name) == "job" else "slices", {}).get(name, {})
+    value = step.text.rsplit("`", 2)[-2]
+    assert (entry.get("mode") != value) if " does not set " in step.text else (entry.get("mode") == value), kept
     return None
 
 
@@ -121,10 +144,17 @@ def then(step):
     if not mine(step) or not ("result" in world(step) or "runs" in world(step)):
         return False
     w, text = world(step), step.text
+    if " mode of " in text:
+        return _mode(step)
     if "result" in w:
-        done, kept = w["result"], P.kept(step).get("slices", {}).get(w["ordered"][0], {})
+        done = w["result"]
         said = done.stdout + done.stderr
         assert done.returncode == 0, said
+        if "ordered" not in w:      # a mode changed (g155-g158): one commit of the product file
+            assert P.git(step.repo, "show", "--name-only", "--format=", "HEAD").split() == [P.REL]
+            assert P.git(step.repo, "rev-parse", "HEAD").strip() != step.context["head"]
+            return None
+        kept = P.kept(step).get("slices", {}).get(w["ordered"][0], {})
         if "keeps" in text or " has " in text:
             assert P.git(step.repo, "show", "--name-only", "--format=", "HEAD").split() == [P.REL]
             assert P.git(step.repo, "rev-parse", "HEAD").strip() != step.context["head"]
@@ -166,4 +196,6 @@ for _template in ("ThenDoes", "ThenDoesNot", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
 sys.modules["vocab"].handler("WhenRequests", "product.pursue")(requests)     # claims `features vocab --check` sees
 sys.modules["vocab"].handler("WhenRequests", "product.order slice")(requests)
+sys.modules["vocab"].handler("WhenRequests", "product.change mode")(requests)
+sys.modules["vocab"].handler("WhenRequests", "product.change slice mode")(requests)
 sys.modules["vocab"].handler("ThenDoesNot", "run")(then)     # `the product service does not run the slice s3`

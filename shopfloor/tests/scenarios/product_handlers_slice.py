@@ -7,8 +7,9 @@ the job `keep-notes` and the bounded context `bounded-context/example.org/notes`
 holds, a slice of `keep-notes` entered by `backlog.idea` in `notes`, with the mark a Given gives it, else `unmarked`.
 Then `spec slice` is run with the values the instances stand for: the slice's id the id the When gives it, else its
 own name; a job, a use case name and a bounded context the When gives none (and does not say it is declared without)
-the defaults above, so that only what the line says is wrong; or `spec mark slice <s>` (`spec unmark slice <s>`), a
-mark's run reading its transaction's state every 0.05 seconds while a stand-in for the bounded context asked
+the defaults above, so that only what the line says is wrong; or `spec mark slice <s>` (`spec unmark slice <s>`),
+with each option the When gives (`--mode <m>`: r151, r152, i1694), a delegated mark's run designing the
+slice with a stand-in `claude` first on its PATH (`designer`, the design-decision `DECISION`), a mark's run reading its transaction's state every 0.05 seconds while a stand-in for the bounded context asked
 (`upstream`) accepts and delivers the transaction once it is opened in the file mailbox; the repository stands for
 that bounded context too (its index gives its id), holding no scenario its resolution names, so the slice's check
 passes (i1697). The Thens read the kept
@@ -19,7 +20,9 @@ job) is the slice the When declared."""
 import os
 import re
 import sys
+import tempfile
 import threading
+from pathlib import Path
 
 from plumbing import layout
 
@@ -31,6 +34,11 @@ STATEMENT = "When a change is wanted, the developer wants it specified, so they 
 JOB, USE_CASE, CONTEXT = "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 OPTIONS = {"job": "--job", "use case name": "--use-case", "bounded context": "--context"}
 RESOLUTION = "notes#r1-r3 at 1.4.0"
+DECISION = "0301"
+STAND_IN = """#!%s
+import json
+print(json.dumps({"type": "result", "is_error": False, "result": %r}))
+"""
 
 
 def ours(step):
@@ -84,9 +92,12 @@ def runs(step):
     if step.term != "`spec slice`":
         w["when"] = {"id": step.names[-1]}
         stop = upstream(step.repo, step.names[-1]) if step.term == "`spec mark slice`" else threading.Event()
+        options = [x.strip("`") for option in getattr(step, "options", None) or () for x in option]
         try:
-            step.context["result"] = step.run("spec", *step.term.strip("`").split()[1:], step.names[-1], timeout=120,
-                                              env={**os.environ, "SHOPSYSTEM_TRANSACTION_POLL": "0.05"})
+            step.context["result"] = step.run("spec", *step.term.strip("`").split()[1:], step.names[-1], *options,
+                                              timeout=120,
+                                              env={**os.environ, "SHOPSYSTEM_TRANSACTION_POLL": "0.05",
+                                                   "PATH": os.pathsep.join([designer(), os.environ["PATH"]])})
         finally:
             stop.set()
         return None
@@ -98,6 +109,15 @@ def runs(step):
     args = ["slice"] + ([] if "id" in absent else [w["when"]["id"]])
     args += [a for k, option in OPTIONS.items() if given[k] for a in (option, given[k])]
     step.context["result"] = step.run("spec", *args)
+
+
+def designer():
+    """A folder holding a stand-in `claude`, the slice designer a delegated slice run dispatches (r151), which replies
+    with the design-decision `DECISION`; no agent runs."""
+    folder = Path(tempfile.mkdtemp(prefix="slice-designer-"))
+    (folder / "claude").write_text(STAND_IN % (sys.executable, "design-decision: %s" % DECISION), encoding="utf-8")
+    (folder / "claude").chmod(0o755)
+    return str(folder)
 
 
 def upstream(repo, ident):

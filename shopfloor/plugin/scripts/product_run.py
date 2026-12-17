@@ -1,5 +1,8 @@
-"""The run of a slice (product r125-r141, i1689, i1697; decision 0219), product.run's graph in the product's shop, which
-marking a slice starts (r135): a transaction opened through the transactions port for the slice, asking its entry use
+"""The run of a slice (product r125-r141, r159-r161, i1689, i1697, i1694; decision 0219), product.run's graph in the
+product's shop, which marking a slice starts (r151, r152): a slice that is `delegated`, as one with no mode is, first
+has the behaviour of its entry use case designed by the designers port (product_design), kept as a design-decision
+(r159), a design that fails ending the run refused naming the slice (r161); an `involved` one is not designed here,
+that call the person's. Then a transaction opened through the transactions port for the slice, asking its entry use
 case of the bounded context that holds it, from the product (r125); its state read once it is opened (r126) and read
 again, after a wait, while it is `open` or `accepted` (r127, r128), as a node awaiting a reply is kept warm (decision
 0162); once it is `delivered` the slice checked end to end through its entry use case (r136) and, once it passes, closed
@@ -9,13 +12,15 @@ defect reported and the item remedied, and ends the run refused, the slice left 
 its status (r132, r133). `close` is product.close slice: the slice `closed`, keeping the resolution, committed (r131).
 
 The wait between two reads is the environment's `SHOPSYSTEM_TRANSACTION_POLL`, in seconds, else a minute (`poll`).
-The port, the wait, the check (`checks`: check, report, remedy) and where each node run is said are the caller's to
-give, the transactions port, `time.sleep`, product_check and print by default."""
+The port, the wait, the check (`checks`: check, report, remedy), the designers (`designers`: design_slice) and where
+each node run is said are the caller's to give, the transactions port, `time.sleep`, product_check, product_design and
+print by default."""
 import os
 import threading
 import time
 
 import product_check
+import product_design
 import product_slice
 import product_store
 import transactions_port
@@ -26,6 +31,7 @@ POLL = "SHOPSYSTEM_TRANSACTION_POLL"
 DEFAULT_POLL = 60.0
 WAITING = ("open", "accepted")
 ENDING = ("countered", "withdrawn")
+DELEGATED = "delegated"
 KEEPING = threading.Lock()      # the product file written and committed by one close at a time
 
 
@@ -63,10 +69,25 @@ def _checked(root, ident, transaction, checks, said):
     said("the slice %s passes its check" % ident)
 
 
-def run(root, ident, port=transactions_port, wait=time.sleep, said=print, checks=product_check):
+def _designed(root, ident, entry, designers, said):
+    """The slice `ident` designed, while it is `delegated` (r159): the design-decision its designer keeps; a design
+    that fails ends the run refused, the slice left open, naming the slice (r161)."""
+    try:
+        decision = designers.design_slice(root, ident, entry)
+    except Refused as why:
+        raise Refused("{names}: the slice ends its run open, the design of its entry use case failing: %s" % why,
+                      reason="design failed", names=["slice:%s" % ident]) from why
+    said("the slice %s is designed: the design-decision %s" % (ident, decision))
+    return decision
+
+
+def run(root, ident, port=transactions_port, wait=time.sleep, said=print, checks=product_check,
+        designers=product_design):
     """The slice `ident` run to its end: the delivered transaction it was closed with, else refused (see above)."""
     product = product_store.read(root)
     entry = product_slice.held(product, ident)
+    if entry.get("mode", DELEGATED) == DELEGATED:
+        _designed(root, ident, entry, designers, said)
     transaction = port.open_transaction(root, product.get("id") or "", ident, entry["use_case"], entry["context"])
     said("the transaction %s is open: %s asked of %s for the slice %s" % (
         transaction["id"], entry["use_case"], entry["context"], ident))

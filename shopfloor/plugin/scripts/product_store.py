@@ -1,13 +1,14 @@
 """Where the product layer is kept (b602; decision 0102): the product file `.shop/product/product.toml` of the shop,
 at the shop folder's top level when its shop file lists the context folder (decision 0211, i1679), written and committed only by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`,
-`plays`, `unassign`, `slice`, `mark`, `unmark`, `order` and `drop` (`kept`).
+`plays`, `unassign`, `slice`, `mark`, `unmark`, `mode`, `order`, `pursue` and `drop` (`kept`).
 Its form: `id` and `purpose`, `actors = [...]`, a table `[jobs."<id>"]` of each job with its `actors`, `statement`
-and `needs` and, once it is reassigned, `earlier`, the bounded contexts that held it before, in order (b677), and the
+and `needs`, its goal run's `mode` (i1694) and, once it is reassigned, `earlier`, the bounded contexts that held it
+before, in order (b677), and the
 domain map (b642): a table `[subdomains."<id>"]` of each subdomain with its `type` and `serves`, and
 `[contexts."<id>"]` of each bounded context with its `addresses`, `shop`, none for a provider, the `jobs` assigned to
 it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675), and a table
 `[slices."<id>"]` of each slice of a job with its `job`, the name of its entry use case `use_case`, the bounded
-`context` that holds it, its `mark` (i1687), its `status` and, once its run closes it, the `resolution` of its
+`context` that holds it, its `mark` (i1687), its run's `mode` (i1694), its `status` and, once its run closes it, the `resolution` of its
 transaction (i1689) and its earlier slices, `after` (i1696), and of a rework slice the superseded design-decision it
 `reworks` (i1698), and a table `[use_cases."<id>"]` of each use case with its `name`, the bounded `context` that holds
 it, the jobs it `serves` and the design-decisions it `cites` (i1698, decision 0219) (`render`, `read`); a product detail, any other key or table of the file, kept whole by `read` and written back by `render` after
@@ -27,9 +28,10 @@ HEADER = ("# The product this bounded context belongs to; written by `spec produ
           "`context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.\n")
 FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts", "slices", "use_cases")
 # each table of tables of the form: its fields in order, and those that are lists of texts
-TABLES = {"jobs": (("actors", "statement", "needs", "earlier"), ("actors", "needs", "earlier")),
+TABLES = {"jobs": (("actors", "statement", "needs", "earlier", "mode"), ("actors", "needs", "earlier")),
           "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs")),
-          "slices": (("job", "use_case", "context", "mark", "status", "reworks", "resolution", "after"), ("after",)),
+          "slices": (("job", "use_case", "context", "mark", "mode", "status", "reworks", "resolution", "after"),
+                     ("after",)),
           "use_cases": (("name", "context", "serves", "cites"), ("serves", "cites"))}
 
 
