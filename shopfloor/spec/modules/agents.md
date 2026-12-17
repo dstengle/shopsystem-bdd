@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/agents
 kind: port
-imports: [execution, specification, tracking, upgrades]
+imports: [execution, specification, tracking, upgrades, transactions]
 ---
 
 # Agents
@@ -15,4 +15,10 @@ service implementers
   operation build(task, batch brief) by the driver  outcomes: done → the kept change | failed | refused: open question
   operation repair(task, file, branch, kept change, scenario, failure, refused finish, batch brief) by the driver  outcomes: done → the fix | failed | refused: open question
   operation correct(review finding) by the driver  outcomes: done → the fix | failed | refused: open question
+
+service designers
+  operation design(transaction)  outcomes: done → the design-decision | failed
+
+service shapers
+  operation shape(transaction, design-decision)  outcomes: done → every item | failed
 ```
