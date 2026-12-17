@@ -44,12 +44,6 @@ command = "spec mark slice"
 [nodes."product.check slice"]
 command = "spec mark slice"
 
-# questions.ask about slice: an involved slice's run puts the behaviour of its entry use case to the person as a
-# question in a conversation, kept in the file mailbox for messaging's questions service, and waits for their answer,
-# kept as a design-decision, in the run's own process (product_questions, i1695)
-[nodes."questions.ask about slice"]
-command = "spec mark slice"
-
 # context.run: a bounded context's run of a transaction it receives (context_run, i1688), its batches opened as `work
 # batch start` opens one and each run by batches.run's own graph; it answers and delivers its transaction in its own
 # process, around those batch runs, and no command requests either alone nor starts the run yet (context.receive is
