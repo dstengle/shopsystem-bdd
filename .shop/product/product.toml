@@ -71,6 +71,10 @@ serves = ["say-what-i-want-built", "see-where-the-work-stands", "steer-how-the-w
 type = "supporting"
 serves = ["hold-a-conversation-on-one-topic", "talk-to-the-shop"]
 
+[contexts."bounded-context/missingmass.io/shopsystem/shopsystem-bdd"]
+addresses = ["making-a-product-with-agents"]
+shop = "shopsystem-bdd"
+
 [features]
 
 [features.see-the-current-batch]
