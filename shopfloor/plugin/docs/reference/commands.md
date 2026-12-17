@@ -1459,6 +1459,19 @@ $ shop work handoff --taken handoff-1
 handoff-1 taken
 ```
 
+#### `shop work converse`
+
+Takes forward a message the person wrote in a conversation with the shop, which messaging's shop agent port hands it:
+the shop's conversation graph runs on the message with the conversation's handoff, and its node, the shop agent,
+answers it, a fresh `shopfloor:shop-agent` run headless in the shop's repository with the grants the graph adapter
+contract gives it (the plugin's own, `bypassPermissions`, where the contract binds none). It prints the shop agent's
+answer, the conversation answer messaging posts in the conversation. When the shop agent fails to answer, the command
+fails, naming the conversation message.\
+Synopsis: `shop work converse --message MESSAGE [--handoff HANDOFF]`
+
+- `--message`: the conversation message, as the person wrote it.
+- `--handoff`: the conversation handoff, what the run reads first of the conversation.
+
 #### `shop work epic open`
 
 Opens an epic: a goal with a finish that the person states, with its title, its goal in their words and the quotes it

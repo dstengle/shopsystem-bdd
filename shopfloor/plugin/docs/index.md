@@ -149,6 +149,7 @@ Claude picks these up from what you type. You never have to name one.
 | `shopfloor:item-shaper` | Shapes one item of a wave, its lines and its readiness; dispatched by the shaping workflow, not for general use. |
 | `shopfloor:transaction-designer` | Makes the design call for a transaction a bounded context received and keeps it as a design-decision; dispatched by a context's run, not for general use. |
 | `shopfloor:transaction-shaper` | Writes, shapes and readies the items that serve a transaction a bounded context received; dispatched by a context's run, not for general use. |
+| `shopfloor:shop-agent` | Answers a message you write in a conversation with the shop, acting on the shop as it asks; dispatched by `work converse` for messaging, not for general use. |
 | `shopfloor:pr-reviewer` | Reviews a batch's pull request once, and replies with graded findings; it changes nothing. |
 | `shopfloor:architecture-reviewer` | Reviews the shape of the code, only when you ask for it; it changes nothing. |
 | `shopfloor:trial-runner` | Runs one trial of a plugin command on a target and records what it measured. |

@@ -152,6 +152,7 @@ service shop
   operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form, shop file of a shop folder with no context
   operation locate contexts(shop folder)  outcomes: returned → every context folder
   operation run(plugin tool, context folder)  outcomes: done
+  operation converse(conversation message, conversation handoff) by the person  outcomes: done → the conversation answer | failed
 
 actor the driver kind of agent
 
@@ -342,4 +343,12 @@ object place kind of text
 object merge date kind of text
 
 object pull request
+
+object conversation message kind of text
+
+object conversation handoff kind of text
+
+object conversation answer kind of text
+
+graph shop.converse
 ```

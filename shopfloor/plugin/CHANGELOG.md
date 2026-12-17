@@ -69,6 +69,7 @@ been renamed or retired since.
 ## Unreleased
 
 - `shop work ready` no longer refuses an item for a `v_graph_unbound` violation of its laid specification, an operation a graph member line requests with no node binding: the binding is the graph adapter contract's, which only the batch writes, and the batch's finish check still refuses a node its implementer leaves unbound; every other violation is still refused, naming the rule and the violation detail (items r176 retiring r175, i1713).
+- `work converse --message <text> --handoff <text>` takes a message of a conversation with the shop forward: the shop's conversation graph runs on it, its node the new `shop-agent` answering it in the shop's repository, and the command returns the conversation answer, or fails naming the message, so messaging's shop agent port can hand a message to the shop in place of running Claude Code itself (i1711).
 
 ## 0.83.1: a task's spec violation sent back to its implementer, and an item not readied while its laid spec violates a rule
 

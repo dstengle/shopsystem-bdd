@@ -37,6 +37,7 @@ import request_cli
 import request_moves
 import request_view
 import shop_contexts
+import shop_converse
 import shop_inspect
 import shop_locate
 import spec_page_cli
@@ -159,6 +160,7 @@ def main(argv=None):
     epic_cli.add_parsers(sub)
     delivery_settings.add_parser(sub)
     shop_contexts.add_parser(sub)
+    shop_converse.add_parser(sub)
     shop_inspect.add_parser(sub)
     shop_locate.add_parser(sub)
     spec_page_cli.add_parser(sub)
@@ -174,8 +176,8 @@ def main(argv=None):
                **backlog_note.COMMANDS, **backlog_reports.COMMANDS, **backlog_review.COMMANDS, **backlog_split.COMMANDS,
                **backlog_place.COMMANDS, **backlog_describe.COMMANDS, **backlog_refine.COMMANDS,
                **backlog_retire_capability.COMMANDS,
-               **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_inspect.COMMANDS,
-               **shop_locate.COMMANDS, **spec_page_cli.COMMANDS}[args.cmd]
+               **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_converse.COMMANDS,
+               **shop_inspect.COMMANDS, **shop_locate.COMMANDS, **spec_page_cli.COMMANDS}[args.cmd]
     return respond("work", handler, args, names=getattr(handler, "parameters", None))
 
 
