@@ -1,6 +1,7 @@
 """The conversations kept on disk: a folder a conversation under `conversations/` in the context's folder, named by
 the conversation's id, holding `subject.txt` and a file a message, `<nnn>-<author>.txt`, numbered in the order
-written, so a conversation reads as plain text without the program. The author is `person` or `agent`. The ids of the
+written, so a conversation reads as plain text without the program. The author is `person` or `agent`, or in a
+transaction's conversation the type of the transaction message (transaction_store). The ids of the
 conversations `unread` are kept one a line in `unread.txt` beside them; every other conversation is `read`. Those
 an answer is on its way to (their progress `answering`) are kept likewise in `answering.txt`, every other one `idle`,
 and the reason the agent program failed on a conversation's last message, a line `<id> <reason>`, in `failed.txt`. The folders the person

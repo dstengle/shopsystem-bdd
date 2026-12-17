@@ -62,9 +62,10 @@ class Panes:
         self.call_after_refresh(setattr, conversations, "index", at)
 
     def blank(self):
-        """Show no conversation: no subject, no message and no answer on its way."""
+        """Show no conversation: no subject, no transaction's state, no message and no answer on its way."""
         self.shown = None
         self.query_one("#shown-subject", Static).update("")
+        self.query_one("#shown-state", Static).update("")
         self.query_one("#messages").remove_children()
         self.query_one("#progress", Static).update("")
         self.highlight()
