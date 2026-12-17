@@ -22,4 +22,6 @@ object transaction
   lifecycle status: open → accepted; open → countered; open → withdrawn; accepted → delivered; accepted → withdrawn
   relations: for → slice (one); has → use case name (one); has → bounded context (one); has → resolution (one, optional)
   relations: has → reason (one, optional)
+  relations: needs → transaction (many)
+  relations: has → design-decision (one, optional)
 ```

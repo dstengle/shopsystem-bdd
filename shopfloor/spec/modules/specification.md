@@ -959,6 +959,7 @@ graph product.run
 service context
   operation run(transaction)  outcomes: done → the transaction | refused
   operation receive(transaction)  outcomes: done → the transaction
+  operation find upstream use cases(transaction, design-decision)  outcomes: done → every transaction | failed
 
 graph context.run
 ```

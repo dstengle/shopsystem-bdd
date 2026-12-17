@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g4, r4]
+unbuilt: [r16, r17, r18, r19, r20, r21, r22, r23, r24]
 ---
 
 # Context runs
@@ -28,10 +28,6 @@ graph: context.run
 ### [g3] A transaction whose answer is refused ends its run, named
 graph: context.run
 - [r3] If the transactions service refuses the request to answer a transaction, then the context service shall refuse the request to run the transaction and name the transaction.
-
-### [g4] A designed transaction has the items that serve it shaped from its design-decision
-graph: context.run
-- [r4] When the designers service completes the request to design a transaction and returns a design-decision, the context service shall shape the transaction with the design-decision.
 
 ### [g5] A transaction whose design fails ends its run, named
 graph: context.run
@@ -75,4 +71,40 @@ graph: context.run
 
 ### [g15] A transaction a bounded context receives is run
 - [r15] When the person receives a transaction, the context service shall run the transaction and complete the request.
+
+### [g16] A designed transaction has the use cases it needs of its upstream contexts found from its design-decision
+graph: context.run
+- [r16] When the designers service completes the request to design a transaction and returns a design-decision, the context service shall find the upstream use cases of the transaction with the design-decision.
+
+### [g17] A transaction whose upstream use cases cannot be found ends its run, named
+graph: context.run
+- [r17] If the context service fails the request to find the upstream use cases of a transaction, then the context service shall refuse the request to run the transaction and name the transaction.
+
+### [g18] A transaction that needs no upstream transaction has the items that serve it shaped from its design-decision
+graph: context.run
+- [r18] While a transaction needs no transaction, when the context service completes the request to find the upstream use cases of the transaction, the context service shall shape the transaction with the design-decision of the transaction.
+
+### [g19] A transaction that needs upstream transactions has every one of them opened, one to each upstream context
+graph: context.run
+- [r19] While a transaction needs at least one transaction, when the context service completes the request to find the upstream use cases of the transaction, the context service shall open every transaction that the transaction needs.
+
+### [g20] An upstream transaction opened has its state read
+graph: context.run
+- [r20] While a transaction needs a transaction, when the transactions service completes the request to open the transaction, the context service shall read the state of the transaction.
+
+### [g21] An open upstream transaction has its state read again
+graph: context.run
+- [r21] While a transaction needs a transaction and the transaction is `open`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
+
+### [g22] An accepted upstream transaction has its state read again
+graph: context.run
+- [r22] While a transaction needs a transaction and the transaction is `accepted`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
+
+### [g23] A countered upstream transaction has the transaction that needs it designed again
+graph: context.run
+- [r23] While a transaction needs a transaction and the transaction is `countered`, when the transactions service completes the request to read the state of the transaction, the context service shall design every transaction that needs the transaction.
+
+### [g24] A transaction has the items that serve it shaped once every upstream transaction it needs is delivered
+graph: context.run
+- [r24] While a transaction needs no transaction whose status is not `delivered` and the transaction needs a transaction, when the transactions service completes the request to read the state of the transaction, the context service shall shape every transaction that needs the transaction with the design-decision of the transaction.
 
