@@ -1596,7 +1596,7 @@ When the shapers service completes the request to remedy an item that serves a t
 shall [x1: service the shapers service (constant), x6: service the product service (constant)]
   when [x2: request, x3: item, x4: transaction, x5: slice]
     for(x4, x5)
-    serve#4(subject: x3, object: x4)
+    serve#5(subject: x3, object: x4)
     request(x2, shapers.remedy, object: x3)
     complete(e1, subject: x1, object: x2)
   response [x7: request]
@@ -1614,7 +1614,7 @@ If the shapers service fails the request to remedy an item that serves a transac
 shall [x1: service the shapers service (constant), x6: service the product service (constant)]
   if [x2: request, x3: item, x4: transaction, x5: slice]
     for(x4, x5)
-    serve#4(subject: x3, object: x4)
+    serve#5(subject: x3, object: x4)
     request(x2, shapers.remedy, object: x3)
     fail(e1, subject: x1, object: x2)
   response [x7: request]
@@ -1723,4 +1723,71 @@ shall [x3: agent the person (constant), x4: service the product service (constan
     request(e1, product.pursue, subject: x3, object: x1)
   response
     complete(e2, subject: x4, object: x5)
+```
+
+## r148
+From: i1698 r148.
+
+```reading
+When the person enters a design-decision over a design-decision, the product service shall name every requirement that cites the design-decision, name every item that cites the design-decision, name every use case that cites the design-decision and name every design-decision that cites the design-decision.
+shall [x1: agent the person (constant), x4: service the product service (constant)]
+  when [x2: design-decision, x3: design-decision]
+    request(e1, decisions.enter, subject: x1, object: x2, over: x3)
+  response
+    every [x5: requirement]
+      cite#4(subject: x5, object: x3)
+      scope
+        name(e2, subject: x4, object: x5)
+    every [x6: item]
+      cite#6(subject: x6, object: x3)
+      scope
+        name(e3, subject: x4, object: x6)
+    every [x7: use case]
+      cite#5(subject: x7, object: x3)
+      scope
+        name(e4, subject: x4, object: x7)
+    every [x8: design-decision]
+      cite#3(subject: x8, object: x3)
+      scope
+        name(e5, subject: x4, object: x8)
+```
+
+## r149
+From: i1698 r149.
+
+```reading
+While a use case serves a job, when the person enters a design-decision over a design-decision that the use case cites, the product service shall declare a slice that reworks the design-decision with the job and the use case name of the use case and the bounded context that holds the use case, set the mark of the slice to `unmarked` and set the status of the slice to `open`.
+shall [x3: agent the person (constant), x6: service the product service (constant)]
+  while [x1: use case, x2: job]
+    serve#3(subject: x1, object: x2)
+  when [x4: design-decision, x5: design-decision]
+    cite#5(subject: x1, object: x5)
+    request(e1, decisions.enter, subject: x3, object: x4, over: x5)
+  response [x7: slice, x8: use case name, x9: bounded context]
+    rework(subject: x7, object: x5)
+    of(x8, x1)
+    of(x9, x7)
+    in(x1, x9)
+    request(e2, product.declare slice, subject: x6, object: x7)
+    param(e2, job, x2)
+    param(e2, use case name, x8)
+    param(e2, bounded context, x9)
+    initiates(e3, subject: x6, mark(x7) = `unmarked`)
+    initiates(e4, subject: x6, status(x7) = `open`)
+```
+
+## r150
+From: i1698 r150.
+
+```reading
+When the person enters a design-decision over a design-decision that no use case cites, the product service shall not keep a slice and name the design-decision.
+shall [x1: agent the person (constant), x5: service the product service (constant)]
+  when [x2: design-decision, x3: design-decision]
+    not [x4: use case]
+      cite#5(subject: x4, object: x3)
+    request(e1, decisions.enter, subject: x1, object: x2, over: x3)
+  response
+    not [x6: slice]
+      keep(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
 ```

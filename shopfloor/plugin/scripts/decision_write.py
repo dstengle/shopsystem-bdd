@@ -54,7 +54,13 @@ refused, naming it: name where a decision came from with --source) and names how
 the new one; one whose status is not accepted, or an id that names no decision, is refused and nothing is written. With any of --summary,
 --decision and --tier missing the command is refused, naming each one missing, and writes nothing. With --item <item>
 the commit's message ends with the line Item: <item>, citing the item the decision is written for. It prints the path
-written.
+written, last.
+
+With --supersedes it first names what cites each decision superseded: each requirement its enforced_by names, each
+design-decision whose source names it, each item whose source, notes or lines name it (its id, or decision <nnnn>),
+and each use case of the product file whose cites names it; and for each such use case, each job it serves gets a
+slice that reworks the decision, its entry use case that use case in the bounded context that holds it, unmarked and
+open, the product file committed (product r148-r150). A decision no use case cites has no slice declared, named.
 
 work decision --amend <decision> [--enforced-by <id>]... [--rests-on <id>]... adds to an accepted decision (its id,
 path or number) each enforcer under enforced_by and each foundation (a universal condition, any other id refused)
@@ -232,12 +238,17 @@ def decision(args):
     if args.title is None:
         raise shop_files.Refused("a design-decision gives {names}", reason="missing parameters",
                                  names=["parameter:title"])
+    import product_rework
+    cites = product_rework.found(args.root, args.supersedes) if args.supersedes else []    # product r148-r150
     rel = write(args.root, args.title, args.summary, args.tier, args.decision, context=args.context,
                 alternatives=args.alternatives, enforced_by=args.enforced_by, routes=args.verified_by,
                 rests_on=args.rests_on, supersedes=args.supersedes, source=args.source, author=args.by,
                 slug=args.slug, date=args.date, item=args.item)
+    said = product_rework.rework(args.root, cites)
+    for line in said:
+        print(line)
     print(rel)
-    return Response("done", {"path": rel})
+    return Response("done", {"path": rel, "rework": said} if said else {"path": rel})
 
 
 def amend(args):

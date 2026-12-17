@@ -21,6 +21,7 @@ object bounded context
   relations: addresses → subdomain (one or more); is hosted by → shop (one, optional)
   relations: holds → job | product actor (many)
   attributes: cli: present | absent
+  relations: holds → use case (many)
 
 object capability kind of file
   attributes: group: service | guarantees | model | operations; language: codified-1 | codified-2
@@ -56,6 +57,7 @@ object requirement kind of text
   attributes: progress: built | unbuilt
   relations: restates → derived requirement (many)
   relations: repeats → restriction (many)
+  relations: cites → design-decision (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -84,6 +86,7 @@ object design-decision kind of file
   relations: has → enforcer | foundation (many)
   relations: retires → capability (many)
   relations: revises → term (many)
+  relations: cites → design-decision (many)
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
@@ -866,6 +869,9 @@ object aggregate
 
 object use case
   relations: for → operation (one); adds → element (one, optional); removes → element (one, optional)
+  relations: cites → design-decision (many)
+  relations: serves → job (many)
+  relations: has → use case name (one)
 
 object derived requirement kind of text
   attributes: basis: reference | dependent | cardinality | form | presence
@@ -916,6 +922,7 @@ object slice
   relations: has → id (one); has → use case name (one); has → bounded context (one)
   relations: has → earlier slice (many)
   relations: waits for → earlier slice (many, derived)
+  relations: reworks → design-decision (one, optional)
 
 object work structure kind of text
   relations: has → flowchart (one); has → state diagram (many); has → term table (one)

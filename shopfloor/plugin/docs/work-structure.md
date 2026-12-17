@@ -31,7 +31,11 @@ flowchart LR
   job -->|"needs"| job
   job -->|"has"| slice
   slice -->|"has"| bounded_context
+  slice -->|"reworks"| design_decision
+  use_case -->|"cites"| design_decision
+  use_case -->|"serves"| job
   bounded_context -->|"holds"| job
+  bounded_context -->|"holds"| use_case
   epic -->|"has"| quote
   epic -->|"holds"| item
   epic -->|"precedes"| item
@@ -54,6 +58,7 @@ flowchart LR
   directive -->|"has"| quote
   design_decision -->|"supersedes"| design_decision
   design_decision -->|"supersedes (supersede)"| design_decision
+  design_decision -->|"cites"| design_decision
   record -->|"concerns"| item
   record -->|"concerns"| batch
   handoff -->|"holds"| batch
