@@ -1937,3 +1937,35 @@ shall [x1: service the designers service (constant), x4: service the product ser
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x3)
 ```
+
+## r162
+From: i1695 r162.
+
+```reading
+While a slice is `involved`, when the product service runs the slice, the product service shall ask the person about the slice.
+shall [x2: service the product service (constant)]
+  while [x1: slice]
+    mode(x1) = `involved`
+  when
+    request(e1, product.run, subject: x2, object: x1)
+  response
+    request(e2, questions.ask about slice, subject: x2, the person about: x1)
+```
+
+## r163
+From: i1695 r163.
+
+```reading
+When the questions service completes the request to ask the person about a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
+shall [x1: service the questions service (constant), x4: service the product service (constant)]
+  when [x2: request, x3: slice]
+    request(x2, questions.ask about slice, the person about: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x5: transaction, x6: use case name, x7: bounded context]
+    for(x5, x3)
+    of(x6, x3)
+    of(x7, x3)
+    request(e2, transactions.open, subject: x4, object: x5)
+    param(e2, use case name, x6)
+    param(e2, bounded context, x7)
+```

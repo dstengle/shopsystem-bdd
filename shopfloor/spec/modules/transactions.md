@@ -28,4 +28,7 @@ object transaction
   attributes: mode: involved | delegated
 
 object test double
+
+service questions
+  operation ask about slice(slice)  outcomes: done → the design-decision
 ```

@@ -8,7 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129, g135, r135, g143, r143, g125, r125]
-unbuilt: []
+unbuilt: [r162, r163]
 ---
 
 # Product
@@ -382,4 +382,12 @@ graph: product.run
 ### [g161] A slice whose entry use case's design fails ends its run open, named
 graph: product.run
 - [r161] If the designers service fails the request to design a slice, then the product service shall refuse the request to run the slice and name the slice.
+
+### [g162] An involved slice run puts the behaviour of its entry use case to the person in a conversation
+graph: product.run
+- [r162] While a slice is `involved`, when the product service runs the slice, the product service shall ask the person about the slice.
+
+### [g163] A slice whose entry use case the person has answered opens a transaction for its use case name to the bounded context that holds it
+graph: product.run
+- [r163] When the questions service completes the request to ask the person about a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
 
