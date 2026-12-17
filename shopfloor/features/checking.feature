@@ -2143,3 +2143,18 @@ Feature: Checking
     When the person validates this specification
     Then the specification service names the model object m1
     And the specification service completes this request
+
+  @g231 @r231
+  Scenario: A relation row declared twice on one model object fails the check
+    Given the domain model `spec/modules/specification.md` holds:
+      """
+      object conversation
+      object mailbox
+        relations: holds → conversation (many)
+        relations: holds → conversation (many)
+      """
+    And a relation row r1
+    And the relation row r1 violates `v_t10`
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the relation row r1

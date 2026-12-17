@@ -8,7 +8,6 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2]
-unbuilt: []
 ---
 
 # Scenarios
@@ -335,4 +334,7 @@ the feature file `features/shelf.feature` holds:
 
 ### [g57] generation writes the thing outside holds-exactly whose things have a relative clause and a whose clause
 - [r57] While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.
+
+### [g58] generation writes a scenario of a group whose always line holds every thing of a thing
+- [r58] While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
 

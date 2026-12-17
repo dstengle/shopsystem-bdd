@@ -37,6 +37,9 @@ entry of the word (2A(A-1) = 24 of the 544 senses' funs, 12 of 532 before it), a
 `FUNS_PER_KIND` went from 42 to 43 with i1668's no command line lines (19417 funs for 462 kinds, 42.03 a kind, 19389
 before it): the bounded context's attribute `cli` and its values `present` and `absent` add 28 funs and no kind, the
 funs of a term of one kind, not a generator that multiplies.
+`FUNS_PER_KIND` went from 43 to 44 with i1701's inherited relations (20661 funs for 479 kinds, 43.13 a kind, 19908
+before it): a row's modifier on the noun of each kind under its first kind with no row of its own (spec_rgl_np's
+`inherited`), 753 funs, at most one a kind for each row of a kind above it, never one a pair of kinds.
 """
 import json
 import pathlib
@@ -63,7 +66,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
-FUNS_PER_KIND = 43
+FUNS_PER_KIND = 44
 SENSES = 560
 LOADED = 18.1
 BUDGET = 25.0

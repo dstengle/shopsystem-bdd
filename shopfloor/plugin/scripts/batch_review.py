@@ -9,8 +9,8 @@ branch is merged into `batch-<n>` with `--no-ff` in task order, each after the o
 kept as the rebuild holds them with what the task changed there after its last apply, a change that does not merge
 refused naming the path (batch_merge) (a parked item's branch never is, so its commits stay out; one that does not
 merge but that a later item's branch holds is merged through it: `_merge_all`, reviews r22, b72), the tasks'
-changelog entries written into the changelog and removed (batch_changelog, batches r295), the
-tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
+changelog entries written into the changelog and removed (batch_changelog, batches r295), a group of the merged
+specification with no scenario refused (batch_scenarioless, reviews r35, i1702), the tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
 batch_broken, b696, with each task branch's head as submitted, so that a later commit reads as a fix, b713), the branch is pushed to the base's remote, and a draft pull request is created through gh unless the
 batch has one already (plan 5's fix loop pushes only, once each commit since the last review cites an open finding
 and each open finding has a commit: `batch_fix.check`). Last, the batch is `in-review` with its pull request,
@@ -33,6 +33,7 @@ import batch_queries
 import batch_rebuild
 import batch_refusals
 import batch_rerun
+import batch_scenarioless
 import batch_timings
 from batch_commits import uncited
 from batch_git import (
@@ -205,6 +206,7 @@ def _review(root, name):
             _merge_all(root, tree, batch, mine, owned)
             batch_changelog.gather(tree, batch.name, [t for t, _ in mine], [i.name for _, i in mine])  # b1185
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
+            batch_scenarioless.check(tree, COMMAND, batch.name)     # no group left with no scenario (r35, i1702)
             with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
                 passed = _tested(root, tree, batch)
             push(root, where, batch.branch, COMMAND)

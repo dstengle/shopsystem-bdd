@@ -2569,3 +2569,20 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service refuses this request
     And the backlog service names the operation o1
+
+  @g173 @r173
+  Scenario: An item a group of which has no scenario is not readied, naming the requirement and its construct
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement group r1
+    And the item i1 holds the requirement group r1
+    And the requirement group r1 has no scenario
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    And a construct c1
+    And the requirement r2 uses the construct c1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r2
+    And the backlog service names the construct c1
+    And the backlog service names `v_s3`

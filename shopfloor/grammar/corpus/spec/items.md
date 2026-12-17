@@ -2809,3 +2809,25 @@ shall [x3: domain model "the domain model of this bounded context" (indexical), 
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x2)
 ```
+
+## r173
+From: i1702 r173.
+
+```reading
+While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
+shall [x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical), x9: thing `v_s3` (parameter)]
+  while [x1: item, x2: requirement group, x4: requirement, x5: construct]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not [x3: scenario]
+      of(x3, x2)
+    of(x4, x2)
+    use(subject: x4, object: x5)
+  if
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x5)
+    name(e5, subject: x7, object: x9)
+```

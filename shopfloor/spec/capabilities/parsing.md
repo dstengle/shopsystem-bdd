@@ -8,6 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4, g48, r48]
+unbuilt: []
 ---
 
 # Parsing
@@ -204,5 +205,21 @@ the requirement `r1` holds "While the priority of an item is after `urgent`, whe
 
 ```given
 the requirement `r1` holds "While no design-decision is `check`, when the person shows the roadmap, the epics service shall return every epic."
+```
+
+### [g58] A noun reached through a relation its kind inherits is parsed
+- [r58] While a model object inherits a relation, when the person parses a requirement that uses `of-relation`, the model object and the relation, the language service shall return one logical form of the requirement and complete the request.
+
+```given
+the domain model `spec/modules/specification.md` holds:
+  object conversation
+  object transaction kind of conversation
+  object mailbox
+    relations: holds → conversation (many)
+the vocabulary file `spec/vocabulary/specification.md` holds:
+  - **conversation** (noun) → object conversation. A thread of messages.
+  - **transaction** (noun) → object transaction. A conversation that moves a thing between two parties.
+  - **mailbox** (noun) → object mailbox. Where conversations are kept.
+the requirement `r1` holds "When the person shapes an item, the backlog service shall keep a transaction in a mailbox and complete the request."
 ```
 

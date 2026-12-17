@@ -618,3 +618,34 @@ Feature: Parsing
     And the noun phrase n1 has the determiner d1
     And the language service names the noun phrase n2
     And the noun phrase n2 has the determiner d1
+
+  @g58 @r58
+  Scenario: A noun reached through a relation its kind inherits is parsed
+    Given the domain model `spec/modules/specification.md` holds:
+      """
+      object conversation
+      object transaction kind of conversation
+      object mailbox
+        relations: holds → conversation (many)
+      """
+    And the vocabulary file `spec/vocabulary/specification.md` holds:
+      """
+      - **conversation** (noun) → object conversation. A thread of messages.
+      - **transaction** (noun) → object transaction. A conversation that moves a thing between two parties.
+      - **mailbox** (noun) → object mailbox. Where conversations are kept.
+      """
+    And the requirement `r1` holds "When the person shapes an item, the backlog service shall keep a transaction in a mailbox and complete the request."
+    And a model object m1
+    And a relation r1
+    And the model object m1 inherits the relation r1
+    And a requirement r2
+    And the requirement r2 uses `of-relation`
+    And the requirement r2 uses the model object m1
+    And the requirement r2 uses the relation r1
+    And a logical form l1
+    And the requirement r2 has the logical form l1
+    And a logical form l2
+    And the requirement r2 has the logical form l2
+    When the person parses the requirement r2
+    Then the language service returns one logical form of the requirement r2
+    And the language service completes this request

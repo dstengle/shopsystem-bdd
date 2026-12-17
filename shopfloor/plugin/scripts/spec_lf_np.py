@@ -53,8 +53,14 @@ class Names:
         return next(v for v in t.values if "v_" + spec_rgl.slug(v) == rest)
 
     def row(self, name):
+        """(the row, the fun's suffix); of a modifier on the noun of a kind under the row's own, `r<n>_<word>_<K>_Mod`
+        (spec_rgl_np's `inherited`, i1701), the row with that kind for its first."""
         m = re.match(r"^r(\d+)_.*_(Mod|Has|Holds|Cpd|Gap|In|Exactly)$", name)
-        return (self.rows[int(m.group(1))], m.group(2)) if m else (None, None)
+        if not m:
+            return None, None
+        row = self.rows[int(m.group(1))]
+        sub = self.kind(name[len("r%s_%s_" % (m.group(1), spec_rgl.slug(row[1]))):])[0] if m.group(2) == "Mod" else None
+        return ((sub,) + tuple(row[1:]) if sub else row), m.group(2)
 
 
 def fun(tree):

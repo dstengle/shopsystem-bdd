@@ -8,7 +8,6 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133]
-unbuilt: []
 ---
 
 # Items
@@ -479,4 +478,7 @@ declined, withdrawn, answered and listed.
 
 ### [g172] An item that withholds an operation neither its model lines nor the domain model hold is not readied
 - [r172] While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+
+### [g173] An item a group of which has no scenario is not readied, naming the requirement and its construct
+- [r173] While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
 

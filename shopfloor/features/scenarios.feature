@@ -967,3 +967,18 @@ Feature: Scenarios
     Then the step s1 uses `not-condition`
     And the scenarios service keeps the scenario s2
     And the scenario s2 has the step s1
+
+  @g58 @r58
+  Scenario: generation writes a scenario of a group whose always line holds every thing of a thing
+    Given a requirement group r2
+    And a capability c1
+    And the capability c1 has the requirement group r2
+    And a requirement r1
+    And the requirement group r2 has the requirement r1
+    And the requirement r1 uses `always-never`
+    And the requirement r1 uses `every`
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service keeps the scenario s1
+    And the requirement group r2 has the scenario s1

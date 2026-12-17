@@ -30,11 +30,6 @@ LEXICON = {
     "v_t9": ("a term's meaning is given as a `Means:` field rather than a sentence",
              "## Glossary\n\n- **thing** (noun): A thing.\n- **ready** (adjective of thing): Means: done.\n",
              "## Glossary\n\n- **thing** (noun): A thing.\n- **ready** (adjective of thing): A thing that is done.\n"),
-    "v_t10": ("two relation rows give one (from, word, to)",
-              ("## Glossary\n\n- **thing** (noun): A thing.\n\n## Relations\n\n| from | word | to | how many |\n"
-               "|---|---|---|---|\n| thing | holds | thing | many |\n| thing | holds | thing | one |\n"),
-              ("## Glossary\n\n- **thing** (noun): A thing.\n\n## Relations\n\n| from | word | to | how many |\n"
-               "|---|---|---|---|\n| thing | holds | thing | many |\n")),
 }
 
 

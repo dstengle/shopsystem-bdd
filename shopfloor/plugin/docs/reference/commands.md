@@ -917,7 +917,8 @@ batch-35 b253 "work names prints every item" -> needs-input: Should work names p
 Merges the in-batch items' branches into `batch-<n>`, writes each task's changelog entry
 (`changelog.d/batch-<n>-t<k>.md` beside the changelog, `plugin/changelog.d/` in shopfloor) at the end of the
 changelog's `## Unreleased` heading and removes the entries, runs the tests, pushes, and opens the batch's draft pull
-request. The batch goes `in-review`.\
+request. The batch goes `in-review`. A merged specification that has a group with no scenario (`shop spec check`'s
+`v_s3`) is refused before the tests run, naming each such group and `v_s3`.\
 Synopsis: `shop work batch review batch`
 
 On a second round it also checks that each fix commit cites an open finding (`Finding: f<k>`) and each open finding

@@ -88,6 +88,7 @@ requirements = [
   "parsing#r55: If the person parses a requirement that uses `value-compare` and a term that has no value order, then the language service shall refuse the request and name the term and a noun phrase whose indefinite article agrees with the word of the noun phrase.",
   "parsing#r56: If the person parses a requirement that uses `ordered` and a code that the value order of a term does not hold, then the language service shall refuse the request and name the code and a noun phrase whose indefinite article agrees with the word of the noun phrase.",
   "parsing#r57: If the person parses a requirement that uses `adjective-value`, a noun phrase and a term whose part of speech is `noun`, then the language service shall refuse the request and name a noun phrase that has the determiner of the noun phrase.",
+  "parsing#r58: While a model object inherits a relation, when the person parses a requirement that uses `of-relation`, the model object and the relation, the language service shall return one logical form of the requirement and complete the request.",
   "toolchain#r34: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the installation of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -345,6 +346,7 @@ requirements = [
   "scenarios#r52: While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.",
   "scenarios#r56: While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.",
   "scenarios#r57: While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.",
+  "scenarios#r58: While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }
@@ -506,6 +508,7 @@ requirements = [
   "items#r170: While an item is `ready` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall complete the request and keep the intervening change.",
   "items#r171: While an item is `shaped` and the item holds an operation table of an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.",
   "items#r172: While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.",
+  "items#r173: While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -1094,6 +1097,7 @@ requirements = [
   "reviews#r32: While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and the scenario breaks alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.",
   "reviews#r33: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch and the scenario does not break alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.",
   "reviews#r34: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds an uncommitted change, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the uncommitted change and set the status of the batch to `in-review`.",
+  "reviews#r35: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.",
 ]
 [operations."batches.submit".parameters]
 batch = { positional = 1 }
@@ -1673,6 +1677,7 @@ requirements = [
   "product#r11: While this product does not conform to the product form, if the person declares a product with an id and a purpose, then the product service shall refuse the request and name this product.",
   "product#r70: While this product has an id, if the person declares a product with an id that this product does not have, then the product service shall refuse the request and name the id.",
   "product#r71: If the person declares a product with an id that does not conform to the product id form, then the product service shall refuse the request and name the id.",
+  "product#r115: While a session works in a project folder and a shop folder holds a shop file that holds the project folder, when the person declares a product with an id and a purpose, the product service shall keep the product in a product file in the shop folder and complete the request.",
 ]
 [operations."product.declare".parameters]
 id = { positional = 1, example = "missingmass.io/shopsystem" }
@@ -1758,6 +1763,7 @@ requirements = [
   "product#r38: If the person assigns a job to a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.",
   "product#r39: If the person assigns a job to a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.",
   "product#r59: If the person assigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.",
+  "product#r116: While a session works in a project folder and a shop folder holds a shop file that holds the project folder and the shop folder holds a product file that holds a product and the product holds a job, when the person assigns the job to a bounded context, the product service shall keep the job in the bounded context and complete the request.",
 ]
 [operations."product.assign".parameters]
 job = { positional = 1, example = "j1" }
@@ -2079,6 +2085,7 @@ requirements = [
   "checking#r228: While a definition of a term uses an id form and no id follows the id form, when the person validates this specification, the specification service shall name the term and the id form and complete the request.",
   "checking#r229: While a design-decision revises a term and the term predates the design-decision, when the person validates this specification, the specification service shall name the term and the design-decision and complete the request.",
   "checking#r230: While the domain model holds a model object and no term whose part of speech is `noun` means the model object and no term whose part of speech is `proper noun` means the model object and no term of a pack that this bounded context imports means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.",
+  "checking#r231: While a relation row violates `v_t10`, if the person validates this specification, then the specification service shall fail the check and name the relation row.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

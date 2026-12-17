@@ -683,6 +683,17 @@ the context request `.shop/requests/q1.md` holds:
 ### [g230] An object of the domain model that no noun, proper noun or imported pack's noun names is a warning
 - [r230] While the domain model holds a model object and no term whose part of speech is `noun` means the model object and no term whose part of speech is `proper noun` means the model object and no term of a pack that this bounded context imports means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.
 
+### [g231] A relation row declared twice on one model object fails the check
+- [r231] While a relation row violates `v_t10`, if the person validates this specification, then the specification service shall fail the check and name the relation row.
+
+```given
+the domain model `spec/modules/specification.md` holds:
+  object conversation
+  object mailbox
+    relations: holds → conversation (many)
+    relations: holds → conversation (many)
+```
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
