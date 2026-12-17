@@ -2,7 +2,7 @@
 names the last message written in it and how many lines it was given, so a test sees which message it answered.
 When `$STAND_IN_GATE` names a file, it answers only once that file is there, so a test chooses when the answer
 lands (as while the person reads another conversation). When `$STAND_IN_FAIL` is set, it fails: it exits 3 with no
-answer."""
+answer. When `$STAND_IN_WHERE` names a file, it writes there the folder it was run in."""
 import os
 import pathlib
 import sys
@@ -14,6 +14,8 @@ def main():
     if os.environ.get("STAND_IN_FAIL"):
         print("the stand-in agent fails as asked", file=sys.stderr)
         return 3
+    if os.environ.get("STAND_IN_WHERE"):
+        pathlib.Path(os.environ["STAND_IN_WHERE"]).write_text(str(pathlib.Path.cwd().resolve()) + "\n")
     gate = os.environ.get("STAND_IN_GATE")
     waited = 0.0
     while gate and not pathlib.Path(gate).exists() and waited < 30:

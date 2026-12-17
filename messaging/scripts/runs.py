@@ -4,8 +4,8 @@ the run's node answers the message in the conversation (`answer`), and the run e
 and how it shares the work with the mail client's answer are left to a later item: this module holds no watcher.
 
 A run is kept as a folder `runs/<n>/` of the repository it runs in: the shop's repository when the conversation is
-with the shop (mailboxes keeps it), whose skills and live directives the run is given (shop_repository), else the
-context's folder. The folder holds `on.txt` (the context's folder and the conversation's id, a line each), `host.txt`
+with the shop (mailboxes keeps it), whose skills and live directives the run is given (shop_repository) and whose
+agent, the shop agent (shop_agent), answers the last message as the run starts, else the context's folder. The folder holds `on.txt` (the context's folder and the conversation's id, a line each), `host.txt`
 (the id of the process that hosts the run), `effects.txt` (a line `<status> <effect>` for each change the run makes
 outside its conversation, `pending` or `retired`) and `log.jsonl`, the run's telemetry, a JSON line for each node
 response. The run's state is its host's own, held in memory and written nowhere: it is lost with its host, the run is
@@ -35,6 +35,7 @@ import conversation_store as store
 import handoff
 import mailboxes
 import question_store as questions
+import shop_agent
 import shop_repository
 
 FOLDER = "runs"
@@ -54,8 +55,8 @@ class Refused(Exception):
 @dataclass
 class Started:
     """What a run started is given: the handoff of its conversation, its branch and every checkpoint on it; for the
-    shop's conversation, the shop's skills and live directives; the effects of a lost run retired; and the run's state,
-    its own while it runs."""
+    shop's conversation, the shop's skills and live directives and the node response of the shop agent's answer to its
+    last message; the effects of a lost run retired; and the run's state, its own while it runs."""
     run: Path
     handoff: object = None
     branch: str = None
@@ -64,6 +65,7 @@ class Started:
     directives: list = field(default_factory=list)
     retired: list = field(default_factory=list)
     state: dict = field(default_factory=dict)
+    answered: dict = None
 
 
 def _index(root):
@@ -160,11 +162,24 @@ def start(root, conversation, host=None):
     started = Started(run, handoff=handoff.of(root, conversation, lost=previous, repository=repository), branch=branch,
                       checkpoints=checkpoints.on(repository, branch), retired=retired,
                       state={"run": str(run), "host": host, "started": time.time()})
-    if SHOP in store.participants(root, conversation) and repository == mailboxes.repository(root, SHOP):
+    _STATES[str(run)] = started.state
+    if _for_shop(run):
         started.skills = shop_repository.skills(repository)
         started.directives = shop_repository.live_directives(repository)
-    _STATES[str(run)] = started.state
+        if (store.last(root, conversation) or ("agent",))[0] != "agent":
+            started.answered = answer(run, given=started.handoff)
     return started
+
+
+def with_shop(root, conversation):
+    """Whether the conversation is with the shop, whose repository is kept."""
+    return SHOP in store.participants(root, conversation) and mailboxes.repository(root, SHOP) is not None
+
+
+def _for_shop(run):
+    """Whether the run is on a conversation with the shop and runs in the shop's repository."""
+    root, conversation = on(run)
+    return with_shop(root, conversation) and Path(run).parent.parent == mailboxes.repository(root, SHOP)
 
 
 _STATES = {}        # the state of each run this process hosts, by its folder: held in memory, written nowhere
@@ -237,19 +252,34 @@ def retire(run):
     return names
 
 
-def answer(run, node="answer"):
+def _answered(run, root, conversation, given):
+    """The answer to the conversation's last message and the agent run that wrote it: for a run in the shop's
+    repository, the shop agent's, given the handoff `given` (the conversation's own by default) and the message; else
+    the agent's, given the whole conversation in a folder outside any repository, and no agent run."""
+    if not _for_shop(run):
+        return agent.answer(store.transcript(root, conversation)), None
+    repository = Path(run).parent.parent
+    given = handoff.of(root, conversation, repository=repository) if given is None else given
+    found = shop_agent.answer(repository, store.last(root, conversation)[1], given, home=run)
+    return found.text, str(found.run)
+
+
+def answer(run, node="answer", given=None):
     """The run's node answers the last message of its conversation: the answer is kept in the conversation as the
-    agent's message, and the node response in the run's log. The node response."""
+    agent's message, and the node response in the run's log, naming the shop agent's agent run where there is one.
+    The node response."""
     root, conversation = on(run)
     number = len(store.messages(root, conversation))
     began = time.time()
     try:
-        text = agent.answer(store.transcript(root, conversation))
+        text, agent_run = _answered(run, root, conversation, given)
     except agent.AgentError as error:
         log(run, {"node": node, "message": number, "error": str(error), "seconds": round(time.time() - began, 3)})
         raise
     store.add(root, conversation, "agent", text)
     response = {"node": node, "message": number, "response": text, "seconds": round(time.time() - began, 3)}
+    if agent_run:
+        response["agent run"] = agent_run
     log(run, response)
     checkpoint(run, message=number)
     return response

@@ -8,7 +8,7 @@ module: shop-agent
 specifies: service shop agent
 language: codified-2
 retired: []
-unbuilt: [r1]
+unbuilt: []
 ---
 
 # Shop agent
