@@ -137,8 +137,11 @@ allowed_tools = ["Read", "Glob", "Grep", "Bash(grep:*)", "Bash(sed -n:*)", "Bash
 role = "reviewer"
 
 # shop.converse: the shop agent answers a conversation message (shop_converse, i1711), a fresh agent run headless in
-# the context folder that acts on the shop as the message asks, bypassPermissions as every session of the shop runs
+# the context folder that acts on the shop as the message asks, through `shop work ...`: the lookups and python3 and
+# git, and no tool that writes a file or reaches the network (decision 0201)
 [nodes."shop agent.answer"]
 agent = "shop-agent"
-permission_mode = "bypassPermissions"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
+                 "Bash(head:*)"]
 role = "judge"

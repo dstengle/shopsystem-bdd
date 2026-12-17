@@ -17,7 +17,9 @@ from plumbing.domain_envelope import Response, error
 from plumbing.shop_refused import Refused
 
 ANSWER = "shop agent.answer"
-PLUGINS = {"agent": "shop-agent", "permission_mode": "bypassPermissions"}     # the plugin's own binding of it
+PLUGINS = {"agent": "shop-agent", "permission_mode": "dontAsk",               # the plugin's own binding of it,
+           "allowed_tools": ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
+                             "Bash(sed -n:*)", "Bash(head:*)"]}                # its grants decision 0201's
 FAILED = "conversation message not answered"
 AGENT_TIMEOUT = 3600
 PROMPT = ("Answer a message of a conversation with the shop, as the shop's agent in this repository: act on the shop "
