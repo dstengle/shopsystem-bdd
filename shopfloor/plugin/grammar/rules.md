@@ -694,7 +694,7 @@ a group has no scenario
 - Purpose: Every group that a scenario can test has one, so no behaviour in the spec goes untested.
 - Since: b123
 - Severity: error
-- Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
+- Implemented in: `scripts/model.lp`, `scripts/batch_scenarioless.py`, `scripts/readiness_bar.py`
 - Cited by: checking#r153, items#r173, reviews#r35
 - Fails on:
 
