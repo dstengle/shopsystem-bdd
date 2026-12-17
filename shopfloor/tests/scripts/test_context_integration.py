@@ -83,7 +83,7 @@ def remedied(monkeypatch):
     found = {"i1": item("i1"), "i9": item("i9", serves=None)}
     monkeypatch.setattr(backlog_items, "find", lambda root, name: found[name])
     committed = []
-    monkeypatch.setattr(backlog_items, "commit", lambda root, it, message: committed.append((it.name, it.serves)))
+    monkeypatch.setattr(backlog_items, "commit", lambda *args: committed.append((args[1].name, args[1].serves)))
     return committed
 
 
