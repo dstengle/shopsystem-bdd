@@ -75,8 +75,8 @@ allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Ba
 role = "fixer"
 
 # context.run: the agents of a transaction's run (context_ports), each run headless in the context folder; a designer
-# keeps its design call as a design-decision, a shaper shapes and readies the items that serve the transaction, with
-# the commands of the shaping workflow's item-shaper
+# keeps its design call as a design-decision, a shaper writes, shapes and readies the items that serve the transaction
+# (the run then writes each serving it)
 [nodes."designers.design"]
 agent = "transaction-designer"
 permission_mode = "dontAsk"
@@ -85,7 +85,7 @@ allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash
 role = "judge"
 
 [nodes."shapers.shape"]
-agent = "item-shaper"
+agent = "transaction-shaper"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
                  "Bash(head:*)"]
