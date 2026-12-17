@@ -68,6 +68,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop work batch done` refuses a task whose workspace specification violates a rule with the `specification violating a rule` reason, and `shop work batch run` routes that refusal back to the task's implementer to repair (at most twice in a row) instead of ending the run; `shop work ready` refuses an item whose specification with its lines laid in holds any new violation of a rule, naming the rule and the violation detail even where the violation names none of the item's groups, requirements or model lines (i1709).
+
 ## 0.83.0: a job's goal run, a slice checked end to end before it closes, and rework slices declared when a decision is superseded
 
 - A slice's run (`spec mark slice`) now checks the slice end to end through its entry use case once the bounded context that holds it delivers its transaction, running there the scenarios of the requirement ids the delivery names, and closes the slice only once they pass; a check that fails naming an item of that bounded context records a defect on the item, has a new item remedy it serving the same transaction, and ends the run with the slice open, naming the slice and the item (product r136-r141, i1697).
