@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/messaging/batch-11
 kind: batch
-status: awaiting-merge
+status: merged
 base: main
 forked_from: 2bd7229feb92f4062c21d97d922a9881e1305143
 branch: messaging/batch-11
