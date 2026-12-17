@@ -10,7 +10,8 @@ the port then writes serving the transaction. A run that ends in an error, or a 
 request (`Refused`).
 
 `CONTEXT`: the upstream use cases of a transaction found in its design-decision (i1692), each named there as
-upstream use case `<use case>` of `<context>`, as the designer is asked to write it.
+upstream use case `<use case>` of `<context>`, as the designer is asked to write it; an upstream port stubbed and a
+transaction integrated, context_integration's (i1693), as are `SHAPERS`' remedy and `MEASUREMENT`'s report.
 
 `BATCHES`: a batch opened as `work batch start` opens one (batch_start), and run by batches.run's graph as `work batch
 run` runs it (batch_graph_run's `driven`), refused when the run ends refused, failed or broken.
@@ -26,9 +27,10 @@ from types import SimpleNamespace
 from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
-DESIGN, SHAPE, FIND = "designers.design", "shapers.shape", "context.find upstream use cases"
+DESIGN, SHAPE, FIND, REMEDY = "designers.design", "shapers.shape", "context.find upstream use cases", "shapers.remedy"
 NEEDS = re.compile(r"upstream use case `(?P<use_case>[^`]+)` of `(?P<context>[^`]+)`")
-LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE), SHAPE: re.compile(r"^items:\s*(.+?)\s*$", re.MULTILINE)}
+ITEMS = re.compile(r"^items:\s*(.+?)\s*$", re.MULTILINE)
+LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE), SHAPE: ITEMS, REMEDY: ITEMS}
 AGENT_TIMEOUT = 3600
 ID = re.compile(r"^- \[(r\d+)\]", re.MULTILINE)
 
@@ -179,8 +181,17 @@ def resolution(root, ident):
     return "%s at %s" % (" ".join(held) or "no requirement", version(root))
 
 
+def _later(name):
+    """context_integration's adapter `name`, imported when the run asks it (that module imports this one)."""
+    def asked(*args, **kwargs):
+        import context_integration
+        return getattr(context_integration, name)(*args, **kwargs)
+    return asked
+
+
 DESIGNERS = SimpleNamespace(design=design)
-SHAPERS = SimpleNamespace(shape=shape)
+SHAPERS = SimpleNamespace(shape=shape, remedy=_later("remedy"))
 BATCHES = SimpleNamespace(open=open_batch, run=run_batch)
 BACKLOG = SimpleNamespace(serving=serving, resolution=resolution)
-CONTEXT = SimpleNamespace(find=find)
+CONTEXT = SimpleNamespace(find=find, stub=_later("stub"), integrate=_later("integrate"))
+MEASUREMENT = SimpleNamespace(report=_later("report"))
