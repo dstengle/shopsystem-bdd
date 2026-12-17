@@ -65,3 +65,41 @@ def held(product, ident):
 def of_job(product, job):
     """The ids of the slices of the job `job`."""
     return [ident for ident, entry in product.get("slices", {}).items() if entry.get("job") == job]
+
+
+def order_slice(product, ident, earlier):
+    """The product with `earlier` kept as an earlier slice of the slice `ident` (product r142, i1696), in its `after`;
+    refused naming the slice or the earlier slice the product does not hold, an earlier slice of another job, and one
+    that is the slice itself or comes after it already, so that a goal run of the job never waits on a ring."""
+    entry = held(product, ident)
+    if earlier not in product.get("slices", {}):
+        raise Refused("{names} %s is no slice of the product: spec slice declares one" % earlier,
+                      reason="slice outside the product", names=["parameter:earlier slice"])
+    if product["slices"][earlier].get("job") != entry.get("job"):
+        raise Refused("{names} %s is a slice of the job %s, not of %s" % (
+            earlier, product["slices"][earlier].get("job"), entry.get("job")),
+            reason="earlier slice of another job", names=["parameter:earlier slice"])
+    if earlier == ident or ident in before(product, earlier):
+        raise Refused("{names} %s comes after %s already: ordering it before would make a ring" % (earlier, ident),
+                      reason="earlier slice after the slice", names=["parameter:earlier slice"])
+    after = [*entry.get("after", []), *([] if earlier in entry.get("after", []) else [earlier])]
+    return {**product, "slices": {**product["slices"], ident: {**entry, "after": after}}}
+
+
+def before(product, ident):
+    """Every slice the slice `ident` comes after, its earlier slices and theirs, each once."""
+    found, todo = [], list(product.get("slices", {}).get(ident, {}).get("after", []))
+    while todo:
+        earlier = todo.pop(0)
+        if earlier not in found:
+            found.append(earlier)
+            todo += product.get("slices", {}).get(earlier, {}).get("after", [])
+    return found
+
+
+def waits_for(product, ident, closed=()):
+    """The earlier slices of the slice `ident` whose status is not `closed` (nor among `closed`): while there is one,
+    a goal run does not run the slice."""
+    slices = product.get("slices", {})
+    return [e for e in slices.get(ident, {}).get("after", [])
+            if e not in closed and slices.get(e, {}).get("status") != "closed"]
