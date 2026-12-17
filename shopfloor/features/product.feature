@@ -1167,6 +1167,74 @@ Feature: Product
     When the person pursues the job j1
     Then the product service completes this request
 
+  @g148 @r148
+  Scenario: A design-decision superseded has each requirement, item, use case and design-decision that cites it named
+    Given a design-decision d1
+    And a design-decision d2
+    And a requirement r1
+    And the requirement r1 cites the design-decision d2
+    And a requirement r2
+    And the requirement r2 cites the design-decision d2
+    And a requirement r3
+    And the requirement r3 does not cite the design-decision d2
+    And an item i1
+    And the item i1 cites the design-decision d2
+    And an item i2
+    And the item i2 cites the design-decision d2
+    And an item i3
+    And the item i3 does not cite the design-decision d2
+    And a use case u1
+    And the use case u1 cites the design-decision d2
+    And a use case u2
+    And the use case u2 cites the design-decision d2
+    And a use case u3
+    And the use case u3 does not cite the design-decision d2
+    And a design-decision d3
+    And the design-decision d3 cites the design-decision d2
+    And a design-decision d4
+    And the design-decision d4 cites the design-decision d2
+    And a design-decision d5
+    And the design-decision d5 does not cite the design-decision d2
+    When the person enters the design-decision d1 over the design-decision d2
+    Then the product service names the requirement r1
+    And the product service names the requirement r2
+    And the product service does not name the requirement r3
+    And the product service names the item i1
+    And the product service names the item i2
+    And the product service does not name the item i3
+    And the product service names the use case u1
+    And the product service names the use case u2
+    And the product service does not name the use case u3
+    And the product service names the design-decision d3
+    And the product service names the design-decision d4
+    And the product service does not name the design-decision d5
+
+  @g149 @r149
+  Scenario: A use case that cites a superseded design-decision has a rework slice declared under each job it serves, unmarked and open
+    Given a use case u1
+    And a job j1
+    And the use case u1 serves the job j1
+    And a design-decision d2
+    And the use case u1 cites the design-decision d2
+    And a design-decision d1
+    When the person enters the design-decision d1 over the design-decision d2
+    Then the use case u1 has the use case name u2
+    And the bounded context b1 holds the use case u1
+    And the product service sets the mark of the slice s1 to `unmarked`
+    And the slice s1 reworks the design-decision d2
+    And the slice s1 has the bounded context b1
+    And the product service declares the slice s1 with the job j1 and the use case name u2 and the bounded context b1
+    And the product service sets the status of the slice s1 to `open`
+
+  @g150 @r150
+  Scenario: A superseded design-decision that no use case cites has no slice declared, named
+    Given a design-decision d2
+    And no use case cites the design-decision d2
+    And a design-decision d1
+    When the person enters the design-decision d1 over the design-decision d2
+    Then the product service does not keep a slice
+    And the product service names the design-decision d2
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1

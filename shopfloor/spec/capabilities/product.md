@@ -8,6 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129]
+unbuilt: []
 ---
 
 # Product
@@ -345,4 +346,13 @@ graph: product.pursue
 ### [g147] A goal run of a job with no open slice ends at once
 graph: product.pursue
 - [r147] While a job has no slice whose status is `open`, when the person pursues the job, the product service shall complete the request.
+
+### [g148] A design-decision superseded has each requirement, item, use case and design-decision that cites it named
+- [r148] When the person enters a design-decision over a design-decision, the product service shall name every requirement that cites the design-decision, name every item that cites the design-decision, name every use case that cites the design-decision and name every design-decision that cites the design-decision.
+
+### [g149] A use case that cites a superseded design-decision has a rework slice declared under each job it serves, unmarked and open
+- [r149] While a use case serves a job, when the person enters a design-decision over a design-decision that the use case cites, the product service shall declare a slice that reworks the design-decision with the job and the use case name of the use case and the bounded context that holds the use case, set the mark of the slice to `unmarked` and set the status of the slice to `open`.
+
+### [g150] A superseded design-decision that no use case cites has no slice declared, named
+- [r150] When the person enters a design-decision over a design-decision that no use case cites, the product service shall not keep a slice and name the design-decision.
 

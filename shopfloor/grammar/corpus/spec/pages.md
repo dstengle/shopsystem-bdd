@@ -825,7 +825,7 @@ While an item holds a requirement and the item cites a quote, when the person op
 shall [x4: agent the person (constant), x6: service the pages service (constant)]
   while [x1: item, x2: requirement, x3: quote]
     in(x2, x1)
-    cite#3(subject: x1, object: x3)
+    cite#6(subject: x1, object: x3)
   when [x5: artifact name]
     identify#2(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)
@@ -844,7 +844,7 @@ While an item holds a requirement and the item cites a design-decision, when the
 shall [x4: agent the person (constant), x6: service the pages service (constant)]
   while [x1: item, x2: requirement, x3: design-decision]
     in(x2, x1)
-    cite#3(subject: x1, object: x3)
+    cite#6(subject: x1, object: x3)
   when [x5: artifact name]
     identify#2(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)

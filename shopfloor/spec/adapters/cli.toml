@@ -2353,6 +2353,9 @@ requirements = [
   "decisions#r29: If the person enters a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.",
   "decisions#r32: When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.",
   "decisions#r33: When the person enters a design-decision with an item, the decisions service shall keep a kept change that cites the item and keep the design-decision.",
+  "product#r148: When the person enters a design-decision over a design-decision, the product service shall name every requirement that cites the design-decision, name every item that cites the design-decision, name every use case that cites the design-decision and name every design-decision that cites the design-decision.",
+  "product#r149: While a use case serves a job, when the person enters a design-decision over a design-decision that the use case cites, the product service shall declare a slice that reworks the design-decision with the job and the use case name of the use case and the bounded context that holds the use case, set the mark of the slice to `unmarked` and set the status of the slice to `open`.",
+  "product#r150: When the person enters a design-decision over a design-decision that no use case cites, the product service shall not keep a slice and name the design-decision.",
 ]
 [operations."decisions.enter".parameters]
 title = { positional = 1 }
