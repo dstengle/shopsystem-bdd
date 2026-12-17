@@ -967,16 +967,6 @@ Feature: Product
     When the transactions service completes the request to read the state of the transaction t1
     Then the product service reads the state of the transaction t1
 
-  @g129 @r129
-  Scenario: A slice whose transaction is delivered is closed with the transaction
-    Given a transaction t1
-    And a slice s1
-    And the transaction t1 is for the slice s1
-    And the status of the transaction t1 is `delivered`
-    And the context service reads the state of the transaction t1
-    When the transactions service completes the request to read the state of the transaction t1
-    Then the product service closes the slice s1 with the transaction t1
-
   @g130 @r130
   Scenario: A slice closed ends its run
     Given a slice s1
@@ -1044,6 +1034,69 @@ Feature: Product
     Then the product service sets the mark of the slice s1 to `marked`
     And the product service runs the slice s1
     And the product service completes this request
+
+  @g136 @r136
+  Scenario: A slice whose transaction is delivered is checked end to end through its entry use case
+    Given a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the status of the transaction t1 is `delivered`
+    And the context service reads the state of the transaction t1
+    When the transactions service completes the request to read the state of the transaction t1
+    Then the product service checks the slice s1 with the transaction t1
+
+  @g137 @r137
+  Scenario: A slice that passes its check is closed with its transaction
+    Given a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the status of the transaction t1 is `delivered`
+    And the product service checks the slice s1
+    When the product service completes the request to check the slice s1
+    Then the product service closes the slice s1 with the transaction t1
+
+  @g138 @r138
+  Scenario: A slice whose check fails naming an item of its bounded context has a defect reported in the item
+    Given a slice s1
+    And the product service checks the slice s1
+    When the product service refuses the request to check the slice s1 with an item i1
+    Then the product service reports the defect d1 in the item i1
+
+  @g139 @r139
+  Scenario: An item with a defect reported by a slice's check is remedied by a new item that serves the same transaction
+    Given a defect d1
+    And an item i1
+    And the context service reports the defect d1 in the item i1
+    When the measurement service completes the request to report the defect d1 in the item i1
+    Then the product service remedies the item i1
+
+  @g140 @r140
+  Scenario: A slice whose failed check is remedied ends its run open, naming the slice and the item
+    Given an item i1
+    And the context service remedies the item i1
+    And a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the item i1 serves the transaction t1
+    And the product service runs the slice s1
+    When the shapers service completes the request to remedy the item i1
+    Then the product service refuses the request to run the slice s1
+    And the product service names the slice s1
+    And the product service names the item i1
+
+  @g141 @r141
+  Scenario: A slice whose failed check cannot be remedied ends its run open, naming the slice and the item
+    Given an item i1
+    And the context service remedies the item i1
+    And a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the item i1 serves the transaction t1
+    And the product service runs the slice s1
+    When the shapers service fails the request to remedy the item i1
+    Then the product service refuses the request to run the slice s1
+    And the product service names the slice s1
+    And the product service names the item i1
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form

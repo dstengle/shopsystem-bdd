@@ -1421,23 +1421,6 @@ shall [x2: service the transactions service (constant), x4: service the product 
     request(e2, transactions.read state, subject: x4, the state of: x1)
 ```
 
-## r129
-From: i1689 r129.
-
-```reading
-While a transaction for a slice is `delivered`, when the transactions service completes the request to read the state of the transaction, the product service shall close the slice with the transaction.
-shall [x3: service the transactions service (constant), x5: service the product service (constant)]
-  while [x1: transaction, x2: slice]
-    for(x1, x2)
-    status(x1) = `delivered`
-  when [x4: request]
-    request(x4, transactions.read state, the state of: x1)
-    complete(e1, subject: x3, object: x4)
-  response
-    request(e2, product.close slice, subject: x5, object: x2)
-    param(e2, transaction, x1)
-```
-
 ## r130
 From: i1689 r130.
 
@@ -1542,4 +1525,101 @@ shall [x1: agent the person (constant), x3: service the product service (constan
     initiates(e2, subject: x3, mark(x2) = `marked`)
     request(e3, product.run, subject: x3, object: x2)
     complete(e4, subject: x3, object: x4)
+```
+
+## r136
+Retires: r129. From: i1697 r136.
+
+```reading
+While a transaction for a slice is `delivered`, when the transactions service completes the request to read the state of the transaction, the product service shall check the slice with the transaction.
+shall [x3: service the transactions service (constant), x5: service the product service (constant)]
+  while [x1: transaction, x2: slice]
+    for(x1, x2)
+    status(x1) = `delivered`
+  when [x4: request]
+    request(x4, transactions.read state, the state of: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, product.check slice, subject: x5, object: x2)
+    param(e2, transaction, x1)
+```
+
+## r137
+From: i1697 r137.
+
+```reading
+While a transaction for a slice is `delivered`, when the product service completes the request to check the slice, the product service shall close the slice with the transaction.
+shall [x3: service the product service (constant)]
+  while [x1: transaction, x2: slice]
+    for(x1, x2)
+    status(x1) = `delivered`
+  when [x4: request]
+    request(x4, product.check slice, object: x2)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, product.close slice, subject: x3, object: x2)
+    param(e2, transaction, x1)
+```
+
+## r138
+From: i1697 r138.
+
+```reading
+If the product service refuses the request to check a slice with an item, then the product service shall report a defect in the item.
+shall [x1: service the product service (constant)]
+  if [x2: request, x3: slice, x4: item]
+    request(x2, product.check slice, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response [x5: defect]
+    request(e2, measurement.report, subject: x1, object: x5, in: x4)
+```
+
+## r139
+From: i1697 r139.
+
+```reading
+When the measurement service completes the request to report a defect in an item, the product service shall remedy the item.
+shall [x1: service the measurement service (constant), x5: service the product service (constant)]
+  when [x2: request, x3: defect, x4: item]
+    request(x2, measurement.report, object: x3, in: x4)
+    complete(e1, subject: x1, object: x2)
+  response
+    request(e2, shapers.remedy, subject: x5, object: x4)
+```
+
+## r140
+From: i1697 r140.
+
+```reading
+When the shapers service completes the request to remedy an item that serves a transaction for a slice, the product service shall refuse the request to run the slice and name the slice and the item.
+shall [x1: service the shapers service (constant), x6: service the product service (constant)]
+  when [x2: request, x3: item, x4: transaction, x5: slice]
+    for(x4, x5)
+    serve#4(subject: x3, object: x4)
+    request(x2, shapers.remedy, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x7: request]
+    request(x7, product.run, object: x5)
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x5)
+    name(e4, subject: x6, object: x3)
+```
+
+## r141
+From: i1697 r141.
+
+```reading
+If the shapers service fails the request to remedy an item that serves a transaction for a slice, then the product service shall refuse the request to run the slice and name the slice and the item.
+shall [x1: service the shapers service (constant), x6: service the product service (constant)]
+  if [x2: request, x3: item, x4: transaction, x5: slice]
+    for(x4, x5)
+    serve#4(subject: x3, object: x4)
+    request(x2, shapers.remedy, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x7: request]
+    request(x7, product.run, object: x5)
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x5)
+    name(e4, subject: x6, object: x3)
 ```
