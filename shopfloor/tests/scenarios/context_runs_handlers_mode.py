@@ -54,4 +54,4 @@ W.local("GivenK_A")(given_mode)
 W.local("WhenRuns")(runs)
 W.local("ThenDoes")(then)
 sys.modules["vocab"].handler("WhenRuns", TERM)(runs)       # claims `features vocab --check` sees
-sys.modules["vocab"].handler("ThenDoes", "set")(then)
+# `ThenDoes` `set` is claimed already by world_fallbacks' untaken fallback; the local above takes the step first.
