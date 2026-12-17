@@ -37,7 +37,7 @@ def drawn(work, shop, epic, told_epic):
     left = told_epic["to_deliver"]
     rest = '<p class="to-deliver">Still to deliver: %d item%s: %s</p>' % (
         len(left), "s" * (len(left) != 1), linked_items(work, shop, left))
-    return "\n".join((head, rest))
+    return f"{head}\n{rest}"
 
 
 def upcoming(work, shop):
