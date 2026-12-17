@@ -2515,3 +2515,19 @@ Feature: Items
     Then the backlog service returns the item i1
     And the epic e1 holds the item i1
     And the backlog service returns the epic e1
+
+  @g175 @r175
+  Scenario: An item whose specification with its lines laid in holds a violation is not readied, naming the rule and the violation detail
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a specification s1
+    And the item i1 has the specification s1
+    And a violation v1
+    And a rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the rule r1
+    And the backlog service names the violation detail v2
+    And the violation v1 has the violation detail v2

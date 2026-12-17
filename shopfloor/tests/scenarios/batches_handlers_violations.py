@@ -1,4 +1,4 @@
-"""A finish or a submit whose workspace's specification holds a violation of a rule (batches r500, reviews r37, i1706):
+"""A finish or a submit whose workspace's specification holds a violation of a rule (batches r505, reviews r37, i1706):
 "the workspace w1 has the specification s1", "the rule r1 has the violation v1" and "the specification s1 holds the
 violation v1" are a commit on the first task's branch that adds the module `ledger` (`MODULE`), whose aggregate
 `ledger` holds `entry`, an element no model declares, so the task's workspace, and the batch's with every branch
