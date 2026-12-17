@@ -343,6 +343,10 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
   a batch's driver dispatches it, and you don't start it yourself.
 - [`item-shaper`](../agents/item-shaper.md) shapes one item of a wave, its lines and its readiness, while others
   shape the wave's other items; the shaping workflow dispatches it, and you don't start it yourself.
+- [`transaction-designer`](../agents/transaction-designer.md) makes the design call for a transaction your bounded
+  context received and keeps it as a design-decision; a context's run dispatches it, and you don't start it yourself.
+- [`transaction-shaper`](../agents/transaction-shaper.md) writes, shapes and readies the items that serve that
+  transaction, from the design-decision; a context's run dispatches it, and you don't start it yourself.
 - [`pr-reviewer`](../agents/pr-reviewer.md) reviews a batch's pull request once, adversarially, and fresh each time;
   what it finds is fixed before the pull request reaches you.
 - [`architecture-reviewer`](../agents/architecture-reviewer.md) checks the code's shape against the repository's

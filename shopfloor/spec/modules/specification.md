@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/specification
 kind: module
-imports: [tracking, upgrades, execution, analysis, registry, measurement, graph-runner, transactions]
+imports: [tracking, upgrades, execution, analysis, registry, measurement, graph-runner, transactions, agents]
 ---
 
 # The specification
@@ -955,4 +955,10 @@ aggregate product
   holds: product actor; job; subdomain; bounded context; slice
 
 graph product.run
+
+service context
+  operation run(transaction)  outcomes: done → the transaction | refused
+  operation receive(transaction)  outcomes: done → the transaction
+
+graph context.run
 ```

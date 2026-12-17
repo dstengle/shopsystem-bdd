@@ -4,7 +4,7 @@ order sent, `<mailboxes>/<bounded context>/<transaction>/<n>-<type>.json`. The m
 product file: at the shop folder's top level when its shop file lists the context folder, else the context's own
 (product_store's `shop_of`), so that the shops of one repository reach each other through them alone. A message is
 written once and never changed; none is committed. A transaction's state is read off its messages in order: the
-request that opens it `open`, a response `accepted` or `countered` (its `answer`), a result `delivered` with its
+request that opens it `open`, a response `accepted` or `countered` (its `answer`, a counter's `reason`), a result `delivered` with its
 `resolution`, a notice `withdrawn` (`STATUS_OF`)."""
 import json
 from pathlib import Path
@@ -71,19 +71,21 @@ def reply(root, ident, message):
 
 
 def read(root, ident):
-    """The transaction `ident` as its thread holds it, {id, status, asker, slice, use_case, context, resolution}, else
-    None."""
+    """The transaction `ident` as its thread holds it, {id, status, asker, slice, use_case, context, reason,
+    resolution}, its reason a counter's, else None."""
     thread = threads(root).get(ident)
     if thread is None:
         return None
     messages = _messages(thread)
     first = messages[0]
     found = {"id": ident, "status": "open", "asker": first.get("from"), "slice": first.get("slice"),
-             "use_case": first.get("use_case"), "context": first.get("to"), "resolution": None}
+             "use_case": first.get("use_case"), "context": first.get("to"), "reason": None, "resolution": None}
     for message in messages[1:]:
         status = STATUS_OF.get(message.get("type"), lambda m: None)(message)
         if status:
             found["status"] = status
+        if message.get("type") == "response" and message.get("reason"):
+            found["reason"] = message.get("reason")
         if message.get("type") == "result":
             found["resolution"] = message.get("resolution")
     return found

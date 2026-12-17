@@ -38,6 +38,19 @@ command = "spec mark slice"
 [nodes."product.close slice"]
 command = "spec mark slice"
 
+# context.run: a bounded context's run of a transaction it receives (context_run, i1688), its batches opened as `work
+# batch start` opens one and each run by batches.run's own graph; it answers and delivers its transaction in its own
+# process, around those batch runs, and no command requests either alone nor starts the run yet (context.receive is
+# withheld): bound, as product.run's port requests are, to the command of the work the run holds them around
+[nodes."batches.open"]
+command = "work batch start"
+
+[nodes."transactions.answer"]
+command = "work batch run"
+
+[nodes."transactions.deliver"]
+command = "work batch run"
+
 # batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there, and the
 # read-only lookups grep, sed -n and head, nothing that writes (decision 0199)
 [nodes."implementers.build"]
@@ -60,6 +73,23 @@ permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
                  "Bash(sed -n:*)", "Bash(head:*)"]
 role = "fixer"
+
+# context.run: the agents of a transaction's run (context_ports), each run headless in the context folder; a designer
+# keeps its design call as a design-decision, a shaper writes, shapes and readies the items that serve the transaction
+# (the run then writes each serving it)
+[nodes."designers.design"]
+agent = "transaction-designer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
+                 "Bash(head:*)"]
+role = "judge"
+
+[nodes."shapers.shape"]
+agent = "transaction-shaper"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
+                 "Bash(head:*)"]
+role = "shaper"
 
 # the reviewer reads only: the same read-only lookups, and no tool that edits or writes (i1469)
 [nodes."reviews.review"]

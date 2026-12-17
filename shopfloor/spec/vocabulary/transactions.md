@@ -19,3 +19,5 @@ module: transactions
 - **countered** (adjective) → value transaction.status countered. A transaction its bounded context has answered with a counter in place of an acceptance.
 - **delivered** (adjective) → value transaction.status delivered. A transaction its bounded context has delivered with its resolution.
 - **withdrawn** (adjective) → value transaction.status withdrawn. A transaction taken back before its delivery.
+- **answer** (verb, action) → operation transactions.answer. The bounded context a transaction asks accepts the open transaction, or counters it with a reason. Forms: answers, answered. Frame: <actor> answers <transaction>.
+- **deliver** (verb, action) → operation transactions.deliver. The bounded context a transaction asks resolves the accepted transaction with its resolution, the requirement ids and the version that hold its use case. Forms: delivers, delivered. Frame: <actor> delivers <transaction>.
