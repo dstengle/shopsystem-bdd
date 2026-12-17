@@ -99,12 +99,14 @@ def _held(root):
 
 
 def _shop(root):
-    """The shop folder, the top level of the repository of `root`, when its shop file lists `root` as a context folder
-    below it; else None."""
-    top, here = layout.top_level(root), Path(root).resolve()
-    if top is None or top.resolve() == here:
-        return None
-    return top if any(folder.resolve() == here for folder in shop_layout.listed(top).values()) else None
+    """The shop folder of `root`: the nearest folder above it whose shop file lists `root` as a context folder; else
+    None. Found from the shop files alone, so no git is run (a check runs under a PATH that may hold none)."""
+    here = Path(root).resolve()
+    for top in here.parents:
+        if shop_layout.file(top).is_file() and any(
+                folder.resolve() == here for folder in shop_layout.listed(top).values()):
+            return top
+    return None
 
 
 def rel(root):
