@@ -208,7 +208,8 @@ class MailClient(panes.Panes, Folders, App):
         return Static("%s:\n%s" % (author, text), markup=False, classes="message " + author)
 
     def write(self, text):
-        """Keep the message in the conversation shown and start its answer, on its way until it lands."""
+        """Keep the message in the conversation shown and start its answer, on its way until it lands; a message
+        written while the conversation holds a question that waits answers the question instead, and starts none."""
         if self.shown is None:
             self.status("Refused: open a conversation or start one (ctrl+n) to write in it")
             return
@@ -217,6 +218,11 @@ class MailClient(panes.Panes, Folders, App):
         self.status("")
         store.add(self.root, self.shown, "person", text)
         mailboxes.deliver(self.root, self.shown)
+        if questions.waiting(self.root, self.shown):
+            questions.answer(self.root, self.shown, "person", text)
+            self.show(self.shown)
+            self.row(self.shown)
+            return
         store.set_progress(self.root, self.shown, "answering")
         self.progress[self.shown] = "answering"
         messages = self.query_one("#messages", VerticalScroll)
