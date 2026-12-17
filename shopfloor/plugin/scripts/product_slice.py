@@ -8,6 +8,8 @@ sets its status `closed` and keeps the resolution of the transaction its run ope
 `WORDS`, a job's id form), the job when it has none or one the product does not hold, the use case name when it has
 none, and the bounded context when it has none or one the product does not hold; a mark of a slice the product does
 not hold refused naming the slice. It reads and writes no file: product_use_case loads the product and keeps it."""
+import json
+
 from plumbing.shop_refused import Refused
 from product_layer import WORDS
 
@@ -37,12 +39,27 @@ def declare_slice(product, ident, job, use_case, context):
 
 
 def mark_slice(product, ident, mark):
-    """The product with the slice `ident`'s mark `mark` (`marked` or `unmarked`: product r118-r121); one the product
-    does not hold refused naming it."""
+    """The product with the slice `ident`'s mark `mark` (`marked` or `unmarked`: product r119-r121, r135); one the
+    product does not hold refused naming it."""
+    entry = held(product, ident)
+    return {**product, "slices": {**product["slices"], ident: {**entry, "mark": mark}}}
+
+
+def close_slice(product, ident, transaction):
+    """The product with the slice `ident` `closed`, keeping the resolution of the delivered `transaction` (r131); one
+    the product does not hold refused naming it."""
+    entry = held(product, ident)
+    resolution = transaction.get("resolution")
+    kept = {"resolution": resolution if isinstance(resolution, str) else json.dumps(resolution)} if resolution else {}
+    return {**product, "slices": {**product["slices"], ident: {**entry, "status": "closed", **kept}}}
+
+
+def held(product, ident):
+    """The slice `ident` of the product; one it does not hold refused naming it."""
     if ident not in product.get("slices", {}):
         raise Refused("{names} %s is no slice of the product: spec slice declares one" % ident,
                       reason="slice outside the product", names=["parameter:slice"])
-    return {**product, "slices": {**product["slices"], ident: {**product["slices"][ident], "mark": mark}}}
+    return product["slices"][ident]
 
 
 def of_job(product, job):

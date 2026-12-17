@@ -1,5 +1,5 @@
-"""Handlers of features/product.feature's slices declared, marked and unmarked (product r118-r123, i1687; decisions
-0216-0218), `local`s tried before product_handlers', taking only a step of a scenario whose When declares, marks or
+"""Handlers of features/product.feature's slices declared, marked and unmarked (product r119-r123, r134, r135, i1687,
+i1689; decisions 0216-0219), `local`s tried before product_handlers', taking only a step of a scenario whose When declares, marks or
 unmarks a slice (`ours`). The Givens are product_handlers' instances; `the mark of the slice s1 is `marked`` is kept.
 At the When the product they describe is written into the product file with the id `example.org` and committed: each
 job and each bounded context (`bounded-context/example.org/<b>`) the Givens bring in that this product holds, beside
@@ -7,21 +7,28 @@ the job `keep-notes` and the bounded context `bounded-context/example.org/notes`
 holds, a slice of `keep-notes` entered by `backlog.idea` in `notes`, with the mark a Given gives it, else `unmarked`.
 Then `spec slice` is run with the values the instances stand for: the slice's id the id the When gives it, else its
 own name; a job, a use case name and a bounded context the When gives none (and does not say it is declared without)
-the defaults above, so that only what the line says is wrong; or `spec mark slice <s>` (`spec unmark slice <s>`). The
-Thens read the kept product file: this product holding the slice, the product service keeping it (one commit of the
-product file, the slice in it with what the When gave), the job having it, its mark, and what a refusal names (an
-error exit, the value and its option). A slice the Thens name that no Given brings in (`the slice s2`, the slice of the
+the defaults above, so that only what the line says is wrong; or `spec mark slice <s>` (`spec unmark slice <s>`), a
+mark's run reading its transaction's state every 0.05 seconds while a stand-in for the bounded context asked
+(`upstream`) accepts and delivers the transaction once it is opened in the file mailbox. The Thens read the kept
+product file: this product holding the slice, the product service keeping it (one commit of the product file, the
+slice in it with what the When gave), the job having it, its mark or status, the slice run (its one transaction
+delivered, the slice closed with its resolution) and what a refusal names (an error exit, the value and its option). A slice the Thens name that no Given brings in (`the slice s2`, the slice of the
 job) is the slice the When declared."""
+import os
 import re
 import sys
+import threading
 
-P = sys.modules[next(n for n, m in list(sys.modules.items())
+import transactions_mailbox
+
+P =sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
 WHEN = re.compile(r"When the person (declares|marks|unmarks) the slice ")
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
 JOB, USE_CASE, CONTEXT = "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 OPTIONS = {"job": "--job", "use case name": "--use-case", "bounded context": "--context"}
+RESOLUTION = "notes#r1-r3 at 1.4.0"
 
 
 def ours(step):
@@ -69,7 +76,12 @@ def runs(step):
     step.context["head"] = W.init(step.repo)
     if step.term != "`spec slice`":
         w["when"] = {"id": step.names[-1]}
-        step.context["result"] = step.run("spec", *step.term.strip("`").split()[1:], step.names[-1])
+        stop = upstream(step.repo, step.names[-1]) if step.term == "`spec mark slice`" else threading.Event()
+        try:
+            step.context["result"] = step.run("spec", *step.term.strip("`").split()[1:], step.names[-1], timeout=120,
+                                              env={**os.environ, "SHOPSYSTEM_TRANSACTION_POLL": "0.05"})
+        finally:
+            stop.set()
         return None
     kinds = {P.world(step)["kinds"].get(n): n for n in step.names}
     absent = step.context.get("absent", [])
@@ -79,6 +91,23 @@ def runs(step):
     args = ["slice"] + ([] if "id" in absent else [w["when"]["id"]])
     args += [a for k, option in OPTIONS.items() if given[k] for a in (option, given[k])]
     step.context["result"] = step.run("spec", *args)
+
+
+def upstream(repo, ident):
+    """A stand-in for the bounded context a marked slice's run asks (r135): once the transaction for the slice `ident`
+    is opened in the file mailbox, it is accepted, then delivered with the resolution `RESOLUTION`; the event that
+    stops it before."""
+    stop = threading.Event()
+
+    def answer():
+        while not stop.wait(0.02):
+            found = [t for t in transactions_mailbox.threads(repo) if t.rpartition("-")[0] == ident]
+            if found:
+                transactions_mailbox.reply(repo, found[0], {"type": "response", "answer": "accepted"})
+                transactions_mailbox.reply(repo, found[0], {"type": "result", "resolution": RESOLUTION})
+                return
+    threading.Thread(target=answer, daemon=True).start()
+    return stop
 
 
 def kept(step):
@@ -112,6 +141,12 @@ def then(step):
             assert (kept(step) or {}).get(found.group(1)) == found.group(2), P.kept(step)
         if "job" in world(step)["when"]:
             assert holds(step), P.kept(step)
+    elif step.term in ("run", "runs"):      # the slice's run (r135): its transaction opened, delivered, the slice closed
+        held = [t for t in transactions_mailbox.threads(step.repo) if t.rpartition("-")[0] == world(step)["when"]["id"]]
+        assert done.returncode == 0 and len(held) == 1, (said, held)
+        assert transactions_mailbox.read(step.repo, held[0])["status"] == "delivered", held
+        assert ((kept(step) or {}).get("status"), (kept(step) or {}).get("resolution")) == ("closed", RESOLUTION), (
+            P.kept(step))
     elif step.term in ("has", "have"):
         assert (kept(step) or {}).get("job") == value(step, step.names[0]), P.kept(step)
     elif step.term == "name" and step.names:
