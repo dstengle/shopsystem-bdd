@@ -36,17 +36,23 @@ def notices(root, participant):
     return [(n, int(number)) for n, number in (line.split() for line in _lines(mailbox(root, participant) / NOTICES))]
 
 
+def hold(root, participant, conversation):
+    """Keep the conversation in the participant's mailbox, unless the mailbox holds it already."""
+    box = mailbox(root, participant)
+    box.mkdir(parents=True, exist_ok=True)
+    if str(conversation) not in held(root, participant):
+        with (box / HELD).open("a") as kept:
+            kept.write("%s\n" % conversation)
+    return box
+
+
 def deliver(root, conversation):
     """The conversation's last message was written: keep the conversation in the mailbox of every participant it is
     with and notify each of the message. The participants notified."""
     number = len(store.messages(root, conversation))
     names = store.participants(root, conversation)
     for name in names:
-        box = mailbox(root, name)
-        box.mkdir(parents=True, exist_ok=True)
-        if str(conversation) not in held(root, name):
-            with (box / HELD).open("a") as kept:
-                kept.write("%s\n" % conversation)
+        box = hold(root, name, conversation)
         with (box / NOTICES).open("a") as kept:
             kept.write("%s %d\n" % (conversation, number))
     return names

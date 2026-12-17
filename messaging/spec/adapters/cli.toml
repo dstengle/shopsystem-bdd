@@ -7,6 +7,7 @@ conversations = "scripts/conversations.py"
 transactions = "scripts/transactions.py"
 questions = "scripts/questions.py"
 notices = "scripts/notices.py"
+threads = "scripts/threads.py"
 
 [outcomes]
 done = { exit = 0, content = "stdout" }
