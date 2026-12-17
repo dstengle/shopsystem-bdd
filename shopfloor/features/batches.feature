@@ -3351,16 +3351,6 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service does not name the context package c1
 
-  @g491 @r491
-  Scenario: A ready item with no go-ahead of its own is left out of an opened batch and named
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the go-ahead of the item i1 is `withheld`
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service does not allocate the item i1
-    And the batches service names the item i1
-
   @g492 @r492
   Scenario: An item whose port outcomes were unhandled before it is allocated at the opening, with its go-ahead
     Given an item i1
@@ -3498,3 +3488,36 @@ Feature: Batches
     And a batch b1
     When the person opens the batch b1
     Then the batches service allocates the item i3
+
+  @g498 @r498
+  Scenario: A ready item with no go-ahead of its own and no accepted transaction it serves is left out of an opened batch and named
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the go-ahead of the item i1 is `withheld`
+    And the item i1 serves no transaction
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service does not allocate the item i1
+    And the batches service names the item i1
+
+  @g499 @r499
+  Scenario: A ready item that serves a transaction its bounded context has accepted is allocated to an opened batch with no go-ahead of its own
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And a transaction t1
+    And the status of the transaction t1 is `accepted`
+    And the item i1 serves the transaction t1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i1
+    And the batches service keeps the batch b2
+    And the batch b2 holds the item i1
+    And the batches service keeps the batch plan b3
+    And the batch b2 has the batch plan b3
+    And the item i1 has the task t2
+    And the task t2 has the workspace w1
+    And the batches service applies the item i1 to the specification s1
+    And the workspace w1 has the specification s1

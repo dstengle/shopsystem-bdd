@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/tracking
 kind: module
-imports: [specification, upgrades, execution, analysis, measurement]
+imports: [specification, upgrades, execution, analysis, measurement, transactions]
 ---
 
 # Work tracking
@@ -62,6 +62,7 @@ object item kind of file
   relations: has → plain title (one, optional)
   relations: has → benefit (one, optional)
   attributes: go-ahead: granted | withheld
+  relations: serves → transaction (one, optional)
 
 object backlog
 
