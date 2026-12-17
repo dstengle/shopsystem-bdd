@@ -973,7 +973,7 @@ graph product.run
 
 service context
   operation run(transaction)  outcomes: done → the transaction | refused
-  operation receive(transaction)  outcomes: done → the transaction
+  operation receive(transaction)  outcomes: done → the transaction | refused: transaction running
   operation find upstream use cases(transaction, design-decision)  outcomes: done → every transaction | failed
   operation stub upstream port(transaction)  outcomes: done → the test double
   operation integrate(transaction)  outcomes: done → the transaction | refused: item
@@ -987,4 +987,11 @@ graph product.pursue
 object earlier slice kind of slice
 
 object later slice kind of slice
+
+actor the mailbox watcher kind of agent
+
+object context run
+  attributes: status: running | ended
+  lifecycle status: running → ended
+  relations: holds → transaction (one)
 ```

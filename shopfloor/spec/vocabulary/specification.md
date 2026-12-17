@@ -578,3 +578,8 @@ module: specification
 - **cite** (verb, state) → relation use case.cites. A use case names a design-decision as one it was built on, so that superseding the design-decision finds it and declares its rework slice (decision 0219). Forms: cites, cited. Frame: <use case> cites <design-decision>.
 - **serve** (verb, state) → relation use case.serves. A use case does work toward a job of the product, the job a rework slice of the use case is declared under. Forms: serves, served. Frame: <use case> serves <job>.
 - **rework** (verb, state) → relation slice.reworks. A slice names the superseded design-decision whose rework it is, declared when the design-decision was superseded (decision 0219). Forms: reworks, reworked. Frame: <slice> reworks <design-decision>.
+- **the mailbox watcher** (proper noun) → actor the mailbox watcher. The watcher of a bounded context's mailbox, which receives each transaction that arrives in the mailbox in place of the person, so that the transaction starts its context run with no step of the person's.
+- **running** (adjective) → value context run.status running. The status a context run starts with and keeps while the context service still runs its transaction.
+- **ended** (adjective) → value context run.status ended. The context run has completed or refused the request to run its transaction.
+- **context run** (noun) → object context run. One run of the context service's graph on a transaction the bounded context receives, from receiving the transaction until the run ends. Plural: context runs.
+- **status** (attribute) → attribute context run.status. Whether a context run still runs its transaction or has ended.

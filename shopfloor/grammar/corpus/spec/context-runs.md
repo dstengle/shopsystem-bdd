@@ -180,19 +180,6 @@ shall [x1: service the transactions service (constant), x4: service the context 
     name(e3, subject: x4, object: x3)
 ```
 
-## r15
-From: i1688 r15.
-
-```reading
-When the person receives a transaction, the context service shall run the transaction and complete the request.
-shall [x1: agent the person (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x2: transaction]
-    request(e1, context.receive, subject: x1, object: x2)
-  response
-    request(e2, context.run, subject: x3, object: x2)
-    complete(e3, subject: x3, object: x4)
-```
-
 ## r16
 Retires: r4. From: i1692 r16.
 
@@ -539,4 +526,33 @@ shall [x1: service the shapers service (constant), x5: service the context servi
     request(x6, context.run, object: x4)
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
+```
+
+## r40
+Retires: r15. From: i1705 r40.
+
+```reading
+When the mailbox watcher receives a transaction, the context service shall run the transaction and complete the request.
+shall [x1: agent the mailbox watcher (constant), x3: service the context service (constant), x4: request "the request the trigger makes" (indexical)]
+  when [x2: transaction]
+    request(e1, context.receive, subject: x1, object: x2)
+  response
+    request(e2, context.run, subject: x3, object: x2)
+    complete(e3, subject: x3, object: x4)
+```
+
+## r41
+From: i1705 r41.
+
+```reading
+While a context run that holds a transaction is `running`, if the mailbox watcher receives the transaction, then the context service shall refuse the request and name the transaction.
+shall [x3: agent the mailbox watcher (constant), x4: service the context service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: context run, x2: transaction]
+    in(x2, x1)
+    status(x1) = `running`
+  if
+    request(e1, context.receive, subject: x3, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
 ```
