@@ -1,1 +1,0 @@
-- An involved slice's run (`spec mark slice <slice> --mode involved`) now puts the behaviour of its entry use case to the person as a question in a conversation, kept in the shop's file mailbox for messaging's questions service, waits for their answer, keeps it as a design-decision and then opens the slice's transaction (i1695).
