@@ -1,6 +1,6 @@
 """What the page of a batch shows beside its text (capability pages, i1625): `main(writer, head, body)`, its fields, then
 its status among the stages a batch goes through (`STAGES`) and what happens next in plain words (`NEXT`), each item of
-its tasks a link with its title, its status and the product feature it moves forward (`feature:`), and each item that
+its tasks a link with its title and its status, and each item that
 waits on the person (`needs-input`) with every question on it (`questions`), or `nothing waits on the person`
 (`NOTHING_WAITS`); its plan's text last. `writer` is the page's (spec_page_html), which notes each link it writes; what
 the page says is noted in its `told`, for `--json`."""
@@ -50,9 +50,8 @@ def stages(status):
 
 def row(writer, name, item):
     cells = (whole(writer.link(name, item)), whole(html.escape(item.shown), False),
-             '<span class="status">%s</span>' % html.escape(item.status or ""),
-             html.escape(item.fields.get("feature") or "")) if item else (
-                 whole(html.escape(name)), "no item of this name can be read", "", "")
+             '<span class="status">%s</span>' % html.escape(item.status or "")) if item else (
+                 whole(html.escape(name)), "no item of this name can be read", "")
     return "<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in cells)
 
 
@@ -73,11 +72,10 @@ def main(writer, head, body):
     status = writer.page.artifact.status
     writer.page.told.update(
         stages=list(STAGES), next=NEXT.get(status, "unknown"),
-        items=[{"name": name, "title": item and item.shown, "status": item and item.status,
-                "feature": item and item.fields.get("feature") or None} for name, item in items],
+        items=[{"name": name, "title": item and item.shown, "status": item and item.status} for name, item in items],
         waiting=[{"name": name, "questions": questions(item)} for name, item in waits],
         nothing_waits=None if waits else NOTHING_WAITS)
-    table = '<table>\n<tr><th>item</th><th>title</th><th>status</th><th>product feature</th></tr>\n%s\n</table>' % (
+    table = '<table>\n<tr><th>item</th><th>title</th><th>status</th></tr>\n%s\n</table>' % (
         "\n".join(row(writer, *each) for each in items)) if items else "<p>It holds no item.</p>"
     return "\n".join([
         writer.fields(head), "<h2>Stage</h2>", stages(status), "<h2>Items</h2>", table,

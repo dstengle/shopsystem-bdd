@@ -40,16 +40,15 @@ def text_line(text, what):
     return text
 
 
-def idea(root, title, provenance="own", note=None, feature=None):
-    """Write a new item that is `idea` and commit it (r1); adding an idea starts no work. `feature`: the product
-    feature it moves forward, a follow-up's from the item it follows up (epics r42, i1632)."""
+def idea(root, title, provenance="own", note=None):
+    """Write a new item that is `idea` and commit it (r1); adding an idea starts no work."""
     title = one_line(title, "title")
     if provenance not in PROVENANCES:
         raise Refused("the provenance %s is not one of %s" % (provenance, ", ".join(PROVENANCES)))
     sections = {"Notes": text_line(note, "note")} if note is not None else {}
     name = next_name(root)
     item = Item(name=name, ident="item/%s/%s" % (shop_files.context_path(root), name), title=title, status="idea",
-                provenance=provenance, sections=sections, feature=feature)
+                provenance=provenance, sections=sections)
     commit(root, item, "work idea: %s idea" % label(item))
     return item
 

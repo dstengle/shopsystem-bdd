@@ -27,8 +27,10 @@ flowchart LR
   question["question"]
   product -->|"holds"| job
   product -->|"holds"| bounded_context
+  product -->|"holds"| slice
   job -->|"needs"| job
   job -->|"has"| slice
+  slice -->|"has"| bounded_context
   bounded_context -->|"holds"| job
   epic -->|"has"| quote
   epic -->|"holds"| item
@@ -509,8 +511,6 @@ stateDiagram-v2
 | product | What the bounded contexts of one product id are built for, with its purpose, its actors and its jobs to be done. |
 | product actor | One who is served by the product, as `the developer`, whom each bounded context calls by a term of its own. |
 | product detail | A part of the product that this release of the product service declares nothing of, as one a later release wrote, kept as it is by each declaration. |
-| product feature | Something the product can do that a job needs, declared with its id, the jobs that need it and each use case and query it is made of by name (decisions 0206, 0209). |
-| product feature id form | The form of a product feature's id, lower-case words joined by hyphens as a job's id. |
 | product file | The file that holds the product of a shop, kept beside the shop file at the top level of the shop folder. |
 | project folder | A context folder of its own that a bounded context kept in the shop is founded in, at the top level of the repository and named in the shop file. |
 | proper noun |  |
@@ -524,7 +524,6 @@ stateDiagram-v2
 | Python file | A tracked file with a `.py` extension or a `python` shebang, tests included. |
 | Python interpreter | The Python `tools` runs the analysis tools with: the one `--python` gives, else the first of `.venv/bin/python` and `venv/bin/python` under the current directory, `$VIRTUAL_ENV/bin/python`, and, in a git worktree, `.venv/bin/python` and `venv/bin/python` of the main checkout (`<main-checkout>/.venv/bin/python`) that exists, else the one that executes `scripts/tools`. |
 | qualifier | The words after the id a ledger entry supersedes, as `(in part)`. |
-| query name | The name of one query a product feature is made of, of this bounded context or of another. |
 | question | An open point on an item, a context request, a node or a request line, or one that a bounded context's work puts to the person, with its readings and a recommended reading. |
 | queued message | A message of the person that Claude Code gives a session while the session works on a turn, kept in its transcript apart from the person's prompts. |
 | quote | A file under `.shop/quotes/` of the person's words cited by another file, with its session, its message and the messages around it. |
@@ -704,7 +703,7 @@ stateDiagram-v2
 | upstream |  |
 | upstream entry | A bullet of the `## Upstreams` of `spec/index.md`: the id of a bounded context and the GitHub repository it is hosted on, if any. |
 | use case | A single, concrete business action or workflow at a bounded context's application boundary that coordinates domain objects and ports to fulfil a user's or a system's goal: a command, which changes what the context holds by loading the aggregate, asking it for the change and saving it, its `use case <service>.<operation>:` line naming the element it adds to or removes from the aggregate that holds it, or a query, which reads it (decision 0217). |
-| use case name | The name of one use case a product feature is made of, of this bounded context or of another. |
+| use case name | The name of the use case a slice enters by, its service and operation joined by a dot, a use case of the bounded context the slice has (decision 0217). |
 | value in use | The value of a request's parameter that is another referent's value of the attribute the parameter names, as "with the title of another checklist", which a requirement that uses `param-of` says and its logical form keeps as `param(e, T, v)` beside `T(x) = v`. |
 | value order | The order of an attribute's values: the order its entry's `Order:` gives, or the order of the type its entry's `Type:` declares (a number, a time or a text). |
 | variable | A word `<name>=<value>` at the start of a test invocation, set in the environment its tests run in. |

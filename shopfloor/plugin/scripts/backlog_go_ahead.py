@@ -1,8 +1,7 @@
 """`work go-ahead <item>` and `work withdraw go-ahead <item>` (backlog.give go-ahead and backlog.withdraw go-ahead,
-i1632; items r150, r151; decision 0213): the person's own go-ahead for an item to be built, whatever product feature
-it moves forward, its file then saying `go_ahead: granted`, or `go_ahead: withheld` once it is withdrawn, one commit of
-that file. `work batch start` builds a ready item only with its go-ahead or a marked product feature it moves forward
-(batch_go_ahead).
+i1632; items r150, r151; decision 0213): the person's own go-ahead for an item to be built, its file then saying
+`go_ahead: granted`, or `go_ahead: withheld` once it is withdrawn, one commit of that file. `work batch start` builds a
+ready item only with its go-ahead (batch_go_ahead).
 
 `work withdraw` takes the item it withdraws as its first word (`work withdraw <item> --reason <text>`, backlog_cli's);
 `go-ahead` there is the subcommand that withdraws an item's go-ahead (`_WithdrawParser`), as `work answer` takes
@@ -37,8 +36,8 @@ class _WithdrawParser(argparse.ArgumentParser):
 
 def add_parsers(sub):
     """`work go-ahead <item>`, and `work withdraw` with its item's form and its subcommand `go-ahead`."""
-    sub.add_parser("go-ahead", help="give an item its own go-ahead to be built, whatever product feature it moves "
-                                    "forward").add_argument("item", help="the item, i<n>")
+    sub.add_parser("go-ahead", help="give an item its own go-ahead to be built").add_argument(
+        "item", help="the item, i<n>")
     w = sub.add_parser("withdraw", help="move an item i<n> to withdrawn; `work withdraw go-ahead`: take back the "
                                         "go-ahead of an item")
     w.__class__ = _WithdrawParser

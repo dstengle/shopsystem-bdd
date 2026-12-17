@@ -222,7 +222,7 @@ the rest of the spec, and that `shop features generate` can write the group's sc
 All three held, so the item moved to `ready`. Had one failed, `shop work ready` would have refused and named the reason.
 
 Claude doesn't ask you to approve the line: the bar is the check. Whether it is built is yours: a ready item goes
-into a batch once you give it the go-ahead (`shop work go-ahead`) or mark the product feature it moves forward. You
+into a batch once you give it the go-ahead (`shop work go-ahead`). You
 can read every line in the item file or in the pull request.
 
 ## Stop 4: the backlog

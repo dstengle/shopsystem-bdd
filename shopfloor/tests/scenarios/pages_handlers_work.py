@@ -63,8 +63,8 @@ def then_changes_nothing(step):
 
 @local("ThenPrints")
 def then_returns(step):
-    """`returns the page p1`, the status of each batch being built, the title, the status or the product feature of
-    each of its items, or `the link l1`, whose Then that follows says what it is for."""
+    """`returns the page p1`, the status of each batch being built, the title or the status of each of its
+    items, or `the link l1`, whose Then that follows says what it is for."""
     if not mine(step):
         return False
     page = work(step)
@@ -75,9 +75,6 @@ def then_returns(step):
         assert {n: i["status"] for n, i in items(page).items()} == {n: w[0] for n, w in want.items()}, (step.text, page)
     elif " the title " in step.text:
         assert {n: i["title"] for n, i in items(page).items()} == {n: B.title(n) for n in want}, (step.text, page)
-    elif " the product feature " in step.text:
-        assert {n: i["feature"] for n, i in items(page).items()} == {n: w[1] for n, w in want.items()}, (step.text, page)
-        assert any(w[1] for w in want.values()), step.text
     elif " the link " in step.text:
         assert page["links"], (step.text, page)
     else:

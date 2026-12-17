@@ -2,10 +2,10 @@
 b988), beside product_handlers.py, whose world, Givens of instances, refusal and completion they share; each a
 `work_queue_world.local` tried before its, taking only a step of a scenario whose When unassigns or drops (`ours`). The Givens are kept as relations: a bounded
 context that holds a job (assigned to it) or a product actor (mapped to `the person`), that addresses a subdomain, a
-subdomain or a product feature that serves a job, a job that needs a need, a job that has a product actor. At the When
-of `spec unassign` or `spec drop` the product they describe is written into the product file with the id `example.org`
-and committed: each job and need (a job `<j>`), each product actor (`the <p> user`), each subdomain (`<s>`, of type
-`core`), each product feature (`<f>`, made of the use case `product.declare feature`, i1611) and each bounded context
+subdomain that serves a job, a job that needs a need, a job that has a product actor, a slice that has a bounded
+context. At the When of `spec unassign` or `spec drop` the product they describe is written into the product file with
+the id `example.org` and committed: each job and need (a job `<j>`), each product actor (`the <p> user`), each
+subdomain (`<s>`, of type `core`), each slice (`<s>`, of the job `keep-notes` entered by `backlog.idea`, i1687) and each bounded context
 (`bounded-context/example.org/<b>`) the Givens bring in, with those relations; a job unassigned from
 a bounded context no Given says does not hold it is held by it (r50's world: r51's If takes precedence where it does
 not hold the job). The command is run
@@ -25,9 +25,8 @@ P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers
 W = sys.modules["shop_work_queue_world"]
 WHEN = re.compile(r"When the person (unassigns|drops) ")
 STATEMENT = "When a change is wanted, %s wants it specified, so they can build it."
-USE_CASE = "product.declare feature"     # the use case a product feature is made of (i1611)
-DROPPED = {"job": "job", "need": "job", "product actor": "actor", "subdomain": "subdomain", "bounded context": "context",
-           "product feature": "feature"}
+SLICE_JOB, USE_CASE = "keep-notes", "backlog.idea"    # the job of a slice and its entry use case (i1687)
+DROPPED = {"job": "job", "need": "job", "product actor": "actor", "subdomain": "subdomain", "bounded context": "context"}
 
 
 def ours(step):
@@ -94,9 +93,12 @@ def held(w):
                                      "needs": needs}
         if kind == "subdomain":
             product["subdomains"][name] = {"type": "core", "serves": [b for v, a, b in rels if v == "serve" and a == name]}
-        if kind == "product feature":
-            product.setdefault("features", {})[name] = {
-                "serves": [b for v, a, b in rels if v == "serve" and a == name], "use_cases": [USE_CASE], "queries": []}
+        if kind == "slice":
+            contexts = [value(w, b) for v, a, b in rels if v == "have" and a == name]
+            product.setdefault("slices", {})[name] = {"job": SLICE_JOB, "use_case": USE_CASE,
+                                                      "context": contexts[0] if contexts else "", "mark": "unmarked"}
+            product["jobs"].setdefault(SLICE_JOB, {"actors": [], "statement": STATEMENT % "the developer",
+                                                   "needs": []})
         if kind == "bounded context":
             entry = {"addresses": [b for v, a, b in rels if v == "address" and a == name]}
             jobs = [b for v, a, b in rels if v == "hold" and a == name and w["kinds"].get(b) in ("job", "need")]
@@ -138,8 +140,7 @@ def holds(step, w, owner, name):
     if owner is not None:
         entry = kept.get("contexts", {}).get(value(w, owner), {})
         return it in entry.get("jobs", []) or it in entry.get("actors", {})
-    part = {"job": "jobs", "need": "jobs", "subdomain": "subdomains", "bounded context": "contexts",
-            "product feature": "features"}.get(kind)
+    part = {"job": "jobs", "need": "jobs", "subdomain": "subdomains", "bounded context": "contexts"}.get(kind)
     return it in kept.get("actors", []) if kind == "product actor" else it in kept.get(part, {})
 
 

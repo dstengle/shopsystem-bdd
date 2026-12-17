@@ -179,7 +179,7 @@ requirements](writing-requirements.md) has more on the lines.
 
 ## 6. The session builds it
 
-A ready item is built once you give it the go-ahead (or mark the product feature it moves forward). Say "go ahead"
+A ready item is built once you give it the go-ahead. Say "go ahead"
 and the session gives the item its go-ahead, starts a batch, and tells you:
 
 ```text

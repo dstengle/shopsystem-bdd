@@ -4,8 +4,7 @@ flow` names, for each epic that is `started` in the person's rank order, each of
 `ask the person` with the question of an idea a question is on, those listed first, together (i1631, decision 0213).
 An item in no started epic, a draft or a closed one's among them, is not in the flow. `work epic follow-up "<title>"
 --from b<n>`: a follow-up a session notes while delivering an item (a bug, a review finding, a needed follow-up)
-written as an idea that moves forward the product feature the item moves forward (decision 0213), which joins the
-epic that holds the item when one does and it is not closed; each change is committed alone."""
+written as an idea, which joins the epic that holds the item when one does and it is not closed; each change is committed alone."""
 import json
 
 import backlog_items
@@ -67,11 +66,10 @@ def as_dict(steps):
 
 
 def follow_up(root, title, source):
-    """(the follow-up written as an idea, the epic it joined or None): the item it follows up named in its note, and
-    the product feature that item moves forward moved forward by the follow-up too (epics r42, i1632)."""
-    followed = backlog_items.find(root, source)
+    """(the follow-up written as an idea, the epic it joined or None): the item it follows up named in its note."""
+    backlog_items.find(root, source)        # refused when there is no such item
     holder = epic.holding(root, source)
-    item = backlog_moves.idea(root, title, note="A follow-up of %s." % source, feature=followed.feature)
+    item = backlog_moves.idea(root, title, note="A follow-up of %s." % source)
     if holder is None or holder.status == "closed":
         return item, None
     return item, epic.join(root, item.name, holder.name)

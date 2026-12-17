@@ -1,6 +1,6 @@
 """The work page of the shop (capability pages, i1623), the page of no one artifact: `opened(root)` gives each batch being
 built, one whose status is neither merged nor abandoned, a link beside its status, over each item of its tasks a link
-with its title, its status and the product feature it moves forward; or, with none, the words `no batch being built`
+with its title and its status; or, with none, the words `no batch being built`
 (`NONE`); and a link for each of the batches merged last (`LAST`), with its merge date where a commit holds its merge.
 It is made from the files when it is asked for, as every page is, and changes nothing. `ADDRESS` is its path on the
 server (spec_page_server), the query `WORK` of the front page's."""
@@ -26,7 +26,7 @@ class Work:
     title: str
     building: list = field(default_factory=list)    # each batch being built: a name, a status and its items
     merged: list = field(default_factory=list)      # the batches merged last: a name and a merge date
-    upcoming: list = field(default_factory=list)    # each started epic with its product features (spec_page_upcoming)
+    upcoming: list = field(default_factory=list)    # each started epic with its items to deliver (spec_page_upcoming)
     links: list = field(default_factory=list)
     html: str = ""
 
@@ -50,9 +50,8 @@ def titled_link(work, artifact):
 
 def row(work, name, item):
     cells = (whole(work.link(item, name)), whole(html.escape(item.shown), False),
-             '<span class="status">%s</span>' % html.escape(item.status or ""),
-             html.escape(item.fields.get("feature") or "")) if item else (
-                 whole(html.escape(name)), "no item of this name can be read", "", "")
+             '<span class="status">%s</span>' % html.escape(item.status or "")) if item else (
+                 whole(html.escape(name)), "no item of this name can be read", "")
     return "<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in cells)
 
 
@@ -62,10 +61,9 @@ def being_built(work, shop, batch):
     found = [(name, shop.readable(name)) for name in spec_page_batch.names(body)]
     items = [(name, item if item and item.kind == "item" else None) for name, item in found]
     work.building.append({"name": batch.name, "status": batch.status, "items": [
-        {"name": name, "title": item and item.shown, "status": item and item.status,
-         "feature": item and item.fields.get("feature") or None} for name, item in items]})
+        {"name": name, "title": item and item.shown, "status": item and item.status} for name, item in items]})
     head = '<h3>%s <span class="status">%s</span></h3>' % (titled_link(work, batch), html.escape(batch.status or ""))
-    table = '<table>\n<tr><th>item</th><th>title</th><th>status</th><th>product feature</th></tr>\n%s\n</table>' % (
+    table = '<table>\n<tr><th>item</th><th>title</th><th>status</th></tr>\n%s\n</table>' % (
         "\n".join(row(work, *each) for each in items)) if items else "<p>It holds no item.</p>"
     return "%s\n%s" % (head, table)
 
