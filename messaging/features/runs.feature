@@ -116,6 +116,58 @@ Feature: Runs
     And the runs service sets the status of the effect e2 to `retired`
     And the runs service does not set the status of the effect e3 to `retired`
 
+  @g11 @r11
+  Scenario: A handoff holds the first message of its conversation
+    Given a handoff h1
+    And a conversation c1
+    And the conversation c1 has the handoff h1
+    And a first message f1
+    And the conversation c1 has the first message f1
+    And a first message f2
+    And the conversation c1 has the first message f2
+    Then the handoff h1 holds the first message f1
+    And the handoff h1 holds the first message f2
+
+  @g12 @r12
+  Scenario: A handoff holds the latest turns of its conversation
+    Given a handoff h1
+    And a conversation c1
+    And the conversation c1 has the handoff h1
+    And a latest turn l1
+    And the conversation c1 has the latest turn l1
+    And a latest turn l2
+    And the conversation c1 has the latest turn l2
+    Then the handoff h1 holds the latest turn l1
+    And the handoff h1 holds the latest turn l2
+
+  @g13 @r13
+  Scenario: A handoff holds the partial work of an interrupted turn
+    Given a handoff h1
+    And a conversation c1
+    And the conversation c1 has the handoff h1
+    And a turn t1
+    And the conversation c1 holds the turn t1
+    And the status of the turn t1 is `interrupted`
+    And a turn t2
+    And the conversation c1 holds the turn t2
+    And the status of the turn t2 is `interrupted`
+    Then the turn t1 has the partial work p1
+    And the handoff h1 holds the partial work p1
+    And the turn t2 has the partial work p2
+    And the handoff h1 holds the partial work p2
+
+  @g14 @r14
+  Scenario: A handoff holds the key outcomes of its conversation
+    Given a handoff h1
+    And a conversation c1
+    And the conversation c1 has the handoff h1
+    And a key outcome k1
+    And the conversation c1 has the key outcome k1
+    And a key outcome k2
+    And the conversation c1 has the key outcome k2
+    Then the handoff h1 holds the key outcome k1
+    And the handoff h1 holds the key outcome k2
+
   @g16 @r16
   Scenario: A message a handoff references is read on demand
     Given a handoff h1
