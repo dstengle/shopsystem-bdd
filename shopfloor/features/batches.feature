@@ -2838,27 +2838,6 @@ Feature: Batches
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
 
-  @g446 @r446
-  Scenario: A ready item whose new line's scenario passes on the lay is reopened
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And the requirement r1 retires no requirement id
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a requirement id r2
-    And the requirement r1 has the requirement id r2
-    And the scenario s1 refers to the requirement id r2
-    And a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    When the person opens the batch b1
-    Then the batches service reopens the item i1
-    And the batches service names the scenario s1
-
   @g450 @r450
   Scenario: A ready item whose every line retires a requirement is not reopened when the scenario of a line that retires a requirement of another capability passes on the lay
     Given an item i1
@@ -3542,3 +3521,48 @@ Feature: Batches
     And the batches service names the rule r1
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
+
+  @g501 @r501
+  Scenario: A ready item whose new line of no graph has a scenario that passes on the lay is reopened
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And no graph declaration holds the requirement r1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    When the person opens the batch b1
+    Then the batches service reopens the item i1
+    And the batches service names the scenario s1
+
+  @g502 @r502
+  Scenario: A ready item whose new graph member line has a scenario that passes on the lay keeps its status, the line taken as built by the lay
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And a graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    When the person opens the batch b1
+    Then the batches service sets the progress of the requirement r1 to `built`
+    And the batches service names the requirement r1

@@ -68,6 +68,7 @@ been renamed or retired since.
 
 - A context's run (context.run) now finds the use cases its transaction needs of its upstream contexts in the design-decision (each named there as upstream use case `<use case>` of `<context>`, as the transaction-designer agent now writes them), opens one transaction to each upstream, and reads each until it is delivered before it shapes its own items; a counter from an upstream has the transaction designed again and its upstream use cases opened again, without the person (i1692).
 - `shop work batch done` refuses a task while the specification of its workspace violates a rule (`shop spec check`'s violations), naming each rule and the violation detail, so a graph node left unbound is caught at the task and not at submit; `shop work batch review`'s refusal of a violated rule gives the violation detail in its reason too, not the rule's code alone (i1706).
+- `shop work batch start` no longer sends a ready item back to `shaped` when the scenario of one of its new lines already passes on the lay and that line belongs to a graph (its group has a `graph:` line): the graph is compiled from its lines, so laying the line builds it. The line is taken out of `unbuilt:` in the lay commit, the opening names it as built by the lay, and the item stays in the batch. A line that belongs to no graph is still sent back, as before (i1708).
 
 ## 0.81.0: slices of a job run through transactions to the context that builds them, the product kept at the shop's top level, and the work structure drawn from the spec
 
