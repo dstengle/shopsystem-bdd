@@ -6,6 +6,7 @@ adapter = "cli"
 conversations = "scripts/conversations.py"
 transactions = "scripts/transactions.py"
 questions = "scripts/questions.py"
+notices = "scripts/notices.py"
 
 [outcomes]
 done = { exit = 0, content = "stdout" }
