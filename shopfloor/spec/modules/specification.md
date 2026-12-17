@@ -978,10 +978,11 @@ graph product.run
 
 service context
   operation run(transaction)  outcomes: done → the transaction | refused
-  operation receive(transaction)  outcomes: done → the transaction | refused: transaction running
+  operation receive(transaction, mode: involved)  outcomes: done → the transaction | refused: transaction running
   operation find upstream use cases(transaction, design-decision)  outcomes: done → every transaction | failed
   operation stub upstream port(transaction)  outcomes: done → the test double
   operation integrate(transaction)  outcomes: done → the transaction | refused: item
+  operation change mode(transaction, mode: involved | delegated) by the person  outcomes: done → the transaction
 
 graph context.run
 
