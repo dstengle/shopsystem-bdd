@@ -17,7 +17,7 @@ pull_request:
 | t1 | i11 | done | evals/batch-10-i11 |
 | t2 | i13 | done | evals/batch-10-i13 |
 | t3 | i14 | done | evals/batch-10-i14 |
-| t4 | i12 | running | evals/batch-10-i12 |
+| t4 | i12 | done | evals/batch-10-i12 |
 
 ## Plan
 
