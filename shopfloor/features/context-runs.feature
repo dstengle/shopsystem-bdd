@@ -80,18 +80,6 @@ Feature: Context runs
     When the batches service completes the request to run the batch b1
     Then the context service opens the batch b2
 
-  @g11 @r11
-  Scenario: A batch run done once every item that serves the transaction is delivered delivers the transaction with its resolution
-    Given a transaction t1
-    And the status of the transaction t1 is `accepted`
-    And an item i1
-    And the item i1 serves the transaction t1
-    And the status of the item i1 is `delivered`
-    And a batch b1
-    And the context service runs the batch b1
-    When the batches service completes the request to run the batch b1
-    Then the context service delivers the transaction t1 with the resolution r2
-
   @g12 @r12
   Scenario: A batch run refused ends the run of the transaction, naming the batch
     Given a transaction t1
@@ -188,16 +176,6 @@ Feature: Context runs
     When the transactions service completes the request to read the state of the transaction t2
     Then the context service reads the state of the transaction t2
 
-  @g22 @r22
-  Scenario: An accepted upstream transaction has its state read again
-    Given a transaction t1
-    And a transaction t2
-    And the transaction t1 needs the transaction t2
-    And the status of the transaction t2 is `accepted`
-    And the context service reads the state of the transaction t2
-    When the transactions service completes the request to read the state of the transaction t2
-    Then the context service reads the state of the transaction t2
-
   @g23 @r23
   Scenario: A countered upstream transaction has the transaction that needs it designed again
     Given a transaction t1
@@ -216,19 +194,154 @@ Feature: Context runs
     And the context service designs the transaction t4
     And the context service does not design the transaction t5
 
-  @g24 @r24
-  Scenario: A transaction has the items that serve it shaped once every upstream transaction it needs is delivered
+  @g28 @r28
+  Scenario: A batch run done once every item that serves a transaction needing no upstream transaction is delivered delivers the transaction with its resolution
+    Given a transaction t1
+    And the status of the transaction t1 is `accepted`
+    And an item i1
+    And the item i1 serves the transaction t1
+    And the status of the item i1 is `delivered`
+    And the transaction t1 needs no transaction
+    And a batch b1
+    And the context service runs the batch b1
+    When the batches service completes the request to run the batch b1
+    Then the context service delivers the transaction t1 with the resolution r2
+
+  @g29 @r29
+  Scenario: A batch run done once every item that serves a transaction needing upstream transactions is delivered has the state of each of them read
+    Given a transaction t1
+    And the status of the transaction t1 is `accepted`
+    And an item i1
+    And the item i1 serves the transaction t1
+    And the status of the item i1 is `delivered`
+    And a transaction t2
+    And the status of the transaction t2 is not `delivered`
+    And the transaction t1 needs the transaction t2
+    And a batch b1
+    And the context service runs the batch b1
+    And a transaction t3
+    And the transaction t1 needs the transaction t3
+    And a transaction t4
+    And the transaction t1 needs the transaction t4
+    And a transaction t5
+    And the transaction t1 does not need the transaction t5
+    When the batches service completes the request to run the batch b1
+    Then the context service reads the state of the transaction t3
+    And the context service reads the state of the transaction t4
+    And the context service does not read the state of the transaction t5
+
+  @g30 @r30
+  Scenario: An accepted upstream transaction of a transaction whose items are built has its state read again
+    Given a transaction t1
+    And a transaction t2
+    And the transaction t1 needs the transaction t2
+    And the status of the transaction t2 is `accepted`
+    And a test double t3
+    And the transaction t2 has the test double t3
+    And the context service reads the state of the transaction t2
+    When the transactions service completes the request to read the state of the transaction t2
+    Then the context service reads the state of the transaction t2
+
+  @g31 @r31
+  Scenario: A transaction whose items are built is integrated once every upstream transaction it needs is delivered
     Given a transaction t1
     And the transaction t1 needs no transaction
     And a transaction t2
     And the transaction t1 needs the transaction t2
+    And a test double t3
+    And the transaction t2 has the test double t3
     And the context service reads the state of the transaction t2
+    And a transaction t4
+    And the transaction t4 needs the transaction t2
+    And a transaction t5
+    And the transaction t5 needs the transaction t2
+    And a transaction t6
+    And the transaction t6 does not need the transaction t2
+    When the transactions service completes the request to read the state of the transaction t2
+    Then the context service integrates the transaction t4
+    And the context service integrates the transaction t5
+    And the context service does not integrate the transaction t6
+
+  @g32 @r32
+  Scenario: An integrated transaction is delivered with its resolution
+    Given a transaction t1
+    And the context service integrates the transaction t1
+    When the context service completes the request to integrate the transaction t1
+    Then the context service delivers the transaction t1 with the resolution r2
+
+  @g33 @r33
+  Scenario: An upstream transaction accepted or delivered before its port is stubbed has its port stubbed by a test double
+    Given a transaction t1
+    And a transaction t2
+    And the transaction t1 needs the transaction t2
+    And the status of the transaction t2 is not `open`
+    And the status of the transaction t2 is not `countered`
+    And the transaction t2 has no test double
+    And the context service reads the state of the transaction t2
+    When the transactions service completes the request to read the state of the transaction t2
+    Then the context service stubs the upstream port of the transaction t2
+
+  @g34 @r34
+  Scenario: A transaction whose every upstream port is stubbed has the items that serve it shaped from its design-decision
+    Given a transaction t1
+    And the transaction t1 needs no transaction
+    And a transaction t2
+    And the transaction t1 needs the transaction t2
+    And the context service stubs the upstream port of the transaction t2
     And a transaction t3
     And the transaction t3 needs the transaction t2
     And a transaction t4
     And the transaction t4 needs the transaction t2
-    When the transactions service completes the request to read the state of the transaction t2
+    When the context service completes the request to stub the upstream port of the transaction t2
     Then the transaction t3 has the design-decision d1
     And the context service shapes the transaction t3 with the design-decision d1
     And the transaction t4 has the design-decision d2
     And the context service shapes the transaction t4 with the design-decision d2
+
+  @g35 @r35
+  Scenario: A batch run done once every item and every upstream transaction of a transaction is delivered has the transaction integrated
+    Given a transaction t1
+    And the status of the transaction t1 is `accepted`
+    And an item i1
+    And the item i1 serves the transaction t1
+    And the status of the item i1 is `delivered`
+    And a transaction t2
+    And the transaction t1 needs the transaction t2
+    And the transaction t1 needs no transaction
+    And a batch b1
+    And the context service runs the batch b1
+    When the batches service completes the request to run the batch b1
+    Then the context service integrates the transaction t1
+
+  @g36 @r36
+  Scenario: A transaction whose integration fails naming an item has a defect reported in the item
+    Given a transaction t1
+    And the context service integrates the transaction t1
+    When the context service refuses the request to integrate the transaction t1 with an item i1
+    Then the context service reports the defect d1 in the item i1
+
+  @g37 @r37
+  Scenario: A delivered item with a defect reported by its integration is remedied by a new item that serves the same transaction
+    Given a defect d1
+    And an item i1
+    And the context service reports the defect d1 in the item i1
+    When the measurement service completes the request to report the defect d1 in the item i1
+    Then the context service remedies the item i1
+
+  @g38 @r38
+  Scenario: An item remedied has a batch opened
+    Given an item i1
+    And the context service remedies the item i1
+    When the shapers service completes the request to remedy the item i1
+    Then the context service opens the batch b1
+
+  @g39 @r39
+  Scenario: An item whose remedy fails ends the run of the transaction it serves, naming the item
+    Given an item i1
+    And the context service remedies the item i1
+    And a transaction t1
+    And the item i1 serves the transaction t1
+    And the context service runs the transaction t1
+    When the shapers service fails the request to remedy the item i1
+    Then the context service refuses the request to run the transaction t1
+    And the context service names the item i1

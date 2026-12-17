@@ -134,26 +134,6 @@ shall [x3: service the batches service (constant), x6: service the context servi
     request(e2, batches.open, subject: x6, object: x7)
 ```
 
-## r11
-From: i1688 r11.
-
-```reading
-While a transaction is `accepted` and the status of every item that serves the transaction is `delivered`, when the batches service completes the request to run a batch, the context service shall deliver the transaction with a resolution.
-shall [x3: service the batches service (constant), x6: service the context service (constant)]
-  while [x1: transaction]
-    status(x1) = `accepted`
-    every [x2: item]
-      serve#4(subject: x2, object: x1)
-      scope
-        status(x2) = `delivered`
-  when [x4: request, x5: batch]
-    request(x4, batches.run, object: x5)
-    complete(e1, subject: x3, object: x4)
-  response [x7: resolution]
-    request(e2, transactions.deliver, subject: x6, object: x1)
-    param(e2, resolution, x7)
-```
-
 ## r12
 From: i1688 r12.
 
@@ -312,22 +292,6 @@ shall [x3: service the transactions service (constant), x5: service the context 
     request(e2, transactions.read state, subject: x5, the state of: x2)
 ```
 
-## r22
-From: i1692 r22.
-
-```reading
-While a transaction needs a transaction and the transaction is `accepted`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
-shall [x3: service the transactions service (constant), x5: service the context service (constant)]
-  while [x1: transaction, x2: transaction]
-    need#2(subject: x1, object: x2)
-    status(x2) = `accepted`
-  when [x4: request]
-    request(x4, transactions.read state, the state of: x2)
-    complete(e1, subject: x3, object: x4)
-  response
-    request(e2, transactions.read state, subject: x5, the state of: x2)
-```
-
 ## r23
 From: i1692 r23.
 
@@ -347,26 +311,232 @@ shall [x3: service the transactions service (constant), x5: service the context 
         request(e2, designers.design, subject: x5, object: x6)
 ```
 
-## r24
-From: i1692 r24.
+## r28
+Retires: r11. From: i1693 r28.
 
 ```reading
-While a transaction needs no transaction whose status is not `delivered` and the transaction needs a transaction, when the transactions service completes the request to read the state of the transaction, the context service shall shape every transaction that needs the transaction with the design-decision of the transaction.
+While a transaction is `accepted` and the status of every item that serves the transaction is `delivered` and the transaction needs no transaction, when the batches service completes the request to run a batch, the context service shall deliver the transaction with a resolution.
+shall [x4: service the batches service (constant), x7: service the context service (constant)]
+  while [x1: transaction]
+    status(x1) = `accepted`
+    every [x2: item]
+      serve#4(subject: x2, object: x1)
+      scope
+        status(x2) = `delivered`
+    not [x3: transaction]
+      need#2(subject: x1, object: x3)
+  when [x5: request, x6: batch]
+    request(x5, batches.run, object: x6)
+    complete(e1, subject: x4, object: x5)
+  response [x8: resolution]
+    request(e2, transactions.deliver, subject: x7, object: x1)
+    param(e2, resolution, x8)
+```
+
+## r29
+From: i1693 r29.
+
+```reading
+While a transaction is `accepted` and the status of every item that serves the transaction is `delivered` and the transaction needs at least one transaction whose status is not `delivered`, when the batches service completes the request to run a batch, the context service shall read the state of every transaction that the transaction needs.
+shall [x4: service the batches service (constant), x7: service the context service (constant)]
+  while [x1: transaction]
+    status(x1) = `accepted`
+    every [x2: item]
+      serve#4(subject: x2, object: x1)
+      scope
+        status(x2) = `delivered`
+    count at least 1 [x3: transaction]
+      not
+        status(x3) = `delivered`
+      scope
+        need#2(subject: x1, object: x3)
+  when [x5: request, x6: batch]
+    request(x5, batches.run, object: x6)
+    complete(e1, subject: x4, object: x5)
+  response
+    every [x8: transaction]
+      need#2(subject: x1, object: x8)
+      scope
+        request(e2, transactions.read state, subject: x7, the state of: x8)
+```
+
+## r30
+Retires: r22. From: i1693 r30.
+
+```reading
+While a transaction needs a transaction and the transaction is `accepted` and the transaction has a test double, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
 shall [x4: service the transactions service (constant), x6: service the context service (constant)]
-  while [x1: transaction, x3: transaction]
+  while [x1: transaction, x2: transaction, x3: test double]
+    need#2(subject: x1, object: x2)
+    status(x2) = `accepted`
+    of(x3, x2)
+  when [x5: request]
+    request(x5, transactions.read state, the state of: x2)
+    complete(e1, subject: x4, object: x5)
+  response
+    request(e2, transactions.read state, subject: x6, the state of: x2)
+```
+
+## r31
+Retires: r24. From: i1693 r31.
+
+```reading
+While a transaction needs no transaction whose status is not `delivered` and the transaction needs a transaction and the transaction has a test double, when the transactions service completes the request to read the state of the transaction, the context service shall integrate every transaction that needs the transaction.
+shall [x5: service the transactions service (constant), x7: service the context service (constant)]
+  while [x1: transaction, x3: transaction, x4: test double]
     not [x2: transaction]
       not
         status(x2) = `delivered`
       need#2(subject: x1, object: x2)
     need#2(subject: x1, object: x3)
+    of(x4, x3)
+  when [x6: request]
+    request(x6, transactions.read state, the state of: x3)
+    complete(e1, subject: x5, object: x6)
+  response
+    every [x8: transaction]
+      need#2(subject: x8, object: x3)
+      scope
+        request(e2, context.integrate, subject: x7, object: x8)
+```
+
+## r32
+From: i1693 r32.
+
+```reading
+When the context service completes the request to integrate a transaction, the context service shall deliver the transaction with a resolution.
+shall [x1: service the context service (constant)]
+  when [x2: request, x3: transaction]
+    request(x2, context.integrate, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x4: resolution]
+    request(e2, transactions.deliver, subject: x1, object: x3)
+    param(e2, resolution, x4)
+```
+
+## r33
+From: i1693 r33.
+
+```reading
+While a transaction needs a transaction and the status of the transaction is not `open` and the status of the transaction is not `countered` and the transaction has no test double, when the transactions service completes the request to read the state of the transaction, the context service shall stub the upstream port of the transaction.
+shall [x4: service the transactions service (constant), x6: service the context service (constant)]
+  while [x1: transaction, x2: transaction]
+    need#2(subject: x1, object: x2)
+    not
+      status(x2) = `open`
+    not
+      status(x2) = `countered`
+    not [x3: test double]
+      of(x3, x2)
   when [x5: request]
-    request(x5, transactions.read state, the state of: x3)
+    request(x5, transactions.read state, the state of: x2)
     complete(e1, subject: x4, object: x5)
   response
+    request(e2, context.stub upstream port, subject: x6, the upstream port of: x2)
+```
+
+## r34
+From: i1693 r34.
+
+```reading
+While a transaction needs no transaction that has no test double and the transaction needs a transaction, when the context service completes the request to stub the upstream port of the transaction, the context service shall shape every transaction that needs the transaction with the design-decision of the transaction.
+shall [x5: service the context service (constant)]
+  while [x1: transaction, x4: transaction]
+    not [x2: transaction]
+      not [x3: test double]
+        of(x3, x2)
+      need#2(subject: x1, object: x2)
+    need#2(subject: x1, object: x4)
+  when [x6: request]
+    request(x6, context.stub upstream port, the upstream port of: x4)
+    complete(e1, subject: x5, object: x6)
+  response
     every [x7: transaction]
-      need#2(subject: x7, object: x3)
+      need#2(subject: x7, object: x4)
       scope [x8: design-decision]
         of(x8, x7)
-        request(e2, shapers.shape, subject: x6, object: x7)
+        request(e2, shapers.shape, subject: x5, object: x7)
         param(e2, design-decision, x8)
+```
+
+## r35
+From: i1693 r35.
+
+```reading
+While a transaction is `accepted` and the status of every item that serves the transaction is `delivered` and the transaction needs at least one transaction and the transaction needs no transaction whose status is not `delivered`, when the batches service completes the request to run a batch, the context service shall integrate the transaction.
+shall [x5: service the batches service (constant), x8: service the context service (constant)]
+  while [x1: transaction]
+    status(x1) = `accepted`
+    every [x2: item]
+      serve#4(subject: x2, object: x1)
+      scope
+        status(x2) = `delivered`
+    count at least 1 [x3: transaction]
+      scope
+        need#2(subject: x1, object: x3)
+    not [x4: transaction]
+      not
+        status(x4) = `delivered`
+      need#2(subject: x1, object: x4)
+  when [x6: request, x7: batch]
+    request(x6, batches.run, object: x7)
+    complete(e1, subject: x5, object: x6)
+  response
+    request(e2, context.integrate, subject: x8, object: x1)
+```
+
+## r36
+From: i1693 r36.
+
+```reading
+If the context service refuses the request to integrate a transaction with an item, then the context service shall report a defect in the item.
+shall [x1: service the context service (constant)]
+  if [x2: request, x3: transaction, x4: item]
+    request(x2, context.integrate, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response [x5: defect]
+    request(e2, measurement.report, subject: x1, object: x5, in: x4)
+```
+
+## r37
+From: i1693 r37.
+
+```reading
+When the measurement service completes the request to report a defect in an item, the context service shall remedy the item.
+shall [x1: service the measurement service (constant), x5: service the context service (constant)]
+  when [x2: request, x3: defect, x4: item]
+    request(x2, measurement.report, object: x3, in: x4)
+    complete(e1, subject: x1, object: x2)
+  response
+    request(e2, shapers.remedy, subject: x5, object: x4)
+```
+
+## r38
+From: i1693 r38.
+
+```reading
+When the shapers service completes the request to remedy an item, the context service shall open a batch.
+shall [x1: service the shapers service (constant), x4: service the context service (constant)]
+  when [x2: request, x3: item]
+    request(x2, shapers.remedy, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x5: batch]
+    request(e2, batches.open, subject: x4, object: x5)
+```
+
+## r39
+From: i1693 r39.
+
+```reading
+If the shapers service fails the request to remedy an item that serves a transaction, then the context service shall refuse the request to run the transaction and name the item.
+shall [x1: service the shapers service (constant), x5: service the context service (constant)]
+  if [x2: request, x3: item, x4: transaction]
+    serve#4(subject: x3, object: x4)
+    request(x2, shapers.remedy, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x6: request]
+    request(x6, context.run, object: x4)
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
 ```

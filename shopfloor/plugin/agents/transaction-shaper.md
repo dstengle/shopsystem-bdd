@@ -1,6 +1,6 @@
 ---
 name: transaction-shaper
-description: Writes, shapes and readies the items that serve a transaction a bounded context received, from the design-decision its designer kept, touching those items only. Replies with the items it readied. Dispatched by a context's run (context.run, context_run) for the transaction it received; not for general use.
+description: Writes, shapes and readies the items that serve a transaction a bounded context received, from the design-decision its designer kept, or the item that remedies a delivered item whose integration failed, touching those items only. Replies with the items it readied. Dispatched by a context's run (context.run, context_run) for the transaction it received; not for general use.
 tools: Read, Glob, Grep, Bash
 model: opus
 ---
@@ -18,6 +18,12 @@ Read the design-decision (under `<spec>/decisions/`) and what the specification 
 1. Write it: `python3 <scripts>/shop work idea "<title>" --note "<what it builds, citing the transaction and the design-decision>"`, which prints its number `i<n>`.
 2. Refine it with what the design-decision says of it: `python3 <scripts>/shop work refine i<n> --note "<the context its lines rest on>"`.
 3. Shape it: `python3 <scripts>/shop work shape i<n>`, then follow the shaping-items skill, steps 2-4, on it: its model lines, relations and vocabulary entries, then its lines (or `shop work chore` when nothing a scenario checks), then `shop work rate` when it has no rating, then `shop work ready`. Read raising-a-request's "Writing a line in grammar 4" before the first line.
+
+## A remedy
+
+When your prompt names instead a delivered item whose integration against the delivered upstreams failed (shapers.remedy), write one item, as steps 1-3 say, that fixes the defect the integration found in it, serving the same transaction: its note cites the transaction, the delivered item and the defect (the newest defect written against it, `kind: defect` and `item: <the item>`, in the folder of the batch that delivered it). Leave the delivered item as it is: never reopen or edit it. The run writes the item you name as serving the transaction and builds it.
+
+## Your reply
 
 End your reply with the line `items: <item>, ...`, each item you readied, by its number. When you cannot ready them without the person, because the design-decision and the specification leave open something that changes what is built, or `shop work ready` refuses for a reason only they can settle, send each item you wrote back with `python3 <scripts>/shop work send-back i<n> --question "<your one question>"`, say so and give no such line: the run ends, naming the transaction.
 

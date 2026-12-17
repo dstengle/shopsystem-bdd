@@ -21,4 +21,5 @@ service designers
 
 service shapers
   operation shape(transaction, design-decision)  outcomes: done → every item | failed
+  operation remedy(item)  outcomes: done → the item | failed
 ```

@@ -963,6 +963,8 @@ service context
   operation run(transaction)  outcomes: done → the transaction | refused
   operation receive(transaction)  outcomes: done → the transaction
   operation find upstream use cases(transaction, design-decision)  outcomes: done → every transaction | failed
+  operation stub upstream port(transaction)  outcomes: done → the test double
+  operation integrate(transaction)  outcomes: done → the transaction | refused: item
 
 graph context.run
 

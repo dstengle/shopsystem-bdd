@@ -671,6 +671,7 @@ stateDiagram-v2
 | term table | The table of a work structure that gives each term of the vocabulary whose part of speech is noun, with the sentence that says what it means. |
 | Terms |  |
 | test | One test of the repository's suite, a scenario's or a script's, by its pytest id. |
+| test double | What stands in for an upstream context's port in a bounded context's build, drawn from the contract of the transaction the upstream accepted, until the upstream delivers it (decision 0219). |
 | test invocation | What runs the tests of a task or of a batch, a program with its arguments: the setting `[batch] tests` of a settings file, or what the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. |
 | test module | A Python file under the directory `--tests` names (default `tests`), with its bindings. |
 | test run | One run of the tests of a batch when `work` finishes a task of the batch or submits the batch. |
