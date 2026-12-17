@@ -165,21 +165,6 @@ shall [x1: service the transactions service (constant), x4: service the context 
     name(e3, subject: x4, object: x3)
 ```
 
-## r16
-Retires: r4. From: i1692 r16.
-
-```reading
-When the designers service completes the request to design a transaction and returns a design-decision, the context service shall find the upstream use cases of the transaction with the design-decision.
-shall [x1: service the designers service (constant), x5: service the context service (constant)]
-  when [x2: request, x3: transaction, x4: design-decision]
-    request(x2, designers.design, object: x3)
-    complete(e1, subject: x1, object: x2)
-    result(x2, x4)
-  response
-    request(e2, context.find upstream use cases, subject: x5, the upstream use cases of: x3)
-    param(e2, design-decision, x4)
-```
-
 ## r17
 From: i1692 r17.
 
@@ -587,18 +572,79 @@ shall [x1: agent the person (constant), x3: service the context service (constan
     complete(e3, subject: x3, object: x4)
 ```
 
-## r46
-Retires: r2. From: i1716 r46.
+## r47
+Retires: r46. From: i1720 r47.
 
 ```reading
-While a transaction is `accepted` and the transaction is `delegated`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
+While a transaction is `accepted`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
 shall [x2: service the transactions service (constant), x4: service the context service (constant)]
   while [x1: transaction]
     status(x1) = `accepted`
-    mode(x1) = `delegated`
   when [x3: request]
     request(x3, transactions.answer, object: x1)
     complete(e1, subject: x2, object: x3)
   response
     request(e2, designers.design, subject: x4, object: x1)
+```
+
+## r48
+From: i1720 r48.
+
+```reading
+When the designers service completes the request to design a transaction and returns a design-decision, the context service shall tell the person about the transaction.
+shall [x1: service the designers service (constant), x5: service the context service (constant)]
+  when [x2: request, x3: transaction, x4: design-decision]
+    request(x2, designers.design, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response
+    request(e2, questions.tell about transaction, subject: x5, the person about: x3)
+```
+
+## r49
+From: i1720 r49.
+
+```reading
+If the designers service completes the request to design a transaction and returns a design-decision that names an external dependency that the bounded context of the transaction does not hold, then the context service shall ask the person about the transaction.
+shall [x1: service the designers service (constant), x7: service the context service (constant)]
+  if [x2: request, x3: transaction, x4: design-decision, x5: external dependency, x6: bounded context]
+    request(x2, designers.design, object: x3)
+    complete(e1, subject: x1, object: x2)
+    of(x6, x3)
+    not
+      in(x5, x6)
+    name#2(subject: x4, object: x5)
+    result(x2, x4)
+  response
+    request(e2, questions.ask about transaction, subject: x7, the person about: x3)
+```
+
+## r50
+From: i1720 r50.
+
+```reading
+When the questions service completes the request to ask the person about a transaction and returns a design-decision, the context service shall find the upstream use cases of the transaction with the design-decision.
+shall [x1: service the questions service (constant), x5: service the context service (constant)]
+  when [x2: request, x3: transaction, x4: design-decision]
+    request(x2, questions.ask about transaction, the person about: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response
+    request(e2, context.find upstream use cases, subject: x5, the upstream use cases of: x3)
+    param(e2, design-decision, x4)
+```
+
+## r51
+Retires: r16. From: i1720 r51.
+
+```reading
+When the questions service completes the request to tell the person about a transaction, the context service shall find the upstream use cases of the transaction with the design-decision of the transaction.
+shall [x1: service the questions service (constant), x4: service the context service (constant)]
+  when [x2: request, x3: transaction]
+    request(x2, questions.tell about transaction, the person about: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x5: design-decision]
+    of(x5, x3)
+    request(e2, context.find upstream use cases, subject: x4, the upstream use cases of: x3)
+    param(e2, design-decision, x5)
 ```

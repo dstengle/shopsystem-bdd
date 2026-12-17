@@ -31,4 +31,6 @@ object test double
 
 service questions
   operation ask about slice(slice)  outcomes: done → the design-decision
+  operation ask about transaction(transaction)  outcomes: done → the design-decision
+  operation tell about transaction(transaction)  outcomes: done
 ```

@@ -100,13 +100,6 @@ Feature: Context runs
     Then the context service refuses the request to run the transaction t1
     And the context service names the transaction t1
 
-  @g16 @r16
-  Scenario: A designed transaction has the use cases it needs of its upstream contexts found from its design-decision
-    Given a transaction t1
-    And the context service designs the transaction t1
-    When the designers service completes the request to design the transaction t1 and returns a design-decision d1
-    Then the context service finds the upstream use cases of the transaction t1 with the design-decision d1
-
   @g17 @r17
   Scenario: A transaction whose upstream use cases cannot be found ends its run, named
     Given a transaction t1
@@ -371,11 +364,45 @@ Feature: Context runs
     Then the context service sets the mode of the transaction t1 to `delegated`
     And the context service completes this request
 
-  @g46 @r46
-  Scenario: An accepted delegated transaction has its technical design made and kept as a design-decision
+  @g47 @r47
+  Scenario: An accepted transaction, involved or delegated, has its technical design made and kept as a design-decision
     Given a transaction t1
     And the status of the transaction t1 is `accepted`
-    And the mode of the transaction t1 is `delegated`
     And the context service answers the transaction t1
     When the transactions service completes the request to answer the transaction t1
     Then the context service designs the transaction t1
+
+  @g48 @r48
+  Scenario: A designed transaction has its design-decision shown to the person without waiting
+    Given a transaction t1
+    And the context service designs the transaction t1
+    When the designers service completes the request to design the transaction t1 and returns a design-decision d1
+    Then the context service tells the person about the transaction t1
+
+  @g49 @r49
+  Scenario: A design-decision that names an external dependency its bounded context does not hold is put to the person, in a delegated run too
+    Given a transaction t1
+    And the context service designs the transaction t1
+    And a bounded context b1
+    And the transaction t1 has the bounded context b1
+    And an external dependency e1
+    And the bounded context b1 does not hold the external dependency e1
+    And a design-decision d1
+    And the design-decision d1 names the external dependency e1
+    When the designers service completes the request to design the transaction t1 and returns the design-decision d1
+    Then the context service asks the person about the transaction t1
+
+  @g50 @r50
+  Scenario: A transaction whose design the person answered has its upstream use cases found from their design-decision
+    Given a transaction t1
+    And the context service asks the person about the transaction t1
+    When the questions service completes the request to ask the person about the transaction t1 and returns a design-decision d1
+    Then the context service finds the upstream use cases of the transaction t1 with the design-decision d1
+
+  @g51 @r51
+  Scenario: A transaction whose design-decision the person was told of has the use cases it needs of its upstream contexts found from it
+    Given a transaction t1
+    And the context service tells the person about the transaction t1
+    When the questions service completes the request to tell the person about the transaction t1
+    Then the transaction t1 has the design-decision d1
+    And the context service finds the upstream use cases of the transaction t1 with the design-decision d1
