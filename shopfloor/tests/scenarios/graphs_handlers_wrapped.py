@@ -10,14 +10,13 @@ entry node (`mine`), and passes on every other to graphs_handlers_targets' and g
 import json
 import sys
 
-from plumbing import layout, toml_edit
+from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
 G = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("graphs_handlers.py"))]
 POOL = ["notes.add", "notes.file", "notes.archive", "notes.label", "notes.list"]
 FENCE = "```model\n"
-ROLE, GIVEN = "fixer", {"agent model": "haiku", "agent effort": "max"}     # what the settings give the node's role
 
 
 def steps(step):
@@ -117,20 +116,23 @@ def routes(step, w, langgraph=False):
 
 
 def nodes(step, entry):
-    """The langgraph target's graph adapter contract: each notes operation but the entry bound to a script command, one
-    a Given's node binding with an agent role is for to a plugin agent of that role, which the settings file gives the
-    agent model or the agent effort the Givens say (r79, r80)."""
+    """The langgraph target's graph adapter contract: each notes operation but the entry bound to a script command, the
+    one a Given's node binding is for to the plugin agent graphs_handlers_settled's `binding` gives it, with the
+    settings file its `settings` writes (r85-r94)."""
     w, lay = G.world(step), layout.located(step.repo)
-    agents = [w["bound"][o] for s, o in facts(w, "for", "operation") if any(b == s for b, _ in facts(
-        w, "has", "agent role"))]
+    agents = S().binding(step) if "node binding" in w["kinds"].values() else {}
     (lay.adapter_contracts / "graph.toml").write_text("".join(
-        '[nodes."%s"]\n%s' % (op, 'agent = "batch-implementer"\nrole = "%s"\n' % ROLE if op in agents else
-                              'command = "notes %s"\n' % op.split(".")[1]) for op in POOL if op != entry))
-    given = {key: GIVEN[key] for s, o in facts(w, "has") for key in GIVEN if w["kinds"].get(o) == key}
-    if given:
+        '[nodes."%s"]\n%s' % (op, agents.get(op) or 'command = "notes %s"\n' % op.split(".")[1])
+        for op in POOL if op != entry))
+    if agents:
+        [op] = agents
         lay.delivery.parent.mkdir(parents=True, exist_ok=True)
-        lay.delivery.write_text("[agents]\n%s = %s\n" % (ROLE, toml_edit.literal(
-            {key.split()[1]: value for key, value in given.items()})))
+        lay.delivery.write_text(S().settings(step, op, next(x for x in POOL if x not in (op, entry))))
+
+
+def S():
+    return sys.modules[next(n for n, m in list(sys.modules.items()) if n.startswith("shop_handlers_")
+                            and getattr(m, "__file__", "").endswith("graphs_handlers_settled.py"))]
 
 
 @W.local("WhenRuns")
@@ -189,23 +191,11 @@ def names(w, name):
     return value in named(w)
 
 
-def holds_none(step, kind):
-    """`the graph g2 holds no agent model`: the node of the agent role's binding is in the graph, and no node of it
-    names an agent model (an agent effort), by its key or by the one the settings file gives the role (r79, r80)."""
-    held = G.graph(step)["nodes"]
-    assert [n for n in held if n.get("role") == ROLE], held
-    assert not [n for n in held if {kind, kind.split()[1]} & set(n) or GIVEN[kind] in n.values()], held
-
-
 @W.local("ThenDoes")
 def wrapped_then(step):
     if not mine(step):
         return False
     w = G.world(step)
-    none = next((k for k in GIVEN if step.term == "holds" and step.text.endswith(" holds no %s" % k)), None)
-    if none:
-        holds_none(step, none)
-        return None
     subject = step.names[0] if step.names else None
     if step.subject.startswith("the entry node"):       # the entry node e1 holds the operation outcome o2
         entry(step)

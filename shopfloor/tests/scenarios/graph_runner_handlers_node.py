@@ -10,6 +10,7 @@ kept (the settings file's), and the request completed (`done`, no route call mad
 import json
 import sys
 
+import agent_models
 import langgraph_log
 import langgraph_target
 from plumbing import layout, toml_edit
@@ -29,10 +30,17 @@ def alone(step):
 @W.local("WhenRequests")
 def runs(step):
     """The specification service runs the graph node g1 for the request r1: the graph program run with `--node` for
-    the agent's node and the request's note."""
+    the agent's node and the request's note; a graph node the Givens say has things holding each (graph_runner_graphs'
+    `held`, r40-r46), else the r39 node, settled from the settings file as a compile settles it."""
     if not alone(step):
         return False
-    w, lay = X.world(step), layout.located(step.repo)
+    w = X.world(step)
+    if X.facts(w, "has", of="graph node"):
+        w["bound"].update({n: {"note": P.NOTE} for n, k in w["kinds"].items() if k == "request"})
+        table = P.ending({"%s -" % X.ENTRY: {"requests": [{"operation": P.FIRST}]}}, P.FIRST)
+        X.run(step, X.graph([P.held(step, w)]), table, {"note": P.NOTE}, node=P.FIRST)
+        return None
+    lay = layout.located(step.repo)
     lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
     (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
         '[nodes."%s"]\nagent = "%s"\nrole = "%s"\n' % (P.FIRST, P.FIRST, P.ROLE))
@@ -47,7 +55,8 @@ def runs(step):
     w["agents"] = {P.FIRST: ["done", 0.01]}
     w["bound"].update({n: P.FIRST for n, k in w["kinds"].items() if k == "graph node"})
     w["bound"].update({n: {"note": P.NOTE} for n, k in w["kinds"].items() if k == "request"})
-    X.run(step, X.graph([node, X.script(P.REACHED)]), table, {"note": P.NOTE}, node=P.FIRST)
+    graph = langgraph_target.settled(X.graph([node, X.script(P.REACHED)]), agent_models.read(step.repo))
+    X.run(step, graph, table, {"note": P.NOTE}, node=P.FIRST)
     return None
 
 
@@ -70,6 +79,9 @@ def ran_then(step):
     ran, of = w["ran"], X.kind(w, step, step.names[-1]) if step.names else None
     if step.term in X.keeps() and of == "run log":
         assert logged(step), ran
+    elif step.term in X.keeps() and of == "node run":     # r40-r46: the one node run, of the node run alone
+        assert not ran.get("errors") and [r["node"] for r in ran.get("runs") or []] == [P.FIRST], ran
+        w["bound"][step.names[-1]] = P.FIRST
     elif step.term in X.keeps() and of in RAN_ON:
         [run] = ran.get("runs") or [None]
         assert run and run[RAN_ON[of]] == P.GIVEN[RAN_ON[of]], (step.text, ran)

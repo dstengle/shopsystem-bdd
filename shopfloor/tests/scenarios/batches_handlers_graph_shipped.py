@@ -6,7 +6,9 @@ programs, with no plugin in the repository. The graph the plugin ships is the on
 import json
 import sys
 
+import agent_models
 import domain_model
+import langgraph_target
 from plumbing import layout, plugin_home
 
 G = next(m for m in list(sys.modules.values())
@@ -40,13 +42,15 @@ def given_graph(step):
 @G.first("ThenDoes", "has")
 def has_run(step):
     """`the shipped graph s1 has the graph run g1`: the run names it, and the program run holds the nodes, the route
-    and the things taken of the graph the plugin ships, none compiled. It took the batch by the plugin's own programs
-    to the end the stand-in agents give it: a building one refused for its failed build, one in review done."""
+    and the things taken of the graph the plugin ships, none compiled, its agent nodes settled by the repository's
+    settings file (i1724). It took the batch by the plugin's own programs to the end the stand-in agents give it: a
+    building one refused for its failed build, one in review done."""
     if not G.mine(step) or step.names[0] != "s1":
         return False
     [ran], program = G._runs(step), G._graph(step)
     assert "compiled graph" not in ran and ran["shipped graph"] == program.name, (step.text, ran)
-    held = json.dumps(json.loads(plugin_home.graph(OPERATION).read_text()))
+    held = json.dumps(langgraph_target.settled(json.loads(plugin_home.graph(OPERATION).read_text()),
+                                               agent_models.read(step.repo)))
     assert "GRAPH = json.loads(%r)\n" % held in program.read_text(), step.text
     ended = ("done", None) if G.world(step)["status"] == "in-review" else ("refused", G.FAILURE)
     assert (ran["outcome"], ran.get("reason")) == ended, (step.text, ran)

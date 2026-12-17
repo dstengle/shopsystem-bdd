@@ -102,7 +102,7 @@ for _template, _term in (("ThenDoes", "holds"), ("ThenDoes", "set"),
                          ("GivenK", "given block"), ("GivenK", "bar check"),
                          ("GivenK", "step"), ("GivenK", "rule"), ("GivenK", "requirement id"),
                          ("GivenK", "universal condition id"),
-                         ("ThenK_A", "agent model")):     # graph-runner's local takes it (r30)
+                         ("ThenK_A", "agent model")):     # graphs' local takes it (r89)
     handler(_template, _term)(untaken)
 
 
