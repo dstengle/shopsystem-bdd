@@ -20,7 +20,7 @@ REQUIREMENTS = "### notes\n\n#### [g1] A note\n- [r1] When ...\n- [r2] If ...\n\
 
 
 def replying(text, code=0, error=False, calls=None):
-    def run(args, **kw):
+    def run(args, **_kw):
         if calls is not None:
             calls.append(args)
         return types.SimpleNamespace(stdout=json.dumps({"result": text, "is_error": error}), stderr="", returncode=code)
@@ -32,7 +32,8 @@ def bound(monkeypatch):
     monkeypatch.setattr(langgraph_target, "contract", lambda root: BOUND)
 
 
-def test_a_designer_reply_gives_the_design_decision_of_its_last_line(bound, tmp_path):
+@pytest.mark.usefixtures("bound")
+def test_a_designer_reply_gives_the_design_decision_of_its_last_line(tmp_path):
     calls = []
     found = context_ports.dispatched(tmp_path, "designers.design", "s1-1", "design it",
                                      replying("I decided.\ndesign-decision: 0301\n", calls=calls))
@@ -42,14 +43,16 @@ def test_a_designer_reply_gives_the_design_decision_of_its_last_line(bound, tmp_
     assert args[args.index("--permission-mode") + 1] == "dontAsk" and "Read" in args
 
 
-def test_a_shaper_reply_gives_each_item_it_names(bound, tmp_path, monkeypatch):
+@pytest.mark.usefixtures("bound")
+def test_a_shaper_reply_gives_each_item_it_names(tmp_path, monkeypatch):
     monkeypatch.setattr(context_ports.subprocess, "run", replying("done\nitems: i1, i2\n"))
     assert context_ports.shape(tmp_path, T, "0301") == ["i1", "i2"]
 
 
 @pytest.mark.parametrize("run", [replying("no last line"), replying("design-decision: 0301", code=1),
                                  replying("design-decision: 0301", error=True)])
-def test_a_reply_without_its_last_line_or_in_error_fails_naming_the_transaction(bound, tmp_path, run):
+@pytest.mark.usefixtures("bound")
+def test_a_reply_without_its_last_line_or_in_error_fails_naming_the_transaction(tmp_path, run):
     with pytest.raises(Refused) as why:
         context_ports.dispatched(tmp_path, "designers.design", "s1-1", "design it", run)
     assert why.value.names == ["transaction:s1-1"] and why.value.reason == "designers.design failed"

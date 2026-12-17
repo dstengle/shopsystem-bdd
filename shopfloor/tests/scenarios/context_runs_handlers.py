@@ -162,6 +162,8 @@ for _template in ("WhenRequests", "WhenHappens", "WhenDoes"):
     W.local(_template)(requests)
 for _template in ("ThenDoes", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
-for _operation in ("context.run", "context.receive", "transactions.answer", "designers.design", "shapers.shape",
-                   "batches.open", "batches.run", "transactions.deliver"):
+for _operation in ("context.run", "context.receive", "designers.design", "shapers.shape", "batches.open",
+                   "batches.run"):     # transactions.answer and .deliver: transactions_handlers_answer claims them
     sys.modules["vocab"].handler("WhenRequests", _operation)(requests)     # claims `features vocab --check` sees
+for _verb in ("answer", "design", "shape"):
+    sys.modules["vocab"].handler("ThenDoes", _verb)(then)

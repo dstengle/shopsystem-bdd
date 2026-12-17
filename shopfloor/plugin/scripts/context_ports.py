@@ -23,9 +23,9 @@ from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
 DESIGN, SHAPE = "designers.design", "shapers.shape"
-LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.M), SHAPE: re.compile(r"^items:\s*(.+?)\s*$", re.M)}
+LAST = {DESIGN: re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE), SHAPE: re.compile(r"^items:\s*(.+?)\s*$", re.MULTILINE)}
 AGENT_TIMEOUT = 3600
-ID = re.compile(r"^- \[(r\d+)\]", re.M)
+ID = re.compile(r"^- \[(r\d+)\]", re.MULTILINE)
 
 
 def _failed(operation, ident, why):
