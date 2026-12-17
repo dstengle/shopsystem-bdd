@@ -33,6 +33,8 @@ object conversation kind of file
   relations: has → latest turn (many)
   relations: has → key outcome (many)
   relations: has → budget (one)
+  attributes: state: needs-input | taking-turns
+  relations: holds → question (many)
 
 object subject kind of text
 
@@ -41,6 +43,8 @@ object message kind of text
 
 object answer kind of message
   relations: to → message (one)
+  relations: has → participant (one); has → date (one)
+  relations: to → question (one, optional)
 
 service mail client service
   operation start(mail client)  outcomes: returned → the conversations
@@ -79,6 +83,7 @@ object mailbox
 object run
   attributes: status: running | lost
   relations: on → conversation (one); in → repository (one); has → run state (one); has → log (one); has → effect (many)
+  relations: holds → question (many)
 
 object run state
 
@@ -105,6 +110,8 @@ object directive kind of text
 service runs
   operation start(conversation)  outcomes: done → the run | refused: running run
   operation read(message)  outcomes: returned → the message
+  operation wait(question)  outcomes: returned → the answer
+  operation resume(run)  outcomes: returned → the run state
 
 object context kind of participant
 
@@ -154,4 +161,13 @@ object checkpoint
 
 object commit
   relations: on → branch (one); holds → checkpoint (many)
+
+object question kind of text
+  attributes: status: waiting | answered | withdrawn
+
+object date kind of text
+
+service questions
+  operation ask(conversation, question)  outcomes: done → the question
+  operation withdraw(question)  outcomes: done
 ```

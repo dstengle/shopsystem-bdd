@@ -108,3 +108,17 @@ module: conversations
 - **read** (verb, action) → operation runs.read. A node asks for a message of its conversation that a handoff referenced and did not hold. Forms: reads, read. Frame: <actor> reads <message>.
 - **reference** (verb, state) → relation handoff.references. A handoff names a message it does not hold, to be read on demand. Forms: references, referenced. Frame: <handoff> references <message>.
 - **fit** (verb, state) → relation handoff.fits. A handoff holds no more tokens than a budget. Forms: fits, fitted. Frame: <handoff> fits <budget>.
+- **question** (noun) → object question. What the work of a run asks the person or another context and waits on, shown in the run's conversation.
+- **date** (noun) → object date. The day and time an answer was given.
+- **status** (attribute) → attribute question.status. Whether a question waits on its answer, is answered or is withdrawn.
+- **waiting** (adjective) → value question.status waiting. The question is asked and no answer to it is kept.
+- **answered** (adjective) → value question.status answered. An answer to the question is kept.
+- **withdrawn** (adjective) → value question.status withdrawn. The asker has taken the question back and goes on with no answer.
+- **state** (attribute) → attribute conversation.state. Whether a conversation waits on the answer to a question or takes turns.
+- **needs-input** (noun) → value conversation.state needs-input. The conversation holds a question that waits on its answer, and what is written to it answers the question.
+- **taking-turns** (noun) → value conversation.state taking-turns. The conversation holds no question that waits, and what is written to it starts a new turn.
+- **the questions service** (proper noun) → service questions. What keeps the questions the work of a run asks and their answers.
+- **ask** (verb, action) → operation questions.ask. Forms: asks, asked. Frame: <actor> asks <question> in <conversation>.
+- **withdraw** (verb, action) → operation questions.withdraw. Forms: withdraws, withdrawn. Frame: <actor> withdraws <question>.
+- **wait** (verb, action) → operation runs.wait. Forms: waits, waited. Frame: <actor> waits on <question>.
+- **resume** (verb, action) → operation runs.resume. Forms: resumes, resumed. Frame: <actor> resumes <run>.
