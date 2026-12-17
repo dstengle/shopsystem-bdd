@@ -1,4 +1,4 @@
-"""The handlers of features/shop-conversations.feature (shop-conversations r1-r3, i1711): each When runs `work
+"""The handlers of features/shop-conversations.feature (shop-conversations r2-r4, i1711, i1714): each When runs `work
 converse` in the world's repository on the conversation message `MESSAGE`, with the conversation handoff `HANDOFF`
 where a step names one, its shop agent a stand-in `claude` first on the PATH (`STAND_IN`), which keeps the words it was
 run with and answers `ANSWER`, or fails where the When says the shop agent fails. No agent runs. The Givens keep
@@ -67,7 +67,8 @@ def when(step):
 
 
 def then(step):
-    """The shop agent asked (r1), the run's answer returned (r2), its failure the run's, naming the message (r3)."""
+    """The shop agent asked (r4), the run's answer returned (r2), its failure the run's, naming the message (r3), its
+    node run denying no tool call (r4)."""
     if not mine(step) or "done" not in world(step):
         return False
     w, text = world(step), step.text
@@ -84,6 +85,11 @@ def then(step):
         assert envelope.outcome == "failed", (done.stdout, done.stderr)     # its exit 0, as decision 0156 says
     elif "names the conversation message" in text:
         assert "conversation message:%s" % MESSAGE in [n for e in envelope.errors for n in e["names"]], envelope
+    elif "denies no tool call" in text:     # r4: bypassing permissions, and no allow-list narrowing them
+        assert said is not None and "--allowedTools" not in said, said
+        assert "--permission-mode" in said and said[said.index("--permission-mode") + 1] == "bypassPermissions", said
+    elif " the node run " in text:          # r4: the shop agent's answer node was run, its words kept by the stand-in
+        assert said is not None and said[said.index("--agent") + 1] == "shop-agent", said
     else:
         return False
     return None

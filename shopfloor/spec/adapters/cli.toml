@@ -3001,7 +3001,7 @@ slice = { option = "--slice", example = "slice-2" }
 [operations."shop.converse"]
 command = "work converse"
 requirements = [
-  "shop-conversations#r1: When the person takes forward a conversation message with a conversation handoff, the shop service shall answer the conversation message with the conversation handoff.",
+  "shop-conversations#r4: When the person takes forward a conversation message with a conversation handoff, the shop service shall answer the conversation message with the conversation handoff and keep a node run that denies no tool call.",
 ]
 [operations."shop.converse".parameters]
 "conversation message" = { option = "--message" }
