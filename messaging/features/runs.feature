@@ -37,36 +37,6 @@ Feature: Runs
     Then the runs service refuses this request
     And the runs service names the run r1
 
-  @g7 @r7
-  Scenario: A run on a conversation with the shop runs in the shop's repository with its skills and live directives
-    Given a conversation c1
-    And the conversation c1 is with the shop
-    And a skill s1
-    And the shop has the skill s1
-    And a skill s2
-    And the shop has the skill s2
-    And a skill s3
-    And the shop does not have the skill s3
-    And a directive d1
-    And the shop has the directive d1
-    And the status of the directive d1 is `live`
-    And a directive d2
-    And the shop has the directive d2
-    And the status of the directive d2 is `live`
-    And a directive d3
-    And the shop has the directive d3
-    And the status of the directive d3 is `dropped`
-    When the watcher starts a run on the conversation c1
-    Then the shop has the repository r1
-    And the runs service keeps the run r2
-    And the repository r1 holds the run r2
-    And the runs service returns the skill s1
-    And the runs service returns the skill s2
-    And the runs service does not return the skill s3
-    And the runs service returns the directive d1
-    And the runs service returns the directive d2
-    And the runs service does not return the directive d3
-
   @g8 @r8
   Scenario: No run state is kept in a conversation
     Given a run state r1
@@ -203,3 +173,46 @@ Feature: Runs
     And a commit c2
     And the commit c2 holds the checkpoint c1
     Then the runs service does not keep the checkpoint c1
+
+  @g21 @r21
+  Scenario: A run on a conversation with the shop runs in the shop's repository with its skills and live directives, and the shop agent answers its last message
+    Given a conversation c1
+    And the conversation c1 is with the shop
+    And a skill s1
+    And the shop has the skill s1
+    And a skill s2
+    And the shop has the skill s2
+    And a skill s3
+    And the shop does not have the skill s3
+    And a directive d1
+    And the shop has the directive d1
+    And the status of the directive d1 is `live`
+    And a directive d2
+    And the shop has the directive d2
+    And the status of the directive d2 is `live`
+    And a directive d3
+    And the shop has the directive d3
+    And the status of the directive d3 is `dropped`
+    When the watcher starts a run on the conversation c1
+    Then the shop has the repository r1
+    And the runs service keeps the run r2
+    And the repository r1 holds the run r2
+    And the runs service returns the skill s1
+    And the runs service returns the skill s2
+    And the runs service does not return the skill s3
+    And the runs service returns the directive d1
+    And the runs service returns the directive d2
+    And the runs service does not return the directive d3
+    And the runs service answers the last message l1 through the shop agent
+    And the conversation c1 has the last message l1
+
+  @g22 @r22
+  Scenario: The shop agent's answer to the last message of a conversation with the shop is kept in the conversation
+    Given a last message l1
+    And the runs service answers the last message l1 through the shop agent
+    And a conversation c1
+    And the conversation c1 has the last message l1
+    When the shop agent completes the request to answer the last message l1 through the shop agent
+    Then the runs service keeps the answer a1
+    And the conversation c1 holds the answer a1
+    And the answer a1 follows the last message l1

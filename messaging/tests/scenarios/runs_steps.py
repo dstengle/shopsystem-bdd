@@ -1,8 +1,10 @@
 """The steps of features/runs.feature on what a started run returns and on what a conversation never holds
 (test_runs.py binds them): the shop's repository with its skills and directives, kept before the watcher starts a run;
-the branch and the effects of a run started again after a lost one; and a run taken
-through a node's answer, whose state and node response its conversation never holds."""
+the last message the shop agent answered in a run started on the shop's conversation; the branch and the effects of a
+run started again after a lost one; and a run taken through a node's answer, whose state and node response its
+conversation never holds."""
 import json
+from pathlib import Path
 
 from pytest_bdd import given, parsers, then
 
@@ -177,6 +179,27 @@ def returns_skill(rw, s):
 def returns_not_skill(rw, s):
     assert (rw["dir"] / "another-repository" / ".claude" / "skills" / ("skill-" + s)).is_dir()
     assert "skill-" + s not in rw["started"].skills
+
+
+@then(parsers.parse("the runs service answers the last message {m} through the shop agent"))
+def answers_through_shop_agent(rw, m):
+    """The run started answered the conversation's last message through the shop agent, in an agent run in the
+    shop's repository given that message."""
+    import shop_agent
+    answered = rw["started"].answered
+    assert answered is not None and "agent run" in answered, answered
+    agent_run = Path(answered["agent run"])
+    assert rw["shop"]["repository"].resolve() in agent_run.resolve().parents
+    rw["named"][m] = shop_agent.message_of(agent_run)
+    assert shop_agent.answer_of(agent_run) == answered["response"]
+
+
+@then(parsers.parse("the conversation {c} has the last message {m}"))
+def has_last_message(rw, c, m):
+    """The message answered is the conversation's last of the person's, and the shop agent's answer follows it."""
+    assert rw["named"][m] == rw["messages"]["to the shop"]
+    assert store().messages(rw["dir"], rw["ids"][c])[-2:] == [("person", rw["named"][m]),
+                                                                ("agent", rw["started"].answered["response"])]
 
 
 @then(parsers.parse("the runs service returns the directive {d}"))

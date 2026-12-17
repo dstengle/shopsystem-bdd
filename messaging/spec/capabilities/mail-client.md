@@ -74,3 +74,6 @@ The person holds conversations with an agent in a text interface shaped like a m
 ### [g25] Listing the folders in the mail client returns every folder a conversation is filed in
 - [r25] When the person lists the folders in a mail client, the mail client service shall return every folder that holds a conversation.
 
+### [g26] A conversation started with the shop in the mail client is kept in the shop's mailbox
+- [r26] When the person starts a conversation in a mail client with a subject and the shop, the mail client service shall keep the conversation in the mailbox of the shop and return the conversation.
+

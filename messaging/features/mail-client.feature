@@ -277,3 +277,13 @@ Feature: Mail client
     Then the mail client service returns the folder f1
     And the mail client service returns the folder f2
     And the mail client service does not return the folder f3
+
+  @g26 @r26
+  Scenario: A conversation started with the shop in the mail client is kept in the shop's mailbox
+    Given a mail client m1
+    And a subject s1
+    When the person starts a conversation c1 in the mail client m1 with the subject s1 and the shop
+    Then the shop has the mailbox m2
+    And the mailbox m2 holds the conversation c1
+    And the mail client service keeps the conversation c1
+    And the mail client service returns the conversation c1

@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/messaging/conversations
 kind: module
-imports: []
+imports: [shop-agent]
 ---
 
 # Conversations
@@ -49,7 +49,7 @@ object answer kind of message
 
 service mail client service
   operation start(mail client)  outcomes: returned → the conversations
-  operation start conversation(mail client, subject)  outcomes: done → the conversation | refused: no subject
+  operation start conversation(mail client, subject, participant)  outcomes: done → the conversation | refused: no subject
   operation write(mail client, message)  outcomes: done → the answer
   operation open(mail client, conversation)  outcomes: returned → the conversation
   operation answer(conversation, message)  outcomes: done → the answer
@@ -198,4 +198,9 @@ object phrase kind of text
 
 object listing
   relations: of → participant (one); holds → conversation (many)
+
+object agent run
+  relations: in → repository (one, optional)
+  relations: holds → message (one)
+  relations: holds → handoff (one, optional)
 ```

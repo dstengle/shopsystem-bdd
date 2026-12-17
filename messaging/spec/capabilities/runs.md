@@ -7,7 +7,7 @@ group: service
 module: conversations
 specifies: service runs
 language: codified-2
-retired: [g6, r6, g4, r4]
+retired: [g6, r6, g4, r4, g7, r7]
 unbuilt: []
 ---
 
@@ -25,9 +25,6 @@ A conversation is taken forward by a run of a graph: a message written to a part
 
 ### [g3] A second run on a conversation a run is running on is refused, so a message is answered once
 - [r3] While a run on a conversation is `running`, if the watcher starts a run on the conversation, then the runs service shall refuse the request and name the run.
-
-### [g7] A run on a conversation with the shop runs in the shop's repository with its skills and live directives
-- [r7] When the watcher starts a run on a conversation with the shop, the runs service shall keep a run in the repository of the shop and return every skill of the shop and every directive of the shop whose status is `live`.
 
 ### [g8] No run state is kept in a conversation
 - [r8] The runs service shall not keep a run state in a conversation.
@@ -58,4 +55,10 @@ A conversation is taken forward by a run of a graph: a message written to a part
 
 ### [g18] A checkpoint is never kept in a commit
 - [r18] The runs service shall not keep a checkpoint in a commit.
+
+### [g21] A run on a conversation with the shop runs in the shop's repository with its skills and live directives, and the shop agent answers its last message
+- [r21] When the watcher starts a run on a conversation with the shop, the runs service shall keep a run in the repository of the shop, return every skill of the shop and every directive of the shop whose status is `live` and answer the last message of the conversation through the shop agent.
+
+### [g22] The shop agent's answer to the last message of a conversation with the shop is kept in the conversation
+- [r22] When the shop agent completes the request to answer the last message of a conversation through the shop agent, the runs service shall keep an answer in the conversation that follows the last message.
 
