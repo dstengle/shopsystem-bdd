@@ -9,6 +9,7 @@ import runs_handoff_steps
 import runs_steps
 from mail_client_world import drive, kept, store, world, written  # noqa: F401  (world: the steps' fixture)
 from runs_world import asked, kept_participants, kept_runs, mailboxes, runs, rw, text_of  # noqa: F401  (rw: fixture)
+from runs_world import BUDGET, LONG, handoff
 
 scenarios("runs.feature")
 for steps in (runs_steps, runs_handoff_steps):
@@ -199,3 +200,69 @@ def keeps_node_response(rw, n):
 @then(parsers.parse("the log {l} holds the node response {n}"))
 def log_holds(rw, l, n):
     assert rw["named"][n] in runs().responses(rw["named"][l])
+
+
+def handoff_of(rw, h, first=None):
+    """The handoff h of its conversation, kept past its budget: `first` its first message, the latest turns the Givens
+    name its last messages, the key outcomes they name its key outcomes. A conversation has one first message, so each
+    first message named is the first of a conversation of its own."""
+    c = store().start(rw["dir"], "Subject of " + rw["handoffs"][h])[0]
+    turns = [("person" if n % 2 == 0 else "agent", ("Turn %02d: " % n).ljust(400, "w")) for n in range(LONG)]
+    head = [("person", text_of(rw, first))] if first else []
+    tail = [("person" if n % 2 == 0 else "agent", text_of(rw, t)) for n, t in enumerate(rw.get("latest", []))]
+    for author, text in head + turns + tail:
+        store().add(rw["dir"], c, author, text)
+    handoff().set_budget(rw["dir"], c, BUDGET)
+    for k in rw.get("outcomes", []):
+        handoff().add_outcome(rw["dir"], c, text_of(rw, k))
+    found = handoff().of(rw["dir"], c)
+    assert found.references, "the conversation is no longer than its budget"
+    return found
+
+
+@given(parsers.parse("a first message {f}"))
+def a_first_message(rw, f):
+    text_of(rw, f)
+
+
+@given(parsers.parse("the conversation {c} has the first message {f}"))
+def has_first(rw, c, f):
+    rw.setdefault("firsts", []).append(f)
+
+
+@given(parsers.parse("a latest turn {t}"))
+def a_latest_turn(rw, t):
+    text_of(rw, t)
+
+
+@given(parsers.parse("the conversation {c} has the latest turn {t}"))
+def has_latest(rw, c, t):
+    rw.setdefault("latest", []).append(t)
+
+
+@given(parsers.parse("a key outcome {k}"))
+def a_key_outcome(rw, k):
+    text_of(rw, k)
+
+
+@given(parsers.parse("the conversation {c} has the key outcome {k}"))
+def has_outcome(rw, c, k):
+    rw.setdefault("outcomes", []).append(k)
+
+
+@then(parsers.parse("the handoff {h} holds the first message {f}"))
+def holds_first(rw, h, f):
+    found = handoff_of(rw, h, first=f)
+    assert (found.first.author, found.first.text) == ("person", rw["messages"][f])
+
+
+@then(parsers.parse("the handoff {h} holds the latest turn {t}"))
+def holds_latest(rw, h, t):
+    found = rw["named"].get(h) or rw["named"].setdefault(h, handoff_of(rw, h))
+    assert rw["messages"][t] in [turn.text for turn in found.turns]
+
+
+@then(parsers.parse("the handoff {h} holds the key outcome {k}"))
+def holds_outcome(rw, h, k):
+    found = rw["named"].get(h) or rw["named"].setdefault(h, handoff_of(rw, h))
+    assert rw["messages"][k] in found.outcomes
