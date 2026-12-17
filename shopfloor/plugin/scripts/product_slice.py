@@ -3,7 +3,9 @@ job, by its id, with the name of its entry use case (a command or a query, by it
 bounded context that holds that use case, in the product dict of product_layer, kept by the store the caller gives
 (product_store's) as `slices = {id: {"job", "use_case", "context", "mark", "status", "resolution"}}`. `declare_slice`
 keeps one, `unmarked` and `open`, declared again in place of the one of its id, `unmarked` and `open` too (r134);
-`mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for building (decision 0218); `close_slice`
+`mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for building (decision 0218), and its mode;
+`mode_slice` and `mode_job` set the `mode` of a slice, or of a job and each open slice of it, `involved` or
+`delegated` (i1694); `close_slice`
 sets its status `closed` and keeps the resolution of the transaction its run opened (r131, decision 0219). A slice is refused naming the id when it has none or it is not of the slice id form (product_layer's
 `WORDS`, a job's id form), the job when it has none or one the product does not hold, the use case name when it has
 none, and the bounded context when it has none or one the product does not hold; a mark of a slice the product does
@@ -40,11 +42,30 @@ def declare_slice(product, ident, job, use_case, context, reworks=None):
     return {**product, "slices": {**product.get("slices", {}), ident: entry}}
 
 
-def mark_slice(product, ident, mark):
-    """The product with the slice `ident`'s mark `mark` (`marked` or `unmarked`: product r119-r121, r135); one the
-    product does not hold refused naming it."""
+def mark_slice(product, ident, mark, mode=None):
+    """The product with the slice `ident`'s mark `mark` (`marked` or `unmarked`: product r119-r121) and, given one, its
+    mode `mode` (r151, r152); one the product does not hold refused naming it."""
     entry = held(product, ident)
-    return {**product, "slices": {**product["slices"], ident: {**entry, "mark": mark}}}
+    entry = {**entry, "mark": mark, **({"mode": mode} if mode else {})}
+    return {**product, "slices": {**product["slices"], ident: entry}}
+
+
+def mode_slice(product, ident, mode):
+    """The product with the slice `ident`'s mode `mode`, `involved` or `delegated` (r157, r158); one the product does
+    not hold refused naming it."""
+    entry = held(product, ident)
+    return {**product, "slices": {**product["slices"], ident: {**entry, "mode": mode}}}
+
+
+def mode_job(product, job, mode):
+    """The product with the job `job`'s mode `mode` and that of every slice of it whose status is `open` (r153-r156);
+    a job the product does not hold refused naming it."""
+    if job not in product.get("jobs", {}):
+        raise Refused("{names} %s is no job of the product: spec job declares one" % job,
+                      reason="job outside the product", names=["parameter:job"])
+    slices = {ident: {**entry, "mode": mode} if entry.get("job") == job and entry.get("status") == "open" else entry
+              for ident, entry in product.get("slices", {}).items()}
+    return {**product, "jobs": {**product["jobs"], job: {**product["jobs"][job], "mode": mode}}, "slices": slices}
 
 
 def close_slice(product, ident, transaction):

@@ -347,6 +347,8 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
   context received and keeps it as a design-decision; a context's run dispatches it, and you don't start it yourself.
 - [`transaction-shaper`](../agents/transaction-shaper.md) writes, shapes and readies the items that serve that
   transaction, from the design-decision; a context's run dispatches it, and you don't start it yourself.
+- [`slice-designer`](../agents/slice-designer.md) decides what a slice's entry use case does when you leave the slice
+  run delegated, and keeps that call as a design-decision; a slice run dispatches it, and you don't start it yourself.
 - [`shop-agent`](../agents/shop-agent.md) answers a message you write in a conversation with the shop, acting on the
   shop as it asks; `work converse` dispatches it for messaging, and you don't start it yourself.
 - [`pr-reviewer`](../agents/pr-reviewer.md) reviews a batch's pull request once, adversarially, and fresh each time;

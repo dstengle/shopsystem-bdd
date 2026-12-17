@@ -1,23 +1,36 @@
-"""`spec mark slice <slice>` and `spec unmark slice <slice>` (i1687, i1689, product r119-r121, r135; decisions 0218,
-0219): the product service's operations mark slice and unmark slice requested on the command line, product_slice's
-`mark_slice`, which product_use_case's `change` loads the product for and keeps, and the mark set printed. A slice
-marked is then run (product_run): the transaction for its entry use case opened to the bounded context that holds it,
-its state read until it is delivered, each node run printed, and the slice closed; a countered or withdrawn transaction
-refuses the run, the slice left open, naming the slice and the transaction's status. A refusal names the slice the
-product does not hold."""
+"""`spec mark slice <slice> [--mode involved|delegated]`, `spec unmark slice <slice>` and `spec mode job|slice <it>
+--mode involved|delegated` (i1687, i1689, i1694, product r119-r121, r151-r158; decisions 0218, 0219): the product
+service's operations mark slice, unmark slice, change mode and change slice mode requested on the command line,
+product_slice's `mark_slice`, `mode_job` and `mode_slice`, which product_use_case's `change` loads the product for and
+keeps, and what is set printed. A slice marked is marked with the mode given, `delegated` without one, and then run
+(product_run): a delegated one designed first, the transaction for its entry use case opened to the bounded context
+that holds it, its state read until it is delivered, each node run printed, and the slice closed; a countered or
+withdrawn transaction or a design that fails refuses the run, the slice left open, naming the slice. A refusal names
+the slice or the job the product does not hold."""
 import product_run
 import product_slice
 from product_use_case import change
 
 MARKS = {"mark": "marked", "unmark": "unmarked"}
+MODES = ("involved", "delegated")
+DEFAULT_MODE = "delegated"
 
 
 def cmd_mark(args):
     mark = MARKS[args.cmd]
-    change(args.root, "spec %s slice: %s" % (args.cmd, args.slice), product_slice.mark_slice, args.slice, mark)
-    print("the slice %s is %s" % (args.slice, mark), flush=True)
+    mode = (getattr(args, "mode", None) or DEFAULT_MODE) if args.cmd == "mark" else None
+    change(args.root, "spec %s slice: %s" % (args.cmd, args.slice), product_slice.mark_slice, args.slice, mark, mode)
+    print("the slice %s is %s%s" % (args.slice, mark, ", %s" % mode if mode else ""), flush=True)
     if args.cmd == "mark":
         product_run.run(args.root, args.slice, said=lambda text: print(text, flush=True))
+    return 0
+
+
+def cmd_mode(args):
+    operation = product_slice.mode_job if args.what == "job" else product_slice.mode_slice
+    change(args.root, "spec mode %s: %s %s" % (args.what, args.it, args.mode), operation, args.it, args.mode)
+    print("the %s %s is %s%s" % (args.what, args.it, args.mode,
+                                 ", and each open slice of it" if args.what == "job" else ""), flush=True)
     return 0
 
 
@@ -26,7 +39,16 @@ def add_parsers(sub):
                                   "its entry use case is delivered")),
                         ("unmark", "take back the mark of a slice")):
         what = sub.add_parser(verb, help=words).add_subparsers(dest="what", required=True)
-        what.add_parser("slice", help=words).add_argument("slice", help="the slice's id")
+        s = what.add_parser("slice", help=words)
+        s.add_argument("slice", help="the slice's id")
+        if verb == "mark":
+            s.add_argument("--mode", choices=MODES, help="whether its run is involved or delegated (delegated by default)")
+    words = "make the run of a job (and each open slice of it) or of a slice involved or delegated"
+    what = sub.add_parser("mode", help=words).add_subparsers(dest="what", required=True)
+    for kind in ("job", "slice"):
+        m = what.add_parser(kind, help="make the run of a %s involved or delegated" % kind)
+        m.add_argument("it", metavar=kind, help="the %s's id" % kind)
+        m.add_argument("--mode", required=True, choices=MODES, help="involved or delegated")
 
 
-COMMANDS = {"mark": cmd_mark, "unmark": cmd_mark}
+COMMANDS = {"mark": cmd_mark, "unmark": cmd_mark, "mode": cmd_mode}
