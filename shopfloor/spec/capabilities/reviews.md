@@ -8,6 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29]
+unbuilt: []
 ---
 
 # Reviews
@@ -96,4 +97,7 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g35] A submit whose merged specification has a group with no scenario is refused, naming the group and v_s3
 - [r35] While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.
+
+### [g36] A submit whose merged specification violates a rule is refused, naming the rule
+- [r36] While a batch is `building` and every task of the batch is `done` and the specification of the workspace of the batch violates a rule, if the person submits the batch, then the batches service shall refuse the request and name the rule.
 

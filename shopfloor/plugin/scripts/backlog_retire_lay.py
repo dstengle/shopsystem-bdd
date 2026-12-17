@@ -2,7 +2,8 @@
 lines are laid (backlog_model's `lay`).
 
 The imports are backlog_import's. A model line's retirement takes the element (its header and members) out of the
-fence of `spec/modules/<module>.md`, with each entry of any layer that means it (backlog_module_move's `means`); a term's
+fence of `spec/modules/<module>.md`, with each entry of any layer that means it (backlog_module_move's `means`) and
+the element out of every aggregate holding it (backlog_retire_holds, r79); a term's
 retirement takes its entry out of its layer, and is met when a model line retirement of the item took the entry
 out with its element (b688); a module's retirement takes the module out (backlog_retire_module's `lay`, b898); a
 capability's keeps it with status: retired (backlog_retire_capability's `lay`, b101)."""
@@ -12,6 +13,7 @@ import backlog_model
 import backlog_module_move
 import backlog_module_move_lay as laid
 import backlog_retire_capability
+import backlog_retire_holds
 import backlog_retire_module
 import backlog_retire_operation
 import spec_modules
@@ -62,6 +64,7 @@ def lay(into, blocks, files):
             path.write_text("\n".join(lines[:start] + laid._cut(body, at, backlog_model._end(body, at)) +
                                       lines[end:]))
             files.append(spec_modules.rel(into, retirement.module))
+            backlog_retire_holds.lay(into, retirement.what, files)     # no aggregate left holding it (r79)
             layers = _layers(into)
         else:
             layers = [retirement.module]

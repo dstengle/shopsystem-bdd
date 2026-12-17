@@ -870,12 +870,6 @@ object element form kind of artifact
 
 object root kind of element
 
-aggregate product
-  holds: product actor; job
-  holds: product actor; job; subdomain; bounded context
-  holds: product actor; job; subdomain; bounded context; product feature
-  holds: product actor; job; subdomain; bounded context; slice
-
 use case product.declare actor: adds product actor
 
 use case product.declare job: adds job
@@ -951,4 +945,9 @@ object product file kind of file
   relations: holds → product (one)
 
 use case product.declare slice: adds slice
+
+aggregate product
+  holds: product actor; job
+  holds: product actor; job; subdomain; bounded context
+  holds: product actor; job; subdomain; bounded context; slice
 ```

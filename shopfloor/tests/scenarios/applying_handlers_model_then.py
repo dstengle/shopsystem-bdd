@@ -101,6 +101,15 @@ def _no_table(step, tag):
     assert '"notes.pin"' not in text and '[operations."%s"]' % M.OPERATION in text, text
 
 
+def _aggregate(step, tag):
+    """notes' model keeps the aggregate `note`, holding `tag` and not the element `folder` the item retires (g79)."""
+    lines = kept(step, M.MODEL)
+    at = lines.index("aggregate note")
+    end = next((i for i in range(at + 1, len(lines)) if not lines[i].startswith(" ")), len(lines))
+    held = [p.strip() for x in lines[at + 1:end] for p in x.strip()[len("holds:"):].split(";")]
+    assert "object folder" not in lines and held == ["tag"], lines
+
+
 def _module(step, tag):
     """The module kept: holding what the item moves (g53-g55), or without what it retires (g56-g58, g72)."""
     (_moved if tag in ("g53", "g54", "g55") else _retired)(step, tag)
@@ -121,7 +130,9 @@ THENS = {(True, "keep", "adapter contract"): lambda step, tag: kept(step, M.CONT
          (True, "holds", ("module", "term")): _moved,
          (False, "holds", ("module", "model line")): _retired,
          (False, "holds", ("module", "term")): _retired,
-         (False, "holds", ("adapter contract", "operation")): _no_table}
+         (False, "holds", ("adapter contract", "operation")): _no_table,
+         (True, "keep", "aggregate"): _aggregate,
+         (False, "holds", ("aggregate", "element")): _aggregate}
 THENS.update({(False, "holds", ("domain model", k)): _restated for k in ("element", "event", "actor")})
 THENS[(False, "holds", ("domain model", "operation"))] = _no_operation
 

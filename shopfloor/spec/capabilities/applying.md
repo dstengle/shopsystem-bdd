@@ -167,3 +167,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g78] An item applied in a bounded context with no command line writes no table of its operations into an adapter contract
 - [r78] While the cli of this bounded context is `absent` and an item holds a model line and the model line specifies an operation and the domain model does not hold the operation, when the batches service applies the item to a specification, the specification service shall keep no adapter contract that holds an operation table of the operation.
 
+### [g79] An item applied that retires an element keeps no aggregate holding it
+- [r79] While an item retires a model line that restates an element and an aggregate holds the element, when the batches service applies the item to a specification, the specification service shall keep an aggregate that does not hold the element.
+

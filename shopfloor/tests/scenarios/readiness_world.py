@@ -201,13 +201,39 @@ def _generated(root, path):
         return None
 
 
+# The commands of the lines batches_world gives a batch's items, one each in turn, `work abandon` the first.
+TRIGGERS = ("abandon", "sweep", "pause", "hold", "split", "sort")
+
+
+def batch_group(step, title, k, line):
+    """(title, line) of the `k`-th item batches_world gives a line: `line` with the k-th of TRIGGERS for its command, so
+    no two items' lines share a trigger (v15n), and the title with `k` after it when an item before had it, so no two
+    groups generate one scenario (v_s2): a batch's merged specification violates no rule (reviews r36, i1704)."""
+    seen = step.context.setdefault("laid_titles", set())
+    title = title if title not in seen else "%s %d" % (title, k)
+    seen.add(title)
+    return title, line.replace("`work abandon`", "`work %s`" % TRIGGERS[(k - 1) % len(TRIGGERS)])
+
+
+# What the fixture's work-queue#g1 holds that spec check fails, taken out for a batch's world: its second statement
+# (v15l) and its given block (v15m), so a batch's merged specification violates no rule (reviews r36, i1704).
+UNRULED = (("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
+           "exit successfully.\n"), "\n```given\nan initiative i1 that is `proposed`\n```\n")
+
+
 def featured(step):
-    """The feature of each capability of the codified spec that has none written, as `features generate` writes it,
-    and a capability written so a group of which still has no scenario (the fixture's supervision, whose g2 no step
-    words) left out, so a batch's merged specification has no group with no scenario (reviews r35, i1702)."""
+    """The fixture's work-queue without what spec check fails (`UNRULED`); the feature of each capability of the
+    codified spec that has none written, as `features generate` writes it, and a capability written so a group of
+    which still has no scenario (the fixture's supervision, whose g2 no step words) left out, so a batch's merged
+    specification has no group with no scenario (reviews r35, i1702)."""
     import batch_scenarioless
     from plumbing import layout
     found = layout.located(step.repo)
+    queue = found.capability(CAPABILITY)
+    text = queue.read_text()
+    for part in UNRULED:
+        text = text.replace(part, "", 1)
+    queue.write_text(text)
     key = tuple((p.as_posix(), p.read_text()) for p in sorted(found.spec.rglob("*.md")))
     if key not in _FEATURES:
         _FEATURES[key] = {p.stem: _generated(step.repo, p) for p in sorted(found.capabilities.glob("*.md"))
