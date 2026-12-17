@@ -71,7 +71,6 @@ def rework(root, found):
             lines.append("  no use case cites %s: no slice declared" % old)
             continue
         declared = []
-        product_use_case.change(root, "spec slice: the rework of %s" % old,
-                                lambda product: _declared(product, old, cites, declared))
+        product_use_case.change(root, "spec slice: the rework of %s" % old, _declared, old, cites, declared)
         lines += declared
     return lines

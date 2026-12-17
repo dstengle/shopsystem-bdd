@@ -153,3 +153,5 @@ for _template in ("WhenRequests", "WhenHappens", "WhenRuns"):
     W.local(_template)(requests)
 for _template in ("ThenDoes", "ThenDoesNot", "ThenK_A", "ThenNo", "ThenExitsOk"):
     W.local(_template)(then)
+for _verb in ("rework", "declare"):     # claims `features vocab --check` sees; W.local runs them
+    sys.modules["vocab"].handler("ThenDoes", _verb)(then)
