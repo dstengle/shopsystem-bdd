@@ -22,8 +22,7 @@ def modelled(backlog_repo):
     import toolchain
     toolchain.require()
     shutil.rmtree(backlog_repo / "spec")
-    shutil.copytree(FIXTURE / "spec", backlog_repo / "spec")
-    shutil.rmtree(backlog_repo / "spec" / "adapters")
+    shutil.copytree(FIXTURE / "spec", backlog_repo / "spec")    # its CLI contract kept: a withheld operation (i1709)
     shutil.copytree(FIXTURE / "features", backlog_repo / "features")
     git(backlog_repo, "add", "-A")
     git(backlog_repo, "commit", "-q", "-m", "the domain-model fixture")
