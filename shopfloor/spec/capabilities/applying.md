@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65, g12, r12]
-unbuilt: []
+unbuilt: [r79]
 ---
 
 # Applying
@@ -166,4 +166,7 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g78] An item applied in a bounded context with no command line writes no table of its operations into an adapter contract
 - [r78] While the cli of this bounded context is `absent` and an item holds a model line and the model line specifies an operation and the domain model does not hold the operation, when the batches service applies the item to a specification, the specification service shall keep no adapter contract that holds an operation table of the operation.
+
+### [g79] An item applied that retires an element keeps no aggregate holding it
+- [r79] While an item retires a model line that restates an element and an aggregate holds the element, when the batches service applies the item to a specification, the specification service shall keep an aggregate that does not hold the element.
 

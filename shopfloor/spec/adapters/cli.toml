@@ -1097,6 +1097,7 @@ requirements = [
   "reviews#r33: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch and the scenario does not break alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.",
   "reviews#r34: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds an uncommitted change, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the uncommitted change and set the status of the batch to `in-review`.",
   "reviews#r35: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.",
+  "reviews#r36: While a batch is `building` and every task of the batch is `done` and the specification of the workspace of the batch violates a rule, if the person submits the batch, then the batches service shall refuse the request and name the rule.",
 ]
 [operations."batches.submit".parameters]
 batch = { positional = 1 }
