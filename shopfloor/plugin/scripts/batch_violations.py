@@ -1,5 +1,5 @@
 """The check of a workspace's specification against every rule, solved with model.lp as `spec check` solves it:
-`work batch done`'s of the task's workspace (batches r500, i1706), so a violation the task brings is caught at its
+`work batch done`'s of the task's workspace (batches r505, i1706, i1709), so a violation the task brings is caught at its
 finish, and `work batch review`'s of the batch's, every branch merged (reviews r37, i1704, i1706), before the tests
 run, so a merged batch never leaves the context's spec check failing. Each refuses while the specification holds a
 violation, naming each rule and the violation detail of each violation, its reason too (a group with no scenario,
@@ -8,6 +8,7 @@ import spec_apply_check
 from plumbing.shop_files import Refused
 
 SHOWN = 3       # the violation details named of one rule, the rest counted
+VIOLATING = "specification violating a rule"     # a task's finish refused for its workspace's violations (r505)
 
 
 def violations(tree):
@@ -39,10 +40,11 @@ def check(tree, command, batch):
 
 
 def finish(tree, branch, prefix):
-    """Refused, naming each rule the specification of the task's workspace `tree` violates and its violation
-    details, when it violates one (r500)."""
+    """Refused with the `specification violating a rule` reason, naming each rule the specification of the task's
+    workspace `tree` violates and its violation details, when it violates one (r505), so the driver repairs the
+    task (r504)."""
     by = violations(tree)
     if by:
-        raise Refused("%s: the specification of its workspace violates %s: %s; run `shop spec check` in %s and correct "
-                      "it on %s" % (prefix, ", ".join(by), said(by), tree, branch),
-                      reason=said(by), names=["rule:%s" % code for code in by])
+        raise Refused("%s: %s: the specification of its workspace violates %s: %s; run `shop spec check` in %s and "
+                      "correct it on %s" % (prefix, VIOLATING, ", ".join(by), said(by), tree, branch),
+                      reason=VIOLATING, names=["rule:%s" % code for code in by])
