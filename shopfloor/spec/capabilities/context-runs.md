@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g4, r4, g11, r11, g22, r22, g24, r24, g15, r15]
+retired: [g4, r4, g11, r11, g22, r22, g24, r24, g15, r15, g40, r40, g2, r2]
+unbuilt: []
 ---
 
 # Context runs
@@ -19,10 +20,6 @@ The run of a bounded context for each transaction it receives, a graph the graph
 ### [g1] A transaction a context runs is accepted
 graph: context.run
 - [r1] When the context service runs a transaction, the context service shall answer the transaction with the status `accepted`.
-
-### [g2] An accepted transaction has its design kept as a design-decision
-graph: context.run
-- [r2] While a transaction is `accepted`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
 
 ### [g3] A transaction whose answer is refused ends its run, named
 graph: context.run
@@ -140,9 +137,22 @@ graph: context.run
 graph: context.run
 - [r39] If the shapers service fails the request to remedy an item that serves a transaction, then the context service shall refuse the request to run the transaction and name the item.
 
-### [g40] A transaction that arrives in a bounded context's mailbox is run, received by the mailbox watcher
-- [r40] When the mailbox watcher receives a transaction, the context service shall run the transaction and complete the request.
-
 ### [g41] A transaction received while its context run is running is not run twice, named
 - [r41] While a context run that holds a transaction is `running`, if the mailbox watcher receives the transaction, then the context service shall refuse the request and name the transaction.
+
+### [g42] A transaction the mailbox watcher receives with no mode is run delegated
+- [r42] When the mailbox watcher receives a transaction without a mode, the context service shall set the mode of the transaction to `delegated`, run the transaction and complete the request.
+
+### [g43] A transaction the mailbox watcher receives involved is run involved
+- [r43] When the mailbox watcher receives a transaction with the mode `involved`, the context service shall set the mode of the transaction to `involved`, run the transaction and complete the request.
+
+### [g44] A context run changed to involved has its transaction involved
+- [r44] When the person changes the mode of a transaction with the mode `involved`, the context service shall set the mode of the transaction to `involved` and complete the request.
+
+### [g45] A context run changed to delegated has its transaction delegated
+- [r45] When the person changes the mode of a transaction with the mode `delegated`, the context service shall set the mode of the transaction to `delegated` and complete the request.
+
+### [g46] An accepted delegated transaction has its technical design made and kept as a design-decision
+graph: context.run
+- [r46] While a transaction is `accepted` and the transaction is `delegated`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
 

@@ -594,3 +594,4 @@ module: specification
 - **delegated** (adjective) → value slice.mode delegated. A slice whose run has the system decide the behaviour of its entry use case and keep it as a design-decision with its reasons.
 - **change** (verb, action) → operation product.change mode. The person makes the goal run of a job and every open slice of the job involved or delegated while it runs. Forms: changes, changed. Redefines: request. Frame: the person changes the mode of <job>.
 - **change** (verb, action) → operation product.change slice mode. The person makes the slice run of a slice involved or delegated while it runs. Forms: changes, changed. Redefines: request. Frame: the person changes the mode of <slice>.
+- **change** (verb, action) → operation context.change mode. The person makes the context run of a transaction involved or delegated while it runs. Forms: changes, changed. Redefines: request. Frame: the person changes the mode of <transaction>.

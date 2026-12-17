@@ -3030,3 +3030,13 @@ requirements = [
 [operations."product.mark slice".parameters]
 slice = { positional = 1, example = "s1" }
 mode = { option = "--mode", example = "involved" }
+
+[operations."context.change mode"]
+command = "spec mode transaction"
+requirements = [
+  "context-runs#r44: When the person changes the mode of a transaction with the mode `involved`, the context service shall set the mode of the transaction to `involved` and complete the request.",
+  "context-runs#r45: When the person changes the mode of a transaction with the mode `delegated`, the context service shall set the mode of the transaction to `delegated` and complete the request.",
+]
+[operations."context.change mode".parameters]
+transaction = { positional = 1, example = "t1" }
+mode = { option = "--mode", example = "involved" }
