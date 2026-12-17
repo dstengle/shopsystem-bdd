@@ -56,12 +56,13 @@ def said(outcome, content=None, errors=()):
 def git(*words):
     return subprocess.run(["git", *words], cwd=cwd, check=True, capture_output=True, text=True).stdout
 settings = cwd / ".shop" / "delivery.toml"
-arm = "variation" if settings.is_file() and "[nodes." in settings.read_text() else "baseline"
+held = settings.read_text() if settings.is_file() else None     # the delivery settings of the checkout
+arm = "variation" if held and "[nodes." in held else "baseline"
 with open(str(calls) + ".lock", "w") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
     before = [json.loads(x) for x in calls.read_text().splitlines()] if calls.is_file() else []
     with calls.open("a") as out:
-        out.write(json.dumps({"argv": argv, "cwd": str(cwd), "arm": arm}) + "\n")
+        out.write(json.dumps({"argv": argv, "cwd": str(cwd), "arm": arm, "settings": held}) + "\n")
 backlog, trees = cwd / ".shop" / "backlog", cwd / ".shop" / "worktrees"
 if argv[:3] == ["work", "context", "paths"]:
     said("returned", {"backlog": str(backlog), "delivery": str(cwd / ".shop" / "delivery.toml"),
@@ -226,7 +227,7 @@ class World:
         return json.loads(text.split("```json\n", 1)[1].rsplit("\n```", 1)[0])["ends"]
 
     def requests(self, *words):
-        """Each request of the stand-in that begins with `words`, as {argv, cwd, arm}."""
+        """Each request of the stand-in that begins with `words`, as {argv, cwd, arm, settings}."""
         held = [json.loads(x) for x in self.calls.read_text().splitlines()] if self.calls.is_file() else []
         return [c for c in held if c["argv"][:len(words)] == list(words)]
 

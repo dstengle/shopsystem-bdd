@@ -11,6 +11,7 @@ An evaluation run (evaluations.run is withheld from the CLI too) is run.py's, in
 evaluation_runs', and those of an agent it starts (evaluations.start, withheld too) evaluation_agents'."""
 import pytest
 from evaluation_agents import *  # noqa: F403 (the steps of evaluations.start)
+from evaluation_nodes import *  # noqa: F403 (the steps of an arm's node settings)
 from evaluation_reviews import *  # noqa: F403 (the steps of a review task, and reviewed)
 from evaluation_reviews import reviewed
 from evaluation_runs import *  # noqa: F403 (the steps of evaluations.run, and linked)
@@ -27,7 +28,7 @@ SETTLED = {"quality": "holds", "cost": "better", "duration": "worse"}
 KINDS = "variation|evaluation|baseline|standard task|arm|attempt|verdict|question|hidden check|batch|run log|node run" \
         "|cost|session|duration|token|toolchain|agent process|budget|spend limit|time limit|plan|difference|try" \
         "|transcript|checkout|graph node|reply|agent model|agent effort|acceptance|prepared change|planted finding" \
-        "|review finding|recall|precision|evaluation file|key|plugin"
+        "|review finding|recall|precision|evaluation file|key|plugin|node setting"
 SUBJECTS = "evaluation|standard task|arm|attempt|batch|run log|node run|agent process|plan|transcript" \
            "|prepared change|hidden check|variation|baseline|evaluation file"
 
