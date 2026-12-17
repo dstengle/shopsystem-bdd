@@ -1,7 +1,8 @@
-"""Drift between the vocabulary and the rest of a context with a domain model (checking r226-r229, i1682), each a
-warning naming what drifted, as (code, subject, message):
+"""Drift between the vocabulary and the rest of a context with a domain model (checking r227-r230, i1682, i1699), each
+a warning naming what drifted, as (code, subject, message):
 
-- `w_unnamed_object`: an object of the domain model that no vocabulary entry whose part of speech is noun means;
+- `w_unnamed_object`: an object of the domain model that no vocabulary entry whose part of speech is noun or proper
+  noun means and no noun of an imported pack names;
 - `w_location_definition`: an entry whose definition (its gloss, before its fields) names a file or a folder and
   nothing of what the thing is, as "A file under `spec/decisions/`.";
 - `w_unseen_id_form`: an entry whose definition names an id form (a letter and `<n>`, as `i<n>`) that no id of the
@@ -16,6 +17,7 @@ import re
 import subprocess
 
 import domain_model
+import spec_packs
 import spec_vocabulary
 from model_parse import as_list, frontmatter
 from plumbing import layout
@@ -116,14 +118,16 @@ def predates(root, entry, decision):
     return written != added and _git(root, "merge-base", "--is-ancestor", written, added) is not None
 
 
-def _unnamed(model, found):
-    named = {(e.element.module, e.element.id) for e in found
-             if e.element and e.element.kind == "object" and spec_vocabulary.part(e.label) == "noun"}
+def _unnamed(model, found, packed=()):
+    """Each object of the model that no noun or proper noun entry means and no noun of an imported pack (its kinds,
+    `packed`) names (checking r230)."""
+    named = {(e.element.module, e.element.id) for e in found if e.element and e.element.kind == "object"
+             and spec_vocabulary.part(e.label) in ("noun", "proper noun")}
     for name, obj in sorted(model.objects.items()):
-        if (obj.module, name) not in named:
-            yield (UNNAMED, name, "%s: the object %s of the domain model has no noun entry in the vocabulary "
-                   "(write `- **<word>** (noun) → object %s.`)" % (obj.where.rpartition(":")[0] or obj.where,
-                                                                    name, name))
+        if (obj.module, name) not in named and name not in packed:
+            yield (UNNAMED, name, "%s: the object %s of the domain model has no noun or proper noun entry in the "
+                   "vocabulary and no imported pack's noun names it (write `- **<word>** (noun) → object %s.`)" % (
+                       obj.where.rpartition(":")[0] or obj.where, name, name))
 
 
 def _unseen(root, found):
@@ -152,7 +156,7 @@ def problems(root):
         return []
     root = layout.located(root).folder
     found = spec_vocabulary.entries(root)
-    out = list(_unnamed(domain_model.load(root), found))
+    out = list(_unnamed(domain_model.load(root), found, set(spec_packs.kinds(root))))
     out += [(LOCATION, e.term, "%s: the definition of %s says only where a file lives, nothing of what %s is" % (
         e.where, e.term, e.term)) for e in found if located_only(definition(e))]
     out += list(_unseen(root, found)) + list(_unrevised(root, found))

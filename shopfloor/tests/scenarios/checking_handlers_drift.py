@@ -1,9 +1,9 @@
-"""Handlers of checking's scenarios of drift between the vocabulary and the rest of the spec (r226-r229, i1682), each a
+"""Handlers of checking's scenarios of drift between the vocabulary and the rest of the spec (r227-r230, i1682, i1699), each a
 `work_queue_world.local` that takes only a step of its groups (`group`). The world is the domain-model fixture's spec
 and features (the notes service) less its CLI contract, written at the When with the object `shelf` added to the notes
 module and, by group:
 
-- g226: no vocabulary entry of the shelf (the model object m1);
+- g230: no vocabulary entry of the shelf (the model object m1), and no pack's noun names it;
 - g227: the shelf's noun entry, whose definition (l1) is only where a file lives;
 - g228: the shelf's noun entry, whose definition (d1) names the id form `z<n>` (i1), which no id follows;
 - g229: the shelf's noun entry (the term t1) committed, then the design-decision 0001-shelves (d1), whose `revises:`
@@ -20,9 +20,9 @@ from plumbing import layout, plugin_home
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 FENCE, SHELF = "```model\n", "object shelf\n  attributes: name (text)\n\n"
-RULES = {"g226": "w_unnamed_object", "g227": "w_location_definition", "g228": "w_unseen_id_form",
+RULES = {"g230":"w_unnamed_object", "g227": "w_location_definition", "g228": "w_unseen_id_form",
          "g229": "w_unrevised_term"}
-NAMES = {"g226": {"m1": "shelf"}, "g227": {"t1": "shelf"}, "g228": {"t1": "shelf", "i1": "z<n>"},
+NAMES = {"g230":{"m1": "shelf"}, "g227": {"t1": "shelf"}, "g228": {"t1": "shelf", "i1": "z<n>"},
          "g229": {"t1": "shelf", "d1": "0001-shelves"}}
 GLOSS = {"g227": "A file under `.shop/shelves/`.",
          "g228": "A place notes are put away on, named by its id `z<n>`.",
