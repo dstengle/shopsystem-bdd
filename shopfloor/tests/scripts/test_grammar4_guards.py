@@ -40,6 +40,8 @@ funs of a term of one kind, not a generator that multiplies.
 `FUNS_PER_KIND` went from 43 to 44 with i1701's inherited relations (20661 funs for 479 kinds, 43.13 a kind, 19908
 before it): a row's modifier on the noun of each kind under its first kind with no row of its own (spec_rgl_np's
 `inherited`), 753 funs, at most one a kind for each row of a kind above it, never one a pair of kinds.
+`SENSES` went from 560 to 680 with i1689's slice run lines: the slice's and the transaction's `status` are the 17th and
+18th attribute entries of the word (2A(A-1) = 612 of the 676 senses' funs, 480 of 544 before them), the word's own pairs.
 """
 import json
 import pathlib
@@ -67,7 +69,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 44
-SENSES = 560
+SENSES = 680
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")

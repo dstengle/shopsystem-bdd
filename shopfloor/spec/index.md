@@ -57,6 +57,7 @@ with a `## Moved` table naming each id's new one (`spec/moves.json`).
 | upgrades | module | upgrades |
 | registry | port | contract-registry |
 | graph-runner | port | graph-runner |
+| transactions | port | transactions |
 
 ## Testing
 

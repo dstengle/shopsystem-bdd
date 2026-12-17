@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118]
+unbuilt: []
 ---
 
 # Product
@@ -250,14 +251,8 @@ the product detail `p1` holds "v = '😀'"
 ### [g116] A job assigned from a project folder of a shop is read from the product file at the shop's top level
 - [r116] While a session works in a project folder and a shop folder holds a shop file that holds the project folder and the shop folder holds a product file that holds a product and the product holds a job, when the person assigns the job to a bounded context, the product service shall keep the job in the bounded context and complete the request.
 
-### [g122] A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked
-- [r122] When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked` and complete the request.
-
 ### [g123] A slice declared under a job the product does not hold is refused
 - [r123] If the person declares a slice with a job that is not in the product, then the product service shall refuse the request and name the job.
-
-### [g118] A slice the person marks is marked for building
-- [r118] When the person marks a slice, the product service shall set the mark of the slice to `marked` and complete the request.
 
 ### [g119] A slice the product does not hold is refused when marked
 - [r119] If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.
@@ -267,4 +262,45 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g121] A slice the product does not hold is refused when unmarked
 - [r121] If the person unmarks a slice that is not in the product, then the product service shall refuse the request and name the slice.
+
+### [g125] A slice run opens a transaction for the slice's use case name to the bounded context that holds it
+graph: product.run
+- [r125] When the product service runs a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
+
+### [g126] A transaction opened has its state read
+graph: product.run
+- [r126] When the transactions service completes the request to open a transaction, the product service shall read the state of the transaction.
+
+### [g127] An open transaction has its state read again
+graph: product.run
+- [r127] While a transaction is `open`, when the transactions service completes the request to read the state of the transaction, the product service shall read the state of the transaction.
+
+### [g128] An accepted transaction has its state read again
+graph: product.run
+- [r128] While a transaction is `accepted`, when the transactions service completes the request to read the state of the transaction, the product service shall read the state of the transaction.
+
+### [g129] A slice whose transaction is delivered is closed with the transaction
+graph: product.run
+- [r129] While a transaction for a slice is `delivered`, when the transactions service completes the request to read the state of the transaction, the product service shall close the slice with the transaction.
+
+### [g130] A slice closed ends its run
+graph: product.run
+- [r130] When the product service completes the request to close a slice, the product service shall complete the request to run the slice.
+
+### [g131] A slice closed with a transaction is closed and keeps the transaction's resolution
+- [r131] When the product service closes a slice with a transaction, the product service shall set the status of the slice to `closed`, keep the resolution of the transaction and complete the request.
+
+### [g132] A slice whose transaction is countered ends its run open, named
+graph: product.run
+- [r132] While a transaction for a slice is `countered`, when the transactions service completes the request to read the state of the transaction, the product service shall refuse the request to run the slice and name the slice and the status of the transaction.
+
+### [g133] A slice whose transaction is withdrawn ends its run open, named
+graph: product.run
+- [r133] While a transaction for a slice is `withdrawn`, when the transactions service completes the request to read the state of the transaction, the product service shall refuse the request to run the slice and name the slice and the status of the transaction.
+
+### [g134] A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked and open
+- [r134] When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked`, set the status of the slice to `open` and complete the request.
+
+### [g135] A slice the person marks is marked for building and run
+- [r135] When the person marks a slice, the product service shall set the mark of the slice to `marked`, run the slice and complete the request.
 

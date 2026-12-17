@@ -555,3 +555,8 @@ module: specification
 - **marked** (adjective) → value slice.mark marked. A slice the person has marked for building.
 - **unmarked** (adjective) → value slice.mark unmarked. A slice not marked for building, as every slice is until the person marks it.
 - **use case name** (noun) → object use case name. The name of the use case a slice enters by, its service and operation joined by a dot, a use case of the bounded context the slice has (decision 0217). Plural: use case names.
+- **run** (verb, action) → operation product.run. The run of a slice in the product's shop, a graph: a transaction opened for the slice's use case name to the bounded context of the slice, its state read until it is delivered, and the slice closed (decision 0219). Forms: runs, ran. Frame: <actor> runs <slice>.
+- **close** (verb, action) → operation product.close slice. A slice ended once the transaction opened for it is delivered, keeping the transaction's resolution. Forms: closes, closed. Frame: <actor> closes <slice>.
+- **status** (attribute) → attribute slice.status. Whether a slice is still open or closed by its run.
+- **open** (adjective) → value slice.status open. A slice not yet closed, as every slice is from its declaration.
+- **closed** (adjective) → value slice.status closed. A slice its run has closed once the transaction opened for it was delivered.

@@ -1,0 +1,21 @@
+---
+id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/transactions
+kind: vocabulary
+module: transactions
+---
+
+# The words of transactions
+
+## Terms
+
+- **transaction** (noun) → object transaction. What one shop asks of another for a slice: the use case name it asks, the bounded context that holds the use case and, once delivered, its resolution, kept through the transactions service (decision 0219). Plural: transactions.
+- **the transactions service** (proper noun) → service transactions. The driven port through which shops exchange transactions, whose first adapter keeps each transaction as messaging keeps a thread, in messaging's file mailbox.
+- **open** (verb, action) → operation transactions.open. A shop asks the bounded context that holds a use case for that use case, for the slice the transaction serves. Forms: opens, opened. Frame: <actor> opens <transaction>.
+- **read** (verb, action) → operation transactions.read state. A shop asks for the state of a transaction, the only thing it reads of the other side. Forms: reads, read. Frame: <actor> reads the state of <transaction>.
+- **status** (attribute) → attribute transaction.status. Where a transaction stands: open until the bounded context asked answers it, accepted or countered by its answer, delivered once that bounded context delivers it, or withdrawn.
+- **asker** (attribute) → attribute transaction.asker. The id of what opens the transaction, the product for a slice's transaction.
+- **open** (adjective) → value transaction.status open. A transaction not yet answered.
+- **accepted** (adjective) → value transaction.status accepted. A transaction its bounded context has accepted and not yet delivered.
+- **countered** (adjective) → value transaction.status countered. A transaction its bounded context has answered with a counter in place of an acceptance.
+- **delivered** (adjective) → value transaction.status delivered. A transaction its bounded context has delivered with its resolution.
+- **withdrawn** (adjective) → value transaction.status withdrawn. A transaction taken back before its delivery.

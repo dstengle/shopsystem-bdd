@@ -902,13 +902,6 @@ Feature: Product
     And the product service keeps the job j1
     And the product service completes this request
 
-  @g118 @r118
-  Scenario: A slice the person marks is marked for building
-    Given a slice s1
-    When the person marks the slice s1
-    Then the product service sets the mark of the slice s1 to `marked`
-    And the product service completes this request
-
   @g119 @r119
   Scenario: A slice the product does not hold is refused when marked
     Given a slice s1
@@ -933,8 +926,103 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the slice s1
 
-  @g122 @r122
-  Scenario: A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked
+  @g123 @r123
+  Scenario: A slice declared under a job the product does not hold is refused
+    Given a job j1
+    And this product does not hold the job j1
+    And a slice s1
+    When the person declares the slice s1 with the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @g125 @r125
+  Scenario: A slice run opens a transaction for the slice's use case name to the bounded context that holds it
+    Given a slice s1
+    When the product service runs the slice s1
+    Then the transaction t1 is for the slice s1
+    And the slice s1 has the use case name u1
+    And the slice s1 has the bounded context b1
+    And the product service opens the transaction t1 with the use case name u1 and the bounded context b1
+
+  @g126 @r126
+  Scenario: A transaction opened has its state read
+    Given a transaction t1
+    And the product service opens the transaction t1
+    When the transactions service completes the request to open the transaction t1
+    Then the product service reads the state of the transaction t1
+
+  @g127 @r127
+  Scenario: An open transaction has its state read again
+    Given a transaction t1
+    And the status of the transaction t1 is `open`
+    And the product service reads the state of the transaction t1
+    When the transactions service completes the request to read the state of the transaction t1
+    Then the product service reads the state of the transaction t1
+
+  @g128 @r128
+  Scenario: An accepted transaction has its state read again
+    Given a transaction t1
+    And the status of the transaction t1 is `accepted`
+    And the product service reads the state of the transaction t1
+    When the transactions service completes the request to read the state of the transaction t1
+    Then the product service reads the state of the transaction t1
+
+  @g129 @r129
+  Scenario: A slice whose transaction is delivered is closed with the transaction
+    Given a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the status of the transaction t1 is `delivered`
+    And the product service reads the state of the transaction t1
+    When the transactions service completes the request to read the state of the transaction t1
+    Then the product service closes the slice s1 with the transaction t1
+
+  @g130 @r130
+  Scenario: A slice closed ends its run
+    Given a slice s1
+    And the product service closes the slice s1
+    And the product service runs the slice s1
+    When the product service completes the request to close the slice s1
+    Then the product service completes the request to run the slice s1
+
+  @g131 @r131
+  Scenario: A slice closed with a transaction is closed and keeps the transaction's resolution
+    Given a slice s1
+    And a transaction t1
+    When the product service closes the slice s1 with the transaction t1
+    Then the product service sets the status of the slice s1 to `closed`
+    And the product service keeps the resolution r1
+    And the transaction t1 has the resolution r1
+    And the product service completes this request
+
+  @g132 @r132
+  Scenario: A slice whose transaction is countered ends its run open, named
+    Given a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the status of the transaction t1 is `countered`
+    And the product service reads the state of the transaction t1
+    And the product service runs the slice s1
+    When the transactions service completes the request to read the state of the transaction t1
+    Then the product service refuses the request to run the slice s1
+    And the product service names the slice s1
+    And the product service names the status of the transaction t1
+
+  @g133 @r133
+  Scenario: A slice whose transaction is withdrawn ends its run open, named
+    Given a transaction t1
+    And a slice s1
+    And the transaction t1 is for the slice s1
+    And the status of the transaction t1 is `withdrawn`
+    And the product service reads the state of the transaction t1
+    And the product service runs the slice s1
+    When the transactions service completes the request to read the state of the transaction t1
+    Then the product service refuses the request to run the slice s1
+    And the product service names the slice s1
+    And the product service names the status of the transaction t1
+
+  @g134 @r134
+  Scenario: A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked and open
     Given a slice s1
     And an id i1
     And a job j1
@@ -946,16 +1034,16 @@ Feature: Product
     And the product service keeps the slice s2
     And the job j1 has the slice s2
     And the product service sets the mark of the slice s2 to `unmarked`
+    And the product service sets the status of the slice s2 to `open`
     And the product service completes this request
 
-  @g123 @r123
-  Scenario: A slice declared under a job the product does not hold is refused
-    Given a job j1
-    And this product does not hold the job j1
-    And a slice s1
-    When the person declares the slice s1 with the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
+  @g135 @r135
+  Scenario: A slice the person marks is marked for building and run
+    Given a slice s1
+    When the person marks the slice s1
+    Then the product service sets the mark of the slice s1 to `marked`
+    And the product service runs the slice s1
+    And the product service completes this request
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form

@@ -27,12 +27,13 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
 SHOPSYSTEM_WORK_GH = "the issue host port: the gh program context requests and batches call"
 SHOPSYSTEM_PUSH_TIMEOUT = "the shared store port: how long a push may take"
+SHOPSYSTEM_TRANSACTION_POLL = "product.run: the seconds a slice's run waits between two reads of its transaction's state"
 
 [operations."language.parse"]
 command = "spec parse"
@@ -2941,8 +2942,8 @@ operation = { option = "--drop-adapter" }
 [operations."product.declare slice"]
 command = "spec slice"
 requirements = [
-  "product#r122: When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked` and complete the request.",
   "product#r123: If the person declares a slice with a job that is not in the product, then the product service shall refuse the request and name the job.",
+  "product#r134: When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked`, set the status of the slice to `open` and complete the request.",
   "product/cardinality/product.declare-slice/id: If the person declares a slice without an id, then the product service shall refuse the request.",
   "product/cardinality/product.declare-slice/use-case-name: If the person declares a slice without a use case name, then the product service shall refuse the request.",
   "product/reference/product.declare-slice/bounded-context: If the person declares a slice with a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.",
@@ -2957,8 +2958,8 @@ job = { option = "--job", example = "j1" }
 [operations."product.mark slice"]
 command = "spec mark slice"
 requirements = [
-  "product#r118: When the person marks a slice, the product service shall set the mark of the slice to `marked` and complete the request.",
   "product#r119: If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.",
+  "product#r135: When the person marks a slice, the product service shall set the mark of the slice to `marked`, run the slice and complete the request.",
 ]
 [operations."product.mark slice".parameters]
 slice = { positional = 1, example = "s1" }
