@@ -4446,7 +4446,7 @@ shall [x3: agent the person (constant), x5: service the batches service (constan
     go-ahead(x1) = `withheld`
     not [x2: transaction]
       status(x2) = `accepted`
-      serve#4(subject: x1, object: x2)
+      serve#5(subject: x1, object: x2)
   when [x4: batch]
     request(e1, batches.open, subject: x3, object: x4)
   response
@@ -4472,7 +4472,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     not
       exceed#4(subject: x1, object: x5)
     status(x6) = `accepted`
-    serve#4(subject: x1, object: x6)
+    serve#5(subject: x1, object: x6)
   when [x8: batch]
     request(e1, batches.open, subject: x7, object: x8)
   response [x10: batch, x11: batch plan, x12: task, x13: workspace, x14: specification]
