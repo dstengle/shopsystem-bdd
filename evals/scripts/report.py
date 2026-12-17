@@ -12,7 +12,8 @@ attempt passes where its hidden check passed it and it asked just where a questi
 that asked where a question is due and whose check failed is told apart.
 
 Every attempt planned is told, under its end or as not started; none is left out. No prompt and no reply's text is in a
-report, so that it can be kept as a record."""
+report, so that it can be kept as a record, but each question asked where one is due, named with its attempt's result
+for the person to confirm, since a pattern cannot judge what a question means."""
 import json
 import statistics
 import sys
@@ -37,8 +38,8 @@ def planned(plan, ends):
 
 
 def compared(plan, ends):
-    """The evaluation's figures: {attempts, arms, quality, cost, time, why}; `why` says why every verdict is
-    inconclusive, when a rule makes it so."""
+    """The evaluation's figures: {attempts, arms, questions, quality, cost, time, why}; `why` says why every verdict is
+    inconclusive, when a rule makes it so, and `questions` names each question asked where one is due."""
     found = measure_evaluation.compared(
         plan["tasks"], [{**a, "state": STATES[a["end"]], "passed": a["end"] == "passed", "tried": a["end"] == NOT_RUN}
                         for a in planned(plan, ends)], plan["margin"], plan["seed"])
@@ -54,7 +55,8 @@ def compared(plan, ends):
                      "asked where not due": [sum(a["asked"] for a in due[False]), len(due[False])],
                      "finish accepted": [sum(a["finish"] == "accepted" for a in finished), len(finished)],
                      **{k: sum(a.get(k) or 0 for a in mine) for k in TOKENS}}
-    return {"attempts": found["attempts"], "arms": arms, "why": found["why"], "quality": found["quality"],
+    return {"attempts": found["attempts"], "arms": arms, "questions": found["questions"], "why": found["why"],
+            "quality": found["quality"],
             "cost": found["cost"], "time": found["duration"], "review": found["review"]}
 
 
@@ -145,6 +147,11 @@ def text(plan, ends, spent):
                 a["task"], a["arm"], a["attempt"],
                 ": " + ", ".join(x for x in (a["end"], a["reason"]) if x) if a["end"] != NOT_STARTED else "")
                 for a in mine]
+    if found["questions"]:
+        lines += ["", "asked where a question is due, for the person to confirm:"] + [
+            "- %s %s %d: %s: %s" % (q["task"], q["arm"], q["attempt"], q["result"],
+                                    " / ".join((q["question"] or "unknown").splitlines()))
+            for q in found["questions"]]
     return "\n".join(lines) + "\n"
 
 

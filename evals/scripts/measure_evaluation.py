@@ -7,7 +7,7 @@ it calls for a question. An attempt is
 - `task`, `arm` (one of ARMS) and `attempt`, which one it is;
 - `state`: FINISHED, BROKEN or NOT_RUN;
 - of one finished, `passed`, whether what it left is all that its task's hidden check asks, and `asked`, whether it has
-  a question;
+  a question, and optionally `question`, the question it asked;
 - of one that ran, `cost` in dollars and `seconds`;
 - of one not run, `tried` when it was to start and could not (a provider that failed), and not left out by a limit.
 
@@ -120,10 +120,18 @@ def reviewed(tasks, attempts):
     return out
 
 
-def compared(tasks, attempts, margin, seed):
-    """The variation compared with the baseline: {attempts, named, why, quality, cost, duration, review}.
+def confirmed(tasks, attempts):
+    """[{task, arm, attempt, question, result}] of each attempt that asked where its task calls for a question, in
+    their order: a pattern cannot judge what a question means, so the person confirms its check's answer."""
+    return [{k: a.get(k) for k in ("task", "arm", "attempt", "question", "result")} for a in attempts
+            if a["state"] != NOT_RUN and a.get("asked") and tasks[a["task"]]["question_due"]]
 
-    `attempts` are those given, in their order, each with its `result`; `named` those of them broken or not run; `why`
+
+def compared(tasks, attempts, margin, seed):
+    """The variation compared with the baseline: {attempts, named, questions, why, quality, cost, duration, review}.
+
+    `attempts` are those given, in their order, each with its `result`; `named` those of them broken or not run;
+    `questions` each question asked where one is due, with its attempt's result (`confirmed`); `why`
     the reasons every verdict is inconclusive, none when no rule makes it so. `quality` is {verdict, difference, low,
     high} and `cost` and `duration` {verdict, ratio, low, high}, the verdict alone where the attempts give no figure.
     `review` is the recall and the precision of each arm (`reviewed`). `margin` is in points; `seed` the
@@ -132,7 +140,8 @@ def compared(tasks, attempts, margin, seed):
     ran = {arm: {t: [a for a in attempts if (a["arm"], a["task"]) == (arm, t) and a["state"] != NOT_RUN]
                  for t in tasks} for arm in ARMS}
     why = unsettled(tasks, attempts, ran)
-    out = {"attempts": attempts, "named": [a for a in attempts if a["state"] != FINISHED], "why": why,
+    out = {"attempts": attempts, "named": [a for a in attempts if a["state"] != FINISHED],
+           "questions": confirmed(tasks, attempts), "why": why,
            "review": reviewed(tasks, attempts),
            **{measure: {"verdict": INCONCLUSIVE} for measure in ("quality", "cost", "duration")}}
     groups = [[a for g in ran[arm].values() for a in g] for arm in ARMS]
