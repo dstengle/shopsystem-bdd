@@ -345,6 +345,7 @@ requirements = [
   "scenarios#r52: While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.",
   "scenarios#r56: While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.",
   "scenarios#r57: While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.",
+  "scenarios#r58: While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }
@@ -506,6 +507,7 @@ requirements = [
   "items#r170: While an item is `ready` and the item meets the readiness bar and an intervening change touches the item, when the person readies the item, the backlog service shall complete the request and keep the intervening change.",
   "items#r171: While an item is `shaped` and the item holds an operation table of an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.",
   "items#r172: While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.",
+  "items#r173: While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -1094,6 +1096,7 @@ requirements = [
   "reviews#r32: While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and the scenario breaks alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.",
   "reviews#r33: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch and the scenario does not break alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.",
   "reviews#r34: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds an uncommitted change, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the uncommitted change and set the status of the batch to `in-review`.",
+  "reviews#r35: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.",
 ]
 [operations."batches.submit".parameters]
 batch = { positional = 1 }

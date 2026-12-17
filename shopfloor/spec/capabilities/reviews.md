@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29]
-unbuilt: []
+unbuilt: [r35]
 ---
 
 # Reviews
@@ -94,4 +94,7 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g34] A batch submitted while its workspace holds an uncommitted change is put up for review with no uncommitted change in its proposed change
 - [r34] While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds an uncommitted change, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the uncommitted change and set the status of the batch to `in-review`.
+
+### [g35] A submit whose merged specification has a group with no scenario is refused, naming the group and v_s3
+- [r35] While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.
 

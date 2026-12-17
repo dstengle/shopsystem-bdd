@@ -75,7 +75,7 @@ a line that holds at every moment
 - Since: b240
 - Form: <subject> always|never <verb> <object>.
 - Functions: `Necessary|MAlways|MNever|k_\w+_Nec`
-- Cited by: consistency#r61, consistency#r62
+- Cited by: consistency#r61, consistency#r62, scenarios#r58
 - Example and its reading:
 
 ```construct
@@ -638,7 +638,7 @@ each one
 - Since: b240
 - Form: every <noun>
 - Functions: `DetEvery`
-- Cited by: consistency#r4, consistency#r26, consistency#r52, consistency#r67, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51
+- Cited by: consistency#r4, consistency#r26, consistency#r52, consistency#r67, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51, scenarios#r58
 - Example and its reading:
 
 ```construct

@@ -623,3 +623,27 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
     keep(e2, subject: x6, object: x7)
     initiates(e3, subject: x6, status(x1) = `in-review`)
 ```
+
+## r35
+From: i1702 r35.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.
+shall [x6: rule `v_s3` (parameter), x7: agent the person (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: batch, x3: workspace, x4: capability, x5: requirement group]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x3, x1)
+    in(x4, x3)
+    of(x5, x4)
+    violate(subject: x5, object: x6)
+  if
+    request(e1, batches.submit, subject: x7, object: x1)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x5)
+    name(e4, subject: x8, object: x6)
+```

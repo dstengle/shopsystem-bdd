@@ -519,3 +519,22 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the proposed change p1 does not hold the uncommitted change u1
     And the batches service sets the status of the batch b1 to `in-review`
+
+  @g35 @r35
+  Scenario: A submit whose merged specification has a group with no scenario is refused, naming the group and v_s3
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a capability c1
+    And the workspace w1 holds the capability c1
+    And a requirement group r1
+    And the capability c1 has the requirement group r1
+    And the requirement group r1 violates `v_s3`
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the requirement group r1
+    And the batches service names `v_s3`
