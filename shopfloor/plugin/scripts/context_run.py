@@ -1,6 +1,7 @@
-"""The run of a bounded context for a transaction it receives (context-runs r1-r41, i1688, i1692, i1693, i1705;
+"""The run of a bounded context for a transaction it receives (context-runs r1-r46, i1688, i1692, i1693, i1705, i1716;
 decision 0219), context.run's graph, each step a node run in order, one run a transaction: the transaction answered
-`accepted` through the transactions port (r1), designed by the designers, who keep the design as a design-decision (r2), the use
+`accepted` through the transactions port (r1), designed by the designers, who keep the design as a design-decision
+(r46, a delegated transaction's), the use
 cases it needs of its upstream contexts found from that design-decision (r16), each a transaction it needs. Needing
 none, the items that serve it are shaped by the shapers from the design-decision (r18); else every one is opened to its
 upstream context (r19, scatter) and its state read (r20), again while it is `open` (r21), each read `accepted` or
@@ -16,8 +17,9 @@ the shapers with a new item serving the transaction (r37) and a batch opened aga
 naming the item (r39). The delivery ends the run done with the transaction delivered (r13). A step refused or failed
 ends the run refused, naming the transaction (r3, r5, r7, r9, r14, r17), a batch run refused naming the batch (r12),
 an upstream transaction `withdrawn` naming it too (its asker alone withdraws one, so no line holds it). `receive` is
-context.receive, the transaction the mailbox watcher receives run (r40) while a context run holds it (context_runs),
-refused naming it while one that holds it is `running` (r41).
+context.receive, the transaction the mailbox watcher receives, its mode set to the one it is received with, `delegated`
+without one (r42, r43), run while a context run holds it (context_runs), refused naming it while one that holds it is
+`running` (r41).
 
 The ports are the caller's to give (`Ports`): the transactions port, the designers and the shapers (agent ports), the
 batches and the backlog (the items that serve a transaction and its resolution), the context's own (its upstream use
@@ -205,8 +207,10 @@ def run(root, ident, ports=None, said=print):
     return delivered
 
 
-def receive(root, ident, ports=None, said=print):
-    """The transaction `ident` the mailbox watcher receives, run (r40), held by a context run while it runs; refused,
-    naming it, while a context run that holds it is `running` (r41); the transaction delivered."""
+def receive(root, ident, ports=None, said=print, mode=None):
+    """The transaction `ident` the mailbox watcher receives, its mode set to `mode`, `delegated` without one (r42,
+    r43), and run, held by a context run while it runs; refused, naming it, while a context run that holds it is
+    `running` (r41); the transaction delivered."""
     with context_runs.held(root, ident):
+        said("the transaction %s is %s" % (ident, context_runs.set_mode(root, ident, mode or context_runs.DELEGATED)))
         return run(root, ident, ports, said)

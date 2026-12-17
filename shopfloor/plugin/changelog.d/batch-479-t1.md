@@ -1,0 +1,1 @@
+- A transaction a bounded context receives has a mode, `delegated` unless it is received `involved`, and `spec mode transaction <transaction> --mode involved|delegated` changes it while its context run runs; a delegated one has its technical design made and kept as a design-decision (context-runs r42-r46, i1716).

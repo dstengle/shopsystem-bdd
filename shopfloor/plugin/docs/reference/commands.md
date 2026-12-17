@@ -2269,6 +2269,19 @@ $ shop spec mode slice add-a-note --mode delegated
 the slice add-a-note is delegated
 ```
 
+### `shop spec mode transaction`
+
+Makes the context run of a transaction this bounded context received involved or delegated while it runs: the
+transaction's `mode` kept with its context run in the context's scratch folder, never committed. A transaction the
+mailbox watcher receives is `delegated` unless it is received with the mode `involved`; a delegated one has its
+technical design made by the designers and kept as a design-decision.\
+Synopsis: `shop spec mode transaction <transaction> --mode involved|delegated`
+
+```console
+$ shop spec mode transaction s1-1 --mode involved
+the transaction s1-1 is involved
+```
+
 ### `shop spec drop actor`
 
 Takes a product actor out of the product file, in one commit. One still referred to is refused naming every job
