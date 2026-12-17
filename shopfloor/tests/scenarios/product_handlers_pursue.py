@@ -166,3 +166,4 @@ for _template in ("ThenDoes", "ThenDoesNot", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
 sys.modules["vocab"].handler("WhenRequests", "product.pursue")(requests)     # claims `features vocab --check` sees
 sys.modules["vocab"].handler("WhenRequests", "product.order slice")(requests)
+sys.modules["vocab"].handler("ThenDoesNot", "run")(then)     # `the product service does not run the slice s3`

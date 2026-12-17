@@ -3,11 +3,10 @@ kept and read back from the product file, one making a ring or of another job re
 earlier slice is open, and a goal run that never runs a slice after one whose run ended open, naming that one."""
 import tomllib
 
-import pytest
-
 import product_pursue
 import product_slice
 import product_store
+import pytest
 from plumbing.shop_refused import Refused
 
 CONTEXT = "bounded-context/example.org/one"
