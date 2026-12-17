@@ -3617,30 +3617,6 @@ shall [x4: service the batches service (constant), x6: agent the driver (constan
     param(e2, batch brief, x8)
 ```
 
-## r446
-Retires: r109. From: i1521 r446.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x9: agent the person (constant), x10: service the batches service (constant)]
-  while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch]
-    status(x1) = `ready`
-    meet(subject: x1, object: x2)
-    in(x3, x1)
-    not [x4: requirement id]
-      retire(subject: x3, object: x4)
-    of(x5, x1)
-    of(x6, x3)
-    refer(subject: x5, to: x6)
-    of(x7, x8)
-    succeed(subject: x5, in: x7)
-  when
-    request(e1, batches.open, subject: x9, object: x8)
-  response
-    request(e2, backlog.reopen, subject: x10, object: x1)
-    name(e3, subject: x10, object: x5)
-```
-
 ## r450
 Retires: r193. From: i1521 r450.
 
@@ -4531,4 +4507,55 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e3, subject: x8, object: x6)
     of(x10, x5)
     name(e4, subject: x8, object: x10)
+```
+
+## r501
+Retires: r446. From: i1708 r501.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x10: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: item, x3: requirement, x6: scenario, x7: requirement id, x8: workspace, x9: batch]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: requirement id]
+      retire(subject: x3, object: x4)
+    not [x5: graph declaration]
+      in(x3, x5)
+    of(x6, x1)
+    of(x7, x3)
+    refer(subject: x6, to: x7)
+    of(x8, x9)
+    succeed(subject: x6, in: x8)
+  when
+    request(e1, batches.open, subject: x10, object: x9)
+  response
+    request(e2, backlog.reopen, subject: x11, object: x1)
+    name(e3, subject: x11, object: x6)
+```
+
+## r502
+From: i1708 r502.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall set the progress of the requirement to `built` and name the requirement.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x10: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: item, x3: requirement, x5: graph declaration, x6: scenario, x7: requirement id, x8: workspace, x9: batch]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: requirement id]
+      retire(subject: x3, object: x4)
+    in(x3, x5)
+    of(x6, x1)
+    of(x7, x3)
+    refer(subject: x6, to: x7)
+    of(x8, x9)
+    succeed(subject: x6, in: x8)
+  when
+    request(e1, batches.open, subject: x10, object: x9)
+  response
+    initiates(e2, subject: x11, progress(x3) = `built`)
+    name(e3, subject: x11, object: x3)
 ```
