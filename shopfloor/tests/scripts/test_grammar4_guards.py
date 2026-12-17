@@ -42,6 +42,9 @@ before it): a row's modifier on the noun of each kind under its first kind with 
 `inherited`), 753 funs, at most one a kind for each row of a kind above it, never one a pair of kinds.
 `SENSES` went from 560 to 680 with i1689's slice run lines: the slice's and the transaction's `status` are the 17th and
 18th attribute entries of the word (2A(A-1) = 612 of the 676 senses' funs, 480 of 544 before them), the word's own pairs.
+`FUNS_PER_KIND` went from 44 to 45 with i1698's superseded design-decision lines (21214 funs for 482 kinds, 44.01 a
+kind, 21188 before them): the verbs `cite` (three relations), `serve` and `rework` add 26 funs and no kind, the funs of
+terms of one kind each, not a generator that multiplies.
 """
 import json
 import pathlib
@@ -68,7 +71,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
-FUNS_PER_KIND = 44
+FUNS_PER_KIND = 45
 SENSES = 680
 LOADED = 18.1
 BUDGET = 25.0
