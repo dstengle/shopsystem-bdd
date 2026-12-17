@@ -4,6 +4,7 @@ adapter = "cli"
 
 [programs]
 conversations = "scripts/conversations.py"
+transactions = "scripts/transactions.py"
 
 [outcomes]
 done = { exit = 0, content = "stdout" }
@@ -45,6 +46,73 @@ requirements = [
 ]
 [operations."conversations.open".parameters]
 conversation = { option = "--conversation", example = "conversation-1" }
+
+[operations."transactions.open"]
+command = "transactions open"
+requirements = [
+  "transactions#r1: When a context opens a transaction for a work with a recipient, the transactions service shall keep a transaction in the mailbox of the recipient, keep a transaction message in the transaction, set the type of the transaction message to `opening`, set the state of the transaction to `open` and return the transaction that serves the work.",
+  "transactions#r2: When a context opens a transaction for a work with a recipient and a key, the transactions service shall keep a transaction in the mailbox of the recipient, set the state of the transaction to `open` and return the transaction that has the key.",
+  "transactions#r3: While a transaction has a key, if a context opens a transaction for a work with a recipient and the key, then the transactions service shall return the transaction and keep no transaction.",
+  "transactions#r4: If a context opens a transaction for a work without a recipient, then the transactions service shall refuse the request and name the recipient.",
+]
+[operations."transactions.open".parameters]
+work = { option = "--work", example = "work-1" }
+recipient = { option = "--recipient", example = "recipient-1" }
+key = { option = "--key", example = "key-1" }
+
+[operations."transactions.accept"]
+command = "transactions accept"
+requirements = [
+  "transactions#r5: While a transaction is `open`, when the recipient of the transaction accepts the transaction, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `acceptance` and set the state of the transaction to `accepted`.",
+  "transactions#r6: While a transaction is `countered`, when a context accepts the transaction, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `acceptance` and set the state of the transaction to `accepted`.",
+  "transactions#r14: While a transaction is not `open` and the transaction is not `countered`, if a context accepts the transaction, then the transactions service shall refuse the request and name the transaction.",
+]
+[operations."transactions.accept".parameters]
+transaction = { option = "--transaction", example = "transaction-1" }
+
+[operations."transactions.counter"]
+command = "transactions counter"
+requirements = [
+  "transactions#r7: While a transaction is `open`, when the recipient of the transaction counters the transaction with a message, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `counter-offer` and set the state of the transaction to `countered`.",
+  "transactions#r15: While a transaction is not `open`, if a context counters the transaction with a message, then the transactions service shall refuse the request and name the transaction.",
+]
+[operations."transactions.counter".parameters]
+transaction = { option = "--transaction", example = "transaction-1" }
+message = { option = "--message", example = "message-1" }
+
+[operations."transactions.deliver"]
+command = "transactions deliver"
+requirements = [
+  "transactions#r8: While a transaction is `accepted`, when the recipient of the transaction delivers the transaction with a message, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `delivery` and set the state of the transaction to `delivered`.",
+  "transactions#r9: While a transaction is not `accepted`, if a context delivers the transaction, then the transactions service shall refuse the request and name the transaction.",
+]
+[operations."transactions.deliver".parameters]
+transaction = { option = "--transaction", example = "transaction-1" }
+message = { option = "--message", example = "message-1" }
+
+[operations."transactions.withdraw"]
+command = "transactions withdraw"
+requirements = [
+  "transactions#r10: While a transaction is not `delivered`, when a context withdraws the transaction, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `withdrawal` and set the state of the transaction to `withdrawn`.",
+]
+[operations."transactions.withdraw".parameters]
+transaction = { option = "--transaction", example = "transaction-1" }
+
+[operations."transactions.cancel"]
+command = "transactions cancel"
+requirements = [
+  "transactions#r11: While a transaction that serves a work is not `delivered`, when a context cancels the work, the transactions service shall set the state of the transaction to `withdrawn`.",
+]
+[operations."transactions.cancel".parameters]
+work = { option = "--work", example = "work-1" }
+
+[operations."transactions.list"]
+command = "transactions list"
+requirements = [
+  "transactions#r12: When a context lists the transactions of a work, the transactions service shall return every transaction that serves the work and the state of every transaction that serves the work.",
+]
+[operations."transactions.list".parameters]
+work = { option = "--work", example = "work-1" }
 
 [unexposed]
 operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start"]

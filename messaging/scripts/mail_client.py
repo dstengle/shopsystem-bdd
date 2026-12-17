@@ -8,7 +8,9 @@ answered by the agent in a process of its own (answering.py), so an answer still
 kept when it lands, and keeps the conversation in the mailbox of each participant it is with, who is notified of the
 message (mailboxes). The mail client looks for answers landed every fraction of a second and shows each under its
 message; an agent program that failed, even while no mail client ran, is named on the status line when the mail
-client starts and when its conversation is opened, and stays named until its next answer or failure. The folders
+client starts and when its conversation is opened, and stays named until its next answer or failure. A transaction's
+conversation (transaction_store) opens like any other, its messages under their types, with the transaction's state
+under its subject. The folders
 beside the list, the inbox first, and ctrl+f filing the conversation shown, are mail_client_folders's; the panes, their
 titles, focus and highlight, and the new conversation's subject asked for, mail_client_panes's. `--root` names the
 context's folder the conversations are kept in, the current folder by default."""
@@ -24,6 +26,7 @@ import answering
 import conversation_store as store
 import mail_client_panes as panes
 import mailboxes
+import transaction_store as transactions
 from mail_client_folders import Folders
 
 ANSWERING = "answering…"
@@ -62,6 +65,7 @@ class MailClient(panes.Panes, Folders, App):
     TITLE = "messaging"
     CSS = panes.CSS + """
     #shown-subject { text-style: bold; padding: 0 1; }
+    #shown-state { color: $accent; padding: 0 1; }
     #status { color: $error; padding: 0 1; }
     .message { padding: 0 1 1 1; }
     .person { color: $foreground; }
@@ -96,6 +100,7 @@ class MailClient(panes.Panes, Folders, App):
             with Vertical(id="reading"):
                 yield Static("", id="status", markup=False)
                 yield Static("", id="shown-subject", markup=False)
+                yield Static("", id="shown-state", markup=False)
                 yield VerticalScroll(id="messages")
                 yield Static("", id="progress", markup=False)
                 yield panes.MessageField(placeholder="Write a message (ctrl+r)", id="message")
@@ -181,6 +186,9 @@ class MailClient(panes.Panes, Folders, App):
             store.set_status(self.root, conversation, "read")
             self.row(conversation)
         self.query_one("#shown-subject", Static).update(store.subject(self.root, conversation))
+        transaction = transactions.of_conversation(self.root, conversation)
+        self.query_one("#shown-state", Static).update(
+            "Transaction %s: %s" % (transaction, transactions.state(self.root, transaction)) if transaction else "")
         messages = self.query_one("#messages", VerticalScroll)
         messages.remove_children()
         messages.mount_all(self.message(author, text) for author, text in store.messages(self.root, conversation))

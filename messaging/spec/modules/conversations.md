@@ -70,6 +70,7 @@ actor the watcher kind of agent
 
 object mailbox
   relations: holds → conversation (many)
+  relations: holds → transaction (many)
 
 object run
   attributes: status: running | lost
@@ -99,4 +100,32 @@ object directive kind of text
 
 service runs
   operation start(conversation)  outcomes: done → the run | refused: running run
+
+object context kind of participant
+
+object recipient kind of context
+
+object work
+
+object key kind of text
+
+object transaction
+  attributes: state: open | accepted | countered | delivered | withdrawn
+  relations: serves → work (one)
+  relations: has → key (one, optional)
+  relations: has → recipient (one)
+  relations: has → conversation (one)
+  relations: holds → transaction message (many)
+
+object transaction message kind of message
+  attributes: type: opening | acceptance | counter-offer | delivery | withdrawal
+
+service transactions
+  operation open(work, recipient, key)  outcomes: done → the transaction | refused: no recipient
+  operation accept(transaction)  outcomes: done | refused: transaction not open or countered
+  operation counter(transaction, message)  outcomes: done | refused: transaction not open
+  operation deliver(transaction, message)  outcomes: done | refused: transaction not accepted
+  operation withdraw(transaction)  outcomes: done
+  operation cancel(work)  outcomes: done
+  operation list(work)  outcomes: returned → the transactions
 ```
