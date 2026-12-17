@@ -9,7 +9,7 @@ holding its table already (g78), the table under ids `g1` and `r1` that work-que
 already (g13, as g55 the moved term); a model line restating notes' `archive` (g14), `object note` (g15), the event
 `a note is added` (g16), the actor `the person` (g17); `object tag` moved to a module `labels` (g53), shared's `the
 person` moved to notes (g54); notes' event retired (g56), the term `low` (g57), an `object folder` and its term
-`folder` (g58), notes' entry `sort` with no arrow (g72), notes' operation `pin` that no line requests (g74). The Thens are applying_handlers_model_then's."""
+`folder` (g58), `object folder` that an aggregate holds (g79), notes' entry `sort` with no arrow (g72), notes' operation `pin` that no line requests (g74). The Thens are applying_handlers_model_then's."""
 import re
 import sys
 
@@ -40,6 +40,7 @@ LABELLED = ("---\nid: module/example.org/fixture/labels\nkind: module\nimports: 
             "## Purpose\n\nThe labels notes carry.\n\n```model\n```\n")
 PERSON = "- **the person** (proper noun) → actor the person. The human who keeps the notes."
 FOLDER = "- **folder** (noun) → object folder. A place a person keeps notes in."
+AGGREGATE = "\naggregate note\n  holds: tag; folder\n"     # g79: an aggregate holding the element retired
 # notes' entry with no arrow (it means no element, as the 0.38.0 upgrade leaves a verb's) that g72's item retires
 BARE = "- **sort** (verb, action): the person orders the notes. Forms: sorts, sorted."
 # What each retiring group's item retires, and the line of the module's file it takes out: (file, line).
@@ -50,6 +51,8 @@ RETIRES = {"g56": ("- model line `event a note is added: raised by notes.add` in
            "g58": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
                    (NOTES, FOLDER)),
            "g72": ("- term `sort` in notes", (NOTES, BARE)),
+           # `object folder` retired, which the aggregate `note` holds beside `tag` (g79, i1704)
+           "g79": ("- model line `object folder` in notes", (MODEL, "  holds: tag; folder")),
            # one operation of notes' service retired, its table with it (g74, i1638)
            "g74": ("- model line `operation notes.pin` in notes", (MODEL, "  operation pin(note)"))}
 # notes' operation `pin` that no line requests, written over two lines, its term and its table (g74)
@@ -106,11 +109,13 @@ def _moved(step):
 
 
 def _folder(step):
-    """notes given an `object folder` that no line says and its term `folder`."""
+    """notes given an `object folder` that no line says and its term `folder`; of g79, the aggregate `note` holding
+    `tag` and `folder` (AGGREGATE)."""
     model = step.repo / MODEL
     text = model.read_text()
     at = text.rindex("```")
-    model.write_text(text[:at] + "\nobject folder\n  attributes: name (text)\n" + text[at:])
+    held = AGGREGATE if group(step) == "g79" else ""
+    model.write_text(text[:at] + "\nobject folder\n  attributes: name (text)\n" + held + text[at:])
     vocabulary = step.repo / NOTES
     vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + FOLDER + "\n")
     return _retiring(step)
@@ -174,6 +179,7 @@ WORLDS.update({
     "g56": _retiring,
     "g57": _retiring,
     "g58": _folder,
+    "g79": _folder,
     "g72": _bare,
     "g74": _pinned,
 })
