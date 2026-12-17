@@ -4,7 +4,10 @@ context_runs_handlers_then's. Its operations are unexposed, so every When runs t
 t1) through context_run in the test's process over stand-in ports (`Stand`), which keep each request they take in order and answer each as the When says: the service and the request it names (`the
 designers service fails the request to design ...`) refused or failed, every other one completed. Every other
 transaction a Given says needs, or does not need, a transaction is run too, each over a stand-in of its own. The
-designers return the design-decision `DECISION` (`DECISION-<t>` of another transaction); the context finds as its
+designers return the design-decision `DECISION` (`DECISION-<t>` of another transaction), which names the external
+dependency `e1` its bounded context does not hold where Givens say both, or say the context service asks the person
+about the transaction: the questions service is then asked and returns `ANSWERED` (`ANSWERED-<t>`), else told; the
+context finds as its
 upstream use cases one of each transaction a Given says it needs, which the transactions port opens as that
 transaction, read first twice with the status a Given gives it (`accepted` for one with a test double or not of a
 status a Given names, `delivered` without one) and `delivered` after; each port stubbed is `double-<t>`. The shapers
@@ -24,7 +27,7 @@ from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
 W = sys.modules["shop_work_queue_world"]
-T, DECISION, ITEM = "s1-1", "0301", "i1"
+T, DECISION, ANSWERED, ITEM = "s1-1", "0301", "0302", "i1"
 RESOLUTION = "notes#r1-r3 at 1.4.0"
 NOT_DONE = ("refuses", "fails")
 NAME = re.compile(r"\b([tdb]\d+)\b")
@@ -43,7 +46,8 @@ def mine(step):
 
 def world(step):
     return step.context.setdefault("context run", {"late": False, "needs": {}, "statuses": {}, "bound": {},
-                                                   "doubled": set(), "defective": False, "held": {}})
+                                                   "doubled": set(), "defective": False, "held": {},
+                                                   "named": False, "unheld": False})
 
 
 def ident(name):
@@ -55,13 +59,25 @@ def decision_of(ident_):
     return DECISION if ident_ == T else "%s-%s" % (DECISION, ident_)
 
 
+def answered_of(ident_):
+    """The design-decision the questions service returns, the person's answer about the transaction `ident_`."""
+    return ANSWERED if ident_ == T else "%s-%s" % (ANSWERED, ident_)
+
+
+def asks(w):
+    """Whether the design-decision of each run names an external dependency its bounded context does not hold (r49)."""
+    return w["named"] and w["unheld"]
+
+
 class Stand:
     """Every stand-in port in one: each request kept in order as (request, *what it names), the one `failing` names
-    refused; `needs` the transactions its run's transaction needs, `statuses` the first status each is read with."""
+    refused; `needs` the transactions its run's transaction needs, `statuses` the first status each is read with,
+    `unheld` the external dependencies a design-decision names that the bounded context does not hold."""
 
-    def __init__(self, failing, late, needs=(), statuses=None, defective=False):
+    def __init__(self, failing, late, needs=(), statuses=None, defective=False, unheld=()):
         self.failing, self.late, self.calls, self.runs, self.transactions = failing, late, [], 0, self
         self.designers = self.shapers = self.batches = self.backlog = self.context = self.measurement = self
+        self.questions, self.not_held = self, list(unheld)
         self.needs, self.statuses, self.reads = list(needs), statuses or {}, Counter()
         self.defective = defective or failing == "integrate"
 
@@ -82,6 +98,16 @@ class Stand:
     def design(self, root, transaction):
         self._take("design", transaction["id"])
         return decision_of(transaction["id"])
+
+    def unheld(self, root, transaction, decision):
+        return list(self.not_held)
+
+    def ask(self, root, transaction, decision, unheld):
+        self._take("ask", transaction["id"], decision)
+        return answered_of(transaction["id"])
+
+    def tell(self, root, transaction, decision):
+        self._take("tell", transaction["id"], decision)
 
     def find(self, root, transaction, decision):
         self._take("find", transaction["id"], decision)
@@ -150,6 +176,12 @@ def given(step):
         w["held"].setdefault(run.group(1), {})["transaction"] = names[0]
     elif run and "the status of the context run" in text:
         w["held"].setdefault(run.group(1), {})["status"] = re.search(r"`(\w+)`", text).group(1)
+    elif " does not hold the external dependency " in text:     # with one its design-decision names, put to the person
+        w["unheld"] = True
+    elif " names the external dependency " in text:
+        w["named"] = True
+    elif " asks the person about the transaction " in text:      # its design-decision names one, not held (r49)
+        w["named"] = w["unheld"] = True
     elif "the status of the item" in text and " not " in text:
         w["late"] = True
     elif "the status of the transaction" in text:
@@ -174,10 +206,11 @@ FAILING = {"to answer": "answer", "to design": "design", "to shape": "shape", "t
 
 def _run(step, name, failing, w, text):
     """The transaction `name` run, or received, over a stand-in of its own; its stand, its end and its refusal."""
-    stand = Stand(failing, w["late"], w["needs"].get(name, ()), w["statuses"], w["defective"])
+    stand = Stand(failing, w["late"], w["needs"].get(name, ()), w["statuses"], w["defective"],
+                  ["e1"] if asks(w) else ())
     context_run = scripts("context_run")
     ports = context_run.Ports(transactions=stand, designers=stand, shapers=stand, batches=stand, backlog=stand,
-                              context=stand, measurement=stand, pause=stand.pause)
+                              context=stand, measurement=stand, pause=stand.pause, questions=stand)
     mode = re.search(r" with the mode `(\w+)`", text)     # received with a mode (r43), else without one (r42)
     try:
         if " receives " in text:
@@ -210,5 +243,6 @@ for _template in ("WhenRequests", "WhenHappens", "WhenDoes"):
     W.local(_template)(requests)
 for _operation in ("context.run", "context.receive", "designers.design", "shapers.shape", "batches.open",
                    "batches.run", "context.find upstream use cases", "context.stub upstream port", "context.integrate",
-                   "measurement.report", "shapers.remedy"):  # transactions.*: transactions_handlers claim them
+                   "measurement.report", "shapers.remedy", "questions.ask about transaction",
+                   "questions.tell about transaction"):  # transactions.*: transactions_handlers claim them
     sys.modules["vocab"].handler("WhenRequests", _operation)(requests)     # claims `features vocab --check` sees

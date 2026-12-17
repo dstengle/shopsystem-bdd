@@ -851,7 +851,7 @@ From: b733 r48.
 
 ```reading
 While a requirement of a requirement group of a capability uses `no-noun`, `rc-object` and `named`, when the person generates the feature of the capability, the scenarios service shall not keep a step that has an ambiguous text.
-shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
+shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (constant), x7: agent the person (constant), x9: service the scenarios service (constant)]
   while [x1: requirement, x2: requirement group, x3: capability]
     of(x2, x3)
     of(x1, x2)
@@ -894,7 +894,7 @@ From: b737 r50.
 
 ```reading
 While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
-shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (parameter), x9: agent the person (constant), x11: service the scenarios service (constant)]
+shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (constant), x9: agent the person (constant), x11: service the scenarios service (constant)]
   while [x1: requirement, x2: requirement group, x3: capability, x7: code, x8: requirement]
     of(x2, x3)
     of(x1, x2)

@@ -10,8 +10,10 @@ the port then writes serving the transaction. A run that ends in an error, or a 
 request (`Refused`).
 
 `CONTEXT`: the upstream use cases of a transaction found in its design-decision (i1692), each named there as
-upstream use case `<use case>` of `<context>`, as the designer is asked to write it; an upstream port stubbed and a
+upstream use case `<use case>` of `<context>`, as the designer is asked to write it; the external dependencies it
+names that the bounded context does not hold, context_dependencies' (i1720); an upstream port stubbed and a
 transaction integrated, context_integration's (i1693), as are `SHAPERS`' remedy and `MEASUREMENT`'s report.
+`QUESTIONS`: the person asked about a transaction's design or told of it, context_questions' (i1720).
 
 `BATCHES`: a batch opened as `work batch start` opens one (batch_start), and run by batches.run's graph as `work batch
 run` runs it (batch_graph_run's `driven`), refused when the run ends refused, failed or broken.
@@ -76,8 +78,9 @@ def design(root, transaction):
     return dispatched(root, DESIGN, ident, (
         "Design how this bounded context implements the use case %s that the transaction %s asks of it (from %s), "
         "and keep the design call with its reasons as a design-decision (`shop work decision`), naming in it each use "
-        "case this bounded context needs of an upstream context as upstream use case `<use case>` of `<context>`. "
-        "End your reply with the line `design-decision: <its id>`.") % (transaction.get("use_case"), ident,
+        "case this bounded context needs of an upstream context as upstream use case `<use case>` of `<context>`, and "
+        "each library package or third-party provider the design uses as external dependency `<name>`, each reached "
+        "through an adapter so that it can be switched. End your reply with the line `design-decision: <its id>`.") % (transaction.get("use_case"), ident,
                                                                         transaction.get("asker")))
 
 
@@ -100,7 +103,7 @@ def shape(root, transaction, decision):
     return names
 
 
-def _decision_file(root, decision):
+def decision_file(root, decision):
     """The file of the design-decision `decision`: its path, its file name, its number or its id; else None."""
     from pathlib import PurePath
 
@@ -118,7 +121,7 @@ def _decision_file(root, decision):
 def find(root, transaction, decision):
     """[{use_case, context}] of each upstream use case `NEEDS` finds in the design-decision of the transaction, once
     each; a design-decision that is not there fails the request."""
-    path = _decision_file(root, decision)
+    path = decision_file(root, decision)
     if path is None:
         raise _failed(FIND, transaction["id"], "no design-decision %s" % decision)
     found = []
@@ -184,11 +187,12 @@ def resolution(root, ident):
     return "%s at %s" % (" ".join(held) or "no requirement", version(root))
 
 
-def _later(name):
-    """context_integration's adapter `name`, imported when the run asks it (that module imports this one)."""
+def _later(name, module="context_integration"):
+    """`module`'s adapter `name`, context_integration's by default, imported when the run asks it (each of those
+    modules imports this one)."""
     def asked(*args, **kwargs):
-        import context_integration
-        return getattr(context_integration, name)(*args, **kwargs)
+        import importlib
+        return getattr(importlib.import_module(module), name)(*args, **kwargs)
     return asked
 
 
@@ -196,5 +200,8 @@ DESIGNERS = SimpleNamespace(design=design)
 SHAPERS = SimpleNamespace(shape=shape, remedy=_later("remedy"))
 BATCHES = SimpleNamespace(open=open_batch, run=run_batch)
 BACKLOG = SimpleNamespace(serving=serving, resolution=resolution)
-CONTEXT = SimpleNamespace(find=find, stub=_later("stub"), integrate=_later("integrate"))
+CONTEXT = SimpleNamespace(find=find, stub=_later("stub"), integrate=_later("integrate"),
+                          unheld=_later("unheld", "context_dependencies"))
 MEASUREMENT = SimpleNamespace(report=_later("report"))
+QUESTIONS = SimpleNamespace(ask=_later("ask_about_transaction", "context_questions"),
+                            tell=_later("tell_about_transaction", "context_questions"))

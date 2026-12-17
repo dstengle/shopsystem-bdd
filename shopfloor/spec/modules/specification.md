@@ -22,6 +22,7 @@ object bounded context
   relations: holds → job | product actor (many)
   attributes: cli: present | absent
   relations: holds → use case (many)
+  relations: holds → external dependency (many)
 
 object capability kind of file
   attributes: group: service | guarantees | model | operations; language: codified-1 | codified-2
@@ -87,6 +88,7 @@ object design-decision kind of file
   relations: retires → capability (many)
   relations: revises → term (many)
   relations: cites → design-decision (many)
+  relations: names → external dependency (many)
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
@@ -1000,4 +1002,6 @@ object context run
   attributes: status: running | ended
   lifecycle status: running → ended
   relations: holds → transaction (one)
+
+object external dependency
 ```

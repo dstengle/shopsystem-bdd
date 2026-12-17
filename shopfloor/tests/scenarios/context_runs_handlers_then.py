@@ -22,12 +22,6 @@ def _follows(calls, request, after):
     return False
 
 
-def _involved(step):
-    """Whether the transaction the When ran is `involved`, its run ended accepted with no design (r46)."""
-    runs = C.scripts("context_runs")
-    return runs.mode(step.repo, T) == runs.INVOLVED
-
-
 def _countered(call):
     return call[0] == "read" and call[2] == "countered"
 
@@ -69,9 +63,18 @@ def _upstream(w, text, names):
     where `text` is none of them."""
     calls = {n: r[0].calls for n, r in w["runs"].items()}
     every = [c for cs in calls.values() for c in cs]
-    if " finds the upstream use cases " in text:
+    if " finds the upstream use cases " in text:     # with the person's answer once asked (r50), else once told (r51)
         i = ident(names[0])
-        assert _follows(calls[names[0]], ("find", i, decision_of(i)), "design"), calls
+        decision = C.answered_of(i) if C.asks(w) else decision_of(i)
+        assert len(names) < 2 or w["bound"].get(names[1], decision) == decision, (w["bound"], decision)
+        assert _follows(calls[names[0]], ("find", i, decision), "ask" if C.asks(w) else "tell"), calls
+    elif " tells the person about the transaction " in text:      # once designed (r48)
+        i = ident(names[0])
+        assert _follows(calls[names[0]], ("tell", i, decision_of(i)), "design"), calls
+    elif " asks the person about the transaction " in text:      # once designed, not told: If r49 replaces r48 (R9)
+        i = ident(names[0])
+        assert _follows(calls[names[0]], ("ask", i, decision_of(i)), "design"), calls
+        assert not any(c[0] == "tell" for c in calls[names[0]]), calls
     elif " does not open the transaction " in text:
         assert not any(c[:2] == ("open_transaction", names[0]) for c in every), calls
     elif " opens the transaction " in text:
@@ -151,9 +154,6 @@ def then(step):
         assert _follows(calls, ("deliver", T, RESOLUTION), after) and calls[-1][0] == "deliver", calls
     elif "runs the transaction" in text:     # received, then run through its first step
         assert _follows(calls, ("answer", T, "accepted"), None), calls
-    elif (" completes " in text or "exits successfully" in text) and _involved(step):    # r46: not designed here
-        assert refused is None and ended == {"id": T, "status": "accepted"} and "design" not in [c[0] for c in calls], (
-            refused, ended, calls)
     elif " completes " in text or "exits successfully" in text:      # the request to run, re-keyed, or this one
         assert refused is None and ended == {"id": T, "status": "delivered", "resolution": RESOLUTION}, (
             refused, ended, calls)
@@ -164,7 +164,7 @@ def then(step):
 
 for _template in ("ThenDoes", "ThenDoesNot", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
-for _verb in ("answer", "design", "shape", "find", "stub", "integrate", "report", "remedy"):
+for _verb in ("answer", "design", "shape", "find", "stub", "integrate", "report", "remedy", "tell"):  # ask: product's
     sys.modules["vocab"].handler("ThenDoes", _verb)(then)
 for _verb in ("open", "design", "read", "integrate"):
     sys.modules["vocab"].handler("ThenDoesNot", _verb)(then)
