@@ -280,6 +280,7 @@ service drafting
   operation retire capability(capability, item, design-decision)  outcomes: done | refused: requirement of the capability, capability with no design-decision
   operation join graph(requirement group, operation, item)  outcomes: done | refused: requirement group of no capability and not in the item
   operation remove graph line(graph line, item)  outcomes: done | refused: graph line not in the item
+  operation remove operation(operation, item)  outcomes: done
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)

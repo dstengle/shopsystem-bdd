@@ -2766,3 +2766,46 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     complete(e2, subject: x5, object: x6)
     keep(e3, subject: x5, object: x3)
 ```
+
+## r171
+From: i1700 r171.
+
+```reading
+While an item is `shaped` and the item holds an operation table of an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+shall [x4: domain model "the domain model of this bounded context" (indexical), x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: operation table, x3: operation]
+    status(x1) = `shaped`
+    of(x2, x3)
+    in(x2, x1)
+    not
+      in(x3, x4)
+    not [x5: model line]
+      specify#2(subject: x5, object: x3)
+      in(x5, x1)
+  if
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x3)
+```
+
+## r172
+From: i1700 r172.
+
+```reading
+While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+shall [x3: domain model "the domain model of this bounded context" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: operation]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not
+      in(x2, x3)
+    not [x4: model line]
+      specify#2(subject: x4, object: x2)
+      in(x4, x1)
+  if
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```

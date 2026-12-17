@@ -1557,3 +1557,23 @@ Feature: Drafting
     Then the item i1 holds the requirement r3
     And the requirement group r1 has the requirement r3
     And the drafting service keeps the requirement group r1
+
+  @g149 @r149
+  Scenario: An operation exposed in an item and removed from it leaves no operation table in the item
+    Given an operation table o1
+    And an operation o2
+    And the operation o2 has the operation table o1
+    And an item i1
+    And the item i1 holds the operation table o1
+    When the person removes the operation o2 from the item i1
+    Then the item i1 does not hold the operation table o1
+    And the drafting service does not keep the operation table o1
+
+  @g150 @r150
+  Scenario: An operation withheld in an item and removed from it is no longer withheld in the item
+    Given an operation o1
+    And an item i1
+    And the item i1 holds the operation o1
+    When the person removes the operation o1 from the item i1
+    Then the item i1 does not hold the operation o1
+    And the drafting service does not keep the operation o1
