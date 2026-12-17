@@ -79,6 +79,8 @@ actor the watcher kind of agent
 object mailbox
   relations: holds → conversation (many)
   relations: holds → transaction (many)
+  relations: holds → notice (many)
+  relations: holds → subscription (many)
 
 object run
   attributes: status: running | lost
@@ -170,4 +172,17 @@ object date kind of text
 service questions
   operation ask(conversation, question)  outcomes: done → the question
   operation withdraw(question)  outcomes: done
+
+service notices
+  operation announce(milestone, key)  outcomes: done
+  operation subscribe(participant, milestone)  outcomes: done
+
+object milestone
+  attributes: type: slice-closed | batch-merged | pull-request-ready | transaction-answered | transaction-delivered
+
+object notice kind of message
+  relations: for → milestone (one); has → key (one, optional)
+
+object subscription
+  relations: to → milestone (one)
 ```
