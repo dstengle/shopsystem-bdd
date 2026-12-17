@@ -511,6 +511,7 @@ stateDiagram-v2
 | product detail | A part of the product that this release of the product service declares nothing of, as one a later release wrote, kept as it is by each declaration. |
 | product feature | Something the product can do that a job needs, declared with its id, the jobs that need it and each use case and query it is made of by name (decisions 0206, 0209). |
 | product feature id form | The form of a product feature's id, lower-case words joined by hyphens as a job's id. |
+| product file | The file that holds the product of a shop, kept beside the shop file at the top level of the shop folder. |
 | project folder | A context folder of its own that a bounded context kept in the shop is founded in, at the top level of the repository and named in the shop file. |
 | proper noun |  |
 | property | What an operation or an event promises beyond its outcomes, written on its model line: `idempotent by <parameter>`, `compensated by <operation>`, `followed by <event>`, or an event's `delivery` and `when`. |
