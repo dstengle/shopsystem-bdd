@@ -480,3 +480,6 @@ declined, withdrawn, answered and listed.
 ### [g172] An item that withholds an operation neither its model lines nor the domain model hold is not readied
 - [r172] While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
 
+### [g173] An item a group of which has no scenario is not readied, naming the requirement and its construct
+- [r173] While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
+

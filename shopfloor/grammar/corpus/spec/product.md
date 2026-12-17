@@ -1425,3 +1425,45 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
 ```
+
+## r115
+From: i1679 r115.
+
+```reading
+While a session works in a project folder and a shop folder holds a shop file that holds the project folder, when the person declares a product with an id and a purpose, the product service shall keep the product in a product file in the shop folder and complete the request.
+shall [x5: agent the person (constant), x9: service the product service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x1: session, x2: project folder, x3: shop folder, x4: shop file]
+    work(subject: x1, in: x2)
+    in(x2, x4)
+    in(x4, x3)
+  when [x6: product, x7: id, x8: purpose]
+    request(e1, product.declare, subject: x5, object: x6)
+    param(e1, id, x7)
+    param(e1, purpose, x8)
+  response [x10: product file]
+    in(x10, x3)
+    in(x6, x10)
+    keep(e2, subject: x9, object: x6)
+    complete(e3, subject: x9, object: x11)
+```
+
+## r116
+From: i1679 r116.
+
+```reading
+While a session works in a project folder and a shop folder holds a shop file that holds the project folder and the shop folder holds a product file that holds a product and the product holds a job, when the person assigns the job to a bounded context, the product service shall keep the job in the bounded context and complete the request.
+shall [x8: agent the person (constant), x10: service the product service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x1: session, x2: project folder, x3: shop folder, x4: shop file, x5: product file, x6: product, x7: job]
+    work(subject: x1, in: x2)
+    in(x2, x4)
+    in(x4, x3)
+    in(x6, x5)
+    in(x5, x3)
+    in(x7, x6)
+  when [x9: bounded context]
+    request(e1, product.assign, subject: x8, object: x7, to: x9)
+  response
+    in(x7, x9)
+    keep(e2, subject: x10, object: x7)
+    complete(e3, subject: x10, object: x11)
+```

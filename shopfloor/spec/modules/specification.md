@@ -955,10 +955,14 @@ object work relation kind of relation
 object derived relation kind of relation
 
 object model object kind of element
+  relations: inherits → relation (many)
 
 object definition kind of text
 
 object location definition kind of definition
 
 object id form kind of text
+
+object product file kind of file
+  relations: holds → product (one)
 ```

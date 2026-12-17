@@ -1045,3 +1045,22 @@ shall [x3: thing `holds-exactly` (parameter), x4: thing `rc-object` (parameter),
     use(subject: x10, object: x11)
     keep(e2, subject: x8, object: x9)
 ```
+
+## r58
+From: i1702 r58.
+
+```reading
+While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
+shall [x4: thing `always-never` (parameter), x5: thing `every` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: requirement group, x3: capability]
+    of(x2, x3)
+    of(x1, x2)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+  when [x7: feature]
+    of(x7, x3)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response [x9: scenario]
+    of(x9, x2)
+    keep(e2, subject: x8, object: x9)
+```

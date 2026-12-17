@@ -695,7 +695,7 @@ a group has no scenario
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: checking#r153
+- Cited by: checking#r153, items#r173, reviews#r35
 - Fails on:
 
   ```prolog
@@ -3039,7 +3039,7 @@ two relation rows give one (from, word, to)
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/spec_relations.py`
-- Cited by: no line
+- Cited by: checking#r231
 - Fails on:
 
   ```markdown
