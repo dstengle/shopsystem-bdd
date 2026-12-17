@@ -55,7 +55,7 @@ def asked(root, ident, entry):
 def ask_about_slice(root, ident, entry, wait=None):
     """The design-decision that keeps the person's answer about the behaviour of the entry use case of the slice
     `ident`, whose product entry is `entry`: asked, then read again after each wait until answered."""
-    import product_run      # its wait between two reads; it imports this module
+    import product_run  # its wait between two reads; it imports this module
     thread = asked(root, ident, entry)
     while (said := answer(thread)) is None:
         (wait or time.sleep)(product_run.poll())
