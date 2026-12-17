@@ -1,1 +1,0 @@
-- An item that retires an object, an actor or a service now also takes it out of every aggregate's `holds:` line when it is applied, and `shop work batch review` refuses a batch whose merged specification violates any rule of `shop spec check`, naming each rule, so a merged batch never leaves spec check failing (i1704).
