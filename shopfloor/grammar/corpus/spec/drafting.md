@@ -2157,3 +2157,36 @@ shall [x5: agent the person (constant), x8: service the drafting service (consta
     of(x7, x1)
     keep(e2, subject: x8, object: x1)
 ```
+
+## r149
+From: i1700 r149.
+
+```reading
+While an item holds an operation table of an operation, when the person removes the operation from the item, the drafting service shall not keep the operation table in the item.
+shall [x4: agent the person (constant), x5: service the drafting service (constant)]
+  while [x1: item, x2: operation table, x3: operation]
+    of(x2, x3)
+    in(x2, x1)
+  when
+    request(e1, drafting.remove operation, subject: x4, object: x3, from: x1)
+  response
+    not
+      in(x2, x1)
+      keep(e2, subject: x5, object: x2)
+```
+
+## r150
+From: i1700 r150.
+
+```reading
+While an item holds an operation, when the person removes the operation from the item, the drafting service shall not keep the operation in the item.
+shall [x3: agent the person (constant), x4: service the drafting service (constant)]
+  while [x1: item, x2: operation]
+    in(x2, x1)
+  when
+    request(e1, drafting.remove operation, subject: x3, object: x2, from: x1)
+  response
+    not
+      in(x2, x1)
+      keep(e2, subject: x4, object: x2)
+```
