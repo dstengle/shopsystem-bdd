@@ -8,7 +8,7 @@ module: transactions
 specifies: service transactions
 language: codified-2
 retired: []
-unbuilt: [r3, r4, r5, r6, r7, r8]
+unbuilt: []
 ---
 
 # Transactions
