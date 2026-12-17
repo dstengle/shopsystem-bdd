@@ -12,9 +12,12 @@ response. The run's state is its host's own, held in memory and written nowhere:
 then `lost`, and nothing of a run, neither its state nor a node response, is kept in its conversation. `runs.txt` in
 the context's folder names the run on each conversation, a line `<conversation> <run folder>`.
 
-A run started on a conversation whose run is lost reads the conversation and its branch, as a person would: its first
-message, its last message and its branch, never the lost run's log; and every effect of the lost run is retired,
-never replayed."""
+A run started on a conversation whose run is lost reads the conversation and its branch, as a person would: a handoff
+of the conversation within its budget (handoff), its branch and every checkpoint on the branch (checkpoints), never
+the lost run's log; a message the handoff only references its node reads on demand (`read`); and every effect of the
+lost run is retired, never replayed. A node answering a message, or marking its partial work (`checkpoint`), keeps a
+checkpoint on the conversation's branch, a hidden git ref and never a commit; a conversation with no branch is given
+`conversations/<id>`."""
 import json
 import os
 import time
@@ -23,7 +26,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import agent
+import checkpoints
 import conversation_store as store
+import handoff
 import mailboxes
 import shop_repository
 
@@ -43,13 +48,13 @@ class Refused(Exception):
 
 @dataclass
 class Started:
-    """What a run started is given: the conversation's first and last message and its branch; for the shop's
-    conversation, the shop's skills and live directives; the effects of a lost run retired; and the run's state, its
-    own while it runs."""
+    """What a run started is given: the handoff of its conversation, its branch and every checkpoint on it; for the
+    shop's conversation, the shop's skills and live directives; the effects of a lost run retired; and the run's state,
+    its own while it runs."""
     run: Path
-    first: tuple = None
-    last: tuple = None
+    handoff: object = None
     branch: str = None
+    checkpoints: list = field(default_factory=list)
     skills: list = field(default_factory=list)
     directives: list = field(default_factory=list)
     retired: list = field(default_factory=list)
@@ -146,9 +151,9 @@ def start(root, conversation, host=None):
         host = os.getpid() if host is None else host
         run = _keep(repository, root, conversation, host)
         _set_current(root, conversation, run)
-    kept = store.messages(root, conversation)
-    started = Started(run, first=kept[0] if kept else None, last=kept[-1] if kept else None,
-                      branch=store.branch(root, conversation), retired=retired,
+    branch = store.branch(root, conversation)
+    started = Started(run, handoff=handoff.of(root, conversation, lost=previous), branch=branch,
+                      checkpoints=checkpoints.on(repository, branch), retired=retired,
                       state={"run": str(run), "host": host, "started": time.time()})
     if SHOP in store.participants(root, conversation) and repository == mailboxes.repository(root, SHOP):
         started.skills = shop_repository.skills(repository)
@@ -215,4 +220,26 @@ def answer(run, node="answer"):
     store.add(root, conversation, "agent", text)
     response = {"node": node, "message": number, "response": text, "seconds": round(time.time() - began, 3)}
     log(run, response)
+    checkpoint(run, message=number)
     return response
+
+
+def checkpoint(run, work=None, message=None):
+    """Mark where the run stands on its conversation's branch: at the turn answering the message numbered `message`
+    (the last one by default), with the partial work `work` done so far. The checkpoint."""
+    root, conversation = on(run)
+    branch = store.branch(root, conversation)
+    if branch is None:
+        branch = "conversations/%s" % conversation
+        store.set_branch(root, conversation, branch)
+    number = len(store.messages(root, conversation)) if message is None else message
+    return checkpoints.keep(Path(run).parent.parent, branch, run, number, work=work)
+
+
+def read(run, number):
+    """The (author, text) of the message numbered `number` of the run's conversation, read on demand."""
+    root, conversation = on(run)
+    kept = store.messages(root, conversation)
+    if not 1 <= int(number) <= len(kept):
+        raise ValueError("the conversation %s holds no message %s" % (conversation, number))
+    return kept[int(number) - 1]

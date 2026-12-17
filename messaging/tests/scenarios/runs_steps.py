@@ -1,6 +1,6 @@
 """The steps of features/runs.feature on what a started run returns and on what a conversation never holds
 (test_runs.py binds them): the shop's repository with its skills and directives, kept before the watcher starts a run;
-the first and last message, the branch and the effects of a run started again after a lost one; and a run taken
+the branch and the effects of a run started again after a lost one; and a run taken
 through a node's answer, whose state and node response its conversation never holds."""
 import json
 
@@ -131,16 +131,6 @@ def keeps_no_node_response(rw, n):
     files = only_messages(rw)
     assert runs().responses(rw["started"].run) == [rw["response"]]
     assert all(json.dumps(rw["response"]) not in text and '"node"' not in text for text in files.values())
-
-
-@then(parsers.parse("the runs service returns the first message {f}"))
-def returns_first(rw, f):
-    assert rw["started"].first == ("person", rw["messages"][f])
-
-
-@then(parsers.parse("the runs service returns the last message {m}"))
-def returns_last(rw, m):
-    assert rw["started"].last == ("person", rw["messages"][m])
 
 
 @then(parsers.parse("the runs service returns the branch {b}"))
