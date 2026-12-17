@@ -583,3 +583,6 @@ module: specification
 - **ended** (adjective) → value context run.status ended. The context run has completed or refused the request to run its transaction.
 - **context run** (noun) → object context run. One run of the context service's graph on a transaction the bounded context receives, from receiving the transaction until the run ends. Plural: context runs.
 - **status** (attribute) → attribute context run.status. Whether a context run still runs its transaction or has ended.
+- **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, or the lines, model or vocabulary of the specification.
+- **unbound graph node** (noun) → value violation.cause unbound graph node. The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract.
+- **specification content** (noun) → value violation.cause specification content. The violation is one of a rule other than `v_graph_unbound`: the lines, model or vocabulary of the specification break it.
