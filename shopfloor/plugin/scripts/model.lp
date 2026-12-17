@@ -46,6 +46,7 @@
 #defined relational/1.            % relational(T): condition T's definition names another kind with `the`
 % the domain contract: the domain model, the vocabulary naming its elements, the records policy (model_domain)
 #defined model_problem/2.         % model_problem(S, Why): the domain model breaks its own rules at S (domain_model_check)
+#defined row_twice/2.             % row_twice(S, Why): an object of the domain model declares one relation row twice at S
 #defined elementless/2.  #defined unresolved/2.  #defined named_twice/2.  #defined retired_import/2.  #defined misfit/2.
 #defined unnamed_object/2.  #defined location_definition/2.  #defined unseen_id_form/2.  #defined unrevised_term/2.   % spec_term_drift (i1682)
 #defined foreign_term/3.          % foreign_term(Q, W, Why): Q uses W, a word of no vocabulary layer its module reads
@@ -398,6 +399,10 @@ label("v_t6", "a term is written as another term is, or as a word the grammar sp
 % pass v_t6: linearises("t1","x y"). linearises("t2","x z").
 v_t6(T1, T2)  :- linearises(T1, L), linearises(T2, L), T1 < T2.
 v_t6(T, "the grammar spells it itself") :- spelled(T).     % a pack's verb no entry keeps beside its own (b847)
+label("v_t10", "two relation rows give one (from, word, to)").
+% fail v_t10: row_twice("mailbox.holds","the relation row conversation in mailbox is declared 2 times").
+% pass v_t10: typed("ctx").
+v_t10(S, Why) :- row_twice(S, Why).     % a model object's row declared twice (domain_model_check, i1701)
 label("v_t11", "a verb's entry gives no frame: the kinds of its subject and object, or that it takes no object").
 % fail v_t11: frameless("write").
 % pass v_t11: category("write","event").
@@ -805,7 +810,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v_d2/1. #show v_d4/2.
 #show v_d6/1. #show v_d7/1. #show v_d8/2. #show v_d9/2. #show v_d10/2.
 #show v17/1. #show v18d/1.
-#show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
+#show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t10/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
 #show w_unnamed_object/2. #show w_location_definition/2. #show w_unseen_id_form/2. #show w_unrevised_term/2.
 #show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_aggregate_undeclared/2. #show v_aggregate_rootless/1. #show v_aggregate_shared/1. #show v_use_case_no_operation/2. #show v_use_case_twice/1. #show v_use_case_adds_unheld/2. #show v_use_case_removes_unheld/2. #show v_restates_derived/2. #show v_derived_unparsed/2. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.

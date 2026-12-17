@@ -1104,6 +1104,27 @@ a term is written as another term is, or as a word the grammar spells itself
   linearises("t2","x z").
   ```
 
+## v_t10
+
+two relation rows give one (from, word, to)
+
+- Purpose: Each relation is declared once, so its cardinality and reading are never stated two ways.
+- Since: b123
+- Severity: error
+- Implemented in: `scripts/model.lp`, `scripts/domain_model_check.py`, `scripts/model_domain.py`, `scripts/spec_relations.py`
+- Cited by: checking#r231
+- Fails on:
+
+  ```prolog
+  row_twice("mailbox.holds","the relation row conversation in mailbox is declared 2 times").
+  ```
+
+- Passes on:
+
+  ```prolog
+  typed("ctx").
+  ```
+
 ## v_t11
 
 a verb's entry gives no frame: the kinds of its subject and object, or that it takes no object
@@ -3029,42 +3050,4 @@ a term's meaning is given as a `Means:` field rather than a sentence
 
   - **thing** (noun): A thing.
   - **ready** (adjective of thing): A thing that is done.
-  ```
-
-## v_t10
-
-two relation rows give one (from, word, to)
-
-- Purpose: Each relation is declared once, so its cardinality and reading are never stated two ways.
-- Since: b123
-- Severity: error
-- Implemented in: `scripts/spec_relations.py`
-- Cited by: checking#r231
-- Fails on:
-
-  ```markdown
-  ## Glossary
-
-  - **thing** (noun): A thing.
-
-  ## Relations
-
-  | from | word | to | how many |
-  |---|---|---|---|
-  | thing | holds | thing | many |
-  | thing | holds | thing | one |
-  ```
-
-- Passes on:
-
-  ```markdown
-  ## Glossary
-
-  - **thing** (noun): A thing.
-
-  ## Relations
-
-  | from | word | to | how many |
-  |---|---|---|---|
-  | thing | holds | thing | many |
   ```

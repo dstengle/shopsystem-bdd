@@ -1,6 +1,7 @@
 """The domain contract's part of scripts/spec (its design, §5.5 and §8): a part of Model (model_facts).
 
-In a context with a domain model (`spec/modules/`): `model_problem(S, Why)` of each of domain_model_check's v_m8, the
+In a context with a domain model (`spec/modules/`): `model_problem(S, Why)` of each of domain_model_check's v_m8 and
+`row_twice(S, Why)` of each of its v_t10 (a relation row an object declares twice, i1701), the
 vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unresolved(T, Why)` (v_t19),
 `named_twice(T, Why)` (v_t20), `misfit(T, Why)` (v_t22), `unnamed_relation(R, Why)` (w_unnamed_relation,
 spec_relation_phrases), `unnamed_object`, `location_definition`, `unseen_id_form` and `unrevised_term(T, Why)` (the
@@ -78,7 +79,7 @@ class DomainReading:
             return
         for code, subject, why in domain_model_check.problems(domain_model.load(self.root),
                                                                 spec_packs.declared(self.root)):
-            self.fact("model_problem", subject, why)
+            self.fact("row_twice" if code == "v_t10" else "model_problem", subject, why)
         for name, *args in model_domain_lines.model_facts(domain_model.load(self.root)):     # v_m2-v_m7
             self.fact(name, *args)
         for name, *args in model_bound.model_facts(domain_model.load(self.root)):     # the bound check (v_pb1-v_pb4)

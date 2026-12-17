@@ -52,7 +52,25 @@ def rows(w, vocab):
             if k1 not in its:
                 its.add(k1)
                 w.fun(K1 + "_Its", "%s_N -> %s_NP0" % (K1, K1), "mkNP (SyntaxEng.mkQuant it_Pron) n", "n")
+    inherited(w, vocab)
     return list(states)
+
+
+def inherited(w, vocab):
+    """Of each kind S under a row's k1 with no row of its own of that word and k2, the row's modifier on S's noun,
+    `r<n>_<word>_S_Mod : S_N -> k2_NP -> S_CN` (i1701): a kind takes the relations of the kinds it is a kind of, "a
+    transaction in a mailbox" where a transaction is a kind of conversation and a mailbox holds conversations. The
+    nearest kind above S with such a row gives it, so one modifier reads one phrase."""
+    given = set(vocab.rows)
+    for sub in vocab.kinds:
+        for above in vocab.ancestors(sub)[1:]:
+            for n, (k1, word, k2) in enumerate(vocab.rows, 1):
+                if k1 != above or (sub, word, k2) in given:
+                    continue
+                given.add((sub, word, k2))
+                S, K2 = spec_rgl.kid(sub), spec_rgl.kid(k2)
+                w.fun("r%d_%s_%s_Mod" % (n, spec_rgl.slug(word), S), "%s_N -> %s_NP -> %s_CN" % (S, K2, S),
+                      "mkCN n (SyntaxEng.mkAdv (mkPrep %s) x)" % spec_rgl.s(word), "n x")
 
 
 def collections(w, R, K1, K2, said):
