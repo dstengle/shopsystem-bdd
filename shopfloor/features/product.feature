@@ -1360,6 +1360,23 @@ Feature: Product
     Then the product service refuses the request to run the slice s1
     And the product service names the slice s1
 
+  @g162 @r162
+  Scenario: An involved slice run puts the behaviour of its entry use case to the person in a conversation
+    Given a slice s1
+    And the mode of the slice s1 is `involved`
+    When the product service runs the slice s1
+    Then the product service asks the person about the slice s1
+
+  @g163 @r163
+  Scenario: A slice whose entry use case the person has answered opens a transaction for its use case name to the bounded context that holds it
+    Given a slice s1
+    And the product service asks the person about the slice s1
+    When the questions service completes the request to ask the person about the slice s1
+    Then the transaction t1 is for the slice s1
+    And the slice s1 has the use case name u1
+    And the slice s1 has the bounded context b1
+    And the product service opens the transaction t1 with the use case name u1 and the bounded context b1
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1
