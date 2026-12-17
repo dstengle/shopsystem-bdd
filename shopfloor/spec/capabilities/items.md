@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175]
+unbuilt: [r176]
 ---
 
 # Items
@@ -468,6 +468,6 @@ declined, withdrawn, answered and listed.
 ### [g174] The backlog gives each item not yet delivered under its epic
 - [r174] While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
 
-### [g175] An item whose specification with its lines laid in holds a violation is not readied, naming the rule and the violation detail
-- [r175] While an item is `shaped` and the specification of the item holds a violation of a rule, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
+### [g176] An item whose specification with its lines laid in holds a violation other than v_graph_unbound is not readied, naming the rule and the violation detail; a graph node binding is left to the batch
+- [r176] While an item is `shaped` and the specification of the item holds a violation of a rule and the cause of the violation is not `unbound graph node`, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
 
