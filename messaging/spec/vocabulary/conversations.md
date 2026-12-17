@@ -67,3 +67,30 @@ module: conversations
 - **dropped** (adjective) → value directive.status dropped. The directive is no longer shown.
 - **the runs service** (proper noun) → service runs. What starts the runs that take conversations forward and keeps their logs.
 - **start** (verb, action) → operation runs.start. Forms: starts, started. Redefines: request. Frame: <actor> starts a run on <conversation>.
+- **context** (noun) → object context. A bounded context of the shop whose work puts work to another context or takes it on.
+- **recipient** (noun) → object recipient. The context a transaction puts work to.
+- **work** (noun) → object work. The slice or item of a context's flow of work that a transaction serves.
+- **key** (noun) → object key. What the asking context gives an open so that the open, retried, opens one transaction.
+- **transaction** (noun) → object transaction. Work one context puts to another, typed messages that go through its states, viewed as a conversation like any other.
+- **transaction message** (noun) → object transaction message. A message of a transaction whose type says the step it takes.
+- **state** (attribute) → attribute transaction.state. Where a transaction stands between its opening and its end.
+- **open** (adjective) → value transaction.state open. The transaction is opened and the recipient has not answered it.
+- **accepted** (adjective) → value transaction.state accepted. The recipient has taken the work on.
+- **countered** (adjective) → value transaction.state countered. The recipient has answered with other terms for the work.
+- **delivered** (adjective) → value transaction.state delivered. The recipient has delivered the work.
+- **withdrawn** (adjective) → value transaction.state withdrawn. The transaction is ended with no delivery.
+- **type** (attribute) → attribute transaction message.type. The step of its transaction a transaction message takes.
+- **opening** (noun) → value transaction message.type opening. The message that opens the transaction.
+- **acceptance** (noun) → value transaction message.type acceptance. The message that accepts the transaction.
+- **counter-offer** (noun) → value transaction message.type counter-offer. The message that counters the transaction.
+- **delivery** (noun) → value transaction message.type delivery. The message that delivers the transaction.
+- **withdrawal** (noun) → value transaction message.type withdrawal. The message that withdraws the transaction.
+- **the transactions service** (proper noun) → service transactions. What keeps the transactions between contexts and their states.
+- **open** (verb, action) → operation transactions.open. Forms: opens, opened. Frame: <actor> opens a transaction for <work>.
+- **accept** (verb, action) → operation transactions.accept. Forms: accepts, accepted. Frame: <actor> accepts <transaction>.
+- **counter** (verb, action) → operation transactions.counter. Forms: counters, countered. Frame: <actor> counters <transaction>.
+- **deliver** (verb, action) → operation transactions.deliver. Forms: delivers, delivered. Frame: <actor> delivers <transaction>.
+- **withdraw** (verb, action) → operation transactions.withdraw. Forms: withdraws, withdrawn. Frame: <actor> withdraws <transaction>.
+- **cancel** (verb, action) → operation transactions.cancel. Forms: cancels, cancelled. Frame: <actor> cancels <work>.
+- **list** (verb, action) → operation transactions.list. Forms: lists, listed. Frame: <actor> lists the transactions of <work>.
+- **serve** (verb, state) → relation transaction.serves. Forms: serves, served. Frame: <transaction> serves <work>.
