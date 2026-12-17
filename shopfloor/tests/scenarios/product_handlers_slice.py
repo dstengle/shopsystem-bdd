@@ -17,6 +17,7 @@ product file: this product holding the slice, the product service keeping it (on
 slice in it with what the When gave), the job having it, its mark or status, the slice run (its one transaction
 delivered, the slice closed with its resolution) and what a refusal names (an error exit, the value and its option). A slice the Thens name that no Given brings in (`the slice s2`, the slice of the
 job) is the slice the When declared."""
+import json
 import os
 import re
 import sys
@@ -35,6 +36,7 @@ JOB, USE_CASE, CONTEXT = "keep-notes", "backlog.idea", "bounded-context/example.
 OPTIONS = {"job": "--job", "use case name": "--use-case", "bounded context": "--context"}
 RESOLUTION = "notes#r1-r3 at 1.4.0"
 DECISION = "0301"
+ANSWER = "It keeps the idea the developer gives as an item of the backlog."
 STAND_IN = """#!%s
 import json
 print(json.dumps({"type": "result", "is_error": False, "result": %r}))
@@ -122,13 +124,19 @@ def designer():
 
 def upstream(repo, ident):
     """A stand-in for the bounded context a marked slice's run asks (r135): once the transaction for the slice `ident`
-    is opened in the file mailbox, it is accepted, then delivered with the resolution `RESOLUTION`; the event that
-    stops it before."""
+    is opened in the file mailbox, it is accepted, then delivered with the resolution `RESOLUTION`; and for the person
+    asked about an involved slice (r162, i1695): a question about it in the file mailbox answered with `ANSWER`; the
+    event that stops it before."""
     stop = threading.Event()
     transactions_mailbox = P.scripts("transactions_mailbox")     # imported when run (an earlier plugin's audit)
+    questions = P.scripts("product_questions")
 
     def answer():
         while not stop.wait(0.02):
+            for thread in questions.threads(repo, ident).values():
+                if questions.answer(thread) is None:
+                    (thread / "answer.tmp").write_text(json.dumps({"type": "answer", "answer": ANSWER}))
+                    (thread / "answer.tmp").rename(thread / "0002-answer.json")     # whole once the run reads it
             found = [t for t in transactions_mailbox.threads(repo) if t.rpartition("-")[0] == ident]
             if found:
                 transactions_mailbox.reply(repo, found[0], {"type": "response", "answer": "accepted"})

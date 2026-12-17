@@ -1,8 +1,10 @@
-"""Handlers of features/product.feature's slice run (product r125-r133, r136-r141, r159-r161, i1689, i1697, i1694;
-decision 0219), product.run's graph, `local`s tried before product_handlers', taking only a step of a scenario of their
-groups (`mine`). Its operations are unexposed, so the When runs product_run in the test's process over a stand-in
-designers port (`Designers`: each slice it designs kept, the design failed where the When fails it), the slice
-`delegated` where a Given gives it that mode or says the product service designs it, else of no mode, a stand-in check (`Checks`: the
+"""Handlers of features/product.feature's slice run (product r125-r133, r136-r141, r159-r163, i1689, i1697, i1694,
+i1695; decisions 0219, 0220), product.run's graph, `local`s tried before product_handlers', taking only a step of a
+scenario of their groups (`mine`). Its operations are unexposed, so the When runs product_run in the test's process
+over a stand-in designers port (`Designers`: each slice it designs kept, the design failed where the When fails it), a
+stand-in questions port (`Questions`: each slice it puts to the person kept), the slice `delegated` where a Given gives
+it that mode or says the product service designs it, `involved` where a Given gives it that mode or says the product
+service asks the person about it, else of no mode, a stand-in check (`Checks`: the
 slice's check, refused naming the item `i1` where the When refuses it or completes or fails a report or a remedy, the
 remedy failed where the When fails it) and a stand-in transactions port (`Port`) that keeps
 each request it takes and answers each read of the state with the next status of its script: the status a Given gives
@@ -23,7 +25,7 @@ from plumbing.shop_refused import Refused
 P = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in [*range(125, 134), *range(136, 142), *range(159, 162)]}
+GROUPS = {"g%d" % n for n in [*range(125, 134), *range(136, 142), *range(159, 164)]}
 DECISION = "0301"
 SLICE, JOB, USE_CASE, CONTEXT = "s1", "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 ITEM = "i1"
@@ -104,9 +106,22 @@ class Designers:
         return DECISION
 
 
+class Questions:
+    """A stand-in questions port: each slice it is asked to put to the person kept, before or after the transactions
+    port's requests (`port`), the person's answer kept as the design-decision `DECISION`."""
+
+    def __init__(self, port):
+        self.port, self.calls = port, []
+
+    def ask_about_slice(self, root, ident, entry):
+        self.calls.append((ident, entry.get("use_case"), entry.get("context"), len(self.port.calls)))
+        return DECISION
+
+
 def given(step):
     """Every Given of these groups: the status a Given gives the transaction and the mode a Given gives the slice
-    kept, the rest the world itself (a slice the product service designs is `delegated`)."""
+    kept, the rest the world itself (a slice the product service designs is `delegated`, one it asks the person
+    about `involved`)."""
     if not mine(step):
         return False
     if "the status of the transaction" in step.text:
@@ -115,6 +130,8 @@ def given(step):
         world(step)["mode"] = step.text.rsplit("`", 2)[-2]
     elif "designs the slice" in step.text:
         world(step)["mode"] = "delegated"
+    elif "asks the person about the slice" in step.text:
+        world(step)["mode"] = "involved"
     return None
 
 
@@ -141,6 +158,7 @@ def requests(step):
     w["said"], w["waits"] = [], []
     w["checks"] = checks = Checks(any(x in step.text for x in FAILS_CHECK), "fails the request to remedy" in step.text)
     w["designers"] = designers = Designers("fails the request to design" in step.text, port)
+    w["questions"] = questions = Questions(port)
     product_run = P.scripts("product_run")     # imported when run, so an audit by an earlier plugin loads this file
     w["closed"] = "closes the slice" in step.text
     try:
@@ -149,7 +167,7 @@ def requests(step):
             w["ended"] = product_run.close(step.repo, SLICE, w["transaction"])
         else:
             w["ended"] = product_run.run(step.repo, SLICE, port=port, wait=w["waits"].append, said=w["said"].append,
-                                         checks=checks, designers=designers)
+                                         checks=checks, designers=designers, questions=questions)
         w["refused"] = None
     except Refused as why:
         w["refused"] = why
@@ -184,10 +202,15 @@ def then(step):
         assert opened.get("context") == _slice(step).get("context") == CONTEXT, (calls, _slice(step))
     elif "designs the slice" in text:       # before any request of the transactions port
         assert w["designers"].calls == [(SLICE, USE_CASE, CONTEXT, 0)], (w["designers"].calls, calls)
+    elif "asks the person about the slice" in text:     # before any request of the transactions port, not designed
+        assert w["questions"].calls == [(SLICE, USE_CASE, CONTEXT, 0)], (w["questions"].calls, calls)
+        assert not w["designers"].calls, w["designers"].calls
     elif "opens the transaction" in text:
         assert (opened.get("slice"), opened.get("use_case"), opened.get("context")) == (SLICE, USE_CASE, CONTEXT), calls
         if w.get("mode") == "delegated":       # opened once the designers complete the design of the slice
             assert w["designers"].calls == [(SLICE, USE_CASE, CONTEXT, 0)], (w["designers"].calls, calls)
+        if w.get("mode") == "involved":        # opened once the questions service completes asking the person
+            assert w["questions"].calls == [(SLICE, USE_CASE, CONTEXT, 0)], (w["questions"].calls, calls)
     elif "reads the state" in text:
         assert _reads_after(calls, w["status"]), (w["status"], calls)
     elif "checks the slice" in text:
@@ -235,5 +258,6 @@ sys.modules["vocab"].handler("WhenRequests", "product.run")(requests)     # clai
 sys.modules["vocab"].handler("WhenRequests", "product.close slice")(requests)
 sys.modules["vocab"].handler("WhenRequests", "product.check slice")(requests)
 sys.modules["vocab"].handler("WhenRequests", "designers.design slice")(requests)
-for _verb in ("open", "check"):     # design, report, remedy: context_runs_handlers_then claims them; W.local chains both
+sys.modules["vocab"].handler("WhenRequests", "questions.ask about slice")(requests)
+for _verb in ("open", "check", "ask"):     # design, report, remedy: context_runs_handlers_then claims them; W.local chains both
     sys.modules["vocab"].handler("ThenDoes", _verb)(then)
