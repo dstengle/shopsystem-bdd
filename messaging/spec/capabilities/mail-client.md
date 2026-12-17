@@ -8,7 +8,7 @@ module: conversations
 specifies: service conversations
 language: codified-2
 retired: [g1, r1, g4, r4, g5, r5, g6, r6, g19, r19, g21, r21]
-unbuilt: []
+unbuilt: [r27, r28]
 ---
 
 # Mail client
@@ -76,4 +76,10 @@ The person holds conversations with an agent in a text interface shaped like a m
 
 ### [g26] A conversation started with the shop in the mail client is kept in the shop's mailbox
 - [r26] When the person starts a conversation in a mail client with a subject and the shop, the mail client service shall keep the conversation in the mailbox of the shop and return the conversation.
+
+### [g27] A message written in the mail client over several lines is kept with its line breaks
+- [r27] While a mail client shows a conversation, when the person writes a message that holds a line break in the mail client, the mail client service shall keep the message in the conversation and keep every line break in the message.
+
+### [g28] A conversation opened in the mail client shows each message with its line breaks
+- [r28] While a message in a conversation holds a line break, when the person opens the conversation in a mail client, the mail client service shall return the message and every line break in the message.
 
