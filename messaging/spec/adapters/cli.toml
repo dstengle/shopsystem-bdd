@@ -6,6 +6,7 @@ adapter = "cli"
 conversations = "scripts/conversations.py"
 transactions = "scripts/transactions.py"
 questions = "scripts/questions.py"
+notices = "scripts/notices.py"
 
 [outcomes]
 done = { exit = 0, content = "stdout" }
@@ -132,6 +133,27 @@ requirements = [
 ]
 [operations."questions.withdraw".parameters]
 question = { option = "--question", example = "question-1" }
+
+[operations."notices.announce"]
+command = "notices announce"
+requirements = [
+  "notices#r2: While the mailbox of a participant holds a subscription to a milestone, when a context announces the milestone, the notices service shall keep a notice in the mailbox and return the notice for the milestone.",
+  "notices#r3: While the mailbox of a participant holds no subscription, when a context announces a milestone, the notices service shall keep no notice in the mailbox.",
+  "notices#r4: While the mailbox of a participant holds a subscription to a milestone, when a context announces the milestone with a key, the notices service shall keep a notice in the mailbox and return the notice that has the key.",
+  "notices#r5: While the mailbox of a participant holds a notice that has a key, if a context announces a milestone with the key, then the notices service shall keep no notice in the mailbox.",
+]
+[operations."notices.announce".parameters]
+milestone = { option = "--milestone", example = "milestone-1" }
+key = { option = "--key", example = "key-1" }
+
+[operations."notices.subscribe"]
+command = "notices subscribe"
+requirements = [
+  "notices#r1: When a participant subscribes to a milestone, the notices service shall keep a subscription in the mailbox of the participant and return the subscription to the milestone.",
+]
+[operations."notices.subscribe".parameters]
+participant = { option = "--participant", example = "participant-1" }
+milestone = { option = "--milestone", example = "milestone-1" }
 
 [unexposed]
 operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start", "runs.read", "runs.wait", "runs.resume"]
