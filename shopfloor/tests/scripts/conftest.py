@@ -104,6 +104,11 @@ def ready_repo(backlog_repo):
     return backlog_repo
 
 
+# What the fixture's work-queue#g1 holds that spec check fails, which `batch_repo` takes out (reviews r36, i1704)
+UNRULED = ("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
+           "exit successfully.\n", "\n```given\nan initiative i1 that is `proposed`\n```\n")
+
+
 @pytest.fixture
 def batch_outside(tmp_path_factory):
     """The directory beside a batch repository: its bare remote, the stand-in gh and the stand-in's files."""
@@ -128,6 +133,13 @@ def batch_repo(ready_repo, batch_outside, monkeypatch):
     # supervision's groups have no scenario (g2 can have none): left out, so the spec a batch merges holds v_s3
     # (reviews r35, i1702)
     layout.located(ready_repo).capability("supervision").unlink()
+    # work-queue#g1's second statement (v15l) and given block (v15m) taken out, so the spec a batch merges violates
+    # no rule (reviews r36, i1704)
+    queue = layout.located(ready_repo).capability("work-queue")
+    text = queue.read_text()
+    for part in UNRULED:
+        text = text.replace(part, "", 1)
+    queue.write_text(text)
     git("add", "-A")
     git("commit", "-q", "-m", "delivery")
     subprocess.run(["git", "init", "-q", "--bare", str(batch_outside / "origin.git")], check=True, capture_output=True)

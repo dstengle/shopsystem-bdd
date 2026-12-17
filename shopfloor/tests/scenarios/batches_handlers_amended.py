@@ -27,6 +27,8 @@ def first(template, term):
 
 
 TITLE = "The amended line of %s"
+# the amended line: a trigger no other line of the item shares, so the merged specification has no v15n (reviews r36)
+AMENDED = "When the person runs `work redo`, `work` shall exit successfully."
 
 
 def _tags(step):
@@ -90,7 +92,7 @@ def amended(step, name):
         b = B.ident(item)
         fields = step.context["item_fields"][item]
         held = fields["sections"].get("Requirements", "### work-queue")     # a chore's item holds no line before it
-        lines = held + "\n\n#### [g80] %s\n- [r80] %s" % (TITLE % item, T.R().PASSING)
+        lines = held + "\n\n#### [g80] %s\n- [r80] %s" % (TITLE % item, AMENDED)
         B.write_item(step, item, sections=dict(fields["sections"], Requirements=lines))
         T.git(step, "add", "-A")
         T.git(step, "commit", "-q", "-m", "work line: %s amended" % b)
