@@ -51,6 +51,7 @@ def evaluation(w):
     due = bool(linked(w, "s1", "question"))
     few = any(kind == "arm" for kind in w["kinds"].values())
     named = [made(n, "variation", state=w["states"].get(n, "finished"), asked=bool(linked(w, n, "question")),
+                  question=next(iter(linked(w, n, "question")), None),
                   passed=bool(linked(w, n, "hidden check")) if due else not few, **reviewed(w, "variation"))
              for n, kind in w["kinds"].items() if kind == "attempt"]
     beside = [made(k, arm, **reviewed(w, arm)) for arm in FIGURES if arm == "baseline" or not few
@@ -144,3 +145,19 @@ def sets_result(world, a, value):
 @then(parsers.re(r"^the evaluations service names the attempt (?P<a>\w+)$"))
 def names(world, a):
     assert [x["attempt"] for x in world["found"]["named"]] == [a], world["found"]
+
+
+@then(parsers.re(r"^the evaluations service names the question (?P<q>\w+)$"))
+def names_question(world, q):
+    """The question named is the one its attempt asked, the text it holds, and named for the person to confirm."""
+    assert world["kinds"][q] == "question"
+    assert [x["question"] for x in world["found"].get("questions", [])] == [q], world["found"]
+
+
+@then(parsers.re(r"^the evaluations service returns the result of the attempt (?P<a>\w+)$"))
+def returns_result(world, a):
+    """Beside its question, the result of the attempt that asked it: its check's answer, given to the person."""
+    found = world["found"]
+    result = [x["result"] for x in found["attempts"] if x["attempt"] == a]
+    assert result and result[0] is not None, found
+    assert [(x["attempt"], x["result"]) for x in found.get("questions", [])] == [(a, result[0])], found
