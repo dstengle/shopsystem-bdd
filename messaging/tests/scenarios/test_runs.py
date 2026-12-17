@@ -7,13 +7,14 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 import runs_answer_steps
 import runs_handoff_steps
+import runs_shop_file_steps
 import runs_steps
 from mail_client_world import drive, kept, store, world, written  # noqa: F401  (world: the steps' fixture)
 from runs_world import asked, kept_participants, kept_runs, mailboxes, runs, rw, text_of  # noqa: F401  (rw: fixture)
 from runs_world import BUDGET, LONG, dead_host, handoff
 
 scenarios("runs.feature")
-for steps in (runs_steps, runs_handoff_steps, runs_answer_steps):
+for steps in (runs_steps, runs_handoff_steps, runs_answer_steps, runs_shop_file_steps):
     globals().update({name: step for name, step in vars(steps).items() if name.startswith("pytestbdd_")})
 
 

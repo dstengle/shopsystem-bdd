@@ -3,15 +3,18 @@
 mailbox holds, one a line, whose messages are kept as conversations are (conversation_store, a folder a conversation
 and a file a message); `notices.txt`, a line `<conversation> <message number>` for each message the participant is
 notified of, in the order written, which whatever watches the mailbox reads; and, for a participant whose agent works
-in a repository of its own (the shop), `repository.txt`, that repository's folder."""
+in a repository of its own (the shop), `repository.txt`, that repository's folder; the shop with none registered works
+in its shop file's record context's folder (shop_file)."""
 from pathlib import Path
 
 import conversation_store as store
+import shop_file
 
 FOLDER = "mailboxes"
 HELD = "conversations.txt"
 NOTICES = "notices.txt"
 REPOSITORY = "repository.txt"
+SHOP = "shop"           # the participant whose repository, when none is registered, is its record context's folder
 
 
 def mailbox(root, participant):
@@ -66,6 +69,9 @@ def register(root, participant, repository):
 
 
 def repository(root, participant):
-    """The folder the participant's agent works in, or None when it has none."""
+    """The folder the participant's agent works in, or None when it has none: the repository registered for it, else,
+    for the shop, the context folder of the record context of the shop file that lists this bounded context."""
     kept = _lines(mailbox(root, participant) / REPOSITORY)
-    return Path(kept[0]) if kept else None
+    if kept:
+        return Path(kept[0])
+    return shop_file.record_folder(root) if str(participant) == SHOP else None
