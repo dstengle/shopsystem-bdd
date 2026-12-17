@@ -1,7 +1,6 @@
 """Handlers of the scenarios of features/pages.feature on an item's plain title and benefit (i1621, r72-r74): the shop of
-pages_work_testing with the epics and product features of pages_upcoming_testing, each item given a plain title (r72)
-or none (r73), and every page that links its items opened: the front page, the work page, each batch's, each epic's,
-each product feature's and a requirement's. Each link for an item, and each entry of a page's lists that names an item
+pages_work_testing with the epics of pages_upcoming_testing, each item given a plain title (r72) or none (r73), and
+every page that links its items opened: the front page, the work page, each batch's, each epic's and a requirement's. Each link for an item, and each entry of a page's lists that names an item
 with a title, holds the item's plain title, else its title, and so does the requirement page's HTML. With a benefit
 (r74), one item given one and its own page opened."""
 import html
@@ -60,7 +59,7 @@ def when_opened(step):
         for name in items(step.repo) if " has no plain title" not in said(step) else ():
             given(step.repo, name, "plain_title", plain(name))
         asked = [("open", "--json"), ("open", "--work", "--json"), *(("open", n, "--json") for n in OPENED),
-                 *(("open", n, "--json") for n in HTML), *(("open", "--feature", f, "--json") for f in U.FEATURES)]
+                 *(("open", n, "--json") for n in HTML)]
     for key, value in (("user.name", "someone"), ("user.email", "someone@example.com"), ("commit.gpgsign", "false")):
         W.git(step.repo, "config", key, value)     # the shop's history is written: its files changed since, committed
     W.init(step.repo)

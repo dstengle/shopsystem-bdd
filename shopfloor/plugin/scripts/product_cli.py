@@ -1,14 +1,15 @@
 """`spec product <id> --purpose <text>`, `spec actor <product actor>` and `spec job <id> [--actor <a> ...] --statement
 <text> [--needs <j> ...]` (b602, product r1-r7), `spec subdomain <id> --type <t> [--serves <j> ...]` and `spec context
-<id> --addresses <s> ... [--shop <shop>]` (b642, product r15, r19, r98-r102) and `spec feature <id> --job <j> ...
-[--use-case <u> ...] [--query <q> ...]` (i1611, r105-r107): the product service's operations declare, declare actor,
-declare job, declare subdomain, declare context and declare feature requested on the command line, each
-product_layer's, product_map's or product_feature's, which product_use_case's `change` loads the product for and keeps, and what is kept printed. A
-refusal names the parameter, which the CLI adapter spells as its option (`--statement`, `--actor`, `--needs`,
-`--type`, `--serves`, `--addresses`: their dests are the parameters' names)."""
-import product_feature
+<id> --addresses <s> ... [--shop <shop>]` (b642, product r15, r19, r98-r102) and `spec slice <id> --job <j>
+--use-case <u> --context <c>` (i1687, r122, r123): the product service's operations declare, declare actor, declare
+job, declare subdomain, declare context and declare slice requested on the command line, each product_layer's,
+product_map's or product_slice's, which product_use_case's `change` loads the product for and keeps, and what is kept
+printed. A refusal names the parameter, which the CLI adapter spells as its option (`--statement`, `--actor`,
+`--needs`, `--type`, `--serves`, `--addresses`, `--job`, `--use-case`, `--context`: their dests are the parameters'
+names)."""
 import product_layer
 import product_map
+import product_slice
 from product_use_case import change
 
 
@@ -46,10 +47,11 @@ def cmd_context(args):
     return 0
 
 
-def cmd_feature(args):
-    change(args.root, "spec feature: %s" % args.id, product_feature.declare_feature, args.id, args.job or [],
-           args.use_case_name or [], args.query_name or [])
-    print("declared the product feature %s" % args.id)
+def cmd_slice(args):
+    change(args.root, "spec slice: %s" % args.id, product_slice.declare_slice, args.id, args.job,
+           args.use_case_name, args.bounded_context)
+    print("declared the slice %s of the job %s, entered by %s in %s, unmarked" % (
+        args.id, args.job, args.use_case_name, args.bounded_context))
     return 0
 
 
@@ -79,15 +81,15 @@ def add_parsers(sub):
     c.add_argument("--addresses", dest="subdomain", action="append", metavar="<subdomain>",
                    help="a subdomain of the product it addresses, one or more")
     c.add_argument("--shop", metavar="<shop>", help="the shop that keeps it; none for a third-party provider")
-    f = sub.add_parser("feature", help="declare a product feature: the jobs it serves and the use cases and queries it "
-                                       "is made of, or declare it again")
-    f.add_argument("id", nargs="?", help="the product feature's id, lower-case words joined by hyphens, as browse-items")
-    f.add_argument("--job", action="append", metavar="<job>", help="a job of the product the feature serves, one or more")
-    f.add_argument("--use-case", dest="use_case_name", action="append", metavar="<use case>",
-                   help="the name of a use case the feature is made of, as product.declare feature")
-    f.add_argument("--query", dest="query_name", action="append", metavar="<query>",
-                   help="the name of a query the feature is made of, as backlog.list")
+    f = sub.add_parser("slice", help="declare a slice of a job: its entry use case and the bounded context that holds "
+                                     "it, unmarked, or declare it again")
+    f.add_argument("id", nargs="?", help="the slice's id, lower-case words joined by hyphens, as add-a-note")
+    f.add_argument("--job", metavar="<job>", help="the job of the product it is a slice of")
+    f.add_argument("--use-case", dest="use_case_name", metavar="<use case>",
+                   help="the name of its entry use case, a command or a query, as backlog.idea")
+    f.add_argument("--context", dest="bounded_context", metavar="<bounded context>",
+                   help="the bounded context of the product that holds the entry use case")
 
 
 COMMANDS = {"product": cmd_product, "actor": cmd_actor, "job": cmd_job, "subdomain": cmd_subdomain,
-            "context": cmd_context, "feature": cmd_feature}
+            "context": cmd_context, "slice": cmd_slice}

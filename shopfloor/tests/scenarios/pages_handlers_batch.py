@@ -58,7 +58,7 @@ def meant(step, name):
 def question(step):
     """The text of the question a Then names: q1 and q2 the first and second on the item, q3 the one on none of them."""
     number = int(step.text.rstrip()[-1])
-    return B.OUTSIDE["i43"][2][0] if number == 3 else B.ITEMS["i41"][2][number - 1]
+    return B.OUTSIDE["i43"][1][0] if number == 3 else B.ITEMS["i41"][1][number - 1]
 
 
 def asked(page):
@@ -67,8 +67,7 @@ def asked(page):
 
 @local("ThenPrints")
 def then_returns(step):
-    """Returns the status of the batch, the link l1, the title, the status of the item, the item, the product feature,
-    a question, or `nothing waits on the person`."""
+    """Returns the status of the batch, the link l1, the title, the status of the item, the item, a question, or `nothing waits on the person`."""
     if not mine(step):
         return False
     for name, page in pages(step):
@@ -83,9 +82,6 @@ def then_returns(step):
             assert {n: items[n]["title"] for n in want} == {n: B.title(n) for n in want}, (step.text, items)
         elif " the status of the item " in step.text:
             assert {n: items[n]["status"] for n in want} == {n: B.ITEMS[n][0] for n in want}, (step.text, items)
-        elif " the product feature " in step.text:
-            assert {n: items[n]["feature"] for n in want} == {n: B.ITEMS[n][1] for n in want}, (step.text, items)
-            assert any(items[n]["feature"] for n in want), (step.text, items)
         elif " the question " in step.text:
             assert question(step) in asked(page), (step.text, page["waiting"])
         elif "`%s`" % NOTHING_WAITS in step.text:

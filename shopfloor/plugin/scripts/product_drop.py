@@ -3,9 +3,9 @@ it (`unassign`), and a job, a product actor, a subdomain or a bounded context dr
 `drop_actor`, `drop_subdomain`, `drop_context`), in the product dict of product_layer, kept by the store the caller
 gives (product_store's). Nothing is dropped while something still refers to it, the refusal naming everything that
 does at once, each with what to do of it (`_free`, b842, r92-r95): of a job, each job that needs it, the bounded
-context that holds it, each subdomain that serves it and each product feature that serves it (i1611); of a product actor, each job that has it (among its actors or
-in its job statement) and each bounded context that maps it; of a subdomain, each bounded context that addresses it; of
-a bounded context, each job it holds. A job a bounded context holds is unassigned whether or not it is a job of the
+context that holds it, each subdomain that serves it and each slice of it (i1687); of a product actor, each job that
+has it (among its actors or in its job statement) and each bounded context that maps it; of a subdomain, each bounded
+context that addresses it; of a bounded context, each job it holds and each slice that has it (i1687). A job a bounded context holds is unassigned whether or not it is a job of the
 product, by the text it is held under (b988, r96); one it does not hold is refused naming it, as a job outside the
 product when no job of the product has its name (`outside`, r97, which product_trace calls too); a drop of what the
 product does not hold is refused naming it (b812, product r64-r67), the reason `<what> outside the product`, and a bounded context whose id is not of the context id form naming the id (r63)."""
@@ -63,10 +63,9 @@ def drop_job(product, job):
     found += [("job a subdomain serves", "subdomain:%s" % subdomain,
                "the subdomain %s serves the job %s: declare it again without the job first" % (subdomain, job))
               for subdomain, entry in product.get("subdomains", {}).items() if job in entry.get("serves", [])]
-    found += [("job a product feature serves", "product feature:%s" % feature,
-               "the product feature %s serves the job %s: declare it again without the job, or drop it first" % (
-                   feature, job))
-              for feature, entry in product.get("features", {}).items() if job in entry.get("serves", [])]
+    found += [("job a slice is of", "slice:%s" % ident,
+               "the slice %s is a slice of the job %s: declare it again under another job first" % (ident, job))
+              for ident, entry in product.get("slices", {}).items() if entry.get("job") == job]
     _free(found)
     return {**product, "jobs": {k: v for k, v in product.get("jobs", {}).items() if k != job}}
 
@@ -106,7 +105,12 @@ def drop_context(product, context):
     context id form (product_map's `conformed`, b812, product r63)."""
     conformed(context, "parameter:bounded context")
     _held(product.get("contexts", {}), context, "bounded context")
-    _free([("bounded context that holds a job", "job:%s" % job,
-            "the bounded context %s holds the job %s: unassign it first" % (context, job))
-           for job in product["contexts"][context].get("jobs", [])])
+    found = [("bounded context that holds a job", "job:%s" % job,
+              "the bounded context %s holds the job %s: unassign it first" % (context, job))
+             for job in product["contexts"][context].get("jobs", [])]
+    found += [("bounded context a slice has", "slice:%s" % ident,
+               "the slice %s has the bounded context %s: declare it again with another bounded context first" % (
+                   ident, context))
+              for ident, entry in product.get("slices", {}).items() if entry.get("context") == context]
+    _free(found)
     return {**product, "contexts": {k: v for k, v in product.get("contexts", {}).items() if k != context}}

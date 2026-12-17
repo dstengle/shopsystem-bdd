@@ -537,8 +537,7 @@ work ready: b2 "notes remove keeps the note" is not passing:
 ```
 
 Nothing is committed and the item stays `shaped`. Claude doesn't ask you to approve lines: the bar is the check. What
-is built is yours to say: a ready item goes into a batch only once you give it the go-ahead or mark the product
-feature it moves forward. Read more:
+is built is yours to say: a ready item goes into a batch only once you give it the go-ahead. Read more:
 [The readiness bar, on a copy of `spec/`](how-it-works.md#the-readiness-bar-on-a-copy-of-spec) and
 [`shop work ready`](reference/commands.md#shop-work-ready).
 

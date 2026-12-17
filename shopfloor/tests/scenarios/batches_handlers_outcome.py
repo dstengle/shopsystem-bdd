@@ -7,7 +7,7 @@ its refusal, its model line, and notebook's core line requesting it, no core lin
 the bound check. r167, which retired r160, was laying#r19 (b758), now checking#r165 (b871). r166 (b725): BLOCK laid on the base spec before the item, so the base already leaves
 the outcome unhandled, and the item holding only a second port line of `stock-port` that governs `stock.reserve`
 (SECOND). r168 (b730), which retires r166, keeps its world, and so does r479, which retires r168 with the go-ahead
-(i1632)."""
+(i1632), and r492, which retires r479 (i1687)."""
 import shutil
 import sys
 from pathlib import Path
@@ -22,12 +22,12 @@ SECOND = """### stock-port
 #### [g2] A note reserved with a quantity is reserved
 - [r2] When the notes service reserves a note with the quantity `3`, the stock service shall not refuse the request."""
 TERMS = ("holds", "hold", "governs", "govern", "has", "have", "handles", "handle", "excludes", "exclude")
-SECONDS = {"r166", "r479"}      # the item holds only SECOND, BLOCK on the base spec (r479 retires r168, i1632)
+SECONDS = {"r166", "r492"}      # the item holds only SECOND, BLOCK on the base spec (r492 retires r479, i1687)
 PORTED = {"r160"} | SECONDS
 
 
 def mine(step):
-    """True when the step is of batches' scenario of r160 or r166, or of r479, which retires r166 in its world."""
+    """True when the step is of batches' scenario of r160 or r166, or of r492, which retires r166 in its world."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return found is not None and bool(PORTED & set(found.tags))
 

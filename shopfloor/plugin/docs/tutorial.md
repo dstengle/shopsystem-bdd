@@ -348,8 +348,8 @@ shows it).
 
 ## 7. The batch
 
-A ready item is built only with your go-ahead: the item's own, or a mark on the product feature it moves forward
-(`shop spec mark feature <feature>`). `shop work batch start` leaves out and names each ready item with neither.
+A ready item is built only with your go-ahead, the item's own (`shop work go-ahead <item>`). `shop work batch start`
+leaves out and names each ready item with none.
 **You type:**
 
 > Go ahead with i1 and build it.
