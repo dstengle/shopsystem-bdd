@@ -17,6 +17,7 @@ import re
 import subprocess
 
 import domain_model
+import spec_held
 import spec_packs
 import spec_vocabulary
 from model_parse import as_list, frontmatter
@@ -122,9 +123,12 @@ def _unnamed(root, model, found):
     """Each object no noun or proper noun entry means and no noun of an imported pack names (r230)."""
     named = {(e.element.module, e.element.id) for e in found if e.element and e.element.kind == "object"
              and spec_vocabulary.part(e.label) in ("noun", "proper noun")}
-    pack_nouns = set(spec_packs.kinds(root))
-    for name, obj in sorted(model.objects.items()):
-        if (obj.module, name) not in named and name not in pack_nouns:
+    unnamed = [(name, obj) for name, obj in sorted(model.objects.items()) if (obj.module, name) not in named]
+    # the index read only when an object is unnamed, so that a context whose objects all are stats no more (b430)
+    pack_nouns = set(spec_held.memo(root, ("spec_packs.kinds",), lambda: tuple(spec_packs.kinds(root)))
+                     if unnamed else ())
+    for name, obj in unnamed:
+        if name not in pack_nouns:
             yield (UNNAMED, name, "%s: the object %s of the domain model has no noun or proper noun entry in the vocabulary "
                    "(write `- **<word>** (noun) → object %s.`)" % (obj.where.rpartition(":")[0] or obj.where,
                                                                     name, name))
