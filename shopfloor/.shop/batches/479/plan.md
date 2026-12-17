@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1716 | running | shopfloor/batch-479-i1716 |
+| t1 | i1716 | done | shopfloor/batch-479-i1716 |
 
 ## Plan
 
