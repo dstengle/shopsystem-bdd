@@ -955,7 +955,7 @@ Feature: Product
   Scenario: An open transaction has its state read again
     Given a transaction t1
     And the status of the transaction t1 is `open`
-    And the product service reads the state of the transaction t1
+    And the context service reads the state of the transaction t1
     When the transactions service completes the request to read the state of the transaction t1
     Then the product service reads the state of the transaction t1
 
@@ -963,7 +963,7 @@ Feature: Product
   Scenario: An accepted transaction has its state read again
     Given a transaction t1
     And the status of the transaction t1 is `accepted`
-    And the product service reads the state of the transaction t1
+    And the context service reads the state of the transaction t1
     When the transactions service completes the request to read the state of the transaction t1
     Then the product service reads the state of the transaction t1
 
@@ -973,7 +973,7 @@ Feature: Product
     And a slice s1
     And the transaction t1 is for the slice s1
     And the status of the transaction t1 is `delivered`
-    And the product service reads the state of the transaction t1
+    And the context service reads the state of the transaction t1
     When the transactions service completes the request to read the state of the transaction t1
     Then the product service closes the slice s1 with the transaction t1
 
@@ -1001,7 +1001,7 @@ Feature: Product
     And a slice s1
     And the transaction t1 is for the slice s1
     And the status of the transaction t1 is `countered`
-    And the product service reads the state of the transaction t1
+    And the context service reads the state of the transaction t1
     And the product service runs the slice s1
     When the transactions service completes the request to read the state of the transaction t1
     Then the product service refuses the request to run the slice s1
@@ -1014,7 +1014,7 @@ Feature: Product
     And a slice s1
     And the transaction t1 is for the slice s1
     And the status of the transaction t1 is `withdrawn`
-    And the product service reads the state of the transaction t1
+    And the context service reads the state of the transaction t1
     And the product service runs the slice s1
     When the transactions service completes the request to read the state of the transaction t1
     Then the product service refuses the request to run the slice s1

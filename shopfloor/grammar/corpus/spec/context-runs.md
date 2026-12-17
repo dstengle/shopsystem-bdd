@@ -43,21 +43,6 @@ shall [x1: service the transactions service (constant), x4: service the context 
     name(e3, subject: x4, object: x3)
 ```
 
-## r4
-From: i1688 r4.
-
-```reading
-When the designers service completes the request to design a transaction and returns a design-decision, the context service shall shape the transaction with the design-decision.
-shall [x1: service the designers service (constant), x5: service the context service (constant)]
-  when [x2: request, x3: transaction, x4: design-decision]
-    request(x2, designers.design, object: x3)
-    complete(e1, subject: x1, object: x2)
-    result(x2, x4)
-  response
-    request(e2, shapers.shape, subject: x5, object: x3)
-    param(e2, design-decision, x4)
-```
-
 ## r5
 From: i1688 r5.
 
@@ -226,4 +211,162 @@ shall [x1: agent the person (constant), x3: service the context service (constan
   response
     request(e2, context.run, subject: x3, object: x2)
     complete(e3, subject: x3, object: x4)
+```
+
+## r16
+Retires: r4. From: i1692 r16.
+
+```reading
+When the designers service completes the request to design a transaction and returns a design-decision, the context service shall find the upstream use cases of the transaction with the design-decision.
+shall [x1: service the designers service (constant), x5: service the context service (constant)]
+  when [x2: request, x3: transaction, x4: design-decision]
+    request(x2, designers.design, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response
+    request(e2, context.find upstream use cases, subject: x5, the upstream use cases of: x3)
+    param(e2, design-decision, x4)
+```
+
+## r17
+From: i1692 r17.
+
+```reading
+If the context service fails the request to find the upstream use cases of a transaction, then the context service shall refuse the request to run the transaction and name the transaction.
+shall [x1: service the context service (constant)]
+  if [x2: request, x3: transaction]
+    request(x2, context.find upstream use cases, the upstream use cases of: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x4: request]
+    request(x4, context.run, object: x3)
+    refuse(e2, subject: x1, object: x4)
+    name(e3, subject: x1, object: x3)
+```
+
+## r18
+From: i1692 r18.
+
+```reading
+While a transaction needs no transaction, when the context service completes the request to find the upstream use cases of the transaction, the context service shall shape the transaction with the design-decision of the transaction.
+shall [x3: service the context service (constant)]
+  while [x1: transaction]
+    not [x2: transaction]
+      need#2(subject: x1, object: x2)
+  when [x4: request]
+    request(x4, context.find upstream use cases, the upstream use cases of: x1)
+    complete(e1, subject: x3, object: x4)
+  response [x5: design-decision]
+    of(x5, x1)
+    request(e2, shapers.shape, subject: x3, object: x1)
+    param(e2, design-decision, x5)
+```
+
+## r19
+From: i1692 r19.
+
+```reading
+While a transaction needs at least one transaction, when the context service completes the request to find the upstream use cases of the transaction, the context service shall open every transaction that the transaction needs.
+shall [x3: service the context service (constant)]
+  while [x1: transaction]
+    count at least 1 [x2: transaction]
+      scope
+        need#2(subject: x1, object: x2)
+  when [x4: request]
+    request(x4, context.find upstream use cases, the upstream use cases of: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    every [x5: transaction]
+      need#2(subject: x1, object: x5)
+      scope
+        request(e2, transactions.open, subject: x3, object: x5)
+```
+
+## r20
+From: i1692 r20.
+
+```reading
+While a transaction needs a transaction, when the transactions service completes the request to open the transaction, the context service shall read the state of the transaction.
+shall [x3: service the transactions service (constant), x5: service the context service (constant)]
+  while [x1: transaction, x2: transaction]
+    need#2(subject: x1, object: x2)
+  when [x4: request]
+    request(x4, transactions.open, object: x2)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, transactions.read state, subject: x5, the state of: x2)
+```
+
+## r21
+From: i1692 r21.
+
+```reading
+While a transaction needs a transaction and the transaction is `open`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
+shall [x3: service the transactions service (constant), x5: service the context service (constant)]
+  while [x1: transaction, x2: transaction]
+    need#2(subject: x1, object: x2)
+    status(x2) = `open`
+  when [x4: request]
+    request(x4, transactions.read state, the state of: x2)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, transactions.read state, subject: x5, the state of: x2)
+```
+
+## r22
+From: i1692 r22.
+
+```reading
+While a transaction needs a transaction and the transaction is `accepted`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
+shall [x3: service the transactions service (constant), x5: service the context service (constant)]
+  while [x1: transaction, x2: transaction]
+    need#2(subject: x1, object: x2)
+    status(x2) = `accepted`
+  when [x4: request]
+    request(x4, transactions.read state, the state of: x2)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, transactions.read state, subject: x5, the state of: x2)
+```
+
+## r23
+From: i1692 r23.
+
+```reading
+While a transaction needs a transaction and the transaction is `countered`, when the transactions service completes the request to read the state of the transaction, the context service shall design every transaction that needs the transaction.
+shall [x3: service the transactions service (constant), x5: service the context service (constant)]
+  while [x1: transaction, x2: transaction]
+    need#2(subject: x1, object: x2)
+    status(x2) = `countered`
+  when [x4: request]
+    request(x4, transactions.read state, the state of: x2)
+    complete(e1, subject: x3, object: x4)
+  response
+    every [x6: transaction]
+      need#2(subject: x6, object: x2)
+      scope
+        request(e2, designers.design, subject: x5, object: x6)
+```
+
+## r24
+From: i1692 r24.
+
+```reading
+While a transaction needs no transaction whose status is not `delivered` and the transaction needs a transaction, when the transactions service completes the request to read the state of the transaction, the context service shall shape every transaction that needs the transaction with the design-decision of the transaction.
+shall [x4: service the transactions service (constant), x6: service the context service (constant)]
+  while [x1: transaction, x3: transaction]
+    not [x2: transaction]
+      not
+        status(x2) = `delivered`
+      need#2(subject: x1, object: x2)
+    need#2(subject: x1, object: x3)
+  when [x5: request]
+    request(x5, transactions.read state, the state of: x3)
+    complete(e1, subject: x4, object: x5)
+  response
+    every [x7: transaction]
+      need#2(subject: x7, object: x3)
+      scope [x8: design-decision]
+        of(x8, x7)
+        request(e2, shapers.shape, subject: x6, object: x7)
+        param(e2, design-decision, x8)
 ```
