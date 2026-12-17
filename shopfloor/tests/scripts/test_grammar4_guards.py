@@ -47,6 +47,8 @@ kind, 21188 before them): the verbs `cite` (three relations), `serve` and `rewor
 terms of one kind each, not a generator that multiplies.
 `SENSES` went from 680 to 750 with i1705's context run lines: the context run's `status` is the 19th attribute entry
 of the word (2A(A-1) = 684 of the 748 senses' funs, 612 of 676 before it), the word's own pairs, not a generator.
+`SENSES` went from 750 to 760 with i1694's slice and goal run mode lines: `mode`, an attribute of job and of slice,
+is another word of two entries (2A(A-1) = 4, 752 in all), a word's own pairs, not a generator.
 """
 import json
 import pathlib
@@ -74,7 +76,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 45
-SENSES = 750
+SENSES = 760
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")
