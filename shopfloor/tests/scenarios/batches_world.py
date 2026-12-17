@@ -83,7 +83,7 @@ def prepare(step):
     if step.context.get("prepared"):
         return
     R().codify(step)
-    R().featured(step)      # no group with no scenario: what `work batch review` refuses (reviews r35)
+    R().featured(step)      # no group with no scenario nor rule violated: what `work batch review` refuses (r35, r36)
     (step.repo / ".shop").mkdir(exist_ok=True)
     (step.repo / ".shop" / "delivery.toml").write_text(step.context.get("delivery", DELIVERY))
     B().index(step)
@@ -172,7 +172,8 @@ def give_batch_lines(step, items):
             continue
         k = step.context["laid_count"] = step.context.get("laid_count", 0) + 1
         fields = step.context["item_fields"][item]
-        lines = "### work-queue\n\n#### [g%d] %s\n- [r%d] %s" % (3 + k, fields["title"], 4 + k, (R().PASSING, SECOND)[k % 2])
+        title, line = R().batch_group(step, fields["title"], k, SECOND)     # no rule violated (reviews r36)
+        lines = "### work-queue\n\n#### [g%d] %s\n- [r%d] %s" % (3 + k, title, 4 + k, line)
         recorded = {"request_lines": ["work-queue#r%d=1" % (4 + k)]} if fields.get("request") else {}
         B().write_item(step, item, sections=dict(fields.get("sections", {}), Requirements=lines), **recorded)
 
