@@ -2,7 +2,7 @@
 the name of its entry use case (a command or a query, by its service.operation name) and the bounded context that
 holds that use case, in the product dict of product_layer, kept by the store the caller gives (product_store's) as
 `slices = {id: {"job", "use_case", "context", "mark"}}`. `declare_slice` keeps one, `unmarked`, declared again in place
-of the one of its id, keeping its mark; `mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for
+of the one of its id, `unmarked` too (r122); `mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for
 building (decision 0218). A slice is refused naming the id when it has none or it is not of the slice id form (product_layer's
 `WORDS`, a job's id form), the job when it has none or one the product does not hold, the use case name when it has
 none, and the bounded context when it has none or one the product does not hold; a mark of a slice the product does
@@ -31,8 +31,7 @@ def declare_slice(product, ident, job, use_case, context):
     if context not in product.get("contexts", {}):
         raise Refused("{names} %s is no bounded context of the product: spec context declares one" % context,
                       reason="bounded context outside the product", names=["parameter:bounded context"])
-    mark = product.get("slices", {}).get(ident, {}).get("mark") or "unmarked"     # declared again, it keeps its mark
-    entry = {"job": job, "use_case": use_case, "context": context, "mark": mark}
+    entry = {"job": job, "use_case": use_case, "context": context, "mark": "unmarked"}
     return {**product, "slices": {**product.get("slices", {}), ident: entry}}
 
 
