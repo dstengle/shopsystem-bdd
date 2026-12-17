@@ -1,25 +1,25 @@
 """The run of a bounded context for a transaction it receives (context-runs r1-r46, i1688, i1692, i1693, i1705, i1716;
 decision 0219), context.run's graph, each step a node run in order, one run a transaction: the transaction answered
-`accepted` through the transactions port (r1), designed by the designers, who keep the design as a design-decision
-(r46, a delegated transaction's), the use
-cases it needs of its upstream contexts found from that design-decision (r16), each a transaction it needs. Needing
-none, the items that serve it are shaped by the shapers from the design-decision (r18); else every one is opened to its
-upstream context (r19, scatter) and its state read (r20), again while it is `open` (r21), each read `accepted` or
-`delivered` having its upstream port stubbed by a test double (r33), and once every one is, the items are shaped
-(r34), so the context builds against its upstreams' accepted contracts before they deliver; one `countered` has the
-transaction designed again (r23), its upstream use cases found and opened again, without the person. Then a batch
-opened (r6) and run (r8), and again while an item that serves the transaction is not `delivered` (r10). Once every one
-is, a transaction that needs none is delivered with its resolution, the requirement ids and the version that hold its
-use case (r28); one that needs some has every one read (r29), each `accepted` again (r30), until every one is
-`delivered` (gather), then is integrated against them (r31, at once where every one was delivered already, r35) and
-delivered (r32). An integration refused naming an item has a defect reported in the item (r36), the item remedied by
-the shapers with a new item serving the transaction (r37) and a batch opened again (r38); a remedy failed ends the run
-naming the item (r39). The delivery ends the run done with the transaction delivered (r13). A step refused or failed
-ends the run refused, naming the transaction (r3, r5, r7, r9, r14, r17), a batch run refused naming the batch (r12),
-an upstream transaction `withdrawn` naming it too (its asker alone withdraws one, so no line holds it). `receive` is
-context.receive, the transaction the mailbox watcher receives, its mode set to the one it is received with, `delegated`
-without one (r42, r43), run while a context run holds it (context_runs), refused naming it while one that holds it is
-`running` (r41).
+`accepted` through the transactions port (r1); a delegated one designed by the designers, who keep the design as a
+design-decision (r46), while an `involved` one is not designed here, its run ended accepted, that call the
+person's; the use cases it needs of its upstream contexts found from that design-decision (r16), each a transaction
+it needs. Needing none, the items that serve it are shaped by the shapers from the design-decision (r18); else every
+one is opened to its upstream context (r19, scatter) and its state read (r20), again while it is `open` (r21), each
+read `accepted` or `delivered` having its upstream port stubbed by a test double (r33), and once every one is, the
+items are shaped (r34), so the context builds against its upstreams' accepted contracts before they deliver; one
+`countered` has the transaction designed again (r23), its upstream use cases found and opened again, without the
+person. Then a batch opened (r6) and run (r8), and again while an item that serves the transaction is not
+`delivered` (r10). Once every one is, a transaction that needs none is delivered with its resolution, the
+requirement ids and the version that hold its use case (r28); one that needs some has every one read (r29), each
+`accepted` again (r30), until every one is `delivered` (gather), then is integrated against them (r31, at once
+where every one was delivered already, r35) and delivered (r32). An integration refused naming an item has a defect
+reported in the item (r36), the item remedied by the shapers with a new item serving the transaction (r37) and a batch
+opened again (r38); a remedy failed ends the run naming the item (r39). The delivery ends the run done with the
+transaction delivered (r13). A step refused or failed ends the run refused, naming the transaction (r3, r5, r7, r9,
+r14, r17), a batch run refused naming the batch (r12), an upstream transaction `withdrawn` naming it too (its asker
+alone withdraws one, so no line holds it). `receive` is context.receive, the transaction the mailbox watcher
+receives, its mode set to the one it is received with, `delegated` without one (r42, r43), run while a context run
+holds it (context_runs), refused naming it while one that holds it is `running` (r41).
 
 The ports are the caller's to give (`Ports`): the transactions port, the designers and the shapers (agent ports), the
 batches and the backlog (the items that serve a transaction and its resolution), the context's own (its upstream use
@@ -192,6 +192,9 @@ def run(root, ident, ports=None, said=print):
     named = "transaction:%s" % ident
     transaction = _asked("its answer", named, ports.transactions.answer, root, ident, ACCEPTED)
     said("the transaction %s is accepted" % ident)
+    if context_runs.mode(root, ident) != context_runs.DELEGATED:      # r46: an involved one's design is the person's
+        said("the transaction %s is involved: its design is the person's" % ident)
+        return transaction
     decision, states = _designed(root, transaction, ports, said)
     shaped = _asked("its shaping", named, ports.shapers.shape, root, transaction, decision)
     said("the transaction %s is shaped: %s" % (ident, ", ".join(shaped or ()) or "no item"))
