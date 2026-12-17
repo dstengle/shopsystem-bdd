@@ -41,6 +41,7 @@ object subject kind of text
 object message kind of text
   relations: after → message (one, optional)
   relations: contains → phrase (many)
+  relations: holds → line break (many)
 
 object answer kind of message
   relations: to → message (one)
@@ -216,4 +217,6 @@ object record context kind of bounded context
 object context folder kind of file
 
 object registered repository kind of file
+
+object line break kind of text
 ```

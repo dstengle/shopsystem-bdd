@@ -148,3 +148,4 @@ module: conversations
 - **context folder** (noun) → object context folder. The folder of a bounded context that a shop file gives under its contexts.
 - **registered repository** (noun) → object registered repository. The repository registered for the mailbox of a participant, which wins over any other.
 - **list** (verb, state) → relation shop file.lists. Forms: lists, listed. Frame: <shop file> lists <bounded context>.
+- **line break** (noun) → object line break. A place in the text of a message where the person started a new line, kept and shown where it was written.
