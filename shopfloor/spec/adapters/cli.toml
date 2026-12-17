@@ -2975,3 +2975,21 @@ requirements = [
 ]
 [operations."product.unmark slice".parameters]
 slice = { positional = 1, example = "s1" }
+
+[operations."product.pursue"]
+command = "spec pursue"
+requirements = [
+  "product#r143: When the person pursues a job, the product service shall run every slice of the job whose status is `open` that waits for no earlier slice.",
+  "product#r147: While a job has no slice whose status is `open`, when the person pursues the job, the product service shall complete the request.",
+]
+[operations."product.pursue".parameters]
+job = { option = "--job", example = "job-1" }
+
+[operations."product.order slice"]
+command = "spec order slice"
+requirements = [
+  "product#r142: When the person orders a slice after an earlier slice, the product service shall keep the earlier slice of the slice and complete the request.",
+]
+[operations."product.order slice".parameters]
+slice = { option = "--slice", example = "slice-2" }
+"earlier slice" = { option = "--after", example = "slice-1" }

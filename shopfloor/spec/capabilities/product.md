@@ -324,3 +324,26 @@ graph: product.run
 graph: product.run
 - [r141] If the shapers service fails the request to remedy an item that serves a transaction for a slice, then the product service shall refuse the request to run the slice and name the slice and the item.
 
+### [g142] A slice ordered after an earlier slice keeps the earlier slice
+- [r142] When the person orders a slice after an earlier slice, the product service shall keep the earlier slice of the slice and complete the request.
+
+### [g143] A goal run runs at once every open slice of its job that no open earlier slice precedes
+graph: product.pursue
+- [r143] When the person pursues a job, the product service shall run every slice of the job whose status is `open` that waits for no earlier slice.
+
+### [g144] A slice closed in a goal run has each open slice it precedes run once no open earlier slice precedes that slice
+graph: product.pursue
+- [r144] While a later slice has an earlier slice and the status of the later slice is `open` and the later slice waits for no earlier slice, when the product service completes the request to run the earlier slice, the product service shall run the later slice.
+
+### [g145] A goal run ends once every slice of its job is closed
+graph: product.pursue
+- [r145] While a job has no slice whose status is `open`, when the product service completes the request to run a slice of the job, the product service shall complete the request to pursue the job.
+
+### [g146] A goal run whose slice run ends open ends open, naming the slice
+graph: product.pursue
+- [r146] If the product service refuses the request to run a slice of a job, then the product service shall refuse the request to pursue the job and name the slice.
+
+### [g147] A goal run of a job with no open slice ends at once
+graph: product.pursue
+- [r147] While a job has no slice whose status is `open`, when the person pursues the job, the product service shall complete the request.
+

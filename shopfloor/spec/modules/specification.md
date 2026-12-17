@@ -552,6 +552,8 @@ service product
   operation run(slice)  outcomes: done → the slice | refused
   operation close slice(slice, transaction)  outcomes: done → the slice
   operation check slice(slice, transaction)  outcomes: done → the slice | refused: item
+  operation order slice(slice, earlier slice)  outcomes: done → the slice
+  operation pursue(job) by the person  outcomes: done → the job | refused
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)
@@ -912,6 +914,8 @@ object slice
   attributes: mark: marked | unmarked
   attributes: status: open | closed
   relations: has → id (one); has → use case name (one); has → bounded context (one)
+  relations: has → earlier slice (many)
+  relations: waits for → earlier slice (many, derived)
 
 object work structure kind of text
   relations: has → flowchart (one); has → state diagram (many); has → term table (one)
@@ -970,4 +974,10 @@ service context
 graph context.run
 
 object violation detail kind of text
+
+graph product.pursue
+
+object earlier slice kind of slice
+
+object later slice kind of slice
 ```

@@ -1098,6 +1098,75 @@ Feature: Product
     And the product service names the slice s1
     And the product service names the item i1
 
+  @g142 @r142
+  Scenario: A slice ordered after an earlier slice keeps the earlier slice
+    Given a slice s1
+    And an earlier slice e1
+    When the person orders the slice s1 after the earlier slice e1
+    Then the product service keeps the earlier slice e2
+    And the earlier slice e1 has the earlier slice e2
+    And the product service completes this request
+
+  @g143 @r143
+  Scenario: A goal run runs at once every open slice of its job that no open earlier slice precedes
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And the slice s1 waits for no earlier slice
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And the slice s2 waits for no earlier slice
+    And a slice s3
+    And the job j1 has the slice s3
+    And the slice s3 waits for no earlier slice
+    And the status of the slice s3 is `closed`
+    When the person pursues the job j1
+    Then the product service runs the slice s1
+    And the product service runs the slice s2
+    And the product service does not run the slice s3
+
+  @g144 @r144
+  Scenario: A slice closed in a goal run has each open slice it precedes run once no open earlier slice precedes that slice
+    Given an earlier slice e1
+    And a later slice l1
+    And the later slice l1 has the earlier slice e1
+    And the status of the later slice l1 is `open`
+    And the later slice l1 waits for no earlier slice
+    And the product service runs the earlier slice e1
+    When the product service completes the request to run the earlier slice e1
+    Then the product service runs the later slice l1
+
+  @g145 @r145
+  Scenario: A goal run ends once every slice of its job is closed
+    Given a job j1
+    And no slice of the job j1 whose status is `open` exists
+    And a slice s1
+    And the product service runs the slice s1
+    And the job j1 has the slice s1
+    And the person pursues the job j1
+    When the product service completes the request to run the slice s1
+    Then the product service completes the request to pursue the job j1
+
+  @g146 @r146
+  Scenario: A goal run whose slice run ends open ends open, naming the slice
+    Given a slice s1
+    And the product service runs the slice s1
+    And a job j1
+    And the job j1 has the slice s1
+    And the person pursues the job j1
+    When the product service refuses the request to run the slice s1
+    Then the product service refuses the request to pursue the job j1
+    And the product service names the slice s1
+
+  @g147 @r147
+  Scenario: A goal run of a job with no open slice ends at once
+    Given a job j1
+    And no slice of the job j1 whose status is `open` exists
+    When the person pursues the job j1
+    Then the product service completes this request
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1
