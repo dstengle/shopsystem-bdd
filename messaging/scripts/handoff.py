@@ -91,6 +91,12 @@ def add_outcome(root, conversation, text):
     _write(root, OUTCOMES, _lines(root, OUTCOMES) + [(str(conversation), " ".join(str(text).split()))])
 
 
+def _answered(run, number):
+    """Whether the run's log holds its answer to the message numbered `number` or a later one: it was not lost on it."""
+    import runs     # runs starts a run with a handoff, so it is read here, once both are loaded
+    return Path(run).is_dir() and any("response" in r and r.get("message", 0) >= number for r in runs.responses(run))
+
+
 def _turns(root, conversation, lost, repository):
     """Every turn of the conversation, and the partial work of each interrupted one, in the order of the turns: the
     last message, when a lost run was on it and no answer of the agent's follows it; and an earlier person's message no
@@ -99,6 +105,7 @@ def _turns(root, conversation, lost, repository):
     branch = store.branch(root, conversation)
     repository = Path(lost).parent.parent if repository is None and lost is not None else repository
     marked = [c for c in checkpoints.on(repository, branch) if c.work] if repository is not None and branch else []
+    marked = [c for c in marked if not _answered(c.run, c.message)]
     partial = []
     for turn in kept:
         if turn.author == "agent" or (turn.number < len(kept) and kept[turn.number].author == "agent"):
