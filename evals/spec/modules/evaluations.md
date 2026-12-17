@@ -27,6 +27,7 @@ object evaluation
 object arm
   relations: has → attempt (many)
   relations: has → recall | precision (one)
+  relations: has → node setting (many)
 
 object variation kind of arm
 
@@ -128,6 +129,7 @@ object transcript
 
 object checkout
   relations: holds → prepared change (many)
+  relations: has → delivery settings (one)
 
 object graph node
 
@@ -165,4 +167,11 @@ object findings form kind of artifact
 object recall
 
 object precision
+
+object node setting
+  relations: has → graph node (one)
+  relations: has → agent model | agent effort (one, optional)
+
+object delivery settings kind of file
+  relations: holds → node setting (many)
 ```
