@@ -3311,3 +3311,18 @@ shall [x1: domain model "the domain model of this bounded context" (indexical), 
     name(e2, subject: x10, object: x2)
     complete(e3, subject: x10, object: x11)
 ```
+
+## r231
+From: i1701 r231.
+
+```reading
+While a relation row violates `v_t10`, if the person validates this specification, then the specification service shall fail the check and name the relation row.
+shall [x2: rule `v_t10` (parameter), x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: relation row]
+    violate(subject: x1, object: x2)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```

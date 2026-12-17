@@ -955,6 +955,7 @@ object work relation kind of relation
 object derived relation kind of relation
 
 object model object kind of element
+  relations: inherits → relation (many)
 
 object definition kind of text
 

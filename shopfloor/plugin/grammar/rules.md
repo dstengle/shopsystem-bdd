@@ -3039,7 +3039,7 @@ two relation rows give one (from, word, to)
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/spec_relations.py`
-- Cited by: no line
+- Cited by: checking#r231
 - Fails on:
 
   ```markdown

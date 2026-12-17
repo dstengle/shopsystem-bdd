@@ -898,3 +898,24 @@ shall [x1: agent the person (constant), x3: thing `adjective-value` (parameter),
     of(x9, x8)
     name(e3, subject: x6, object: x8)
 ```
+
+## r58
+From: i1701 r58.
+
+```reading
+While a model object inherits a relation, when the person parses a requirement that uses `of-relation`, the model object and the relation, the language service shall return one logical form of the requirement and complete the request.
+shall [x3: agent the person (constant), x5: thing `of-relation` (parameter), x6: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: model object, x2: relation]
+    inherit#2(subject: x1, object: x2)
+  when [x4: requirement]
+    use(subject: x4, object: x5)
+    use(subject: x4, object: x1)
+    use(subject: x4, object: x2)
+    request(e1, language.parse, subject: x3, object: x4)
+  response
+    count exactly 1 [x7: logical form]
+      of(x7, x4)
+      scope
+        return(e2, subject: x6, object: x7)
+    complete(e3, subject: x6, object: x8)
+```

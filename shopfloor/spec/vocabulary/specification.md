@@ -560,3 +560,4 @@ module: specification
 - **id form** (noun) → object id form. The pattern of an id that a definition names, a letter and `<n>`, as `i<n>`. Plural: id forms.
 - **follow** (verb, state) → relation id.follows. An id is written in an id form, as `i1682` in `i<n>`. Forms: follows, followed. Frame: <id> follows <id form>.
 - **predate** (verb, state) → relation term.predates. A term's entry was last written before a design-decision that revises the term was, so the entry does not yet say what the design-decision changed. Forms: predates, predated. Frame: <term> predates <design-decision>.
+- **inherit** (verb, state) → relation model object.inherits. A model object takes as its own each relation of the domain model that names the model object it is a kind of, at either end, as a transaction that is a kind of conversation is held in a mailbox that holds conversations. Forms: inherits, inherited. Frame: <model object> inherits <relation>.
