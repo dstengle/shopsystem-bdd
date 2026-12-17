@@ -23,10 +23,13 @@ object evaluation
   relations: has → standard task | attempt | verdict (many); holds → arm (many)
   relations: has → spend limit (one)
   relations: has → plan (one, optional)
+  relations: has → evaluation file (one)
 
 object arm
   relations: has → attempt (many)
   relations: has → recall | precision (one)
+  relations: has → plugin (one)
+  relations: has → graph node (many)
 
 object variation kind of arm
 
@@ -165,4 +168,14 @@ object findings form kind of artifact
 object recall
 
 object precision
+
+object evaluation file kind of file
+  relations: has → key (many)
+
+object key
+
+object evaluation form kind of artifact
+
+object plugin
+  relations: holds → graph node (many)
 ```

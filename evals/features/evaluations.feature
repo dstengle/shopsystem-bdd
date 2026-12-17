@@ -657,3 +657,29 @@ Feature: Evaluations
     And the evaluations service returns the precision p1
     And the evaluations service returns the recall r2
     And the evaluations service returns the precision p2
+
+  @g44 @r44
+  Scenario: An evaluation whose file holds a key out of its form, as an arm whose nodes is no table, is refused naming the key and keeps no plan
+    Given an evaluation file e2
+    And an evaluation e1
+    And the evaluation e1 has the evaluation file e2
+    And a key k1
+    And the key k1 does not conform to the evaluation form
+    And the evaluation file e2 has the key k1
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the key k1
+
+  @g45 @r45
+  Scenario: An evaluation whose arm sets a node its plugin does not hold is refused naming the node and keeps no plan
+    Given an arm a1
+    And an evaluation e1
+    And the evaluation e1 holds the arm a1
+    And a plugin p1
+    And the arm a1 has the plugin p1
+    And a graph node g1
+    And the plugin p1 does not hold the graph node g1
+    And the arm a1 has the graph node g1
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the graph node g1
