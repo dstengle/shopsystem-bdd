@@ -9,10 +9,9 @@ session s1 has the file f1"), so the line is not met vacuously (R6), and a Then 
 worktree w1 holds the file f1"). It has no When, and no counter-example: a thing the line does not speak of is not
 denied by it. Any other line of "always" or "never" stays one no step words.
 """
-from spec_lf_core import Atom, Box
-
 import spec_steps4_boxes as boxes
 import spec_steps4_counter as counter
+from spec_lf_core import Atom, Box
 
 
 def mine(form):
