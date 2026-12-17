@@ -5,11 +5,12 @@ a fresh agent run, a folder `agent-runs/<n>/` of the folder it is given (the run
 agent run answers one message and is never resumed or held for another.
 
 Its first adapter is Claude Code run headless in the shop's repository, so the repository's CLAUDE.md, skills, live
-directives and shop commands reach it: the agent program (agent.command; `MESSAGING_AGENT` replaces it) runs in the
-repository, is given the handoff and the message as text on its stdin, the message last, and its stdout is its
+directives and shop commands reach it: the agent program (command: Claude Code with the shop's TOOLS allowed and no
+prompt; `MESSAGING_AGENT` replaces its whole command line) runs in the repository, is given the handoff and the message as text on its stdin, the message last, and its stdout is its
 answer. No session is resumed or held: each message gets a run of its own."""
 import dataclasses
 import json
+import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,10 @@ import agent
 
 FOLDER = "agent-runs"
 HANDOFF, MESSAGE, ANSWER = "handoff.json", "message.txt", "answer.txt"
+# The tools the shop agent may use with no prompt, in its one place: it reads and searches, runs the shop's commands
+# through python3, git, skills and workflows; no Edit or Write, so the shop changes only through its own commands.
+TOOLS = ("Read", "Glob", "Grep", "Skill", "Workflow", "Bash(python3:*)", "Bash(git:*)")
+PERMISSION_MODE = "dontAsk"
 
 
 @dataclass
@@ -38,6 +43,14 @@ def _keep(home):
             return run
         except FileExistsError:
             continue
+
+
+def command(environ=None):
+    """The shop agent's command line: `MESSAGING_AGENT` where it is set, whole, else Claude Code run headless with
+    the shop's tools allowed and every other tool denied, never prompting."""
+    if (os.environ if environ is None else environ).get(agent.VARIABLE, "").strip():
+        return agent.command(environ)
+    return list(agent.AGENT) + ["--permission-mode", PERMISSION_MODE, "--allowedTools", *TOOLS]
 
 
 def brief(handoff, message):
@@ -67,7 +80,7 @@ def answer(repository, message, handoff, home=None, environ=None):
     run = _keep(repository if home is None else home)
     (run / HANDOFF).write_text(json.dumps(dataclasses.asdict(handoff) if handoff is not None else None) + "\n")
     (run / MESSAGE).write_text(message)
-    line = agent.command(environ)
+    line = command(environ)
     try:
         done = subprocess.run(line, input=brief(handoff, message), capture_output=True, text=True, cwd=repository)
     except OSError as error:
