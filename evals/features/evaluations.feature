@@ -657,3 +657,64 @@ Feature: Evaluations
     And the evaluations service returns the precision p1
     And the evaluations service returns the recall r2
     And the evaluations service returns the precision p2
+
+  @g42 @r42
+  Scenario: The node settings of an arm are kept in the delivery settings of the checkout of each attempt of the arm
+    Given an arm a1
+    And an evaluation e1
+    And the evaluation e1 holds the arm a1
+    And a node setting n1
+    And the arm a1 has the node setting n1
+    And an attempt a2
+    And the arm a1 has the attempt a2
+    And a checkout c1
+    And the attempt a2 has the checkout c1
+    When the person runs the evaluation e1
+    Then the checkout c1 has the delivery settings d1
+    And the delivery settings d1 holds the node setting n1
+    And the evaluations service keeps the node setting n1
+
+  @g43 @r43
+  Scenario: A question asked where one is due is named with the result of its attempt for the person to confirm
+    Given a standard task s1
+    And an evaluation e1
+    And the evaluation e1 has the standard task s1
+    And a question q1
+    And the standard task s1 calls for the question q1
+    And an attempt a1
+    And the standard task s1 has the attempt a1
+    And a question q2
+    And the attempt a1 has the question q2
+    And a variation v1
+    And the evaluation e1 has the variation v1
+    And a baseline b1
+    And the evaluation e1 has the baseline b1
+    When the person compares the variation v1 with the baseline b1
+    Then the evaluations service names the question q2
+    And the evaluations service returns the result of the attempt a1
+
+  @g44 @r44
+  Scenario: An evaluation whose file holds a key out of its form, as an arm whose nodes is no table, is refused naming the key and keeps no plan
+    Given an evaluation file e2
+    And an evaluation e1
+    And the evaluation e1 has the evaluation file e2
+    And a key k1
+    And the key k1 does not conform to the evaluation form
+    And the evaluation file e2 has the key k1
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the key k1
+
+  @g45 @r45
+  Scenario: An evaluation whose arm sets a node its plugin does not hold is refused naming the node and keeps no plan
+    Given an arm a1
+    And an evaluation e1
+    And the evaluation e1 holds the arm a1
+    And a plugin p1
+    And the arm a1 has the plugin p1
+    And a graph node g1
+    And the plugin p1 does not hold the graph node g1
+    And the arm a1 has the graph node g1
+    When the person runs the evaluation e1
+    Then the evaluations service refuses this request
+    And the evaluations service names the graph node g1
