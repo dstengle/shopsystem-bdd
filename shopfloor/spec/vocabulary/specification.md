@@ -560,3 +560,4 @@ module: specification
 - **id form** (noun) → object id form. The pattern of an id that a definition names, a letter and `<n>`, as `i<n>`. Plural: id forms.
 - **follow** (verb, state) → relation id.follows. An id is written in an id form, as `i1682` in `i<n>`. Forms: follows, followed. Frame: <id> follows <id form>.
 - **predate** (verb, state) → relation term.predates. A term's entry was last written before a design-decision that revises the term was, so the entry does not yet say what the design-decision changed. Forms: predates, predated. Frame: <term> predates <design-decision>.
+- **product file** (noun) → object product file. The file that holds the product of a shop, kept beside the shop file at the top level of the shop folder.

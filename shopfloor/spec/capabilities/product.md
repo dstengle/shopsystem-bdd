@@ -8,6 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101]
+unbuilt: [r115, r116]
 ---
 
 # Product
@@ -273,4 +274,10 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g114] A product feature the product does not hold is refused when unmarked
 - [r114] If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
+
+### [g115] A product declared from a project folder of a shop is kept in the product file at the shop's top level
+- [r115] While a session works in a project folder and a shop folder holds a shop file that holds the project folder, when the person declares a product with an id and a purpose, the product service shall keep the product in a product file in the shop folder and complete the request.
+
+### [g116] A job assigned from a project folder of a shop is read from the product file at the shop's top level
+- [r116] While a session works in a project folder and a shop folder holds a shop file that holds the project folder and the shop folder holds a product file that holds a product and the product holds a job, when the person assigns the job to a bounded context, the product service shall keep the job in the bounded context and complete the request.
 

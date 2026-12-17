@@ -961,4 +961,7 @@ object definition kind of text
 object location definition kind of definition
 
 object id form kind of text
+
+object product file kind of file
+  relations: holds → product (one)
 ```
