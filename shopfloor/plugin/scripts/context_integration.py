@@ -7,7 +7,9 @@ against in place of the upstream until it delivers.
 
 `integrate`: once every upstream is delivered, the scenarios of the requirement ids of each item that serves the
 transaction run against the context as it stands (`shop features test`, each capability's scenario test with
-`-m r<n> or ...`); refused naming the first item whose scenarios fail (`item:<name>`), the transaction else.
+`-m r<n> or ...`), passing as the outcome it says, not its exit, which is 0 when they fail (decision 0156); refused
+naming the first item whose scenarios fail (`item:<name>`), the transaction else, and naming the transaction alone
+where a run could not run (broken), which is no defect of an item.
 
 `report`: the defect the integration found in a delivered item written against it, as `measure defect` writes one
 (measure_defect). `remedy`: the plugin agent the graph adapter contract binds to shapers.remedy writes and readies a
@@ -18,6 +20,7 @@ import sys
 
 import backlog_items
 import context_ports
+import outcome_read
 import transactions_port
 from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
@@ -42,19 +45,26 @@ def _scenarios(root, item):
     return out
 
 
-def _passes(root, test, rids, run):
+def _passes(root, ident, test, rids, run):
+    """Whether the scenarios `rids` of `test` pass, read off the outcome `shop features test` says, since it exits 0
+    when they fail (decision 0156); refused naming the transaction alone where the run could not run (broken)."""
     done = run([sys.executable, str(plugin_home.script("shop")), "features", "test", "--root", str(root), "-q", test,
                 "-m", " or ".join(rids)], capture_output=True, text=True, cwd=str(root), timeout=TEST_TIMEOUT)
-    return done.returncode == 0
+    word = outcome_read.said(done)
+    if word not in ("passed", "failed"):
+        why = outcome_read.why(done) or "no outcome"
+        raise Refused("{names}: its integration could not run: %s (%s)" % (test, why),
+                      reason="integration could not run", names=["transaction:%s" % ident])
+    return word == "passed"
 
 
 def integrate(root, transaction, run=None):
     """The transaction once the scenarios of every item that serves it pass (see the module); refused naming the first
-    item whose scenarios fail, then the transaction."""
+    item whose scenarios fail, then the transaction; refused naming the transaction alone where a run could not run."""
     run = run or subprocess.run
     ident = transaction["id"]
     for item in [i for i in backlog_items.items(root) if i.serves == ident]:
-        failing = [t for t, rids in _scenarios(root, item).items() if not _passes(root, t, rids, run)]
+        failing = [t for t, rids in _scenarios(root, item).items() if not _passes(root, ident, t, rids, run)]
         if failing:
             raise Refused("{names}: its integration fails: %s" % ", ".join(failing), reason="integration failed",
                           names=["item:%s" % item.name, "transaction:%s" % ident])

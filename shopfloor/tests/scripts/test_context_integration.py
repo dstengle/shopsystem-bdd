@@ -22,13 +22,16 @@ def item(name, serves="s1-1", lines="### context-runs\n\n- [r1] When ...\n- [r2]
     return types.SimpleNamespace(name=name, serves=serves, sections={"Requirements": lines})
 
 
-def scenario_runs(failing=()):
-    """A run of `shop features test` that fails where its `-m` names an id in `failing`; each call kept."""
+def scenario_runs(failing=(), said="failed"):
+    """A run of `shop features test` as the command gives it (decision 0156): its outcome `said` (failed, or broken
+    with exit 1) where its `-m` names an id in `failing`, passed else, exit 0 but for broken; each call kept."""
     calls = []
 
     def run(args, **_kw):
         calls.append(args)
-        return types.SimpleNamespace(returncode=1 if set(failing) & set(args[-1].split(" or ")) else 0)
+        word = said if set(failing) & set(args[-1].split(" or ")) else "passed"
+        return types.SimpleNamespace(returncode=1 if word == "broken" else 0, stdout="",
+                                     stderr="outcome: %s\n" % word)
     return run, calls
 
 
@@ -58,6 +61,14 @@ def test_an_integration_whose_scenarios_fail_is_refused_naming_the_item():
     with pytest.raises(Refused) as why:
         context_integration.integrate(plugin_home.PLACE, T, run)
     assert why.value.names == ["item:i2", "transaction:s1-1"]
+
+
+@pytest.mark.usefixtures("served")
+def test_an_integration_that_could_not_run_is_refused_naming_the_transaction_alone():
+    run, _ = scenario_runs(failing=["r3"], said="broken")
+    with pytest.raises(Refused) as why:
+        context_integration.integrate(plugin_home.PLACE, T, run)
+    assert why.value.names == ["transaction:s1-1"] and "could not run" in str(why.value)
 
 
 def test_a_defect_report_refused_names_the_item(monkeypatch, tmp_path):
