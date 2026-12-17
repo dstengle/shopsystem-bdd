@@ -56,3 +56,9 @@ Work passes between contexts as a transaction of typed messages on the backbone 
 ### [g13] A transaction opened in the mail client is shown as a conversation with its state
 - [r13] When the person opens the conversation of a transaction in a mail client, the mail client service shall return every transaction message in the transaction and the state of the transaction.
 
+### [g14] Accepting a transaction that is neither open nor countered is refused
+- [r14] While a transaction is not `open` and the transaction is not `countered`, if a context accepts the transaction, then the transactions service shall refuse the request and name the transaction.
+
+### [g15] Countering a transaction that is not open is refused
+- [r15] While a transaction is not `open`, if a context counters the transaction with a message, then the transactions service shall refuse the request and name the transaction.
+

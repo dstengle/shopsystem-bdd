@@ -122,8 +122,8 @@ object transaction message kind of message
 
 service transactions
   operation open(work, recipient, key)  outcomes: done → the transaction | refused: no recipient
-  operation accept(transaction)  outcomes: done
-  operation counter(transaction, message)  outcomes: done
+  operation accept(transaction)  outcomes: done | refused: transaction not open or countered
+  operation counter(transaction, message)  outcomes: done | refused: transaction not open
   operation deliver(transaction, message)  outcomes: done | refused: transaction not accepted
   operation withdraw(transaction)  outcomes: done
   operation cancel(work)  outcomes: done
