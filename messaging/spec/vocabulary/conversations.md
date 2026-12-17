@@ -94,3 +94,17 @@ module: conversations
 - **cancel** (verb, action) → operation transactions.cancel. Forms: cancels, cancelled. Frame: <actor> cancels <work>.
 - **list** (verb, action) → operation transactions.list. Forms: lists, listed. Frame: <actor> lists the transactions of <work>.
 - **serve** (verb, state) → relation transaction.serves. Forms: serves, served. Frame: <transaction> serves <work>.
+- **handoff** (noun) → object handoff. What a run started again after a lost run reads of its conversation first, within a budget of tokens, the rest of the conversation referenced and read on demand.
+- **turn** (noun) → object turn. One message of a conversation and the work done to answer it.
+- **latest turn** (noun) → object latest turn. One of the newest turns of a conversation, taken newest first while the budget of a handoff holds them.
+- **partial work** (noun) → object partial work. What an interrupted turn had done when the state of its run was lost.
+- **key outcome** (noun) → object key outcome. An outcome of a conversation's work that the rest of the work stands on.
+- **budget** (noun) → object budget. The number of tokens a handoff of a conversation may hold, 16000 by default and set between 1000 and 64000.
+- **checkpoint** (noun) → object checkpoint. A hidden git ref on which a run marks where it stands on a branch, never a commit on the branch.
+- **commit** (noun) → object commit. A git commit on a branch.
+- **status** (attribute) → attribute turn.status. Whether a turn ended or was interrupted.
+- **ended** (adjective) → value turn.status ended. The turn's work was done and its answer written.
+- **interrupted** (adjective) → value turn.status interrupted. The turn's run was lost before its work was done.
+- **read** (verb, action) → operation runs.read. A node asks for a message of its conversation that a handoff referenced and did not hold. Forms: reads, read. Frame: <actor> reads <message>.
+- **reference** (verb, state) → relation handoff.references. A handoff names a message it does not hold, to be read on demand. Forms: references, referenced. Frame: <handoff> references <message>.
+- **fit** (verb, state) → relation handoff.fits. A handoff holds no more tokens than a budget. Forms: fits, fitted. Frame: <handoff> fits <budget>.

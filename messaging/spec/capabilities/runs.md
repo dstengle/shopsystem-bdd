@@ -7,8 +7,8 @@ group: service
 module: conversations
 specifies: service runs
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g6, r6, g4, r4]
+unbuilt: [r10, r11, r12, r13, r14, r16, r17, r18]
 ---
 
 # Runs
@@ -26,12 +26,6 @@ A conversation is taken forward by a run of a graph: a message written to a part
 ### [g3] A second run on a conversation a run is running on is refused, so a message is answered once
 - [r3] While a run on a conversation is `running`, if the watcher starts a run on the conversation, then the runs service shall refuse the request and name the run.
 
-### [g4] A node's response goes to the log of its run
-- [r4] When a node of a run answers a message in a conversation, the runs service shall keep a node response in the log of the run.
-
-### [g6] A run started again after a lost run reads the conversation and its branch and retires the lost run's effects
-- [r6] While a run on a conversation is `lost`, when the watcher starts a run on the conversation, the runs service shall return the first message of the conversation, the last message of the conversation and the branch of the conversation, return no node response and set the status of every effect of the run to `retired`.
-
 ### [g7] A run on a conversation with the shop runs in the shop's repository with its skills and live directives
 - [r7] When the watcher starts a run on a conversation with the shop, the runs service shall keep a run in the repository of the shop and return every skill of the shop and every directive of the shop whose status is `live`.
 
@@ -40,4 +34,28 @@ A conversation is taken forward by a run of a graph: a message written to a part
 
 ### [g9] No node response is kept in a conversation
 - [r9] The runs service shall not keep a node response in a conversation.
+
+### [g10] A run started again after a lost run reads a handoff of the conversation, its branch and the checkpoints on it, and retires the lost run's effects
+- [r10] While a run on a conversation is `lost`, when the watcher starts a run on the conversation, the runs service shall return a handoff of the conversation that fits the budget of the conversation, the branch of the conversation and every checkpoint on the branch, return no node response and set the status of every effect of the run to `retired`.
+
+### [g11] A handoff holds the first message of its conversation
+- [r11] A handoff of a conversation always holds every first message of the conversation.
+
+### [g12] A handoff holds the latest turns of its conversation
+- [r12] A handoff of a conversation always holds every latest turn of the conversation.
+
+### [g13] A handoff holds the partial work of an interrupted turn
+- [r13] A handoff of a conversation always holds the partial work of every turn in the conversation whose status is `interrupted`.
+
+### [g14] A handoff holds the key outcomes of its conversation
+- [r14] A handoff of a conversation always holds every key outcome of the conversation.
+
+### [g16] A message a handoff references is read on demand
+- [r16] While a handoff of a conversation references a message, when a node of a run on the conversation reads the message, the runs service shall return the message.
+
+### [g17] A node's response goes to the log of its run and a checkpoint marks where the run stands on the branch
+- [r17] When a node of a run answers a message in a conversation, the runs service shall keep a node response in the log of the run and keep a checkpoint on the branch of the conversation.
+
+### [g18] A checkpoint is never kept in a commit
+- [r18] The runs service shall not keep a checkpoint in a commit.
 
