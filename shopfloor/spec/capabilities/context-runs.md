@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g4, r4, g11, r11, g22, r22, g24, r24, g15, r15, g40, r40, g2, r2]
+retired: [g4, r4, g11, r11, g22, r22, g24, r24, g15, r15, g40, r40, g2, r2, g46, r46, g16, r16]
+unbuilt: []
 ---
 
 # Context runs
@@ -59,10 +60,6 @@ graph: context.run
 ### [g14] A transaction whose delivery is refused ends its run, named
 graph: context.run
 - [r14] If the transactions service refuses the request to deliver a transaction, then the context service shall refuse the request to run the transaction and name the transaction.
-
-### [g16] A designed transaction has the use cases it needs of its upstream contexts found from its design-decision
-graph: context.run
-- [r16] When the designers service completes the request to design a transaction and returns a design-decision, the context service shall find the upstream use cases of the transaction with the design-decision.
 
 ### [g17] A transaction whose upstream use cases cannot be found ends its run, named
 graph: context.run
@@ -151,7 +148,23 @@ graph: context.run
 ### [g45] A context run changed to delegated has its transaction delegated
 - [r45] When the person changes the mode of a transaction with the mode `delegated`, the context service shall set the mode of the transaction to `delegated` and complete the request.
 
-### [g46] An accepted delegated transaction has its technical design made and kept as a design-decision
+### [g47] An accepted transaction, involved or delegated, has its technical design made and kept as a design-decision
 graph: context.run
-- [r46] While a transaction is `accepted` and the transaction is `delegated`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
+- [r47] While a transaction is `accepted`, when the transactions service completes the request to answer the transaction, the context service shall design the transaction.
+
+### [g48] A designed transaction has its design-decision shown to the person without waiting
+graph: context.run
+- [r48] When the designers service completes the request to design a transaction and returns a design-decision, the context service shall tell the person about the transaction.
+
+### [g49] A design-decision that names an external dependency its bounded context does not hold is put to the person, in a delegated run too
+graph: context.run
+- [r49] If the designers service completes the request to design a transaction and returns a design-decision that names an external dependency that the bounded context of the transaction does not hold, then the context service shall ask the person about the transaction.
+
+### [g50] A transaction whose design the person answered has its upstream use cases found from their design-decision
+graph: context.run
+- [r50] When the questions service completes the request to ask the person about a transaction and returns a design-decision, the context service shall find the upstream use cases of the transaction with the design-decision.
+
+### [g51] A transaction whose design-decision the person was told of has the use cases it needs of its upstream contexts found from it
+graph: context.run
+- [r51] When the questions service completes the request to tell the person about a transaction, the context service shall find the upstream use cases of the transaction with the design-decision of the transaction.
 
