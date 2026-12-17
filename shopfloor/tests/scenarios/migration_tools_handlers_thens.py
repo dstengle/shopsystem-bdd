@@ -292,12 +292,9 @@ def exits_ok(step):
 
 @local("ThenChangesNothing")
 def changes_nothing_at_all(step):
-    """`the upgrades service does not change a file` (a session with no shop directory; an upgrade with none pending;
-    a founding the scenario's Then refused, whose refusal `refused` holds)."""
+    """`the upgrades service does not change a file` (no shop directory; no upgrade pending; a refused founding)."""
     if not M.migration(step):
         return False
-    if not step.context.get("refused"):
-        ok(step)
-    old = step.context["old"]
-    assert old.git("status", "--porcelain").stdout == "", old.git("status", "--porcelain").stdout
+    assert step.context.get("refused") or step.context["done"].returncode == 0, M.said(step)
+    assert (status := step.context["old"].git("status", "--porcelain").stdout) == "", status
     return None
