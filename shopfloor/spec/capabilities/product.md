@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114]
+unbuilt: [r122, r123, r118, r119, r120, r121]
 ---
 
 # Product
@@ -244,39 +245,27 @@ the product detail `p1` holds "v = '😀'"
 ### [g102] While the product has an id, a bounded context that addresses no subdomain is not declared
 - [r102] While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.
 
-### [g105] A product feature declared with an id, a job and a use case name is kept in the product
-- [r105] When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.
-
-### [g106] A product feature declared with an id, a job and a query name is kept in the product
-- [r106] When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.
-
-### [g107] A product feature declared with neither a use case name nor a query name is refused
-- [r107] While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.
-
-### [g108] A product feature is dropped from the product
-- [r108] When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
-
-### [g109] A product feature is shown with the items placed under it, each with its status, and its progress
-- [r109] When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
-
-### [g110] A product feature the product does not hold is refused when shown
-- [r110] If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
-
-### [g111] A product feature marked for implementation is marked
-- [r111] When the person marks a product feature, the product service shall set the mark of the product feature to `marked` and complete the request.
-
-### [g112] A product feature the product does not hold is refused when marked
-- [r112] If the person marks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
-
-### [g113] A marked product feature unmarked is unmarked
-- [r113] While a product feature is `marked`, when the person unmarks the product feature, the product service shall set the mark of the product feature to `unmarked` and complete the request.
-
-### [g114] A product feature the product does not hold is refused when unmarked
-- [r114] If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.
-
 ### [g115] A product declared from a project folder of a shop is kept in the product file at the shop's top level
 - [r115] While a session works in a project folder and a shop folder holds a shop file that holds the project folder, when the person declares a product with an id and a purpose, the product service shall keep the product in a product file in the shop folder and complete the request.
 
 ### [g116] A job assigned from a project folder of a shop is read from the product file at the shop's top level
 - [r116] While a session works in a project folder and a shop folder holds a shop file that holds the project folder and the shop folder holds a product file that holds a product and the product holds a job, when the person assigns the job to a bounded context, the product service shall keep the job in the bounded context and complete the request.
+
+### [g122] A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked
+- [r122] When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked` and complete the request.
+
+### [g123] A slice declared under a job the product does not hold is refused
+- [r123] If the person declares a slice with a job that is not in the product, then the product service shall refuse the request and name the job.
+
+### [g118] A slice the person marks is marked for building
+- [r118] When the person marks a slice, the product service shall set the mark of the slice to `marked` and complete the request.
+
+### [g119] A slice the product does not hold is refused when marked
+- [r119] If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.
+
+### [g120] A marked slice the person unmarks is unmarked
+- [r120] While a slice is `marked`, when the person unmarks the slice, the product service shall set the mark of the slice to `unmarked` and complete the request.
+
+### [g121] A slice the product does not hold is refused when unmarked
+- [r121] If the person unmarks a slice that is not in the product, then the product service shall refuse the request and name the slice.
 

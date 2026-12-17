@@ -908,23 +908,6 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
     return(e4, subject: x5, object: x8)
 ```
 
-## r54
-From: i1625 r54.
-
-```reading
-While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.
-shall [x4: agent the person (constant), x6: service the pages service (constant)]
-  while [x1: batch, x2: item, x3: product feature]
-    in(x2, x1)
-    move forward(subject: x2, object: x3)
-  when [x5: artifact name]
-    identify#2(subject: x5, object: x1)
-    request(e1, pages.open, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x2)
-    return(e3, subject: x6, object: x3)
-```
-
 ## r55
 From: i1625 r55.
 
@@ -1030,25 +1013,6 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
     return(e4, subject: x5, object: x8)
 ```
 
-## r60
-From: i1623 r60.
-
-```reading
-While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.
-shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
-  while [x1: batch, x2: item, x3: product feature]
-    not
-      status(x1) = `merged`
-    not
-      status(x1) = `abandoned`
-    in(x2, x1)
-    move forward(subject: x2, object: x3)
-  when
-    request(e1, pages.open work page, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x3)
-```
-
 ## r61
 From: i1623 r61.
 
@@ -1084,184 +1048,6 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
     not [x6: link]
       for(x6, x1)
       return(e2, subject: x5, object: x6)
-```
-
-## r63
-From: i1624 r63.
-
-```reading
-While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.
-shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
-  while [x1: epic, x2: item, x3: product feature]
-    status(x1) = `started`
-    in(x2, x1)
-    move forward(subject: x2, object: x3)
-  when
-    request(e1, pages.open work page, subject: x4, object: x5)
-  response [x7: link, x8: number, x10: number, x12: number]
-    return(e2, subject: x6, object: x1)
-    for(x7, x3)
-    return(e3, subject: x6, object: x7)
-    number x8 of [x9: item]
-      move forward(subject: x9, object: x3)
-    return(e4, subject: x6, object: x8)
-    number x10 of [x11: item]
-      move forward(subject: x11, object: x3)
-      status(x11) = `delivered`
-    return(e5, subject: x6, object: x10)
-    number x12 of [x13: item]
-      move forward(subject: x13, object: x3)
-      status(x13) = `in-batch`
-    return(e6, subject: x6, object: x12)
-```
-
-## r64
-From: i1624 r64.
-
-```reading
-While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward a product feature, when the person opens the work page, the pages service shall return the item, the epic that holds the item and the product feature that the item moves forward.
-shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
-  while [x1: epic, x2: item, x3: product feature]
-    status(x1) = `started`
-    in(x2, x1)
-    not
-      status(x2) = `delivered`
-    not
-      status(x2) = `refused`
-    not
-      status(x2) = `withdrawn`
-    move forward(subject: x2, object: x3)
-  when
-    request(e1, pages.open work page, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x2)
-    in(x2, x1)
-    return(e3, subject: x6, object: x1)
-    move forward(subject: x2, object: x3)
-    return(e4, subject: x6, object: x3)
-```
-
-## r65
-From: i1624 r65.
-
-```reading
-While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward no product feature, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
-shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
-  while [x1: epic, x2: item]
-    status(x1) = `started`
-    in(x2, x1)
-    not
-      status(x2) = `delivered`
-    not
-      status(x2) = `refused`
-    not
-      status(x2) = `withdrawn`
-    not [x3: product feature]
-      move forward(subject: x2, object: x3)
-  when
-    request(e1, pages.open work page, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x2)
-    in(x2, x1)
-    return(e3, subject: x6, object: x1)
-```
-
-## r66
-From: i1626 r66.
-
-```reading
-When the person opens a product feature, the pages service shall return the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
-shall [x1: agent the person (constant), x3: service the pages service (constant)]
-  when [x2: product feature]
-    request(e1, pages.open feature page, subject: x1, object: x2)
-  response [x4: number, x6: number]
-    return(e2, subject: x3, object: x2)
-    number x4 of [x5: item]
-      move forward(subject: x5, object: x2)
-    return(e3, subject: x3, object: x4)
-    number x6 of [x7: item]
-      move forward(subject: x7, object: x2)
-      status(x7) = `delivered`
-    return(e4, subject: x3, object: x6)
-```
-
-## r67
-From: i1626 r67.
-
-```reading
-While a product feature serves a job and the job has a job statement, when the person opens the product feature, the pages service shall return the job and the job statement of the job.
-shall [x4: agent the person (constant), x5: service the pages service (constant)]
-  while [x1: product feature, x2: job, x3: job statement]
-    serve#3(subject: x1, object: x2)
-    of(x3, x2)
-  when
-    request(e1, pages.open feature page, subject: x4, object: x1)
-  response [x6: job statement]
-    return(e2, subject: x5, object: x2)
-    of(x6, x2)
-    return(e3, subject: x5, object: x6)
-```
-
-## r68
-From: i1626 r68.
-
-```reading
-While a product feature has a query name, when the person opens the product feature, the pages service shall return the query name.
-shall [x3: agent the person (constant), x4: service the pages service (constant)]
-  while [x1: product feature, x2: query name]
-    of(x2, x1)
-  when
-    request(e1, pages.open feature page, subject: x3, object: x1)
-  response
-    return(e2, subject: x4, object: x2)
-```
-
-## r69
-From: i1626 r69.
-
-```reading
-While an item moves forward a product feature, when the person opens the product feature, the pages service shall return a link for the item, the title of the item and the status of the item.
-shall [x3: agent the person (constant), x4: service the pages service (constant)]
-  while [x1: item, x2: product feature]
-    move forward(subject: x1, object: x2)
-  when
-    request(e1, pages.open feature page, subject: x3, object: x2)
-  response [x5: link, x6: title, x7: status]
-    for(x5, x1)
-    return(e2, subject: x4, object: x5)
-    of(x6, x1)
-    return(e3, subject: x4, object: x6)
-    status(x1) = x7
-    return(e4, subject: x4, object: x7)
-```
-
-## r70
-From: i1626 r70.
-
-```reading
-If the person opens a product feature that is not in the product, then the pages service shall refuse the request and name the product feature.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: product feature]
-    not
-      in(x2, x3)
-    request(e1, pages.open feature page, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r71
-From: i1626 r71.
-
-```reading
-While a product feature has a use case name, when the person opens the product feature, the pages service shall return the use case name.
-shall [x3: agent the person (constant), x4: service the pages service (constant)]
-  while [x1: product feature, x2: use case name]
-    of(x2, x1)
-  when
-    request(e1, pages.open feature page, subject: x3, object: x1)
-  response
-    return(e2, subject: x4, object: x2)
 ```
 
 ## r72
@@ -1417,4 +1203,27 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
   response [x8: link]
     for(x8, x4)
     return(e2, subject: x7, object: x8)
+```
+
+## r80
+Retires: r65. From: i1687 r80.
+
+```reading
+While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: epic, x2: item]
+    status(x1) = `started`
+    in(x2, x1)
+    not
+      status(x2) = `delivered`
+    not
+      status(x2) = `refused`
+    not
+      status(x2) = `withdrawn`
+  when
+    request(e1, pages.open work page, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x2)
+    in(x2, x1)
+    return(e3, subject: x5, object: x1)
 ```

@@ -59,7 +59,6 @@ object item kind of file
   relations: belongs to → capability (one)
   relations: holds → graph line (many)
   relations: cites → quote | design-decision (many)
-  relations: moves forward → product feature (one, optional)
   relations: has → plain title (one, optional)
   relations: has → benefit (one, optional)
   attributes: go-ahead: granted | withheld
@@ -180,7 +179,6 @@ service backlog
   operation take in to(report, item, shaping note)  outcomes: done
   operation display(message)  outcomes: returned → the message
   operation place(item, capability)  outcomes: done | refused: capability that does not exist, item closed
-  operation place feature(item, product feature)  outcomes: done | refused: product feature outside the product
   operation describe(item, plain title, benefit)  outcomes: done | refused: plain title exceeding the plain title limit
   operation give go-ahead(item)  outcomes: done
   operation withdraw go-ahead(item)  outcomes: done
