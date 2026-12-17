@@ -71,7 +71,7 @@ def _upstream(w, text, names):
     elif " tells the person about the transaction " in text:      # once designed (r48)
         i = ident(names[0])
         assert _follows(calls[names[0]], ("tell", i, decision_of(i)), "design"), calls
-    elif " asks the person about the transaction " in text:      # once designed, and not told (r49)
+    elif " asks the person about the transaction " in text:      # once designed, not told: If r49 replaces r48 (R9)
         i = ident(names[0])
         assert _follows(calls[names[0]], ("ask", i, decision_of(i)), "design"), calls
         assert not any(c[0] == "tell" for c in calls[names[0]]), calls

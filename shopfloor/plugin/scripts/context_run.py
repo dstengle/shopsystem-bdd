@@ -131,7 +131,8 @@ def _stubbed(root, transaction, needed, ports, said):
 def _settled(root, transaction, decision, ports, said):
     """The design-decision the upstream use cases are found from: where `decision` names an external dependency the
     bounded context does not hold, the one the person answers when asked (r49, r50); else `decision`, the person told
-    of it without waiting (r48, r51)."""
+    of it without waiting (r48, r51). The person is asked and not told there: r49 is an If line on r48's trigger, whose
+    response replaces r48's where its state holds (the language reference's R9), so one find follows, from the answer."""
     ident, named = transaction["id"], "transaction:%s" % transaction["id"]
     unheld = _asked("its external dependencies", named, ports.context.unheld, root, transaction, decision)
     if unheld:
