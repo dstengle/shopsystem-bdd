@@ -52,14 +52,11 @@ def test_each_message_gets_an_agent_run_of_its_own(port, tmp_path):
     assert (port.message_of(first.run), port.message_of(second.run)) == ("one", "two")
 
 
-def test_claude_code_runs_with_the_shop_s_tools_and_no_prompt(port):
+def test_claude_code_runs_bypassing_permissions_with_no_allow_list(port):
     line = port.command({})
-    assert line[:2] == port.agent.AGENT
-    assert line[line.index("--permission-mode") + 1] == "dontAsk"
-    tools = line[line.index("--allowedTools") + 1:]
-    assert tools == list(port.TOOLS)
-    assert {"Read", "Glob", "Grep", "Skill", "Workflow", "Bash(python3:*)", "Bash(git:*)"} == set(tools)
-    assert "Edit" not in tools and "Write" not in tools
+    assert line == list(port.agent.AGENT) + ["--permission-mode", "bypassPermissions"]
+    assert "--allowedTools" not in line
+    assert not hasattr(port, "TOOLS")
 
 
 def test_messaging_agent_replaces_the_whole_command_line(port):
