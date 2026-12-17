@@ -1919,7 +1919,7 @@ declared the job j1
 
 Declares a slice of a job of the product with its id, the name of its entry use case (a command or a query, its
 service and operation joined by a dot) and the bounded context that holds that use case, kept in the product file
-`unmarked` in one commit; a slice declared again replaces the one of its id and keeps its mark. An id missing or not
+`unmarked` in one commit; a slice declared again replaces the one of its id, `unmarked` too. An id missing or not
 of the slice id form, lower-case words joined by hyphens (as `add-a-note`), is refused naming the id, before anything
 else; a slice with no `--job`, or with a job that is no job of the product, is refused naming `--job`; one with no
 `--use-case` naming `--use-case`; and one with no `--context`, or with a bounded context that is not in the product,
