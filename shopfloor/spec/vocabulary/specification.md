@@ -586,3 +586,11 @@ module: specification
 - **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, or the lines, model or vocabulary of the specification.
 - **unbound graph node** (noun) → value violation.cause unbound graph node. The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract.
 - **specification content** (noun) → value violation.cause specification content. The violation is one of a rule other than `v_graph_unbound`: the lines, model or vocabulary of the specification break it.
+- **mode** (attribute) → attribute job.mode. Whether the goal run of a job and each slice run it starts is involved or delegated, delegated unless the person chooses involved.
+- **involved** (adjective) → value job.mode involved. A job whose goal run has each call that is the person's wait for them.
+- **delegated** (adjective) → value job.mode delegated. A job whose goal run has the system make each call that is the person's and keep it as a design-decision with its reasons.
+- **mode** (attribute) → attribute slice.mode. Whether the slice run of a slice is involved or delegated, delegated unless the person chooses involved.
+- **involved** (adjective) → value slice.mode involved. A slice whose run has the behaviour of its entry use case wait for the person.
+- **delegated** (adjective) → value slice.mode delegated. A slice whose run has the system decide the behaviour of its entry use case and keep it as a design-decision with its reasons.
+- **change** (verb, action) → operation product.change mode. The person makes the goal run of a job and every open slice of the job involved or delegated while it runs. Forms: changes, changed. Redefines: request. Frame: the person changes the mode of <job>.
+- **change** (verb, action) → operation product.change slice mode. The person makes the slice run of a slice involved or delegated while it runs. Forms: changes, changed. Redefines: request. Frame: the person changes the mode of <slice>.

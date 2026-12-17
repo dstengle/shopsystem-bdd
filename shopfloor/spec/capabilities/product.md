@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129, g135, r135, g143, r143, g125, r125]
+unbuilt: [r151, r152, r153, r154, r155, r156, r157, r158, r159, r160, r161]
 ---
 
 # Product
@@ -262,10 +263,6 @@ the product detail `p1` holds "v = '😀'"
 ### [g121] A slice the product does not hold is refused when unmarked
 - [r121] If the person unmarks a slice that is not in the product, then the product service shall refuse the request and name the slice.
 
-### [g125] A slice run opens a transaction for the slice's use case name to the bounded context that holds it
-graph: product.run
-- [r125] When the product service runs a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
-
 ### [g126] A transaction opened has its state read
 graph: product.run
 - [r126] When the transactions service completes the request to open a transaction, the product service shall read the state of the transaction.
@@ -296,9 +293,6 @@ graph: product.run
 ### [g134] A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked and open
 - [r134] When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked`, set the status of the slice to `open` and complete the request.
 
-### [g135] A slice the person marks is marked for building and run
-- [r135] When the person marks a slice, the product service shall set the mark of the slice to `marked`, run the slice and complete the request.
-
 ### [g136] A slice whose transaction is delivered is checked end to end through its entry use case
 graph: product.run
 - [r136] While a transaction for a slice is `delivered`, when the transactions service completes the request to read the state of the transaction, the product service shall check the slice with the transaction.
@@ -326,10 +320,6 @@ graph: product.run
 ### [g142] A slice ordered after an earlier slice keeps the earlier slice
 - [r142] When the person orders a slice after an earlier slice, the product service shall keep the earlier slice of the slice and complete the request.
 
-### [g143] A goal run runs at once every open slice of its job that no open earlier slice precedes
-graph: product.pursue
-- [r143] When the person pursues a job, the product service shall run every slice of the job whose status is `open` that waits for no earlier slice.
-
 ### [g144] A slice closed in a goal run has each open slice it precedes run once no open earlier slice precedes that slice
 graph: product.pursue
 - [r144] While a later slice has an earlier slice and the status of the later slice is `open` and the later slice waits for no earlier slice, when the product service completes the request to run the earlier slice, the product service shall run the later slice.
@@ -354,4 +344,42 @@ graph: product.pursue
 
 ### [g150] A superseded design-decision that no use case cites has no slice declared, named
 - [r150] When the person enters a design-decision over a design-decision that no use case cites, the product service shall not keep a slice and name the design-decision.
+
+### [g151] A slice the person marks with no mode is marked, delegated and run
+- [r151] When the person marks a slice without a mode, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `delegated`, run the slice and complete the request.
+
+### [g152] A slice the person marks involved is marked, involved and run
+- [r152] When the person marks a slice with the mode `involved`, the product service shall set the mark of the slice to `marked`, set the mode of the slice to `involved`, run the slice and complete the request.
+
+### [g153] A goal run with no mode runs delegated, every open slice of its job with no open earlier slice run at once
+graph: product.pursue
+- [r153] When the person pursues a job without a mode, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and run every slice of the job whose status is `open` that waits for no earlier slice.
+
+### [g154] A goal run chosen involved runs involved, every open slice of its job with no open earlier slice run at once
+graph: product.pursue
+- [r154] When the person pursues a job with the mode `involved`, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and run every slice of the job whose status is `open` that waits for no earlier slice.
+
+### [g155] A goal run changed to involved has its job and every open slice of it involved
+- [r155] When the person changes the mode of a job with the mode `involved`, the product service shall set the mode of the job to `involved`, set the mode of every slice of the job whose status is `open` to `involved` and complete the request.
+
+### [g156] A goal run changed to delegated has its job and every open slice of it delegated
+- [r156] When the person changes the mode of a job with the mode `delegated`, the product service shall set the mode of the job to `delegated`, set the mode of every slice of the job whose status is `open` to `delegated` and complete the request.
+
+### [g157] A slice run changed to involved has its slice involved
+- [r157] When the person changes the mode of a slice with the mode `involved`, the product service shall set the mode of the slice to `involved` and complete the request.
+
+### [g158] A slice run changed to delegated has its slice delegated
+- [r158] When the person changes the mode of a slice with the mode `delegated`, the product service shall set the mode of the slice to `delegated` and complete the request.
+
+### [g159] A delegated slice run has the behaviour of its entry use case designed and kept as a design-decision
+graph: product.run
+- [r159] While a slice is `delegated`, when the product service runs the slice, the product service shall design the slice.
+
+### [g160] A slice whose entry use case is designed opens a transaction for its use case name to the bounded context that holds it
+graph: product.run
+- [r160] When the designers service completes the request to design a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
+
+### [g161] A slice whose entry use case's design fails ends its run open, named
+graph: product.run
+- [r161] If the designers service fails the request to design a slice, then the product service shall refuse the request to run the slice and name the slice.
 
