@@ -40,6 +40,7 @@ class Item:
     plain_title: str | None = None  # a few words the pages show in place of its title (`work describe`, i1621)
     benefit: str | None = None      # one sentence of what it gives the person (`work describe`, i1621)
     go_ahead: str | None = None     # `granted` by `work go-ahead`; None or `withheld`, withheld (i1632, decision 0213)
+    serves: str | None = None   # the id of the transaction it is shaped for (i1691, decision 0219)
     rel: str = field(default="", compare=False)     # the path it was read from, as text from its context folder
 
     @property
@@ -159,13 +160,16 @@ def parse(text, rel):
         if value is not None and not isinstance(value, str):
             raise Refused("%s: %s %r is not one line of text" % (rel, k, value))
     go_ahead = _choice(data, rel, "go_ahead", GO_AHEAD, optional=True)
+    serves = data.get("serves")
+    if serves is not None and not (isinstance(serves, str) and re.fullmatch(r"[\w.-]+", serves)):
+        raise Refused("%s: serves %r is not a transaction's id" % (rel, serves))
     title, sections = _body(body, rel)
     return Item(name=ident.rsplit("/", 1)[-1], ident=ident, title=title, status=_choice(data, rel, "status", STATUSES),
                 provenance=_choice(data, rel, "provenance", PROVENANCES),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
                 depends_on=tuple(depends), sections=sections, request=request, asked_by=asked_by,
                 request_lines=request_lines, source=source, derives_from=derives, reports=tuple(reports), capability=capability,
-                **described, go_ahead=go_ahead, rel=rel)
+                **described, go_ahead=go_ahead, serves=serves, rel=rel)
 
 
 def render(item):
@@ -181,7 +185,7 @@ def render(item):
         head.append("source: [%s]" % ", ".join(item.source))
     if item.reports:
         head.append("reports: [%s]" % ", ".join(item.reports))
-    head += ["%s: %s" % (k, getattr(item, k)) for k in ("capability", "go_ahead") if getattr(item, k)]
+    head += ["%s: %s" % (k, getattr(item, k)) for k in ("capability", "go_ahead", "serves") if getattr(item, k)]
     head += ['%s: "%s"' % (k, getattr(item, k)) for k in DESCRIBED if getattr(item, k)]     # quoted: free text
     body = "".join("\n## %s\n\n%s\n" % (h, t) if t else "\n## %s\n" % h for h, t in item.sections.items())
     return "---\n%s\n---\n\n# %s\n%s" % ("\n".join(head), item.title, body)
@@ -256,7 +260,7 @@ def as_dict(item):
     out.update({k: getattr(item, k) for k in ("derives_from", "request", "asked_by") if getattr(item, k)})
     if item.reports:
         out["reports"] = list(item.reports)
-    out.update({k: getattr(item, k) for k in ("capability", *DESCRIBED, "go_ahead") if getattr(item, k)})
+    out.update({k: getattr(item, k) for k in ("capability", *DESCRIBED, "go_ahead", "serves") if getattr(item, k)})
     return out
 
 

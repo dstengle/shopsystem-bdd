@@ -1,0 +1,1 @@
+- `shop work batch start` builds a ready item that serves a transaction its bounded context has accepted (the item's new `serves:` field) with no go-ahead of its own; an item with neither that nor its own go-ahead is left out and named, and the opening reads no product mark (i1691).

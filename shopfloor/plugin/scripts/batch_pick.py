@@ -10,7 +10,8 @@ picked is left out and stays `ready`, as is one that exceeds the review limit (b
 the bar, so an item past it is left out with no run of the bar and stays `ready` whether it would pass or not, b640;
 the pick goes on to the items after it, the first item taken whatever its estimate). Nothing is written: `batch_start` commits what the pick gives.
 
-A ready item is picked only with the person's go-ahead (i1632, i1687, batches r491-r497, decision 0213), its own;
+A ready item is picked only with a go-ahead (i1632, i1687, i1691, batches r492-r499, decisions 0213, 0219): its own,
+or an accepted transaction it serves;
 each other is left out first and named (batch_go_ahead),
 before the review limit and the bar. Starting an epic is no go-ahead (r241-r243 retired), but epic rank still orders
 the pick: the ready items of each `started` epic come first, the highest-ranked epic's first (an unranked one after
