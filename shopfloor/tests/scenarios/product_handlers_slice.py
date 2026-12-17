@@ -107,9 +107,9 @@ def then(step):
         assert done.returncode == 0, said
         assert P.git(step.repo, "show", "--name-only", "--format=", "HEAD").split() == [P.REL]
         assert P.git(step.repo, "rev-parse", "HEAD").strip() != step.context["head"]
-        found = re.search(r"to `([^`]+)`", step.text)
+        found = re.search(r"the (mark|status) of .* to `([^`]+)`", step.text)
         if found:
-            assert (kept(step) or {}).get("mark") == found.group(1), P.kept(step)
+            assert (kept(step) or {}).get(found.group(1)) == found.group(2), P.kept(step)
         if "job" in world(step)["when"]:
             assert holds(step), P.kept(step)
     elif step.term in ("has", "have"):

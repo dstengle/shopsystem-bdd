@@ -7,7 +7,8 @@ domain map (b642): a table `[subdomains."<id>"]` of each subdomain with its `typ
 `[contexts."<id>"]` of each bounded context with its `addresses`, `shop`, none for a provider, the `jobs` assigned to
 it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675), and a table
 `[slices."<id>"]` of each slice of a job with its `job`, the name of its entry use case `use_case`, the bounded
-`context` that holds it and its `mark` (i1687) (`render`, `read`); a product detail, any other key or table of the file, kept whole by `read` and written back by `render` after
+`context` that holds it, its `mark` (i1687), its `status` and, once its run closes it, the `resolution` of its
+transaction (i1689) (`render`, `read`); a product detail, any other key or table of the file, kept whole by `read` and written back by `render` after
 the parts of the form (b673, product r8-r10); a file that does not read refused naming it, and one whose parts are not
 of their types (its jobs no table of jobs, its actors no list of texts) refused as product not in the product form,
 naming it (r11-r13)."""
@@ -26,7 +27,7 @@ FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts", "slices")
 # each table of tables of the form: its fields in order, and those that are lists of texts
 TABLES = {"jobs": (("actors", "statement", "needs", "earlier"), ("actors", "needs", "earlier")),
           "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs")),
-          "slices": (("job", "use_case", "context", "mark"), ())}
+          "slices": (("job", "use_case", "context", "mark", "status", "resolution"), ())}
 
 
 def _literal(value):

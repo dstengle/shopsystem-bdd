@@ -1,9 +1,10 @@
-"""The slices of the product's jobs (i1687, product r118-r123; decisions 0216-0219): a slice of a job, by its id, with
-the name of its entry use case (a command or a query, by its service.operation name) and the bounded context that
-holds that use case, in the product dict of product_layer, kept by the store the caller gives (product_store's) as
-`slices = {id: {"job", "use_case", "context", "mark"}}`. `declare_slice` keeps one, `unmarked`, declared again in place
-of the one of its id, `unmarked` too (r122); `mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for
-building (decision 0218). A slice is refused naming the id when it has none or it is not of the slice id form (product_layer's
+"""The slices of the product's jobs (i1687, i1689, product r119-r123, r131, r134; decisions 0216-0219): a slice of a
+job, by its id, with the name of its entry use case (a command or a query, by its service.operation name) and the
+bounded context that holds that use case, in the product dict of product_layer, kept by the store the caller gives
+(product_store's) as `slices = {id: {"job", "use_case", "context", "mark", "status", "resolution"}}`. `declare_slice`
+keeps one, `unmarked` and `open`, declared again in place of the one of its id, `unmarked` and `open` too (r134);
+`mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for building (decision 0218); `close_slice`
+sets its status `closed` and keeps the resolution of the transaction its run opened (r131, decision 0219). A slice is refused naming the id when it has none or it is not of the slice id form (product_layer's
 `WORDS`, a job's id form), the job when it has none or one the product does not hold, the use case name when it has
 none, and the bounded context when it has none or one the product does not hold; a mark of a slice the product does
 not hold refused naming the slice. It reads and writes no file: product_use_case loads the product and keeps it."""
@@ -31,7 +32,7 @@ def declare_slice(product, ident, job, use_case, context):
     if context not in product.get("contexts", {}):
         raise Refused("{names} %s is no bounded context of the product: spec context declares one" % context,
                       reason="bounded context outside the product", names=["parameter:bounded context"])
-    entry = {"job": job, "use_case": use_case, "context": context, "mark": "unmarked"}
+    entry = {"job": job, "use_case": use_case, "context": context, "mark": "unmarked", "status": "open"}
     return {**product, "slices": {**product.get("slices", {}), ident: entry}}
 
 
