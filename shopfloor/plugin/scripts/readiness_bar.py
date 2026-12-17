@@ -44,7 +44,7 @@ import spec_rgl_vocab
 import spec_solve
 from backlog_items import rel_of
 from plumbing import layout
-from readiness_named import model_elements      # noqa: F401  spec_apply_check's
+from readiness_named import model_elements  # noqa: F401  spec_apply_check's
 
 
 def request_lines(root, item):
