@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64, g38, r38, g22, r22]
+retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64, g38, r38, g22, r22, g79, r79, g80, r80]
 unbuilt: []
 ---
 
@@ -140,12 +140,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g78] A graph compiled in the Mermaid format whose member requirement reaches an outcome its operation does not have conforms to a Mermaid flowchart
 - [r78] While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome that the operation does not have, when the person compiles the specification with the graph target and the operation and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart and name the operation outcome.
 
-### [g79] A graph compiled with the langgraph target holds no agent model, which each node run reads from the settings file
-- [r79] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds no agent model.
-
-### [g80] A graph compiled with the langgraph target holds no agent effort, which each node run reads from the settings file
-- [r80] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent effort and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds no agent effort.
-
 ### [g81] A shipped graph renewed is the graph of the specification's graph declaration
 - [r81] While this specification holds a graph declaration for an operation, when the person renews a shipped graph for the operation, the specification service shall keep a shipped graph that does not differ from the graph declaration.
 
@@ -157,4 +151,34 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g84] A graph node the graph runner runs returns its node run
 - [r84] When the graph runner completes the request to run a graph node for a request, the specification service shall return the node run.
+
+### [g85] A graph compiled with the langgraph target holds each agent tool the node binding of a graph node grants, on the graph node
+- [r85] While an adapter contract holds a node binding for an operation and the node binding grants an agent tool and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the agent tool.
+
+### [g86] A graph compiled with the langgraph target holds the reviewer a node binding has, on the graph node
+- [r86] While an adapter contract holds a node binding for an operation and the node binding has a reviewer and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the reviewer.
+
+### [g87] A graph compiled with the langgraph target gives a graph node the agent model of a node setting that overrides its node binding
+- [r87] While an adapter contract holds a node binding for an operation and a settings file holds a node setting and the node setting overrides the node binding and the node setting has an agent model and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the agent model.
+
+### [g88] A graph compiled with the langgraph target gives a graph node the agent model of its agent role, where no node setting gives it its own
+- [r88] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and no node setting that has an agent model overrides the node binding and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the agent model.
+
+### [g89] A graph compiled with the langgraph target gives a graph node opus, where no settings file holds its agent role and no node setting gives it its own agent model
+- [r89] While an adapter contract holds a node binding for an operation and the node binding has an agent role and no settings file holds the agent role and no node setting that has an agent model overrides the node binding and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has an agent model whose variant is `opus`.
+
+### [g90] A graph compiled with the langgraph target gives a graph node the agent effort of a node setting that overrides its node binding
+- [r90] While an adapter contract holds a node binding for an operation and a settings file holds a node setting and the node setting overrides the node binding and the node setting has an agent effort and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the agent effort.
+
+### [g91] A graph compiled with the langgraph target gives a graph node the agent effort of its agent role, where no node setting gives it its own
+- [r91] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent effort and no node setting that has an agent effort overrides the node binding and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the agent effort.
+
+### [g92] A graph compiled with the langgraph target gives a graph node the plugin agent of a node setting that overrides its node binding
+- [r92] While an adapter contract holds a node binding for an operation and a settings file holds a node setting and the node setting overrides the node binding and the node setting has a plugin agent and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the plugin agent.
+
+### [g93] A graph compiled with the langgraph target gives a graph node the plugin agent of its agent role, where no node setting gives it its own
+- [r93] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has a plugin agent and no node setting that has a plugin agent overrides the node binding and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the plugin agent.
+
+### [g94] A graph compiled with the langgraph target gives a graph node the plugin agent of its node binding, where no settings file holds its agent role and no node setting gives it its own
+- [r94] While an adapter contract holds a node binding for an operation and the node binding has an agent role and the node binding has a plugin agent and no settings file holds the agent role and no node setting that has a plugin agent overrides the node binding and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds a graph node for an operation that the requirement requests that has the plugin agent.
 

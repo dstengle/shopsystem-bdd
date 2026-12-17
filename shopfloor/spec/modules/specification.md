@@ -684,6 +684,11 @@ object graph node
   relations: for → operation (one); holds → operation outcome (many)
   relations: ends with → operation outcome (one)
   relations: has → node run (many)
+  relations: has → agent model (one, optional)
+  relations: has → agent effort (one, optional)
+  relations: has → plugin agent (one, optional)
+  relations: has → agent role (one, optional)
+  relations: has → agent tool (many)
 
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
