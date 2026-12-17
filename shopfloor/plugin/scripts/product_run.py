@@ -3,7 +3,7 @@ graph in the product's shop, which marking a slice starts (r151, r152): a slice 
 mode is, first has the behaviour of its entry use case designed by the designers port (product_design), kept as a
 design-decision (r159), a design that fails ending the run refused naming the slice (r161); an `involved` one has it
 put to the person in a conversation by the questions port (product_questions), the run waiting for their answer, kept
-as a design-decision (r162, r163), a request that fails ending the run refused naming the slice. Then a transaction opened through the transactions port for the slice, asking its entry use
+as a design-decision (r162, r163). Then a transaction opened through the transactions port for the slice, asking its entry use
 case of the bounded context that holds it, from the product (r125); its state read once it is opened (r126) and read
 again, after a wait, while it is `open` or `accepted` (r127, r128), as a node awaiting a reply is kept warm (decision
 0162); once it is `delivered` the slice checked end to end through its entry use case (r136) and, once it passes, closed
@@ -85,13 +85,9 @@ def _designed(root, ident, entry, designers, said):
 
 def _asked(root, ident, entry, questions, said):
     """The person asked about the slice `ident`, while it is `involved` (r162): the design-decision that keeps their
-    answer; a request that fails ends the run refused, the slice left open, naming the slice."""
+    answer."""
     said("the slice %s is put to the person: the behaviour of its entry use case %s" % (ident, entry.get("use_case")))
-    try:
-        decision = questions.ask_about_slice(root, ident, entry)
-    except Refused as why:
-        raise Refused("{names}: the slice ends its run open, the person not asked about its entry use case: %s" % why,
-                      reason="questions.ask about slice failed", names=["slice:%s" % ident]) from why
+    decision = questions.ask_about_slice(root, ident, entry)
     said("the person answered about the slice %s: the design-decision %s" % (ident, decision))
     return decision
 
