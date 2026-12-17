@@ -106,16 +106,6 @@ allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash
                  "Bash(head:*)"]
 role = "judge"
 
-# product.run: a delegated slice run has the behaviour of its entry use case designed by the slice designer, run
-# headless in the context folder with the same read-only grants, which keeps the call as a design-decision
-# (product_design, i1694)
-[nodes."designers.design slice"]
-agent = "slice-designer"
-permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
-                 "Bash(head:*)"]
-role = "judge"
-
 [nodes."shapers.shape"]
 agent = "transaction-shaper"
 permission_mode = "dontAsk"
