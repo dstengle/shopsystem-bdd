@@ -29,6 +29,10 @@ object conversation kind of file
   relations: with → participant (many)
   relations: has → branch (one)
   relations: holds → node response | run state (many)
+  relations: holds → turn (many)
+  relations: has → latest turn (many)
+  relations: has → key outcome (many)
+  relations: has → budget (one)
 
 object subject kind of text
 
@@ -100,6 +104,7 @@ object directive kind of text
 
 service runs
   operation start(conversation)  outcomes: done → the run | refused: running run
+  operation read(message)  outcomes: returned → the message
 
 object context kind of participant
 
@@ -128,4 +133,25 @@ service transactions
   operation withdraw(transaction)  outcomes: done
   operation cancel(work)  outcomes: done
   operation list(work)  outcomes: returned → the transactions
+
+object handoff
+  relations: of → conversation (one); holds → first message (one); holds → turn (many); holds → partial work (many); holds → key outcome (many); references → message (many); fits → budget (one)
+
+object turn kind of text
+  attributes: status: ended | interrupted
+  relations: has → partial work (one, optional)
+
+object latest turn kind of turn
+
+object partial work kind of text
+
+object key outcome kind of text
+
+object budget
+
+object checkpoint
+  relations: on → branch (one)
+
+object commit
+  relations: on → branch (one); holds → checkpoint (many)
 ```

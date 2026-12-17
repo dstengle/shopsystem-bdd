@@ -37,45 +37,6 @@ Feature: Runs
     Then the runs service refuses this request
     And the runs service names the run r1
 
-  @g4 @r4
-  Scenario: A node's response goes to the log of its run
-    Given a node n1
-    And a run r1
-    And the run r1 has the node n1
-    And a message m1
-    And a conversation c1
-    When the node n1 answers the message m1 in the conversation c1
-    Then the run r1 has the log l1
-    And the runs service keeps the node response n2
-    And the log l1 holds the node response n2
-
-  @g6 @r6
-  Scenario: A run started again after a lost run reads the conversation and its branch and retires the lost run's effects
-    Given a run r1
-    And a conversation c1
-    And the run r1 is on the conversation c1
-    And the status of the run r1 is `lost`
-    And a first message f1
-    And the conversation c1 has the first message f1
-    And a last message l1
-    And the conversation c1 has the last message l1
-    And a branch b1
-    And the conversation c1 has the branch b1
-    And an effect e1
-    And the run r1 has the effect e1
-    And an effect e2
-    And the run r1 has the effect e2
-    And an effect e3
-    And the run r1 does not have the effect e3
-    When the watcher starts a run on the conversation c1
-    Then the runs service returns the first message f1
-    And the runs service returns the last message l1
-    And the runs service returns the branch b1
-    And the runs service does not return a node response
-    And the runs service sets the status of the effect e1 to `retired`
-    And the runs service sets the status of the effect e2 to `retired`
-    And the runs service does not set the status of the effect e3 to `retired`
-
   @g7 @r7
   Scenario: A run on a conversation with the shop runs in the shop's repository with its skills and live directives
     Given a conversation c1
@@ -119,3 +80,74 @@ Feature: Runs
     And a conversation c1
     And the conversation c1 holds the node response n1
     Then the runs service does not keep the node response n1
+
+  @g10 @r10
+  Scenario: A run started again after a lost run reads a handoff of the conversation, its branch and the checkpoints on it, and retires the lost run's effects
+    Given a run r1
+    And a conversation c1
+    And the run r1 is on the conversation c1
+    And the status of the run r1 is `lost`
+    And a handoff h1
+    And the conversation c1 has the handoff h1
+    And a branch b1
+    And the conversation c1 has the branch b1
+    And a checkpoint c2
+    And the checkpoint c2 is on the branch b1
+    And a checkpoint c3
+    And the checkpoint c3 is on the branch b1
+    And a checkpoint c4
+    And the checkpoint c4 is not on the branch b1
+    And an effect e1
+    And the run r1 has the effect e1
+    And an effect e2
+    And the run r1 has the effect e2
+    And an effect e3
+    And the run r1 does not have the effect e3
+    When the watcher starts a run on the conversation c1
+    Then the conversation c1 has the budget b2
+    And the runs service returns the handoff h1
+    And the handoff h1 fits the budget b2
+    And the runs service returns the branch b1
+    And the runs service returns the checkpoint c2
+    And the runs service returns the checkpoint c3
+    And the runs service does not return the checkpoint c4
+    And the runs service does not return a node response
+    And the runs service sets the status of the effect e1 to `retired`
+    And the runs service sets the status of the effect e2 to `retired`
+    And the runs service does not set the status of the effect e3 to `retired`
+
+  @g16 @r16
+  Scenario: A message a handoff references is read on demand
+    Given a handoff h1
+    And a conversation c1
+    And the conversation c1 has the handoff h1
+    And a message m1
+    And the handoff h1 references the message m1
+    And a run r1
+    And the run r1 is on the conversation c1
+    And a node n1
+    And the run r1 has the node n1
+    When the node n1 reads the message m1
+    Then the runs service returns the message m1
+
+  @g17 @r17
+  Scenario: A node's response goes to the log of its run and a checkpoint marks where the run stands on the branch
+    Given a node n1
+    And a run r1
+    And the run r1 has the node n1
+    And a message m1
+    And a conversation c1
+    When the node n1 answers the message m1 in the conversation c1
+    Then the run r1 has the log l1
+    And the runs service keeps the node response n2
+    And the log l1 holds the node response n2
+    And the conversation c1 has the branch b1
+    And the runs service keeps the checkpoint c2
+    And the checkpoint c2 is on the branch b1
+
+  @g18 @r18
+  Scenario: A checkpoint is never kept in a commit
+    Given a checkpoint c1
+    And a commit c2
+    And the commit c2 holds the checkpoint c1
+    Then the runs service does not keep the checkpoint c1
