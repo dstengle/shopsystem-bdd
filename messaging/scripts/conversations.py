@@ -3,12 +3,19 @@
 operation: `conversations start --subject S`, `conversations write --conversation C --message M`, `conversations
 list`, `conversations open --conversation C`. The conversations are kept under the context's folder (`--root`, the
 current folder by default) as conversation_store says; a message written is answered by the agent (agent.py), given
-the whole conversation. A refusal exits 1 and names what is missing on stderr."""
+the whole conversation. A message written while the conversation holds a question that waits (question_store)
+answers the question instead, kept with who wrote it and when, and no turn is taken: no answer, no run. The one who
+writes is named by the environment's MESSAGING_PARTICIPANT, `person` by default. A refusal exits 1 and names what is
+missing on stderr."""
 import argparse
+import os
 import sys
 
 import agent
 import conversation_store as store
+import question_store as questions
+
+PARTICIPANT = "MESSAGING_PARTICIPANT"
 
 
 def refuse(command, reason):
@@ -28,7 +35,14 @@ def start(args):
 
 
 def write(args):
-    store.add(args.root, args.conversation, "person", args.message)
+    participant = os.environ.get(PARTICIPANT) or "person"
+    if questions.waiting(args.root, args.conversation):
+        store.add(args.root, args.conversation, participant, args.message)
+        for question, answer in questions.answer(args.root, args.conversation, participant, args.message):
+            print("Answer to question %s by %s at %s:\n%s" % (question, answer["participant"], answer["date"],
+                                                            answer["text"]))
+        return 0
+    store.add(args.root, args.conversation, participant, args.message)
     answer = agent.answer(store.transcript(args.root, args.conversation))
     store.add(args.root, args.conversation, "agent", answer)
     print(answer)
