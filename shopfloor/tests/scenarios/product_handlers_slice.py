@@ -9,7 +9,9 @@ Then `spec slice` is run with the values the instances stand for: the slice's id
 own name; a job, a use case name and a bounded context the When gives none (and does not say it is declared without)
 the defaults above, so that only what the line says is wrong; or `spec mark slice <s>` (`spec unmark slice <s>`), a
 mark's run reading its transaction's state every 0.05 seconds while a stand-in for the bounded context asked
-(`upstream`) accepts and delivers the transaction once it is opened in the file mailbox. The Thens read the kept
+(`upstream`) accepts and delivers the transaction once it is opened in the file mailbox; the repository stands for
+that bounded context too (its index gives its id), holding no scenario its resolution names, so the slice's check
+passes (i1697). The Thens read the kept
 product file: this product holding the slice, the product service keeping it (one commit of the product file, the
 slice in it with what the When gave), the job having it, its mark or status, the slice run (its one transaction
 delivered, the slice closed with its resolution) and what a refusal names (an error exit, the value and its option). A slice the Thens name that no Given brings in (`the slice s2`, the slice of the
@@ -18,6 +20,8 @@ import os
 import re
 import sys
 import threading
+
+from plumbing import layout
 
 P =sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
@@ -71,6 +75,11 @@ def runs(step):
     w = world(step)
     (step.repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
     (step.repo / P.REL).write_text(P.scripts("product_store").render(product(step)), encoding="utf-8")
+    if step.term == "`spec mark slice`":     # the repository stands for the bounded context too, its check passing
+        index = layout.located(step.repo).index
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text(re.sub(r"(?m)^id: .*$", "id: %s" % CONTEXT, index.read_text(), count=1)
+                         if index.is_file() else "---\nid: %s\n---\n# notes\n" % CONTEXT)
     step.context["head"] = W.init(step.repo)
     if step.term != "`spec slice`":
         w["when"] = {"id": step.names[-1]}

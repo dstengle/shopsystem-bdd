@@ -551,6 +551,7 @@ service product
   operation unmark slice(slice)  outcomes: done → the slice | refused: slice outside the product
   operation run(slice)  outcomes: done → the slice | refused
   operation close slice(slice, transaction)  outcomes: done → the slice
+  operation check slice(slice, transaction)  outcomes: done → the slice | refused: item
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)

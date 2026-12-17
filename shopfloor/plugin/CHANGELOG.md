@@ -67,6 +67,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A slice's run (`spec mark slice`) now checks the slice end to end through its entry use case once the bounded context that holds it delivers its transaction, running there the scenarios of the requirement ids the delivery names, and closes the slice only once they pass; a check that fails naming an item of that bounded context records a defect on the item, has a new item remedy it serving the same transaction, and ends the run with the slice open, naming the slice and the item (product r136-r141, i1697).
+
 ## 0.82.0: a context's run asks its upstream contexts for what it needs, builds against what they accept and integrates once they deliver
 
 - A context's run (context.run) now finds the use cases its transaction needs of its upstream contexts in the design-decision (each named there as upstream use case `<use case>` of `<context>`, as the transaction-designer agent now writes them), opens one transaction to each upstream, and reads each until it is delivered before it shapes its own items; a counter from an upstream has the transaction designed again and its upstream use cases opened again, without the person (i1692).

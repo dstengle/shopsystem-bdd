@@ -45,9 +45,11 @@ def _scenarios(root, item):
     return out
 
 
-def _passes(root, ident, test, rids, run):
+def passes(root, ident, test, rids, run=None):
     """Whether the scenarios `rids` of `test` pass, read off the outcome `shop features test` says, since it exits 0
-    when they fail (decision 0156); refused naming the transaction alone where the run could not run (broken)."""
+    when they fail (decision 0156); refused naming the transaction alone where the run could not run (broken). A slice's
+    check runs its scenarios so too (product_check)."""
+    run = run or subprocess.run
     done = run([sys.executable, str(plugin_home.script("shop")), "features", "test", "--root", str(root), "-q", test,
                 "-m", " or ".join(rids)], capture_output=True, text=True, cwd=str(root), timeout=TEST_TIMEOUT)
     word = outcome_read.said(done)
@@ -64,7 +66,7 @@ def integrate(root, transaction, run=None):
     run = run or subprocess.run
     ident = transaction["id"]
     for item in [i for i in backlog_items.items(root) if i.serves == ident]:
-        failing = [t for t, rids in _scenarios(root, item).items() if not _passes(root, ident, t, rids, run)]
+        failing = [t for t, rids in _scenarios(root, item).items() if not passes(root, ident, t, rids, run)]
         if failing:
             raise Refused("{names}: its integration fails: %s" % ", ".join(failing), reason="integration failed",
                           names=["item:%s" % item.name, "transaction:%s" % ident])
