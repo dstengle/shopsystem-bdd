@@ -32,10 +32,17 @@ def test_it_names_no_folder_of_the_checkout_that_wrote_it():
     assert str(plugin_found.CONTEXT) not in text and set(json.loads(text)) == {"entry", "nodes", "route", "takes"}
 
 
-def test_its_program_takes_the_context_s_folders_and_the_plugin_s_programs(tmp_path):
+def test_its_program_takes_the_context_s_folders_settings_and_the_plugin_s_programs(tmp_path):
+    """Its agent nodes settled by the context's settings file (i1724), which the shipped graph holds nothing of."""
+    delivery = layout.located(tmp_path).delivery
+    delivery.parent.mkdir(parents=True, exist_ok=True)
+    delivery.write_text('[agents]\nimplementer = { model = "haiku", effort = "max" }\n')
     source = shipped_graph.source(tmp_path, OPERATION)
     assert "\nCONTEXT = %r\n" % str(tmp_path.resolve()) in source
-    assert "\nSETTINGS = %r\n" % str(layout.located(tmp_path).delivery.resolve()) in source
+    nodes = json.loads(ast.literal_eval(re.search(r"^GRAPH = json\.loads\((.+)\)$", source, re.MULTILINE).group(1)))
+    built = next(n for n in nodes["nodes"] if n["operation"] == "implementers.build")
+    assert (built["model"], built["effort"]) == ("haiku", "max")
+    assert not [n for n in json.loads(plugin_home.graph(OPERATION).read_text())["nodes"] if "model" in n]
     assert programs(source) == {"work": str(plugin_home.script("work"))}
 
 

@@ -1,8 +1,8 @@
 """The graph of an operation as the plugin ships it (i1546): the graph langgraph_target wires for the operation, its
 nodes, what runs each with its grants and agent role, the route command and the things the entry operation takes, as
 JSON in the plugin's `graphs/<service>.<operation>.json` (plumbing/plugin_home's `graph`). It holds no path and no
-setting: a run writes its program from it (`source`) with the folders and settings file of the context it runs in, as
-they are there, and always the plugin's own programs, whatever that context's CLI adapter contract names: the graph and
+setting: a run writes its program from it (`source`) with the folders of the context it runs in and its agent nodes
+settled by that context's settings file, as they are there, and always the plugin's own programs, whatever that context's CLI adapter contract names: the graph and
 its requests are the plugin's, so a product's own program named `work` is never run in its place (i1561).
 
 `spec shipped graph <service>.<operation> --write` writes it again from the graph the specification declares for the
@@ -38,9 +38,12 @@ def programs(graph):
 
 def source(root, operation):
     """The program of the graph the plugin ships for `operation`, run in the context folder `root` with the plugin's
-    own programs."""
+    own programs, each agent node settled by that context's settings file (langgraph_target's `settled`, i1724)."""
+    import agent_models
     import langgraph_source
+    import langgraph_target
     graph = json.loads(plugin_home.graph(operation).read_text(encoding="utf-8"))
+    graph = langgraph_target.settled(graph, agent_models.read(root))
     return langgraph_source.source(root, graph, programs(graph))
 
 

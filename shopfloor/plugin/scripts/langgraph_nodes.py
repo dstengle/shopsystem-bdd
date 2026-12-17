@@ -1,11 +1,11 @@
 """What runs one node of a graph `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the
 graph's source before langgraph_runtime's by langgraph_source, so that it imports no module of the plugin either
-and reads the constants the graph sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `SETTINGS`).
+and reads the constants the graph sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`).
 
 A script command is run as the CLI adapter runs it (`run_script`), its reply the envelope as printed, its outcome, its
 errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply held to the reply
-schema of its operation and its prose kept beside it (langgraph_reply, i1495), on what the settings file gives its node
-when the node runs (`chosen`, decision 0200).
+schema of its operation and its prose kept beside it (langgraph_reply, i1495), with the plugin agent, agent model and
+agent effort its graph node holds (`chosen`, i1724).
 A node run takes the next request it was sent: its arguments are the things the request holds, each spelled as its
 node's parameter of that name spells it, positionals in their places, then options (`arguments`), and an agent is
 prompted with them and with the reply, errors included, of the node run whose routing returned the request (`prompt`,
@@ -21,7 +21,6 @@ import re
 import subprocess
 import sys
 
-from langgraph_choices import chosen_of, settings_held
 from langgraph_log import figures, last_session
 from langgraph_lookups import defined, guarded
 from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
@@ -29,7 +28,7 @@ from langgraph_reply import EVENTS, STRUCTURED, held_to, printed, structured
 
 AGENT_TIMEOUT = 3600
 VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
-PROGRAMS, CONTEXT, PLUGIN, SETTINGS = {}, ".", ".", ""     # the graph sets them after this source
+PROGRAMS, CONTEXT, PLUGIN = {}, ".", "."     # the graph sets them after this source
 
 
 def reply(outcome, reason=None, content=None, cost=0.0, errors=None, text=None):
@@ -98,9 +97,10 @@ def instructions():
 
 
 def chosen(node):
-    """{agent, model, effort} the agent node `node` runs with, the settings file read now, at its node run (graph-runner
-    r30-r38, i1459)."""
-    return chosen_of(node, settings_held(SETTINGS), PLUGIN)
+    """{agent, model, effort} the agent node `node` runs with: what the graph node holds, as its compile settled them
+    (graph-runner r44-r46, i1724), its binding's plugin agent where it holds none; no settings read."""
+    return {"agent": node.get("agent") or node["invokes"]["plugin agent"], "model": node.get("model"),
+            "effort": node.get("effort")}
 
 
 def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None, effort=None,
@@ -118,8 +118,8 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     every hook of the plugin disabled, so no session-start text comes before its prompt, which gives the live
     directives once (`NO_HOOKS`, r25, i1457, adapter decision 0013): one word, as it grants nothing. With
     `keep`, a findings file, its reply is the findings form, held to no schema, and is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
-    graph-runner r30, r38), else on its agent definition's, and with `effort` at that agent effort (`--effort`, r32,
-    r34). The figures of its final result, an error's too, are the
+    graph-runner r44), else on its agent definition's, and with `effort` at that agent effort (`--effort`, r45). The
+    figures of its final result, an error's too, are the
     reply's (`figures`, the adapter's r31, r32, i1471); with `session`, a UUID, it runs in the session of that id, the
     reply's when no final result names one, as of an agent timed out (adapter decision 0015), and with `resume` it goes on
     in the session of that id, every turn before it read (`--resume`, i1494)."""

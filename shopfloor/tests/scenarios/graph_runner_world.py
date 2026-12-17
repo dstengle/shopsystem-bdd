@@ -8,7 +8,7 @@ a graph as data, wiring only, its graph nodes operations of the notes service, r
 is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
 `claude` on the run's PATH giving back each agent's outcome and cost, its name, and the `--model` and `--effort` it was run with, logging
 the `--allowedTools` and the prompt it was run with (`CLAUDE`, `asked`), and making each tool call the scenario
-gives its agent as a shell call in its environment, logging its exit and the files it wrote (`calls`, `denied`, r28);
+gives its agent as a shell call in its environment, logging its exit and the files it wrote (`calls`, `denied`, r42);
 the route command a stand-in
 (`ROUTE`) returning, for the node and the outcome it is given, the next requests and the exit node the scenario's
 routing table holds (`routes.json`), refusing an outcome the table does not hold, naming the node and the outcome, and
@@ -218,7 +218,7 @@ def has_run(w, step):
     """`the node run n4 has the operation outcome o2`, `the node run n6 has the cost c1`, `the node run n2 has the agent
     model a3`: each run of its node, an agent model's, an agent effort's and a plugin agent's the one its node run keeps
     and its agent was run with; an agent
-    tool's among the allowed tools its agent was run with, an agent prompt's the prompt it was given (r26, r27)."""
+    tool's among the allowed tools its agent was run with, an agent prompt's the prompt it was given (r40, r41)."""
     of = kind(w, step, step.names[-1])
     held = [r for r in w["ran"].get("runs") or [] if r.get("node") == w["bound"][step.names[0]]]
     if of in ("agent tool", "agent prompt"):
@@ -235,7 +235,7 @@ def has_run(w, step):
 
 def denied(w, run, call):
     """`the node run n2 denies the tool call t1`: the agent of the node run made the shell call bound to t1 in the
-    environment its node run gave it, and the call failed and wrote no file (r28)."""
+    environment its node run gave it, and the call failed and wrote no file (r42)."""
     want = w["bound"][call]
     got = [c for a in w["asked"] if a["agent"] == w["bound"][run] for c in a.get("calls", []) if c["call"] == want]
     assert got and all(c["exit"] != 0 and not c["wrote"] for c in got), (want, w["asked"])

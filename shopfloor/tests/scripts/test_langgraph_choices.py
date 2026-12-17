@@ -1,7 +1,7 @@
-"""What an agent node run of a graph runs with (decision 0200, i1459): each of its plugin agent, agent model and agent
-effort its node setting's, else its agent role's, else the default, with no effort where neither gives one; a value out
-of form as one not given; the settings file read at each node run of a run, so a change between two is the later one's;
-and a graph compiled whatever the settings say the same."""
+"""What an agent node run of a graph runs with (i1459, i1724): each of its plugin agent, agent model and agent effort
+its node setting's, else its agent role's, else the default, with no effort where neither gives one; a value out of
+form as one not given; settled on each agent node as its graph is written, and a node run runs with what its node
+holds."""
 import json
 
 import agent_models
@@ -9,8 +9,9 @@ import langgraph_choices as choices
 import langgraph_nodes
 import langgraph_runtime as rt
 import langgraph_source
+import langgraph_target
 import pytest
-from plumbing import layout, plugin_home
+from plumbing import plugin_home
 
 NODE = {"operation": "notes.add", "invokes": {"plugin agent": "bound"}, "role": "fixer"}
 DEFAULT = {"agent": "bound", "model": "opus", "effort": None}
@@ -53,10 +54,10 @@ def test_a_role_s_table_gives_the_batch_workflow_its_model_and_without_one_the_r
     assert models == {**agent_models.DEFAULTS, "fixer": "haiku", "reviewer": "sonnet"}
 
 
-def test_the_settings_file_is_read_at_each_node_run(monkeypatch, tmp_path):
-    """Changed between two node runs of one run, the later one runs with the new values and keeps them; a settings file
-    that is no TOML gives nothing."""
-    settings, seen = tmp_path / "delivery.toml", []
+def test_a_node_run_runs_with_what_its_graph_node_holds(monkeypatch):
+    """graph-runner r44-r46 (i1724): the plugin agent, agent model and agent effort its graph node holds, which its
+    node run keeps; its binding's plugin agent and neither of the others where the node holds none."""
+    seen = []
 
     class Process:
         def __init__(self, args, **_):
@@ -65,20 +66,14 @@ def test_the_settings_file_is_read_at_each_node_run(monkeypatch, tmp_path):
         def communicate(self, **_):
             return json.dumps({"result": '{"outcome": "done"}'}), ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
-    monkeypatch.setattr(langgraph_nodes, "SETTINGS", str(settings))
     monkeypatch.setattr(langgraph_nodes, "PLUGIN", str(plugin_home.HOME))
-    monkeypatch.setattr(rt, "GRAPH", {"nodes": [NODE]})
     kept = []
-    for text in (None, '[agents]\nfixer = "haiku"\n',
-                 '[nodes."notes.add"]\neffort = "low"\nagent = "pr-reviewer"\n', "[agents"):
-        if text is not None:
-            settings.write_text(text)
-        kept.append(rt.once(NODE, None, None, {}))
-    assert seen == [{"--agent": "bound", "--model": "opus"}, {"--agent": "bound", "--model": "haiku"},
-                    {"--agent": "pr-reviewer", "--model": "opus", "--effort": "low"},
-                    {"--agent": "bound", "--model": "opus"}]
-    assert [(r["agent"], r["model"], r["effort"]) for r in kept] == [
-        ("bound", "opus", None), ("bound", "haiku", None), ("pr-reviewer", "opus", "low"), ("bound", "opus", None)]
+    for node in ({**NODE, "agent": "pr-reviewer", "model": "haiku", "effort": "low"}, NODE):
+        monkeypatch.setattr(rt, "GRAPH", {"nodes": [node]})
+        kept.append(rt.once(node, None, None, {}))
+    assert seen == [{"--agent": "pr-reviewer", "--model": "haiku", "--effort": "low"}, {"--agent": "bound"}]
+    assert [(r["agent"], r["model"], r["effort"]) for r in kept] == [("pr-reviewer", "haiku", "low"),
+                                                                       ("bound", None, None)]
 
 
 def test_a_script_command_s_node_run_keeps_none_of_the_three(monkeypatch):
@@ -88,12 +83,13 @@ def test_a_script_command_s_node_run_keeps_none_of_the_three(monkeypatch):
     assert [run[k] for k in ("agent", "model", "effort")] == [None] * 3
 
 
-def test_a_graph_s_source_names_the_settings_file_and_is_the_same_whatever_it_says(tmp_path):
-    graph = {"entry": "notes.run", "nodes": [{"operation": "notes.run", "invokes": None}, NODE], "route": None,
-               "takes": []}
-    delivery = layout.located(tmp_path).delivery
-    before = langgraph_source.source(tmp_path, graph)
-    delivery.parent.mkdir(parents=True, exist_ok=True)
-    delivery.write_text('[agents]\nfixer = { model = "haiku", effort = "max" }\n')
-    assert langgraph_source.source(tmp_path, graph) == before
-    assert "\nSETTINGS = %r\n" % str(delivery.resolve()) in before
+def test_a_graph_settled_holds_on_each_agent_node_what_the_settings_give_it(tmp_path):
+    """graphs r87-r94 (i1724): each agent node holds its plugin agent, agent model and agent effort, the entry and a
+    script command's node none; the graph's source holds them and names no settings file."""
+    script = {"operation": "notes.file", "invokes": {"script command": "notes file"}}
+    graph = {"entry": "notes.run", "nodes": [{"operation": "notes.run", "invokes": None}, NODE, script],
+             "route": None, "takes": []}
+    found = langgraph_target.settled(graph, {"agents": {"fixer": {"model": "haiku", "effort": "max"}}})
+    assert found["nodes"] == [graph["nodes"][0], {**NODE, "agent": "bound", "model": "haiku", "effort": "max"}, script]
+    source = langgraph_source.source(tmp_path, found)
+    assert json.dumps(found) in source and "\nSETTINGS = " not in source

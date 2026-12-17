@@ -5,8 +5,8 @@ after it (`GRAPH`); what runs a node is langgraph_nodes' and the run's log langg
 
 The graph is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
 invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
-agent headless, the agent, agent model and agent effort the settings file gives its node as the node run starts, which
-its node run keeps (`chosen`, graph-runner r30-r38, i1459), the entry node nothing. A node run sent a next request runs its task's chain in the same LangGraph node
+agent headless, with the plugin agent, agent model and agent effort its graph node holds, which its node run keeps
+(`chosen`, graph-runner r44-r46, i1724), the entry node nothing. A node run sent a next request runs its task's chain in the same LangGraph node
 run, each next node run its routing returns naming a thing beyond the run's own starting as soon as its own returns,
 never at the end of LangGraph's step (`chained`, `joined`, r23, i1416). Each node run is then kept in the
 run's log (`log_node_run`, the adapter's r26-r32, i1471) and routed (graph-runner r19):

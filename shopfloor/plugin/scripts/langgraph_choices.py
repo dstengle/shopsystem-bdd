@@ -1,7 +1,6 @@
 """What an agent node of a graph runs with, its plugin agent, agent model and agent effort, read from the settings file
-(decision 0200, graph-runner r30-r38, i1459), embedded in a graph's source before langgraph_nodes' by
-langgraph_source, so that a setting changed between two node runs of one run is the later one's and no choice is
-compiled in. It is the one place that says the form of the three, which agent_models reads too.
+(i1459), which langgraph_target's `settled` gives each agent node of a graph as it is written for a run (graphs
+r87-r94, i1724). It is the one place that says the form of the three, which agent_models reads too.
 
 An agent role, `[agents] <role>`, is a text, its agent model, or a table of any of `CHOICES`; a node setting,
 `[nodes."<service>.<operation>"]`, is such a table, for that operation's node. Each of the three is taken on its own,

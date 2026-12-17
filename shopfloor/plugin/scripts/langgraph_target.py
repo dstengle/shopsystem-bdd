@@ -14,10 +14,11 @@ runs a node is the graph adapter contract's,
     role = "implementer"                   # the agent role whose settings it runs with, optional
 
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
-allowed tools the binding grants (`grants`). The graph names that agent and its agent role (`agent_role`) and no agent
-model nor agent effort (graphs r79, r80): each node run reads the three from the settings (langgraph_choices, decision
-0200). A node of an operation with no node binding is refused, naming every operation a member line that requests it
-requests (`unbound`). A contract with a line out of its form is refused before
+allowed tools the binding grants (`grants`). The graph names that agent and its agent role (`agent_role`); the graph
+`written` settles each agent node's plugin agent, agent model and agent effort from the settings file of the context it
+runs in, by langgraph_choices' precedence (`settled`, graphs r87-r94, i1724), so a node run runs with what its node
+holds and reads no settings. A node of an operation with no node binding is refused, naming every operation a member
+line that requests it requests (`unbound`). A contract with a line out of its form is refused before
 anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). A run reads nothing and evaluates no
 condition (i1383, i1384): the contract holds the node bindings alone."""
 import dataclasses
@@ -26,8 +27,9 @@ import tomllib
 
 import adapter_cli
 import agent_models
+import langgraph_choices
 import spec_graph
-from plumbing import layout
+from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
 
@@ -101,6 +103,13 @@ def agent_role(binding):
     """The agent role a node binding gives the plugin agent it runs, else None."""
     binding = binding or {}
     return binding.get("role") if binding.get("agent") else None
+
+
+def settled(graph, data):
+    """The graph with each agent node's `agent`, `model` and `effort` settled by the settings file's data `data`: each
+    the node setting's, else its agent role's, else the default (langgraph_choices' `chosen_of`, graphs r87-r94)."""
+    return {**graph, "nodes": [{**n, **langgraph_choices.chosen_of(n, data, plugin_home.HOME)}
+                               if "plugin agent" in (n.get("invokes") or {}) else n for n in graph["nodes"]]}
 
 
 def at(lines, part, key=None):
@@ -201,12 +210,14 @@ def entered(model, operation):
 
 def written(root, operation, home=None):
     """(the compiled graph of the graph declared for `operation` in the specification of the context folder `root`, with its
-    `source`; the gaps `wired` gives), refused as `routed` is. The graph runs in the context folder `home`, by its
-    settings, `root` when none is given: the base checkout, for a graph read from a batch's base revision (batches
-    r456)."""
+    `source`; the gaps `wired` gives), refused as `routed` is. The graph runs in the context folder `home`, its agent
+    nodes settled by its settings (`settled`), `root` when none is given: the base checkout, for a graph read from a
+    batch's base revision (batches r456)."""
     import langgraph_source
     found, unanswered = routed(root, operation)
-    found["source"] = langgraph_source.source(root if home is None else home, found)
+    home = root if home is None else home
+    found = settled(found, agent_models.read(home))
+    found["source"] = langgraph_source.source(home, found)
     return found, unanswered
 
 

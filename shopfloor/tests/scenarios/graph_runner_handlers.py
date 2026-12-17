@@ -43,8 +43,8 @@ def given(step):
 
 @W.local("GivenK_A", "agent tool")
 def effect(step):
-    """`the effect of the agent tool a2 is `read-only``: the tool the scenario's node binding grants, a read-only
-    lookup (r27)."""
+    """`the effect of the agent tool a1 is `read-only``: the tool the scenario's graph node has, a read-only lookup
+    (r41)."""
     if not mine(step):
         return False
     X.world(step).setdefault("effects", {})[step.names[0]] = step.values[0].strip("`")
@@ -53,8 +53,8 @@ def effect(step):
 
 @W.local("GivenK_A", "tool call")
 def call_effect(step):
-    """`the effect of the tool call t1 is `writing``: a call of the read-only tool the node binding grants that writes
-    a file (r28)."""
+    """`the effect of the tool call t1 is `writing``: a call of the read-only tool the graph node has that writes a
+    file (r42)."""
     if not mine(step):
         return False
     X.world(step).setdefault("call effects", {})[step.names[0]] = step.values[0].strip("`")
@@ -123,24 +123,11 @@ def ran_of(w, node, run):
     w["bound"][run] = w["bound"][node]
 
 
-@W.local("ThenK_A", "agent model")
-def variant(step):
-    """`the variant of the agent model a3 is `opus``: the model each agent node run of the graph kept, the agent model
-    bound to it (r30)."""
-    if not mine(step):
-        return False
-    w, want = X.world(step), step.values[0].strip("`")
-    held = [r for r in w["ran"].get("runs") or [] if r.get("model")]
-    assert held and all(r["model"] == want for r in held), (step.text, w["ran"])
-    w["bound"][step.names[0]] = want
-    return None
-
-
 def holds(w, prompt, tool):
-    """`the agent prompt a3 holds the agent tool a2`: the prompt each agent node run of the graph was given names the
-    read-only lookup its binding grants, as one to combine with others in one call; the prompt bound to a3 (r27).
-    `the agent prompt a2 holds the slice rule s1`: it tells the agent to find the place first and read only those
-    lines, never the whole of a long file (r29)."""
+    """`the agent prompt a2 holds the agent tool a1`: the prompt each agent node run was given names the read-only
+    lookup its graph node has, as one to combine with others in one call; the prompt bound to a2 (r41).
+    `the agent prompt a1 holds the slice rule s1`: it tells the agent to find the place first and read only those
+    lines, never the whole of a long file (r43)."""
     said = [a["prompt"] for a in w["asked"]]
     if w["kinds"].get(tool) == "slice rule":
         assert said and all(w["bound"][tool] in s and "find the place" in s for s in said), (w["bound"][tool], said)
