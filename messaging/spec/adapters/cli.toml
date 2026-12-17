@@ -28,6 +28,7 @@ subject = { option = "--subject", example = "subject-1" }
 command = "conversations write"
 requirements = [
   "conversations#r3: When the person writes a message in a conversation, the conversations service shall keep the message in the conversation, return an answer that follows the message and keep the answer.",
+  "questions#r3: While a conversation holds a question whose status is `waiting`, when a participant writes a message in the conversation, the conversations service shall keep an answer to the question that has the participant, keep the date of the answer, set the status of the question to `answered`, set the state of the conversation to `taking-turns` and keep no run on the conversation.",
 ]
 [operations."conversations.write".parameters]
 conversation = { option = "--conversation", example = "conversation-1" }
@@ -114,5 +115,22 @@ requirements = [
 [operations."transactions.list".parameters]
 work = { option = "--work", example = "work-1" }
 
+[operations."questions.ask"]
+command = "questions ask"
+requirements = [
+  "questions#r1: When a node of a run asks a question in a conversation, the questions service shall keep the question in the conversation, keep the question in the run, set the status of the question to `waiting` and set the state of the conversation to `needs-input`.",
+]
+[operations."questions.ask".parameters]
+conversation = { option = "--conversation", example = "conversation-1" }
+question = { option = "--question", example = "question-1" }
+
+[operations."questions.withdraw"]
+command = "questions withdraw"
+requirements = [
+  "questions#r5: While a conversation holds a question whose status is `waiting`, when a node withdraws the question, the questions service shall set the status of the question to `withdrawn` and set the state of the conversation to `taking-turns`.",
+]
+[operations."questions.withdraw".parameters]
+question = { option = "--question", example = "question-1" }
+
 [unexposed]
-operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start", "runs.read"]
+operations = ["mail client service.start", "mail client service.start conversation", "mail client service.write", "mail client service.open", "mail client service.answer", "mail client service.fail", "mail client service.file", "mail client service.list", "mail client service.begin", "mail client service.list folders", "runs.start", "runs.read", "runs.wait", "runs.resume"]
