@@ -61,6 +61,13 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.82 to 0.83
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**A goal run takes a job (0.83.0).** `shop spec order slice --slice <s> --after <earlier>` orders slices, and `shop spec pursue --job <job>` runs every open slice of the job, independent ones at once and later ones once their earlier slices close, delegated.
+
 ## From 0.81 to 0.82
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
