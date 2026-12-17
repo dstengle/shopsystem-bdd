@@ -67,6 +67,10 @@ needs = ["hold-a-conversation-on-one-topic"]
 type = "core"
 serves = ["say-what-i-want-built", "see-where-the-work-stands", "steer-how-the-work-is-done", "decide-what-only-i-can-decide"]
 
+[subdomains."conversations"]
+type = "supporting"
+serves = ["hold-a-conversation-on-one-topic", "talk-to-the-shop"]
+
 [features]
 
 [features.see-the-current-batch]
