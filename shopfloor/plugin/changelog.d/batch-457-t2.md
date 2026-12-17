@@ -1,0 +1,1 @@
+- `shop spec check` no longer warns of an object of the domain model as unnamed (`w_unnamed_object`) when a proper noun entry of the vocabulary means it or a noun of an imported pack names it, so the warning names only objects nothing names (i1699).

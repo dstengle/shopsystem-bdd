@@ -1405,7 +1405,7 @@ a relation of the domain model whose phrase stands for no preposition and that n
 
 ## w_unnamed_object
 
-an object of the domain model that no vocabulary entry whose part of speech is noun means
+an object of the domain model that no noun or proper noun entry of the vocabulary and no imported pack's noun means
 
 - Purpose: Each object of the domain model has a noun a line can call it by, so no object is left that the vocabulary does not say.
 - Since: i1682
@@ -1415,7 +1415,7 @@ an object of the domain model that no vocabulary entry whose part of speech is n
 - Fails on:
 
   ```prolog
-  unnamed_object("shelf","spec/modules/notes.md: the object shelf of the domain model has no noun entry in the vocabulary").
+  unnamed_object("shelf","spec/modules/notes.md: the object shelf of the domain model has no noun or proper noun entry in the vocabulary and no imported pack's noun names it").
   ```
 
 - Passes on:
