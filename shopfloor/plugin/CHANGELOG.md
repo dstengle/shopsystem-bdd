@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.82 | [0.82.0](#0820-a-contexts-run-asks-its-upstream-contexts-for-what-it-needs-builds-against-what-they-accept-and-integrates-once-they-deliver) |
 | 0.81 | [0.81.0](#0810-slices-of-a-job-run-through-transactions-to-the-context-that-builds-them-the-product-kept-at-the-shops-top-level-and-the-work-structure-drawn-from-the-spec) |
 | 0.80 | [0.80.0](#0800-a-go-ahead-before-a-ready-item-is-built-a-refined-step-before-shaping-and-screens-checked-once) |
 | 0.79 | [0.79.0](#0790-the-graph-runner-alone-drives-a-batch-product-features-with-their-pages-and-spec-logic-that-finds-a-clash-within-one-line) |
@@ -66,7 +67,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.82.0: a context's run asks its upstream contexts for what it needs, builds against what they accept and integrates once they deliver
+
 - A context's run (context.run) now finds the use cases its transaction needs of its upstream contexts in the design-decision (each named there as upstream use case `<use case>` of `<context>`, as the transaction-designer agent now writes them), opens one transaction to each upstream, and reads each until it is delivered before it shapes its own items; a counter from an upstream has the transaction designed again and its upstream use cases opened again, without the person (i1692).
+- A context's run no longer waits for its upstream contexts to deliver before it builds: once an upstream accepts a transaction, the run stubs that upstream's port with a test double drawn from the accepted contract and shapes its own items; once every upstream delivers, it integrates against the real upstreams before delivering its own transaction, and a failed integration records a defect on the delivered item it names and has a new item remedy it, serving the same transaction, with no delivered item reopened (context-runs r28-r39, i1693).
 - `shop work batch done` refuses a task while the specification of its workspace violates a rule (`shop spec check`'s violations), naming each rule and the violation detail, so a graph node left unbound is caught at the task and not at submit; `shop work batch review`'s refusal of a violated rule gives the violation detail in its reason too, not the rule's code alone (i1706).
 - `shop work batch start` no longer sends a ready item back to `shaped` when the scenario of one of its new lines already passes on the lay and that line belongs to a graph (its group has a `graph:` line): the graph is compiled from its lines, so laying the line builds it. The line is taken out of `unbuilt:` in the lay commit, the opening names it as built by the lay, and the item stays in the batch. A line that belongs to no graph is still sent back, as before (i1708).
 

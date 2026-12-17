@@ -61,6 +61,13 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.81 to 0.82
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**A task is not done while its spec has a violation (0.82.0).** `shop work batch done` now runs `shop spec check` on the task's workspace and refuses naming each violation and its detail; a batch submit's refusal names the detail too.
+
 ## From 0.80 to 0.81
 
 **One upgrade step, in a shop of several bounded contexts.** Move a context's `.shop/product/product.toml` to the
