@@ -4487,28 +4487,6 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     request(e5, specification.apply, subject: x9, object: x1, to: x14)
 ```
 
-## r500
-From: i1706 r500.
-
-```reading
-While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule, if a session finishes the task, then the batches service shall refuse the request and name the rule and the violation detail of the violation.
-shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: item, x3: workspace, x4: specification, x5: violation, x6: rule]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x3, x1)
-    of(x4, x3)
-    of(x5, x6)
-    in(x5, x4)
-  if [x7: session]
-    request(e1, batches.finish, subject: x7, object: x1)
-  response [x10: violation detail]
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x6)
-    of(x10, x5)
-    name(e4, subject: x8, object: x10)
-```
-
 ## r501
 Retires: r446. From: i1708 r501.
 
@@ -4558,4 +4536,50 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     initiates(e2, subject: x11, progress(x3) = `built`)
     name(e3, subject: x11, object: x3)
+```
+
+## r504
+From: i1709 r504.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `specification violating a rule` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "specification violating a rule")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```
+
+## r505
+Retires: r500. From: i1709 r505.
+
+```reading
+While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `specification violating a rule` (parameter)]
+  while [x1: task, x2: item, x3: workspace, x4: specification, x5: violation, x6: rule]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    of(x4, x3)
+    of(x5, x6)
+    in(x5, x4)
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response [x10: violation detail]
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    of(x10, x5)
+    name(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x11)
 ```

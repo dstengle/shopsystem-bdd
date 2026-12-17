@@ -2739,3 +2739,23 @@ shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded
     in(x2, x1)
     return(e3, subject: x5, object: x1)
 ```
+
+## r175
+From: i1709 r175.
+
+```reading
+While an item is `shaped` and the specification of the item holds a violation of a rule, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
+shall [x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: specification, x3: violation, x4: rule]
+    status(x1) = `shaped`
+    of(x2, x1)
+    of(x3, x4)
+    in(x3, x2)
+  if
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response [x8: violation detail]
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+    of(x8, x3)
+    name(e4, subject: x6, object: x8)
+```

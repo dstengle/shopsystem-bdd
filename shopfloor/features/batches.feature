@@ -3501,27 +3501,6 @@ Feature: Batches
     And the batches service applies the item i1 to the specification s1
     And the workspace w1 has the specification s1
 
-  @g500 @r500
-  Scenario: A finish whose workspace specification holds a violation is refused, naming the rule and the violation detail
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a specification s1
-    And the workspace w1 has the specification s1
-    And a violation v1
-    And a rule r1
-    And the rule r1 has the violation v1
-    And the specification s1 holds the violation v1
-    And a session s2
-    When the session s2 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the rule r1
-    And the batches service names the violation detail v2
-    And the violation v1 has the violation detail v2
-
   @g501 @r501
   Scenario: A ready item whose new line of no graph has a scenario that passes on the lay is reopened
     Given an item i1
@@ -3566,3 +3545,40 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service sets the progress of the requirement r1 to `built`
     And the batches service names the requirement r1
+
+  @g504 @r504
+  Scenario: A task whose finish is refused for a specification violating a rule, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `specification violating a rule` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g505 @r505
+  Scenario: A finish whose workspace specification holds a violation is refused, naming the rule, the violation detail and the specification violating a rule reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a specification s1
+    And the workspace w1 has the specification s1
+    And a violation v1
+    And a rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the rule r1
+    And the batches service names the violation detail v2
+    And the violation v1 has the violation detail v2
+    And the batches service names `specification violating a rule`
