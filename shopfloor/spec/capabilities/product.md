@@ -383,3 +383,11 @@ graph: product.run
 graph: product.run
 - [r161] If the designers service fails the request to design a slice, then the product service shall refuse the request to run the slice and name the slice.
 
+### [g162] An involved slice run puts the behaviour of its entry use case to the person in a conversation
+graph: product.run
+- [r162] While a slice is `involved`, when the product service runs the slice, the product service shall ask the person about the slice.
+
+### [g163] A slice whose entry use case the person has answered opens a transaction for its use case name to the bounded context that holds it
+graph: product.run
+- [r163] When the questions service completes the request to ask the person about a slice, the product service shall open a transaction for the slice with the use case name of the slice and the bounded context of the slice.
+
