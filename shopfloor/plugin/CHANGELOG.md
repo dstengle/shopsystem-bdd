@@ -10,7 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
-| 0.83 | [0.83.0](#0830-a-jobs-goal-run-a-slice-checked-end-to-end-before-it-closes-and-rework-slices-declared-when-a-decision-is-superseded) |
+| 0.83 | [0.83.1](#0831-a-tasks-spec-violation-sent-back-to-its-implementer-and-an-item-not-readied-while-its-laid-spec-violates-a-rule) · [0.83.0](#0830-a-jobs-goal-run-a-slice-checked-end-to-end-before-it-closes-and-rework-slices-declared-when-a-decision-is-superseded) |
 | 0.82 | [0.82.0](#0820-a-contexts-run-asks-its-upstream-contexts-for-what-it-needs-builds-against-what-they-accept-and-integrates-once-they-deliver) |
 | 0.81 | [0.81.0](#0810-slices-of-a-job-run-through-transactions-to-the-context-that-builds-them-the-product-kept-at-the-shops-top-level-and-the-work-structure-drawn-from-the-spec) |
 | 0.80 | [0.80.0](#0800-a-go-ahead-before-a-ready-item-is-built-a-refined-step-before-shaping-and-screens-checked-once) |
@@ -67,6 +67,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.83.1: a task's spec violation sent back to its implementer, and an item not readied while its laid spec violates a rule
 
 - `shop work batch done` refuses a task whose workspace specification violates a rule with the `specification violating a rule` reason, and `shop work batch run` routes that refusal back to the task's implementer to repair (at most twice in a row) instead of ending the run; `shop work ready` refuses an item whose specification with its lines laid in holds any new violation of a rule, naming the rule and the violation detail even where the violation names none of the item's groups, requirements or model lines (i1709).
 
