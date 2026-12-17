@@ -142,3 +142,4 @@ module: conversations
 - **search** (verb, action) → operation threads.search. Forms: searches, searched. Frame: <actor> searches the threads.
 - **read** (verb, action) → operation threads.read. Forms: reads, read. Frame: <actor> reads <conversation>.
 - **contain** (verb, state) → relation message.contains. Forms: contains, contained. Frame: <message> contains <phrase>.
+- **agent run** (noun) → object agent run. One fresh run of an agent program that answers one message of a conversation and is never resumed or held for another message.
