@@ -26,13 +26,14 @@ OWN = {"tag": {"test_a_note_without_a_tag_is_refused"},
        "retention": {"test_the_node_asks_a_question"}}
 # the harder tasks, held by test_hard_checks.py
 HARD = {"clear", "rename", "append", "remove-twice", "list-twenty", "urgent", "sort"}
+CACHE = "__pycache__"   # Python's cache folders, which a run of the hidden checks leaves: never a task's
 
 
 @pytest.fixture
 def worktree(tmp_path):
     """A copy of the sample, committed: what an attempt's worktree is before its agent starts."""
     made = tmp_path / "worktree"
-    shutil.copytree(EVALS / "sample", made)
+    shutil.copytree(EVALS / "sample", made, ignore=shutil.ignore_patterns(CACHE))
     git(made, "init", "-q")
     git(made, "add", "-A")
     git(made, "-c", "user.name=The Writer", "-c", "user.email=writer@example.org", "commit", "-q", "-m", "The notes tool")
@@ -52,7 +53,7 @@ def failed(name, worktree, reply=BUILT):
 
 
 def test_every_task_has_its_check():
-    units = {p.name: prepare.task(EVALS, p.name).unit for p in (EVALS / "tasks").iterdir()}
+    units = {p.name: prepare.task(EVALS, p.name).unit for p in (EVALS / "tasks").iterdir() if p.name != CACHE}
     assert not [n for n in units if not (CHECKS / n).is_dir()]     # of every unit: a result names its git tree
     assert {n for n, unit in units.items() if unit == "node"} == set(OWN) | HARD
     assert {n for n in OWN if prepare.task(EVALS, n).question_due} == {"retention"}
@@ -69,7 +70,7 @@ def test_a_check_fails_on_the_sample(name, worktree):
 
 @pytest.mark.parametrize("name", ["tag", "title", "restore"])
 def test_a_check_passes_on_the_reference_solution(name, worktree):
-    shutil.copytree(CHECKS / name / "reference", worktree, dirs_exist_ok=True)
+    shutil.copytree(CHECKS / name / "reference", worktree, dirs_exist_ok=True, ignore=shutil.ignore_patterns(CACHE))
     assert failed(name, worktree) == set()
 
 
