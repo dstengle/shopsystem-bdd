@@ -1198,15 +1198,6 @@ Feature: Product
     Then the product service does not keep a slice
     And the product service names the design-decision d2
 
-  @g151 @r151
-  Scenario: A slice the person marks with no mode is marked, delegated and run
-    Given a slice s1
-    When the person marks the slice s1 without a mode
-    Then the product service sets the mark of the slice s1 to `marked`
-    And the product service sets the mode of the slice s1 to `delegated`
-    And the product service runs the slice s1
-    And the product service completes this request
-
   @g152 @r152
   Scenario: A slice the person marks involved is marked, involved and run
     Given a slice s1
@@ -1215,39 +1206,6 @@ Feature: Product
     And the product service sets the mode of the slice s1 to `involved`
     And the product service runs the slice s1
     And the product service completes this request
-
-  @g153 @r153
-  Scenario: A goal run with no mode runs delegated, every open slice of its job with no open earlier slice run at once
-    Given a job j1
-    And a slice s1
-    And the job j1 has the slice s1
-    And the status of the slice s1 is `open`
-    And a slice s2
-    And the job j1 has the slice s2
-    And the status of the slice s2 is `open`
-    And a slice s3
-    And the job j1 has the slice s3
-    And the status of the slice s3 is `closed`
-    And a slice s4
-    And the job j1 has the slice s4
-    And the status of the slice s4 is `open`
-    And the slice s4 waits for no earlier slice
-    And a slice s5
-    And the job j1 has the slice s5
-    And the status of the slice s5 is `open`
-    And the slice s5 waits for no earlier slice
-    And a slice s6
-    And the job j1 has the slice s6
-    And the slice s6 waits for no earlier slice
-    And the status of the slice s6 is `closed`
-    When the person pursues the job j1 without a mode
-    Then the product service sets the mode of the job j1 to `delegated`
-    And the product service sets the mode of the slice s1 to `delegated`
-    And the product service sets the mode of the slice s2 to `delegated`
-    And the product service does not set the mode of the slice s3 to `delegated`
-    And the product service runs the slice s4
-    And the product service runs the slice s5
-    And the product service does not run the slice s6
 
   @g154 @r154
   Scenario: A goal run chosen involved runs involved, every open slice of its job with no open earlier slice run at once
@@ -1376,6 +1334,81 @@ Feature: Product
     And the slice s1 has the use case name u1
     And the slice s1 has the bounded context b1
     And the product service opens the transaction t1 with the use case name u1 and the bounded context b1
+
+  @g164 @r164
+  Scenario: A goal run with no mode runs involved, every open slice of its job with no open earlier slice run at once
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And a slice s3
+    And the job j1 has the slice s3
+    And the status of the slice s3 is `closed`
+    And a slice s4
+    And the job j1 has the slice s4
+    And the status of the slice s4 is `open`
+    And the slice s4 waits for no earlier slice
+    And a slice s5
+    And the job j1 has the slice s5
+    And the status of the slice s5 is `open`
+    And the slice s5 waits for no earlier slice
+    And a slice s6
+    And the job j1 has the slice s6
+    And the slice s6 waits for no earlier slice
+    And the status of the slice s6 is `closed`
+    When the person pursues the job j1 without a mode
+    Then the product service sets the mode of the job j1 to `involved`
+    And the product service sets the mode of the slice s1 to `involved`
+    And the product service sets the mode of the slice s2 to `involved`
+    And the product service does not set the mode of the slice s3 to `involved`
+    And the product service runs the slice s4
+    And the product service runs the slice s5
+    And the product service does not run the slice s6
+
+  @g165 @r165
+  Scenario: A goal run chosen delegated runs delegated, every open slice of its job with no open earlier slice run at once
+    Given a job j1
+    And a slice s1
+    And the job j1 has the slice s1
+    And the status of the slice s1 is `open`
+    And a slice s2
+    And the job j1 has the slice s2
+    And the status of the slice s2 is `open`
+    And a slice s3
+    And the job j1 has the slice s3
+    And the status of the slice s3 is `closed`
+    And a slice s4
+    And the job j1 has the slice s4
+    And the status of the slice s4 is `open`
+    And the slice s4 waits for no earlier slice
+    And a slice s5
+    And the job j1 has the slice s5
+    And the status of the slice s5 is `open`
+    And the slice s5 waits for no earlier slice
+    And a slice s6
+    And the job j1 has the slice s6
+    And the slice s6 waits for no earlier slice
+    And the status of the slice s6 is `closed`
+    When the person pursues the job j1 with the mode `delegated`
+    Then the product service sets the mode of the job j1 to `delegated`
+    And the product service sets the mode of the slice s1 to `delegated`
+    And the product service sets the mode of the slice s2 to `delegated`
+    And the product service does not set the mode of the slice s3 to `delegated`
+    And the product service runs the slice s4
+    And the product service runs the slice s5
+    And the product service does not run the slice s6
+
+  @g166 @r166
+  Scenario: A slice the person marks with no mode is marked, involved and run
+    Given a slice s1
+    When the person marks the slice s1 without a mode
+    Then the product service sets the mark of the slice s1 to `marked`
+    And the product service sets the mode of the slice s1 to `involved`
+    And the product service runs the slice s1
+    And the product service completes this request
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form

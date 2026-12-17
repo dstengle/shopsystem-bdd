@@ -1,9 +1,10 @@
 """`spec order slice --slice <slice> --after <earlier slice>` and `spec pursue --job <job> [--mode involved|delegated]`
-(i1696, i1694, product r142-r147, r153, r154; decision 0219): the product service's order slice, product_slice's
-`order_slice`, which product_use_case's `change` loads the product for and keeps, the earlier slice printed; and its
-pursue, the goal run of the job (product_pursue), the job and each open slice of it set to the mode given, `delegated`
-without one, then a slice run for each open slice of the job, those that wait for no earlier slice at once, each step printed, ending
-done once no slice of the job is open, else refused naming each slice whose run ended open."""
+(i1696, i1694, i1717, product r142-r147, r154, r164, r165; decisions 0219, 0220): the product service's order slice,
+product_slice's `order_slice`, which product_use_case's `change` loads the product for and keeps, the earlier slice
+printed; and its pursue, the goal run of the job (product_pursue), the job and each open slice of it set to the mode
+given, `involved` without one, then a slice run for each open slice of the job, those that wait for no earlier slice
+at once, each step printed, ending done once no slice of the job is open, else refused naming each slice whose run
+ended open."""
 import product_pursue
 import product_slice
 from product_use_case import change
@@ -32,7 +33,7 @@ def add_parsers(sub):
                                        "earlier slice at once, until no slice of it is open"))
     p.add_argument("--job", required=True, help="the job's id")
     p.add_argument("--mode", choices=("involved", "delegated"),
-                   help="whether the goal run and each open slice of the job is involved or delegated (delegated by "
+                   help="whether the goal run and each open slice of the job is involved or delegated (involved by "
                         "default)")
 
 
