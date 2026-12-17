@@ -597,8 +597,7 @@ requirements = [
   "items#r28: While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the backlog service shall return the item and name the note.",
   "items#r111: While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.",
   "items#r125: While an item belongs to a capability, when the person lists the backlog, the backlog service shall return the item and the capability that the item belongs to.",
-  "items#r142: While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.",
-  "items#r143: While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.",
+  "items#r174: While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.",
 ]
 
 [operations."drafting.draft"]
@@ -1027,18 +1026,18 @@ requirements = [
   "batches#r450: While an item is `ready` and the item meets the readiness bar and the item holds no requirement that retires no requirement id and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.",
   "batches#r467: While `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.",
   "batches#r468: While `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner` and name `langgraph`, the version of `langgraph` that the plugin pins and the installation of the toolchain.",
-  "batches#r478: While an item is `ready` and the go-ahead of the item is `withheld` and the item moves forward no product feature whose mark is `marked`, when the person opens a batch, the batches service shall not allocate the item and name the item.",
-  "batches#r479: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item.",
-  "batches#r480: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.",
-  "batches#r481: While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.",
-  "batches#r482: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens the batch, the batches service shall allocate the item.",
-  "batches#r483: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item.",
-  "batches#r484: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` or the item moves forward a product feature whose mark is `marked`, when the person opens a batch, the batches service shall allocate the item.",
   "batches#r485: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name, when the person opens a batch, the batches service shall keep a workspace of the batch that has a workspace name that holds the context name.",
   "batches#r486: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the context name.",
   "batches#r487: While no context folder that holds this repository has a context name, when the person opens a batch, the batches service shall not keep a workspace of the batch that has a workspace name that holds a context name.",
   "batches#r489: While a dependency file holds a context package and the context package is `missing`, when the person opens a batch, the batches service shall name the context package and the installation of the toolchain.",
   "batches#r490: While a dependency file holds a context package and the context package is `installed`, when the person opens a batch, the batches service shall not name the context package.",
+  "batches#r491: While an item is `ready` and the go-ahead of the item is `withheld`, when the person opens a batch, the batches service shall not allocate the item and name the item.",
+  "batches#r492: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.",
+  "batches#r493: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.",
+  "batches#r494: While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.",
+  "batches#r495: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens the batch, the batches service shall allocate the item.",
+  "batches#r496: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.",
+  "batches#r497: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.",
 ]
 
 [operations."batches.resume"]
@@ -1469,7 +1468,6 @@ requirements = [
   "items#r50: While the status of an item is one of `idea` or `shaped` and the item holds a requirement, when the person splits the item with the requirement, the backlog service shall keep another item that holds the requirement and name the item.",
   "items#r51: While a requirement is in an item and the status of another item is one of `idea` or `shaped`, if the person splits the item with the requirement, then the backlog service shall refuse the request and name the requirement.",
   "items#r52: While the status of an item is not `idea` or `shaped`, if the person splits the item, then the backlog service shall refuse the request and name the item.",
-  "items#r152: While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.",
 ]
 [operations."backlog.split".parameters]
 item = { positional = 1 }
@@ -1905,7 +1903,6 @@ requirements = [
   "product/dependent/product.drop-job/job-needs: If the person drops a need that a job needs, then the product service shall refuse the request and name the job.",
   "product/dependent/product.drop-job/subdomain-serves: While a subdomain serves a job, if the person drops the job, then the product service shall refuse the request and name the subdomain.",
   "product/dependent/product.drop-job/bounded-context-holds: While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.",
-  "product/dependent/product.drop-job/product-feature-serves: While a product feature serves a job, if the person drops the job, then the product service shall refuse the request and name the product feature.",
   "product/presence/product.drop-job: If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.",
 ]
 [operations."product.drop job".parameters]
@@ -1940,6 +1937,7 @@ requirements = [
   "product#r48: When the person drops a bounded context, the product service shall not keep the bounded context in the product and complete the request.",
   "product#r63: If the person drops a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.",
   "product#r95: While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name every job that the bounded context holds.",
+  "product/dependent/product.drop-context/slice-has: While a slice has a bounded context, if the person drops the bounded context, then the product service shall refuse the request and name the slice.",
   "product/presence/product.drop-context: If the person drops a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.",
 ]
 [operations."product.drop context".parameters]
@@ -2484,7 +2482,6 @@ requirements = [
 command = "work epic follow-up"
 requirements = [
   "epics#r32: While an epic holds an item, when a session notes a follow-up from the item, the epics service shall keep the epic that holds the follow-up.",
-  "epics#r42: While an item moves forward a product feature, when a session notes a follow-up from the item, the epics service shall keep the follow-up that moves forward the product feature.",
 ]
 [operations."epics.note follow-up".parameters]
 follow-up = { positional = 1, example = "Fix the bug found while delivering b1" }
@@ -2733,7 +2730,6 @@ requirements = [
   "pages#r51: While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.",
   "pages#r52: When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.",
   "pages#r53: While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.",
-  "pages#r54: While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.",
   "pages#r55: While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.",
   "pages#r56: While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.",
   "pages#r72: While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.",
@@ -2800,80 +2796,18 @@ requirements = [
 [operations."specification.derive".parameters]
 aggregate = { positional = 1, example = "product" }
 
-[operations."product.declare feature"]
-command = "spec feature"
-requirements = [
-  "product#r105: When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.",
-  "product#r106: When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.",
-  "product#r107: While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.",
-  "product/cardinality/product.declare-feature/id: If the person declares a product feature without an id, then the product service shall refuse the request.",
-  "product/reference/product.declare-feature/job: If the person declares a product feature with a job that is not in the product, then the product service shall refuse the request and name the job.",
-  "product/cardinality/product.declare-feature/job: If the person declares a product feature without a job, then the product service shall refuse the request.",
-]
-[operations."product.declare feature".parameters]
-id = { positional = 1, example = "f1" }
-job = { option = "--job", repeat = true, example = "j1" }
-"use case name" = { option = "--use-case", repeat = true, example = "product.declare feature" }
-"query name" = { option = "--query", repeat = true, example = "backlog.list" }
-
-[operations."product.drop feature"]
-command = "spec drop feature"
-requirements = [
-  "product#r108: When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.",
-  "product/presence/product.drop-feature: If the person drops a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
-]
-[operations."product.drop feature".parameters]
-"product feature" = { positional = 1, example = "f1" }
-
-[operations."backlog.place feature"]
-command = "work feature"
-requirements = [
-  "items#r139: When the person places an item under a product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.",
-  "items#r140: If the person places an item under a product feature that is not in the product, then the backlog service shall refuse the request and name the product feature.",
-  "items#r141: While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.",
-]
-[operations."backlog.place feature".parameters]
-item = { positional = 1, example = "item-1" }
-"product feature" = { option = "--under", example = "f1" }
-
-[operations."product.show feature"]
-command = "spec show feature"
-requirements = [
-  "product#r109: When the person shows a product feature, the product service shall return the product feature, every item that moves forward the product feature, the status of every item that moves forward the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.",
-  "product#r110: If the person shows a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
-]
-[operations."product.show feature".parameters]
-"product feature" = { positional = 1, example = "f1" }
-
 [operations."pages.open work page"]
 command = "work open"
-cli-only = { options = ["--feature"] }
 requirements = [
   "pages#r57: While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.",
   "pages#r58: While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.",
   "pages#r59: While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.",
-  "pages#r60: While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.",
   "pages#r61: While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.",
   "pages#r62: While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.",
-  "pages#r63: While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.",
-  "pages#r64: While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward a product feature, when the person opens the work page, the pages service shall return the item, the epic that holds the item and the product feature that the item moves forward.",
-  "pages#r65: While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward no product feature, when the person opens the work page, the pages service shall return the item and the epic that holds the item.",
+  "pages#r80: While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person opens the work page, the pages service shall return the item and the epic that holds the item.",
 ]
 [operations."pages.open work page".parameters]
 "work page" = { option = "--work", flag = true }
-
-[operations."pages.open feature page"]
-command = "work open"
-requirements = [
-  "pages#r66: When the person opens a product feature, the pages service shall return the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.",
-  "pages#r67: While a product feature serves a job and the job has a job statement, when the person opens the product feature, the pages service shall return the job and the job statement of the job.",
-  "pages#r68: While a product feature has a query name, when the person opens the product feature, the pages service shall return the query name.",
-  "pages#r69: While an item moves forward a product feature, when the person opens the product feature, the pages service shall return a link for the item, the title of the item and the status of the item.",
-  "pages#r70: If the person opens a product feature that is not in the product, then the pages service shall refuse the request and name the product feature.",
-  "pages#r71: While a product feature has a use case name, when the person opens the product feature, the pages service shall return the use case name.",
-]
-[operations."pages.open feature page".parameters]
-"product feature" = { option = "--feature", example = "f1" }
 
 [operations."backlog.describe"]
 command = "work describe"
@@ -2907,24 +2841,6 @@ requirements = [
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }
-
-[operations."product.mark"]
-command = "spec mark feature"
-requirements = [
-  "product#r111: When the person marks a product feature, the product service shall set the mark of the product feature to `marked` and complete the request.",
-  "product#r112: If the person marks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
-]
-[operations."product.mark".parameters]
-"product feature" = { positional = 1, example = "f1" }
-
-[operations."product.unmark"]
-command = "spec unmark feature"
-requirements = [
-  "product#r113: While a product feature is `marked`, when the person unmarks the product feature, the product service shall set the mark of the product feature to `unmarked` and complete the request.",
-  "product#r114: If the person unmarks a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
-]
-[operations."product.unmark".parameters]
-"product feature" = { positional = 1, example = "f1" }
 
 [operations."backlog.give go-ahead"]
 command = "work go-ahead"
@@ -3020,3 +2936,37 @@ requirements = [
 [operations."drafting.remove operation".parameters]
 item = { positional = 1 }
 operation = { option = "--drop-adapter" }
+
+[operations."product.declare slice"]
+command = "spec slice"
+requirements = [
+  "product#r122: When the person declares a slice with an id and a job and a use case name and a bounded context, the product service shall keep the slice in the product, keep the slice of the job, set the mark of the slice to `unmarked` and complete the request.",
+  "product#r123: If the person declares a slice with a job that is not in the product, then the product service shall refuse the request and name the job.",
+  "product/cardinality/product.declare-slice/id: If the person declares a slice without an id, then the product service shall refuse the request.",
+  "product/cardinality/product.declare-slice/use-case-name: If the person declares a slice without a use case name, then the product service shall refuse the request.",
+  "product/reference/product.declare-slice/bounded-context: If the person declares a slice with a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.",
+  "product/cardinality/product.declare-slice/bounded-context: If the person declares a slice without a bounded context, then the product service shall refuse the request.",
+]
+[operations."product.declare slice".parameters]
+id = { positional = 1, example = "s1" }
+job = { option = "--job", example = "j1" }
+"use case name" = { option = "--use-case", example = "backlog.idea" }
+"bounded context" = { option = "--context", example = "bounded-context/example.org/notes/notes-cli" }
+
+[operations."product.mark slice"]
+command = "spec mark slice"
+requirements = [
+  "product#r118: When the person marks a slice, the product service shall set the mark of the slice to `marked` and complete the request.",
+  "product#r119: If the person marks a slice that is not in the product, then the product service shall refuse the request and name the slice.",
+]
+[operations."product.mark slice".parameters]
+slice = { positional = 1, example = "s1" }
+
+[operations."product.unmark slice"]
+command = "spec unmark slice"
+requirements = [
+  "product#r120: While a slice is `marked`, when the person unmarks the slice, the product service shall set the mark of the slice to `unmarked` and complete the request.",
+  "product#r121: If the person unmarks a slice that is not in the product, then the product service shall refuse the request and name the slice.",
+]
+[operations."product.unmark slice".parameters]
+slice = { positional = 1, example = "s1" }

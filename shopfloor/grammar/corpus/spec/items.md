@@ -2148,93 +2148,6 @@ shall [x4: agent the person (constant), x5: service the backlog service (constan
         name(e4, subject: x5, object: x7)
 ```
 
-## r139
-From: i1611 r139.
-
-```reading
-When the person places an item under a product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
-shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
-  when [x2: item, x3: product feature]
-    request(e1, backlog.place feature, subject: x1, object: x2, under: x3)
-  response
-    move forward(subject: x2, object: x3)
-    keep(e2, subject: x4, object: x2)
-    complete(e3, subject: x4, object: x5)
-```
-
-## r140
-From: i1611 r140.
-
-```reading
-If the person places an item under a product feature that is not in the product, then the backlog service shall refuse the request and name the product feature.
-shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: item, x3: product feature]
-    not
-      in(x3, x4)
-    request(e1, backlog.place feature, subject: x1, object: x2, under: x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
-## r141
-From: i1611 r141.
-
-```reading
-While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
-shall [x3: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: product feature]
-    move forward(subject: x1, object: x2)
-  when [x4: product feature]
-    distinct(x4, x2)
-    request(e1, backlog.place feature, subject: x3, object: x1, under: x4)
-  response
-    move forward(subject: x1, object: x4)
-    keep(e2, subject: x5, object: x1)
-    complete(e3, subject: x5, object: x6)
-```
-
-## r142
-From: i1618 r142.
-
-```reading
-While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.
-shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded context" (indexical), x6: service the backlog service (constant)]
-  while [x1: epic, x2: item, x3: product feature]
-    not
-      status(x2) = `delivered`
-    in(x2, x1)
-    move forward(subject: x2, object: x3)
-  when
-    request(e1, backlog.list, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x2)
-    in(x2, x1)
-    return(e3, subject: x6, object: x1)
-    move forward(subject: x2, object: x3)
-    return(e4, subject: x6, object: x3)
-```
-
-## r143
-From: i1618 r143.
-
-```reading
-While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
-shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded context" (indexical), x6: service the backlog service (constant)]
-  while [x1: epic, x2: item]
-    not
-      status(x2) = `delivered`
-    in(x2, x1)
-    not [x3: product feature]
-      move forward(subject: x2, object: x3)
-  when
-    request(e1, backlog.list, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x2)
-    in(x2, x1)
-    return(e3, subject: x6, object: x1)
-```
-
 ## r144
 Retires: r79. From: i1616 r144.
 
@@ -2381,29 +2294,6 @@ shall [x2: agent the person (constant), x3: service the backlog service (constan
   response
     initiates(e2, subject: x3, go-ahead(x1) = `withheld`)
     complete(e3, subject: x3, object: x4)
-```
-
-## r152
-From: i1632 r152.
-
-```reading
-While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.
-shall [x4: agent the person (constant), x5: service the backlog service (constant)]
-  while [x1: item, x2: requirement, x3: product feature]
-    or
-      case
-        status(x1) = `idea`
-      case
-        status(x1) = `shaped`
-    in(x2, x1)
-    move forward(subject: x1, object: x3)
-  when
-    request(e1, backlog.split, subject: x4, object: x1)
-    param(e1, requirement, x2)
-  response [x6: item]
-    distinct(x6, x1)
-    move forward(subject: x6, object: x3)
-    keep(e2, subject: x5, object: x6)
 ```
 
 ## r153
@@ -2830,4 +2720,22 @@ shall [x6: agent the person (constant), x7: service the backlog service (constan
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x5)
     name(e5, subject: x7, object: x9)
+```
+
+## r174
+Retires: r143. From: i1687 r174.
+
+```reading
+While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
+shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded context" (indexical), x5: service the backlog service (constant)]
+  while [x1: epic, x2: item]
+    not
+      status(x2) = `delivered`
+    in(x2, x1)
+  when
+    request(e1, backlog.list, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x2)
+    in(x2, x1)
+    return(e3, subject: x5, object: x1)
 ```

@@ -863,117 +863,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the id i2
 
-  @g105 @r105
-  Scenario: A product feature declared with an id, a job and a use case name is kept in the product
-    Given a product feature p1
-    And an id i1
-    And a job j1
-    And a use case name u1
-    When the person declares the product feature p1 with the id i1 and the job j1 and the use case name u1
-    Then this product holds the product feature p1
-    And the product service keeps the product feature p1
-    And the product service completes this request
-
-  @g106 @r106
-  Scenario: A product feature declared with an id, a job and a query name is kept in the product
-    Given a product feature p1
-    And an id i1
-    And a job j1
-    And a query name q1
-    When the person declares the product feature p1 with the id i1 and the job j1 and the query name q1
-    Then this product holds the product feature p1
-    And the product service keeps the product feature p1
-    And the product service completes this request
-
-  @g107 @r107
-  Scenario: A product feature declared with neither a use case name nor a query name is refused
-    Given a product feature p1
-    And the product feature p1 has no use case name
-    And the product feature p1 has no query name
-    When the person declares the product feature p1
-    Then the product service refuses this request
-    And the product service names the product feature p1
-
-  @g108 @r108
-  Scenario: A product feature is dropped from the product
-    Given a product feature p1
-    When the person drops the product feature p1
-    Then this product does not hold the product feature p1
-    And the product service does not keep the product feature p1
-    And the product service completes this request
-
-  @g109 @r109
-  Scenario: A product feature is shown with the items placed under it, each with its status, and its progress
-    Given a product feature p1
-    And an item i1
-    And the item i1 moves forward the product feature p1
-    And an item i2
-    And the item i2 moves forward the product feature p1
-    And an item i3
-    And the item i3 does not move forward the product feature p1
-    And an item i4
-    And the item i4 moves forward the product feature p1
-    And an item i5
-    And the item i5 moves forward the product feature p1
-    And an item i6
-    And the item i6 moves forward the product feature p1
-    And an item i7
-    And the item i7 moves forward the product feature p1
-    And an item i8
-    And the item i8 moves forward the product feature p1
-    And the status of the item i8 is `delivered`
-    And an item i9
-    And the item i9 moves forward the product feature p1
-    And the status of the item i9 is `delivered`
-    When the person shows the product feature p1
-    Then the product service returns the product feature p1
-    And the product service returns the item i1
-    And the product service returns the item i2
-    And the product service does not return the item i3
-    And the product service returns the status of the item i4
-    And the product service returns the status of the item i5
-    And the product service returns the number of items that move forward the product feature p1
-    And the product service returns the number of items that move forward the product feature p1 whose status is `delivered`
-
-  @g110 @r110
-  Scenario: A product feature the product does not hold is refused when shown
-    Given a product feature p1
-    And this product does not hold the product feature p1
-    When the person shows the product feature p1
-    Then the product service refuses this request
-    And the product service names the product feature p1
-
-  @g111 @r111
-  Scenario: A product feature marked for implementation is marked
-    Given a product feature p1
-    When the person marks the product feature p1
-    Then the product service sets the mark of the product feature p1 to `marked`
-    And the product service completes this request
-
-  @g112 @r112
-  Scenario: A product feature the product does not hold is refused when marked
-    Given a product feature p1
-    And this product does not hold the product feature p1
-    When the person marks the product feature p1
-    Then the product service refuses this request
-    And the product service names the product feature p1
-
-  @g113 @r113
-  Scenario: A marked product feature unmarked is unmarked
-    Given a product feature p1
-    And the mark of the product feature p1 is `marked`
-    When the person unmarks the product feature p1
-    Then the product service sets the mark of the product feature p1 to `unmarked`
-    And the product service completes this request
-
-  @g114 @r114
-  Scenario: A product feature the product does not hold is refused when unmarked
-    Given a product feature p1
-    And this product does not hold the product feature p1
-    When the person unmarks the product feature p1
-    Then the product service refuses this request
-    And the product service names the product feature p1
-
   @g115 @r115
   Scenario: A product declared from a project folder of a shop is kept in the product file at the shop's top level
     Given a session s1
@@ -1012,6 +901,61 @@ Feature: Product
     Then the bounded context b1 holds the job j1
     And the product service keeps the job j1
     And the product service completes this request
+
+  @g118 @r118
+  Scenario: A slice the person marks is marked for building
+    Given a slice s1
+    When the person marks the slice s1
+    Then the product service sets the mark of the slice s1 to `marked`
+    And the product service completes this request
+
+  @g119 @r119
+  Scenario: A slice the product does not hold is refused when marked
+    Given a slice s1
+    And this product does not hold the slice s1
+    When the person marks the slice s1
+    Then the product service refuses this request
+    And the product service names the slice s1
+
+  @g120 @r120
+  Scenario: A marked slice the person unmarks is unmarked
+    Given a slice s1
+    And the mark of the slice s1 is `marked`
+    When the person unmarks the slice s1
+    Then the product service sets the mark of the slice s1 to `unmarked`
+    And the product service completes this request
+
+  @g121 @r121
+  Scenario: A slice the product does not hold is refused when unmarked
+    Given a slice s1
+    And this product does not hold the slice s1
+    When the person unmarks the slice s1
+    Then the product service refuses this request
+    And the product service names the slice s1
+
+  @g122 @r122
+  Scenario: A slice is declared under a job with its id, the name of its entry use case and the bounded context that holds it, unmarked
+    Given a slice s1
+    And an id i1
+    And a job j1
+    And a use case name u1
+    And a bounded context b1
+    When the person declares the slice s1 with the id i1 and the job j1 and the use case name u1 and the bounded context b1
+    Then this product holds the slice s1
+    And the product service keeps the slice s1
+    And the product service keeps the slice s2
+    And the job j1 has the slice s2
+    And the product service sets the mark of the slice s2 to `unmarked`
+    And the product service completes this request
+
+  @g123 @r123
+  Scenario: A slice declared under a job the product does not hold is refused
+    Given a job j1
+    And this product does not hold the job j1
+    And a slice s1
+    When the person declares the slice s1 with the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
@@ -1119,15 +1063,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the bounded context b1
 
-  @product/dependent/product.drop-job/product-feature-serves
-  Scenario: Refused while a product feature serves a job, if the person drops the job
-    Given a product feature p1
-    And a job j1
-    And the product feature p1 serves the job j1
-    When the person drops the job j1
-    Then the product service refuses this request
-    And the product service names the product feature p1
-
   @product/presence/product.drop-job
   Scenario: Refused when the person drops a job that is not in the product
     Given a job j1
@@ -1204,6 +1139,15 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the subdomain s1
 
+  @product/dependent/product.drop-context/slice-has
+  Scenario: Refused while a slice has a bounded context, if the person drops the bounded context
+    Given a bounded context b1
+    And a slice s1
+    And the slice s1 has the bounded context b1
+    When the person drops the bounded context b1
+    Then the product service refuses this request
+    And the product service names the slice s1
+
   @product/presence/product.drop-context
   Scenario: Refused when the person drops a bounded context that is not in the product
     Given a bounded context b1
@@ -1212,31 +1156,29 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the bounded context b1
 
-  @product/cardinality/product.declare-feature/id
-  Scenario: Refused when the person declares a product feature without an id
-    Given a product feature p1
-    When the person declares the product feature p1 without an id
+  @product/cardinality/product.declare-slice/id
+  Scenario: Refused when the person declares a slice without an id
+    Given a slice s1
+    When the person declares the slice s1 without an id
     Then the product service refuses this request
 
-  @product/reference/product.declare-feature/job
-  Scenario: Refused when the person declares a product feature with a job that is not in the product
-    Given a job j1
-    And this product does not hold the job j1
-    And a product feature p1
-    When the person declares the product feature p1 with the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
-
-  @product/cardinality/product.declare-feature/job
-  Scenario: Refused when the person declares a product feature without a job
-    Given a product feature p1
-    When the person declares the product feature p1 without a job
+  @product/cardinality/product.declare-slice/use-case-name
+  Scenario: Refused when the person declares a slice without a use case name
+    Given a slice s1
+    When the person declares the slice s1 without a use case name
     Then the product service refuses this request
 
-  @product/presence/product.drop-feature
-  Scenario: Refused when the person drops a product feature that is not in the product
-    Given a product feature p1
-    And this product does not hold the product feature p1
-    When the person drops the product feature p1
+  @product/reference/product.declare-slice/bounded-context
+  Scenario: Refused when the person declares a slice with a bounded context that is not in the product
+    Given a bounded context b1
+    And this product does not hold the bounded context b1
+    And a slice s1
+    When the person declares the slice s1 with the bounded context b1
     Then the product service refuses this request
-    And the product service names the product feature p1
+    And the product service names the bounded context b1
+
+  @product/cardinality/product.declare-slice/bounded-context
+  Scenario: Refused when the person declares a slice without a bounded context
+    Given a slice s1
+    When the person declares the slice s1 without a bounded context
+    Then the product service refuses this request

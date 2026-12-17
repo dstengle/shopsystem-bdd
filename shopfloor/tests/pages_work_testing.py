@@ -35,8 +35,8 @@ def write(root, open=True, more=None):
         more(root)
     lay = layout.default(root)
     if open:
-        for name, (status, feature, questions) in B.ITEMS.items():
-            B.item(root, name, status, feature, questions)
+        for name, (status, questions) in B.ITEMS.items():
+            B.item(root, name, status, questions)
         for name, (status, names) in B.BATCHES.items():
             B.batch(root, name, status, names)
     else:

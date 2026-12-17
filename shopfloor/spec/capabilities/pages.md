@@ -7,8 +7,7 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44]
-unbuilt: []
+retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65]
 ---
 
 # Pages
@@ -161,9 +160,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g53] The page of a batch links each of its items with its title and its status
 - [r53] While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.
 
-### [g54] The page of a batch gives, beside each item, the product feature the item moves forward
-- [r54] While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.
-
 ### [g55] The page of a batch gives each item that waits on the person with its question
 - [r55] While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.
 
@@ -176,9 +172,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g59] The work page links each item of the batch being built with its title and its status
 - [r59] While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.
 
-### [g60] The work page gives, beside each item of the batch being built, the product feature it moves forward
-- [r60] While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.
-
 ### [g61] The work page links each of the last three merged batches
 - [r61] While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.
 
@@ -187,33 +180,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g57] The work page of a shop with no open batch says that no batch is being built
 - [r57] While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
-
-### [g64] The work page gives each item of a started epic still to deliver under its epic and the product feature it moves forward
-- [r64] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward a product feature, when the person opens the work page, the pages service shall return the item, the epic that holds the item and the product feature that the item moves forward.
-
-### [g65] The work page gives each item of a started epic still to deliver that moves no product feature forward together under its epic alone
-- [r65] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward no product feature, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
-
-### [g63] The work page links, under each started epic, each product feature an item of the epic moves forward, with how many items it has, how many are delivered and how many are in a batch
-- [r63] While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.
-
-### [g66] The page of a product feature gives its progress, its delivered items of all its items
-- [r66] When the person opens a product feature, the pages service shall return the product feature, the number of items that move forward the product feature and the number of items that move forward the product feature whose status is `delivered`.
-
-### [g67] The page of a product feature gives each job it serves with the job statement
-- [r67] While a product feature serves a job and the job has a job statement, when the person opens the product feature, the pages service shall return the job and the job statement of the job.
-
-### [g68] The page of a product feature gives each query it is made of by name
-- [r68] While a product feature has a query name, when the person opens the product feature, the pages service shall return the query name.
-
-### [g69] The page of a product feature links each item that moves it forward with its title and its status
-- [r69] While an item moves forward a product feature, when the person opens the product feature, the pages service shall return a link for the item, the title of the item and the status of the item.
-
-### [g70] A product feature the product does not hold has no page
-- [r70] If the person opens a product feature that is not in the product, then the pages service shall refuse the request and name the product feature.
-
-### [g71] The page of a product feature gives each use case it is made of by name
-- [r71] While a product feature has a use case name, when the person opens the product feature, the pages service shall return the use case name.
 
 ### [g72] A page shows each item that has a plain title by its plain title
 - [r72] While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.
@@ -238,4 +204,7 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g79] The page of an item links each quote that a range or a list of quotes in the item names
 - [r79] While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.
+
+### [g80] The work page gives each item of a started epic still to deliver under its epic
+- [r80] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
 

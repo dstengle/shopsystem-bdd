@@ -109,9 +109,8 @@ def tables(root):
     if not items:
         return "the backlog is empty\n"
     by_name, holding = {i.name: i for i in items}, backlog_upcoming.epic_of(root)
-    # a capability, epic or feature column once an item has one (items r125, r142)
-    extra = {"capability": lambda i: i.capability, "epic": lambda i: getattr(holding.get(i.name), "name", None),
-             "feature": lambda i: i.feature}
+    # a capability or epic column once an item has one (items r125, r174)
+    extra = {"capability": lambda i: i.capability, "epic": lambda i: getattr(holding.get(i.name), "name", None)}
     extra = {k: f for k, f in extra.items() if any(f(i) for i in items)}
     columns = COLUMNS[:3] + tuple(extra) + COLUMNS[3:]
     out = []
@@ -133,10 +132,10 @@ def as_json(root):
     items = backlog_items.items(root)
     by_name, holding = {i.name: i for i in items}, backlog_upcoming.epic_of(root)
     rows = [row_json(item, by_name, n, root) for _, its in ordered(items) for n, item in enumerate(its, 1)]
-    for row in rows:     # the epic that holds the item (items r142)
+    for row in rows:     # the epic that holds the item (items r174)
         row.update({"epic": holding[row["id"]].name} if row["id"] in holding else {})
     upcoming = backlog_upcoming.as_json(root, [i for _, its in ordered(items) for i in its])
-    return {"items": rows, **({"upcoming": upcoming} if upcoming else {})}     # once an epic holds an item (r142)
+    return {"items": rows, **({"upcoming": upcoming} if upcoming else {})}     # once an epic holds an item (r174)
 
 
 def show(args):

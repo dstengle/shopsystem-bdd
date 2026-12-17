@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: service epics
 language: codified-2
-retired: [g34, r34]
+retired: [g34, r34, g42, r42]
 ---
 
 # Epics
@@ -129,9 +129,6 @@ The epics the person states: each a goal with a finish in the person's words, th
 
 ### [g41] The clusters give each idea with the capability it belongs to
 - [r41] While an item whose status is `idea` that is in no epic belongs to a capability, when a session shows the clusters, the epics service shall return the item and the capability that the item belongs to.
-
-### [g42] A follow-up of an item moves forward the product feature the item moves forward
-- [r42] While an item moves forward a product feature, when a session notes a follow-up from the item, the epics service shall keep the follow-up that moves forward the product feature.
 
 ### [g46] The flow names an idea of a started epic with no question on it to refine
 - [r46] While an epic whose status is `started` holds an item whose status is `idea` and no question on the item exists, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `refine item`.

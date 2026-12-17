@@ -1942,62 +1942,6 @@ Feature: Items
     And the backlog service names the requirement r4
     And the backlog service does not name the requirement r5
 
-  @g139 @r139
-  Scenario: An item placed under a product feature moves it forward
-    Given an item i1
-    And a product feature p1
-    When the person places the item i1 under the product feature p1
-    Then the item i1 moves forward the product feature p1
-    And the backlog service keeps the item i1
-    And the backlog service completes this request
-
-  @g140 @r140
-  Scenario: An item placed under a product feature the product does not hold is refused
-    Given a product feature p1
-    And this product does not hold the product feature p1
-    And an item i1
-    When the person places the item i1 under the product feature p1
-    Then the backlog service refuses this request
-    And the backlog service names the product feature p1
-
-  @g141 @r141
-  Scenario: An item placed under a second product feature moves only that one forward
-    Given an item i1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    And a product feature p2
-    When the person places the item i1 under the product feature p2
-    Then the item i1 moves forward the product feature p2
-    And the backlog service keeps the item i1
-    And the backlog service completes this request
-
-  @g142 @r142
-  Scenario: The backlog gives each item not yet delivered under its epic and the product feature it moves forward
-    Given an item i1
-    And the status of the item i1 is not `delivered`
-    And an epic e1
-    And the epic e1 holds the item i1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    When the person lists this backlog
-    Then the backlog service returns the item i1
-    And the epic e1 holds the item i1
-    And the backlog service returns the epic e1
-    And the item i1 moves forward the product feature p1
-    And the backlog service returns the product feature p1
-
-  @g143 @r143
-  Scenario: The backlog gives an item not yet delivered that moves no product feature forward under its epic alone
-    Given an item i1
-    And the status of the item i1 is not `delivered`
-    And an epic e1
-    And the epic e1 holds the item i1
-    And the item i1 moves forward no product feature
-    When the person lists this backlog
-    Then the backlog service returns the item i1
-    And the epic e1 holds the item i1
-    And the backlog service returns the epic e1
-
   @g144 @r144
   Scenario: A session that starts is told every shaped or ready item within the names limit (case 1)
     Given an item i1
@@ -2150,32 +2094,6 @@ Feature: Items
     When the person withdraws the go-ahead of the item i1
     Then the backlog service sets the go-ahead of the item i1 to `withheld`
     And the backlog service completes this request
-
-  @g152 @r152
-  Scenario: An item split from an item that moves forward a product feature moves it forward too (case 1)
-    Given an item i1
-    And the status of the item i1 is `idea`
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    And an item i2
-    When the person splits the item i1 with the requirement r1
-    Then the backlog service keeps the item i2
-    And the item i2 moves forward the product feature p1
-
-  @g152 @r152
-  Scenario: An item split from an item that moves forward a product feature moves it forward too (case 2)
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    And an item i2
-    When the person splits the item i1 with the requirement r1
-    Then the backlog service keeps the item i2
-    And the item i2 moves forward the product feature p1
 
   @g153 @r153
   Scenario: Only an idea is refined
@@ -2586,3 +2504,14 @@ Feature: Items
     And the backlog service names the requirement r2
     And the backlog service names the construct c1
     And the backlog service names `v_s3`
+
+  @g174 @r174
+  Scenario: The backlog gives each item not yet delivered under its epic
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And an epic e1
+    And the epic e1 holds the item i1
+    When the person lists this backlog
+    Then the backlog service returns the item i1
+    And the epic e1 holds the item i1
+    And the backlog service returns the epic e1

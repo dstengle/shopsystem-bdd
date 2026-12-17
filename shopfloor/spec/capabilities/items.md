@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143]
 ---
 
 # Items
@@ -377,21 +377,6 @@ declined, withdrawn, answered and listed.
 ### [g138] An item whose If line holds in every state of a line it takes precedence over, so that line could never apply, is refused, naming both lines
 - [r138] While the status of an item is one of `shaped` or `ready` and a requirement in the item covers another requirement, if the person readies the item, then the backlog service shall refuse the request and name the requirement and every requirement in the item that covers the requirement.
 
-### [g139] An item placed under a product feature moves it forward
-- [r139] When the person places an item under a product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
-
-### [g140] An item placed under a product feature the product does not hold is refused
-- [r140] If the person places an item under a product feature that is not in the product, then the backlog service shall refuse the request and name the product feature.
-
-### [g141] An item placed under a second product feature moves only that one forward
-- [r141] While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
-
-### [g142] The backlog gives each item not yet delivered under its epic and the product feature it moves forward
-- [r142] While an epic holds an item whose status is not `delivered` and the item moves forward a product feature, when the person lists the backlog, the backlog service shall return the item, the epic that holds the item and the product feature that the item moves forward.
-
-### [g143] The backlog gives an item not yet delivered that moves no product feature forward under its epic alone
-- [r143] While an epic holds an item whose status is not `delivered` and the item moves forward no product feature, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
-
 ### [g144] A session that starts is told every shaped or ready item within the names limit
 - [r144] While the status of an item is one of `shaped`, `ready` or `needs-input` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
 
@@ -415,9 +400,6 @@ declined, withdrawn, answered and listed.
 
 ### [g151] An item whose go-ahead is withdrawn has its go-ahead withheld
 - [r151] While the go-ahead of an item is `granted`, when the person withdraws the go-ahead of the item, the backlog service shall set the go-ahead of the item to `withheld` and complete the request.
-
-### [g152] An item split from an item that moves forward a product feature moves it forward too
-- [r152] While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item moves forward a product feature, when the person splits the item with the requirement, the backlog service shall keep another item that moves forward the product feature.
 
 ### [g163] A refined item shaped becomes shaped
 - [r163] While an item is `refined`, when a session shapes the item, the backlog service shall set the status of the item to `shaped`.
@@ -481,4 +463,7 @@ declined, withdrawn, answered and listed.
 
 ### [g173] An item a group of which has no scenario is not readied, naming the requirement and its construct
 - [r173] While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
+
+### [g174] The backlog gives each item not yet delivered under its epic
+- [r174] While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
 

@@ -332,8 +332,7 @@ Synopsis: `shop work ready name`
 The bar applies the item's lines to a temporary copy of `spec/` and the construct catalogue and checks that they
 parse (using no construct the catalogue has no entry of), that `shop spec logic` finds
 no clash naming them, and that `shop features generate` writes their scenarios. A line from a request must be settled.
-A ready item goes into the next batch once the person gives it the go-ahead (`shop work go-ahead`) or marks the
-product feature it moves forward (`shop spec mark feature`).
+A ready item goes into the next batch once the person gives it the go-ahead (`shop work go-ahead`).
 
 ```console
 $ shop work ready b250
@@ -423,10 +422,9 @@ b252 "A colour theme for work backlog" withdrawn
 
 #### `shop work go-ahead`
 
-Gives an item the person's own go-ahead to be built, whatever product feature it moves forward, kept as `go_ahead:
-granted` in its file, in one commit of the item. `shop work batch start` builds a ready item only with its go-ahead or
-a product feature it moves forward marked for implementation (`shop spec mark feature`), and names each ready item it
-leaves out for having neither.\
+Gives an item the person's own go-ahead to be built, kept as `go_ahead: granted` in its file, in one commit of the
+item. `shop work batch start` builds a ready item only with its go-ahead, and names each ready item it leaves out for
+having none.\
 Synopsis: `shop work go-ahead <item>`
 
 ```console
@@ -437,7 +435,7 @@ i250 "work show prints the status of an item" has the go-ahead
 #### `shop work withdraw go-ahead`
 
 Takes back the go-ahead of an item, kept as `go_ahead: withheld` in its file, in one commit of the item: `shop work
-batch start` then leaves it out unless the product feature it moves forward is marked.\
+batch start` then leaves it out.\
 Synopsis: `shop work withdraw go-ahead <item>`
 
 ```console
@@ -478,18 +476,6 @@ Synopsis: `shop work place --item ITEM --capability CAPABILITY`
 ```console
 $ shop work place --item b250 --capability items
 b250 "work show prints the status of an item" belongs to items
-```
-
-#### `shop work feature`
-
-Places an item under the one product feature its work moves forward, kept as `feature:` in its file in place of any
-it moved forward before, in one commit of the item. A product feature the product file does not hold (`shop spec
-feature` declares one) is refused, named, and nothing is written.\
-Synopsis: `shop work feature <item> --under <product feature>`
-
-```console
-$ shop work feature i250 --under browse-items
-i250 "work show prints the status of an item" moves forward browse-items
 ```
 
 #### `shop work link report`
@@ -1555,14 +1541,13 @@ Prints the flow: for each `started` epic in rank order it names each of its item
 or `ready` with its next step: `refine item`, `shape item`, `ready item` or `batch item`, and `ask the person` with the
 question of an idea a question is on, those first, together, so the person answers them at once. An item in no started epic (a draft or
 closed epic's, or one in no epic) is not in it; `shop work batch start` fills a batch from the highest-ranked started
-epic first, but builds an item only with its own go-ahead or a marked product feature: starting an epic is no
-go-ahead. Writes nothing.\
+epic first, but builds an item only with its own go-ahead: starting an epic is no go-ahead. Writes nothing.\
 Synopsis: `shop work epic flow [--json]`
 
 #### `shop work epic follow-up`
 
 Writes a follow-up a session notes while delivering an item (a bug, a review finding, a needed follow-up) as an idea
-whose note names that item and which moves forward the product feature that item moves forward, and, when an epic
+whose note names that item and, when an epic
 that is not closed holds the item, joins it to that epic; each change
 committed alone. An item that does not exist is refused, naming it.\
 Synopsis: `shop work epic follow-up --from ITEM title`
@@ -1930,19 +1915,20 @@ $ shop spec job j1 --actor "the developer" --statement "When a change is wanted,
 declared the job j1
 ```
 
-### `shop spec feature`
+### `shop spec slice`
 
-Declares a product feature, something the product can do that a job needs, with its id, the jobs it serves and the
-use cases and queries it is made of, by name, of this bounded context or of another, kept in the product file in one
-commit; a product feature declared again replaces the one of its id. An id missing or not of the product feature id
-form, lower-case words joined by hyphens (as `browse-items`), is refused naming the id, before anything else; a
-product feature with no `--job`, or with a job that is no job of the product, is refused naming `--job`; and one with
-no `--use-case` and no `--query` is refused naming the product feature.\
-Synopsis: `shop spec feature <id> --job <job> [--job ...] [--use-case <use case> ...] [--query <query> ...]`
+Declares a slice of a job of the product with its id, the name of its entry use case (a command or a query, its
+service and operation joined by a dot) and the bounded context that holds that use case, kept in the product file
+`unmarked` in one commit; a slice declared again replaces the one of its id, `unmarked` too. An id missing or not
+of the slice id form, lower-case words joined by hyphens (as `add-a-note`), is refused naming the id, before anything
+else; a slice with no `--job`, or with a job that is no job of the product, is refused naming `--job`; one with no
+`--use-case` naming `--use-case`; and one with no `--context`, or with a bounded context that is not in the product,
+naming `--context`.\
+Synopsis: `shop spec slice <id> --job <job> --use-case <use case> --context <bounded context>`
 
 ```console
-$ shop spec feature browse-items --job j1 --query backlog.list
-declared the product feature browse-items
+$ shop spec slice add-a-note --job keep-notes --use-case backlog.idea --context bounded-context/example.org/notes
+declared the slice add-a-note of the job keep-notes, entered by backlog.idea in bounded-context/example.org/notes, unmarked
 ```
 
 ### `shop spec subdomain`
@@ -2009,23 +1995,6 @@ performs a lifecycle transition, `port request` when it requests a port operatio
 handles. It is printed as the line `coordination: <kind>` under the trace's heading, and is the content's
 `coordination`; a trace that requests no port operation has no coordination, prints no such line, and its content's
 `coordination` is null.
-
-### `shop spec show feature`
-
-Prints a product feature with every item of the backlog placed under it (its `feature:` line, `shop work feature`),
-each with its status, and its progress: the number of those items and the number of them delivered, read off the
-items, never set by hand (decision 0209), an item in an open batch not delivered. It writes nothing. A product feature
-the product does not hold is refused, naming it.\
-Synopsis: `shop spec show feature [--json] <product feature>`
-
-- `--json`: print it as JSON, `{"product feature", "items": [{id, title, status}], "count", "delivered"}`.
-
-```console
-$ shop spec show feature see-a-feature-s-progress
-product feature see-a-feature-s-progress: 1 of 2 items delivered
-  b250 delivered "work show prints the status of an item"
-  b251 ready "work show prints an item's dependencies"
-```
 
 ### `shop spec show work`
 
@@ -2198,8 +2167,8 @@ unassigned the job j1 from the bounded context bounded-context/missingmass.io/sh
 
 Takes a job out of the product file, in one commit. A job still referred to is refused naming everything that
 refers to it at once, each with what to do of it: every job that needs it, the bounded context that holds it (`shop spec
-unassign` it first), every subdomain that serves it and every product feature that serves it (declare it again
-without the job, or drop it first). A job the product does not hold is refused naming it.\
+unassign` it first), every subdomain that serves it and every slice of it (declare it again under another job
+first). A job the product does not hold is refused naming it.\
 Synopsis: `shop spec drop job <job>`
 
 ```console
@@ -2207,38 +2176,26 @@ $ shop spec drop job j1
 dropped the job j1
 ```
 
-### `shop spec drop feature`
+### `shop spec mark slice`
 
-Takes a product feature out of the product file, in one commit. A product feature the product does not hold is
+Marks a slice for building, kept as `mark = "marked"` in its table of the product file, in one commit. A slice the
+product does not hold is refused naming it.\
+Synopsis: `shop spec mark slice <slice>`
+
+```console
+$ shop spec mark slice add-a-note
+the slice add-a-note is marked
+```
+
+### `shop spec unmark slice`
+
+Takes back the mark of a slice, kept as `mark = "unmarked"`, in one commit. A slice the product does not hold is
 refused naming it.\
-Synopsis: `shop spec drop feature <product feature>`
+Synopsis: `shop spec unmark slice <slice>`
 
 ```console
-$ shop spec drop feature browse-items
-dropped the product feature browse-items
-```
-
-### `shop spec mark feature`
-
-Marks a product feature for implementation, kept as `mark = "marked"` in its table of the product file, in one
-commit: `shop work batch start` builds each ready item that moves it forward (`shop work feature`), with no go-ahead
-of the item's own. A product feature the product does not hold is refused naming it.\
-Synopsis: `shop spec mark feature <product feature>`
-
-```console
-$ shop spec mark feature browse-items
-the product feature browse-items is marked
-```
-
-### `shop spec unmark feature`
-
-Takes back the mark of a product feature, kept as `mark = "unmarked"`, in one commit: a ready item that moves it
-forward is then built only with its own go-ahead. A product feature the product does not hold is refused naming it.\
-Synopsis: `shop spec unmark feature <product feature>`
-
-```console
-$ shop spec unmark feature browse-items
-the product feature browse-items is unmarked
+$ shop spec unmark slice add-a-note
+the slice add-a-note is unmarked
 ```
 
 ### `shop spec drop actor`
@@ -2268,7 +2225,7 @@ dropped the subdomain specification
 ### `shop spec drop context`
 
 Takes a bounded context out of the product's domain map, in one commit, with the product actors it maps. One that
-holds a job is refused naming every job it holds, each to be unassigned first, one the product does not hold naming it, and an id not of the context id
+holds a job is refused naming every job it holds, each to be unassigned first, one a slice has naming the slice, one the product does not hold naming it, and an id not of the context id
 form `bounded-context/<domain>/<path>` naming the id.\
 Synopsis: `shop spec drop context <bounded context>`
 

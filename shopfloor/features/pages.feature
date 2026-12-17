@@ -722,19 +722,6 @@ Feature: Pages
     And the pages service returns the title t1
     And the pages service returns the status of the item i1
 
-  @g54 @r54
-  Scenario: The page of a batch gives, beside each item, the product feature the item moves forward
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    And an artifact name a1
-    And the artifact name a1 identifies the batch b1
-    When the person opens the artifact name a1
-    Then the pages service returns the item i1
-    And the pages service returns the product feature p1
-
   @g55 @r55
   Scenario: The page of a batch gives each item that waits on the person with its question
     Given an item i1
@@ -808,18 +795,6 @@ Feature: Pages
     And the pages service returns the title t1
     And the pages service returns the status of the item i1
 
-  @g60 @r60
-  Scenario: The work page gives, beside each item of the batch being built, the product feature it moves forward
-    Given a batch b1
-    And the status of the batch b1 is not `merged`
-    And the status of the batch b1 is not `abandoned`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    When the person opens this work page
-    Then the pages service returns the product feature p1
-
   @g61 @r61
   Scenario: The work page links each of the last three merged batches
     Given a batch b1
@@ -846,139 +821,6 @@ Feature: Pages
     And the link l1 is for the batch b1
     When the person opens this work page
     Then the pages service does not return the link l1
-
-  @g63 @r63
-  Scenario: The work page links, under each started epic, each product feature an item of the epic moves forward, with how many items it has, how many are delivered and how many are in a batch
-    Given an epic e1
-    And the status of the epic e1 is `started`
-    And an item i1
-    And the epic e1 holds the item i1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    And an item i2
-    And the item i2 moves forward the product feature p1
-    And an item i3
-    And the item i3 moves forward the product feature p1
-    And an item i4
-    And the item i4 moves forward the product feature p1
-    And the status of the item i4 is `delivered`
-    And an item i5
-    And the item i5 moves forward the product feature p1
-    And the status of the item i5 is `delivered`
-    And an item i6
-    And the item i6 moves forward the product feature p1
-    And the status of the item i6 is `in-batch`
-    And an item i7
-    And the item i7 moves forward the product feature p1
-    And the status of the item i7 is `in-batch`
-    When the person opens this work page
-    Then the pages service returns the epic e1
-    And the pages service returns the link l1
-    And the link l1 is for the product feature p1
-    And the pages service returns the number of items that move forward the product feature p1
-    And the pages service returns the number of items that move forward the product feature p1 whose status is `delivered`
-    And the pages service returns the number of items that move forward the product feature p1 whose status is `in-batch`
-
-  @g64 @r64
-  Scenario: The work page gives each item of a started epic still to deliver under its epic and the product feature it moves forward
-    Given an epic e1
-    And the status of the epic e1 is `started`
-    And an item i1
-    And the epic e1 holds the item i1
-    And the status of the item i1 is not `delivered`
-    And the status of the item i1 is not `refused`
-    And the status of the item i1 is not `withdrawn`
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    When the person opens this work page
-    Then the pages service returns the item i1
-    And the epic e1 holds the item i1
-    And the pages service returns the epic e1
-    And the item i1 moves forward the product feature p1
-    And the pages service returns the product feature p1
-
-  @g65 @r65
-  Scenario: The work page gives each item of a started epic still to deliver that moves no product feature forward together under its epic alone
-    Given an epic e1
-    And the status of the epic e1 is `started`
-    And an item i1
-    And the epic e1 holds the item i1
-    And the status of the item i1 is not `delivered`
-    And the status of the item i1 is not `refused`
-    And the status of the item i1 is not `withdrawn`
-    And the item i1 moves forward no product feature
-    When the person opens this work page
-    Then the pages service returns the item i1
-    And the epic e1 holds the item i1
-    And the pages service returns the epic e1
-
-  @g66 @r66
-  Scenario: The page of a product feature gives its progress, its delivered items of all its items
-    Given a product feature p1
-    And an item i1
-    And the item i1 moves forward the product feature p1
-    And an item i2
-    And the item i2 moves forward the product feature p1
-    And an item i3
-    And the item i3 moves forward the product feature p1
-    And the status of the item i3 is `delivered`
-    And an item i4
-    And the item i4 moves forward the product feature p1
-    And the status of the item i4 is `delivered`
-    When the person opens the product feature p1
-    Then the pages service returns the product feature p1
-    And the pages service returns the number of items that move forward the product feature p1
-    And the pages service returns the number of items that move forward the product feature p1 whose status is `delivered`
-
-  @g67 @r67
-  Scenario: The page of a product feature gives each job it serves with the job statement
-    Given a product feature p1
-    And a job j1
-    And the product feature p1 serves the job j1
-    And a job statement j2
-    And the job j1 has the job statement j2
-    And a job statement j3
-    And the job j1 has the job statement j3
-    When the person opens the product feature p1
-    Then the pages service returns the job j1
-    And the pages service returns the job statement j3
-
-  @g68 @r68
-  Scenario: The page of a product feature gives each query it is made of by name
-    Given a query name q1
-    And a product feature p1
-    And the product feature p1 has the query name q1
-    When the person opens the product feature p1
-    Then the pages service returns the query name q1
-
-  @g69 @r69
-  Scenario: The page of a product feature links each item that moves it forward with its title and its status
-    Given an item i1
-    And a product feature p1
-    And the item i1 moves forward the product feature p1
-    And a title t1
-    And the item i1 has the title t1
-    When the person opens the product feature p1
-    Then the pages service returns the link l1
-    And the link l1 is for the item i1
-    And the pages service returns the title t1
-    And the pages service returns the status of the item i1
-
-  @g70 @r70
-  Scenario: A product feature the product does not hold has no page
-    Given a product feature p1
-    And this product does not hold the product feature p1
-    When the person opens the product feature p1
-    Then the pages service refuses this request
-    And the pages service names the product feature p1
-
-  @g71 @r71
-  Scenario: The page of a product feature gives each use case it is made of by name
-    Given a use case name u1
-    And a product feature p1
-    And the product feature p1 has the use case name u1
-    When the person opens the product feature p1
-    Then the pages service returns the use case name u1
 
   @g72 @r72
   Scenario: A page shows each item that has a plain title by its plain title
@@ -1118,3 +960,17 @@ Feature: Pages
     When the person opens the artifact name a2
     Then the pages service returns the link l1
     And the link l1 is for the quote q1
+
+  @g80 @r80
+  Scenario: The work page gives each item of a started epic still to deliver under its epic
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `refused`
+    And the status of the item i1 is not `withdrawn`
+    When the person opens this work page
+    Then the pages service returns the item i1
+    And the epic e1 holds the item i1
+    And the pages service returns the epic e1

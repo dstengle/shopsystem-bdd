@@ -149,3 +149,11 @@ def add_parser(what):
     mode.add_argument("--check", action="store_true", help="fail naming the work structure page when it differs, "
                                                            "writing nothing")
     w.add_argument("--json", action="store_true", help="print it as JSON")
+
+
+def add_parsers(sub):
+    """`spec show`, whose one part is the work structure (`spec show work`)."""
+    add_parser(sub.add_parser("show", help="show a part of the product").add_subparsers(dest="what", required=True))
+
+
+COMMANDS = {"show": cmd}

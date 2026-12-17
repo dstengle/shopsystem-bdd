@@ -1,0 +1,49 @@
+"""The slices of the product's jobs (i1687, product r118-r123; decisions 0216-0219): a slice of a job, by its id, with
+the name of its entry use case (a command or a query, by its service.operation name) and the bounded context that
+holds that use case, in the product dict of product_layer, kept by the store the caller gives (product_store's) as
+`slices = {id: {"job", "use_case", "context", "mark"}}`. `declare_slice` keeps one, `unmarked`, declared again in place
+of the one of its id, `unmarked` too (r122); `mark_slice` sets its mark, `marked` or `unmarked`, as the person marks it for
+building (decision 0218). A slice is refused naming the id when it has none or it is not of the slice id form (product_layer's
+`WORDS`, a job's id form), the job when it has none or one the product does not hold, the use case name when it has
+none, and the bounded context when it has none or one the product does not hold; a mark of a slice the product does
+not hold refused naming the slice. It reads and writes no file: product_use_case loads the product and keeps it."""
+from plumbing.shop_refused import Refused
+from product_layer import WORDS
+
+
+def _given(value, parameter, words):
+    if not value:
+        raise Refused("a slice has %s: give {names}" % words, reason="slice with no %s" % parameter,
+                      names=["parameter:%s" % parameter])
+
+
+def declare_slice(product, ident, job, use_case, context):
+    """The product with the slice of `ident` of the job `job`; refused as above, in that order."""
+    if not ident or not WORDS.fullmatch(ident):
+        raise Refused("{names} %r is not of the slice id form: lower-case words joined by hyphens, as add-a-note"
+                      % (ident or ""), reason="id not in the slice id form", names=["parameter:id"])
+    _given(job, "job", "the job it is a slice of")
+    if job not in product.get("jobs", {}):
+        raise Refused("{names} %s is no job of the product: spec job declares one" % job,
+                      reason="job outside the product", names=["parameter:job"])
+    _given(use_case, "use case name", "the name of its entry use case")
+    _given(context, "bounded context", "the bounded context that holds its entry use case")
+    if context not in product.get("contexts", {}):
+        raise Refused("{names} %s is no bounded context of the product: spec context declares one" % context,
+                      reason="bounded context outside the product", names=["parameter:bounded context"])
+    entry = {"job": job, "use_case": use_case, "context": context, "mark": "unmarked"}
+    return {**product, "slices": {**product.get("slices", {}), ident: entry}}
+
+
+def mark_slice(product, ident, mark):
+    """The product with the slice `ident`'s mark `mark` (`marked` or `unmarked`: product r118-r121); one the product
+    does not hold refused naming it."""
+    if ident not in product.get("slices", {}):
+        raise Refused("{names} %s is no slice of the product: spec slice declares one" % ident,
+                      reason="slice outside the product", names=["parameter:slice"])
+    return {**product, "slices": {**product["slices"], ident: {**product["slices"][ident], "mark": mark}}}
+
+
+def of_job(product, job):
+    """The ids of the slices of the job `job`."""
+    return [ident for ident, entry in product.get("slices", {}).items() if entry.get("job") == job]
