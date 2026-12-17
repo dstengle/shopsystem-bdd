@@ -9,7 +9,7 @@ import runs_handoff_steps
 import runs_steps
 from mail_client_world import drive, kept, store, world, written  # noqa: F401  (world: the steps' fixture)
 from runs_world import asked, kept_participants, kept_runs, mailboxes, runs, rw, text_of  # noqa: F401  (rw: fixture)
-from runs_world import BUDGET, LONG, handoff
+from runs_world import BUDGET, LONG, dead_host, handoff
 
 scenarios("runs.feature")
 for steps in (runs_steps, runs_handoff_steps):
@@ -220,34 +220,49 @@ def handoff_of(rw, h, first=None):
     return found
 
 
-@given(parsers.parse("a first message {f}"))
-def a_first_message(rw, f):
-    text_of(rw, f)
+@given(parsers.re(r"an? (?:first message|latest turn|key outcome|turn) (?P<m>\w+)"))
+def a_part(rw, m):
+    text_of(rw, m)
 
 
-@given(parsers.parse("the conversation {c} has the first message {f}"))
-def has_first(rw, c, f):
-    rw.setdefault("firsts", []).append(f)
+@given(parsers.re(r"the conversation \w+ (?:has the|holds the) (?P<kind>first message|latest turn|key outcome|turn) "
+                  r"(?P<m>\w+)"))
+def has_part(rw, kind, m):
+    rw.setdefault({"first message": "firsts", "latest turn": "latest", "key outcome": "outcomes"}.get(kind, "turns"),
+                  []).append(m)
 
 
-@given(parsers.parse("a latest turn {t}"))
-def a_latest_turn(rw, t):
-    text_of(rw, t)
+@given(parsers.parse("the status of the turn {t} is `interrupted`"))
+def interrupted(rw, t):
+    rw.setdefault("interrupted", []).append(t)
 
 
-@given(parsers.parse("the conversation {c} has the latest turn {t}"))
-def has_latest(rw, c, t):
-    rw.setdefault("latest", []).append(t)
+def interrupted_handoff(rw):
+    """The handoff a run started on the conversation returns, a person's message each turn the Givens name, a run lost
+    on each interrupted one after marking its partial work; its checkpoints kept by the run of each turn, by name."""
+    if "partials" not in rw:
+        c = store().start(rw["dir"], "Subject of the interrupted turns")[0]
+        rw["partials"] = {}
+        for t in rw["turns"]:
+            store().add(rw["dir"], c, "person", text_of(rw, t))
+            run = runs().start(rw["dir"], c, host=dead_host() if t in rw.get("interrupted", []) else None).run
+            rw["partials"][t] = runs().checkpoint(run, work="The partial work of " + t)
+            if t not in rw.get("interrupted", []):
+                runs().finish(run)
+        rw["started"] = runs().start(rw["dir"], c)
+    return rw["started"].handoff
 
 
-@given(parsers.parse("a key outcome {k}"))
-def a_key_outcome(rw, k):
-    text_of(rw, k)
+@then(parsers.parse("the turn {t} has the partial work {p}"))
+def has_partial(rw, t, p):
+    interrupted_handoff(rw)
+    rw["named"][p] = rw["partials"][t].work
+    assert rw["named"][p] == "The partial work of " + t and rw["partials"][t].message == rw["turns"].index(t) + 1
 
 
-@given(parsers.parse("the conversation {c} has the key outcome {k}"))
-def has_outcome(rw, c, k):
-    rw.setdefault("outcomes", []).append(k)
+@then(parsers.parse("the handoff {h} holds the partial work {p}"))
+def holds_partial(rw, h, p):
+    assert rw["named"][p] in interrupted_handoff(rw).partial
 
 
 @then(parsers.parse("the handoff {h} holds the first message {f}"))

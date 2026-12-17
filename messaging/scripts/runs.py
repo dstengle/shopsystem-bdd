@@ -157,7 +157,7 @@ def start(root, conversation, host=None):
         run = _keep(repository, root, conversation, host)
         _set_current(root, conversation, run)
     branch = store.branch(root, conversation)
-    started = Started(run, handoff=handoff.of(root, conversation, lost=previous), branch=branch,
+    started = Started(run, handoff=handoff.of(root, conversation, lost=previous, repository=repository), branch=branch,
                       checkpoints=checkpoints.on(repository, branch), retired=retired,
                       state={"run": str(run), "host": host, "started": time.time()})
     if SHOP in store.participants(root, conversation) and repository == mailboxes.repository(root, SHOP):
