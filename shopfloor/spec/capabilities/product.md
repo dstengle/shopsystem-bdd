@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118]
-unbuilt: []
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129]
+unbuilt: [r136, r137, r138, r139, r140, r141]
 ---
 
 # Product
@@ -279,10 +279,6 @@ graph: product.run
 graph: product.run
 - [r128] While a transaction is `accepted`, when the transactions service completes the request to read the state of the transaction, the product service shall read the state of the transaction.
 
-### [g129] A slice whose transaction is delivered is closed with the transaction
-graph: product.run
-- [r129] While a transaction for a slice is `delivered`, when the transactions service completes the request to read the state of the transaction, the product service shall close the slice with the transaction.
-
 ### [g130] A slice closed ends its run
 graph: product.run
 - [r130] When the product service completes the request to close a slice, the product service shall complete the request to run the slice.
@@ -303,4 +299,28 @@ graph: product.run
 
 ### [g135] A slice the person marks is marked for building and run
 - [r135] When the person marks a slice, the product service shall set the mark of the slice to `marked`, run the slice and complete the request.
+
+### [g136] A slice whose transaction is delivered is checked end to end through its entry use case
+graph: product.run
+- [r136] While a transaction for a slice is `delivered`, when the transactions service completes the request to read the state of the transaction, the product service shall check the slice with the transaction.
+
+### [g137] A slice that passes its check is closed with its transaction
+graph: product.run
+- [r137] While a transaction for a slice is `delivered`, when the product service completes the request to check the slice, the product service shall close the slice with the transaction.
+
+### [g138] A slice whose check fails naming an item of its bounded context has a defect reported in the item
+graph: product.run
+- [r138] If the product service refuses the request to check a slice with an item, then the product service shall report a defect in the item.
+
+### [g139] An item with a defect reported by a slice's check is remedied by a new item that serves the same transaction
+graph: product.run
+- [r139] When the measurement service completes the request to report a defect in an item, the product service shall remedy the item.
+
+### [g140] A slice whose failed check is remedied ends its run open, naming the slice and the item
+graph: product.run
+- [r140] When the shapers service completes the request to remedy an item that serves a transaction for a slice, the product service shall refuse the request to run the slice and name the slice and the item.
+
+### [g141] A slice whose failed check cannot be remedied ends its run open, naming the slice and the item
+graph: product.run
+- [r141] If the shapers service fails the request to remedy an item that serves a transaction for a slice, then the product service shall refuse the request to run the slice and name the slice and the item.
 
