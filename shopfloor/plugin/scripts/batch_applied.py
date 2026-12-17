@@ -55,10 +55,12 @@ def _work(root, tree, before_items, item, batch=None):
             found = spec_apply_check.violating(tree, [item], spec_apply_check.before(tree))
         reasons = found[0][1] if found else []
         if not reasons:
-            notes = []
+            notes, taken = [], []
             with phases.phase(phases.SCENARIOS):
-                passing = batch_laid.passing(root, tree, [item], notes, batch)
+                passing = batch_laid.passing(root, tree, [item], notes, batch, taken)
             reasons = passing[0][1] if passing else []
+            if taken and not reasons:       # graph member lines the lay built, out of `unbuilt:` (batches r502)
+                content = dict(content, changed=list(content["changed"]) + batch_laid.built(tree, taken))
             content = dict(content, unrun=notes,       # its laid scenarios' run that stopped before any (b507)
                            passing=bool(reasons))      # given back for a scenario passing on the lay (b883)
         return content, reasons, None, phases.stopped()

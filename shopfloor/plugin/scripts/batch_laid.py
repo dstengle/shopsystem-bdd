@@ -1,7 +1,9 @@
 """The laid lines' scenarios run by `work batch start` before the lay is committed (b488, batches r97): an item one
 of whose requirements retires no requirement id and has a scenario that already passes on the lay goes back to
 `shaped`, naming the scenario, since a strict expected failure that passes would fail every task's tests until the
-item is built.
+item is built. A requirement a graph declaration holds (its group's `graph:` line, batches r502, i1708) is not: the
+graph is compiled from its member lines, through nodes already built, so the lay is its build; its id is taken out of
+its capability's `unbuilt:` in the lay's commit (`built`) and the opening names it, the item kept.
 
 `[batch] tests` (batch_tasks' `run_tests`) is run in the batch's worktree, non-strict, every test file but the
 scenario tests of the laid capabilities left out (batch_reach's `laid`), and the pytest plugin `work_items` keeps only
@@ -88,10 +90,39 @@ def unrun(item, tree, stopped, ids):
         item, stopped, names)
 
 
-def passing(root, tree, picked, notes=None, batch=None):
+def members(tree, ids):
+    """Those of `ids` (`<capability>#r<n>`) whose group in the laid worktree `tree` has a `graph:` line: the members
+    of a graph declaration."""
+    import spec_read
+    found, lay = set(), layout.located(tree)
+    for capability in sorted({i.split("#")[0] for i in ids}):
+        path = lay.capability(capability)
+        if path.is_file():
+            found |= {"%s#%s" % (capability, q.id) for g in spec_read.capability(path).groups if g.graphs
+                      for q in g.requirements}
+    return found & set(ids)
+
+
+def built(tree, ids):
+    """Each of `ids` taken out of its capability's `unbuilt:` in `tree`; the paths changed, relative to `tree`."""
+    import spec_unbuilt
+    lay, changed = layout.located(tree), []
+    for capability in sorted({i.split("#")[0] for i in ids}):
+        path = lay.capability(capability)
+        text = path.read_text(encoding="utf-8")
+        made = spec_unbuilt.without_unbuilt(text, [i.split("#")[1] for i in ids if i.split("#")[0] == capability])
+        if made != text:
+            path.write_text(made, encoding="utf-8")
+            changed.append(lay.relative(path))
+    return changed
+
+
+def passing(root, tree, picked, notes=None, batch=None, taken=None):
     """(item, reasons) of each picked item a requirement of which, retiring none, has a scenario that passes in the
     laid worktree `tree`, each reason naming the requirement and the scenario, its run kept as a test run of `batch`;
-    when the run stopped before any scenario, what to say of it (`unrun`) added to the list `notes`."""
+    when the run stopped before any scenario, what to say of it (`unrun`) added to the list `notes`. A requirement of
+    a graph declaration (`members`) is no reason (batches r502, i1708): the graph compiled from its lines is built by
+    the lay, so, with the list `taken`, it is added there and named in `notes` as built by the lay."""
     ids = {item.name: fresh(item) for item in picked}
     wanted = sorted({i for found in ids.values() for i in found})
     if not wanted:
@@ -99,10 +130,17 @@ def passing(root, tree, picked, notes=None, batch=None):
     scenarios, stopped = passed(root, tree, wanted, batch)
     if stopped and notes is not None:
         notes += [unrun(backlog_items.label(item), tree, stopped, ids[item.name]) for item in picked if ids[item.name]]
+    graphed = members(tree, wanted) if taken is not None else set()
     found = []
     for item in picked:
+        hits = [(rid, title) for rids, title in scenarios for rid in ids[item.name] if rid in rids]
         reasons = ['%s: its scenario "%s" passes on the lay, before the item is built' % (rid, title)
-                   for rids, title in scenarios for rid in ids[item.name] if rid in rids]
+                   for rid, title in hits if rid not in graphed]
+        for rid, title in hits:
+            if rid in graphed and rid not in taken:
+                taken.append(rid)
+                said = '%s: %s is built by the lay: a line of a graph declaration, its scenario "%s" passes on the lay'
+                notes += [said % (backlog_items.label(item), rid, title)] if notes is not None else []
         if reasons:
             found.append((item, list(dict.fromkeys(reasons))))
     return found
