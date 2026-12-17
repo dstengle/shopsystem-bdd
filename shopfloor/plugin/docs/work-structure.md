@@ -684,6 +684,7 @@ stateDiagram-v2
 | toolchain | The analysis tools and grammar tools this repository's checks run with. |
 | total row | The sums of the figures of a measurement. |
 | tracked file | A file committed in the repository `migrate` runs in. |
+| transaction | What one shop asks of another for a slice: the use case name it asks, the bounded context that holds the use case and, once delivered, its resolution, kept through the transactions service (decision 0219). |
 | transcript | The file in which Claude Code keeps the messages of a session. |
 | transition | One step of a lifecycle, from one value of its attribute to another, `<from> → <to>`. |
 | translation | The facts of the check of `model logic` that it reads a requirement into, which a requirement of a construct it has no reading of lacks. |

@@ -33,6 +33,7 @@ operations = ["reviews.review", "measurement.conduct", "measurement.hand", "spec
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
 SHOPSYSTEM_WORK_GH = "the issue host port: the gh program context requests and batches call"
 SHOPSYSTEM_PUSH_TIMEOUT = "the shared store port: how long a push may take"
+SHOPSYSTEM_TRANSACTION_POLL = "product.run: the seconds a slice's run waits between two reads of its transaction's state"
 
 [operations."language.parse"]
 command = "spec parse"
