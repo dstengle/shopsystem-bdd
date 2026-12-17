@@ -27,9 +27,9 @@ SETTLED = {"quality": "holds", "cost": "better", "duration": "worse"}
 KINDS = "variation|evaluation|baseline|standard task|arm|attempt|verdict|question|hidden check|batch|run log|node run" \
         "|cost|session|duration|token|toolchain|agent process|budget|spend limit|time limit|plan|difference|try" \
         "|transcript|checkout|graph node|reply|agent model|agent effort|acceptance|prepared change|planted finding" \
-        "|review finding|recall|precision"
+        "|review finding|recall|precision|evaluation file|key|plugin"
 SUBJECTS = "evaluation|standard task|arm|attempt|batch|run log|node run|agent process|plan|transcript" \
-           "|prepared change|hidden check|variation|baseline"
+           "|prepared change|hidden check|variation|baseline|evaluation file"
 
 
 @pytest.fixture

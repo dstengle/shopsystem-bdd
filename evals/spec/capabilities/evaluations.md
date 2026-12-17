@@ -8,7 +8,6 @@ module: evaluations
 specifies: service evaluations
 language: codified-2
 retired: []
-unbuilt: [r44, r45]
 ---
 
 # Evaluations
