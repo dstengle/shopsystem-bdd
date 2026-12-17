@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """answering: the process that writes the agent's answer to a conversation, apart from the mail client, so an answer
 still on its way when the person quits the mail client is kept when it lands. It gives the agent (agent.py) the whole
-conversation; its answer is kept after the last message, the conversation marked `unread` until a mail client shows
+conversation, or, for a conversation with the shop, starts a run on it (runs) whose shop agent answers it; its answer is kept after the last message, the conversation marked `unread` until a mail client shows
 it, and its progress set `idle`. When the agent program fails, the conversation's progress is set `idle` and the
 reason, naming the agent program, kept with it (conversation_store)."""
 import argparse
@@ -11,16 +11,24 @@ from pathlib import Path
 
 import agent
 import conversation_store as store
+import mailboxes
+import runs
 
 
 def answer(root, conversation):
-    """Ask the agent for its answer to the conversation and keep it, or keep why the agent program failed."""
+    """Ask for the answer to the conversation and keep it, or keep why the agent program failed: for a conversation
+    with the shop whose repository is kept, a run started on it answers through the shop agent (runs)."""
     try:
-        text = agent.answer(store.transcript(root, conversation))
-    except agent.AgentError as error:
+        if runs.SHOP in store.participants(root, conversation) and mailboxes.repository(root, runs.SHOP):
+            started = runs.start(root, conversation)
+            if started.answered is None:
+                runs.answer(started.run)
+            runs.finish(started.run)
+        else:
+            store.add(root, conversation, "agent", agent.answer(store.transcript(root, conversation)))
+    except (agent.AgentError, runs.Refused) as error:
         store.fail(root, conversation, str(error))
         return 1
-    store.add(root, conversation, "agent", text)
     store.set_status(root, conversation, "unread")
     store.set_progress(root, conversation, "idle")
     return 0

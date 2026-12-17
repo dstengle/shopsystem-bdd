@@ -2,7 +2,8 @@
 """mail_client: the mail client, a text interface shaped like a mail client over the conversations kept
 (conversation_store) and the agent (agent.py). Starting it lists the conversations by subject, each with its last
 message, its status, `unread` when an answer landed in it while it was not shown, until it is opened, and its
-progress, `answering…` while an answer is on its way; ctrl+n starts a conversation with the subject typed, ctrl+l goes
+progress, `answering…` while an answer is on its way; ctrl+n starts a conversation with the subject typed, ctrl+s one
+with the shop, kept in the shop's mailbox and answered by the shop agent (runs, shop_agent), ctrl+l goes
 to the list and the conversation highlighted is shown whole; ctrl+r writes a message in the conversation shown,
 answered by the agent in a process of its own (answering.py), so an answer still on its way when the person quits is
 kept when it lands, and keeps the conversation in the mailbox of each participant it is with, who is notified of the
@@ -79,6 +80,7 @@ class MailClient(panes.Panes, Folders, App):
     .unread .subject-line, .unread .status-line { text-style: bold; color: $accent; }
     """
     BINDINGS = [Binding("ctrl+n", "new", "New conversation", priority=True),
+                Binding("ctrl+s", "new_with_shop", "New conversation with the shop", priority=True),
                 Binding("ctrl+l", "conversations", "Conversations", priority=True),
                 Binding("ctrl+r", "write", "Write", priority=True),
                 Binding("ctrl+f", "file", "File in a folder", priority=True),
@@ -168,6 +170,9 @@ class MailClient(panes.Panes, Folders, App):
             self.status("Refused: a conversation needs a subject: type its subject and press Enter")
             return
         conversation, _ = store.start(self.root, subject)
+        if self.with_whom:      # a conversation with the shop is kept in its mailbox
+            store.set_participants(self.root, conversation, [self.with_whom])
+            mailboxes.hold(self.root, self.with_whom, conversation)
         self.composed()
         self.status("")
         self.folder = None      # a new conversation is in no folder: the inbox lists it

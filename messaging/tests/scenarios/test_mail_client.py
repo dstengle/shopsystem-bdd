@@ -5,11 +5,12 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 import mail_client_filing as folders
 import mail_client_progress as progress
+import mail_client_shop as shop
 from mail_client_world import drive, folder, gate, keep_last_messages, keep_progress, kept, kept_messages, keys
 from mail_client_world import opened, row, store, typed, world, written  # noqa: F401  (world: the steps' fixture)
 
 scenarios("mail-client.feature")
-for bound in (progress, folders):
+for bound in (progress, folders, shop):
     globals().update({name: step for name, step in vars(bound).items() if name.startswith("pytestbdd_")})
 
 
