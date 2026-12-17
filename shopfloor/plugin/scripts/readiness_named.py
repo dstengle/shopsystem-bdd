@@ -1,5 +1,5 @@
-"""The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r377; items r175,
-i1709): each violation of a `model.lp` rule in its copy with its lines laid in, not in the copy's before the lay,
+"""The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r377; items r176,
+i1709, i1713; v_graph_unbound left out by readiness_bar, the batch's): each violation of a `model.lp` rule in its copy with its lines laid in, not in the copy's before the lay,
 named by what of the item it names (a group or a requirement, a model line's element, an operation or an outcome of
 the bound check, a transition of its own line, a `graph:` pair it writes), and one it names nothing of by the rule
 and the violation detail, its arguments as batch_violations names them, so a laid specification holding a violation
@@ -13,7 +13,7 @@ import readiness_bound
 
 def reasons(blocks, new, labels, facts):
     """A reason for each violation of `new` ((code, args), the lay's), named by what of the item it names, else by
-    the rule and its violation detail (r175); `facts` those the copy's violations were solved over."""
+    the rule and its violation detail (r176); `facts` those the copy's violations were solved over."""
     mine = {"%s#%s" % (b.capability, g.id) for b in blocks for g in b.groups} | set(backlog_lines.ids(blocks))
     ops = readiness_bound.operations(model_elements(blocks), facts, mine)
 
@@ -33,7 +33,7 @@ def reasons(blocks, new, labels, facts):
         out += backlog_graph.undeclared(blocks, found, labels, mine)      # a live group's pair (r377)
         return out
     unnamed = ["the specification with its lines laid in: %s %s: %s" % (name, labels.get(name, ""), ", ".join(args))
-               for name, args in sorted(new) if not named({(name, args)})]     # r175
+               for name, args in sorted(new) if not named({(name, args)})]     # r176
     return list(dict.fromkeys(named(new) + unnamed))
 
 
