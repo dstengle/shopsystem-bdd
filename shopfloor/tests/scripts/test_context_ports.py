@@ -10,6 +10,7 @@ import batch_graph_run
 import context_ports
 import langgraph_target
 import pytest
+from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
 T = {"id": "s1-1", "use_case": "backlog.idea", "asker": "example.org"}
@@ -46,7 +47,36 @@ def test_a_designer_reply_gives_the_design_decision_of_its_last_line(tmp_path):
 @pytest.mark.usefixtures("bound")
 def test_a_shaper_reply_gives_each_item_it_names(tmp_path, monkeypatch):
     monkeypatch.setattr(context_ports.subprocess, "run", replying("done\nitems: i1, i2\n"))
+    monkeypatch.setattr(backlog_items, "find", lambda root, name: types.SimpleNamespace(name=name, serves="s1-1"))
     assert context_ports.shape(tmp_path, T, "0301") == ["i1", "i2"]
+
+
+def test_the_bound_shaper_brief_writes_and_readies_the_items_the_prompt_asks_for():
+    agent = langgraph_target.contract(plugin_home.PLACE)["nodes"]["shapers.shape"]["agent"]
+    brief = (plugin_home.AGENTS / ("%s.md" % agent)).read_text(encoding="utf-8")
+    for said in ("shop work idea", "shop work refine", "shop work shape", "shop work ready", "`items: <item>, ...`"):
+        assert said in brief, said
+    assert "Touch your own item only" not in brief
+
+
+@pytest.mark.usefixtures("bound")
+def test_a_shaped_item_is_written_serving_the_transaction(tmp_path, monkeypatch):
+    held = {"i1": types.SimpleNamespace(name="i1", serves=None), "i2": types.SimpleNamespace(name="i2", serves="s1-1")}
+    kept = []
+    monkeypatch.setattr(context_ports.subprocess, "run", replying("items: i1, i2"))
+    monkeypatch.setattr(backlog_items, "find", lambda root, name: held[name])
+    monkeypatch.setattr(backlog_items, "commit", lambda root, item, message: kept.append((item.name, item.serves)))
+    assert context_ports.shape(tmp_path, T, "0301") == ["i1", "i2"]
+    assert held["i1"].serves == "s1-1" and kept == [("i1", "s1-1")]
+
+
+@pytest.mark.usefixtures("bound")
+def test_an_item_the_shaper_names_that_is_not_there_fails_naming_the_transaction(tmp_path, monkeypatch):
+    monkeypatch.setattr(context_ports.subprocess, "run", replying("items: i9"))
+    monkeypatch.setattr(backlog_items, "find", lambda root, name: (_ for _ in ()).throw(Refused("there is no item i9")))
+    with pytest.raises(Refused, match="no item i9") as why:
+        context_ports.shape(tmp_path, T, "0301")
+    assert why.value.names == ["transaction:s1-1"] and why.value.reason == "shapers.shape failed"
 
 
 @pytest.mark.parametrize("run", [replying("no last line"), replying("design-decision: 0301", code=1),

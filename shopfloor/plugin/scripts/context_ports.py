@@ -4,9 +4,10 @@ its caller leaves out.
 `DESIGNERS` and `SHAPERS`, the agent ports: the plugin agent the graph adapter contract binds to designers.design or
 shapers.shape (graph.toml, langgraph_target's `contract`), run headless as `claude -p` in the context folder with the
 grants of its binding, its prompt naming the transaction (and the design-decision it is shaped from). The designer
-keeps the design as a design-decision and ends its reply with `design-decision: <id>`; the shaper readies each item
-that serves the transaction and ends its reply with `items: <item>, ...`. A run that ends in an error, or a reply
-without its last line, fails the request (`Refused`).
+keeps the design as a design-decision and ends its reply with `design-decision: <id>`; the shaper (transaction-shaper)
+writes and readies each item that serves the transaction and ends its reply with `items: <item>, ...`, each of which
+the port then writes serving the transaction. A run that ends in an error, or a reply without its last line, fails the
+request (`Refused`).
 
 `BATCHES`: a batch opened as `work batch start` opens one (batch_start), and run by batches.run's graph as `work batch
 run` runs it (batch_graph_run's `driven`), refused when the run ends refused, failed or broken.
@@ -70,13 +71,22 @@ def design(root, transaction):
 
 
 def shape(root, transaction, decision):
-    """[each item] a shaper readies for the transaction from its design-decision."""
+    """[each item] a shaper writes and readies for the transaction from its design-decision, each then written
+    serving the transaction (its `serves:`); an item it names that is not there fails the request."""
+    import backlog_items
     ident = transaction["id"]
     said = dispatched(root, SHAPE, ident, (
-        "Shape and ready the items that serve the transaction %s, the use case %s, from the design-decision %s: each "
-        "item names the transaction it serves. End your reply with the line `items: <item>, ...`.") % (
-        ident, transaction.get("use_case"), decision))
-    return [x.strip() for x in said.split(",") if x.strip()]
+        "Write, shape and ready the items that serve the transaction %s, the use case %s, from the design-decision %s. "
+        "End your reply with the line `items: <item>, ...`.") % (ident, transaction.get("use_case"), decision))
+    names = [x.strip() for x in said.split(",") if x.strip()]
+    try:
+        for item in [backlog_items.find(root, name) for name in names]:
+            if item.serves != ident:
+                item.serves = ident
+                backlog_items.commit(root, item, "context run: %s serves %s" % (item.name, ident))
+    except Refused as e:
+        raise _failed(SHAPE, ident, e) from e
+    return names
 
 
 def open_batch(root):
