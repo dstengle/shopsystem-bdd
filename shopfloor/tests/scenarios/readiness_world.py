@@ -3,6 +3,8 @@ glob does not load it): the codified spec of tests/scripts/fixtures/generate/rep
 `spec/` (plan 3, D17), an item given requirement lines, `work` run with no input, and what `work line` is given in
 readiness's scenarios (the pieces, the ids it retires, spec/universal.md). The readiness_handlers*.py and
 intake_handlers.py load it by path as `shop_readiness_world`; `mine` tells a step of readiness's feature."""
+import contextlib
+import io
 import re
 import shutil
 import subprocess
@@ -185,3 +187,36 @@ def link_request(step, line, item):
 
 # The counter-proposal `work outcome rewritten` gives: a line that parses in the fixture's spec.
 COUNTER = PASSING
+
+
+_FEATURES = {}      # the spec's texts: {capability: its feature, None of one that does not generate}, once a process
+
+
+def _generated(root, path):
+    import features_generate
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):     # what it leaves out of a group, said by its own tests
+            return features_generate.generate(root, path)
+    except features_generate.GenerateError:     # a line a scenario's spec makes not parse: no feature written
+        return None
+
+
+def featured(step):
+    """The feature of each capability of the codified spec that has none written, as `features generate` writes it,
+    and a capability written so a group of which still has no scenario (the fixture's supervision, whose g2 no step
+    words) left out, so a batch's merged specification has no group with no scenario (reviews r35, i1702)."""
+    import batch_scenarioless
+    from plumbing import layout
+    found = layout.located(step.repo)
+    key = tuple((p.as_posix(), p.read_text()) for p in sorted(found.spec.rglob("*.md")))
+    if key not in _FEATURES:
+        _FEATURES[key] = {p.stem: _generated(step.repo, p) for p in sorted(found.capabilities.glob("*.md"))
+                          if not found.feature(p.stem).is_file()}
+    written = {name for name, text in _FEATURES[key].items() if text is not None}
+    for name in written:
+        found.feature(name).parent.mkdir(parents=True, exist_ok=True)
+        found.feature(name).write_text(_FEATURES[key][name])
+    for name in dict.fromkeys(g.split("#")[0] for g in batch_scenarioless.scenarioless(step.repo)):
+        if name in written:
+            found.capability(name).unlink()
+            found.feature(name).unlink()
