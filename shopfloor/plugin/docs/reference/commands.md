@@ -262,6 +262,9 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   first value, its object's name, a flag `flag = true`). `--withhold <service>.<operation>` keeps an operation no
   command requests instead. `shop work batch start` applies each to `spec/adapters/cli.toml` (the table in place of the
   operation's own, a withheld operation under `[unexposed]` with its table out), the contract made when there is none.
+  `--drop-adapter <service>.<operation>` takes the operation out of the item's cli adapter block, its tables and its
+  withholding alike; `shop work ready` refuses an item whose block names an operation neither the domain model nor
+  the item's model lines hold.
 
 The line gets the next free id of its capability (`items#r31`). It goes into `spec/` only when a batch starts.
 `shop work line` does not parse the line; [`shop work ready`](#shop-work-ready) does.

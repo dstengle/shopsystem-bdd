@@ -76,6 +76,18 @@ def test_an_unoffered_operation_is_refused_whatever_the_contract_holds(tmp_path)
     assert backlog_adapter_ops.unoffered(bare, _blocks(lines, withheld=["notes.pin"])) == []
 
 
+def test_an_adapter_entry_of_no_operation_is_refused(tmp_path):
+    """i1700: an operation the item tables or withholds that neither the domain model nor its model lines hold is
+    named (items r171, r172); one the model holds, or one its model lines add, is not."""
+    root = _root(tmp_path)
+    gone = PIN.replace("notes.pin", "notes.gone")
+    for blocks in (_blocks(["service notes"], tables=[gone]), _blocks(["service notes"], withheld=["notes.gone"])):
+        reasons = backlog_adapter_ops.unheld(root, blocks)
+        assert len(reasons) == 1 and reasons[0].startswith("notes.gone: "), reasons
+    lines = ["service notes", "  operation pin(note)  outcomes: done"]
+    assert backlog_adapter_ops.unheld(root, _blocks(lines, tables=[PIN], withheld=["notes.archive"])) == []
+
+
 def _absent(root):
     """`root`'s index saying `cli: absent` (context_cli, i1668)."""
     index = layout.located(root).index

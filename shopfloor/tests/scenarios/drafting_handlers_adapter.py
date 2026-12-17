@@ -24,7 +24,7 @@ W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 local = W.local
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-TAGS = {"r31", "r32", "r33", "r34", "r42"}
+TAGS = {"r31", "r32", "r33", "r34", "r42", "r149", "r150"}
 
 
 def mine(step):
@@ -122,7 +122,7 @@ def _block(world):
 def run(step):
     """`work line <item> --expose <tables>` or `--withhold <operation>` (the request re-keyed by the CLI contract)."""
     options = {code.strip("`") for code, _ in getattr(step, "options", ()) or ()}
-    if not mine(step) or not options & {"--expose", "--withhold"}:
+    if not mine(step) or not options & {"--expose", "--withhold", "--drop-adapter"}:
         return False
     world = _world(step)
     item = re.search(r"\bthe item (i\d+)", step.text).group(1)
@@ -141,7 +141,9 @@ def run(step):
         B.run_work(step, "line", B.ident(item), "--expose", given)
     else:
         name = re.search(r"\bthe operation (o\d+)", step.text).group(1)
-        B.run_work(step, "line", B.ident(item), "--withhold", world["operations"][name])
+        option = "--drop-adapter" if "--drop-adapter" in options else "--withhold"
+        step.context["dropped"] = world["operations"][name] if option == "--drop-adapter" else None
+        B.run_work(step, "line", B.ident(item), option, world["operations"][name])
     return None
 
 
@@ -195,8 +197,18 @@ def kept(step):
 @local("ThenDoesNot")
 def not_kept(step):
     """the drafting service does not keep the operation table o4: the item holds none of its tables, and of the
-    operation exposed only the new operation table (the one it held before taken out, its withholding too)."""
-    if not mine(step) or "operation table" not in step.text:
+    operation exposed only the new operation table (the one it held before taken out, its withholding too); of an
+    operation removed (r149, r150), the item i1 does not hold the operation table o1 (or the operation o1): the item
+    committed names the operation nowhere, neither its tables nor its withholding."""
+    if not mine(step):
+        return False
+    if step.context.get("dropped"):
+        world, item, op = _world(step), _done(step), step.context["dropped"]
+        kind = "operation table" if "operation table" in step.text else "operation"
+        name = re.search(r"\bthe %s (o\d+)" % kind, step.text).group(1)
+        assert not _held(world, item, kind, name) and op not in item, (step.text, item)
+        return None
+    if "operation table" not in step.text:
         return False
     world, item = _world(step), _done(step)
     name = re.search(r"\bthe operation table (o\d+)", step.text).group(1)

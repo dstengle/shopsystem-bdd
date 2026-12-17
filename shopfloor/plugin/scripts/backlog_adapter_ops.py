@@ -62,6 +62,24 @@ def unoffered(into, blocks):
             for ident in wanted if ident not in before and ident not in given]
 
 
+def unheld(into, blocks):
+    """The readiness bar's reason of each operation the item's CLI adapter block tables or withholds that the domain
+    model at `into` does not hold (taken before the lay) and no model line of the item declares (items r171, r172,
+    i1700): the lay would write a contract entry for no operation."""
+    given = _given(blocks)
+    if not given:
+        return []
+    known = set(_held(into)) | set(declared(blocks))
+    return ["%s: the item's cli adapter block names the operation, yet neither the domain model nor the item's model "
+            "lines hold it: take it out with `shop work line --drop-adapter %s`" % (ident, ident)
+            for ident in sorted(given - known)]
+
+
+def reasons(into, blocks):
+    """The readiness bar's reasons of the item's operations and its CLI adapter block: `unoffered`'s and `unheld`'s."""
+    return unoffered(into, blocks) + unheld(into, blocks)
+
+
 def lay(into, blocks, files):
     """The item's model lines laid (backlog_model), then its adapter blocks (backlog_adapter), then the table of each
     operation the model lines add that nothing names in the CLI contract, the contract's path added to `files`; in a
