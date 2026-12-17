@@ -45,6 +45,8 @@ before it): a row's modifier on the noun of each kind under its first kind with 
 `FUNS_PER_KIND` went from 44 to 45 with i1698's superseded design-decision lines (21214 funs for 482 kinds, 44.01 a
 kind, 21188 before them): the verbs `cite` (three relations), `serve` and `rework` add 26 funs and no kind, the funs of
 terms of one kind each, not a generator that multiplies.
+`SENSES` went from 680 to 750 with i1705's context run lines: the context run's `status` is the 19th attribute entry
+of the word (2A(A-1) = 684 of the 748 senses' funs, 612 of 676 before it), the word's own pairs, not a generator.
 """
 import json
 import pathlib
@@ -72,7 +74,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 45
-SENSES = 680
+SENSES = 750
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")
