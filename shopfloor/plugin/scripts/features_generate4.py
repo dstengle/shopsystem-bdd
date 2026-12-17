@@ -18,6 +18,7 @@ import spec_read_given
 import spec_rgl_steps
 import spec_steps4
 import spec_steps4_code
+import spec_steps4_invariant
 from spec_solve_pairs import order
 
 ALLOWED = {"given": ("SCond", "_Given", "_HoldsBlock", "_HoldsText")}
@@ -109,11 +110,15 @@ def _worded(root, ctx, gid, trees, skipped):
     the derived requirement `gid`; None where none is worded (`lines`)."""
     vocab, gram = spec_rgl_steps.load(root)
     try:
-        forms = [(i, spec_lf.form(vocab, tree)) for i, tree in trees]
+        read = [(i, spec_lf.form(vocab, tree)) for i, tree in trees]
         # a permission obliges nothing, and a necessity's scenario waits on its decision's route (I17): neither has a
-        # step, and a group of only such lines has no scenario, as a logic-only group of codified-1 (D9)
-        forms = [(i, f) for i, f in forms if f.modality == "shall"]
-        if not forms:
+        # step, and a group of only such lines has no scenario, as a logic-only group of codified-1 (D9); but an
+        # invariant that holds every thing of a thing is checked by a world of it (spec_steps4_invariant, i1702)
+        forms = [(i, f) for i, f in read if f.modality == "shall" or spec_steps4_invariant.mine(f)]
+        if not forms:     # a group of necessities no world checks: spec check's v_s3, which readiness names (i1702)
+            if skipped is not None and any(f.modality in ("always", "never") for _, f in read):
+                skipped[gid] = "; ".join("%s uses `always-never`, which no step words: v_s3" % i for i, f in read
+                                         if f.modality in ("always", "never"))
             return None
         found = spec_steps4.cases(vocab, forms, entailed(root, ctx), asks(vocab, ctx))
         codes = spec_steps4_code.kinds(forms)     # a step of one reading, its codes named where need be (b733)

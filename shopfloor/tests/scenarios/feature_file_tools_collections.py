@@ -82,6 +82,11 @@ LINES = {
         ("When the person runs `work status`, `work` shall print a worktree that holds no file.",
          [r"Given a file f1\n", r"Then `work` prints the worktree w1\n", r"And the worktree w1 holds no file\n"],
          [r"holds the file f1", r"Given a worktree"])],
+    "invariant": [      # i1702: an always line that holds every thing of a thing, its row a world's own (`ROWS`)
+        ("A worktree of a session always holds every file of the session.",
+         [r"And the session s1 has the worktree w1\n", r"And the session s1 has the file f2\n",
+          r"Then the worktree w1 holds the file f1\n    And the worktree w1 holds the file f2\n"],
+         [r"When ", r"does not hold"])],
     "two": [
         ("When the person runs `work status`, `work` shall print two files.", [], []),
         ("When the person runs `work status`, `work` shall print a worktree that holds two files.", [], [])],
@@ -107,7 +112,10 @@ READS = {"denied": ("and-condition", "no-noun", "every"), "excluded": ("no-noun"
          "capped": ("count", "holds-relation"), "ordered": ("order-by",),
          "held": ("holds-relation", "rc-subject"), "owned": ("of-relation",), "owned-this": ("of-relation", "this"),
          "owned-while": ("of-relation", "while"), "satisfy": ("every",), "noholds": ("no-noun", "holds-relation"),
-         "boundary": (), "two": ("two",), "upper": (), "only": ("only",), "every": ("every",)}
+         "boundary": (), "two": ("two",), "upper": (), "only": ("only",), "every": ("every",),
+         "invariant": ("always-never", "every")}
+# the rows of the context a group's line needs beside the catalogue context's (i1702)
+ROWS = {"invariant": "| file | of | session |  |\n"}
 
 
 def unread(w, name):
@@ -125,6 +133,8 @@ def kind(w, K):
     facts = {(v, K(w, a), b if str(b).startswith("`") else K(w, b)) for v, a, b, pos in w["facts"] if pos}
     if {("use", "precondition", "`no-noun`"), ("use", "requirement", "`every`")} <= facts:     # b732
         return "denied" if ("use", "precondition", "`and-condition`") in facts else "excluded"     # b743
+    if {("use", "requirement", "`always-never`"), ("use", "requirement", "`every`")} <= facts:     # i1702
+        return "invariant"
     if {("use", "precondition", "`every`"), ("use", "precondition", "`value-compare`")} <= facts:     # b319
         return "compared"
     if {("use", "precondition", "`every`"), ("use", "precondition", "`not-condition`")} <= facts:

@@ -83,6 +83,7 @@ def prepare(step):
     if step.context.get("prepared"):
         return
     R().codify(step)
+    R().featured(step)      # no group with no scenario: what `work batch review` refuses (reviews r35)
     (step.repo / ".shop").mkdir(exist_ok=True)
     (step.repo / ".shop" / "delivery.toml").write_text(step.context.get("delivery", DELIVERY))
     B().index(step)

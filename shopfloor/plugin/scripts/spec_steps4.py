@@ -19,9 +19,8 @@ one's of that kind and rank. A referent is named by its kind's first letter and 
 an actor by its fun, a code by the slot's `K_Code`, the run's own thing by `K_This`. Two referents `distinct`
 ("another K", "two Ks", b240) are two instances of two names, which says they differ; a trigger of one act on each of
 two Ks a When each. A construct with no step (`only`, a count, `or`, the atom of a row whose word is neither `of` nor
-`in`, a negated restriction, a line of "may", "always" or "never") is a TraceError naming it.
+`in`, a negated restriction, a line of "may", "always" or "never" but spec_steps4_invariant's) is a TraceError.
 """
-
 import spec_lf
 import spec_lf_compare
 import spec_lf_core
@@ -36,11 +35,11 @@ import spec_rgl
 import spec_steps4_boxes as boxes
 import spec_steps4_bring as bring
 import spec_steps4_counter as counter
+import spec_steps4_invariant as invariant
 import spec_steps4_request as request
 from spec_lf_core import Atom, Box
 
-kid = spec_rgl.kid
-TraceError, subst = boxes.TraceError, boxes.subst
+kid, TraceError, subst = spec_rgl.kid, boxes.TraceError, boxes.subst
 
 
 class Reader:
@@ -277,8 +276,9 @@ def read(vocab, forms, entailed=None, r=None):
     the Reader of the case it takes, the first by default."""
     r, givens, when, thens = r or Reader(vocab), [], [], []
     for n, (ident, form) in enumerate(forms):
-        if form.modality != "shall":     # a permission obliges nothing, a necessity has no trigger (I17)
-            raise TraceError("no step of a line that says %s" % form.modality)
+        if form.modality != "shall":    # a permission obliges nothing, a necessity has no trigger (I17): an invariant
+            givens, thens = invariant.read(r, form, n, givens, thens)     # has its world (i1702), else a TraceError
+            continue
         r.bind([x for p in form.parts for x in p.refs], n)
         if n == 0:
             r.pre = [i for p in form.parts if p.op in ("while", "where", "when", "if") for i in p.body]

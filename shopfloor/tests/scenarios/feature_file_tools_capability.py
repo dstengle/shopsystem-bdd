@@ -17,6 +17,8 @@ before the command (`prepare`) and read by its Thens:
 - a capability whose requirement uses a construct (b274): its catalogue example (feature_file_tools_uses), of
   `no-noun`, `of-relation` and a code a no box of two atoms (b716);
 - a capability that has a derived requirement: feature_file_tools_derived's (i1600);
+- a capability whose requirement uses `always-never` and `every`: feature_file_tools_collections' invariant, the row it
+  needs added to the context (`ROWS`), its scenario read back by `has` (i1702);
 - else the capability of the example data, run on by no name.
 
 `has` (`the requirement group r3 has the scenario s1`: every group of the capability has its scenario in the feature;
@@ -143,6 +145,9 @@ def prepare(step):
             unread(step, "the constructs %s" % COL.unread(w, w["lines"]))
         COL.bind(w, W.kind)     # b732
         capability(step.repo, COL.groups(w["lines"]))
+        if w["lines"] in COL.ROWS:     # a row the line needs (i1702)
+            index = layout.located(step.repo).index
+            W._write(index, index.read_text().replace("|\n\n## Glossary", "|\n%s\n## Glossary" % COL.ROWS[w["lines"]], 1))
         w["groups"] = len(COL.LINES[w["lines"]])
     elif REQ.prepare(step, w, W.kind, NAME, PATH):     # a request's parameters, an operation that makes (b418)
         w["groups"] = 1
@@ -179,6 +184,8 @@ def has(step, w):
         text = (step.repo / "features" / ("%s.feature" % NAME)).read_text()
         missing = [g for g in range(1, w["groups"] + 1) if not re.search(r"^  @g%d @" % g, text, re.MULTILINE)]
         assert not missing, "no scenario of the groups %s" % missing
+        if w.get("lines") in COL.ROWS:     # and the scenario of its world's line (i1702)
+            collections(step, w, "counter-example")
         if w.get("ambiguous"):      # and every step of one parse (b737)
             AMB.check(step.repo, NAME)
     elif step.nps[0].startswith("the order counter-example"):      # b275

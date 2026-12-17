@@ -119,11 +119,15 @@ def batch_repo(ready_repo, batch_outside, monkeypatch):
     import subprocess
 
     from batch_testing import gh_env
+    from plumbing import layout
 
     def git(*args):
         subprocess.run(["git", *args], cwd=ready_repo, capture_output=True, text=True, check=True)
     (ready_repo / ".shop").mkdir(exist_ok=True)
     (ready_repo / ".shop" / "delivery.toml").write_text('[batch]\ntests = "python3 -c pass"\n\n[review]\nchecks = []\n')
+    # supervision's groups have no scenario (g2 can have none): left out, so the spec a batch merges holds v_s3
+    # (reviews r35, i1702)
+    layout.located(ready_repo).capability("supervision").unlink()
     git("add", "-A")
     git("commit", "-q", "-m", "delivery")
     subprocess.run(["git", "init", "-q", "--bare", str(batch_outside / "origin.git")], check=True, capture_output=True)
