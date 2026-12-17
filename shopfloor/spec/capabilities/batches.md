@@ -710,3 +710,6 @@ the dependency file `requirements.txt` holds "textual>=8.2"
 ### [g499] A ready item that serves a transaction its bounded context has accepted is allocated to an opened batch with no go-ahead of its own
 - [r499] While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item serves a transaction whose status is `accepted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.
 
+### [g500] A finish whose workspace specification holds a violation is refused, naming the rule and the violation detail
+- [r500] While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule, if a session finishes the task, then the batches service shall refuse the request and name the rule and the violation detail of the violation.
+

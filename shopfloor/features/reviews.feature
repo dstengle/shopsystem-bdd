@@ -539,8 +539,8 @@ Feature: Reviews
     And the batches service names the requirement group r1
     And the batches service names `v_s3`
 
-  @g36 @r36
-  Scenario: A submit whose merged specification violates a rule is refused, naming the rule
+  @g37 @r37
+  Scenario: A submit whose merged specification holds a violation is refused, naming the rule and the violation detail
     Given a batch b1
     And the status of the batch b1 is `building`
     And a task t1
@@ -550,8 +550,12 @@ Feature: Reviews
     And the batch b1 has the workspace w1
     And a specification s1
     And the workspace w1 has the specification s1
+    And a violation v1
     And a rule r1
-    And the specification s1 violates the rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
     When the person submits the batch b1
     Then the batches service refuses this request
     And the batches service names the rule r1
+    And the batches service names the violation detail v2
+    And the violation v1 has the violation detail v2

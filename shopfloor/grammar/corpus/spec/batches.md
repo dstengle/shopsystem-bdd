@@ -4510,3 +4510,25 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     of(x14, x13)
     request(e5, specification.apply, subject: x9, object: x1, to: x14)
 ```
+
+## r500
+From: i1706 r500.
+
+```reading
+While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule, if a session finishes the task, then the batches service shall refuse the request and name the rule and the violation detail of the violation.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: task, x2: item, x3: workspace, x4: specification, x5: violation, x6: rule]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    of(x4, x3)
+    of(x5, x6)
+    in(x5, x4)
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response [x10: violation detail]
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    of(x10, x5)
+    name(e4, subject: x8, object: x10)
+```
