@@ -65,6 +65,7 @@ command = "transactions accept"
 requirements = [
   "transactions#r5: While a transaction is `open`, when the recipient of the transaction accepts the transaction, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `acceptance` and set the state of the transaction to `accepted`.",
   "transactions#r6: While a transaction is `countered`, when a context accepts the transaction, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `acceptance` and set the state of the transaction to `accepted`.",
+  "transactions#r14: While a transaction is not `open` and the transaction is not `countered`, if a context accepts the transaction, then the transactions service shall refuse the request and name the transaction.",
 ]
 [operations."transactions.accept".parameters]
 transaction = { option = "--transaction", example = "transaction-1" }
@@ -73,6 +74,7 @@ transaction = { option = "--transaction", example = "transaction-1" }
 command = "transactions counter"
 requirements = [
   "transactions#r7: While a transaction is `open`, when the recipient of the transaction counters the transaction with a message, the transactions service shall keep a transaction message in the transaction, set the type of the transaction message to `counter-offer` and set the state of the transaction to `countered`.",
+  "transactions#r15: While a transaction is not `open`, if a context counters the transaction with a message, then the transactions service shall refuse the request and name the transaction.",
 ]
 [operations."transactions.counter".parameters]
 transaction = { option = "--transaction", example = "transaction-1" }

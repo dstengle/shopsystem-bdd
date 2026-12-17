@@ -86,15 +86,11 @@ def open_(root, work, recipient, key=None):
     none; the transaction's id."""
     if not " ".join(str(recipient or "").split()):
         raise Refused("a transaction needs a recipient: give --recipient")
-    if not " ".join(str(work or "").split()):
-        raise Refused("a transaction needs the work it serves: give --work")
     found = keyed(root, key)
     if found is not None:
         return found
     known = ids(root)
     transaction = str(int(known[-1]) + 1 if known else 1)
-    if len(recipient.split()) != 1:
-        raise ValueError("a recipient's name is one word with no slash, not %r" % recipient)
     box = mailboxes.mailbox(root, recipient)        # a recipient is named as a mailbox is
     conversation, _ = store.start(root, "Transaction %s for %s" % (transaction, work))
     store.set_participants(root, conversation, [recipient])

@@ -169,3 +169,23 @@ Feature: Transactions
     And the mail client service returns the transaction message t3
     And the mail client service does not return the transaction message t4
     And the mail client service returns the state of the transaction t1
+
+  @g14 @r14
+  Scenario: Accepting a transaction that is neither open nor countered is refused
+    Given a transaction t1
+    And the state of the transaction t1 is not `open`
+    And the state of the transaction t1 is not `countered`
+    And a context c1
+    When the context c1 accepts the transaction t1
+    Then the transactions service refuses this request
+    And the transactions service names the transaction t1
+
+  @g15 @r15
+  Scenario: Countering a transaction that is not open is refused
+    Given a transaction t1
+    And the state of the transaction t1 is not `open`
+    And a context c1
+    And a message m1
+    When the context c1 counters the transaction t1 with the message m1
+    Then the transactions service refuses this request
+    And the transactions service names the transaction t1

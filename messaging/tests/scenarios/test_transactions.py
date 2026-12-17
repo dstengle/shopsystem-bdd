@@ -77,7 +77,9 @@ def state_already(tw, t, state):
 
 @given(parsers.parse("the state of the transaction {t} is not `{state}`"))
 def state_not_already(tw, t, state):
-    transaction(tw, t)["state"] = OTHER[state]
+    given = transaction(tw, t)
+    if given.get("state") in (None, state):     # a state an earlier "is not" Given chose stands while it is not this one
+        given["state"] = OTHER[state]
 
 
 @given(parsers.parse("the transaction {t} serves the work {w}"))
@@ -129,8 +131,8 @@ def step_without_message(tw, a, verb, t):
     program(tw,name, "--transaction", tw["ids"][t], *args)
 
 
-@when(parsers.re(r"the recipient (?P<r>\S+) (?P<verb>counters|delivers) the transaction (?P<t>\S+) with the message "
-                 r"(?P<m>\S+)$"))
+@when(parsers.re(r"the (?:recipient|context) (?P<r>\S+) (?P<verb>counters|delivers) the transaction (?P<t>\S+) "
+                 r"with the message (?P<m>\S+)$"))
 def step_with_message(tw, r, verb, t, m):
     kept(tw)
     name = {"counters": "counter", "delivers": "deliver"}[verb]
