@@ -67,7 +67,7 @@ def test_a_shaped_item_is_written_serving_the_transaction(tmp_path, monkeypatch)
     kept = []
     monkeypatch.setattr(context_ports.subprocess, "run", replying("items: i1, i2"))
     monkeypatch.setattr(backlog_items, "find", lambda root, name: held[name])
-    monkeypatch.setattr(backlog_items, "commit", lambda root, item, message: kept.append((item.name, item.serves)))
+    monkeypatch.setattr(backlog_items, "commit", lambda root, item, _message: kept.append((item.name, item.serves)))
     assert context_ports.shape(tmp_path, T, "0301") == ["i1", "i2"]
     assert held["i1"].serves == "s1-1" and kept == [("i1", "s1-1")]
 
