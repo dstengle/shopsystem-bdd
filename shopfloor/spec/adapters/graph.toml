@@ -38,6 +38,12 @@ command = "spec mark slice"
 [nodes."product.close slice"]
 command = "spec mark slice"
 
+# product.check slice: the slice checked end to end through its entry use case once its transaction is delivered, the
+# scenarios its resolution names run in the bounded context that holds it, in the run's own process (product_check,
+# i1697)
+[nodes."product.check slice"]
+command = "spec mark slice"
+
 # context.run: a bounded context's run of a transaction it receives (context_run, i1688), its batches opened as `work
 # batch start` opens one and each run by batches.run's own graph; it answers and delivers its transaction in its own
 # process, around those batch runs, and no command requests either alone nor starts the run yet (context.receive is

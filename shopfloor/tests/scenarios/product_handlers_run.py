@@ -1,6 +1,8 @@
-"""Handlers of features/product.feature's slice run (product r125-r133, i1689; decision 0219), product.run's graph,
-`local`s tried before product_handlers', taking only a step of a scenario of their groups (`mine`). Its operations are
-unexposed, so the When runs product_run in the test's process over a stand-in transactions port (`Port`) that keeps
+"""Handlers of features/product.feature's slice run (product r125-r133, r136-r141, i1689, i1697; decision 0219),
+product.run's graph, `local`s tried before product_handlers', taking only a step of a scenario of their groups (`mine`).
+Its operations are unexposed, so the When runs product_run in the test's process over a stand-in check (`Checks`: the
+slice's check, refused naming the item `i1` where the When refuses it or completes or fails a report or a remedy, the
+remedy failed where the When fails it) and a stand-in transactions port (`Port`) that keeps
 each request it takes and answers each read of the state with the next status of its script: the status a Given gives
 the transaction (`the status of the transaction t1 is `open``), then `delivered` after an `open` or an `accepted`
 one, else `delivered` alone, with the resolution `RESOLUTION`; a read past its script fails the scenario, so a run
@@ -19,8 +21,10 @@ from plumbing.shop_refused import Refused
 P = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in range(125, 134)}
+GROUPS = {"g%d" % n for n in [*range(125, 134), *range(136, 142)]}
 SLICE, JOB, USE_CASE, CONTEXT = "s1", "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
+ITEM = "i1"
+FAILS_CHECK = ("refuses the request to check", "request to report", "request to remedy")
 RESOLUTION = "notes#r1-r3 at 1.4.0"
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
 WAITING = ("open", "accepted")
@@ -56,6 +60,31 @@ class Port:
         return found
 
 
+class Checks:
+    """A stand-in check of the slice, its defect's report and its item's remedy: each request kept in order, the check
+    refused naming the item `ITEM` when `fails`, the remedy failed when `unremedied`."""
+
+    def __init__(self, fails, unremedied):
+        self.fails, self.unremedied, self.calls = fails, unremedied, []
+
+    def check(self, root, ident, transaction):
+        self.calls.append(("check", ident, transaction["id"]))
+        if self.fails:
+            raise Refused("{names}: its check fails: tests/scenarios/test_notes.py", reason="check failed",
+                          names=["item:%s" % ITEM, "slice:%s" % ident])
+        return ident
+
+    def report(self, root, ident, item, says):
+        self.calls.append(("report", ident, item))
+
+    def remedy(self, root, ident, item):
+        self.calls.append(("remedy", ident, item))
+        if self.unremedied:
+            raise Refused("{names}: shapers.remedy failed: no reply", reason="shapers.remedy failed",
+                          names=["item:%s" % item])
+        return ["i2"]
+
+
 def given(step):
     """Every Given of these groups: the status a Given gives the transaction kept, the rest the world itself."""
     if not mine(step):
@@ -85,13 +114,16 @@ def requests(step):
     status = w["status"]
     w["port"] = port = Port(([status] if status else []) + (["delivered"] if status in WAITING or not status else []))
     w["said"], w["waits"] = [], []
+    w["checks"] = checks = Checks(any(x in step.text for x in FAILS_CHECK), "fails the request to remedy" in step.text)
     product_run = P.scripts("product_run")     # imported when run, so an audit by an earlier plugin loads this file
+    w["closed"] = "closes the slice" in step.text
     try:
-        if "closes the slice" in step.text:
+        if w["closed"]:
             w["transaction"] = {"id": "%s-1" % SLICE, "status": "delivered", "slice": SLICE, "resolution": RESOLUTION}
             w["ended"] = product_run.close(step.repo, SLICE, w["transaction"])
         else:
-            w["ended"] = product_run.run(step.repo, SLICE, port=port, wait=w["waits"].append, said=w["said"].append)
+            w["ended"] = product_run.run(step.repo, SLICE, port=port, wait=w["waits"].append, said=w["said"].append,
+                                         checks=checks)
         w["refused"] = None
     except Refused as why:
         w["refused"] = why
@@ -128,8 +160,18 @@ def then(step):
         assert (opened.get("slice"), opened.get("use_case"), opened.get("context")) == (SLICE, USE_CASE, CONTEXT), calls
     elif "reads the state" in text:
         assert _reads_after(calls, w["status"]), (w["status"], calls)
+    elif "checks the slice" in text:
+        assert ("check", SLICE, "%s-1" % SLICE) in w["checks"].calls and calls[-1][1]["status"] == "delivered", (
+            w["checks"].calls, calls)
+    elif "reports the defect" in text:
+        assert ("report", SLICE, ITEM) in w["checks"].calls, w["checks"].calls
+    elif "remedies the item" in text:
+        assert w["checks"].calls[-2:] == [("report", SLICE, ITEM), ("remedy", SLICE, ITEM)], w["checks"].calls
+    elif "names the item" in text:
+        assert refused is not None and "item:%s" % ITEM in refused.names and ITEM in str(refused), refused
     elif "closes the slice" in text or "status of the slice s1 to `closed`" in text:
         assert refused is None and _slice(step).get("status") == "closed", (refused, P.kept(step))
+        assert w["closed"] or w["checks"].calls[-1:] == [("check", SLICE, "%s-1" % SLICE)], w["checks"].calls
     elif "keeps the resolution" in text or "has the resolution" in text:
         assert _slice(step).get("resolution") == RESOLUTION, P.kept(step)
     elif "to run the slice" in text and "refuses" not in text:     # completes the request to run (exits successfully)
@@ -158,4 +200,6 @@ for _template in ("ThenDoes", "ThenPrints", "ThenK_A", "ThenExitsOk"):
     W.local(_template)(then)
 sys.modules["vocab"].handler("WhenRequests", "product.run")(requests)     # claims `features vocab --check` sees
 sys.modules["vocab"].handler("WhenRequests", "product.close slice")(requests)
-sys.modules["vocab"].handler("ThenDoes", "open")(then)
+sys.modules["vocab"].handler("WhenRequests", "product.check slice")(requests)
+for _verb in ("open", "check", "report", "remedy"):
+    sys.modules["vocab"].handler("ThenDoes", _verb)(then)
