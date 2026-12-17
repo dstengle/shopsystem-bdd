@@ -1,5 +1,5 @@
-"""The Givens and Whens of features/context-runs.feature (context-runs r1-r39, i1688, i1692, i1693; decision 0219),
-context.run's graph, each taking only a step of a scenario of the capability (`mine`); its Thens are
+"""The Givens and Whens of features/context-runs.feature (context-runs r1-r41, i1688, i1692, i1693, i1705; decision
+0219), context.run's graph, each taking only a step of a scenario of the capability (`mine`); its Thens are
 context_runs_handlers_then's. Its operations are unexposed, so every When runs the transaction `T` (the scenario's
 t1) through context_run in the test's process over stand-in ports (`Stand`), which keep each request they take in order and answer each as the When says: the service and the request it names (`the
 designers service fails the request to design ...`) refused or failed, every other one completed. Every other
@@ -12,7 +12,8 @@ return the item `i1`, which serves the transaction; each batch opened is `batch-
 but the first run of one a Given says is not `delivered`, so that a run with it reaches a second batch. A transaction
 a Given integrates, or whose item a Given reports a defect in or remedies, needs the upstream transaction `u1`, so its
 run integrates it; one whose item has a defect, or whose integration a When refuses, is refused its first integration
-naming the item `i1`. `the person receives the transaction t1` receives it in place of a run."""
+naming the item `i1`. `the mailbox watcher receives the transaction t1` receives it in place of a run (r40); a context
+run a Given says holds a transaction is kept by context_runs with the status a Given gives it before the When (r41)."""
 import importlib
 import re
 import sys
@@ -41,7 +42,7 @@ def mine(step):
 
 def world(step):
     return step.context.setdefault("context run", {"late": False, "needs": {}, "statuses": {}, "bound": {},
-                                                   "doubled": set(), "defective": False})
+                                                   "doubled": set(), "defective": False, "held": {}})
 
 
 def ident(name):
@@ -106,7 +107,7 @@ class Stand:
             raise Refused("{names}: integrate refused", reason="integrate refused", names=["item:%s" % ITEM])
         return transaction
 
-    def report(self, root, item, says):
+    def report(self, root, item, _says):
         self._take("report", item)
         return "defect-1"
 
@@ -143,7 +144,12 @@ def given(step):
     if not mine(step):
         return False
     w, text, names = world(step), step.text, NAME.findall(step.text)
-    if "the status of the item" in text and " not " in text:
+    run = re.search(r"\bcontext run (c\d+)", text)
+    if run and " holds the transaction " in text:      # kept, its status the one a Given gives it, when the When runs
+        w["held"].setdefault(run.group(1), {})["transaction"] = names[0]
+    elif run and "the status of the context run" in text:
+        w["held"].setdefault(run.group(1), {})["status"] = re.search(r"`(\w+)`", text).group(1)
+    elif "the status of the item" in text and " not " in text:
         w["late"] = True
     elif "the status of the transaction" in text:
         status = re.search(r"`(\w+)`", text).group(1)
@@ -186,6 +192,8 @@ def requests(step):
     failing = next((v for k, v in FAILING.items() if k in text), None) if any(
         " %s " % x in text for x in NOT_DONE) else None
     w["said"], w["runs"], w["when"] = [], {}, text
+    for run in w["held"].values():      # each context run a Given names, kept with its transaction and its status
+        scripts("context_runs").keep(step.repo, ident(run["transaction"]), run.get("status", "running"))
     for name in ["t1", *sorted(n for n in w["needs"] if n != "t1")]:
         w["runs"][name] = _run(step, name, failing, w, text)
     w["stand"], w["ended"], w["refused"] = w["runs"]["t1"]

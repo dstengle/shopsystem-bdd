@@ -108,13 +108,6 @@ Feature: Context runs
     Then the context service refuses the request to run the transaction t1
     And the context service names the transaction t1
 
-  @g15 @r15
-  Scenario: A transaction a bounded context receives is run
-    Given a transaction t1
-    When the person receives the transaction t1
-    Then the context service runs the transaction t1
-    And the context service completes this request
-
   @g16 @r16
   Scenario: A designed transaction has the use cases it needs of its upstream contexts found from its design-decision
     Given a transaction t1
@@ -345,3 +338,20 @@ Feature: Context runs
     When the shapers service fails the request to remedy the item i1
     Then the context service refuses the request to run the transaction t1
     And the context service names the item i1
+
+  @g40 @r40
+  Scenario: A transaction that arrives in a bounded context's mailbox is run, received by the mailbox watcher
+    Given a transaction t1
+    When the mailbox watcher receives the transaction t1
+    Then the context service runs the transaction t1
+    And the context service completes this request
+
+  @g41 @r41
+  Scenario: A transaction received while its context run is running is not run twice, named
+    Given a transaction t1
+    And a context run c1
+    And the context run c1 holds the transaction t1
+    And the status of the context run c1 is `running`
+    When the mailbox watcher receives the transaction t1
+    Then the context service refuses this request
+    And the context service names the transaction t1
