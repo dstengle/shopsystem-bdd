@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g4, r4]
+retired: [g4, r4, g11, r11, g22, r22, g24, r24]
 unbuilt: []
 ---
 
@@ -53,10 +53,6 @@ graph: context.run
 graph: context.run
 - [r10] While a transaction is `accepted` and an item whose status is not `delivered` serves the transaction, when the batches service completes the request to run a batch, the context service shall open a batch.
 
-### [g11] A batch run done once every item that serves the transaction is delivered delivers the transaction with its resolution
-graph: context.run
-- [r11] While a transaction is `accepted` and the status of every item that serves the transaction is `delivered`, when the batches service completes the request to run a batch, the context service shall deliver the transaction with a resolution.
-
 ### [g12] A batch run refused ends the run of the transaction, naming the batch
 graph: context.run
 - [r12] While a transaction is `accepted`, if the batches service refuses the request to run a batch, then the context service shall refuse the request to run the transaction and name the batch.
@@ -96,15 +92,55 @@ graph: context.run
 graph: context.run
 - [r21] While a transaction needs a transaction and the transaction is `open`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
 
-### [g22] An accepted upstream transaction has its state read again
-graph: context.run
-- [r22] While a transaction needs a transaction and the transaction is `accepted`, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
-
 ### [g23] A countered upstream transaction has the transaction that needs it designed again
 graph: context.run
 - [r23] While a transaction needs a transaction and the transaction is `countered`, when the transactions service completes the request to read the state of the transaction, the context service shall design every transaction that needs the transaction.
 
-### [g24] A transaction has the items that serve it shaped once every upstream transaction it needs is delivered
+### [g28] A batch run done once every item that serves a transaction needing no upstream transaction is delivered delivers the transaction with its resolution
 graph: context.run
-- [r24] While a transaction needs no transaction whose status is not `delivered` and the transaction needs a transaction, when the transactions service completes the request to read the state of the transaction, the context service shall shape every transaction that needs the transaction with the design-decision of the transaction.
+- [r28] While a transaction is `accepted` and the status of every item that serves the transaction is `delivered` and the transaction needs no transaction, when the batches service completes the request to run a batch, the context service shall deliver the transaction with a resolution.
+
+### [g29] A batch run done once every item that serves a transaction needing upstream transactions is delivered has the state of each of them read
+graph: context.run
+- [r29] While a transaction is `accepted` and the status of every item that serves the transaction is `delivered` and the transaction needs at least one transaction whose status is not `delivered`, when the batches service completes the request to run a batch, the context service shall read the state of every transaction that the transaction needs.
+
+### [g30] An accepted upstream transaction of a transaction whose items are built has its state read again
+graph: context.run
+- [r30] While a transaction needs a transaction and the transaction is `accepted` and the transaction has a test double, when the transactions service completes the request to read the state of the transaction, the context service shall read the state of the transaction.
+
+### [g31] A transaction whose items are built is integrated once every upstream transaction it needs is delivered
+graph: context.run
+- [r31] While a transaction needs no transaction whose status is not `delivered` and the transaction needs a transaction and the transaction has a test double, when the transactions service completes the request to read the state of the transaction, the context service shall integrate every transaction that needs the transaction.
+
+### [g32] An integrated transaction is delivered with its resolution
+graph: context.run
+- [r32] When the context service completes the request to integrate a transaction, the context service shall deliver the transaction with a resolution.
+
+### [g33] An upstream transaction accepted or delivered before its port is stubbed has its port stubbed by a test double
+graph: context.run
+- [r33] While a transaction needs a transaction and the status of the transaction is not `open` and the status of the transaction is not `countered` and the transaction has no test double, when the transactions service completes the request to read the state of the transaction, the context service shall stub the upstream port of the transaction.
+
+### [g34] A transaction whose every upstream port is stubbed has the items that serve it shaped from its design-decision
+graph: context.run
+- [r34] While a transaction needs no transaction that has no test double and the transaction needs a transaction, when the context service completes the request to stub the upstream port of the transaction, the context service shall shape every transaction that needs the transaction with the design-decision of the transaction.
+
+### [g35] A batch run done once every item and every upstream transaction of a transaction is delivered has the transaction integrated
+graph: context.run
+- [r35] While a transaction is `accepted` and the status of every item that serves the transaction is `delivered` and the transaction needs at least one transaction and the transaction needs no transaction whose status is not `delivered`, when the batches service completes the request to run a batch, the context service shall integrate the transaction.
+
+### [g36] A transaction whose integration fails naming an item has a defect reported in the item
+graph: context.run
+- [r36] If the context service refuses the request to integrate a transaction with an item, then the context service shall report a defect in the item.
+
+### [g37] A delivered item with a defect reported by its integration is remedied by a new item that serves the same transaction
+graph: context.run
+- [r37] When the measurement service completes the request to report a defect in an item, the context service shall remedy the item.
+
+### [g38] An item remedied has a batch opened
+graph: context.run
+- [r38] When the shapers service completes the request to remedy an item, the context service shall open a batch.
+
+### [g39] An item whose remedy fails ends the run of the transaction it serves, naming the item
+graph: context.run
+- [r39] If the shapers service fails the request to remedy an item that serves a transaction, then the context service shall refuse the request to run the transaction and name the item.
 
