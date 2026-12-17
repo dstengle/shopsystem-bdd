@@ -22,6 +22,12 @@ def _follows(calls, request, after):
     return False
 
 
+def _involved(step):
+    """Whether the transaction the When ran is `involved`, its run ended accepted with no design (r46)."""
+    runs = C.scripts("context_runs")
+    return runs.mode(step.repo, T) == runs.INVOLVED
+
+
 def _countered(call):
     return call[0] == "read" and call[2] == "countered"
 
@@ -145,6 +151,9 @@ def then(step):
         assert _follows(calls, ("deliver", T, RESOLUTION), after) and calls[-1][0] == "deliver", calls
     elif "runs the transaction" in text:     # received, then run through its first step
         assert _follows(calls, ("answer", T, "accepted"), None), calls
+    elif (" completes " in text or "exits successfully" in text) and _involved(step):    # r46: not designed here
+        assert refused is None and ended == {"id": T, "status": "accepted"} and "design" not in [c[0] for c in calls], (
+            refused, ended, calls)
     elif " completes " in text or "exits successfully" in text:      # the request to run, re-keyed, or this one
         assert refused is None and ended == {"id": T, "status": "delivered", "resolution": RESOLUTION}, (
             refused, ended, calls)
