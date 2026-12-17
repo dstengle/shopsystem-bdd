@@ -6,12 +6,12 @@ nothing but whether a handoff is named; the Thens read the words the stand-in wa
 envelope."""
 import json
 import os
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from plumbing import domain_envelope, plugin_home
+import shop_run
+from plumbing import domain_envelope
 
 W = sys.modules["shop_work_queue_world"]
 MESSAGE = "What is the next batch going to build?"
@@ -55,11 +55,11 @@ def when(step):
     claude = folder / "claude"
     claude.write_text(STAND_IN % (sys.executable, str(said), " fails " in step.text, ANSWER), encoding="utf-8")
     claude.chmod(0o755)
-    words = [sys.executable, str(plugin_home.script("work")), "converse", "--message", MESSAGE, "--json"]
+    words = ["converse", "--message", MESSAGE, "--json"]
     if w["handoff"]:
         words += ["--handoff", HANDOFF]
-    done = subprocess.run(words, cwd=step.repo, capture_output=True, text=True,
-                          env=dict(os.environ, PATH=os.pathsep.join([str(folder), os.environ["PATH"]])))
+    done = shop_run.run("work", *words, cwd=step.repo,
+                        env=dict(os.environ, PATH=os.pathsep.join([str(folder), os.environ["PATH"]])))
     w["done"], w["envelope"] = done, domain_envelope.read(done.stdout)
     step.context["result"] = done
     w["said"] = json.loads(said.read_text(encoding="utf-8")) if said.is_file() else None
@@ -97,4 +97,4 @@ for _template in ("ThenDoes", "ThenExitsOk", "ThenExitsErr", "ThenPrints", "Then
     W.local(_template)(then)
 for _operation in ("shop.converse", "shop agent.answer"):
     sys.modules["vocab"].handler("WhenRequests", _operation)(when)     # claims `features vocab --check` sees
-sys.modules["vocab"].handler("ThenDoes", "answer")(then)
+# ThenDoes answer: context_runs_handlers_then claims it; `then` above is reached through W.local's chain all the same
