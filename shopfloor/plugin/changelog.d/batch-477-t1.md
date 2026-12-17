@@ -1,0 +1,1 @@
+- `work converse` runs the `shop-agent` bypassing permissions, with no allow-list, as every session of the shop runs now, so no tool call a conversation's work needs is denied waiting for an approval no one can give (shop-conversations r4 retiring r1, i1714).
