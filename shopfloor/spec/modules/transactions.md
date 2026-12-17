@@ -24,4 +24,7 @@ object transaction
   relations: has → reason (one, optional)
   relations: needs → transaction (many)
   relations: has → design-decision (one, optional)
+  relations: has → test double (one, optional)
+
+object test double
 ```
