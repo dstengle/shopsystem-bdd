@@ -41,7 +41,7 @@ import shop_repository
 FOLDER = "runs"
 INDEX = "runs.txt"
 ON, HOST, EFFECTS, LOG = "on.txt", "host.txt", "effects.txt", "log.jsonl"
-SHOP = "shop"
+SHOP = mailboxes.SHOP
 
 
 class Refused(Exception):

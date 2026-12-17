@@ -8,7 +8,7 @@ module: conversations
 specifies: service runs
 language: codified-2
 retired: [g6, r6, g4, r4, g7, r7]
-unbuilt: [r23, r24]
+unbuilt: []
 ---
 
 # Runs
