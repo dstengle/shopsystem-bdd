@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-program-s-agent-c
 kind: design-decision
 summary: "Each agent node of a compiled program takes its agent, agent model and effort from the settings at the moment it runs, so tuning them for an experiment needs no new compile."
 date: 2026-12-11
-status: accepted
+status: superseded
 tier: judgement
 by: "the person, 2026-12-11"
 ---
