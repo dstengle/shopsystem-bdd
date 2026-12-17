@@ -63,6 +63,10 @@ actors = ["the product owner"]
 statement = "When they want something of the shop (an idea kept, a choice put to them, an item shaped, a batch built), the product owner wants to say it in a conversation of the messaging mail client and have the shop act on it and answer there, as a session in a terminal does today, so they can work with the shop without holding a long session open."
 needs = ["hold-a-conversation-on-one-topic"]
 
+[subdomains."making-a-product-with-agents"]
+type = "core"
+serves = ["say-what-i-want-built", "see-where-the-work-stands", "steer-how-the-work-is-done", "decide-what-only-i-can-decide"]
+
 [features]
 
 [features.see-the-current-batch]
