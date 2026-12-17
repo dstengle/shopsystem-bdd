@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.81 | [0.81.0](#0810-slices-of-a-job-run-through-transactions-to-the-context-that-builds-them-the-product-kept-at-the-shops-top-level-and-the-work-structure-drawn-from-the-spec) |
 | 0.80 | [0.80.0](#0800-a-go-ahead-before-a-ready-item-is-built-a-refined-step-before-shaping-and-screens-checked-once) |
 | 0.79 | [0.79.0](#0790-the-graph-runner-alone-drives-a-batch-product-features-with-their-pages-and-spec-logic-that-finds-a-clash-within-one-line) |
 | 0.78 | [0.78.0](#0780-the-domain-model-declares-aggregates-and-use-cases-and-an-aggregates-structural-rules-are-read-tested-and-checked-with-no-requirement-written-for-them) |
@@ -64,6 +65,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.81.0: slices of a job run through transactions to the context that builds them, the product kept at the shop's top level, and the work structure drawn from the spec
 
 - `shop spec show work` prints the work structure from the domain model and the vocabulary as markdown with Mermaid: a flowchart of the work objects (product, job, epic, item, batch, context request, quote, directive, design-decision and the rest) and the relations between them that are not derived, a state diagram of each lifecycle, and a table of each noun with its meaning; `--write` keeps it as the new docs page `work-structure.md`, linked from the docs' index and concepts page, and `--check` fails naming that page when it is stale (i1680).
 - `shop work ready` no longer undoes a change another command committed to the item while the readiness bar ran (such as `shop work withdraw go-ahead`): the bar checks the item as read, and the item is read again before it is set to `ready`, the bar run again when the change touched its requirement lines (i1685).

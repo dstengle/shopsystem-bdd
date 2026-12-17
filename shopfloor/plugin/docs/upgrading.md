@@ -61,6 +61,19 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.80 to 0.81
+
+**One upgrade step, in a shop of several bounded contexts.** Move a context's `.shop/product/product.toml` to the
+shop's top level, `.shop/product/product.toml` beside `shop.toml`, and commit it; drop its `[features]` tables, which
+nothing reads now. A repository of one context has nothing to move. Then update the plugin (`/plugin`), restart the
+session and type "Upgrade this repository to the new plugin."
+
+**Product features are retired for slices (0.81.0).** `shop spec feature`, `shop work feature` and `shop spec mark/unmark feature` are gone, with an item's `feature:` field. A job holds slices: `shop spec slice <id> --job <job> --use-case <service.operation> --context <bounded context>`, and `shop spec mark slice <slice>` marks it and runs it, opening a transaction to the context that holds its entry use case.
+
+**The product file moves to the shop's top level (0.81.0).** In a shop whose shop file lists its bounded contexts, the product file is `.shop/product/product.toml` beside `shop.toml`, read from every context folder; move a context's `.shop/product/product.toml` there. A repository of one context keeps it in its own `.shop`.
+
+**An item serving an accepted transaction is built with no go-ahead of its own (0.81.0).** `shop work batch start` lets in a ready item whose `serves:` transaction its context has accepted, as well as one with `shop work go-ahead`; no product mark is read.
+
 ## From 0.79 to 0.80
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
