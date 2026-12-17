@@ -7,21 +7,19 @@ of r116 the product the Givens describe (product_handlers_assign's `held`) is wr
 file, then `spec product` or `spec assign` run from the project folder with product_handlers' or
 product_handlers_assign's values. The Thens read the product file at the shop folder's top level, the project folder
 holding none, and the one commit the run made of it."""
-import hashlib
 import sys
 import tomllib
-from pathlib import Path
 
 from plumbing import layout, shop_layout
 
-HERE = Path(__file__).resolve().parent
 W = sys.modules["shop_work_queue_world"]
 GROUPS = {"g115", "g116"}
 KINDS = ("project folder", "shop file", "shop folder", "product file")
 
 
 def _module(name):
-    return sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / name).encode()).hexdigest()[:12]]
+    return next(m for n, m in list(sys.modules.items()) if n.startswith("shop_handlers_")
+                and str(getattr(m.__spec__, "origin", "") or "").endswith("/" + name))
 
 
 P, A = _module("product_handlers.py"), _module("product_handlers_assign.py")
