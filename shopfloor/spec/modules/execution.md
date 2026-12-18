@@ -189,6 +189,7 @@ object context configuration form kind of artifact
 object review brief kind of file
   relations: for → head (one)
   relations: holds → code rule (many)
+  relations: holds → lint check (many)
 
 object head
 

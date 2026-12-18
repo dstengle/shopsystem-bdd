@@ -2593,7 +2593,7 @@ operation = { option = "--graph" }
 [operations."batches.brief"]
 command = "work batch brief"
 requirements = [
-  "batches#r283: While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head and return the review brief.",
+  "batches#r512: While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head, keep no lint check in the review brief and return the review brief.",
 ]
 [operations."batches.brief".parameters]
 batch = { positional = 1, example = "batch-1" }
