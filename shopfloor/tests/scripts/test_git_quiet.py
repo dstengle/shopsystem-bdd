@@ -3,6 +3,8 @@ a detached `git maintenance run --auto`, whose `.git/objects/maintenance.lock` r
 The root conftest.py sets `maintenance.auto` and `gc.auto` for every git the suite runs, `work`'s included."""
 import subprocess
 
+import pytest
+
 
 def config(where, key):
     return subprocess.run(["git", "config", "--get", key], cwd=where, capture_output=True, text=True).stdout.strip()
@@ -14,7 +16,8 @@ def test_a_test_repository_runs_no_background_maintenance(tmp_path):
     assert config(tmp_path, "gc.auto") == "0"
 
 
-def test_a_batch_tests_origin_holds_it_itself(batch_repo, batch_outside, monkeypatch):
+@pytest.mark.usefixtures("batch_repo")
+def test_a_batch_tests_origin_holds_it_itself(batch_outside, monkeypatch):
     """A push starts the origin's receive-pack without the `GIT_CONFIG_*` of the environment, so its maintenance would
     repack the origin while batch_templates copies it."""
     monkeypatch.delenv("GIT_CONFIG_COUNT")
