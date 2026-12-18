@@ -14,6 +14,14 @@ def test_a_test_repository_runs_no_background_maintenance(tmp_path):
     assert config(tmp_path, "gc.auto") == "0"
 
 
+def test_a_batch_tests_origin_holds_it_itself(batch_repo, batch_outside, monkeypatch):
+    """A push starts the origin's receive-pack without the `GIT_CONFIG_*` of the environment, so its maintenance would
+    repack the origin while batch_templates copies it."""
+    monkeypatch.delenv("GIT_CONFIG_COUNT")
+    assert config(batch_outside / "origin.git", "maintenance.auto") == "false"
+    assert config(batch_outside / "origin.git", "receive.autogc") == "false"
+
+
 def test_a_git_the_scripts_run_inherits_it(backlog_repo):
     import batch_git
     assert batch_git.git(backlog_repo, "config", "--get", "maintenance.auto").stdout.strip() == "false"
