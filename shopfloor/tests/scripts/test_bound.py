@@ -59,12 +59,13 @@ def features():
 def test_every_step_of_a_generated_feature_has_one_handler(share):
     """A generated feature's steps are bound by the vocabulary (design §14.3): `features vocab --check` replaces the
     file list above as each capability is converted."""
-    sys.path.insert(0, str(ROOT / "tests"))
+    sys.path.insert(0, str(LAID.tests))
     import toolchain
     toolchain.require()
     names = [LAID.relative(path) for path in shares(features(), SHARES)[share]]
     assert names, "a share of no feature file would audit every one of them"
-    done = shop_run.run(SCRIPT, "vocab", "--check", "--tests", "tests/scenarios", *names, cwd=ROOT)
+    done = shop_run.run(SCRIPT, "vocab", "--check", "--tests", LAID.relative(LAID.scenarios), *names,
+                        cwd=ROOT)
     assert done.returncode == 0, done.stdout + done.stderr
 
 
