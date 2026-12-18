@@ -83,7 +83,8 @@ def test_a_request_given_refuses_a_template_without_the_text_it_rewrites(tmp_pat
 
 
 def run_g3(tmp_path, given):
-    """feature-reading's g3, its Given `COUNTER` replaced by `given`, run through the scenarios' conftest."""
+    """feature-reading's g3, its Given `COUNTER` replaced by `given`, run through the scenarios' conftest; its
+    `--confcutdir` the test's own folder, or pytest collects every folder above it, all of /tmp among them (i1735)."""
     text = (LAID.features / "feature-reading.feature").read_text()
     block = re.search(r"(?ms)^  @g3 .*?(?=^  @g|\Z)", text).group(0)
     assert COUNTER in block, block
@@ -96,8 +97,8 @@ def run_g3(tmp_path, given):
                       % (str(LAID.folder), str(feature)))
     env = dict(os.environ, PYTHONPATH="%s:%s" % (SCENARIOS.parent, plugin_found.SCRIPTS))
     return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-c",
-                           str(LAID.folder / "pytest.ini"), "--rootdir", str(LAID.folder), "-n", "0",
-                           "-p", "scenarios.conftest", str(module)],
+                           str(LAID.folder / "pytest.ini"), "--rootdir", str(LAID.folder),
+                           "--confcutdir", str(tmp_path), "-n", "0", "-p", "scenarios.conftest", str(module)],
                           cwd=LAID.folder, env=env, capture_output=True, text=True, timeout=600)
 
 

@@ -11,6 +11,7 @@ import batch_plan
 import pytest
 import shop_run
 from backlog_testing import git, state, work
+from batch_templates import templated
 from batch_testing import commit_on, ready_item
 from test_backlog_lines import ABANDON
 from test_batch_pick import SECOND
@@ -22,14 +23,19 @@ CAP = "spec/capabilities/work-queue.md"
 
 
 @pytest.fixture
-def started(batch_repo, batch_outside):
+def started(batch_repo):
+    """b1 and b2 ready and a batch of them started: built once a test run and copied (batch_templates, i1735)."""
     toolchain.require()
-    ready_item(batch_repo, "b1", "Abandon", ABANDON, value="high-value", urgency="high-urgency", size="small")
-    ready_item(batch_repo, "b2", "Exit", SECOND)
-    done = work(batch_repo, "batch", "start")
-    assert done.returncode == 0, done.stderr
-    (batch_outside / "gh-calls.jsonl").unlink(missing_ok=True)   # the opening's check of the issue host (b394)
+    templated(batch_repo, "started", starting)
     return batch_repo
+
+
+def starting(repo, outside):
+    ready_item(repo, "b1", "Abandon", ABANDON, value="high-value", urgency="high-urgency", size="small")
+    ready_item(repo, "b2", "Exit", SECOND)
+    done = work(repo, "batch", "start")
+    assert done.returncode == 0, done.stderr
+    (outside / "gh-calls.jsonl").unlink(missing_ok=True)   # the opening's check of the issue host (b394)
 
 
 def tree(repo, task):

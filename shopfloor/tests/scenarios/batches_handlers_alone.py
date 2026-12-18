@@ -26,7 +26,9 @@ NOT_RUN = ("if not any('::' in a for a in __import__('sys').argv):\n    def test
            "        assert False, 'broke in the whole suite'\n")
 SAID = {BROKEN: "broke alone too", NOT_RUN: "broke in the whole suite"}    # the failure each names
 TESTS = "[batch]\ntests = 'python3 -m pytest -q -p work_items -p no:cacheprovider'\n"   # the ids after it alone
-PARALLEL = "[batch]\ntests = 'python3 -m pytest -q -p work_items -p no:cacheprovider -n 2 --dist loadgroup'\n"
+# --confcutdir: else each xdist worker collects every folder above the repository, all of /tmp (i1735)
+PARALLEL = ("[batch]\ntests = 'python3 -m pytest -q -p work_items -p no:cacheprovider --confcutdir . -n 2 "
+            "--dist loadgroup'\n")
 GROUP = "@__import__('pytest').mark.xdist_group('live_logic')\n"
 
 

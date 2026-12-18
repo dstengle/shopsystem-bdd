@@ -130,9 +130,10 @@ def test_pytest_bdd_runs_a_codified2_feature_through_its_handlers(tmp_path, bind
     (tests / "conftest.py").write_text(CONFTEST % names)
     (tests / "c1_handlers.py").write_text(HANDLERS % names)
     (tests / "test_c1.py").write_text(TEST % dict(names, bind=bind % str(repo) if bind else ""))
+    # --confcutdir: with `-c /dev/null` alone pytest collects every folder above the tests, all of /tmp (i1735)
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "0", "-c",
-                           "/dev/null", "--rootdir", str(tests), str(tests)], cwd=tests, capture_output=True,
-                          text=True, timeout=600)
+                           "/dev/null", "--rootdir", str(tests), "--confcutdir", str(tests), str(tests)], cwd=tests,
+                          capture_output=True, text=True, timeout=600)
     assert "2 passed" in done.stdout, done.stdout[-3000:] + done.stderr[-2000:]
     assert sorted(seen.read_text().splitlines()) == sorted(["GivenK session", "GivenK stage", "WhenHappens end",
                                                             "ThenPrints `work`",
