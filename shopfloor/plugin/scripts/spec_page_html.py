@@ -16,6 +16,7 @@ import spec_page_capability
 import spec_page_code
 import spec_page_epic
 import spec_page_header
+import spec_page_notes
 import spec_page_requirement
 from plumbing.shop_refused import Refused
 from spec_page_names import Names, plural
@@ -290,11 +291,10 @@ def opened(root, name, names=None):
         shown = {"epic": spec_page_epic, "batch": spec_page_batch}.get(artifact.kind, spec_page_capability).main(writer, head, body)
     else:
         out += [writer.fields(head)] if head else []
-        shown = spec_page_code.code(writer) if python else writer.blocks(body, holds)
+        shown = spec_page_code.code(writer) if python else spec_page_notes.blocks(writer, body, holds)
     out.append("<main>\n%s\n</main>" % shown)
     out += spec_page_requirement.below(writer, name)
     out += [spec_page_code.changed(writer, [artifact], "its")] if artifact.kind == "item" else []
-    below = spec_page_epic.unlisted(made)
-    out += [back(below)] if below else []
+    out += [back(below)] if (below := spec_page_epic.unlisted(made)) else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out), shop=shop)
     return made
