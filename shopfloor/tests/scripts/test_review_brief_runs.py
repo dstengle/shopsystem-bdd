@@ -7,7 +7,7 @@ import subprocess
 import batch_brief
 from plumbing import layout, plugin_home
 
-CHECKS = ["python3 scripts/tools size --limit 300", "python3 scripts/tools check --base {forked_from}",
+CHECKS = ["python3 scripts/tools size --limit 300",
           "python3 scripts/features generate --check", "python3 scripts/features bindings --unbound",
           "python3 scripts/spec decisions --check"]
 STAND_IN = "import sys\nprint('clean', sys.argv[1:])\n"

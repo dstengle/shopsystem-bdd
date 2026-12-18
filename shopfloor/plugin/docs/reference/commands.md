@@ -920,8 +920,9 @@ https://github.com/ex/ctx/pull/1
 
 Writes the brief of the next review of a batch's pull request, for the `pr-reviewer` agent: the range, the items'
 lines, the judgement decisions, the rules and the `[review] checks` runs (with none given, the default checks, `shop tools size` only with the code
-rule `size` and `shop tools check` only with `layout`), each with its outcome beside the one at the batch's
-base (`Outcome: failed (base: passed)`), or its exit code when it says no outcome. Nothing is committed.\
+rule `size`), each with its outcome beside the one at the batch's
+base (`Outcome: failed (base: passed)`), or its exit code when it says no outcome. A `shop tools check` among the checks is
+left out: `shop work batch done` ran it already. Nothing is committed.\
 Synopsis: `shop work batch brief batch`
 
 ```console
