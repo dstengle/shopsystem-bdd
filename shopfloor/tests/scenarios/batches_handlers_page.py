@@ -80,7 +80,7 @@ def _tree(step):
     """The context folder of the item i1's task's worktree, `batch-1-t<k>` on its branch, off the batch's plan."""
     done = step.context["result"]
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
-    plan = step.repo / ".shop" / "batches" / "1" / "plan.md"
+    plan = layout.located(step.repo).batches / "1" / "plan.md"
     found = re.search(r"(?m)^\| (t\d+) \| %s \| \S+ \| (\S+) \|$" % B.ident("i1"),
                       plan.read_text() if plan.is_file() else "")
     assert found, (step.text, done.stdout, done.stderr)
