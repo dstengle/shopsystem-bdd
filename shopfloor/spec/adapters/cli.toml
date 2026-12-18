@@ -2748,6 +2748,7 @@ requirements = [
   "pages#r78: While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.",
   "pages#r79: While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.",
   "pages#r88: When the person opens an artifact name that identifies a text, the pages service shall change nothing, return a link for the work page and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.",
+  "pages#r90: While an item has a shaping note, when the person opens an artifact name that identifies the item, the pages service shall return a page that has a note entry for the shaping note that precedes every note entry for a shaping note of the item that the shaping note precedes.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }
