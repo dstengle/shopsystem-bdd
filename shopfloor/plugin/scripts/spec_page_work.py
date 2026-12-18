@@ -15,7 +15,17 @@ import spec_page_board
 import spec_page_upcoming
 from spec_page_front import ENDED, artifacts, section
 from spec_page_html import split
-from spec_page_shell import HOME, WORK, WORK_ADDRESS, WORKS, anchor, box_of, shell, titled, whole  # noqa: F401  (WORK)
+from spec_page_shell import (  # noqa: F401  (WORK)
+    HOME,
+    WORK,
+    WORK_ADDRESS,
+    WORKS,
+    anchor,
+    box_of,
+    shell,
+    titled,
+    whole,
+)
 from spec_pages import Shop
 
 LAST = 3      # how many of the batches merged last the page links
