@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-program-s-agent-c
 kind: design-decision
 summary: "Each agent node of a graph takes its agent, agent model and effort from the settings when the graph is written, which a batch run does once at its start, so the program it runs holds them."
 date: 2026-12-17
-status: accepted
+status: superseded
 tier: judgement
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-program-s-agent-choices-are-run-time-settings-never-compiled-in]
 source: [quote-408, quote-409, quote-410]
