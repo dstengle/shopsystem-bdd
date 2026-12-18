@@ -4693,3 +4693,58 @@ shall [x14: service the batches service (constant), x15: request "the request th
       of(x18, x3)
       keep(e8, subject: x14, object: x18)
 ```
+
+## r513
+From: i1737 r513.
+
+```reading
+While a batch is `awaiting-merge` and no batch is `building` and no batch is `in-review`, when the person opens another batch, the batches service shall set the status of the batch to `building`.
+shall [x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: batch]
+    status(x1) = `awaiting-merge`
+    not [x2: batch]
+      status(x2) = `building`
+    not [x3: batch]
+      status(x3) = `in-review`
+  when [x5: batch]
+    distinct(x5, x1)
+    request(e1, batches.open, subject: x4, object: x5)
+  response
+    initiates(e2, subject: x6, status(x5) = `building`)
+```
+
+## r514
+From: i1737 r514.
+
+```reading
+While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
+shall [x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x7: reason `batch being built` (parameter)]
+  while [x1: batch]
+    status(x1) = `building`
+  if [x3: batch]
+    distinct(x3, x1)
+    request(e1, batches.open, subject: x2, object: x3)
+  response [x6: batch]
+    refuse(e2, subject: x4, object: x5)
+    status(x6) = `building`
+    name(e3, subject: x4, object: x6)
+    name(e4, subject: x4, object: x7)
+```
+
+## r515
+From: i1737 r515.
+
+```reading
+While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.
+shall [x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x7: reason `batch in review` (parameter)]
+  while [x1: batch]
+    status(x1) = `in-review`
+  if [x3: batch]
+    distinct(x3, x1)
+    request(e1, batches.open, subject: x2, object: x3)
+  response [x6: batch]
+    refuse(e2, subject: x4, object: x5)
+    status(x6) = `in-review`
+    name(e3, subject: x4, object: x6)
+    name(e4, subject: x4, object: x7)
+```

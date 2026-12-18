@@ -8,6 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36]
+unbuilt: [r38]
 ---
 
 # Reviews
@@ -99,4 +100,7 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g37] A submit whose merged specification holds a violation is refused, naming the rule and the violation detail
 - [r37] While a batch is `building` and every task of the batch is `done` and the specification of the workspace of the batch holds a violation of a rule, if the person submits the batch, then the batches service shall refuse the request and name the rule and the violation detail of the violation.
+
+### [g38] A batch awaiting its merge is not reopened while another batch is being built
+- [r38] While a batch is `building` and another batch is `awaiting-merge`, if the person reopens the batch with a review finding, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
 

@@ -91,7 +91,7 @@ object pr-reviewer kind of dispatch
 object shared workspace kind of workspace
 
 service batches
-  operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable
+  operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable, batch being built, batch in review
   operation resume(batch)  outcomes: done
   operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit, kept change citing no item, breaking scenario, kept change joining a requirement group, changelog entry mentioning a retired name, Python file adding a finding, step with no handler, specification violating a rule
   operation park(item, batch, question)  outcomes: done
@@ -102,7 +102,7 @@ service batches
   operation amend(item, review finding)  outcomes: done | refused: item not in batch
   operation configure(setting, setting value)
     outcomes: done → the settings file | refused: setting outside the delivery settings form, setting value outside the delivery settings form
-  operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge
+  operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge, batch being built
   operation run(batch) by the person  outcomes: returned → the batch step | done → the batch | refused
   operation brief(batch)  outcomes: done → the review brief
   operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes, graph node refused with no next request

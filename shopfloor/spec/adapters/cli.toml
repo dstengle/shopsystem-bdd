@@ -1043,6 +1043,9 @@ requirements = [
   "batches#r501: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.",
   "batches#r502: While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall set the progress of the requirement to `built` and name the requirement.",
   "batches#r506: While an item is `ready` and the item meets the readiness bar and the item holds a model line, when the person opens a batch, the batches service shall keep a task of the item whose workspace holds a work structure page that does not differ from the work structure.",
+  "batches#r513: While a batch is `awaiting-merge` and no batch is `building` and no batch is `in-review`, when the person opens another batch, the batches service shall set the status of the batch to `building`.",
+  "batches#r514: While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.",
+  "batches#r515: While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.",
 ]
 
 [operations."batches.resume"]
@@ -1526,6 +1529,7 @@ command = "work batch reopen"
 requirements = [
   "reviews#r11: While a batch is `awaiting-merge`, when the person reopens the batch with a review finding, the batches service shall keep a review of the batch that holds the review finding and set the status of the batch to `building`.",
   "reviews#r12: While a batch is not `awaiting-merge`, if the person reopens the batch with a review finding, then the batches service shall refuse the request and name the batch.",
+  "reviews#r38: While a batch is `building` and another batch is `awaiting-merge`, if the person reopens the batch with a review finding, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.",
 ]
 [operations."batches.reopen".parameters]
 batch = { positional = 1 }

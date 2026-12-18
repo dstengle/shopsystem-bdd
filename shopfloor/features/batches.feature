@@ -3686,3 +3686,35 @@ Feature: Batches
     And the batches service names the Python file p1
     And the batches service names `Python file adding a finding`
     And the batches service does not keep the test run t3
+
+  @g513 @r513
+  Scenario: A batch is opened while every other open batch awaits its merge
+    Given a batch b1
+    And the status of the batch b1 is `awaiting-merge`
+    And no batch whose status is `building` exists
+    And no batch whose status is `in-review` exists
+    And a batch b2
+    When the person opens the batch b2
+    Then the batches service sets the status of the batch b2 to `building`
+
+  @g514 @r514
+  Scenario: A batch is not opened while another batch is being built
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a batch b2
+    When the person opens the batch b2
+    Then the batches service refuses this request
+    And the batches service names the batch b3
+    And the status of the batch b3 is `building`
+    And the batches service names `batch being built`
+
+  @g515 @r515
+  Scenario: A batch is not opened while another batch is in review
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a batch b2
+    When the person opens the batch b2
+    Then the batches service refuses this request
+    And the batches service names the batch b3
+    And the status of the batch b3 is `in-review`
+    And the batches service names `batch in review`
