@@ -1,0 +1,1 @@
+- An item's page shows each note under its Notes as an entry of its own, in the order written, not one paragraph of every note run together (i1731, pages r90).
