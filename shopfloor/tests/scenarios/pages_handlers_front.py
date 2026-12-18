@@ -117,6 +117,8 @@ def then_does(step):
         assert {job["name"]: job["statement"] for job in page["product"]["jobs"]} == F.STATEMENTS, (step.text, page)
     elif " marks the job statement " in step.text:
         assert marked == serving, (step.text, page["links"])
+    elif " is for this work page" in step.text:
+        assert page["work"] == {"for": "work page"}, (step.text, page.get("work"))
     elif " is for the capability " in step.text:
         assert linked(page, "capability") == list(F.CAPABILITIES), (step.text, page["links"])
         assert marked == (serving if page["product"] else []), (step.text, page["links"])

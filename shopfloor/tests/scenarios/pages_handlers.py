@@ -143,6 +143,8 @@ def then_returns(step):
             assert page[count] == want, (step.text, name, page)
         elif " the link back " in step.text:
             assert page["links_back"], (step.text, name)
+        elif " the link " in step.text and " is for this work page" in " / ".join(W.scenario_texts(step)):
+            assert page["work"] == {"for": "work page"}, (step.text, name, page.get("work"))
         elif " the link " in step.text:
             assert page["links"], (step.text, name)
         else:
@@ -203,6 +205,8 @@ def then_does(step):
             files = [*step.repo.rglob("*.md"), *(step.repo / name for name in P.PASSAGES)]
             file = next((p for p in files if p.read_text() == page["text"]), None)
             assert held.kind == "requirement" or file, (step.text, name, "not the whole text of a file")
+        elif " is for this work page" in step.text:
+            assert page["work"] == {"for": "work page"}, (step.text, name, page.get("work"))
         elif " holds the artifact status " in step.text:
             assert page["status"] == held.status, (step.text, name, page["status"])
         elif re.search(r"the link back l1 is for the (text|item) ", step.text):
