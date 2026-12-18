@@ -1248,30 +1248,6 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
     return(e2, subject: x5, object: x2)
 ```
 
-## r85
-From: i1728 r85.
-
-```reading
-While a batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
-shall [x5: agent the person (constant), x6: work page "the work page of the shop the request is made in" (indexical), x7: service the pages service (constant)]
-  while [x1: batch, x2: item, x3: kept change, x4: branch]
-    in(x2, x1)
-    status(x2) = `delivered`
-    of(x4, x1)
-    merge#2(subject: x3, object: x4)
-  when
-    request(e1, pages.open work page, subject: x5, object: x6)
-  response [x8: link, x9: title, x10: link, x11: merge date]
-    for(x8, x2)
-    return(e2, subject: x7, object: x8)
-    of(x9, x2)
-    return(e3, subject: x7, object: x9)
-    for(x10, x1)
-    return(e4, subject: x7, object: x10)
-    of(x11, x3)
-    return(e5, subject: x7, object: x11)
-```
-
 ## r86
 From: i1728 r86.
 
@@ -1326,4 +1302,32 @@ shall [x1: agent the person (constant), x4: service the pages service (constant)
     return(e6, subject: x4, object: x9)
     of(x10, x3)
     return(e7, subject: x4, object: x10)
+```
+
+## r89
+Retires: r85. From: i1729 r89.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
+shall [x6: agent the person (constant), x7: work page "the work page of the shop the request is made in" (indexical), x8: service the pages service (constant)]
+  while [x1: batch, x3: item, x4: kept change, x5: branch]
+    status(x1) = `merged`
+    count fewer than 5 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+    in(x3, x1)
+    status(x3) = `delivered`
+    of(x5, x1)
+    merge#2(subject: x4, object: x5)
+  when
+    request(e1, pages.open work page, subject: x6, object: x7)
+  response [x9: link, x10: title, x11: link, x12: merge date]
+    for(x9, x3)
+    return(e2, subject: x8, object: x9)
+    of(x10, x3)
+    return(e3, subject: x8, object: x10)
+    for(x11, x1)
+    return(e4, subject: x8, object: x11)
+    of(x12, x4)
+    return(e5, subject: x8, object: x12)
 ```

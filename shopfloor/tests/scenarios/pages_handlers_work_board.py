@@ -66,7 +66,7 @@ def prioritized(step):
 
 
 def completed(step):
-    """The work completed: each item delivered by a merged batch, newest first, with its batch and merge date."""
+    """The work completed: each item delivered by one of the five batches merged last, newest first, with its batch and merge date."""
     page = work(step)
     assert [(i["name"], i["batch"], i["merge_date"]) for i in page["completed"]] == T.COMPLETED, (
         step.text, page["completed"])
