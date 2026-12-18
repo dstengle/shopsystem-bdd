@@ -1225,25 +1225,6 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e4, subject: x8, object: x10)
 ```
 
-## r283
-From: i1288 r283.
-
-```reading
-While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head and return the review brief.
-shall [x3: agent the driver (constant), x4: service the batches service (constant)]
-  while [x1: batch, x2: head]
-    status(x1) = `in-review`
-    of(x2, x1)
-  when
-    request(e1, batches.brief, subject: x3, object: x1)
-  response [x5: review folder, x6: review brief]
-    of(x5, x1)
-    for(x6, x2)
-    in(x6, x5)
-    keep(e2, subject: x4, object: x5)
-    return(e3, subject: x4, object: x6)
-```
-
 ## r284
 Retires: r266. From: i1288 r284.
 
@@ -1957,21 +1938,6 @@ shall [x9: service the batches service (constant), x11: agent the driver (consta
   response
     request(e2, batches.park, subject: x11, object: x5)
     name(e3, subject: x11, object: x4)
-```
-
-## r340
-From: i1361 r340.
-
-```reading
-If the batches service refuses the request to submit a batch, then the batches service shall keep a refused submit of the batch that has a reason.
-shall [x1: service the batches service (constant)]
-  if [x2: request, x3: batch]
-    request(x2, batches.submit, object: x3)
-    refuse(e1, subject: x1, object: x2)
-  response [x4: refused submit, x5: reason]
-    of(x4, x3)
-    of(x5, x4)
-    keep(e2, subject: x1, object: x4)
 ```
 
 ## r341
@@ -4692,4 +4658,100 @@ shall [x14: service the batches service (constant), x15: request "the request th
     not [x18: test run]
       of(x18, x3)
       keep(e8, subject: x14, object: x18)
+```
+
+## r511
+Retires: r340. From: i1736 r511.
+
+```reading
+If the batches service refuses the request to submit a batch, then the batches service shall keep a refused submit of the batch that has a reason and keep no review brief for the head of the batch.
+shall [x1: service the batches service (constant)]
+  if [x2: request, x3: batch]
+    request(x2, batches.submit, object: x3)
+    refuse(e1, subject: x1, object: x2)
+  response [x4: refused submit, x5: reason]
+    of(x4, x3)
+    of(x5, x4)
+    keep(e2, subject: x1, object: x4)
+    not [x6: review brief, x7: head]
+      of(x7, x3)
+      for(x6, x7)
+      keep(e3, subject: x1, object: x6)
+```
+
+## r512
+Retires: r283. From: i1736 r512.
+
+```reading
+While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head, keep no lint check in the review brief and return the review brief.
+shall [x3: agent the driver (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: head]
+    status(x1) = `in-review`
+    of(x2, x1)
+  when
+    request(e1, batches.brief, subject: x3, object: x1)
+  response [x5: review folder, x6: review brief]
+    of(x5, x1)
+    for(x6, x2)
+    in(x6, x5)
+    keep(e2, subject: x4, object: x5)
+    not [x7: lint check]
+      in(x7, x6)
+      keep(e3, subject: x4, object: x7)
+    return(e4, subject: x4, object: x6)
+```
+
+## r513
+From: i1737 r513.
+
+```reading
+While a batch is `awaiting-merge` and no batch is `building` and no batch is `in-review`, when the person opens another batch, the batches service shall set the status of the batch to `building`.
+shall [x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: batch]
+    status(x1) = `awaiting-merge`
+    not [x2: batch]
+      status(x2) = `building`
+    not [x3: batch]
+      status(x3) = `in-review`
+  when [x5: batch]
+    distinct(x5, x1)
+    request(e1, batches.open, subject: x4, object: x5)
+  response
+    initiates(e2, subject: x6, status(x5) = `building`)
+```
+
+## r514
+From: i1737 r514.
+
+```reading
+While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
+shall [x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x7: reason `batch being built` (parameter)]
+  while [x1: batch]
+    status(x1) = `building`
+  if [x3: batch]
+    distinct(x3, x1)
+    request(e1, batches.open, subject: x2, object: x3)
+  response [x6: batch]
+    refuse(e2, subject: x4, object: x5)
+    status(x6) = `building`
+    name(e3, subject: x4, object: x6)
+    name(e4, subject: x4, object: x7)
+```
+
+## r515
+From: i1737 r515.
+
+```reading
+While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.
+shall [x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x7: reason `batch in review` (parameter)]
+  while [x1: batch]
+    status(x1) = `in-review`
+  if [x3: batch]
+    distinct(x3, x1)
+    request(e1, batches.open, subject: x2, object: x3)
+  response [x6: batch]
+    refuse(e2, subject: x4, object: x5)
+    status(x6) = `in-review`
+    name(e3, subject: x4, object: x6)
+    name(e4, subject: x4, object: x7)
 ```
