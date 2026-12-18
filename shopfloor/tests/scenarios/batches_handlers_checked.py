@@ -17,7 +17,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 parts = F.parts
-LINTED, AUDITED = {"g438", "g439", "g440"}, {"g443"}
+LINTED, AUDITED = {"g438", "g439", "g440", "g510"}, {"g443"}
 FINDING = "F401 [*] `os` imported but unused"
 UNUSED = "import os\n\nX = 1\n"
 VOCABULARY = '''"""A step vocabulary with a handler for every step but the Thens."""
