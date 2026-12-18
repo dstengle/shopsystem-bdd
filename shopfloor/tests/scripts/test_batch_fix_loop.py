@@ -7,6 +7,7 @@ import batch_findings
 import batch_plan
 import pytest
 from backlog_testing import git, state, work
+from batch_templates import templated
 from batch_testing import commit_on, gh_calls, tree_of
 from review_testing import (
     CLEAN,
@@ -25,12 +26,17 @@ TITLE = "abandon leaves the initiative started"
 
 @pytest.fixture
 def fixing(batch_repo):
-    """The batch `building` after review 1, with f1 open on b1."""
-    published(batch_repo)
-    ok(work(batch_repo, "batch", "brief", "batch-1"))
-    findings(batch_repo).write_text(FIX_NOW_B1)
-    ok(work(batch_repo, "batch", "reviewed", "batch-1"))
+    """The batch `building` after review 1, with f1 open on b1: built once a test run and copied (batch_templates,
+    i1735)."""
+    templated(batch_repo, "fixing", reviewing)
     return batch_repo
+
+
+def reviewing(repo, _outside):
+    published(repo)
+    ok(work(repo, "batch", "brief", "batch-1"))
+    findings(repo).write_text(FIX_NOW_B1)
+    ok(work(repo, "batch", "reviewed", "batch-1"))
 
 
 def fix(repo, message="fix b1\n\nItem: b1\nFinding: f1"):

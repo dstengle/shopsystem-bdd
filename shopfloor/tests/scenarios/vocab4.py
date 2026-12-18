@@ -3,6 +3,7 @@ b154): a step of a feature whose capability file says `language: codified-2` rea
 (`features_vocab4`), as `features generate` wrote it. One step definition for each keyword matches a text grammar 4
 reads (`register`); the step function of every definition, and of work_queue_world's `bind_all`, reads the step again
 (`step`), so whichever matches runs it alike."""
+import copy
 import sys
 from functools import cache
 from pathlib import Path
@@ -52,11 +53,13 @@ def four(root, request):
 
 def step(root, keyword, text, request):
     """The step's Call in grammar 4 when its scenario's feature is of a codified-2 capability and grammar 4 reads it,
-    else None; a fresh Call each time, since a handler may set its fields. A request's step is re-keyed for the CLI's
-    handlers (requested.legacy)."""
+    else None; a fresh Call each time, since a handler may set its fields: a copy of the process's one reading of the
+    text (i1735), its tree, which is never written, shared. A request's step is re-keyed for the CLI's handlers
+    (requested.legacy)."""
     if not four(root, request) or not reads(root, keyword, text):
         return None
-    call = features_vocab4.step(str(root), keyword, text)
+    read = _reading(str(root), keyword, text)
+    call = copy.deepcopy(read, {id(read.tree): read.tree})
     vocab = sys.modules["vocab"]
     return requested.legacy(call, request.getfixturevalue("context"), request.node,
                             lambda key: key in vocab.HANDLERS or key in vocab.FOUR_CHAINS)

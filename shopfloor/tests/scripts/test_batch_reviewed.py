@@ -12,6 +12,7 @@ import measure_batch_read
 import pytest
 import shop_run
 from backlog_testing import git, state, work
+from batch_templates import templated
 from batch_testing import commit_on, gh_calls
 from review_testing import (
     CLEAN,
@@ -27,9 +28,14 @@ from review_testing import (
 
 @pytest.fixture
 def briefed(batch_repo):
-    published(batch_repo)
-    ok(work(batch_repo, "batch", "brief", "batch-1"))
+    """The published batch with its review brief written: built once a test run and copied (batch_templates, i1735)."""
+    templated(batch_repo, "briefed", briefing)
     return batch_repo
+
+
+def briefing(repo, _outside):
+    published(repo)
+    ok(work(repo, "batch", "brief", "batch-1"))
 
 
 def reviewed(repo, text):

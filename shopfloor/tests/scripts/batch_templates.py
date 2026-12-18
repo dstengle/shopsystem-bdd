@@ -1,14 +1,19 @@
-"""A batch repository's state built once per xdist worker and copied into each test that asks for it (b265): the
-batch tests' published and merged batches took seconds of `work batch` runs per test. `templated(repo, key, build)`
+"""A batch repository's state built once a test run, for every xdist worker (i1735; once a worker before), and copied
+into each test that asks for it (b265): the batch tests' published and merged batches took seconds of `work batch`
+runs per test. `templated(repo, key, build)`
 runs `build(repo, outside)` once for each `key` and committed tree of `repo`, on a copy of `repo` and of its outside
-directory (its bare `origin`, the stand-in gh's files) under the session's temporary directory, and then copies that
+directory (its bare `origin`, the stand-in gh's files) under the run's temporary directory, and then copies that
 state over the test's own `repo` and outside: the origin's URL set back to the test's bare repository, each
 worktree's links repaired and the batch brief's paths written as the copy's, so every path a test reads is its own.
 The template is never a test's: a test changes only its copy. Standard library only, but `FACTORY`, which
 tests/scripts/conftest.py sets to the session's `tmp_path_factory`."""
+import fcntl
+import hashlib
+import json
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 FACTORY = None      # the session's tmp_path_factory (tests/scripts/conftest.py's batch_templates fixture)
@@ -65,28 +70,54 @@ def _repath(repo, built, built_out, where):
 
 
 def _copy(repo, where, into):
-    """A copy of `repo` and its outside `where` under `into`, its origin the copy's bare repository."""
+    """A copy of `repo` and its outside `where` under `into`, its origin the copy's bare repository and its paths the
+    copy's (`repo` may itself be a template's copy, its batch started)."""
     shutil.copytree(repo, into / "repo", symlinks=True)
     shutil.copytree(where, into / "outside", symlinks=True)
     _relink(into / "repo", into / "outside")
+    _repath(into / "repo", repo, where, into / "outside")
     return into / "repo", into / "outside"
 
 
+def _shared():
+    """The folder every worker of the run keeps its templates in: beside the workers' own temporary directories under
+    xdist, else in the session's."""
+    base = FACTORY.getbasetemp()
+    folder = (base.parent if os.environ.get("PYTEST_XDIST_WORKER") else base) / "batch-templates"
+    folder.mkdir(exist_ok=True)
+    return folder
+
+
+def _once(ident, repo, where, build):
+    """(template repository, its outside, result) of `ident`: built by the first worker that asks, under a lock the
+    others wait on, and read by them from the file it then writes. A build that raises writes none, so the next
+    worker builds again, in a folder of its own."""
+    folder = _shared()
+    name = hashlib.sha256(repr(ident).encode()).hexdigest()[:16]
+    said = folder / (name + ".json")
+    with open(folder / (name + ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not said.exists():
+            built, built_out = _copy(repo, where, Path(tempfile.mkdtemp(prefix=name, dir=folder)))
+            saved = {key: os.environ[key] for key in GH}
+            os.environ.update({key: str(built_out / Path(saved[key]).name) for key in GH})
+            try:
+                result = build(built, built_out)
+            finally:
+                os.environ.update(saved)
+            said.write_text(json.dumps([str(built), str(built_out), result]))
+    built, built_out, result = json.loads(said.read_text())
+    return Path(built), Path(built_out), result
+
+
 def templated(repo, key, build):
-    """`build(repo, outside)`'s result, its state built once a worker for `key` and `repo`'s committed tree (its
-    working tree clean) and copied over `repo` and its outside directory."""
+    """`build(repo, outside)`'s result (a JSON value), its state built once a test run for `key` and `repo`'s committed
+    tree (its working tree clean) and copied over `repo` and its outside directory."""
     repo, where = Path(repo), outside()
     assert _git(repo, "status", "--porcelain") == "", "a template is taken of a committed state only"
     ident = (key, _git(repo, "rev-parse", "HEAD^{tree}").strip())
     if ident not in _built:
-        built, built_out = _copy(repo, where, FACTORY.mktemp("template"))
-        saved = {name: os.environ[name] for name in GH}
-        os.environ.update({name: str(built_out / Path(saved[name]).name) for name in GH})
-        try:
-            result = build(built, built_out)
-        finally:
-            os.environ.update(saved)
-        _built[ident] = (built, built_out, result)
+        _built[ident] = _once(ident, repo, where, build)
     built, built_out, result = _built[ident]
     _replace(built, repo)
     _replace(built_out, where, keep=("gh",))

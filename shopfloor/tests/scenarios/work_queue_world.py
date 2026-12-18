@@ -217,6 +217,7 @@ def _local_first(vocab, root, keyword):
         if call is None:
             pytest.fail("not read in the step grammar 4 (is its capability codified-2?): %s" % text, pytrace=False)
         call.docstring, call.datatable, call.fixtures = docstring, datatable, request.getfixturevalue
+        call.request = request      # what getfixturevalue("request") gives, which the handlers ask often (i1735)
         table = getattr(sys.modules.get("shop_work_queue_world"), "LOCAL", LOCAL)   # the handlers' copy of this module
         for found in (table.get((call.template, call.kind)), table.get((call.template, None))):  # kind's, then any
             if found is not None and found(call) is not False:

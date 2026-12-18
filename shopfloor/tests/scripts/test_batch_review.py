@@ -8,6 +8,7 @@ import batch_git
 import batch_plan
 import pytest
 from backlog_testing import git, state, work
+from batch_templates import templated
 from batch_testing import commit_on, gh_calls, ready_item
 from plumbing import layout
 from test_backlog_lines import ABANDON
@@ -19,13 +20,18 @@ URL = "https://github.com/ex/ctx/pull/1"
 
 @pytest.fixture
 def both_done(started):  # noqa: F811
-    resumed(started)
-    build(started, "t1", "b1", ["r5"])
-    build(started, "t2", "b2", ["r6"])
-    for task in ("t1", "t2"):
-        done = work(started, "batch", "done", "batch-1", task)
-        assert done.returncode == 0, done.stderr
+    """The started batch with both its tasks built and done: built once a test run and copied (batch_templates)."""
+    templated(started, "both done", finishing)
     return started
+
+
+def finishing(repo, _outside):
+    resumed(repo)
+    build(repo, "t1", "b1", ["r5"])
+    build(repo, "t2", "b2", ["r6"])
+    for task in ("t1", "t2"):
+        done = work(repo, "batch", "done", "batch-1", task)
+        assert done.returncode == 0, done.stderr
 
 
 def remote_head(repo):
