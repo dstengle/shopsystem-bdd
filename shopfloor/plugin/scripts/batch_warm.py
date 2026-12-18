@@ -5,7 +5,12 @@ start that fails or a warming that fails nothing more than a batch opened cold, 
 `$SHOPSYSTEM_NO_WARM` is set (b592: the tests set it, so a test that merges leaves no warming loading the others). The warming (`warm`) is the readiness
 bar's before state of a copy of the base (readiness_before, as readiness_bar's `well_formed` copies `spec/` and the
 construct catalogue for the first item it checks), whose computing compiles grammar 4 and parses every line of the
-base into spec_parse_cache side by side (spec_prefetch); a state already kept is read, not computed again."""
+base into spec_parse_cache side by side (spec_prefetch); a state already kept is read, not computed again.
+
+`work batch start` starts the warming of each task's worktree likewise (`start(tree, task=True)`, i1732): its laid
+state, as the task's first `work batch done` reads it, warmed while the implementer works (`warm_task`: every live line
+parsed side by side, grammar 4 and its step grammar compiled), so that a batch whose lines change the vocabulary does
+not run its first done cold; a done started before it ends reads what is kept so far and computes the rest."""
 import contextlib
 import os
 import shutil
@@ -48,12 +53,27 @@ def warm(root):
         readiness_before.before(copy, unlaid)
 
 
-def start(root):
-    """The warming of `root` started detached; its process, or None when it could not be started or is switched off."""
+def warm_task(tree):
+    """The task's worktree at `tree` warmed in place: its live lines parsed into spec_parse_cache side by side, grammar
+    4 compiled on the way (spec_prefetch) and its step grammar compiled last."""
+    import spec_grammar4
+    import spec_held
+    import spec_prefetch
+    import spec_rgl_steps
+    with spec_held.held(tree):
+        spec_prefetch.prefetch(tree, spec_prefetch.texts(tree))
+        spec_grammar4._named(tree)          # compiled even when every line was parsed already
+        spec_rgl_steps.load(tree)
+
+
+def start(root, task=False):
+    """The warming of `root` (a base, or a task's worktree when `task`) started detached; its process, or None when it
+    could not be started or is switched off."""
     if os.environ.get("SHOPSYSTEM_NO_WARM"):
         return None
+    argv = [sys.executable, str(plugin_home.script("batch_warm.py")), str(root)] + (["--task"] if task else [])
     try:
-        return subprocess.Popen([sys.executable, str(plugin_home.script("batch_warm.py")), str(root)], cwd=tempfile.gettempdir(),
+        return subprocess.Popen(argv, cwd=tempfile.gettempdir(),
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 start_new_session=True)
     except OSError:
@@ -62,6 +82,6 @@ def start(root):
 
 if __name__ == "__main__":
     try:
-        warm(sys.argv[1])
+        (warm_task if sys.argv[2:] == ["--task"] else warm)(sys.argv[1])
     except Exception:       # noqa: BLE001, S110  a warming that fails leaves the next batch to open cold, nothing more
         pass

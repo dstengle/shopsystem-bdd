@@ -204,8 +204,8 @@ def checked(root, batch, task):
     item = backlog_items.find(root, task.item)
     ids, head = item_ids(root, item), git(tree, "rev-parse", "HEAD").stdout.strip()
     layout_held, size_held = "layout" in rules, "size" in rules     # where the settings hold them (r278, r239, r300)
-    batch_finish.held([     # every one run, then one refusal of those that failed (r440, r444)
-        lambda: batch_finish.cited(root, since, task, citable(root, batch, task), batch, said),
+    batch_finish.held([     # every one run, then one refusal of those that failed (r440); the tests only once none
+        lambda: batch_finish.cited(root, since, task, citable(root, batch, task), batch, said),      # did (r508-r510)
         lambda: batch_kept.refuse(root, since, branch, batch.name, said),     # r379, r375
         lambda: layout_held and batch_finish.laid(tree, since, branch, said),
         lambda: size_held and batch_finish.sized(tree, since, branch, said),
@@ -213,18 +213,22 @@ def checked(root, batch, task):
         lambda: backlog_chore.in_scope(root, since, branch, item, said,      # b316, its changelog entry apart (b1185)
                                        own=[batch_changelog.entry(root, batch.name, task.task)]),
         lambda: batch_finish.built(tree, ids, said),
-        lambda: reached_pass(root, batch, task, tree, since, head, ids, said),
         lambda: backlog_chore.passes(item, tree, said, workspace=tree, root=root),
     ], beside=[
-        lambda: batch_violations.finish(tree, branch, said),      # no rule violated in its workspace (r505)
         lambda: layout_held and batch_lint.refuse(root, batch, tree, branch, said),     # r438
+    ], then=[
+        lambda: reached_pass(root, batch, task, tree, since, head, ids, said),
+    ], along=[
+        lambda: batch_violations.finish(tree, branch, said),      # no rule violated in its workspace (r505)
         lambda: batch_audit.refuse(root, tree, ids, branch, said)])     # r443
     return head
 
 
 def reached_pass(root, batch, task, tree, since, head, ids, said):
-    """Refused when a test the task's change reaches fails in its workspace (b456), the run timed (b73)."""
-    skipped = batch_reach.unreached(git, tree, since, head, ids)
+    """Refused when a test the task's change reaches fails in its workspace (b456), the run timed (b73); the change
+    counted from the lines commit's parent, so that what the lines commit itself touches (a generated page, a feature)
+    reaches its tests too (batches r507, i1733)."""
+    skipped = batch_reach.unreached(git, tree, "%s^" % since, head, ids)
     with batch_timings.timed(root, batch.name, "done", task.task) as run:
         run["parallelism"] = batch_serial.done(root, tree, skipped, lambda args: run_tests(
             root, tree, False, tree, skipped, args=args), TESTS)        # no worker for a few tests (b1195)
