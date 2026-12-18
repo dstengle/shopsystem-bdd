@@ -997,28 +997,6 @@ Feature: Pages
     And the item i1 precedes the item i2
     And the pages service returns the item i2
 
-  @g85 @r85
-  Scenario: The work page links each delivered item with its title, the batch that delivered it and the day its merge commit was made
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `delivered`
-    And a branch b2
-    And the batch b1 has the branch b2
-    And a kept change k1
-    And the kept change k1 merges the branch b2
-    And a title t1
-    And the item i1 has the title t1
-    And a merge date m1
-    And the kept change k1 has the merge date m1
-    When the person opens this work page
-    Then the pages service returns the link l1
-    And the link l1 is for the item i1
-    And the pages service returns the title t1
-    And the pages service returns the link l2
-    And the link l2 is for the batch b1
-    And the pages service returns the merge date m1
-
   @g86 @r86
   Scenario: The work page gives the delivered items newest first
     Given an item i1
@@ -1059,3 +1037,34 @@ Feature: Pages
     And the pages service returns the artifact name a1
     And the pages service returns the artifact kind a2
     And the pages service returns the artifact title a3
+
+  @g89 @r89
+  Scenario: The work page links each item the last five merged batches delivered with its title, its batch and the day its merge commit was made
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a batch b5
+    And the batch b1 precedes the batch b5
+    And a batch b6
+    And the batch b1 precedes the batch b6
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `delivered`
+    And a branch b2
+    And the batch b1 has the branch b2
+    And a kept change k1
+    And the kept change k1 merges the branch b2
+    And a title t1
+    And the item i1 has the title t1
+    And a merge date m1
+    And the kept change k1 has the merge date m1
+    When the person opens this work page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+    And the pages service returns the link l2
+    And the link l2 is for the batch b1
+    And the pages service returns the merge date m1
