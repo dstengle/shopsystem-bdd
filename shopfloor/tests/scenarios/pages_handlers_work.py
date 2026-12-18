@@ -5,6 +5,7 @@ import json
 import sys
 
 import pages_batch_testing as B
+import pages_board_testing as Q
 import pages_work_testing as T
 
 W = sys.modules["shop_work_queue_world"]
@@ -26,6 +27,9 @@ def when_opened(step):
     if not mine(step):
         return False
     T.write(step.repo, open="is not `merged`" in said(step) or " precedes " in said(step), more=T.nothing_up_next)
+    Q.quiet(step.repo)      # no prioritized work and no work completed (i1728): every link is of the batches
+    for key, value in (("user.name", "someone"), ("user.email", "someone@example.com"), ("commit.gpgsign", "false")):
+        W.git(step.repo, "config", key, value)     # the shop's history is written: its files changed since, committed
     W.init(step.repo)
     step.context["head"] = W.head(step.repo)
     step.context["work"] = step.run("work", "open", "--work", "--json")

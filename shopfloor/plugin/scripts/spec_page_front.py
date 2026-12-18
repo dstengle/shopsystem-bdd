@@ -15,7 +15,7 @@ from plumbing.shop_refused import Refused
 from product_layer import name_of
 from spec_page_html import Noting, Page, Writer, split
 from spec_page_names import order
-from spec_page_shell import HOME, anchor, box_of, shell, titled
+from spec_page_shell import HOME, WORKS, anchor, box_of, shell, titled
 from spec_pages import Shop
 from spec_requirement_history import done
 
@@ -37,7 +37,8 @@ class Front:
 
     def as_dict(self):
         return {"kind": "front page", "title": self.title, "product": self.product, "product_unread": self.unread,
-                "no_product": self.no_product, "home": HOME, "search_box": box_of(), "capabilities": self.capabilities,
+                "no_product": self.no_product, "home": HOME, "work": WORKS, "search_box": box_of(),
+                "capabilities": self.capabilities,
                 "merged": self.merged, "links": self.links}
 
     @property

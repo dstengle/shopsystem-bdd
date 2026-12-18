@@ -16,7 +16,7 @@ from itertools import groupby
 from spec_code_files import FILE
 from spec_page_names import order
 from spec_page_search_words import holding, words_of
-from spec_page_shell import HOME, address, anchor, box_of, shell
+from spec_page_shell import HOME, WORKS, address, anchor, box_of, shell
 from spec_pages import Shop
 
 NONE = "no matches"
@@ -36,7 +36,7 @@ class Search:
     html: str = ""
 
     def as_dict(self):
-        return {"kind": "search", "home": HOME, "search_box": box_of(self.phrase),
+        return {"kind": "search", "home": HOME, "work": WORKS, "search_box": box_of(self.phrase),
                 "no_matches": bool(self.words) and not self.found,
                 "results": [{"for": a.name, "kind": a.kind, "title": a.shown} for a in self.found]}
 

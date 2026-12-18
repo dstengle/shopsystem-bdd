@@ -1,26 +1,5 @@
 # pages: every live line with its intended reading
 
-## r1
-From: i1536 r1.
-
-```reading
-When the person opens an artifact name that identifies a text, the pages service shall change nothing and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
-shall [x1: agent the person (constant), x4: service the pages service (constant)]
-  when [x2: artifact name, x3: text]
-    identify#2(subject: x2, object: x3)
-    request(e1, pages.open, subject: x1, object: x2)
-  response [x6: page, x7: artifact kind, x8: artifact title]
-    not [x5: thing]
-      change(e2, subject: x4, object: x5)
-    in(x3, x6)
-    return(e3, subject: x4, object: x6)
-    return(e4, subject: x4, object: x2)
-    of(x7, x3)
-    return(e5, subject: x4, object: x7)
-    of(x8, x3)
-    return(e6, subject: x4, object: x8)
-```
-
 ## r2
 From: i1536 r2.
 
@@ -1031,25 +1010,6 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
     return(e2, subject: x5, object: x6)
 ```
 
-## r62
-From: i1623 r62.
-
-```reading
-While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.
-shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
-  while [x1: batch]
-    status(x1) = `merged`
-    count at least 3 [x2: batch]
-      scope
-        precede(subject: x1, object: x2)
-  when
-    request(e1, pages.open work page, subject: x3, object: x4)
-  response
-    not [x6: link]
-      for(x6, x1)
-      return(e2, subject: x5, object: x6)
-```
-
 ## r72
 From: i1621 r72.
 
@@ -1226,4 +1186,144 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
     return(e2, subject: x5, object: x2)
     in(x2, x1)
     return(e3, subject: x5, object: x1)
+```
+
+## r81
+From: i1728 r81.
+
+```reading
+While an item is one of `ready` or `shaped`, when the person opens the work page, the pages service shall return a link for the item and the title of the item.
+shall [x2: agent the person (constant), x3: work page "the work page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `shaped`
+  when
+    request(e1, pages.open work page, subject: x2, object: x3)
+  response [x5: link, x6: title]
+    for(x5, x1)
+    return(e2, subject: x4, object: x5)
+    of(x6, x1)
+    return(e3, subject: x4, object: x6)
+```
+
+## r82
+From: i1728 r82.
+
+```reading
+While an item is one of `ready` or `shaped` and the item follows an item, when the person opens the work page, the pages service shall return the item that precedes the item.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: item, x2: item]
+    or
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `shaped`
+    follow#6(subject: x1, object: x2)
+  when
+    request(e1, pages.open work page, subject: x3, object: x4)
+  response
+    precede#3(subject: x2, object: x1)
+    return(e2, subject: x5, object: x2)
+```
+
+## r83
+From: i1728 r83.
+
+```reading
+While an item is `ready` and another item is `shaped`, when the person opens the work page, the pages service shall return the item whose status is `shaped` that the item whose status is `ready` precedes.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: item, x2: item]
+    status(x1) = `ready`
+    distinct(x2, x1)
+    status(x2) = `shaped`
+  when
+    request(e1, pages.open work page, subject: x3, object: x4)
+  response
+    status(x2) = `shaped`
+    status(x1) = `ready`
+    precede#3(subject: x1, object: x2)
+    return(e2, subject: x5, object: x2)
+```
+
+## r85
+From: i1728 r85.
+
+```reading
+While a batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
+shall [x5: agent the person (constant), x6: work page "the work page of the shop the request is made in" (indexical), x7: service the pages service (constant)]
+  while [x1: batch, x2: item, x3: kept change, x4: branch]
+    in(x2, x1)
+    status(x2) = `delivered`
+    of(x4, x1)
+    merge#2(subject: x3, object: x4)
+  when
+    request(e1, pages.open work page, subject: x5, object: x6)
+  response [x8: link, x9: title, x10: link, x11: merge date]
+    for(x8, x2)
+    return(e2, subject: x7, object: x8)
+    of(x9, x2)
+    return(e3, subject: x7, object: x9)
+    for(x10, x1)
+    return(e4, subject: x7, object: x10)
+    of(x11, x3)
+    return(e5, subject: x7, object: x11)
+```
+
+## r86
+From: i1728 r86.
+
+```reading
+While a batch holds an item whose status is `delivered` and a batch that precedes the batch holds an item whose status is `delivered`, when the person opens the work page, the pages service shall return the item in the batch that the item precedes.
+shall [x5: agent the person (constant), x6: work page "the work page of the shop the request is made in" (indexical), x7: service the pages service (constant)]
+  while [x1: batch, x2: item, x3: batch, x4: item]
+    status(x2) = `delivered`
+    in(x2, x1)
+    precede(subject: x3, object: x1)
+    status(x4) = `delivered`
+    in(x4, x3)
+  when
+    request(e1, pages.open work page, subject: x5, object: x6)
+  response
+    in(x4, x3)
+    precede#3(subject: x2, object: x4)
+    return(e2, subject: x7, object: x4)
+```
+
+## r87
+From: i1728 r87.
+
+```reading
+When the person opens the front page, the pages service shall return a link for the work page.
+shall [x1: agent the person (constant), x2: front page "the front page of the shop the request is made in" (indexical), x3: service the pages service (constant), x5: work page "the work page of the shop the request is made in" (indexical)]
+  when
+    request(e1, pages.open front page, subject: x1, object: x2)
+  response [x4: link]
+    for(x4, x5)
+    return(e2, subject: x3, object: x4)
+```
+
+## r88
+Retires: r1. From: i1728 r88.
+
+```reading
+When the person opens an artifact name that identifies a text, the pages service shall change nothing, return a link for the work page and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
+shall [x1: agent the person (constant), x4: service the pages service (constant), x7: work page "the work page of the shop the request is made in" (indexical)]
+  when [x2: artifact name, x3: text]
+    identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x6: link, x8: page, x9: artifact kind, x10: artifact title]
+    not [x5: thing]
+      change(e2, subject: x4, object: x5)
+    for(x6, x7)
+    return(e3, subject: x4, object: x6)
+    in(x3, x8)
+    return(e4, subject: x4, object: x8)
+    return(e5, subject: x4, object: x2)
+    of(x9, x3)
+    return(e6, subject: x4, object: x9)
+    of(x10, x3)
+    return(e7, subject: x4, object: x10)
 ```
