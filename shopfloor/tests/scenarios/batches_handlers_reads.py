@@ -1,9 +1,11 @@
-"""Handlers of batches' lines of a test that reads a file a task's kept change touches (r463-r465, i1516), first in their
-keys' chains. The file is `src/bounds.txt`, `fine` on main before the batch forks; the test is a script test,
-`test_bounds.py` among the context's script tests, whose text names the file and that reads it: it marks that it ran
-(a file beside the repository) and breaks unless the file still says `fine`. The kept change is a commit on the task's
-item's branch, citing the item, that writes the file again: `fine, and more` where the test does not break, `broken`
-where `the test t2 breaks`. `[batch] tests` is pytest over the context's tests, so `work batch done` runs the test only
+"""Handlers of batches' lines of a test that reads a file a task's kept change touches (r463-r465, i1516; of a kept change
+of the batch, its lines commit among them, r507, i1733), first in their keys' chains. The file is `src/bounds.txt`,
+`fine` on main before the batch forks; the test is a script test, `test_bounds.py` among the context's script tests,
+whose text names the file and that reads it: it marks that it ran (a file beside the repository) and breaks unless the
+file still says `fine`. The kept change is a commit on the task's item's branch, citing the item, that writes the file
+again: `fine, and more` where the test does not break, `broken` where `the test t2 breaks`. Of g507 the kept change is
+the batch's lines commit of the item, which writes its capability's feature (work-queue's), the file
+the test reads; the test breaks where the feature differs from main's, which only the lines commit makes it do. `[batch] tests` is pytest over the context's tests, so `work batch done` runs the test only
 when the change reaches it (batch_reach). The item's scenario that succeeds is the world's built item's, which no test
 of the world runs. The When is batches_handlers_parked's `work batch done`, or, of g465, batches_handlers_route_repair's
 refused finishes routed; the Thens read the test's mark and the refusal."""
@@ -15,15 +17,42 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 parts = F.parts
-GROUPS = {"g463", "g464", "g465"}
+GROUPS = {"g463", "g464", "g465", "g507"}
+LINES = "g507"      # the kept change the batch's lines commit, the file the item's capability's feature
 READ = "src/bounds.txt"
 TEST = ("import pathlib\n\n\ndef test_bounds():\n    text = pathlib.Path(%r).read_text()\n"
         "    pathlib.Path(%r).write_text('ran\\n')\n    assert text.startswith('fine'), %r + ': ' + text\n")
+# g507's test: it reads the feature and, where it breaks, breaks once the feature differs from main's
+FEATURED = ("import pathlib\nimport subprocess\n\n\ndef test_bounds():\n    text = pathlib.Path(%r).read_text()\n"
+            "    pathlib.Path(%r).write_text('ran\\n')\n    main = subprocess.run(['git', 'show', 'main:./' + %r], "
+            "capture_output=True, text=True).stdout\n    assert %r or text == main, %r + ' differs from main'\n")
 
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return found is not None and Path(found.feature.filename).stem == "batches" and bool(GROUPS & set(found.tags))
+
+
+def lines(step):
+    """Whether the step is g507's, whose kept change is the batch's lines commit."""
+    return LINES in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).tags
+
+
+def _feature(step):
+    """g507's file: the feature of the capability the world gives the item its line in, relative to the context."""
+    lay = layout.located(step.repo)
+    return lay.relative(lay.feature(Path(T.CAP).stem))
+
+
+def _write_test(step):
+    """The script test that reads the file, on main: g507's breaking once the feature differs where it breaks."""
+    path = step.repo / _test(step)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if lines(step):
+        path.write_text(FEATURED % (_feature(step), str(_mark(step)), _feature(step), not world(step)["breaks"],
+                                    _feature(step)))
+    else:
+        path.write_text(TEST % (READ, str(_mark(step)), READ))
 
 
 def first(template, term):
@@ -55,9 +84,10 @@ def given_file(step):
     """`a file f1`: `src/bounds.txt`, `fine` on main, committed when the world is prepared."""
     if not mine(step):
         return False
-    path = step.repo / READ
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("fine\n")
+    if not lines(step):
+        path = step.repo / READ
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fine\n")
     step.context.setdefault("given", {})
     lay = layout.located(step.repo)
     step.context["delivery"] = "[batch]\ntests = 'python3 -m pytest -q -p work_items -p no:cacheprovider %s'\n" % (
@@ -69,9 +99,7 @@ def given_test(step):
     """`a test t2`: the script test that reads the file, on main."""
     if not mine(step):
         return False
-    path = step.repo / _test(step)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(TEST % (READ, str(_mark(step)), READ))
+    _write_test(step)
 
 
 @first("GivenDoes", "read")
@@ -99,6 +127,14 @@ def given_breaks(step):
     if not mine(step) or parts(step)[0][0] != "test":
         return False
     world(step)["breaks"] = True
+    _write_test(step)
+
+
+@first("GivenDoes", "has")
+def given_lines_commit(step):
+    """`the batch b1 has the kept change k1` (g507): the batch's lines commit of the item, which writes its feature."""
+    if not mine(step) or not lines(step) or [k for k, _ in parts(step)] != ["batch", "commit"]:
+        return False
 
 
 @first("GivenDoes", "pass")
@@ -110,7 +146,7 @@ def given_succeeds(step):
 
 def _changing(step, name):
     """Once the batch is made: each kept change a commit on its item's branch writing the file, citing the item."""
-    if not mine(step) or not world(step)["touch"]:
+    if not mine(step) or not world(step)["touch"] or lines(step):     # g507's the lines commit, made already
         return
     n = T.batch_name(step, name)
     for change in world(step)["touch"]:
