@@ -74,6 +74,9 @@ def test_warm_task_compiles_both_grammars_and_parses_every_line(ready_repo, monk
     toolchain.require()
     cache = tmp_path / "cache"
     monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    # no grammar loaded in this process: one an earlier test loaded from another cache would not be compiled into this
+    for module, memo in ((spec_rgl_steps, "_loaded"), (spec_rgl_steps, "_by_context"), (spec_grammar4, "_loaded")):
+        monkeypatch.setattr(module, memo, {})
     assert _unparsed(ready_repo)
     batch_warm.warm_task(ready_repo)
     _, _, name = spec_grammar4._context(ready_repo)
