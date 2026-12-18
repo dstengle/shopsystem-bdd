@@ -597,3 +597,5 @@ module: specification
 - **change** (verb, action) → operation context.change mode. The person makes the context run of a transaction involved or delegated while it runs. Forms: changes, changed. Redefines: request. Frame: the person changes the mode of <transaction>.
 - **external dependency** (noun) → object external dependency. A library package or a third-party provider that a bounded context reaches through an adapter, so that it can be switched (decision 0220). Plural: external dependencies.
 - **name** (verb, state) → relation design-decision.names. A design-decision says that the technical design it keeps uses an external dependency. Forms: names, named. Redefines: request. Frame: <design-decision> names <external dependency>.
+- **note entry** (noun) → object note entry. A part of the page of an item that shows one shaping note of the item apart from its other shaping notes. Plural: note entries.
+- **precede** (verb, state) → relation note entry.precedes. A note entry is shown before another note entry on the page of an item. Forms: precedes, preceded. Frame: <note entry> precedes <note entry>.
