@@ -3582,3 +3582,42 @@ Feature: Batches
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
     And the batches service names `specification violating a rule`
+
+  @g506 @r506
+  Scenario: A batch opened with an item that holds a model line lays a work structure page that does not differ from the work structure
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a model line m1
+    And the item i1 holds the model line m1
+    And a batch b1
+    And a work structure page w1
+    And a workspace w2
+    When the person opens the batch b1
+    Then the work structure page w1 does not differ from this work structure
+    And the workspace w2 holds the work structure page w1
+    And the batches service keeps the task t1
+    And the item i1 has the task t1
+    And the task t1 has the workspace w2
+
+  @g507 @r507
+  Scenario: A task is not finished while a test breaks that reads a file a kept change of its batch touches, the lines commit among them, naming the test and the breaking scenario reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the batch b1 has the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a test t2
+    And the test t2 reads the file f1
+    And the test t2 breaks
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the test t2
+    And the batches service names `breaking scenario`

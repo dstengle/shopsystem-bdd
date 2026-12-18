@@ -4583,3 +4583,48 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e4, subject: x8, object: x10)
     name(e5, subject: x8, object: x11)
 ```
+
+## r506
+From: i1733 r506.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and the item holds a model line, when the person opens a batch, the batches service shall keep a task of the item whose workspace holds a work structure page that does not differ from the work structure.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant), x10: work structure "the work structure of this bounded context" (indexical)]
+  while [x1: item, x3: model line]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    in(x3, x1)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: task, x8: workspace, x9: work structure page]
+    of(x7, x1)
+    of(x8, x7)
+    not
+      differ#3(subject: x9, from: x10)
+    in(x9, x8)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r507
+From: i1733 r507.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the batch touches a file and a test reads the file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request and name the test and the `breaking scenario` reason.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x10: reason `breaking scenario` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: file, x6: test]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x2)
+    touch(subject: x4, object: x5)
+    read#2(subject: x6, object: x5)
+    break(subject: x6)
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    name(e4, subject: x8, object: x10)
+```
