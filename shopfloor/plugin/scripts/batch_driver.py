@@ -188,8 +188,8 @@ def text(root, batch, picked, unwritten=(), superseded=()):
     out += ["", "## Where you stop", "",
             ("At `-> awaiting-merge`, once the pull request is clean and marked ready. You never merge the pull "
              "request, and never run `shop work batch merged` nor `shop measure batch`: the session that started you does, "
-             "after the person merges it. A question you cannot settle goes onto its item with `shop work batch park`, "
-             "never to the person."), "",
+             "after it merges the pull request itself (decision 0225). A question you cannot settle goes onto its "
+             "item with `shop work batch park`, never to the person."), "",
             "## What you reply", "",
             ("At the run's end: the pull request's URL, each item delivered in it and each item parked with its "
              "question, in a few lines; or, if the batch was abandoned, that and why; and any new gap of `shop work "

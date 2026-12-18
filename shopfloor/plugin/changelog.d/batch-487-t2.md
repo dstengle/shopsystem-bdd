@@ -1,0 +1,1 @@
+- building-a-batch step 7: a session merges a batch's clean pull request itself (`gh pr merge`) and then runs `work batch merged`, without waiting for the person; a batch that changes what a page or a screen draws has its look in a real browser (reviewing-an-interface) before the merge, reported with it (decision 0225, i1738).
