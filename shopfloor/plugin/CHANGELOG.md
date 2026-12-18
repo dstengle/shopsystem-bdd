@@ -78,6 +78,7 @@ been renamed or retired since.
 - A context run designs every accepted transaction, involved or delegated, and tells the person of its design-decision in a conversation without waiting; a design-decision that names an external dependency (written in it as external dependency `<name>`) the bounded context does not hold, its settings file's `[context] dependencies`, is put to the person instead, in a delegated run too, and the run waits for their answer, kept as a design-decision it finds the upstream use cases from (context-runs r47-r51 retiring r46 and r16, i1720).
 - The work page (`shop work open --work`) is a board of three columns of cards: on the left the prioritized work, the ready then the shaped items in the backlog's rank order; in the middle the batches being built; on the right the work completed, each delivered item with the batch that delivered it and its merge date, newest first, past 30 folded. Every page's menu `Work` opens it, and `--json` gives each page a `work` link (i1728).
 - The work page's work completed column gives only the items the 5 batches merged last delivered, each with its batch and merge date, so the page answers in a second or two instead of the 30 seconds reading every merged batch's merge date took (pages r89 retiring r85, i1729).
+- An item's page shows each note under its Notes as an entry of its own, in the order written, not one paragraph of every note run together (i1731, pages r90).
 
 ## 0.83.1: a task's spec violation sent back to its implementer, and an item not readied while its laid spec violates a rule
 
