@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 import plugin_found
+import pytest
 from plumbing import layout, plugin_home
 
 SCRIPTS = plugin_home.SCRIPTS
@@ -235,8 +236,10 @@ class AConvertedRepository(unittest.TestCase):
         self.assertNotIn("left for a session", said)
 
 
+@pytest.mark.xdist_group("frozen_commit")
 class TheRepositoryAtTheFrozenCommit(unittest.TestCase):
-    """A copy of this repository at 96818f71, the commit spec/restated.json was frozen from."""
+    """A copy of this repository at 96818f71, the commit spec/restated.json was frozen from; its tests are one xdist
+    group, so the copy is made and upgraded once a run, not once a worker (i1735)."""
 
     @classmethod
     def setUpClass(cls):

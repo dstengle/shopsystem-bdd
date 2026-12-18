@@ -40,7 +40,7 @@ def reviewed_once(repo):
 @pytest.fixture
 def merged(batch_repo, store):
     """batch-1 reviewed with a fix-now finding on b1, fixed, reviewed clean, merged into main and `merged`: built once
-    a worker and copied into the test's own repository and outside directory (batch_templates)."""
+    a test run and copied into the test's own repository and outside directory (batch_templates)."""
     templated(batch_repo, "merged", merging)
     return batch_repo
 
