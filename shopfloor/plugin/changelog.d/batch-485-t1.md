@@ -1,1 +1,0 @@
-- The work page's work completed column gives only the items the 5 batches merged last delivered, each with its batch and merge date, so the page answers in a second or two instead of the 30 seconds reading every merged batch's merge date took (pages r89 retiring r85, i1729).
