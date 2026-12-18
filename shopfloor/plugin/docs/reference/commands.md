@@ -720,7 +720,8 @@ Synopsis: `shop work batch start`
 It makes the branch `batch-<n>` in its own worktree, applies the items' lines to `spec/` (their ids into `unbuilt:`),
 regenerates the features and commits that, citing each item. On the base branch it commits
 `.shop/batches/<n>/plan.md` with the items moved to `in-batch`. It writes the batch brief for the driver (never
-committed). It is refused while `spec/` or `features/` has uncommitted changes, and the batch size comes from
+committed). It is refused while `spec/` or `features/` has uncommitted changes, and while another batch is `building`
+or `in-review`, naming it; a batch `awaiting-merge` holds no other back. The batch size comes from
 `batch_size` in `.shop/delivery.toml`. It stops short of the review limit (`[review] size`, 1000 changed lines): an
 item whose estimated change (from its size rating, its requirement lines and its model lines) would take the batch past
 it after the items picked before is left out and stays `ready`; the first item is picked whatever its estimate.
@@ -745,7 +746,8 @@ langgraph 1.3.0 is not installed, so the graph runner cannot run this batch unti
 
 #### `shop work batch status`
 
-Prints where a batch stands: its items, its tasks, its reviews. With no batch, the open one. With `--json` the
+Prints where a batch stands: its items, its tasks, its reviews. With no batch, the one being built, else one awaiting its
+merge, else the last. With `--json` the
 envelope's `content.batch` is the batch in the read object form: an object of its `id`, its `kind`, each attribute
 of its kind (`status`) and each relation word with the ids it relates (`holds` its items, `has` its tasks,
 workspaces, kept changes, proposed change and reviews), its plan's fields beside; and, each in the same form,
@@ -982,7 +984,7 @@ run log: /home/me/notes/.shop/worktrees/batch-34-driver/node-runs.jsonl
 Takes a batch that is `awaiting-merge` back to `building` with the person's comment on its pull request, saved as a
 findings file (the form `shop work batch reviewed` reads, with at least one `fix now` finding): writes it as
 `.shop/batches/<n>/review-<k>.md`, puts the pull request back to a draft, and commits both. A batch in any other
-state is refused, naming it.\
+state is refused, naming it, as is any while another batch is `building`, naming that one.\
 Synopsis: `shop work batch reopen batch --finding file`
 
 ```console

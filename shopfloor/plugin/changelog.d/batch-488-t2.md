@@ -1,0 +1,1 @@
+- `shop work batch start` opens a batch while every other open batch is `awaiting-merge`; it is refused, naming the batch, only while one is `building` or `in-review`. `shop work batch reopen` is refused while another batch is `building`, and `shop work batch status` with no batch shows the one being built before one awaiting its merge.

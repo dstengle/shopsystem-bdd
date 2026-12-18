@@ -31,7 +31,7 @@ import batch_timings
 import batch_warm
 import decision_successor
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
-from batch_plan import Batch, Task, commit, next_name, open_batch
+from batch_plan import Batch, Task, commit, next_name, refuse_beside
 from plumbing import layout, phases, shop_files
 from plumbing.shop_files import Refused
 
@@ -155,9 +155,7 @@ def _start(root, began):
             raise Refused("work batch start: spec/ or features/ has uncommitted changes, and the lines are laid on the "
                           "commit: %s; commit them or put them away first" % ", ".join(
                               line[3:] for line in loose.splitlines()))
-        found = open_batch(root)
-        if found is not None:
-            raise Refused("work batch start: %s is %s; one batch is open at a time" % (found.name, found.status))
+        refuse_beside(root, "work batch start")     # one awaiting its merge holds no other back (r513)
         if not any(i.status == "ready" for i in backlog_items.items(root)):
             raise Refused("work batch start: no item is ready; shape one by telling the session what you want built "
                           "before opening a batch")

@@ -85,6 +85,18 @@ def test_next_name_open_batch_and_of_item(tmp_path):
         batch_plan.find(tmp_path, "batch-9")
 
 
+@pytest.mark.parametrize("status", ["building", "in-review"])
+def test_the_open_batch_is_the_one_being_built_beside_one_awaiting_its_merge(tmp_path, status):
+    write(tmp_path, batch("batch-1", "awaiting-merge"))
+    assert batch_plan.open_batch(tmp_path).name == "batch-1"
+    batch_plan.refuse_beside(tmp_path, "work batch start")
+    write(tmp_path, batch("batch-2", status))
+    assert batch_plan.open_batch(tmp_path).name == "batch-2"
+    with pytest.raises(Refused, match="batch-2 is %s" % status) as refused:
+        batch_plan.refuse_beside(tmp_path, "work batch start")
+    assert refused.value.names == ["batch:batch-2"]
+
+
 def test_a_file_not_named_by_number_is_refused(tmp_path):
     path = tmp_path / ".shop/batches/x/plan.md"
     path.parent.mkdir(parents=True)
