@@ -8,6 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85]
+unbuilt: []
 ---
 
 # Pages
@@ -222,4 +223,7 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g89] The work page links each item the last five merged batches delivered with its title, its batch and the day its merge commit was made
 - [r89] While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
+
+### [g90] The page of an item shows each note under its Notes as an entry of its own, in the order the notes were written
+- [r90] While an item has a shaping note, when the person opens an artifact name that identifies the item, the pages service shall return a page that has a note entry for the shaping note that precedes every note entry for a shaping note of the item that the shaping note precedes.
 

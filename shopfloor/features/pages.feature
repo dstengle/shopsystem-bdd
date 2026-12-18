@@ -1068,3 +1068,33 @@ Feature: Pages
     And the pages service returns the link l2
     And the link l2 is for the batch b1
     And the pages service returns the merge date m1
+
+  @g90 @r90
+  Scenario: The page of an item shows each note under its Notes as an entry of its own, in the order the notes were written
+    Given a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And an artifact name a1
+    And the artifact name a1 identifies the item i1
+    And a note entry n2
+    And a shaping note s2
+    And the item i1 has the shaping note s2
+    And the shaping note s1 precedes the shaping note s2
+    And the note entry n2 is for the shaping note s2
+    And a note entry n3
+    And a shaping note s3
+    And the item i1 has the shaping note s3
+    And the shaping note s1 precedes the shaping note s3
+    And the note entry n3 is for the shaping note s3
+    And a note entry n4
+    And a shaping note s4
+    And the item i1 has the shaping note s4
+    And the shaping note s1 precedes the shaping note s4
+    And the note entry n4 is not for the shaping note s4
+    When the person opens the artifact name a1
+    Then the note entry n1 is for the shaping note s1
+    And the note entry n1 precedes the note entry n2
+    And the note entry n1 precedes the note entry n3
+    And the note entry n1 does not precede the note entry n4
+    And the pages service returns the page p1
+    And the page p1 has the note entry n1

@@ -598,7 +598,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     request(e1, pages.open, subject: x4, object: x5)
   response
     status(x3) = `delivered`
-    precede#3(subject: x2, object: x3)
+    precede#4(subject: x2, object: x3)
     return(e2, subject: x6, object: x3)
 ```
 
@@ -626,7 +626,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
       not
         status(x6) = `refused`
       scope
-        precede#3(subject: x6, object: x2)
+        precede#4(subject: x6, object: x2)
     return(e2, subject: x5, object: x2)
 ```
 
@@ -1225,7 +1225,7 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
   when
     request(e1, pages.open work page, subject: x3, object: x4)
   response
-    precede#3(subject: x2, object: x1)
+    precede#4(subject: x2, object: x1)
     return(e2, subject: x5, object: x2)
 ```
 
@@ -1244,7 +1244,7 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
   response
     status(x2) = `shaped`
     status(x1) = `ready`
-    precede#3(subject: x1, object: x2)
+    precede#4(subject: x1, object: x2)
     return(e2, subject: x5, object: x2)
 ```
 
@@ -1264,7 +1264,7 @@ shall [x5: agent the person (constant), x6: work page "the work page of the shop
     request(e1, pages.open work page, subject: x5, object: x6)
   response
     in(x4, x3)
-    precede#3(subject: x2, object: x4)
+    precede#4(subject: x2, object: x4)
     return(e2, subject: x7, object: x4)
 ```
 
@@ -1330,4 +1330,27 @@ shall [x6: agent the person (constant), x7: work page "the work page of the shop
     return(e4, subject: x8, object: x11)
     of(x12, x4)
     return(e5, subject: x8, object: x12)
+```
+
+## r90
+From: i1731 r90.
+
+```reading
+While an item has a shaping note, when the person opens an artifact name that identifies the item, the pages service shall return a page that has a note entry for the shaping note that precedes every note entry for a shaping note of the item that the shaping note precedes.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: item, x2: shaping note]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: page, x7: note entry]
+    for(x7, x2)
+    every [x8: note entry, x9: shaping note]
+      of(x9, x1)
+      precede#6(subject: x2, object: x9)
+      for(x8, x9)
+      scope
+        precede#3(subject: x7, object: x8)
+    of(x7, x6)
+    return(e2, subject: x5, object: x6)
 ```

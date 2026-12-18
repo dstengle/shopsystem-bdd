@@ -822,6 +822,7 @@ object page
   relations: has → unbuilt mark (many)
   relations: holds → product (one, optional)
   relations: has → search box (one)
+  relations: has → note entry (many)
 
 service pages
   operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
@@ -1005,4 +1006,8 @@ object context run
   relations: holds → transaction (one)
 
 object external dependency
+
+object note entry
+  relations: for → shaping note (one)
+  relations: precedes → note entry (many)
 ```

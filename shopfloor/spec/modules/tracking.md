@@ -89,6 +89,7 @@ object workspace name kind of text
 
 object shaping note kind of text
   relations: holds → old number (many)
+  relations: precedes → shaping note (many)
 
 object transcript kind of file
 
