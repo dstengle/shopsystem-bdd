@@ -65,7 +65,7 @@ def test_a_purpose_follows_its_capability_with_no_empty_line_between(shop):
 
 def test_the_links_within_the_page_are_not_in_the_json_reply(shop):
     given = spec_page_front.opened(shop).as_dict()
-    assert set(given) == {"kind", "title", "product", "product_unread", "no_product", "home", "search_box",
-                          "capabilities", "merged", "links"}
+    assert set(given) == {"kind", "title", "product", "product_unread", "no_product", "home", "work",
+                          "search_box", "capabilities", "merged", "links"}
     assert given["links"] and all({"for", "opens", "kind", "title"} <= set(link) for link in given["links"])
     assert not any("#" in link["opens"] for link in given["links"])
