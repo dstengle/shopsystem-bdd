@@ -63,7 +63,7 @@ def consumer(tmp_path):
     return repo
 
 
-@pytest.mark.parametrize("workers", [[], ["-n", "2"]])
+@pytest.mark.parametrize("workers", [[], ["-n", "2", "--confcutdir", "."]])     # else a worker collects /tmp (i1735)
 def test_only_the_laid_scenarios_run_and_each_that_passes_is_reported(tmp_path, workers):
     repo = consumer(tmp_path)
     report = tmp_path / "passed"
