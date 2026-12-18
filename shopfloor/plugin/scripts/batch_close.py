@@ -2,7 +2,7 @@
 D14): a batch closed, in one commit on the base branch.
 
 Each item's status is changed by tracking's operations (backlog_lifecycle: deliver, restore; decision 0133,
-b578), the items committed with the plan. The person merges the pull request; `merged` records it once gh says it is `MERGED` and its merge commit is in the
+b578), the items committed with the plan. The session merges the pull request (decision 0225); `merged` records it once gh says it is `MERGED` and its merge commit is in the
 base's history (else `git pull` first): every `in-batch` item `delivered`, the batch `merged` in a commit whose
 `Merge-commit:` line names that merge commit, whose day is the batch's merge date (i1580), its worktrees removed
 and the merged item branches deleted. `abandon` closes the pull request when there is one, returns every `in-batch`
