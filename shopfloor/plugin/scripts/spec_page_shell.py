@@ -2,7 +2,8 @@
 `anchor(name, shown)`, a link to it, `whole(markup)`, the HTML of a table's cell with each id and status in it kept on one
 line (i1579), `around(name, markup)`, one around HTML, `searching(phrase)`, the path of the page of a search, and `shell(title, body)`, a
 whole HTML page in the shop's one look (spec_page_style, i1595): the link of the shared stylesheet, the left menu, the
-shop's name (`titled`) as a link for the front page (i1574) over the menu's entries (`MENU`), and the search box (i1558),
+shop's name (`titled`) as a link for the front page (i1574) over the menu's entries (`MENU`), its `Work` a link for the
+work page (`WORKS`, i1728), and the search box (i1558),
 a form that needs no script, at the top of the page."""
 import html
 import re
@@ -14,6 +15,9 @@ from spec_pages import heading
 
 SEARCH = "search"       # the name of the search phrase in the query of a search's address
 HOME = {"for": "front page"}        # the link for the front page every page has, as `--json` gives it
+WORK = "work"       # the query of the work page's address
+WORK_ADDRESS = "/?" + WORK
+WORKS = {"for": "work page"}        # the link for the work page every page has, its menu's `Work` (i1728)
 UNNAMED = "This shop"       # in place of the name of a shop that has none
 KEPT = '<span class="whole">%s</span>'
 SOLE = re.compile(r"\w[\w-]+")
@@ -21,7 +25,7 @@ PIECE = re.compile(r"(?P<link><a [^>]*>[^<]+</a>)|(?P<tag><[^>]*>)|[^\s<>]+")
 ICON = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" '
         'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">%s</svg>')
 MENU = (        # each entry of the menu: what it reads, the address it leads to, the drawing of its icon
-    ("Work", "/#in-flight", ('<rect x="2" y="3" width="4" height="12" rx="1"/><rect x="7.5" y="3" width="4" height="8" '
+    ("Work", WORK_ADDRESS, ('<rect x="2" y="3" width="4" height="12" rx="1"/><rect x="7.5" y="3" width="4" height="8" '
                              'rx="1"/><rect x="13" y="3" width="3" height="5" rx="1"/>')),
     ("Product", "/", '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2"/>'),
     ("Requirements", "/#what-it-does", '<path d="M3 4h12M3 9h12M3 14h7"/>'),
