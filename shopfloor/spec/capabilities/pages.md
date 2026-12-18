@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65]
+retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1]
+unbuilt: [r81, r82, r83, r85, r86, r87, r88]
 ---
 
 # Pages
@@ -16,9 +17,6 @@ retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g6
 An artifact of the shop opened by its name as a readable page that links every artifact it names, so the person follows the work from one artifact to the next.
 
 ## Behaviour
-### [g1] An artifact opened by its name gives its page with its kind, its title and its whole text
-- [r1] When the person opens an artifact name that identifies a text, the pages service shall change nothing and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
-
 ### [g2] The page of an artifact that has a status gives its status
 - [r2] While a text has an artifact status, when the person opens an artifact name that identifies the text, the pages service shall return a page that holds the artifact status.
 
@@ -175,9 +173,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g61] The work page links each of the last three merged batches
 - [r61] While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.
 
-### [g62] The work page does not link a batch merged before the last three
-- [r62] While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.
-
 ### [g57] The work page of a shop with no open batch says that no batch is being built
 - [r57] While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
 
@@ -207,4 +202,25 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g80] The work page gives each item of a started epic still to deliver under its epic
 - [r80] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
+
+### [g81] The work page links each ready and each shaped item with its title
+- [r81] While an item is one of `ready` or `shaped`, when the person opens the work page, the pages service shall return a link for the item and the title of the item.
+
+### [g82] The work page gives the ready and the shaped items in the backlog's rank order
+- [r82] While an item is one of `ready` or `shaped` and the item follows an item, when the person opens the work page, the pages service shall return the item that precedes the item.
+
+### [g83] The work page gives the ready items before the shaped items
+- [r83] While an item is `ready` and another item is `shaped`, when the person opens the work page, the pages service shall return the item whose status is `shaped` that the item whose status is `ready` precedes.
+
+### [g85] The work page links each delivered item with its title, the batch that delivered it and the day its merge commit was made
+- [r85] While a batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
+
+### [g86] The work page gives the delivered items newest first
+- [r86] While a batch holds an item whose status is `delivered` and a batch that precedes the batch holds an item whose status is `delivered`, when the person opens the work page, the pages service shall return the item in the batch that the item precedes.
+
+### [g87] The front page links the work page
+- [r87] When the person opens the front page, the pages service shall return a link for the work page.
+
+### [g88] An artifact opened by its name gives its page with its kind, its title, its whole text and a link for the work page
+- [r88] When the person opens an artifact name that identifies a text, the pages service shall change nothing, return a link for the work page and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
 

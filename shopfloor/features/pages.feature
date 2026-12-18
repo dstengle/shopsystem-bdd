@@ -2,23 +2,6 @@
 Feature: Pages
   Narrator: the person
 
-  @g1 @r1
-  Scenario: An artifact opened by its name gives its page with its kind, its title and its whole text
-    Given an artifact name a1
-    And a text t1
-    And the artifact name a1 identifies the text t1
-    And an artifact kind a2
-    And the text t1 has the artifact kind a2
-    And an artifact title a3
-    And the text t1 has the artifact title a3
-    When the person opens the artifact name a1
-    Then the pages service changes nothing
-    And the pages service returns the page p1
-    And the page p1 holds the text t1
-    And the pages service returns the artifact name a1
-    And the pages service returns the artifact kind a2
-    And the pages service returns the artifact title a3
-
   @g2 @r2
   Scenario: The page of an artifact that has a status gives its status
     Given an artifact status a1
@@ -807,21 +790,6 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the batch b1
 
-  @g62 @r62
-  Scenario: The work page does not link a batch merged before the last three
-    Given a batch b1
-    And the status of the batch b1 is `merged`
-    And a batch b2
-    And the batch b1 precedes the batch b2
-    And a batch b3
-    And the batch b1 precedes the batch b3
-    And a batch b4
-    And the batch b1 precedes the batch b4
-    And a link l1
-    And the link l1 is for the batch b1
-    When the person opens this work page
-    Then the pages service does not return the link l1
-
   @g72 @r72
   Scenario: A page shows each item that has a plain title by its plain title
     Given a plain title p1
@@ -974,3 +942,120 @@ Feature: Pages
     Then the pages service returns the item i1
     And the epic e1 holds the item i1
     And the pages service returns the epic e1
+
+  @g81 @r81
+  Scenario: The work page links each ready and each shaped item with its title (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens this work page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+
+  @g81 @r81
+  Scenario: The work page links each ready and each shaped item with its title (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens this work page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+
+  @g82 @r82
+  Scenario: The work page gives the ready and the shaped items in the backlog's rank order (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And an item i2
+    And the item i1 follows the item i2
+    When the person opens this work page
+    Then the item i2 precedes the item i1
+    And the pages service returns the item i2
+
+  @g82 @r82
+  Scenario: The work page gives the ready and the shaped items in the backlog's rank order (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And an item i2
+    And the item i1 follows the item i2
+    When the person opens this work page
+    Then the item i2 precedes the item i1
+    And the pages service returns the item i2
+
+  @g83 @r83
+  Scenario: The work page gives the ready items before the shaped items
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And an item i2
+    And the status of the item i2 is `shaped`
+    When the person opens this work page
+    Then the status of the item i2 is `shaped`
+    And the status of the item i1 is `ready`
+    And the item i1 precedes the item i2
+    And the pages service returns the item i2
+
+  @g85 @r85
+  Scenario: The work page links each delivered item with its title, the batch that delivered it and the day its merge commit was made
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `delivered`
+    And a branch b2
+    And the batch b1 has the branch b2
+    And a kept change k1
+    And the kept change k1 merges the branch b2
+    And a title t1
+    And the item i1 has the title t1
+    And a merge date m1
+    And the kept change k1 has the merge date m1
+    When the person opens this work page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+    And the pages service returns the link l2
+    And the link l2 is for the batch b1
+    And the pages service returns the merge date m1
+
+  @g86 @r86
+  Scenario: The work page gives the delivered items newest first
+    Given an item i1
+    And the status of the item i1 is `delivered`
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a batch b2
+    And the batch b2 precedes the batch b1
+    And an item i2
+    And the status of the item i2 is `delivered`
+    And the batch b2 holds the item i2
+    When the person opens this work page
+    Then the batch b2 holds the item i2
+    And the item i1 precedes the item i2
+    And the pages service returns the item i2
+
+  @g87 @r87
+  Scenario: The front page links the work page
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for this work page
+
+  @g88 @r88
+  Scenario: An artifact opened by its name gives its page with its kind, its title, its whole text and a link for the work page
+    Given an artifact name a1
+    And a text t1
+    And the artifact name a1 identifies the text t1
+    And an artifact kind a2
+    And the text t1 has the artifact kind a2
+    And an artifact title a3
+    And the text t1 has the artifact title a3
+    When the person opens the artifact name a1
+    Then the pages service changes nothing
+    And the pages service returns the link l1
+    And the link l1 is for this work page
+    And the pages service returns the page p1
+    And the page p1 holds the text t1
+    And the pages service returns the artifact name a1
+    And the pages service returns the artifact kind a2
+    And the pages service returns the artifact title a3
