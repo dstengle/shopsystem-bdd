@@ -1,4 +1,4 @@
-"""Handlers of a batch's review brief in the review flow (batches r283-r285, i1288; r326, i1368): the driver briefs a
+"""Handlers of a batch's review brief in the review flow (batches r284, r285, i1288; r326, i1368; r512, i1736): the driver briefs a
 batch in review (`work batch brief <batch> --json`, the brief written for the batch branch's head in its next review
 folder), the driver briefs a batch once its submit completes, and reviews its proposed change once its brief is
 written; a batch in review that the person runs (`work batch run`, its graph's agents batches_handlers_stand_in's,
@@ -6,7 +6,8 @@ i1639) is briefed, as `work batch route` routes the run's entry. The batch in re
 --json`, so that its pull request is the proposed change and its branch is pushed. A submit or a brief completed is
 routed (decision 0193): `work batch route <batch> --from batches.submit|batches.brief --outcome done --reply <file>
 --json`, the reply the submit's or the brief's own envelope, and the Thens read the route's request of the scenario's
-own line (r284, r285)."""
+own line (r284, r285). Of r512 the settings' `[review] checks` hold a lint check beside another check, and the Then reads
+the brief's `## Runs`: the other check's run and no lint check's."""
 import json
 import sys
 from pathlib import Path
@@ -18,13 +19,17 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g283", "g284", "g285", "g326"}
+GROUPS = {"g512", "g284", "g285", "g326"}
 
 
 def mine(step, *groups):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return found is not None and found.feature.filename.endswith("/batches.feature") and bool(
         set(groups or GROUPS) & set(found.tags))
+
+
+LINT = "tools check"
+CHECKS = ("python3 {scripts}/shop %s --base {forked_from}" % LINT, "python3 -c pass")     # a lint check, and one that is none
 
 
 def world(step):
@@ -52,6 +57,22 @@ def given_made(step):
 def has_head(step):
     """`the batch b1 has the head h1`: its branch's head, as the submit leaves it."""
     if not mine(step) or [k for k, _ in parts(step)] != ["batch", "head"]:
+        return False
+
+
+@first("GivenK", "lint check")
+def given_lint(step):
+    """`a lint check l1`: the settings file gives one among the checks a review brief runs."""
+    if not mine(step, "g512"):
+        return False
+    step.context["delivery"] = "%s\n[review]\nchecks = %s\n" % (
+        step.context.get("delivery", T.DELIVERY), json.dumps(list(CHECKS)))
+
+
+@first("GivenDoes", "holds")
+def given_holds(step):
+    """`the review brief r2 holds the lint check l1`: what the brief would hold, run as the settings give it."""
+    if not mine(step, "g512") or [k for k, _ in parts(step)] != ["review brief", "lint check"]:
         return False
 
 
@@ -97,7 +118,7 @@ def _submitted(step):
 def briefs(step):
     """`the driver briefs the batch b1`: `work batch brief <batch> --json` on the batch in review, its content the
     path of the review brief it wrote."""
-    if not mine(step, "g283"):
+    if not mine(step, "g512"):
         return False
     n = _submitted(step)
     said = json.loads(_run(step, "brief", n, "--json").stdout)
@@ -220,7 +241,7 @@ def then_has(step):
 @first("ThenDoes", "keep")
 def then_keeps(step):
     """`the batches service keeps the review folder r1`: the folder of the brief, which holds it."""
-    if not mine(step, "g283") or parts(step)[-1][0] != "review folder":
+    if not mine(step, "g512") or parts(step)[-1][0] != "review folder":
         return False
     assert _brief(step).parent.is_dir(), step.text
 
@@ -228,7 +249,7 @@ def then_keeps(step):
 @first("ThenPrints", "`work`")
 def then_returns(step):
     """`the batches service returns the review brief r2`: the brief's path, its response's content."""
-    if not mine(step, "g283") or parts(step)[-1][0] != "review brief":
+    if not mine(step, "g512") or parts(step)[-1][0] != "review brief":
         return False
     assert _brief(step).name == "brief.md", step.text
 
@@ -236,7 +257,7 @@ def then_returns(step):
 @first("ThenDoes", "for")
 def then_for_head(step):
     """`the review brief r2 is for the head h1`: its `Head:` the batch branch's newest commit."""
-    if not mine(step, "g283"):
+    if not mine(step, "g512"):
         return False
     assert "\nHead: %s\n" % _head(step) in _brief(step).read_text(encoding="utf-8"), step.text
 
@@ -244,6 +265,17 @@ def then_for_head(step):
 @first("ThenDoes", "holds")
 def then_holds(step):
     """`the review folder r1 holds the review brief r2`: its `brief.md`, of the batch."""
-    if not mine(step, "g283") or [k for k, _ in parts(step)] != ["review folder", "review brief"]:
+    if not mine(step, "g512") or [k for k, _ in parts(step)] != ["review folder", "review brief"]:
         return False
     assert "\nBatch: %s\n" % _batch(step) in _brief(step).read_text(encoding="utf-8"), step.text
+
+
+for _verb in sys.modules["vocab"].vocab4.requested.KEEPS:
+    @first("ThenDoesNot", _verb)
+    def then_no_lint(step):
+        """`the batches service does not keep the lint check l1`: the brief's runs hold the settings' other check and no
+        lint check."""
+        if not mine(step, "g512") or parts(step)[-1][0] != "lint check":
+            return False
+        runs = _brief(step).read_text(encoding="utf-8").split("\n## Runs\n", 1)[1].split("\n## ", 1)[0]
+        assert "### `%s`" % CHECKS[1] in runs and LINT not in runs, (step.text, runs)

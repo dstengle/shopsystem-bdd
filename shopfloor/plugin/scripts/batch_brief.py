@@ -5,11 +5,12 @@ worktrees directory, with nothing committed.
 The first review (the pull request is unreviewed) reads the range `forked_from..head`: every commit of the batch and
 no other, every requirement line of its in-batch items, the `tier: judgement` design-decisions in force, the rules
 (the nearest `CLAUDE.md` from the context folder up to the git top), the size of the change and the runs of `[review] checks`, else of the default checks whose code rule the settings
-hold (`[code] rules`, b1206) (a script of the plugin's named where the
+hold (`[code] rules`, b1206), never the lint check, which a task's finish ran (r512) (a script of the plugin's named where the
 context keeps it, b1076), each with its command, its outcome
 (outcome_read's, of one that says it; else its exit code) and output. A re-review reads the range from the last review's head: the open findings, each with the commits for it, in place of
 the items (r3 binds the first review only). Each check is also run once a batch at `forked_from`, and its outcome or
-exit there given beside the one at the head (review S5)."""
+exit there given beside the one at the head (review S5). A check `work batch review` ran at this head beside its tests
+is read, not run again (batch_check_runs, i1736)."""
 import json
 import re
 import shlex
@@ -20,6 +21,7 @@ import backlog_chore
 import backlog_items
 import backlog_lines
 import batch_base_merge
+import batch_check_runs
 import batch_command
 import batch_findings
 import batch_fix
@@ -43,10 +45,11 @@ from plumbing.shop_files import Refused
 
 COMMAND = "work batch brief"
 SIZE = 1000
-CHECKS = ("python3 {scripts}/shop tools size --limit 300", "python3 {scripts}/shop tools check --base {forked_from}",
+CHECKS = ("python3 {scripts}/shop tools size --limit 300",
           "python3 {scripts}/shop features generate --check", "python3 {scripts}/shop features bindings --unbound",
           "python3 {scripts}/shop spec decisions --check")
-RULED = {CHECKS[0]: "size", CHECKS[1]: "layout"}    # a default check run only where the settings hold its code rule (r240)
+RULED = {CHECKS[0]: "size"}    # a default check run only where the settings hold its code rule (r240)
+LINT = re.compile(r"\btools(\.py)? check(?!\S)")    # `shop tools check`, which work batch done ran on the same head (r512)
 TAIL = 40
 
 
@@ -108,10 +111,6 @@ def head_of(brief_path, command=COMMAND):
     raise Refused("%s: %s has no Head: line; run shop work batch brief again" % (command, brief_path))
 
 
-def _indented(text):
-    return "\n".join("    %s" % line if line.strip() else "" for line in text.splitlines()) or "    (no output)"
-
-
 def _run(command, *places):
     """The completed run of a check in the first of `places`, its words read over them all (batch_command, b940)."""
     ran, env = batch_command.read_check(shlex.split(command), *places)
@@ -129,7 +128,7 @@ def _all(commands, *places):
 def base_runs(root, batch, commands):
     """{command: the outcome it said, else its exit code} of each check run at the batch's `forked_from`, in a
     throwaway worktree, once a batch: kept in the first review's scratch directory as `base-runs.json` (review S5, plan 5 rulings Q2)."""
-    cache = batch_findings.scratch(root, batch.name, 1) / "base-runs.json"
+    cache = batch_findings.scratch(root, batch.name, 1) / batch_check_runs.BASE
     found = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
     missing = [c for c in commands if c not in found]
     if missing:
@@ -151,39 +150,33 @@ def _result(done):
     return outcome_read.said(done) or done.returncode
 
 
-def _compared(here, base):
-    """A check's outcome or exit code with the one it had at the base, which says its kind when that is the other
-    (a base-runs.json of before b943 holds exits)."""
-    other = "%s" if isinstance(here, str) == isinstance(base, str) else (
-        "outcome %s" if isinstance(base, str) else "exit %s")
-    return "%s: %s (base: %s)" % ("Outcome" if isinstance(here, str) else "Exit code", here, other % base)
-
-
 def checks(root, tree, forked_from):
     """The commands of `[review] checks` as the brief runs them in the context folder `tree`: `{scripts}` the plugin's
     scripts, `{forked_from}` the batch's fork, a script of the plugin's named where the tree keeps it (b1076); with no
-    `[review] checks`, the default checks that hold no code rule the settings do not hold (r240)."""
+    `[review] checks`, the default checks that hold no code rule the settings do not hold (r240); no lint check (r512)."""
     data = delivery(root)
     rules = delivery_settings.code_rules(data)
     given = data.get("review", {}).get("checks", [c for c in CHECKS if c not in RULED or RULED[c] in rules])
     if not isinstance(given, list) or not all(isinstance(c, str) for c in given):
         raise Refused("%s: .shop/delivery.toml: [review] checks is not a list of strings" % COMMAND)
     return [batch_command.kept(c.replace("{scripts}", str(SCRIPTS)).replace("{forked_from}", forked_from), tree)
-            for c in given]
+            for c in given if not LINT.search(c)]
 
 
-def _runs(root, tree, batch):
-    commands = checks(root, tree, batch.forked_from)
+def runs(root, tree, batch, kept=None):
+    """(the checks' commands, {command: [its outcome or exit code, the end of its output]} at the head, {command: its
+    outcome or exit code} at the base); a check `kept` has from beside the submit's tests (batch_check_runs) not run again."""
+    commands, kept = checks(root, tree, batch.forked_from), kept or {}
     with ThreadPoolExecutor(max_workers=1) as pool:     # the base's runs beside the head's
         later = pool.submit(base_runs, root, batch, commands)
-        runs = _all(commands, tree, None, root)
+        ran = _all([c for c in commands if c not in kept], tree, None, root)
         base = later.result()
-    out = []
-    for command in commands:
-        done = runs[command]
-        tail = "\n".join((done.stdout + done.stderr).splitlines()[-TAIL:])
-        out.append("### `%s`\n\n%s\n\n%s" % (command, _compared(_result(done), base[command]), _indented(tail)))
-    return "\n\n".join(out) or "none: [review] checks is empty"
+    here = {c: [_result(done), "\n".join((done.stdout + done.stderr).splitlines()[-TAIL:])] for c, done in ran.items()}
+    return commands, dict(kept, **here), base
+
+
+def _runs(root, tree, batch, kept=None):
+    return batch_check_runs.section(*runs(root, tree, batch, kept))
 
 
 def _items(root, batch):
@@ -285,7 +278,7 @@ def brief(root, name):
                     "Earlier findings", _earlier(root, batch, own)),
                 ("Judgement decisions", "\n".join("- %s: %s" % d for d in decisions)
                  or "none: no design-decision is tier: judgement"),
-                ("Rules", _rules(tree)), ("Size", _size(root, tree, rng)), ("Runs", _runs(root, tree, batch)),
+                ("Rules", _rules(tree)), ("Size", _size(root, tree, rng)), ("Runs", _runs(root, tree, batch, batch_check_runs.kept(root, batch, head))),
                 ("Commits", "\n".join("- %s" % c for c in commits(tree, rng, own, bool(merged))) or "none"),
                 ("Change", "%s: `git diff %s -- . ':(exclude).shop'`" % (where / "change.diff", rng))]
     text = "\n".join(_header(batch, k, rng, head, tree, where, first, bool(merged))) + "".join(

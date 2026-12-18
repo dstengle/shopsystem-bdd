@@ -12,7 +12,8 @@ merge but that a later item's branch holds is merged through it: `_merge_all`, r
 changelog entries written into the changelog and removed (batch_changelog, batches r295), a group of the merged
 specification with no scenario refused (batch_scenarioless, reviews r35, i1702), and one that violates any rule
 (batch_violations, reviews r36, i1704), the tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
-batch_broken, b696, with each task branch's head as submitted, so that a later commit reads as a fix, b713), the branch is pushed to the base's remote, and a draft pull request is created through gh unless the
+batch_broken, b696, with each task branch's head as submitted, so that a later commit reads as a fix, b713), the checks of
+the batch's next review brief run beside them (batch_check_runs, i1736), the branch is pushed to the base's remote, and a draft pull request is created through gh unless the
 batch has one already (plan 5's fix loop pushes only, once each commit since the last review cites an open finding
 and each open finding has a commit: `batch_fix.check`). Last, the batch is `in-review` with its pull request,
 committed on the base. A refusal while merging, testing, pushing or creating puts `batch-<n>` (and the remote's) back
@@ -25,8 +26,10 @@ import subprocess
 
 import backlog_items
 import batch_base_merge
+import batch_brief
 import batch_broken
 import batch_changelog
+import batch_check_runs
 import batch_fix
 import batch_merge
 import batch_plan
@@ -178,15 +181,26 @@ def _put_back(root, tree, before, name, branch, remote_before, pushed):
 def review(root, name):
     """(the pull request's URL (r8), the ids of the tests that failed in the whole run and succeeded alone, reviews
     r23): the batch merged, tested, pushed and published, and `in-review`; a refusal kept as one of the batch's
-    refused submits in a row with its reason, and a submit done forgets them (batch_refusals, batches r340)."""
-    with batch_refusals.submitting(root, batch_plan.find(root, name).name):
+    refused submits in a row with its reason, and nothing of a review brief for its head (batch_check_runs), and a
+    submit done forgets them (batch_refusals, batches r511)."""
+    batch = batch_plan.find(root, name)
+    with batch_refusals.submitting(root, batch.name), batch_check_runs.thrown_away(root, batch):
         return _review(root, name)
+
+
+def _beside(root, batch):
+    """batch_tasks' `tests_pass`, the checks of the batch's review brief run beside the tests (i1736)."""
+    def run(root, tree, *args, **kwargs):
+        with batch_check_runs.beside(root, tree, batch, batch_brief.runs):
+            return tests_pass(root, tree, *args, **kwargs)
+    return run
 
 
 def _review(root, name):
     with locked(root):
         if batch_plan.find(root, name).status == "awaiting-merge":     # its branch merged its base (b492)
-            return batch_base_merge.resubmit(root, batch_plan.find(root, name), COMMAND, tests_pass), []
+            batch = batch_plan.find(root, name)
+            return batch_base_merge.resubmit(root, batch, COMMAND, _beside(root, batch)), []
         batch = building(root, name, COMMAND)
         mine = checked(root, batch)
         batch_fix.check(root, batch, mine, COMMAND)     # a batch with a recorded review: its fixes (plan 5, D11)
@@ -210,7 +224,8 @@ def _review(root, name):
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
             batch_scenarioless.check(tree, COMMAND, batch.name)     # no group left with no scenario (r35, i1702)
             batch_violations.check(tree, COMMAND, batch.name)       # no rule violated (r36, i1704)
-            with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
+            with batch_check_runs.beside(root, tree, batch, batch_brief.runs), batch_timings.timed(
+                    root, batch.name, "review"):       # the brief's checks beside (i1736); the test run's duration (b73)
                 passed = _tested(root, tree, batch)
             push(root, where, batch.branch, COMMAND)
             pushed = True
