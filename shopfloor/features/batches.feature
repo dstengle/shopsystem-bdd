@@ -1002,19 +1002,6 @@ Feature: Batches
     And the batches service names the file f1
     And the batches service names `file outside the chore`
 
-  @g283 @r283
-  Scenario: A batch in review has a review brief for its head written
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a head h1
-    And the batch b1 has the head h1
-    When the driver briefs the batch b1
-    Then the batches service keeps the review folder r1
-    And the batch b1 has the review folder r1
-    And the batches service returns the review brief r2
-    And the review brief r2 is for the head h1
-    And the review folder r1 holds the review brief r2
-
   @g284 @r284
   Scenario: A batch submitted has its review brief written
     Given a batch b1
@@ -1545,15 +1532,6 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver parks the item i1
     And the driver names the reason r2
-
-  @g340 @r340
-  Scenario: A refused submit of a batch is kept by the batches service, so any driver reads the count
-    Given a batch b1
-    And the driver submits the batch b1
-    When the batches service refuses the request to submit the batch b1
-    Then the batches service keeps the refused submit r2
-    And the batch b1 has the refused submit r2
-    And the refused submit r2 has the reason r3
 
   @g341 @r341
   Scenario: Every task of the item whose kept change conflicts is repaired with the file and the branch, while the batch's submit is refused at most twice in a row for one reason
@@ -3686,3 +3664,65 @@ Feature: Batches
     And the batches service names the Python file p1
     And the batches service names `Python file adding a finding`
     And the batches service does not keep the test run t3
+
+  @g511 @r511
+  Scenario: A refused submit of a batch is kept by the batches service, so any driver reads the count, and no review brief for the batch's head is kept
+    Given a batch b1
+    And the driver submits the batch b1
+    And a review brief r4
+    And a head h1
+    And the batch b1 has the head h1
+    And the review brief r4 is for the head h1
+    When the batches service refuses the request to submit the batch b1
+    Then the batches service keeps the refused submit r2
+    And the batch b1 has the refused submit r2
+    And the refused submit r2 has the reason r3
+    And the batches service does not keep the review brief r4
+
+  @g512 @r512
+  Scenario: A batch in review has a review brief for its head written, with no lint check, which finishing a task ran on the same head
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a head h1
+    And the batch b1 has the head h1
+    And a lint check l1
+    And the review brief r2 holds the lint check l1
+    When the driver briefs the batch b1
+    Then the batches service keeps the review folder r1
+    And the batch b1 has the review folder r1
+    And the batches service does not keep the lint check l1
+    And the review brief r2 is for the head h1
+    And the review folder r1 holds the review brief r2
+    And the batches service returns the review brief r2
+
+  @g513 @r513
+  Scenario: A batch is opened while every other open batch awaits its merge
+    Given a batch b1
+    And the status of the batch b1 is `awaiting-merge`
+    And no batch whose status is `building` exists
+    And no batch whose status is `in-review` exists
+    And a batch b2
+    When the person opens the batch b2
+    Then the batches service sets the status of the batch b2 to `building`
+
+  @g514 @r514
+  Scenario: A batch is not opened while another batch is being built
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a batch b2
+    When the person opens the batch b2
+    Then the batches service refuses this request
+    And the batches service names the batch b3
+    And the status of the batch b3 is `building`
+    And the batches service names `batch being built`
+
+  @g515 @r515
+  Scenario: A batch is not opened while another batch is in review
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a batch b2
+    When the person opens the batch b2
+    Then the batches service refuses this request
+    And the batches service names the batch b3
+    And the status of the batch b3 is `in-review`
+    And the batches service names `batch in review`

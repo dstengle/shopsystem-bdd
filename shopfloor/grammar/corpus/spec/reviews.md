@@ -672,3 +672,23 @@ shall [x7: agent the person (constant), x8: service the batches service (constan
     of(x10, x5)
     name(e4, subject: x8, object: x10)
 ```
+
+## r38
+From: i1737 r38.
+
+```reading
+While a batch is `building` and another batch is `awaiting-merge`, if the person reopens the batch with a review finding, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
+shall [x3: agent the person (constant), x5: service the batches service (constant), x6: request "the request the trigger makes" (indexical), x8: reason `batch being built` (parameter)]
+  while [x1: batch, x2: batch]
+    status(x1) = `building`
+    distinct(x2, x1)
+    status(x2) = `awaiting-merge`
+  if [x4: review finding]
+    request(e1, batches.reopen, subject: x3, object: x2)
+    param(e1, review finding, x4)
+  response [x7: batch]
+    refuse(e2, subject: x5, object: x6)
+    status(x7) = `building`
+    name(e3, subject: x5, object: x7)
+    name(e4, subject: x5, object: x8)
+```

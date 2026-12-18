@@ -1,7 +1,8 @@
-"""Handlers of batches' lines of the refused submits `work batch review` keeps (r340, i1361) and the Givens of a batch's
-refused submits in a row (r339, r341-r343): the batches service, not a driver, keeps a batch's refused submit with its
-reason, so any driver reads the count. Of r340 the When runs `work batch review` itself, no driver, over a batch whose
-tests fail, and the Thens read what batch_refusals keeps of the batch's submit. Of r339 and r341-r343 each `the batch b1
+"""Handlers of batches' lines of the refused submits `work batch review` keeps (r511, i1361, i1736) and the Givens of a
+batch's refused submits in a row (r339, r341-r343): the batches service, not a driver, keeps a batch's refused submit
+with its reason, so any driver reads the count. Of r511 the When runs `work batch review` itself, no driver, over a
+batch whose tests fail while the checks of its next review brief run beside them, and the Thens read what batch_refusals
+keeps of the batch's submit and that no review folder of the batch holds a brief or a check's run. Of r339 and r341-r343 each `the batch b1
 has the refused submit r2` is one refusal in a row of the batch's submit, the last of them the When's: `earlier` runs
 `work batch review`, refused for the When's own reason, once for each before it."""
 import sys
@@ -13,7 +14,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-KEPT = {"g340"}
+KEPT = {"g511"}
 IN_A_ROW = {"g339", "g341", "g342", "g343", "g351", "g359", "g360", "g373", "g460", "g461"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 requested = sys.modules["vocab"].vocab4.requested
@@ -44,6 +45,22 @@ def first(template, term):
     return mark
 
 
+@first("GivenK", "review brief")
+@first("GivenK", "head")
+def given_brief(step):
+    """`a review brief r4`, `a head h1`: the brief a refused submit could keep, and the batch branch's head."""
+    if not mine(step):
+        return False
+
+
+@first("GivenDoes", "for")
+def brief_for(step):
+    """`the review brief r4 is for the head h1`: what a brief the refused submit kept would be for. None is written
+    before the When, whose refusal changes nothing (U17)."""
+    if not mine(step):
+        return False
+
+
 @first("GivenK", "refused submit")
 @first("GivenK", "reason")
 def introduced(step):
@@ -56,6 +73,8 @@ def introduced(step):
 def has(step):
     """`the batch b1 has the refused submit r2`: one more refused `work batch review` of the batch in a row, the last
     the When's; `the refused submit r1 has the reason r2`: the reason of the latest, the When's."""
+    if mine(step) and [k for k, _ in parts(step)] == ["batch", "head"]:
+        return None
     if not mine(step, IN_A_ROW):
         return False
     (k1, _), (k2, n2) = parts(step)
@@ -140,3 +159,15 @@ def has_then(step):
         assert found["reason"] and found["reason"] == why, (step.text, found, why)
         return None
     return False
+
+
+for _verb in requested.KEEPS:
+    @first("ThenDoesNot", _verb)
+    def keeps_no_brief(step):
+        """`the batches service does not keep the review brief r4`: no review folder of the batch holds a brief, nor the
+        run of one's check, which `work batch review` makes beside its tests."""
+        if not mine(step) or parts(step)[-1][0] != "review brief":
+            return False
+        batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
+        held = list(T.batch_git.trees_path(step.repo).glob("%s-review-*/*" % batch))
+        assert not held, (step.text, held)

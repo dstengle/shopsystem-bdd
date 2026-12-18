@@ -52,7 +52,11 @@ def given_batch(step):
 
 @handler("GivenK_A", "batch")
 def given_batch_is(step):
+    """A batch's status; "no batch whose status is `building` exists" checked of the batches given before it."""
     status = bare(step.values[0])
+    if step.text.startswith("no "):
+        assert status not in [f.get("status") for f in step.context.get("given", {}).get("batch", {}).values()], step.text
+        return
     if " is not " in step.text:
         status = next(s for s in ("building", "in-review", "abandoned") if s != status)
     T.given(step, "batch", step.names[0])["status"] = status

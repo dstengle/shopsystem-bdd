@@ -172,7 +172,7 @@ def test_a_conclude_refused_outside_the_findings_form_is_mended_then_reviewed_ag
     again = [{"operation": "reviews.review", "batch": "batch-1", "change": "https://x/pull/1", "review brief": brief}]
     assert at(1) == ([{"operation": "reviews.mend", "batch": "batch-1", "review": str(reply),
                        "slip": ["one: two", "three"], "review brief": brief}], None)
-    assert decide("batches#r381", run) is None
+    assert decide("batches#r381", run) is None and decide("batches#r511", run) is None
     assert at(2) == (None, again)
     assert at(3) == (None, None)
     assert decide("batches#r454", run) == again

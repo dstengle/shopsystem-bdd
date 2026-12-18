@@ -559,3 +559,16 @@ Feature: Reviews
     And the batches service names the rule r1
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
+
+  @g38 @r38
+  Scenario: A batch awaiting its merge is not reopened while another batch is being built
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a batch b2
+    And the status of the batch b2 is `awaiting-merge`
+    And a review finding r1
+    When the person reopens the batch b2 with the review finding r1
+    Then the batches service refuses this request
+    And the batches service names the batch b3
+    And the status of the batch b3 is `building`
+    And the batches service names `batch being built`

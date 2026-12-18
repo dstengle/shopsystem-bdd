@@ -430,10 +430,11 @@ and, in your git directory, the hooks' small state (the session `shop work quote
 and the batch lock. Batch worktrees sit in `.shop/worktrees/`, which is ignored.
 
 **Can two sessions work at once?** Yes, with two limits. Batch commands take a lock, so several `done`s land one
-after another. One batch is open at a time; ask for a second while one is building and the session is told:
+after another. One batch is built at a time: a batch that awaits its merge holds no other back, but ask for a second
+while one is building or in review and the session is told:
 
 ```text
-work batch start: batch-34 is building; one batch is open at a time
+work batch start: batch being built: batch-34 is building; one batch is built at a time, beside those awaiting their merge
 ```
 
 And `shop work` commits nothing from a task's branch, so the backlog only moves on the base branch:

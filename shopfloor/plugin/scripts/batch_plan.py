@@ -15,6 +15,7 @@ from plumbing.shop_files import Refused
 
 STATUSES = ("building", "in-review", "awaiting-merge", "merged", "abandoned")
 OPEN = STATUSES[:3]
+BESIDE = {"building": "batch being built", "in-review": "batch in review"}     # why no other batch opens beside one
 TASK_STATUSES = ("pending", "running", "done", "failed")
 PLAN = ("One task for each item: each builds its item's requirement lines, whose generated scenarios are its "
         "acceptance tests.")
@@ -167,8 +168,17 @@ def find(root, name):
 
 
 def open_batch(root):
-    """The batch that is `building`, `in-review` or `awaiting-merge`, or None (D9)."""
-    return next((b for b in batches(root) if b.status in OPEN), None)
+    """The batch being built, `building` or `in-review`, else the first `awaiting-merge`, or None (D9, i1737)."""
+    found = [b for b in batches(root) if b.status in OPEN]
+    return next((b for b in found if b.status in BESIDE), found[0] if found else None)
+
+
+def refuse_beside(root, command, statuses=tuple(BESIDE)):
+    """Refused while a batch is in one of `statuses`, naming it and the reason (batches r514, r515, reviews r38)."""
+    found = next((b for b in batches(root) if b.status in statuses), None)
+    if found is not None:
+        raise Refused("%s: %s: {names} is %s; one batch is built at a time, beside those awaiting their merge" % (
+            command, BESIDE[found.status], found.status), reason=BESIDE[found.status], names=["batch:%s" % found.name])
 
 
 def next_name(root):

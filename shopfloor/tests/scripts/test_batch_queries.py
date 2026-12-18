@@ -1,7 +1,7 @@
 """batch_queries' `uncited` (batches r342, i1361): a kept change citing no item is the task's own only on its branch's
 first-parent line, so the task whose branch merged another task's holding one is not told to amend it too; and `work
 batch review` keeps the batch's refused submits in a row with their reason, forgetting them once the submit is done
-(batch_refusals' `submitting`, r340)."""
+(batch_refusals' `submitting`, r511)."""
 import batch_plan
 import batch_queries
 import batch_refusals
