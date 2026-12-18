@@ -13,7 +13,8 @@ on it, directly or not (batches r203, b889); no other item is applied again. The
 gets one commit: `plan.md` with a `pending` task for each kept item, the kept items `in-batch`, and the items given
 back `shaped`. The base checkout's own `spec/` and `features/` are never written, and its branch never switched; a
 failure once the branch is made removes the worktrees and branches made before it is raised again. What it prints says
-how the batch is to be driven, by the graph runner (batch_instruction; r467, r468)."""
+how the batch is to be driven, by the graph runner (batch_instruction; r467, r468). Each kept task's worktree gets a
+detached warming of its laid state (batch_warm, i1732), never waited on."""
 import time
 from pathlib import Path
 
@@ -27,6 +28,7 @@ import batch_instruction
 import batch_pick
 import batch_publishing
 import batch_timings
+import batch_warm
 import decision_successor
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
 from batch_plan import Batch, Task, commit, next_name, open_batch
@@ -73,6 +75,8 @@ def _build(root, base, pick):
         raise
     said = decision_successor.said([s for d in kept for s in d.superseded])
     batch_driver.write(root, batch, pick.picked, [u for d in kept for u in d.unwritten], said)
+    for done in kept:       # each laid state warmed while its implementer works, never waited on (i1732)
+        batch_warm.start(done.tree, task=True)
     return batch, pick._replace(superseded=tuple(said), unrun=tuple(n for d in kept for n in d.unrun))
 
 
