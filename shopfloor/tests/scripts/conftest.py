@@ -143,6 +143,8 @@ def batch_repo(ready_repo, batch_outside, monkeypatch):
     git("add", "-A")
     git("commit", "-q", "-m", "delivery")
     subprocess.run(["git", "init", "-q", "--bare", str(batch_outside / "origin.git")], check=True, capture_output=True)
+    for key in ("maintenance.auto", "receive.autogc"):      # a push drops the root conftest.py's GIT_CONFIG_*
+        git("--git-dir", str(batch_outside / "origin.git"), "config", key, "false")
     git("remote", "add", "origin", str(batch_outside / "origin.git"))
     git("push", "-q", "origin", "main")
     for key, value in gh_env(batch_outside).items():

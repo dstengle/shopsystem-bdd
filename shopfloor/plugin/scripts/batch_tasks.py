@@ -223,8 +223,10 @@ def checked(root, batch, task):
 
 
 def reached_pass(root, batch, task, tree, since, head, ids, said):
-    """Refused when a test the task's change reaches fails in its workspace (b456), the run timed (b73)."""
-    skipped = batch_reach.unreached(git, tree, since, head, ids)
+    """Refused when a test the task's change reaches fails in its workspace (b456), the run timed (b73); the change
+    counted from the lines commit's parent, so that what the lines commit itself touches (a generated page, a feature)
+    reaches its tests too (batches r507, i1733)."""
+    skipped = batch_reach.unreached(git, tree, "%s^" % since, head, ids)
     with batch_timings.timed(root, batch.name, "done", task.task) as run:
         run["parallelism"] = batch_serial.done(root, tree, skipped, lambda args: run_tests(
             root, tree, False, tree, skipped, args=args), TESTS)        # no worker for a few tests (b1195)

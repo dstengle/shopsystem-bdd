@@ -7,7 +7,8 @@ items)`, once the items are laid, once for all of them: the feature of each serv
 by the tree's generator (batch_generator), and the bookkeeping of the lay (b333): the corpus's blocks
 (spec_corpus_write), each accepted decision a retirement leaves unenforced superseded (decision_successor, b741), the
 features and corpus blocks the lay's change of grammar 4's inputs reaches (batch_reached, b707), spec/index.md's
-Composition (spec_composition, b606), the adapter contracts annotated (b379) and the catalogues (batch_catalogues), a
+Composition (spec_composition, b606), the adapter contracts annotated (b379), the work structure page generated from
+the domain model and vocabulary written again where the tree keeps one (`paged`, i1733) and the catalogues (batch_catalogues), a
 catalogue that cannot be written given back. `apply(tree, items)`: each item laid and the specification prepared once,
 answered as a domain_envelope Response: done with the paths changed, or refused when the feature generator is
 unresponsive (batch_generator's `Unresponsive`), naming it, the tree's files the apply changed put back (U17); any other
@@ -27,6 +28,7 @@ import spec_corpus_write
 import spec_held
 import spec_read
 import spec_unbuilt
+import spec_work_structure
 from plumbing import layout, phases
 from plumbing.domain_envelope import Response, error
 from plumbing.shop_files import Refused
@@ -77,6 +79,7 @@ def prepare(tree, items, unwritten=None, command=COMMAND, superseded=None):
     with phases.phase(phases.CATALOGUES):         # timed apart from the features and corpus (b876)
         changed += spec_composition.write(tree)
         changed += _annotated(tree)
+        changed += paged(tree)
         catalogues, problems = batch_catalogues.write(tree, ["%s#%s" % (c, r) for c, rs in laid.items() for r in rs])
     if unwritten is not None:
         unwritten.extend(problems)
@@ -133,6 +136,19 @@ def _annotated(tree):
     for rel, text in found:
         (Path(tree) / rel).write_text(text, encoding="utf-8")
     return [Path(rel).as_posix() for rel, _ in found]
+
+
+def paged(tree):
+    """The work structure page the tree keeps written again where it differs from the work structure its domain model
+    and vocabulary now give (`spec show work --write`, i1733); its path, or none where the tree keeps no such page."""
+    page = spec_work_structure.page(tree)
+    if not page.is_file() or not page.is_relative_to(tree):
+        return []
+    text = spec_work_structure.structure(tree)["text"]
+    if page.read_text(encoding="utf-8") == text:
+        return []
+    page.write_text(text, encoding="utf-8")
+    return [page.relative_to(tree).as_posix()]
 
 
 def generated(tree, capability, command=COMMAND):

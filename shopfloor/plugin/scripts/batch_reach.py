@@ -2,7 +2,8 @@
 whole suite.
 
 A capability's scenario test `tests/scenarios/test_<capability>.py` is reached when the item holds a requirement id
-of the capability, or a kept change of the task (a commit on its branch since the batch's lines commit) touches the
+of the capability, or a kept change of the task (a commit on its branch from the batch's lines commit on, the lines
+commit among them, so that a page or feature the lay writes reaches its tests: batches r507, i1733) touches the
 capability's feature `features/<capability>.feature` or the test itself. A test of `tests/scripts/` is reached when
 the change touches it, or touches a module it names: a file of `scripts/` or a helper of `tests/scripts/` whose stem
 the test's text holds as a word, a module of a package also after its package's dotted name (`plumbing.shop_files`,
