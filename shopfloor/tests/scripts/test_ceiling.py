@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -40,10 +40,11 @@ def test_a_test_over_the_ceiling_is_reported_and_the_run_passes(tmp_path):
 
 def test_each_test_the_suite_runs_first_is_one_of_its_file():
     """tests/conftest.py's `FIRST` (i1735): a test renamed or moved would silently run in its alphabetical place."""
-    here = pathlib.Path(__file__).resolve().parent
-    first = runpy.run_path(str(here.parent / "conftest.py"))["FIRST"]
+    laid = layout.located(REPO)
+    first = runpy.run_path(str(laid.tests / "conftest.py"))["FIRST"]
     assert first and len(set(first)) == len(first)
-    assert [(file, name) for file, name in first if "def %s(" % name not in (here / file).read_text()] == []
+    assert [(file, name) for file, name in first
+            if "def %s(" % name not in (laid.script_tests / file).read_text()] == []
 
 
 def test_no_test_over_the_ceiling_prints_nothing(tmp_path):
