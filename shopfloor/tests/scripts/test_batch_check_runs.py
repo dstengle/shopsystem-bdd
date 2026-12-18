@@ -5,6 +5,7 @@ import json
 import batch_check_runs
 import pytest
 from backlog_testing import git, work
+from plumbing import layout
 from review_testing import ok, published, scratch
 
 
@@ -14,7 +15,7 @@ def counted(batch_repo, tmp_path_factory):
     folders `published` copies over."""
     ran = tmp_path_factory.mktemp("counted") / "ran.txt"
     (batch_repo / "check.py").write_text("print('ran', file=open(%r, 'a'))\n" % str(ran))
-    settings = batch_repo / ".shop" / "delivery.toml"
+    settings = layout.located(batch_repo).delivery
     settings.write_text(settings.read_text().replace("checks = []", 'checks = ["python3 check.py"]'))
     git(batch_repo, "add", "-A")
     git(batch_repo, "commit", "-q", "-m", "a counted check")
