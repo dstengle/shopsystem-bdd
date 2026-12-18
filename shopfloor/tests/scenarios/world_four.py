@@ -75,6 +75,7 @@ def _first(root, keyword, mine, local=True):
         call = vocab.vocab4.step(root, keyword, text, request)
         if call is not None and (call.template, call.term) in CHAINS:
             call.docstring, call.datatable, call.fixtures = docstring, datatable, request.getfixturevalue
+            call.request = request      # what getfixturevalue("request") gives, asked often by the handlers (i1735)
             if _chain((call.template, call.term), mine | {vocab.origin(request.node)})(call):
                 return None
         return rest(text, request, docstring, datatable)

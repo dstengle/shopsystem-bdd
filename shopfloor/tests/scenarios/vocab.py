@@ -183,7 +183,8 @@ def _step_function(root, keyword):
         if call is None:
             pytest.fail("not read in the step grammar 4 (is its capability codified-2?): %s" % text, pytrace=False)
         call.docstring, call.datatable, call.fixtures = docstring, datatable, request.getfixturevalue
-        found = sys.modules["vocab"].lookup(call.template, call.term)
+        call.request = request      # what getfixturevalue("request") gives, which the handlers ask often (i1735)
+        found =sys.modules["vocab"].lookup(call.template, call.term)
         if found is None:
             pytest.fail("no handler for %s %s: %s" % (call.template, call.term, text), pytrace=False)
         return found(call)
