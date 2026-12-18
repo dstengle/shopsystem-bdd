@@ -465,6 +465,7 @@ stateDiagram-v2
 | node binding | What runs one graph node of an operation's graph, kept in the graph adapter contract spec/adapters/graph.toml: the script command or the plugin agent the node runs, with the grants of the agent's headless claude -p. |
 | node run | One request of a graph node's operation in a run of a graph, with the thing it acts on, its outcome and its cost. |
 | node setting | The setting of a settings file that gives the graph nodes of one operation their own plugin agent, agent model or agent effort, in place of what their agent role gives. |
+| note entry | A part of the page of an item that shows one shaping note of the item apart from its other shaping notes. |
 | noun |  |
 | noun phrase | A noun with its determiner and modifiers, given to a verb as its subject, object or recipient. |
 | number | A number in a requirement where a duration is due, as the `7` of "within the last 7 days". |
