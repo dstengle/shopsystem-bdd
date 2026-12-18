@@ -7,7 +7,7 @@ earlier task's branch (r341), and only the task whose own kept change cites no i
 branch (r342), or, when no task has it of its own, every task whose branch holds it: one whose own line merges
 another task's branch with that branch, to merge it again as it now stands (r359), one whose line merges none with
 its own (r360), while the batch's submit is refused at most twice in a row for one reason (`work batch review` keeps
-the count, r340); at the third the item they name is parked, naming the reason (r343, r339, r351). A submit refused
+the count, r511); at the third the item they name is parked, naming the reason (r343, r339, r351). A submit refused
 for a breaking scenario repairs every task of each item whose scenario broke (batch_broken's `tasks_of`, r344); when
 no item's scenario broke, it repairs, while the submit is refused at most once in a row, each task in whose own workspace
 the scenario breaks, as `work batch review` ran it there (batch_broken's `alone`, r460), or, for one that breaks in no
@@ -104,8 +104,13 @@ def submit_corrected(run):
     return [request("batches.submit", batch=run.batch.name)]
 
 
+@decides("batches.submit", "refused", "batches#r511", None)
+def kept_refused(run):
+    """r511: the refused submit is kept by `work batch review` as it refuses; routing takes no request of it."""
+
+
 def _refusals(run):
-    """{"reason", "count"} of the batch's refused submits in a row, as `work batch review` keeps them (r340)."""
+    """{"reason", "count"} of the batch's refused submits in a row, as `work batch review` keeps them (r511)."""
     return batch_refusals.kept(run.root, batch_refusals.submit_key(run.batch.name))
 
 

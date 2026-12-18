@@ -75,7 +75,7 @@ def submit_key(batch):
 @contextmanager
 def submitting(root, batch):
     """`work batch review` of the batch `batch`: a refusal of it counted with its reason before it is raised again
-    (batches r340), the reason with the tests its run failed (batch_rerun keeps them under the batch's name), and the
+    (batches r511), the reason with the tests its run failed (batch_rerun keeps them under the batch's name), and the
     count forgotten once the submit is done, so a refusal with another reason or a submit done starts it again."""
     try:
         yield
