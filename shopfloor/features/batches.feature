@@ -2790,39 +2790,6 @@ Feature: Batches
     And the batches service names the step s2
     And the batches service names `step with no handler`
 
-  @g444 @r444
-  Scenario: A task whose Python file exceeds the size limit and whose scenario breaks is not finished, naming both with their reasons
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the workspace w1 holds the kept change k1
-    And a Python file p1
-    And the kept change k1 touches the Python file p1
-    And the Python file p1 exceeds `300`
-    And a size rule s2
-    And a settings file s1
-    And the settings file s1 holds the size rule s2
-    And the workspace w1 holds the settings file s1
-    And a scenario s3
-    And the item i1 has the scenario s3
-    And the scenario s3 breaks in the workspace w1
-    And a session s4
-    When the session s4 finishes the task t1 with the batch b1
-    Then the batches service refuses this request
-    And the batches service names the Python file p1
-    And the batches service names `Python file exceeding the size limit`
-    And the batches service names the scenario s3
-    And the batches service names the failure f1
-    And the scenario s3 has the failure f1
-    And the batches service names `breaking scenario`
-
   @g445 @r445
   Scenario: A task whose finish is refused for a step with no handler, at most twice in a row, is repaired with its refused finishes and the batch brief
     Given a task t1
@@ -3582,3 +3549,140 @@ Feature: Batches
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
     And the batches service names `specification violating a rule`
+
+  @g506 @r506
+  Scenario: A batch opened with an item that holds a model line lays a work structure page that does not differ from the work structure
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a model line m1
+    And the item i1 holds the model line m1
+    And a batch b1
+    And a work structure page w1
+    And a workspace w2
+    When the person opens the batch b1
+    Then the work structure page w1 does not differ from this work structure
+    And the workspace w2 holds the work structure page w1
+    And the batches service keeps the task t1
+    And the item i1 has the task t1
+    And the task t1 has the workspace w2
+
+  @g507 @r507
+  Scenario: A task is not finished while a test breaks that reads a file a kept change of its batch touches, the lines commit among them, naming the test and the breaking scenario reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the batch b1 has the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a test t2
+    And the test t2 reads the file f1
+    And the test t2 breaks
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the test t2
+    And the batches service names `breaking scenario`
+
+  @g508 @r508
+  Scenario: A task whose kept change touches a file outside its chore is not finished, naming the file, and its tests are not run
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the chore c1 does not hold the file f1
+    And the kept change k1 touches the file f1
+    And a test t2
+    And the test t2 reads the file f1
+    And the test t2 breaks
+    And a session s1
+    And a test run t3
+    And the task t1 has the test run t3
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the file f1
+    And the batches service names `file outside the chore`
+    And the batches service does not keep the test run t3
+
+  @g509 @r509
+  Scenario: A task whose Python file exceeds the size limit is not finished, naming it, and its tests are not run
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And the Python file p1 exceeds `300`
+    And a size rule s2
+    And a settings file s1
+    And the settings file s1 holds the size rule s2
+    And the workspace w1 holds the settings file s1
+    And a scenario s3
+    And the item i1 has the scenario s3
+    And the scenario s3 breaks in the workspace w1
+    And a session s4
+    And a test run t2
+    And the task t1 has the test run t2
+    When the session s4 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the Python file p1
+    And the batches service names `Python file exceeding the size limit`
+    And the batches service does not keep the test run t2
+
+  @g510 @r510
+  Scenario: A task whose kept change cites no item and adds a finding is not finished, naming both, and its tests are not run
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a finding f1
+    And an analysis tool a1
+    And the analysis tool a1 has the finding f1
+    And the Python file p1 adds the finding f1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a layout rule l1
+    And a settings file s1
+    And the settings file s1 holds the layout rule l1
+    And the workspace w1 holds the settings file s1
+    And a test t2
+    And the test t2 reads the Python file p1
+    And the test t2 breaks
+    And a session s2
+    And a test run t3
+    And the task t1 has the test run t3
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change citing no item`
+    And the batches service names the finding f1
+    And the batches service names the Python file p1
+    And the batches service names `Python file adding a finding`
+    And the batches service does not keep the test run t3
