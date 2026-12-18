@@ -3562,38 +3562,6 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e4, subject: x8, object: x10)
 ```
 
-## r444
-From: i1464 r444.
-
-```reading
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file, the `Python file exceeding the size limit` reason, the scenario, the failure of the scenario and the `breaking scenario` reason.
-shall [x7: size limit `300` (parameter), x12: service the batches service (constant), x13: request "the request the trigger makes" (indexical), x14: reason `Python file exceeding the size limit` (parameter), x16: reason `breaking scenario` (parameter)]
-  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: Python file, x8: settings file, x9: size rule, x10: scenario]
-    in(x1, x2)
-    status(x1) = `in-batch`
-    of(x3, x1)
-    status(x3) = `running`
-    of(x5, x3)
-    in(x4, x5)
-    touch(subject: x4, object: x6)
-    exceed(subject: x6, object: x7)
-    in(x9, x8)
-    in(x8, x5)
-    of(x10, x1)
-    break(subject: x10, in: x5)
-  if [x11: session]
-    request(e1, batches.finish, subject: x11, object: x3)
-    param(e1, batch, x2)
-  response [x15: failure]
-    refuse(e2, subject: x12, object: x13)
-    name(e3, subject: x12, object: x6)
-    name(e4, subject: x12, object: x14)
-    name(e5, subject: x12, object: x10)
-    of(x15, x10)
-    name(e6, subject: x12, object: x15)
-    name(e7, subject: x12, object: x16)
-```
-
 ## r445
 From: i1464 r445.
 
@@ -4582,4 +4550,101 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     of(x10, x5)
     name(e4, subject: x8, object: x10)
     name(e5, subject: x8, object: x11)
+```
+
+## r508
+From: i1734 r508.
+
+```reading
+While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore and a test reads the file and the test breaks, if a session finishes the task, then the batches service shall refuse the request, name the file and the `file outside the chore` reason and keep no test run of the task.
+shall [x9: service the batches service (constant), x10: request "the request the trigger makes" (indexical), x11: reason `file outside the chore` (parameter)]
+  while [x1: task, x2: item, x3: chore, x4: kept change, x5: workspace, x6: file, x7: test]
+    of(x1, x2)
+    status(x1) = `running`
+    in(x3, x2)
+    of(x5, x1)
+    in(x4, x5)
+    not
+      in(x6, x3)
+    touch(subject: x4, object: x6)
+    read#2(subject: x7, object: x6)
+    break(subject: x7)
+  if [x8: session]
+    request(e1, batches.finish, subject: x8, object: x1)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x6)
+    name(e4, subject: x9, object: x11)
+    not [x12: test run]
+      of(x12, x1)
+      keep(e5, subject: x9, object: x12)
+```
+
+## r509
+Retires: r444. From: i1734 r509.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request, name the Python file and the `Python file exceeding the size limit` reason and keep no test run of the task.
+shall [x7: size limit `300` (parameter), x12: service the batches service (constant), x13: request "the request the trigger makes" (indexical), x14: reason `Python file exceeding the size limit` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: Python file, x8: settings file, x9: size rule, x10: scenario]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    exceed(subject: x6, object: x7)
+    in(x9, x8)
+    in(x8, x5)
+    of(x10, x1)
+    break(subject: x10, in: x5)
+  if [x11: session]
+    request(e1, batches.finish, subject: x11, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x12, object: x13)
+    name(e3, subject: x12, object: x6)
+    name(e4, subject: x12, object: x14)
+    not [x15: test run]
+      of(x15, x3)
+      keep(e5, subject: x12, object: x15)
+```
+
+## r510
+From: i1734 r510.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch and the kept change touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule and a test reads the Python file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request, name the kept change, the `kept change citing no item` reason, the finding, the Python file and the `Python file adding a finding` reason and keep no test run of the task.
+shall [x14: service the batches service (constant), x15: request "the request the trigger makes" (indexical), x16: reason `kept change citing no item` (parameter), x17: reason `Python file adding a finding` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x6: Python file, x7: finding, x8: analysis tool, x9: workspace, x10: settings file, x11: layout rule, x12: test]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    not [x5: item]
+      in(x5, x2)
+      cite(subject: x4, object: x5)
+    touch(subject: x4, object: x6)
+    of(x7, x8)
+    add#2(subject: x6, object: x7)
+    of(x9, x3)
+    in(x11, x10)
+    in(x10, x9)
+    read#2(subject: x12, object: x6)
+    break(subject: x12)
+  if [x13: session]
+    request(e1, batches.finish, subject: x13, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x14, object: x15)
+    name(e3, subject: x14, object: x4)
+    name(e4, subject: x14, object: x16)
+    name(e5, subject: x14, object: x7)
+    name(e6, subject: x14, object: x6)
+    name(e7, subject: x14, object: x17)
+    not [x18: test run]
+      of(x18, x3)
+      keep(e8, subject: x14, object: x18)
 ```
