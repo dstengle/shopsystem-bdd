@@ -3,14 +3,16 @@ item applied on its task's branch with its ids unbuilt and its scenarios generat
 file and the moved items committed on the base, the person's checkout left alone, and where a batch stands printed."""
 import json
 import pathlib
+import re
 import sys
 
 import backlog_items
+import batch_plan
 import pytest
 from backlog_testing import git, state, work, write_item
 from batch_testing import ready_item
 from test_backlog_lines import ABANDON, FROBNICATE
-from test_batch_pick import SECOND
+from test_batch_pick import SECOND, THIRD
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
@@ -82,6 +84,25 @@ def test_start_refuses_while_a_batch_is_open(two):
     done = work(two, "batch", "start")
     assert done.returncode == 1 and "batch-1" in done.stderr and "building" in done.stderr, done.stderr
     assert state(two) == before and branches(two) == had
+
+
+def test_start_beside_a_batch_awaiting_its_merge_takes_other_ids(batch_repo):
+    """batch-488 review f1: the waiting batch's ids are on its branch, not in the base's spec; every item of the new
+    batch, the first picked and the one laid over it, is renumbered past them."""
+    toolchain.require()
+    ready_item(batch_repo, "b1", "Abandon", ABANDON)
+    assert work(batch_repo, "batch", "start").returncode == 0
+    plan = batch_repo / batch_plan.rel_of(batch_repo, "batch-1")
+    plan.write_text(plan.read_text().replace("status: building", "status: awaiting-merge"))
+    git(batch_repo, "commit", "-q", "-am", "batch-1 awaits its merge")
+    ready_item(batch_repo, "b2", "Exit", SECOND, value="high-value", urgency="high-urgency", size="small")
+    ready_item(batch_repo, "b3", "Exit again", THIRD)
+    done = work(batch_repo, "batch", "start")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.startswith("batch-2 building: t1 b2 "), done.stdout
+    ids = [re.findall(r"\[([gr]\d+)\]", backlog_items.find(batch_repo, n).sections["Requirements"])
+           for n in ("b1", "b2", "b3")]
+    assert ids == [["g4", "r5"], ["g5", "r6"], ["g6", "r7"]], done.stdout
 
 
 def test_start_refuses_a_detached_head(two):

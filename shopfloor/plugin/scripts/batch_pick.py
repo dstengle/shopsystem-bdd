@@ -1,7 +1,7 @@
 """The pick of `work batch start` (capability batches r1-r3; workflow simplification plan 4, D7, D8): the `ready` items
 in rank order, up to `batch_size` of `.shop/delivery.toml` (default 4), each checked again by the readiness bar,
-alone and then laid over the items picked before it, its ids renumbered past its capability's and theirs; the first
-item taken, laid over no item, checked once (b588).
+alone and then laid over the items picked before it, its ids renumbered past its capability's, theirs and those of
+each batch `awaiting-merge` (i1737); the first item taken, laid over no item, checked once (b588).
 
 An item is blocked unless each item it depends on is `delivered` or picked earlier in this pick; the pick goes over
 the table again until a pass picks nothing more, so a dependency ranked lower is still picked first. An item that no
@@ -26,6 +26,7 @@ import backlog_moves
 import backlog_view
 import batch_estimate
 import batch_go_ahead
+import batch_plan
 import epic
 import readiness_bar
 from batch_git import delivery
@@ -56,21 +57,41 @@ def _blocked(item, by_name, picked):
                for d in item.depends_on)
 
 
-def _alone(root, item):
-    """(the bar's reasons for the item alone, the copy checked, its renumbered pairs, the ids it took): its ids moved
-    past the spec's only (a copy is checked, so an item whose ids a delivered batch took is not returned for them).
-    With nothing picked before it, this is the check laid over the picked too, and the pick takes the copy (b588)."""
-    alone, taken = copy.deepcopy(item), {}
+def _waiting(root, items):
+    """{capability, or "universal": ids} of the `in-batch` items of every batch `awaiting-merge`: on that batch's
+    branch and not yet in the base's `spec/`, so a batch opened beside it takes none of them (i1737)."""
+    names = {t.item for b in batch_plan.batches(root) if b.status == "awaiting-merge" for t in b.tasks}
+    taken = {}
+    for item in items:
+        if item.name not in names or item.status != "in-batch":
+            continue
+        blocks = backlog_lines.read(item, "the item %s" % item.name)
+        for block in blocks:
+            taken.setdefault(block.capability, set()).update(
+                {g.id for g in block.groups} | {r for g in block.groups for r, _ in g.requirements})
+        if blocks.universal:
+            taken.setdefault("universal", set()).update(u for u, _ in blocks.universal)
+    return taken
+
+
+def _alone(root, item, waiting):
+    """(the bar's reasons for the item alone, the copy checked, its renumbered pairs, the ids taken with its own): its
+    ids moved past the spec's and those `waiting` for a merge only (a copy is checked, so an item whose ids a
+    delivered batch took is not returned for them). With nothing picked before it, this is the check laid over the
+    picked too, and the pick takes the copy (b588)."""
+    alone, taken = copy.deepcopy(item), copy.deepcopy(waiting)
     pairs = backlog_lines.renumber(root, alone, taken)
     return readiness_bar.check(root, alone)[0], alone, pairs, taken
 
 
 class _State:
-    """What a pick has taken so far: the items picked (renumbered), the ids they took, their estimates' sum, and the
-    items it returned, left out and renumbered."""
+    """What a pick has taken so far: the items picked (renumbered), the ids they and the batches awaiting their merge
+    (`waiting`, of `everything`, the backlog's items) took, their estimates' sum, and the items it returned, left out
+    and renumbered."""
 
-    def __init__(self, root, picked=()):
-        self.picked, self.taken, self.spent = [], {}, 0
+    def __init__(self, root, everything, picked=()):
+        self.waiting = _waiting(root, everything)
+        self.picked, self.taken, self.spent = [], copy.deepcopy(self.waiting), 0
         self.returned, self.left_out, self.renumbered, self.over = [], [], {}, []
         for item in picked:         # ids already apart: renumbered again, they keep them and fill `taken`
             backlog_lines.renumber(root, copy.deepcopy(item), self.taken)
@@ -87,7 +108,7 @@ def _tried(root, item, state, review_limit, first):
         state.left_out.append((item, [batch_estimate.reason(state.spent, item, review_limit)]))
         state.over.append(item.name)
         return
-    reasons, alone, alone_pairs, alone_taken = _alone(root, item)
+    reasons, alone, alone_pairs, alone_taken = _alone(root, item, state.waiting)
     if reasons:
         backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
         state.returned.append((item, reasons))
@@ -119,7 +140,7 @@ def pick(root, size=None):
     by_name = {i.name: i for i in everything}
     ready = by_epic(root, next((its for state, its in backlog_view.ordered(everything) if state == "ready"), []))
     ready, held = batch_go_ahead.split(root, ready)     # the person's go-ahead, before the limit and the bar (i1632)
-    state, done, review_limit = _State(root), set(), batch_estimate.limit(root)
+    state, done, review_limit = _State(root, everything), set(), batch_estimate.limit(root)
     state.left_out.extend(held)
     while len(state.picked) < size:
         before = len(done)
@@ -143,8 +164,9 @@ def again(root, kept, over, size=None):
     picked: its workspace would be made from that item's task branch, which this pick does not lay. `picked` holds the
     new items only."""
     size = batch_size(root) if size is None else size
-    state, review_limit = _State(root, kept), batch_estimate.limit(root)
-    by_name = {i.name: i for i in backlog_items.items(root)}
+    everything = backlog_items.items(root)
+    state, review_limit = _State(root, everything, kept), batch_estimate.limit(root)
+    by_name = {i.name: i for i in everything}
     for item in over:
         if len(state.picked) >= size:
             state.left_out.append((item, ["the batch is full: %d items" % size]))
