@@ -43,6 +43,17 @@ def test_one_failed_check_is_refused_as_it_is_and_none_is_no_refusal():
     assert why.value.reason == "one" and batch_finish.held([lambda: None]) is None
 
 
+def test_the_tests_run_only_once_no_cheap_check_refused_and_the_checks_along_them_run_either_way():
+    ran = []
+    with pytest.raises(Refused) as why:
+        batch_finish.held([lambda: None], beside=[refusing("lint")], then=[lambda: ran.append("tests")],
+                          along=[refusing("audit")])
+    assert ran == [] and [e["reason"] for e in domain_envelope.refused(why.value).errors] == ["lint", "audit"]
+    with pytest.raises(Refused) as why:
+        batch_finish.held([lambda: None], beside=[lambda: None], then=[refusing("tests")], along=[lambda: None])
+    assert why.value.reason == "tests"
+
+
 def test_a_context_with_no_step_vocabulary_of_its_own_is_not_audited(tmp_path, monkeypatch):
     """One bound with plain pytest-bdd, as the tutorial's notes: no audit is run, though the plugin's own context
     keeps a step vocabulary an audit would fall back to (i1502)."""

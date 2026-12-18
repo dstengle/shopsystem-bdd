@@ -1,6 +1,6 @@
 """The checks `work batch done` makes of a task's change, every one run before the finish is refused (i1464, batches
-r440, r444): `held` runs them, those given `beside` at the same time as the others, and raises the one refusal of those
-that failed, each with its reason, its names and its output (shop_refused's `RefusedAll`). Here the checks over the
+r440): `held` runs them, those given `beside` at the same time as the others, the tests only once none of those refused
+(r508-r510, i1734), and raises the one refusal of those that failed, each with its reason, its names and its output (shop_refused's `RefusedAll`). Here the checks over the
 task's commits: its own kept change citing no item (r347), a layout path a kept change adds to a Python file (r278) and
 a Python file it leaves over the size limit (r300), each where the settings hold its code rule, and an id still in
 `unbuilt:`. The others are their own modules': batch_kept, batch_changelog, backlog_chore, batch_lint, batch_audit."""
@@ -17,9 +17,10 @@ LAID = "Python file adding a layout path"     # r278
 OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # r300, r347
 
 
-def held(checks, beside=()):
-    """Every check of `checks` run in turn, and each of `beside` at the same time as them; one refusal is raised as it
-    is, several as one refusal holding each, those of `checks` first."""
+def held(checks, beside=(), then=(), along=()):
+    """Every check of `checks` run in turn and each of `beside` at the same time as them; only once none of those
+    refused, each of `then` in turn (the tests, i1734: a cheap check's refusal runs none of them). Each of `along` runs
+    beside the whole of it. One refusal is raised as it is, several as one refusal holding each, in that order."""
     found = []
 
     def tried(check):
@@ -27,11 +28,16 @@ def held(checks, beside=()):
             check()
         except Refused as why:
             found.append(why)
-    with ThreadPoolExecutor(max_workers=max(len(beside), 1)) as pool:
+    with ThreadPoolExecutor(max_workers=max(len(beside) + len(along), 1)) as pool:
         running = [pool.submit(check) for check in beside]
+        alongside = [pool.submit(check) for check in along]
         for check in checks:
             tried(check)
         for run in running:
+            tried(run.result)
+        for check in then if not found else ():
+            tried(check)
+        for run in alongside:
             tried(run.result)
     if len(found) > 1:
         raise RefusedAll(found)
