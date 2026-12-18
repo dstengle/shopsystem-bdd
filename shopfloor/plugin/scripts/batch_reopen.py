@@ -1,7 +1,8 @@
 """`work batch reopen <batch> --finding <file>` (reviews r11, r12, b69): a batch awaiting its merge taken back to
 building with the person's finding on its pull request, kept as a review.
 
-Under the lock: the batch is `awaiting-merge` on its base (else refused, naming the batch); the file is a findings
+Under the lock: the batch is `awaiting-merge` on its base (else refused, naming the batch) and no other batch is
+`building` (else refused, naming that one: r38, i1737); the file is a findings
 file (batch_findings' form: `## Verdict`, `## Findings` with at least one `fix now` finding on an item in-batch). The
 review `.shop/batches/<n>/review-<k>.md` is recorded from it at the batch branch's head, its result `fix-now`; the
 pull request goes back to a draft (`gh pr ready --undo`, as a clean review made it ready, design-decision 0100), and
@@ -29,6 +30,7 @@ def _batch(root, name):
     if batch.status != "awaiting-merge":
         raise Refused("%s: %s is %s; %s takes a batch that is awaiting-merge" % (
             COMMAND, batch.name, batch.status, COMMAND))
+    batch_plan.refuse_beside(root, COMMAND, ("building",))      # r38
     return batch
 
 
