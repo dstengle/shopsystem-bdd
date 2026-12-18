@@ -22,7 +22,7 @@ from test_batch_tasks import build, resumed
 
 
 @pytest.fixture
-def warmed(batch_repo, batch_outside, monkeypatch, tmp_path):
+def warmed(batch_repo, monkeypatch, tmp_path):
     """A batch of two tasks opened with the warming switched on (the conftest switches it off, b592), its cache under
     `tmp_path`; (the repository, the cache)."""
     toolchain.require()
@@ -90,7 +90,7 @@ def test_a_done_started_before_the_warming_ends_works(warmed):
     _warm([tree_path(repo, "batch-1-t1")], cache)
 
 
-def test_start_starts_a_warming_of_each_kept_task_worktree(batch_repo, batch_outside, monkeypatch, tmp_path):
+def test_start_starts_a_warming_of_each_kept_task_worktree(batch_repo, monkeypatch, tmp_path):
     toolchain.require()
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     ready_item(batch_repo, "b1", "Abandon", ABANDON, value="high-value", urgency="high-urgency", size="small")
