@@ -51,3 +51,46 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       scope
         name(e4, subject: x5, object: x7)
 ```
+
+## r4
+From: i1743 r4.
+
+```reading
+When the person lists the form slots of a line form, the specification service shall return every form slot of the line form, the necessity of every form slot of the line form and every element that a form slot of the line form accepts.
+shall [x1: agent the person (constant), x3: service the specification service (constant)]
+  when [x2: line form]
+    request(e1, specification.list form slots, subject: x1, the form slots of: x2)
+  response
+    every [x4: form slot]
+      of(x4, x2)
+      scope
+        return(e2, subject: x3, object: x4)
+    every [x5: form slot]
+      of(x5, x2)
+      scope [x6: necessity]
+        necessity(x5) = x6
+        return(e3, subject: x3, object: x6)
+    every [x7: element, x8: form slot]
+      of(x8, x2)
+      accept#2(subject: x8, object: x7)
+      scope
+        return(e4, subject: x3, object: x7)
+```
+
+## r5
+From: i1743 r5.
+
+```reading
+While a form slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every element that the element admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: form slot, x2: line form, x3: element]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: element]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```

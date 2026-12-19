@@ -3070,3 +3070,12 @@ requirements = [
 ]
 [operations."specification.compose".parameters]
 "line form" = { positional = 1 }
+
+[operations."specification.list form slots"]
+command = "spec slots"
+requirements = [
+  "composition#r4: When the person lists the form slots of a line form, the specification service shall return every form slot of the line form, the necessity of every form slot of the line form and every element that a form slot of the line form accepts.",
+  "composition#r5: While a form slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every element that the element admits.",
+]
+[operations."specification.list form slots".parameters]
+"line form" = { positional = 1 }
