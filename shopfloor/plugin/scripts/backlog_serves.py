@@ -14,6 +14,7 @@ import re
 import sys
 from pathlib import Path
 
+import backlog_compose
 import product_store
 import spec_read
 from backlog_items import Refused, commit, find, items, label
@@ -117,6 +118,7 @@ def cmd(args):
     """`work line <item> --serves ...`: one commit of the item; what it printed."""
     item, added = find(args.root, args.name), None
     _read(args)
+    backlog_compose.fill(args)      # a line form among the --serves words (i1744)
     if len(args.serves) == 2 and args.text is None:
         m = GROUP.match(args.serves[0])
         if not m:

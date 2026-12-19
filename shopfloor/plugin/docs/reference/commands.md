@@ -168,6 +168,11 @@ takes an item that is `idea`, `shaped` or `in-batch`; an in-batch item's changed
 Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given GROUP BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#g<n>] [--replace-given CAP#g<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#gN JOB [CAP#gN JOB ...]] [--graph CAP#gN SERVICE.OPERATION] [--relied-on-by CAP#rN[,...]] [--shared] [--upstream UPSTREAM] [--json] name [text]`
 
 - `--into <capability>`: the codified capability the line goes into.
+- The line may be given as a line form, the JSON object [`shop spec compose`](#shop-spec-compose) takes, in place of
+  the sentence, with `--into`, `--retires` or `--reword`. The item holds the sentence the form composes, which is the
+  line printed, and nothing of the form; the item's own model lines and terms count in its slots. A form `shop spec
+  compose` refuses is refused the same way, naming the slot and every element it accepts, and the item is left as it
+  was.
 - `--group "<title>"`: the title of the line's group (default: the item's title). A group is one line, so give each
   line a title of its own: a second line of one title goes into the same group, which `shop work ready` refuses
   (`v15l`). Two statements of one trigger and condition are one line, `shall A and B`. `--in g<n>` names one of the

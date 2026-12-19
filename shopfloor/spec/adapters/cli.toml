@@ -641,6 +641,7 @@ requirements = [
 [operations."drafting.draft".parameters]
 item = { positional = 1 }
 requirement = { positional = 2 }
+"line form" = { positional = 2 }
 "relation row" = { option = "--relation" }
 "universal condition" = { option = "--universal" }
 "upstream entry" = { option = "--upstream" }
