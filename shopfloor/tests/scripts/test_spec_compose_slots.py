@@ -1,4 +1,4 @@
-"""spec_compose_slots: the slots of a line form (i1743, i1745) beyond composition's scenarios, over
+"""spec_compose_slots: the slots of a line form (i1743, i1745, i1749) beyond composition's scenarios, over
 test_spec_compose's contexts: what each slot an element is in narrows the slots after it to, when a slot is
 required, and that a slot listed accepts
 what `spec compose` names when it refuses it."""
@@ -7,8 +7,10 @@ import json
 import pytest
 import spec_compose
 import spec_compose_slots
+import spec_modules
+from plumbing import layout
 from plumbing.shop_refused import Refused
-from test_spec_compose import FORM, root, wide  # noqa: F401
+from test_spec_compose import FORM, INDEX, MODEL, TERMS, composed, root, wide  # noqa: F401
 
 VALUES = ["`high`", "`idea`", "`low`"]
 
@@ -115,3 +117,52 @@ def test_a_wider_slot_is_listed_with_what_its_refusal_names(wide, slots):  # noq
 def test_a_text_that_is_no_line_form_is_refused(root):  # noqa: F811
     with pytest.raises(Refused, match="no slot verb"):
         spec_compose_slots.slots(root, '{"verb": "show"}')
+
+
+DESK = ("\nservice desk\n  operation close(item)  outcomes: done\n  operation draft(bug)  outcomes: done\n"
+        "\nactor the person")
+DESK_TERMS = (
+    "- **close** (verb, action) → operation epics.close. Forms: closes, closed. Frame: <actor> closes <roadmap>.\n"
+    "- **close** (verb, action) → operation desk.close. Forms: closes, closed. Frame: <actor> closes <item>.\n"
+    "- **draft** (verb, action) → operation desk.draft. Forms: drafts, drafted. Frame: <actor> drafts <bug>.\n"
+    "- **the desk service** (proper noun) → service desk.\n")
+
+
+@pytest.fixture(scope="module")
+def two(tmp_path_factory):
+    """`root`'s context with a second service, the desk, whose close is of an item and the epics' of a roadmap."""
+    repo = tmp_path_factory.mktemp("two")
+    lay = layout.located(repo)
+    model = MODEL.replace("\nactor the person", DESK).replace(
+        "  operation rest()", "  operation close(roadmap)  outcomes: done\n  operation rest()")
+    for path, text in ((lay.index, INDEX), (spec_modules.path(repo, "tickets"), model),
+                       (lay.vocabulary / "tickets.md", TERMS + DESK_TERMS)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    return repo
+
+
+EPICS, OF_THE_DESK = {"response service": "the epics service"}, {"response service": "the desk service"}
+
+
+@pytest.mark.parametrize("form, slot, listed_there, not_there", [
+    ({}, "response verb", {"return", "show", "close", "draft"}, set()),
+    (EPICS, "response verb", {"return", "show", "close", "rest"}, {"draft"}),
+    (OF_THE_DESK, "response verb", {"return", "close", "draft"}, {"show", "rest"}),
+    (OF_THE_DESK, "second verb", {"return", "close", "draft"}, {"show", "rest"}),
+    (OF_THE_DESK, "trigger verb", {"show", "close", "draft", "rest"}, set()),
+    ({"response verb": "close"}, "response object", {"item", "bug", "roadmap"}, set()),
+    ({**EPICS, "response verb": "close"}, "response object", {"roadmap"}, {"item", "bug"}),
+    ({**OF_THE_DESK, "response verb": "close"}, "response object", {"item", "bug"}, {"roadmap"}),
+    ({**OF_THE_DESK, "second verb": "close"}, "second object", {"item", "bug"}, {"roadmap"}),
+    ({**EPICS, "response verb": "draft"}, "response object", {"bug"}, {"item", "roadmap"}),   # the desk's verb, held
+])
+def test_a_response_s_service_lists_the_verbs_of_its_own_operations(two, form, slot, listed_there, not_there):
+    accepts = set(listed(two, form)[slot].accepts)
+    assert listed_there <= accepts and not not_there & accepts
+
+
+def test_a_verb_of_another_service_is_not_listed_and_is_still_composed(two):
+    line = "When the person shows a roadmap, the epics service shall %s."
+    assert composed(two, response_verb="draft", response_object="bug") == line % "draft a bug"
+    assert composed(two, response_verb="close", response_object="item") == line % "close an item"
