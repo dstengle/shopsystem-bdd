@@ -287,7 +287,8 @@ contract:
     accepts is refused, naming it and every element it accepts (spec_compose).
   - slots <line form> lists each slot of the form (JSON, {} for an empty one)
     with whether it is optional or required and every element it accepts, a
-    slot the form fills narrowing those after it (spec_compose_slots).
+    slot the form fills narrowing those after it, a response's service to the
+    verbs of its own operations and of none (spec_compose_slots).
   - restates [--json] [<capability>] exits 0 when every 0.29 id (of the
     capability, or of every one) is restated by a group, dropped, or moved
     (a move into a codified capability must be restated there; one into an

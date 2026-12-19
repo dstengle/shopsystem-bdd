@@ -1039,4 +1039,10 @@ object second act slot kind of form slot
 object owner slot kind of form slot
 
 object parameter slot kind of form slot
+
+object response slot kind of form slot
+
+object model service kind of element
+
+object model operation kind of element
 ```

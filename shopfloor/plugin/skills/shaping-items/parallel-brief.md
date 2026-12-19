@@ -12,6 +12,8 @@ Repository: `<the repository's path>`, on `<the base branch>`. Scripts: `<script
 
 Your item: `b<n>`. The others are shaped by other agents at the same time; read them if you need to, never change them.
 
+Write each line as a line form first (`shop spec slots` to learn the slots, `shop spec compose` to check it, `shop work line` with the form), and a sentence with `shop spec parse` only where the form cannot say it, as your definition says.
+
 ## The live directives
 
 The live directives, as `python3 <scripts>/shop work directives` printed them when the session filled this brief, apply to you verbatim:

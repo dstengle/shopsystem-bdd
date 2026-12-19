@@ -1,6 +1,6 @@
-"""The form slots of a line form (composition r4, r5): each slot of spec_compose's `SLOTS`, in the line's order, with its
-necessity and every element it accepts, off the facts spec_compose's Builder composes by, so that a slot is listed with
-the elements a refusal of it names.
+"""The form slots of a line form (composition r4, r5, r13-r16): each slot of spec_compose's `SLOTS`, in the line's
+order, with its necessity and every element it accepts, off the facts spec_compose's Builder composes by, so that a slot
+is listed with the elements a refusal of it names, but for another service's verb in a response.
 
 A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
 to its values, an actor or a service to its verbs, a verb to the things its frame takes. One that is left out, is blank
@@ -9,6 +9,11 @@ admit; but an owner slot, the setting's attribute and value and the parameter's 
 the thing or the parameter they are of is held. A condition holds a value or a state: with a state, the attribute and
 the value accept nothing. A setting slot leaves the response's verb and object nothing to accept, and a refusal slot
 every other slot of the response but its service.
+
+A service lists the verbs of its own operations and the verbs of no operation ("return"), and a verb of its own the
+things that operation takes (`Facts.own`). `spec compose` takes another service's verb too, as a service asks another for
+an operation ("the batches service shall allocate the item"), so a refusal there names more than is listed, and such a
+verb, once held, lists the things its own frames take.
 
 A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no condition,
 parameter, setting, second act or refusal slot until the form names one of its own."""
@@ -80,15 +85,16 @@ class _Lister(spec_compose.Builder):
                 *(_nothing(slots) if by_state else self.value_slots(slots, thing, mine, named)),
                 _slot(state_slot, states, named and by_state)]
 
-    def act_slots(self, slots, subjects, taken, required=True):
-        """(the slots of a verb, its object and the object's owner, the frames they leave)."""
+    def act_slots(self, slots, subjects, taken, required=True, service=None):
+        """(the slots of a verb, its object and the object's owner, the frames they leave), those of a response
+        narrowed to the operations of its `service`."""
         verb, what, of = slots
         frames = self.acting(subjects, taken)
-        verbs = [f.verb for f in frames]
-        said = self.held(verb, verbs)
+        verbs = [f.verb for f in self.own(service, frames)]
+        said = self.held(verb, [f.verb for f in frames])
         frames = [f for f in frames if said in (None, f.verb)]
-        objects = self.objects(frames)
-        held = self.held(what, objects)
+        held = self.held(what, self.objects(frames))
+        objects = self.objects(self.own(service, frames) or frames)
         listed = [_slot(verb, verbs, required),
                   _slot(what, objects, required and all(f.object is not None for f in frames)),
                   self.owner_slot(of, held)]
@@ -119,8 +125,9 @@ class _Lister(spec_compose.Builder):
             return [first, *_nothing((NEGATION, *RESPONSE[1:], *SETTING, *SECOND)),
                     *self.refusal_slots(service, frames)]
         subjects = self.services if service is None else [service]
-        acts = _nothing(RESPONSE[1:]) if setting else self.act_slots(RESPONSE[1:], subjects, self.responds)[0]
-        second = self.act_slots(SECOND, subjects, self.responds, self.names(SECOND))[0]
+        acts = (_nothing(RESPONSE[1:]) if setting
+                else self.act_slots(RESPONSE[1:], subjects, self.responds, service=service)[0])
+        second = self.act_slots(SECOND, subjects, self.responds, self.names(SECOND), service)[0]
         return [first, _slot(NEGATION, [NOT], False), *acts, *self.setting_slots(service), *second,
                 *self.refusal_slots(service, frames)]
 

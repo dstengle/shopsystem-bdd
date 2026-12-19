@@ -457,6 +457,8 @@ stateDiagram-v2
 | model file | A file `spec/modules/<x>.md` of the domain model, declaring one part of it. |
 | model line | A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the module of one of its capabilities until its batch applies it to `spec/modules/<module>.md`. |
 | model object | An element the domain model declares with an `object` line, as `object term`, which a vocabulary entry whose part of speech is noun is to name. |
+| model operation | An element the domain model declares with an `operation` line of a model service, whose verb a response slot of a line form may hold. |
+| model service | An element the domain model declares with a `service` line, which a response slot of a line form may hold. |
 | module | One part of this bounded context's domain model, a file `spec/modules/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). |
 | modules folder | The folder `spec/modules/` of a repository, which holds its model files (decision 0155). |
 | monitor |  |
@@ -592,6 +594,7 @@ stateDiagram-v2
 | resolution | The requirement id and version of each accepted line, under a request's `## Resolution`. |
 | response | The part of a requirement after shall: what its agent does. |
 | response request | The request of an operation that a requirement's response makes, said with the verb that names the operation with or without its parameters, as "the batches service shall finish the task", which a requirement that uses `response-request` says and its logical form keeps as `request(e, O, subject: D, object: x)`. |
+| response slot | The form slot of a line form that gives the act of its response: its service, its verb and its object. |
 | restated file | The file `spec/restated.json`, the 0.29 requirements by id. |
 | restriction | The words after the noun of `every`, `only` or a count in the response of a requirement that narrow the things it ranges over, as "in the batch" of "every item in the batch" or "whose status is `ready`" of "only items whose status is `ready`". |
 | retired | The status of a capability whose behaviour the context no longer has, kept as the record of its retired ids. |

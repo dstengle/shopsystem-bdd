@@ -2138,9 +2138,10 @@ $ shop spec slots '{"condition thing": "item", "trigger verb": "show"}'
 prints a line a slot, `<slot> (<optional or required>): <element>, <element>`, or `nothing` where it accepts none.
 
 A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
-to its values, an actor or a service to its verbs, a verb to the things its frame takes. A slot that is blank or holds
-an element it does not accept narrows nothing (`shop spec compose` refuses it). With a `condition state` the attribute
-and the value accept nothing. An owner slot, the setting's attribute and value and the parameter's value and owner
+to its values, an actor to its verbs, a service to the verbs of its own operations and those of no operation (`return`),
+a verb to the things its frame takes. `shop spec compose` takes the verb of another service's operation too. A slot that
+is blank or holds an element it does not accept narrows nothing (`shop spec compose` refuses it). With a
+`condition state` the attribute and the value accept nothing. An owner slot, the setting's attribute and value and the parameter's value and owner
 accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,
 object and owner nothing to accept, and a refusal slot every response slot but `response service`.
 
