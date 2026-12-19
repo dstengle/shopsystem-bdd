@@ -282,6 +282,9 @@ contract:
   - derive <aggregate> prints each requirement the structure of the aggregate
     gives, by name, basis and text; one the domain model does not declare is
     refused, naming it (spec_derive, spec_derive_cli).
+  - compose <line form> prints the requirement the form's slots (JSON) give
+    and its logical form, writing nothing; a slot that holds nothing it
+    accepts is refused, naming it and every element it accepts (spec_compose).
   - restates [--json] [<capability>] exits 0 when every 0.29 id (of the
     capability, or of every one) is restated by a group, dropped, or moved
     (a move into a codified capability must be restated there; one into an
