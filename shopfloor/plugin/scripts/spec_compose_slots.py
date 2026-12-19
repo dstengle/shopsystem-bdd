@@ -5,14 +5,28 @@ the elements a refusal of it names.
 A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
 to its values, an actor or a service to its verbs, a verb to the things its frame takes. One that is left out, is blank
 or holds an element it does not accept narrows nothing, and the slots after it accept what any element in it would
-admit. A condition holds a value or a state: with a state, the attribute and the value accept nothing.
+admit; but an owner slot, the setting's attribute and value and the parameter's value and owner accept nothing until
+the thing or the parameter they are of is held. A condition holds a value or a state: with a state, the attribute and
+the value accept nothing. A setting slot leaves the response's verb and object nothing to accept, and a refusal slot
+every other slot of the response but its service.
 
-A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no condition
-slot until the form names one, then its thing and its value, or its state in the value's place."""
+A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no condition,
+parameter, setting, second act or refusal slot until the form names one of its own."""
 from dataclasses import dataclass
 
 import spec_compose
-from spec_compose import CONDITION, RESPONSE, TRIGGER
+from spec_compose import (
+    CONDITION,
+    NEGATION,
+    NOT,
+    PARAMETER,
+    REFUSAL,
+    RESPONSE,
+    SECOND,
+    SETTING,
+    TRIGGER,
+)
+from spec_compose_facts import ANY, held_of, ordered
 
 
 @dataclass
@@ -23,50 +37,111 @@ class Slot:
 
 
 def _slot(name, accepted, required):
-    return Slot(name, "required" if required else "optional", spec_compose.ordered(accepted))
+    return Slot(name, "required" if required else "optional", ordered(accepted))
+
+
+def _nothing(slots):
+    return [_slot(name, [], False) for name in slots]
 
 
 class _Lister(spec_compose.Builder):
     """The slots of one form over the vocabulary of `root`."""
 
     def held(self, slot, accepted):
-        return spec_compose.held_of(accepted, self.form.get(slot))
+        return held_of(accepted, self.form.get(slot))
+
+    def owner_slot(self, name, thing):
+        return _slot(name, self.owners(thing), False)
+
+    def value_slots(self, slots, thing, entries, named):
+        """The slots of an attribute and its value, of `entries`, (attribute, values) pairs."""
+        word_slot, value_slot = slots
+        words = [word for word, _ in entries]
+        word = self.held(word_slot, words)
+        values = [v for w, vs in entries if word in (None, w) for v in vs]
+        value = self.held(value_slot, values)
+        sharing = [w for w, vs in entries if value in vs]
+        shared = thing is not None and len(sharing) > 1
+        if shared and word_slot not in self.form:
+            words = sharing
+        return [_slot(word_slot, words, shared), _slot(value_slot, values, named)]
 
     def condition_slots(self):
-        about, word_slot, value_slot, state_slot = CONDITION
-        named = any(slot in self.form for slot in CONDITION)
+        about, of, word_slot, value_slot, state_slot = CONDITION
+        named = self.names(CONDITION)
         things = self.things()
         thing = self.held(about, things)
         entries = self.attributes() if thing is None else self.attributes_of(thing).values()
         mine = [(t.term, t.values) for t, _, _ in entries]
-        states = [f[0] for f in self.states() if thing is None or self.under(thing, f[2])]
+        states = [f.verb for f in self.states() if thing is None or self.under(thing, f.subject)]
         by_state = state_slot in self.form or (not mine and value_slot not in self.form)    # as Builder.condition
-        words = [word for word, _ in mine]
-        word = self.held(word_slot, words)
-        values = [v for w, vs in mine if word in (None, w) for v in vs]
-        value = self.held(value_slot, values)
-        sharing = [w for w, vs in mine if value in vs]
-        shared = thing is not None and len(sharing) > 1
-        if shared and word_slot not in self.form:
-            words = sharing
-        return [_slot(about, things, named),
-                _slot(word_slot, [] if by_state else words, shared and not by_state),
-                _slot(value_slot, [] if by_state else values, named and not by_state),
+        slots = (word_slot, value_slot)
+        return [_slot(about, things, named), self.owner_slot(of, thing),
+                *(_nothing(slots) if by_state else self.value_slots(slots, thing, mine, named)),
                 _slot(state_slot, states, named and by_state)]
 
-    def clause_slots(self, slots, subjects, taken):
-        who, verb, what = slots
-        subject = self.held(who, subjects)
-        frames = self.acting(subjects if subject is None else [subject], taken)
-        verbs = [f[0] for f in frames]
+    def act_slots(self, slots, subjects, taken, required=True):
+        """(the slots of a verb, its object and the object's owner, the frames they leave)."""
+        verb, what, of = slots
+        frames = self.acting(subjects, taken)
+        verbs = [f.verb for f in frames]
         said = self.held(verb, verbs)
-        frames = [f for f in frames if said in (None, f[0])]
-        return [_slot(who, subjects, True), _slot(verb, verbs, True),
-                _slot(what, self.objects(frames), all(f[3] is not None for f in frames))]
+        frames = [f for f in frames if said in (None, f.verb)]
+        objects = self.objects(frames)
+        held = self.held(what, objects)
+        listed = [_slot(verb, verbs, required),
+                  _slot(what, objects, required and all(f.object is not None for f in frames)),
+                  self.owner_slot(of, held)]
+        return listed, [f for f in frames if held is None or f.object in self.above(held)]
+
+    def trigger_slots(self):
+        """(the slots of the trigger and its parameter, the frames they leave)."""
+        actor = self.held(TRIGGER[0], self.actors)
+        acts, frames = self.act_slots(TRIGGER[1:], self.actors if actor is None else [actor], self.triggers)
+        return [_slot(TRIGGER[0], self.actors, True), *acts, *self.parameter_slots(frames)], frames
+
+    def parameter_slots(self, frames):
+        name_slot, value_slot, of = PARAMETER
+        every = self.parameters(frames)
+        entries = every.get(self.held(name_slot, list(every)), [])
+        values = self.parameter_values(entries)
+        value = self.held(value_slot, values)
+        if value is None and ANY in values:
+            value = self.form.get(value_slot)
+        return [_slot(name_slot, every, self.names(PARAMETER)),
+                _slot(value_slot, values, bool(entries) and all(p.type == "object" for _, _, p in entries)),
+                _slot(of, self.parameter_owners(entries, value), False)]
+
+    def response_slots(self, frames):
+        service = self.held(RESPONSE[0], self.services)
+        first, refusing, setting = _slot(RESPONSE[0], self.services, True), self.names(REFUSAL), self.names(SETTING)
+        if refusing:
+            return [first, *_nothing((NEGATION, *RESPONSE[1:], *SETTING, *SECOND)),
+                    *self.refusal_slots(service, frames)]
+        subjects = self.services if service is None else [service]
+        acts = _nothing(RESPONSE[1:]) if setting else self.act_slots(RESPONSE[1:], subjects, self.responds)[0]
+        second = self.act_slots(SECOND, subjects, self.responds, self.names(SECOND))[0]
+        return [first, _slot(NEGATION, [NOT], False), *acts, *self.setting_slots(service), *second,
+                *self.refusal_slots(service, frames)]
+
+    def setting_slots(self, service):
+        about, of, *slots = SETTING
+        named, things = self.names(SETTING), self.settable(service)
+        thing = self.held(about, things)
+        mine = [(t.term, t.values) for t, _, _ in self.attributes_of(thing).values()] if thing else []
+        return [_slot(about, things, named), self.owner_slot(of, thing),
+                *self.value_slots(slots, thing, mine, named)]
+
+    def refusal_slots(self, service, frames):
+        what, of, why = REFUSAL
+        named, things = self.names(REFUSAL), self.nameable(service, frames)
+        held = self.held(what, things)
+        return [_slot(what, things, named), self.owner_slot(of, held if held in self.vocab.kinds else None),
+                _slot(why, [ANY], named)]
 
     def slots(self):
-        return (self.condition_slots() + self.clause_slots(TRIGGER, self.actors, self.triggers)
-                + self.clause_slots(RESPONSE, self.services, self.responds))
+        triggers, frames = self.trigger_slots()
+        return self.condition_slots() + triggers + self.response_slots(frames)
 
 
 def slots(root, text):
