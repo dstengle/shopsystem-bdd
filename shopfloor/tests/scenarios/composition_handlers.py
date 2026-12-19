@@ -1,0 +1,134 @@
+"""Handlers of features/composition.feature (i1741), each a `work_queue_world.local` that takes only a step of that
+feature. The world is the smallest context importing the request pack whose words the line forms use: the module
+`tickets` with an item whose status has values, an epic, the roadmap and a board (a kind of roadmap), the epics service
+that shows the roadmap, the driver and the person.
+
+The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`. The
+Thens read its response against what `spec parse` says of the line the form is to give (`LINES`): its tree is the tree
+t1, its logical form the logical form l2, its While clause the precondition p1. In g3 the form slot f1 is the trigger
+object, which holds an item: the verb show takes a roadmap (e1) or a board (e2), and no epic (e3)."""
+import json
+import sys
+
+import spec_modules
+from plumbing import layout
+
+W = sys.modules["shop_work_queue_world"]
+STATE, MODULE = "composition", "tickets"
+INDEX = ("---\nid: bounded-context/example.org/fixture/composed\nkind: bounded-context\ntitle: Composed\n"
+         "language: codified-2\nimports: [request]\n---\n\n# Composed\n")
+MODEL = ("---\nid: module/example.org/fixture/%s\nkind: module\nimports: []\n---\n\n# Tickets\n\n## Purpose\n\n"
+         "Items, epics and the roadmap.\n\n```model\nobject item\n  attributes: status: idea | ready\n\n"
+         "object epic\n\nobject roadmap\n\nobject board kind of roadmap\n\n"
+         "service epics\n  operation show(roadmap)  outcomes: done\n\n"
+         "actor the person kind of agent\n\nactor the driver kind of agent\n```\n" % MODULE)
+TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: %s\n---\n\n# The words of %s\n\n"
+         "## Terms\n\n"
+         "- **the person** (proper noun) → actor the person. The human who runs the tools.\n"
+         "- **the driver** (proper noun) → actor the driver. The session that runs a batch.\n"
+         "- **item** (noun) → object item. Work to do. Plural: items.\n"
+         "- **status** (attribute) → attribute item.status. Where an item is.\n"
+         "- **epic** (noun) → object epic. Items under one aim. Plural: epics.\n"
+         "- **roadmap** (noun) → object roadmap. The epics in their order. Plural: roadmaps.\n"
+         "- **board** (noun) → object board. A roadmap drawn in columns. Plural: boards.\n"
+         "- **show** (verb, action) → operation epics.show. Forms: shows, shown. Frame: <actor> shows <roadmap>.\n"
+         "- **the epics service** (proper noun) → service epics.\n" % (MODULE, MODULE, MODULE))
+FORM = {"trigger actor": "the person", "trigger verb": "show", "trigger object": "roadmap",
+        "response service": "the epics service", "response verb": "return", "response object": "roadmap"}
+FORMS = {"g1": FORM,
+         "g2": {"condition thing": "item", "condition value": "ready", **FORM},
+         "g3": {**FORM, "trigger object": "item"}}
+LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
+LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE}
+SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
+
+
+def group(step):
+    found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
+    if found is None or not found.feature.filename.endswith("composition.feature"):
+        return None
+    return next(g for g in FORMS if g in found.tags)
+
+
+def build(repo):
+    lay = layout.located(repo)
+    for path, text in ((lay.index, INDEX), (spec_modules.path(repo, MODULE), MODEL),
+                       (lay.vocabulary / ("%s.md" % MODULE), TERMS)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+
+def given(step):
+    """Each Given: the world the When writes says it."""
+    return None if group(step) else False
+
+
+def runs(step):
+    """`the person composes the line form l1`: `spec compose` of the group's form."""
+    if group(step) is None or step.term != "`spec compose`":
+        return False
+    build(step.repo)
+    step.context[STATE] = step.run("spec", "compose", json.dumps(FORMS[group(step)]), "--json", timeout=300)
+
+
+def response(step, outcome):
+    done = step.context[STATE]
+    assert done.stdout.strip(), done.stderr
+    got = json.loads(done.stdout)
+    assert got["outcome"] == outcome, done.stdout + done.stderr
+    return got
+
+
+def parsed(step, *options):
+    """What `spec parse` prints of the line the group's form is to give."""
+    done = step.run("spec", "parse", LINES[group(step)], *options, timeout=300)
+    assert done.gave("done"), done.stdout + done.stderr
+    return done.stdout.strip()
+
+
+def then_returned(step):
+    """What the service returns, and what the requirement and the line form have: the line word for word, the tree
+    `spec parse` reads it as, its logical form, and its precondition, the form's While part."""
+    if group(step) not in LINES:
+        return False
+    content = response(step, "returned")["content"]
+    thing = step.text.rsplit(" the ", 1)[1].rsplit(" ", 1)[0]
+    if thing == "requirement":
+        assert content["requirement"] == LINES[group(step)], content
+    elif thing == "tree":
+        assert content["tree"] == parsed(step), content
+    elif thing == "logical form":
+        assert content["logical form"].strip() == parsed(step, "--form"), content
+    elif thing == "precondition":
+        parts = [line.strip() for line in content["logical form"].splitlines()]
+        assert any(p.startswith("while") for p in parts) and "status(x1) = `ready`" in parts, content
+    else:
+        raise AssertionError("no reading of the step: %s" % step.text)
+
+
+def then_refused(step):
+    """The refusal: it names the trigger object and every element the slot accepts, and no other element."""
+    if group(step) != "g3":
+        return False
+    errors = response(step, "refused")["errors"]
+    assert len(errors) == 1, errors
+    named, said = errors[0]["names"], step.context[STATE].stderr
+    name = step.names[-1] if step.names else ""
+    if "not name" in step.text:
+        assert "element:" + OTHER not in named and OTHER not in said, (named, said)
+        assert {n for n in named if n.startswith("element:")} == {"element:" + e for e in ACCEPTED.values()}, named
+    elif name == "f1":
+        assert "form slot:" + SLOT in named and SLOT in said, (named, said)
+    elif name in ACCEPTED:
+        assert "element:" + ACCEPTED[name] in named and ACCEPTED[name] in said, (named, said)
+    else:
+        assert step.term in ("refuse", "refuses"), step.text
+
+
+for _template in ("GivenK", "GivenDoes", "GivenDoesNot", "GivenNo", "GivenK_A"):
+    W.local(_template)(given)
+W.local("WhenRuns")(runs)
+for _template in ("ThenPrints", "ThenK_A", "ThenDoes", "ThenHas"):
+    W.local(_template)(then_returned)
+for _template in ("ThenDoes", "ThenDoesNot", "ThenExitsErr", "ThenPrintsNot"):
+    W.local(_template)(then_refused)
