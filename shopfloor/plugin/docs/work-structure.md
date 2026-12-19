@@ -264,6 +264,7 @@ stateDiagram-v2
 | compiled grammar | The PGF file a context's grammar compiles to from its sources. |
 | compiled graph | The file the langgraph target writes from the graph of `batches.run`, read from the specification at the base revision of a batch, which the graph runner runs to take the batch through that graph. |
 | compiler | What the specification service compiles the parsed requirement lines of a specification with, which has a compile target for each output it writes from them. |
+| condition slot | The form slot of a line form that gives the While condition of its requirement: a thing and a value of one of its attributes, or a thing and a state the domain model names. |
 | consequence | A response that a requirement obliges: a Then of its scenario. |
 | Consequences |  |
 | construct | A sentence structure of the controlled language, named by its code in the construct catalogue. |
@@ -359,6 +360,7 @@ stateDiagram-v2
 | flowchart | The Mermaid flowchart of a work structure, a node for each work object and an arrow for each relation between two work objects that is not derived. |
 | follow-up | An item a session notes while delivering another item: a bug, a review finding or a needed follow-up. |
 | form | Adding a thing with a text that does not conform to its form is refused, the text named. |
+| form slot | One slot of a line form, which holds the element of the domain model it names: the thing and the value or the state of a condition, the actor, the verb or the object of a trigger, or the service, the verb or the object of a response. |
 | forwarded referent | A referent that both the trigger of a requirement and its response request name, as the task of "When the implementers service completes the request to build a task, the driver shall finish the task". |
 | foundation | An id that a design-decision names under its `rests_on` as what it rests on, such as the universal condition it routes. |
 | fragment | A requirement that stops where a frame of its verb needs another word, as in "When a session writes". |
@@ -431,6 +433,7 @@ stateDiagram-v2
 | ledger number | The `<nnnn>` before the name of a ledger entry. |
 | lifecycle | The transitions an attribute of an object of the domain model may take, its `lifecycle <attribute>:` line. |
 | line count | The number of lines a Python file holds, as `tools size` counts them. |
+| line form | A form of flat slots that a session gives, as JSON and never as a tree, for the requirement it wants written: an optional condition slot, the actor, the verb and the object of a trigger, and the service, the verb and the object of a response. |
 | line id | The `[r<n>]` of a Behaviour line. |
 | line reason | The upstream's reason for the line outcome of a request line, under a request's `## Reasons`. |
 | link | A part of a page that the person follows to open the artifact it stands for. |
@@ -703,6 +706,7 @@ stateDiagram-v2
 | transcript | The file in which Claude Code keeps the messages of a session. |
 | transition | One step of a lifecycle, from one value of its attribute to another, `<from> → <to>`. |
 | translation | The facts of the check of `model logic` that it reads a requirement into, which a requirement of a construct it has no reading of lacks. |
+| tree | The abstract syntax tree of a requirement in the language, which the grammar linearises to the text of the requirement and the text parses back to. |
 | trend | How a figure moved across the batches an operational review covers, batch by batch. |
 | trial | One run by the `trial-runner` of a plugin tool or `work run` on a real target or a fixture repository, measuring what its input names. |
 | trigger | The When or If clause of a requirement: the event it answers. |

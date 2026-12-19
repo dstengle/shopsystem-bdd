@@ -59,6 +59,7 @@ object requirement kind of text
   relations: restates → derived requirement (many)
   relations: repeats → restriction (many)
   relations: cites → design-decision (many)
+  relations: has → tree (one)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -376,6 +377,7 @@ service specification
   operation start node(graph node, request) by the person  outcomes: done
   operation show work structure()  outcomes: returned → the work structure
   operation renew work structure page(work structure page, audit (flag))  outcomes: done | failed → the stale work structure page
+  operation compose(line form)  outcomes: returned → the requirement | refused: form slot holding no element it accepts
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -1010,4 +1012,14 @@ object external dependency
 object note entry
   relations: for → shaping note (one)
   relations: precedes → note entry (many)
+
+object line form kind of text
+  relations: has → form slot (many); has → tree (one)
+
+object form slot
+  relations: holds → element (one, optional); accepts → element (many)
+
+object condition slot kind of form slot
+
+object tree
 ```
