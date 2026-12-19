@@ -51,6 +51,7 @@ class Facts:
         named = {t: e.split(".", 1)[-1] for t, e in self.vocab.elements.items()}
         self.actors = [t for t, _ in self.vocab.actors if named.get(t) in model.actors]
         self.services = [t for t, _ in self.vocab.actors if named.get(t) in model.services]
+        self.service_of = {t: named[t] for t in self.services}      # its name in the model
         self.kind_of = dict(self.vocab.actors)
         self.said = set()
 
@@ -148,6 +149,12 @@ class Facts:
 
     def responds(self, verb):
         return not verb.term.element or self.triggers(verb)
+
+    def own(self, service, frames):
+        """Those of `frames` whose verb is of an operation of `service`, or of no operation; all of them with no service
+        given."""
+        operations = [(f, self.vocab.operations.get(f.entry.term.element)) for f in frames]
+        return [f for f, op in operations if service is None or op is None or op.service == self.service_of[service]]
 
     def acting(self, subjects, taken):
         """The action frames that one of `subjects` is a subject of, of the verbs `taken` takes."""

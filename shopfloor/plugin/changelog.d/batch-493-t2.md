@@ -1,0 +1,1 @@
+- `shop spec slots` given a response service lists, for the response verb and the second verb, only the verbs of that service's own operations and those of no operation (`return`, `keep`), and for a verb it holds only the things that service's operation takes; `shop spec compose` still takes another service's verb.
