@@ -141,12 +141,13 @@ def test_a_slot_is_refused_naming_what_it_accepts(root, slots, slot, accepts):
 
 
 WIDER = {"tickets": (("  relations: waits on → item (many)", "  relations: waits on → item (many); has → note (many)"),
-                     ("object roadmap\n", "object note\n\nobject roadmap\n  attributes: heading\n"
-                                          "  relations: has → item (many)\n"),
+                     ("object roadmap\n", ("object note\n\nobject roadmap\n  attributes: heading\n"
+                                           "  relations: has → item (many)\n")),
                      ("show(roadmap)", "show(roadmap, heading, size: wide | narrow, note, draft (flag))")),
-         "terms": (("- **roadmap** (noun)", "- **note** (noun) → object note. What is said of an item. Plural: notes.\n"
-                    "- **heading** (attribute) → attribute roadmap.heading. What a roadmap is called.\n"
-                    "- **roadmap** (noun)"),)}
+         "terms": (("- **roadmap** (noun)",
+                    ("- **note** (noun) → object note. What is said of an item. Plural: notes.\n"
+                     "- **heading** (attribute) → attribute roadmap.heading. What a roadmap is called.\n"
+                     "- **roadmap** (noun)")),)}
 
 
 def _changed(text, changes):
@@ -174,14 +175,15 @@ REFUSES = {**NO_ACT, "refusal_object": "roadmap", "refusal_reason": "no items"}
 
 
 @pytest.mark.parametrize("slots, line", [
-    (REFUSES, "If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap and "
-              "the `no items` reason."),
+    (REFUSES,
+     ("If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap and "
+      "the `no items` reason.")),
     ({**REFUSES, "refusal_object": "bug", "refusal_owner": "roadmap"},
-     "If the person shows a roadmap, then the epics service shall refuse the request and name the bug of the roadmap "
-     "and the `no items` reason."),
+     ("If the person shows a roadmap, then the epics service shall refuse the request and name the bug of the roadmap "
+      "and the `no items` reason.")),
     ({**REFUSES, "parameter": "size", "refusal_object": "size"},
-     "If the person shows a roadmap with a size, then the epics service shall refuse the request and name the size and "
-     "the `no items` reason."),
+     ("If the person shows a roadmap with a size, then the epics service shall refuse the request and name the size "
+      "and the `no items` reason.")),
     ({**NO_ACT, "setting_thing": "item", "setting_owner": "roadmap", "setting_value": "idea"},
      SHOWN + "set the status of the item of the roadmap to `idea`."),
     ({**NO_ACT, "setting_thing": "item", "setting_value": "high", "response_negation": "not",
@@ -190,8 +192,8 @@ REFUSES = {**NO_ACT, "refusal_object": "roadmap", "refusal_reason": "no items"}
     ({"response_negation": "not", "second_verb": "keep", "second_object": "note", "second_owner": "item"},
      SHOWN + "not return an item and keep the note of the item."),
     ({"condition_thing": "item", "condition_owner": "roadmap", "condition_value": "idea"},
-     "While the status of the item of a roadmap is `idea`, when the person shows the roadmap, the epics service shall "
-     "return the item."),
+     ("While the status of the item of a roadmap is `idea`, when the person shows the roadmap, the epics service shall "
+      "return the item.")),
     ({"condition_thing": "item", "condition_owner": "roadmap", "condition_state": "stall"},
      "While the item of a roadmap stalls, when the person shows the roadmap, the epics service shall return the item."),
     ({"parameter": "size", "parameter_value": "`wide`"},
@@ -202,8 +204,8 @@ REFUSES = {**NO_ACT, "refusal_object": "roadmap", "refusal_reason": "no items"}
      "When the person shows a roadmap with the note of an item, the epics service shall return the item."),
     ({"condition_thing": "item", "condition_owner": "roadmap", "condition_value": "idea", "parameter": "heading",
       "parameter_owner": "roadmap"},
-     "While the status of the item of a roadmap is `idea`, when the person shows the roadmap with the heading of the "
-     "roadmap, the epics service shall return the item."),
+     ("While the status of the item of a roadmap is `idea`, when the person shows the roadmap with the heading of the "
+      "roadmap, the epics service shall return the item.")),
 ])
 def test_a_wider_form_is_composed(wide, slots, line):
     assert composed(wide, **slots) == line
