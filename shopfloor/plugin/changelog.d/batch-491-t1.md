@@ -1,0 +1,1 @@
+- `shop spec slots '<line form>'` lists every slot of a line form (`{}` for an empty one) with whether it is optional or required and every element of the domain model it accepts, writing nothing; a slot the form already fills narrows what the slots after it accept, as a verb to the things its frame takes.

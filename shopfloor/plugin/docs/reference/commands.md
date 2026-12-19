@@ -2102,6 +2102,30 @@ it, the first such slot of the line alone. A slot is left out when the form does
 blank one (`""`) is not left out, and is refused as holding nothing. A verb whose frame takes a second noun phrase has no slot for it, so that
 frame is not offered. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
 
+### `shop spec slots`
+
+Lists the slots of a line form, writing nothing: each slot of `shop spec compose`, in the line's order, with whether it
+is optional or required and every element of the domain model it accepts. The form is given as far as it is filled, `{}`
+for an empty one.\
+Synopsis: `shop spec slots <line form>`
+
+```console
+$ shop spec slots '{"condition thing": "item", "trigger verb": "show"}'
+```
+
+prints a line a slot, `<slot> (<optional or required>): <element>, <element>`, or `nothing` where it accepts none.
+
+A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
+to its values, an actor or a service to its verbs, a verb to the things its frame takes. A slot that is blank or holds
+an element it does not accept narrows nothing (`shop spec compose` refuses it). With a `condition state` the attribute
+and the value accept nothing.
+
+A slot is `required` where `shop spec compose` would refuse the form, the other slots as they are, for leaving it out.
+The condition slots are all optional until the form names one; then its thing and its value are required, or its state
+where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
+attributes of the thing have the value. An object is optional while a verb that takes none may still fill the verb's
+slot. Under `--json` the content is `{"form slots": [{"form slot", "necessity", "accepts": [...]}]}`.
+
 ### `shop spec compile`
 
 Compiles the requirement lines of the specification, or of one capability's with `--capability <capability>`, into a

@@ -39,8 +39,18 @@ def _bare(text):
     return text.strip().strip("`")
 
 
+def ordered(accepted):
+    """The elements a slot accepts, each once, as a refusal names them and `spec slots` lists them."""
+    return sorted(dict.fromkeys(accepted), key=_bare)
+
+
+def held_of(accepted, held):
+    """The element of `accepted` that `held` says, with or without its backticks, or None."""
+    return next((a for a in accepted if held is not None and _bare(a) == _bare(held)), None)
+
+
 def _refuse(slot, held, accepted):
-    accepted = sorted(dict.fromkeys(accepted), key=_bare)
+    accepted = ordered(accepted)
     holds = 'holds "%s", which it does not accept' % held if held and held.strip() else "holds nothing"
     raise Refused("the form slot %s %s; it accepts: %s" % (slot, holds, ", ".join(accepted) or "nothing"),
                   reason="form slot holding no element it accepts",
@@ -67,8 +77,9 @@ def read(text):
     return {slot: held for slot, held in form.items() if held is not None}
 
 
-class _Builder:
-    """The tree of one form over the vocabulary of `root`; `said`, the kinds the line has named so far."""
+class Builder:
+    """The tree of one form over the vocabulary of `root`; `said`, the kinds the line has named so far. What its slots
+    accept (`attributes` to `objects`) is spec_compose_slots's too."""
 
     def __init__(self, root, form):
         self.vocab, self.form = spec_grammar4.load(root)[0], form
@@ -84,7 +95,7 @@ class _Builder:
         held = self.form.get(slot)
         if held is None and optional:
             return None
-        found = next((a for a in accepted if held is not None and _bare(a) == _bare(held)), None)
+        found = held_of(accepted, held)
         if found is None:
             _refuse(slot, held, accepted)
         return found
@@ -118,21 +129,52 @@ class _Builder:
                     only = v.actors[m - 1] if len(v.actors) >= m else ""     # the one actor its subject names (b847)
                     yield v.term.term, fun, subject, kinds[0] if kinds else None, only
 
-    def condition(self):
-        if not any(slot in self.form for slot in CONDITION):
-            return ("NoPre",)
-        attributes = [(t, "t_%s_%d" % (spec_rgl.slug(t.term), n), ks)
-                      for n, (t, ks) in enumerate(self.vocab.attributes, 1) if t.values]
-        states = [f for f in self.frames("state", lambda v: True) if f[3] is None and not f[4]]
-        holders = {k for _, _, ks in attributes for k in ks} | {f[2] for f in states}
-        kinds = self.vocab.kinds
-        thing = self.pick("condition thing", [k for k in kinds if holders & set(self.vocab.ancestors(k))])
-        mine = {}       # its attributes, by their word, the nearest kind's entry of each
+    def attributes(self):
+        """(attribute, its fun's stem, the kinds it is of) of each attribute that has values."""
+        return [(t, "t_%s_%d" % (spec_rgl.slug(t.term), n), ks)
+                for n, (t, ks) in enumerate(self.vocab.attributes, 1) if t.values]
+
+    def attributes_of(self, thing):
+        """{its word: (attribute, stem, kind)} of the attributes of a thing, the nearest kind's entry of each."""
+        mine, attributes = {}, self.attributes()
         for above in self.vocab.ancestors(thing):
             for t, T, ks in attributes:
                 if above in ks:
                     mine.setdefault(t.term, (t, T, above))
-        has = [f for f in states if self.under(thing, f[2])]
+        return mine
+
+    def states(self):
+        """The frames of the state verbs that take no object."""
+        return [f for f in self.frames("state", lambda v: True) if f[3] is None and not f[4]]
+
+    def things(self):
+        """The things a condition may be of: each with an attribute that has values, or with a state."""
+        holders = {k for _, _, ks in self.attributes() for k in ks} | {f[2] for f in self.states()}
+        return [k for k in self.vocab.kinds if holders & set(self.vocab.ancestors(k))]
+
+    def triggers(self, verb):
+        return verb.term.element in self.vocab.operations
+
+    def responds(self, verb):
+        return not verb.term.element or self.triggers(verb)
+
+    def acting(self, subjects, taken):
+        """The action frames that one of `subjects` is a subject of, of the verbs `taken` takes."""
+        return [f for f in self.frames("action", taken)
+                if any(self.under(self.kind_of[s], f[2]) and f[4] in ("", s) for s in subjects)]
+
+    def objects(self, frames):
+        """The things and the actors that the object of one of `frames` may be."""
+        kinds = {f[3] for f in frames} - {None}
+        return ([k for k in self.vocab.kinds if kinds & set(self.vocab.ancestors(k))]
+                + [a for a, k in self.vocab.actors if kinds & set(self.vocab.ancestors(k))])
+
+    def condition(self):
+        if not any(slot in self.form for slot in CONDITION):
+            return ("NoPre",)
+        thing = self.pick("condition thing", self.things())
+        mine = self.attributes_of(thing)
+        has = [f for f in self.states() if self.under(thing, f[2])]
         if "condition state" in self.form or (not mine and "condition value" not in self.form):
             state = self.pick("condition state", [f[0] for f in has])
             extra = next((s for s in ("condition attribute", "condition value") if s in self.form), None)
@@ -161,14 +203,10 @@ class _Builder:
         them, the kind of the object's slot nearest the object first."""
         who, verb, what = slots
         subject = self.pick(who, subjects)
-        mine = [f for f in self.frames("action", taken)
-                if self.under(self.kind_of[subject], f[2]) and f[4] in ("", subject)]
+        mine = self.acting([subject], taken)
         said = self.pick(verb, [f[0] for f in mine])
         mine = [f for f in mine if f[0] == said]
-        objects = {f[3] for f in mine} - {None}
-        accepted = [k for k in self.vocab.kinds if objects & set(self.vocab.ancestors(k))]
-        accepted += [a for a, k in self.vocab.actors if objects & set(self.vocab.ancestors(k))]
-        held = self.pick(what, accepted, optional=any(f[3] is None for f in mine))
+        held = self.pick(what, self.objects(mine), optional=any(f[3] is None for f in mine))
         if held is None:
             return [(subject, f[2], (f[1],)) for f in mine if f[3] is None]
         above = self.vocab.ancestors(self.kind_of.get(held, held))
@@ -181,9 +219,8 @@ class _Builder:
     def trees(self):
         """Each tree the slots give, one for each pair of frames that take them."""
         pre = self.condition()
-        triggers = self.acts(TRIGGER, self.actors, lambda v: v.term.element in self.vocab.operations)
-        responses = self.acts(RESPONSE, self.services,
-                              lambda v: not v.term.element or v.term.element in self.vocab.operations, response=True)
+        triggers = self.acts(TRIGGER, self.actors, self.triggers)
+        responses = self.acts(RESPONSE, self.services, self.responds, response=True)
         for actor, kind, does in triggers:
             event = (spec_rgl.kid(kind) + "_Event", self.arg(actor, kind), does)
             for service, above, act in responses:
@@ -196,7 +233,7 @@ class _Builder:
 def compose(root, text):
     """The Composed of the line form `text`; refused with the language's own refusal when no tree of its slots
     linearises to a line the language reads as that tree."""
-    builder, why = _Builder(root, read(text)), None
+    builder, why = Builder(root, read(text)), None
     for built in builder.trees():
         tree = str(spec_gf.expr(built))
         line = spec_grammar4.linearise(root, tree)

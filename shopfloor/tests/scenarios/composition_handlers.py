@@ -1,12 +1,17 @@
-"""Handlers of features/composition.feature (i1741), each a `work_queue_world.local` that takes only a step of that
-feature. The world is the smallest context importing the request pack whose words the line forms use: the module
-`tickets` with an item whose status has values, an epic, the roadmap and a board (a kind of roadmap), the epics service
-that shows the roadmap, the driver and the person.
+"""Handlers of features/composition.feature (i1741, i1743), each a `work_queue_world.local` that takes only a step of
+that feature. The world is the smallest context importing the request pack whose words the line forms use: the module
+`tickets` with an item whose status and size have values, an epic whose title has none, the roadmap and a board (a kind
+of roadmap), the epics service that shows the roadmap, the driver and the person.
 
-The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`. The
-Thens read its response against what `spec parse` says of the line the form is to give (`LINES`): its tree is the tree
-t1, its logical form the logical form l2, its While clause the precondition p1. In g3 the form slot f1 is the trigger
-object, which holds an item: the verb show takes a roadmap (e1) or a board (e2), and no epic (e3)."""
+The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`, or
+lists its slots with `spec slots --json`. The Thens of a composition read its response against what `spec parse` says of
+the line the form is to give (`LINES`): its tree is the tree t1, its logical form the logical form l2, its While clause
+the precondition p1. In g3 the form slot f1 is the trigger object, which holds an item: the verb show takes a roadmap
+(e1) or a board (e2), and no epic (e3).
+
+`LISTED` says which slot, necessity and element each name of g4 and g5 is. In g4 the form holds nothing: no slot is
+named f3, and no slot accepts the title e3, an attribute with no values. In g5 its condition attribute holds the status
+e1, which admits its own values e2 and e3 and not the size's e4."""
 import json
 import sys
 
@@ -18,8 +23,9 @@ STATE, MODULE = "composition", "tickets"
 INDEX = ("---\nid: bounded-context/example.org/fixture/composed\nkind: bounded-context\ntitle: Composed\n"
          "language: codified-2\nimports: [request]\n---\n\n# Composed\n")
 MODEL = ("---\nid: module/example.org/fixture/%s\nkind: module\nimports: []\n---\n\n# Tickets\n\n## Purpose\n\n"
-         "Items, epics and the roadmap.\n\n```model\nobject item\n  attributes: status: idea | ready\n\n"
-         "object epic\n\nobject roadmap\n\nobject board kind of roadmap\n\n"
+         "Items, epics and the roadmap.\n\n```model\nobject item\n  attributes: status: idea | ready; "
+         "size: large | small\n\n"
+         "object epic\n  attributes: title\n\nobject roadmap\n\nobject board kind of roadmap\n\n"
          "service epics\n  operation show(roadmap)  outcomes: done\n\n"
          "actor the person kind of agent\n\nactor the driver kind of agent\n```\n" % MODULE)
 TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: %s\n---\n\n# The words of %s\n\n"
@@ -28,7 +34,9 @@ TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: 
          "- **the driver** (proper noun) → actor the driver. The session that runs a batch.\n"
          "- **item** (noun) → object item. Work to do. Plural: items.\n"
          "- **status** (attribute) → attribute item.status. Where an item is.\n"
+         "- **size** (attribute) → attribute item.size. How much work an item is.\n"
          "- **epic** (noun) → object epic. Items under one aim. Plural: epics.\n"
+         "- **title** (attribute) → attribute epic.title. What an epic is called.\n"
          "- **roadmap** (noun) → object roadmap. The epics in their order. Plural: roadmaps.\n"
          "- **board** (noun) → object board. A roadmap drawn in columns. Plural: boards.\n"
          "- **show** (verb, action) → operation epics.show. Forms: shows, shown. Frame: <actor> shows <roadmap>.\n"
@@ -37,10 +45,16 @@ FORM = {"trigger actor": "the person", "trigger verb": "show", "trigger object":
         "response service": "the epics service", "response verb": "return", "response object": "roadmap"}
 FORMS = {"g1": FORM,
          "g2": {"condition thing": "item", "condition value": "ready", **FORM},
-         "g3": {**FORM, "trigger object": "item"}}
+         "g3": {**FORM, "trigger object": "item"},
+         "g4": {},
+         "g5": {"condition thing": "item", "condition attribute": "status"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE}
 SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
+LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigger value",
+                 "f4": ("condition value", "optional"), "f5": ("trigger verb", "required"),
+                 "e1": ("trigger actor", "the driver"), "e2": ("trigger object", "board"), "e3": "title"},
+          "g5": {"e2": ("condition value", "`idea`"), "e3": ("condition value", "`ready`"), "e4": "`large`"}}
 
 
 def group(step):
@@ -64,11 +78,13 @@ def given(step):
 
 
 def runs(step):
-    """`the person composes the line form l1`: `spec compose` of the group's form."""
-    if group(step) is None or step.term != "`spec compose`":
+    """`the person composes the line form l1`: `spec compose` of the group's form; `lists the form slots`: `spec
+    slots` of it."""
+    if group(step) is None or step.term not in ("`spec compose`", "`spec slots`"):
         return False
     build(step.repo)
-    step.context[STATE] = step.run("spec", "compose", json.dumps(FORMS[group(step)]), "--json", timeout=300)
+    command = step.term.strip("`").split()
+    step.context[STATE] = step.run(*command, json.dumps(FORMS[group(step)]), "--json", timeout=300)
 
 
 def response(step, outcome):
@@ -106,6 +122,24 @@ def then_returned(step):
         raise AssertionError("no reading of the step: %s" % step.text)
 
 
+def then_listed(step):
+    """The slots listed: a slot by its name, the necessity of one, an element where its slot accepts it, and the
+    element no slot accepts in none of them."""
+    if group(step) not in LISTED:
+        return False
+    slots = {s["form slot"]: s for s in response(step, "returned")["content"]["form slots"]}
+    name = step.text.rsplit(" ", 1)[1]
+    said = LISTED[group(step)][name]
+    if "does not return" in step.text:
+        assert said not in slots and not any(said in s["accepts"] for s in slots.values()), (said, slots)
+    elif "the necessity of" in step.text:
+        assert slots[said[0]]["necessity"] == said[1], (said, slots)
+    elif name.startswith("f"):
+        assert said in slots, (said, slots)
+    else:
+        assert said[1] in slots[said[0]]["accepts"], (said, slots)
+
+
 def then_refused(step):
     """The refusal: it names the trigger object and every element the slot accepts, and no other element."""
     if group(step) != "g3":
@@ -130,5 +164,7 @@ for _template in ("GivenK", "GivenDoes", "GivenDoesNot", "GivenNo", "GivenK_A"):
 W.local("WhenRuns")(runs)
 for _template in ("ThenPrints", "ThenK_A", "ThenDoes", "ThenHas"):
     W.local(_template)(then_returned)
+for _template in ("ThenPrints", "ThenPrintsNot", "ThenDoes", "ThenDoesNot", "ThenHas"):
+    W.local(_template)(then_listed)
 for _template in ("ThenDoes", "ThenDoesNot", "ThenExitsErr", "ThenPrintsNot"):
     W.local(_template)(then_refused)

@@ -1,24 +1,45 @@
 """`spec compose <line form>` (composition r1-r3): the requirement spec_compose makes of a line form, then its logical
-form, the two and its tree the content of a `returned` response (the envelope under `--json`). spec_compose, which
-reads the grammar, is imported by the command alone, so that `spec` builds its parser without it."""
+form, the two and its tree the content of a `returned` response (the envelope under `--json`); and `spec slots <line
+form>` (r4, r5): each form slot spec_compose_slots lists, with its necessity and what it accepts. Both modules, which
+read the grammar, are imported by the commands alone, so that `spec` builds its parser without them."""
 from plumbing.domain_envelope import Response
 from plumbing.shop_refused import Refused
 
 
-def cmd(args):
-    import spec_gf
+def _marked(args, does):
     import spec_grammar4
     if not spec_grammar4.marked(args.root):
-        raise Refused("spec compose writes grammar 4: spec/index.md does not say `language: codified-2`; run "
-                      "`shop migrate upgrade`", reason="context of no codified language")
-    import spec_compose
+        raise Refused("spec %s grammar 4: spec/index.md does not say `language: codified-2`; run "
+                      "`shop migrate upgrade`" % does, reason="context of no codified language")
+
+
+def _made(args, make):
+    """What `make` gives of the form, refused where grammar 4 cannot be built."""
+    import spec_gf
     try:
-        made = spec_compose.compose(args.root, args.form)
+        return make(args.root, args.form)
     except (ImportError, spec_gf.GrammarError) as err:
         raise Refused("grammar 4 could not be built: %s" % err, names=getattr(err, "names", ())) from None
+
+
+def cmd(args):
+    _marked(args, "compose writes")
+    import spec_compose
+    made = _made(args, spec_compose.compose)
     if not args.json:
         print("%s\n\n%s" % (made.requirement, made.form.rstrip("\n")))
     return Response("returned", {"requirement": made.requirement, "tree": made.tree, "logical form": made.form})
+
+
+def cmd_slots(args):
+    _marked(args, "slots reads")
+    import spec_compose_slots
+    slots = _made(args, spec_compose_slots.slots)
+    if not args.json:
+        for s in slots:
+            print("%s (%s): %s" % (s.name, s.necessity, ", ".join(s.accepts) or "nothing"))
+    return Response("returned", {"form slots": [{"form slot": s.name, "necessity": s.necessity, "accepts": s.accepts}
+                                                for s in slots]})
 
 
 def add_parser(sub):
@@ -26,6 +47,10 @@ def add_parser(sub):
     p.add_argument("form", metavar="line form", help="the form, a JSON object of its slots: condition thing with "
                    "condition value (and condition attribute) or condition state, all optional; trigger actor, trigger "
                    "verb, trigger object; response service, response verb, response object")
+    p = sub.add_parser("slots", help="list the slots of a line form, each with whether it is optional and every "
+                       "element it accepts, writing nothing")
+    p.add_argument("form", metavar="line form", help="the form as far as it is filled, a JSON object of its slots, {} "
+                   "for an empty one: a slot it fills narrows what the slots after it accept")
 
 
-COMMANDS = {"compose": cmd}
+COMMANDS = {"compose": cmd, "slots": cmd_slots}
