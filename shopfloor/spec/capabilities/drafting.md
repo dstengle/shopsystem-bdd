@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r151, r152, r153, r154]
 ---
 
 # Drafting
@@ -447,4 +447,16 @@ capabilities, retirements, rewordings and chores.
 
 ### [g150] An operation withheld in an item and removed from it is no longer withheld in the item
 - [r150] While an item holds an operation, when the person removes the operation from the item, the drafting service shall not keep the operation in the item.
+
+### [g151] A line form drafted into an item is kept as the requirement it composes, never as the form
+- [r151] When the person drafts an item with a line form, the drafting service shall keep a requirement in the item that has the tree of the line form and not keep the line form.
+
+### [g152] A requirement of an item reworded from a line form is kept as the requirement it composes, never as the form
+- [r152] When the person rewords a requirement in an item with a line form, the drafting service shall keep a different requirement in the item that has the tree of the line form and not keep the line form.
+
+### [g153] A line form drafted into an item with a slot that holds nothing the slot accepts is refused as its composition is
+- [r153] While a form slot of a line form holds no element that the form slot accepts, if the person drafts an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.
+
+### [g154] A requirement reworded from a line form with a slot that holds nothing the slot accepts is refused as its composition is
+- [r154] While a form slot of a line form holds no element that the form slot accepts, if the person rewords a requirement in an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.
 

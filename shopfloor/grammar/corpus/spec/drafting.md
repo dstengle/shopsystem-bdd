@@ -2190,3 +2190,88 @@ shall [x3: agent the person (constant), x4: service the drafting service (consta
       in(x2, x1)
       keep(e2, subject: x4, object: x2)
 ```
+
+## r151
+From: i1744 r151.
+
+```reading
+When the person drafts an item with a line form, the drafting service shall keep a requirement in the item that has the tree of the line form and not keep the line form.
+shall [x1: agent the person (constant), x4: service the drafting service (constant)]
+  when [x2: item, x3: line form]
+    request(e1, drafting.draft, subject: x1, object: x2)
+    param(e1, line form, x3)
+  response [x5: requirement, x6: tree]
+    in(x5, x2)
+    of(x6, x3)
+    of(x6, x5)
+    keep(e2, subject: x4, object: x5)
+    not
+      keep(e3, subject: x4, object: x3)
+```
+
+## r152
+From: i1744 r152.
+
+```reading
+When the person rewords a requirement in an item with a line form, the drafting service shall keep a different requirement in the item that has the tree of the line form and not keep the line form.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: requirement, x3: item, x4: line form]
+    in(x2, x3)
+    request(e1, drafting.reword, subject: x1, object: x2)
+    param(e1, text, x4)
+  response [x6: requirement, x7: tree]
+    distinct(x6, x2)
+    in(x6, x3)
+    of(x7, x4)
+    of(x7, x6)
+    keep(e2, subject: x5, object: x6)
+    not
+      keep(e3, subject: x5, object: x4)
+```
+
+## r153
+From: i1744 r153.
+
+```reading
+While a form slot of a line form holds no element that the form slot accepts, if the person drafts an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.
+shall [x4: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: form slot, x2: line form]
+    of(x1, x2)
+    not [x3: element]
+      accept#2(subject: x1, object: x3)
+      in(x3, x1)
+  if [x5: item]
+    request(e1, drafting.draft, subject: x4, object: x5)
+    param(e1, line form, x2)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+    every [x8: element]
+      accept#2(subject: x1, object: x8)
+      scope
+        name(e4, subject: x6, object: x8)
+```
+
+## r154
+From: i1744 r154.
+
+```reading
+While a form slot of a line form holds no element that the form slot accepts, if the person rewords a requirement in an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.
+shall [x4: agent the person (constant), x7: service the drafting service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: form slot, x2: line form]
+    of(x1, x2)
+    not [x3: element]
+      accept#2(subject: x1, object: x3)
+      in(x3, x1)
+  if [x5: requirement, x6: item]
+    in(x5, x6)
+    request(e1, drafting.reword, subject: x4, object: x5)
+    param(e1, text, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x1)
+    every [x9: element]
+      accept#2(subject: x1, object: x9)
+      scope
+        name(e4, subject: x7, object: x9)
+```
