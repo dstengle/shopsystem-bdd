@@ -2070,6 +2070,37 @@ Each is printed on a line as `<name> (<basis>): <requirement>`, its name `<aggre
 what it is derived from (`product/reference/product.declare-job/product-actor`); an aggregate whose structure gives none
 says so. Under `--json` the content is `{"aggregate", "derived requirements": [{"name", "basis", "operation", "text"}]}`.
 
+### `shop spec compose`
+
+Composes a requirement line from a line form, writing nothing: a JSON object of flat slots, each holding the words of
+one element of the domain model. The line is printed as the grammar writes it, with its logical form under it, and
+reads back as the same tree.\
+Synopsis: `shop spec compose <line form>`
+
+```console
+$ shop spec compose '{"condition thing": "item", "condition value": "ready", "trigger actor": "the person", "trigger verb": "show", "trigger object": "item", "response service": "the backlog service", "response verb": "return", "response object": "item"}'
+```
+
+gives "While the status of an item is `ready`, when the person shows the item, the backlog service shall return the
+item." A thing is "a" thing where the line first names it and "the" thing after.
+
+| Slot | What it accepts |
+|---|---|
+| `condition thing` | a thing with an attribute that has values, or with a state; left out with the other condition slots, the line has no While |
+| `condition value` | a value of an attribute of the thing, with or without its backticks |
+| `condition attribute` | the attribute the value is of, needed only where two attributes of the thing have the value |
+| `condition state` | in place of a value, a state verb of the thing that takes no object (`break`) |
+| `trigger actor` | an actor the domain model declares |
+| `trigger verb` | an operation's verb, in its base form, that the actor is a subject of |
+| `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
+| `response service` | a service the domain model declares |
+| `response verb` | an operation's verb, or one of the request pack's (`return`, `keep`, `refuse`), that the service is a subject of |
+| `response object` | a thing the verb's frame takes; left out where the verb takes none |
+
+A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
+it, the first such slot of the line alone. A verb whose frame takes a second noun phrase has no slot for it, so that
+frame is not offered. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
+
 ### `shop spec compile`
 
 Compiles the requirement lines of the specification, or of one capability's with `--capability <capability>`, into a

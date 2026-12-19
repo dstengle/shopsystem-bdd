@@ -1,0 +1,1 @@
+- `shop spec compose '<line form>'` composes a requirement line from a JSON object of flat slots (an optional condition, a trigger's actor, verb and object, a response's service, verb and object) and prints it with its logical form, writing nothing; a slot that holds nothing it accepts is refused, naming the slot and every element it accepts.
