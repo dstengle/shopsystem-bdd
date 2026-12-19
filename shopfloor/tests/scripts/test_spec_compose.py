@@ -1,6 +1,7 @@
 """spec_compose: a requirement composed from a line form (i1741), beyond composition's scenarios: a condition by a state,
 a value two attributes share, a thing of a kind above, "the request" of a response, a verb that takes no object, and
-each slot refused naming what it accepts."""
+each slot refused naming what it accepts; and (i1745), over a wider context, the refusal, setting, negation, second act,
+owner and parameter slots, alone and together."""
 import json
 
 import pytest
@@ -137,6 +138,113 @@ def test_a_form_is_composed(root, slots, line):
 ])
 def test_a_slot_is_refused_naming_what_it_accepts(root, slots, slot, accepts):
     assert refused(root, **slots) == (slot, accepts)
+
+
+WIDER = {"tickets": (("  relations: waits on → item (many)", "  relations: waits on → item (many); has → note (many)"),
+                     ("object roadmap\n", ("object note\n\nobject roadmap\n  attributes: heading\n"
+                                           "  relations: has → item (many)\n")),
+                     ("show(roadmap)", "show(roadmap, heading, size: wide | narrow, note, draft (flag))")),
+         "terms": (("- **roadmap** (noun)",
+                    ("- **note** (noun) → object note. What is said of an item. Plural: notes.\n"
+                     "- **heading** (attribute) → attribute roadmap.heading. What a roadmap is called.\n"
+                     "- **roadmap** (noun)")),)}
+
+
+def _changed(text, changes):
+    for old, new in changes:
+        assert old in text
+        text = text.replace(old, new)
+    return text
+
+
+@pytest.fixture(scope="module")
+def wide(tmp_path_factory):
+    """`root`'s context with an item's notes, a roadmap's items and heading, and a show of four parameters (i1745)."""
+    repo = tmp_path_factory.mktemp("wider")
+    lay = layout.located(repo)
+    for path, text in ((lay.index, INDEX), (spec_modules.path(repo, "tickets"), _changed(MODEL, WIDER["tickets"])),
+                       (lay.vocabulary / "tickets.md", _changed(TERMS, WIDER["terms"]))):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    return repo
+
+
+SHOWN = "When the person shows a roadmap, the epics service shall "
+NO_ACT = {"response_verb": None, "response_object": None}
+REFUSES = {**NO_ACT, "refusal_object": "roadmap", "refusal_reason": "no items"}
+
+
+@pytest.mark.parametrize("slots, line", [
+    (REFUSES,
+     ("If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap and "
+      "the `no items` reason.")),
+    ({**REFUSES, "refusal_object": "bug", "refusal_owner": "roadmap"},
+     ("If the person shows a roadmap, then the epics service shall refuse the request and name the bug of the roadmap "
+      "and the `no items` reason.")),
+    ({**REFUSES, "parameter": "size", "refusal_object": "size"},
+     ("If the person shows a roadmap with a size, then the epics service shall refuse the request and name the size "
+      "and the `no items` reason.")),
+    ({**NO_ACT, "setting_thing": "item", "setting_owner": "roadmap", "setting_value": "idea"},
+     SHOWN + "set the status of the item of the roadmap to `idea`."),
+    ({**NO_ACT, "setting_thing": "item", "setting_value": "high", "response_negation": "not",
+      "second_verb": "return", "second_object": "item"},
+     SHOWN + "not set the value of an item to `high` and return the item."),
+    ({"response_negation": "not", "second_verb": "keep", "second_object": "note", "second_owner": "item"},
+     SHOWN + "not return an item and keep the note of the item."),
+    ({"condition_thing": "item", "condition_owner": "roadmap", "condition_value": "idea"},
+     ("While the status of the item of a roadmap is `idea`, when the person shows the roadmap, the epics service shall "
+      "return the item.")),
+    ({"condition_thing": "item", "condition_owner": "roadmap", "condition_state": "stall"},
+     "While the item of a roadmap stalls, when the person shows the roadmap, the epics service shall return the item."),
+    ({"parameter": "size", "parameter_value": "`wide`"},
+     "When the person shows a roadmap with the size `wide`, the epics service shall return an item."),
+    ({"parameter": "heading"}, "When the person shows a roadmap with a heading, the epics service shall return an item."),
+    ({"parameter": "draft"}, "When the person shows a roadmap with the draft, the epics service shall return an item."),
+    ({"parameter": "note", "parameter_value": "note", "parameter_owner": "item"},
+     "When the person shows a roadmap with the note of an item, the epics service shall return the item."),
+    ({"condition_thing": "item", "condition_owner": "roadmap", "condition_value": "idea", "parameter": "heading",
+      "parameter_owner": "roadmap"},
+     ("While the status of the item of a roadmap is `idea`, when the person shows the roadmap with the heading of the "
+      "roadmap, the epics service shall return the item.")),
+])
+def test_a_wider_form_is_composed(wide, slots, line):
+    assert composed(wide, **slots) == line
+
+
+@pytest.mark.parametrize("slots, slot, accepts", [
+    ({"response_owner": "note"}, "response owner", ["roadmap"]),
+    ({"trigger_owner": "item"}, "trigger owner", []),
+    ({"condition_owner": "roadmap"}, "condition thing", ["bug", "item", "response"]),
+    ({"parameter": "tier"}, "parameter", ["draft", "heading", "note", "size"]),
+    ({"parameter_value": "wide"}, "parameter", ["draft", "heading", "note", "size"]),
+    ({"parameter": "size", "parameter_value": "tall"}, "parameter value", ["`narrow`", "`wide`"]),
+    ({"parameter": "draft", "parameter_value": "yes"}, "parameter value", []),
+    ({"parameter": "note"}, "parameter value", ["note"]),
+    ({"parameter": "heading", "parameter_value": ""}, "parameter value", [spec_compose.ANY]),
+    ({"parameter": "heading", "parameter_value": "idea"}, "parameter value", [spec_compose.ANY]),     # a value's word
+    ({"parameter": "heading", "parameter_owner": "item"}, "parameter owner", ["roadmap"]),
+    ({"parameter": "heading", "parameter_value": "x", "parameter_owner": "roadmap"}, "parameter owner", []),
+    ({"response_negation": "never"}, "response negation", ["not"]),
+    ({"setting_thing": "item", "setting_value": "idea"}, "response verb", []),
+    ({**NO_ACT, "setting_thing": "item"}, "setting value", ["`high`", "`idea`", "`low`"]),
+    ({**NO_ACT, "setting_thing": "item", "setting_value": "low"}, "setting attribute", ["status", "value"]),
+    ({**NO_ACT, "setting_value": "low"}, "setting thing", ["bug", "item", "response"]),
+    ({"second_verb": "show"}, "second object", ["roadmap"]),
+    ({**REFUSES, "response_negation": "not"}, "response negation", []),
+    ({**REFUSES, "second_verb": "return"}, "second verb", []),
+    ({**REFUSES, "refusal_reason": None}, "refusal reason", [spec_compose.ANY]),
+    ({**REFUSES, "refusal_reason": "a `b` c"}, "refusal reason", [spec_compose.ANY]),
+    ({**REFUSES, "refusal_owner": "item"}, "refusal owner", []),
+])
+def test_a_wider_slot_is_refused_naming_what_it_accepts(wide, slots, slot, accepts):
+    assert refused(wide, **slots) == (slot, accepts)
+
+
+def test_a_refusal_names_no_parameter_of_another_request_and_no_bare_reason(wide):
+    _, accepts = refused(wide, **{**REFUSES, "refusal_object": None})
+    assert {"roadmap", "item", "the person", "heading", "size"} <= set(accepts) and "reason" not in accepts
+    _, accepts = refused(wide, **{**REFUSES, "trigger_verb": "rest", "trigger_object": None, "refusal_object": None})
+    assert "heading" not in accepts
 
 
 def test_a_null_slot_is_one_left_out():

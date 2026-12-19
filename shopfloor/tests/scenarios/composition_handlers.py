@@ -1,13 +1,14 @@
-"""Handlers of features/composition.feature (i1741, i1743), each a `work_queue_world.local` that takes only a step of
-that feature. The world is the smallest context importing the request pack whose words the line forms use: the module
-`tickets` with an item whose status and size have values, an epic whose title has none, the roadmap and a board (a kind
-of roadmap), the epics service that shows the roadmap, the driver and the person.
+"""Handlers of features/composition.feature (i1741, i1743, i1745), each a `work_queue_world.local` that takes only a step
+of that feature. The world is the smallest context importing the request pack whose words the line forms use: the module
+`tickets` with an item whose status and size have values, an epic whose title has none, the roadmap, which has epics,
+and a board (a kind of roadmap), the epics service that shows the roadmap under a heading,the driver and the person.
 
 The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`, or
-lists its slots with `spec slots --json`. The Thens of a composition read its response against what `spec parse` says of
-the line the form is to give (`LINES`): its tree is the tree t1, its logical form the logical form l2, its While clause
-the precondition p1. In g3 the form slot f1 is the trigger object, which holds an item: the verb show takes a roadmap
-(e1) or a board (e2), and no epic (e3).
+lists its slots with `spec slots --json`; in g10 it parses, with `spec parse`, the line the form composes. The Thens of
+a composition read its response against what `spec parse` says of the line the form is to give (`LINES`): its tree is the
+tree t1, its logical form the logical form l2, its While clause the precondition p1, its refusal the service's acts of
+the logical form (`REFUSAL`); a construct it uses is told in its tree as `spec constructs` tells it. In g3 the form slot
+f1 is the trigger object, which holds an item: the verb show takes a roadmap (e1) or a board (e2), and no epic (e3).
 
 `LISTED` says which slot, necessity and element each name of g4 and g5 is. In g4 the form holds nothing: no slot is
 named f3, and no slot accepts the title e3, an attribute with no values. In g5 its condition attribute holds the status
@@ -15,18 +16,20 @@ e1, which admits its own values e2 and e3 and not the size's e4."""
 import json
 import sys
 
+import model_constructs
 import spec_modules
+from model_constructs_table import CONSTRUCTS
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-STATE, MODULE = "composition", "tickets"
+STATE, TREE, MODULE = "composition", "composition tree", "tickets"
 INDEX = ("---\nid: bounded-context/example.org/fixture/composed\nkind: bounded-context\ntitle: Composed\n"
          "language: codified-2\nimports: [request]\n---\n\n# Composed\n")
 MODEL = ("---\nid: module/example.org/fixture/%s\nkind: module\nimports: []\n---\n\n# Tickets\n\n## Purpose\n\n"
          "Items, epics and the roadmap.\n\n```model\nobject item\n  attributes: status: idea | ready; "
          "size: large | small\n\n"
-         "object epic\n  attributes: title\n\nobject roadmap\n\nobject board kind of roadmap\n\n"
-         "service epics\n  operation show(roadmap)  outcomes: done\n\n"
+         "object epic\n  attributes: title\n\nobject roadmap\n  relations: has → epic (many)\n\n"
+         "object board kind of roadmap\n\nservice epics\n  operation show(roadmap, heading)  outcomes: done\n\n"
          "actor the person kind of agent\n\nactor the driver kind of agent\n```\n" % MODULE)
 TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: %s\n---\n\n# The words of %s\n\n"
          "## Terms\n\n"
@@ -43,13 +46,34 @@ TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: 
          "- **the epics service** (proper noun) → service epics.\n" % (MODULE, MODULE, MODULE))
 FORM = {"trigger actor": "the person", "trigger verb": "show", "trigger object": "roadmap",
         "response service": "the epics service", "response verb": "return", "response object": "roadmap"}
+ASKED = {slot: FORM[slot] for slot in FORM if slot not in ("response verb", "response object")}
 FORMS = {"g1": FORM,
          "g2": {"condition thing": "item", "condition value": "ready", **FORM},
          "g3": {**FORM, "trigger object": "item"},
          "g4": {},
-         "g5": {"condition thing": "item", "condition attribute": "status"}}
+         "g5": {"condition thing": "item", "condition attribute": "status"},
+         "g6": {**FORM, "response negation": "not"},
+         "g7": {**FORM, "second verb": "keep", "second object": "epic"},
+         "g8": {**FORM, "response object": "epic", "response owner": "roadmap"},
+         "g9": {**FORM, "parameter": "heading", "parameter value": "This autumn"},
+         "g10": {"condition thing": "item", "condition value": "ready", **FORM},
+         "g11": {**ASKED, "refusal object": "roadmap", "refusal reason": "roadmap not drawn"},
+         "g12": {"condition thing": "item", "condition value": "idea", **ASKED,
+                 "setting thing": "item", "setting attribute": "status", "setting value": "ready"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
-LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE}
+SHOWN = "When the person shows a roadmap, the epics service shall "
+LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
+         "g6": SHOWN + "not return the roadmap.",
+         "g7": SHOWN + "return the roadmap and keep an epic.",
+         "g8": SHOWN + "return the epic of the roadmap.",
+         "g9": "When the person shows a roadmap with the heading `This autumn`, the epics service shall return the "
+               "roadmap.",
+         "g10": "While the status of an item is `ready`, w" + LINE,
+         "g11": "If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap "
+                "and the `roadmap not drawn` reason.",
+         "g12": "While the status of an item is `idea`, when the person shows a roadmap, the epics service shall set "
+                "the status of the item to `ready`."}
+REFUSAL = ("refuse(", "name(", "roadmap not drawn")
 SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
 LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigger value",
                  "f4": ("condition value", "optional"), "f5": ("trigger verb", "required"),
@@ -79,11 +103,18 @@ def given(step):
 
 def runs(step):
     """`the person composes the line form l1`: `spec compose` of the group's form; `lists the form slots`: `spec
-    slots` of it."""
-    if group(step) is None or step.term not in ("`spec compose`", "`spec slots`"):
+    slots` of it; `parses the requirement r1`: `spec parse` of the line the group's form composes."""
+    if group(step) is None or step.term not in ("`spec compose`", "`spec slots`", "`spec parse`"):
         return False
     build(step.repo)
     command = step.term.strip("`").split()
+    if command[1] == "parse":
+        step.context[STATE] = step.run("spec", "compose", json.dumps(FORMS[group(step)]), "--json", timeout=300)
+        made = response(step, "returned")["content"]
+        assert made["requirement"] == LINES[group(step)], made
+        step.context[TREE] = made["tree"]
+        step.context[STATE] = step.run(*command, made["requirement"], timeout=300)
+        return
     step.context[STATE] = step.run(*command, json.dumps(FORMS[group(step)]), "--json", timeout=300)
 
 
@@ -104,10 +135,22 @@ def parsed(step, *options):
 
 def then_returned(step):
     """What the service returns, and what the requirement and the line form have: the line word for word, the tree
-    `spec parse` reads it as, its logical form, and its precondition, the form's While part."""
+    `spec parse` reads it as, its logical form, its precondition, the form's While part, its refusal, and a construct it
+    uses; of a line parsed back (g10), the tree its form gave."""
     if group(step) not in LINES:
         return False
+    if TREE in step.context:
+        done = step.context[STATE]
+        assert done.gave("done") and done.stdout.strip() == step.context[TREE], done.stdout + done.stderr
+        return
     content = response(step, "returned")["content"]
+    if " uses `" in step.text:
+        code = step.text.rsplit("`", 2)[1]
+        entry = next(e for e in CONSTRUCTS if e["code"] == code)
+        if code == "request-params":     # its `uses` is its example's, a parameter given and one absent
+            entry = {**entry, "uses": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 "}
+        assert model_constructs.uses(entry, content["tree"], {}), (code, content)
+        return
     thing = step.text.rsplit(" the ", 1)[1].rsplit(" ", 1)[0]
     if thing == "requirement":
         assert content["requirement"] == LINES[group(step)], content
@@ -118,6 +161,8 @@ def then_returned(step):
     elif thing == "precondition":
         parts = [line.strip() for line in content["logical form"].splitlines()]
         assert any(p.startswith("while") for p in parts) and "status(x1) = `ready`" in parts, content
+    elif thing == "refusal":
+        assert all(said in content["logical form"] for said in REFUSAL), content
     else:
         raise AssertionError("no reading of the step: %s" % step.text)
 
