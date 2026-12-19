@@ -55,7 +55,7 @@ def add_parsers(sub):
     where = p.add_mutually_exclusive_group()
     where.add_argument("--group", help="the title of the new group the line opens (default: the item's title)")
     where.add_argument("--in", dest="in_group", help="the item's group g<n> the line joins")
-    p.add_argument("text", nargs="?", help="the requirement line (or --term)")
+    p.add_argument("text", nargs="?", help="the requirement line, or the line form (JSON) `spec compose` takes")
     p.add_argument("--retires", metavar="CAP#rN", help="the live requirement `<capability>#r<n>` the line replaces: "
                    "its id goes under the block's retired:, the line into that capability or the one --into names; with --universal, the "
                    "live universal condition `universal#U<n>` it replaces; each design-decision whose enforced_by names "
@@ -193,6 +193,7 @@ def cmd_line(args):
     if args.reword is not None or args.remove is not None:
         _change_shape(args)
     backlog_chore.refuse_line(args.root, args.name)
+    __import__("backlog_compose").fill(args)     # a line form's requirement in its place (i1744)
     if args.capability is not None:
         import backlog_capability
         return backlog_capability.cmd(args)

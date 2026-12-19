@@ -168,6 +168,11 @@ takes an item that is `idea`, `shaped` or `in-batch`; an in-batch item's changed
 Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given GROUP BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#g<n>] [--replace-given CAP#g<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#gN JOB [CAP#gN JOB ...]] [--graph CAP#gN SERVICE.OPERATION] [--relied-on-by CAP#rN[,...]] [--shared] [--upstream UPSTREAM] [--json] name [text]`
 
 - `--into <capability>`: the codified capability the line goes into.
+- The line may be given as a line form, the JSON object [`shop spec compose`](#shop-spec-compose) takes, in place of
+  the sentence, with `--into`, `--retires` or `--reword`. The item holds the sentence the form composes, which is the
+  line printed, and nothing of the form; the item's own model lines and terms count in its slots. A form `shop spec
+  compose` refuses is refused the same way, naming the slot and every element it accepts, and the item is left as it
+  was.
 - `--group "<title>"`: the title of the line's group (default: the item's title). A group is one line, so give each
   line a title of its own: a second line of one title goes into the same group, which `shop work ready` refuses
   (`v15l`). Two statements of one trigger and condition are one line, `shall A and B`. `--in g<n>` names one of the
@@ -2101,6 +2106,30 @@ A slot that holds nothing it accepts is refused, naming the slot and every eleme
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
 blank one (`""`) is not left out, and is refused as holding nothing. A verb whose frame takes a second noun phrase has no slot for it, so that
 frame is not offered. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
+
+### `shop spec slots`
+
+Lists the slots of a line form, writing nothing: each slot of `shop spec compose`, in the line's order, with whether it
+is optional or required and every element of the domain model it accepts. The form is given as far as it is filled, `{}`
+for an empty one.\
+Synopsis: `shop spec slots <line form>`
+
+```console
+$ shop spec slots '{"condition thing": "item", "trigger verb": "show"}'
+```
+
+prints a line a slot, `<slot> (<optional or required>): <element>, <element>`, or `nothing` where it accepts none.
+
+A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
+to its values, an actor or a service to its verbs, a verb to the things its frame takes. A slot that is blank or holds
+an element it does not accept narrows nothing (`shop spec compose` refuses it). With a `condition state` the attribute
+and the value accept nothing.
+
+A slot is `required` where `shop spec compose` would refuse the form, the other slots as they are, for leaving it out.
+The condition slots are all optional until the form names one; then its thing and its value are required, or its state
+where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
+attributes of the thing have the value. An object is optional while a verb that takes none may still fill the verb's
+slot. Under `--json` the content is `{"form slots": [{"form slot", "necessity", "accepts": [...]}]}`.
 
 ### `shop spec compile`
 

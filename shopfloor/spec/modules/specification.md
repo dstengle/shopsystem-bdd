@@ -378,6 +378,7 @@ service specification
   operation show work structure()  outcomes: returned → the work structure
   operation renew work structure page(work structure page, audit (flag))  outcomes: done | failed → the stale work structure page
   operation compose(line form)  outcomes: returned → the requirement | refused: form slot holding no element it accepts
+  operation list form slots(line form)  outcomes: returned → every form slot
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -457,6 +458,7 @@ object element
   relations: requires → element (many)
   relations: links to → element (many)
   relations: reaches → element (many)
+  relations: admits → element (many)
 
 object contract kind of artifact
   relations: holds → operation | property | requirement (many)
@@ -1018,6 +1020,7 @@ object line form kind of text
 
 object form slot
   relations: holds → element (one, optional); accepts → element (many)
+  attributes: necessity: optional | required
 
 object condition slot kind of form slot
 

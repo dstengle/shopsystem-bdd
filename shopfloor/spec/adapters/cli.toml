@@ -635,10 +635,13 @@ requirements = [
   "drafting#r113: When the person drafts an item with the requirement id of a requirement of a capability and another capability, the drafting service shall keep an item that holds a requirement of the capability that retires the requirement id.",
   "drafting#r120: When the person drafts an item with a capability and a module, the drafting service shall keep the capability in the item and keep the module that holds the capability in the item.",
   "drafting#r148: While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.",
+  "drafting#r151: When the person drafts an item with a line form, the drafting service shall keep a requirement in the item that has the tree of the line form and not keep the line form.",
+  "drafting#r153: While a form slot of a line form holds no element that the form slot accepts, if the person drafts an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.",
 ]
 [operations."drafting.draft".parameters]
 item = { positional = 1 }
 requirement = { positional = 2 }
+"line form" = { positional = 2 }
 "relation row" = { option = "--relation" }
 "universal condition" = { option = "--universal" }
 "upstream entry" = { option = "--upstream" }
@@ -2152,6 +2155,8 @@ requirements = [
   "drafting#r38: While an item is `in-batch`, when the person rewords a requirement in the item, the drafting service shall keep a different requirement in the item.",
   "drafting#r106: When the person rewords a requirement in an item, the drafting service shall keep a different requirement in the item and return the requirement id of the requirement and the requirement.",
   "drafting#r107: While an item holds a requirement, if the person rewords the requirement in the item with the same text, then the drafting service shall change nothing and name the requirement.",
+  "drafting#r152: When the person rewords a requirement in an item with a line form, the drafting service shall keep a different requirement in the item that has the tree of the line form and not keep the line form.",
+  "drafting#r154: While a form slot of a line form holds no element that the form slot accepts, if the person rewords a requirement in an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.",
 ]
 [operations."drafting.reword".parameters]
 requirement = { option = "--reword" }
@@ -3064,4 +3069,13 @@ requirements = [
   "composition#r3: While a form slot of a line form holds no element that the form slot accepts, if the person composes the line form, then the specification service shall refuse the request and name the form slot and every element that the form slot accepts.",
 ]
 [operations."specification.compose".parameters]
+"line form" = { positional = 1 }
+
+[operations."specification.list form slots"]
+command = "spec slots"
+requirements = [
+  "composition#r4: When the person lists the form slots of a line form, the specification service shall return every form slot of the line form, the necessity of every form slot of the line form and every element that a form slot of the line form accepts.",
+  "composition#r5: While a form slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every element that the element admits.",
+]
+[operations."specification.list form slots".parameters]
 "line form" = { positional = 1 }
