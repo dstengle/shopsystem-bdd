@@ -2098,7 +2098,8 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `response object` | a thing the verb's frame takes; left out where the verb takes none |
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
-it, the first such slot of the line alone. A verb whose frame takes a second noun phrase has no slot for it, so that
+it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
+blank one (`""`) is not left out, and is refused as holding nothing. A verb whose frame takes a second noun phrase has no slot for it, so that
 frame is not offered. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
 
 ### `shop spec compile`
