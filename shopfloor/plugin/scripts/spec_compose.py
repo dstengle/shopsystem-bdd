@@ -41,14 +41,15 @@ def _bare(text):
 
 def _refuse(slot, held, accepted):
     accepted = sorted(dict.fromkeys(accepted), key=_bare)
-    holds = "holds nothing" if held is None else 'holds "%s", which it does not accept' % held
+    holds = 'holds "%s", which it does not accept' % held if held and held.strip() else "holds nothing"
     raise Refused("the form slot %s %s; it accepts: %s" % (slot, holds, ", ".join(accepted) or "nothing"),
                   reason="form slot holding no element it accepts",
                   names=["form slot:" + slot] + ["element:" + a for a in accepted])
 
 
 def read(text):
-    """{slot: what it holds} of a line form's JSON text; refused when it is no JSON object, or names no slot."""
+    """{slot: what it holds} of a line form's JSON text, a null slot left out and a blank one kept, for `pick` to
+    refuse; refused when it is no JSON object, or names no slot."""
     try:
         form = json.loads(text)
     except ValueError as err:
@@ -63,7 +64,7 @@ def read(text):
         if held is not None and not isinstance(held, str):
             raise Refused("the form slot %s holds no text: %s" % (slot, json.dumps(held)),
                           reason="form slot that holds no text", names=["form slot:" + slot])
-    return {slot: held for slot, held in form.items() if held is not None and held.strip()}
+    return {slot: held for slot, held in form.items() if held is not None}
 
 
 class _Builder:
@@ -133,10 +134,10 @@ class _Builder:
                     mine.setdefault(t.term, (t, T, above))
         has = [f for f in states if self.under(thing, f[2])]
         if "condition state" in self.form or (not mine and "condition value" not in self.form):
+            state = self.pick("condition state", [f[0] for f in has])
             extra = next((s for s in ("condition attribute", "condition value") if s in self.form), None)
             if extra:
                 _refuse(extra, self.form[extra], [])        # a condition is a value or a state
-            state = self.pick("condition state", [f[0] for f in has])
             fun, subject = next((f[1], f[2]) for f in has if f[0] == state)
             cond = (spec_rgl.kid(subject) + "_Holds", ("PPos",), self.arg(thing, subject), (fun,))
         else:

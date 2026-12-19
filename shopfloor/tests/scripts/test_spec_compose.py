@@ -126,9 +126,22 @@ def test_a_form_is_composed(root, slots, line):
      "condition value", ["`idea`", "`low`"]),
     ({"condition_thing": "item", "condition_state": "show"}, "condition state", ["stall"]),
     ({"condition_thing": "item", "condition_state": "stall", "condition_value": "idea"}, "condition value", []),
+    # a blank slot is one the form has, holding nothing: never taken as left out
+    ({"condition_thing": "", "condition_value": ""}, "condition thing", ["bug", "item", "response"]),
+    ({"condition_thing": " "}, "condition thing", ["bug", "item", "response"]),
+    ({"condition_thing": "item", "condition_value": ""}, "condition value", ["`high`", "`idea`", "`low`"]),
+    ({"condition_thing": "item", "condition_attribute": "", "condition_value": "idea"},
+     "condition attribute", ["status", "value"]),
+    ({"condition_thing": "item", "condition_value": "idea", "condition_state": ""}, "condition state", ["stall"]),
+    ({"trigger_verb": "rest", "trigger_object": ""}, "trigger object", []),
 ])
 def test_a_slot_is_refused_naming_what_it_accepts(root, slots, slot, accepts):
     assert refused(root, **slots) == (slot, accepts)
+
+
+def test_a_null_slot_is_one_left_out():
+    form = {"condition thing": None, "condition value": "", "trigger verb": "rest"}
+    assert spec_compose.read(json.dumps(form)) == {"condition value": "", "trigger verb": "rest"}
 
 
 @pytest.mark.parametrize("text, said", [
