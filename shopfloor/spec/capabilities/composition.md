@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r13, r14, r15, r16]
 ---
 
 # Composition
@@ -52,4 +52,16 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g10] A requirement composed parses back to the tree of its line form
 - [r10] While a requirement has the tree of a line form, when the person parses the requirement, the language service shall return the tree of the line form.
+
+### [g13] A thing a condition slot holds narrows the condition's attribute, value and state to that thing's
+- [r13] While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
+
+### [g14] A thing a setting slot holds narrows the setting's attribute and value to that thing's
+- [r14] While a setting slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
+
+### [g15] A service a response slot holds narrows the response verb to the verbs of that service's operations
+- [r15] While a response slot of a line form holds a model service, when the person lists the form slots of the line form, the specification service shall return every model operation that the model service admits.
+
+### [g16] A verb a response slot holds narrows the response object to the objects its frames take
+- [r16] While a response slot of a line form holds a model operation, when the person lists the form slots of the line form, the specification service shall return every model object that the model operation admits.
 

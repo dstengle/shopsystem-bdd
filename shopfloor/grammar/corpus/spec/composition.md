@@ -193,3 +193,75 @@ shall [x1: agent the person (constant), x4: service the specification service (c
     use(subject: x5, object: x6)
     return(e2, subject: x4, object: x5)
 ```
+
+## r13
+From: i1749 r13.
+
+```reading
+While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: condition slot, x2: line form, x3: model object]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: element]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```
+
+## r14
+From: i1749 r14.
+
+```reading
+While a setting slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: setting slot, x2: line form, x3: model object]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: element]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```
+
+## r15
+From: i1749 r15.
+
+```reading
+While a response slot of a line form holds a model service, when the person lists the form slots of the line form, the specification service shall return every model operation that the model service admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: response slot, x2: line form, x3: model service]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: model operation]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```
+
+## r16
+From: i1749 r16.
+
+```reading
+While a response slot of a line form holds a model operation, when the person lists the form slots of the line form, the specification service shall return every model object that the model operation admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: response slot, x2: line form, x3: model operation]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: model object]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```

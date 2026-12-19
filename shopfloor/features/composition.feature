@@ -156,3 +156,75 @@ Feature: Composition
     When the person composes the line form l1
     Then the specification service returns the requirement r1
     And the requirement r1 uses `set-attribute`
+
+  @g13 @r13
+  Scenario: A thing a condition slot holds narrows the condition's attribute, value and state to that thing's
+    Given a condition slot c1
+    And a line form l1
+    And the line form l1 has the condition slot c1
+    And a model object m1
+    And the condition slot c1 holds the model object m1
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
+
+  @g14 @r14
+  Scenario: A thing a setting slot holds narrows the setting's attribute and value to that thing's
+    Given a setting slot s1
+    And a line form l1
+    And the line form l1 has the setting slot s1
+    And a model object m1
+    And the setting slot s1 holds the model object m1
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
+
+  @g15 @r15
+  Scenario: A service a response slot holds narrows the response verb to the verbs of that service's operations
+    Given a response slot r1
+    And a line form l1
+    And the line form l1 has the response slot r1
+    And a model service m1
+    And the response slot r1 holds the model service m1
+    And a model operation m2
+    And the model service m1 admits the model operation m2
+    And a model operation m3
+    And the model service m1 admits the model operation m3
+    And a model operation m4
+    And the model service m1 does not admit the model operation m4
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the model operation m2
+    And the specification service returns the model operation m3
+    And the specification service does not return the model operation m4
+
+  @g16 @r16
+  Scenario: A verb a response slot holds narrows the response object to the objects its frames take
+    Given a response slot r1
+    And a line form l1
+    And the line form l1 has the response slot r1
+    And a model operation m1
+    And the response slot r1 holds the model operation m1
+    And a model object m2
+    And the model operation m1 admits the model object m2
+    And a model object m3
+    And the model operation m1 admits the model object m3
+    And a model object m4
+    And the model operation m1 does not admit the model object m4
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the model object m2
+    And the specification service returns the model object m3
+    And the specification service does not return the model object m4
