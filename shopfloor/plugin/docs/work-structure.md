@@ -463,6 +463,7 @@ stateDiagram-v2
 | need | A job that a job needs done first, named by its id. |
 | needs-input |  |
 | negated indefinite | "does not" before a verb whose object has "a" or "an", as in "an item does not hold a commit". |
+| negation slot | The form slot of a line form that makes the act of its response a negated act, one its service shall not do. |
 | next request | A request of an operation that the batches service returns when the driver routes a node run, holding every thing the operation takes, which the driver runs as the next node run. |
 | node | A thing of the design model that `spec` gives an id, such as a capability, a requirement or a design-decision. |
 | node binding | What runs one graph node of an operation's graph, kept in the graph adapter contract spec/adapters/graph.toml: the script command or the plugin agent the node runs, with the grants of the agent's headless claude -p. |
@@ -493,8 +494,10 @@ stateDiagram-v2
 | original | The report that a report declined as a duplicate repeats. |
 | outlier | A batch whose figure stands apart from its trend, named with the figure and its value. |
 | own |  |
+| owner slot | The form slot of a line form that gives the thing another slot's thing is of, so that the other slot reads the T of X. |
 | pack | A file of terms a bounded context imports: `grammar/packs/<name>.md` of the plugin, or `spec/packs/<name>.md` of the bounded context. |
 | page | A readable view of one artifact of the shop, or of the whole shop as the front page is, made from the files and the kept changes of this repository when the person opens it and kept nowhere. |
+| parameter slot | The form slot of a line form that gives a parameter of the request of its trigger and the value of the parameter, a value or the T of X. |
 | park item |  |
 | parse | The trees `model parse` gives a requirement, kept in a parse cache under the requirement's text, its grammar's sources and its lexicon's words. |
 | parse cache | The files in which `model parse` keeps a line's parse, keyed by its grammar's sources, its grammar, its lexicon's words and its text. |
@@ -557,6 +560,7 @@ stateDiagram-v2
 | referent | A thing that a noun phrase of a requirement names, which a step of its scenario names by an instance name such as `i1`. |
 | refine item |  |
 | refusal | A response in which a tool refuses a command. |
+| refusal slot | The form slot of a line form that makes its requirement an If line whose service refuses the request and names a thing and the reason: the If condition and the thing the refusal names. |
 | refused | The graph run ended at a refusal, with its reason. |
 | refused conclude | A refusal of the request to conclude a review of a batch, counted among the batch's refusals in a row with the reason of its latest refusal, that latest one among them: a conclude done starts the count again. |
 | refused finish | A refusal of the request to finish a task, counted among the task's refusals in a row with the reason of its latest refusal, that latest one among them: a refusal with another reason or a finish done starts the count again. |
@@ -626,6 +630,7 @@ stateDiagram-v2
 | search phrase | The words, or the artifact name, that the person looks for in the artifacts of the shop. |
 | search result | A link on the page of a search that the person follows to open an artifact that the search phrase matches. |
 | search text | The text `features list` is given with its `--title` option, which the scenario titles it prints contain. |
+| second act slot | The form slot of a line form that gives a second act of its response, joined to the first by and: its verb and its object. |
 | section | A part of a file under a `##` heading. |
 | sense | One entry of a term that has several entries, with its frames. |
 | service |  |
@@ -633,6 +638,7 @@ stateDiagram-v2
 | session row | The figures a measurement gives for one session: its tokens, round trips, tool uses, dispatches and compactions. |
 | session time | The time the sessions of a batch spent on it. |
 | setting | One key of `.shop/delivery.toml` that the plugin reads, under the table it belongs to, as `batch_size` or `[review] checks`. |
+| setting slot | The form slot of a line form that gives an act of its response that sets an attribute of a thing to a value: the attribute and the value. |
 | setting value | The value a setting is given, of the type the plugin reads it as, as `7` for `batch_size`. |
 | settings file | The file `.shop/delivery.toml` of a bounded context, which holds its settings. |
 | shape item |  |

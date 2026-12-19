@@ -94,3 +94,102 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       scope
         return(e2, subject: x5, object: x6)
 ```
+
+## r6
+From: i1745 r6.
+
+```reading
+When the person composes a line form that has a negation slot, the specification service shall return a requirement that uses `not-response`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `not-response` (parameter)]
+  when [x2: line form, x3: negation slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r7
+From: i1745 r7.
+
+```reading
+When the person composes a line form that has a second act slot, the specification service shall return a requirement that uses `and-response`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `and-response` (parameter)]
+  when [x2: line form, x3: second act slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r8
+From: i1745 r8.
+
+```reading
+When the person composes a line form that has an owner slot, the specification service shall return a requirement that uses `of-relation`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `of-relation` (parameter)]
+  when [x2: line form, x3: owner slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r9
+From: i1745 r9.
+
+```reading
+When the person composes a line form that has a parameter slot, the specification service shall return a requirement that uses `request-params`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `request-params` (parameter)]
+  when [x2: line form, x3: parameter slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r10
+From: i1745 r10.
+
+```reading
+While a requirement has the tree of a line form, when the person parses the requirement, the language service shall return the tree of the line form.
+shall [x4: agent the person (constant), x5: service the language service (constant)]
+  while [x1: requirement, x2: line form, x3: tree]
+    of(x3, x2)
+    of(x3, x1)
+  when
+    request(e1, language.parse, subject: x4, object: x1)
+  response
+    return(e2, subject: x5, object: x3)
+```
+
+## r11
+From: i1745 r11.
+
+```reading
+When the person composes a line form that has a refusal slot, the specification service shall return a requirement that has a refusal.
+shall [x1: agent the person (constant), x4: service the specification service (constant)]
+  when [x2: line form, x3: refusal slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement, x6: refusal]
+    of(x6, x5)
+    return(e2, subject: x4, object: x5)
+```
+
+## r12
+From: i1745 r12.
+
+```reading
+When the person composes a line form that has a setting slot, the specification service shall return a requirement that uses `set-attribute`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `set-attribute` (parameter)]
+  when [x2: line form, x3: setting slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```

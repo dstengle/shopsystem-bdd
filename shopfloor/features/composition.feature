@@ -92,3 +92,67 @@ Feature: Composition
     Then the specification service returns the element e2
     And the specification service returns the element e3
     And the specification service does not return the element e4
+
+  @g6 @r6
+  Scenario: A line form with a negation slot is composed to a requirement whose act is negated
+    Given a negation slot n1
+    And a line form l1
+    And the line form l1 has the negation slot n1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `not-response`
+
+  @g7 @r7
+  Scenario: A line form with a second act slot is composed to a requirement of two acts joined by and
+    Given a second act slot s1
+    And a line form l1
+    And the line form l1 has the second act slot s1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `and-response`
+
+  @g8 @r8
+  Scenario: A line form with an owner slot is composed to a requirement that names the thing of a thing
+    Given an owner slot o1
+    And a line form l1
+    And the line form l1 has the owner slot o1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `of-relation`
+
+  @g9 @r9
+  Scenario: A line form with a parameter slot is composed to a requirement whose request has the parameter
+    Given a parameter slot p1
+    And a line form l1
+    And the line form l1 has the parameter slot p1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `request-params`
+
+  @g10 @r10
+  Scenario: A requirement composed parses back to the tree of its line form
+    Given a tree t1
+    And a line form l1
+    And the line form l1 has the tree t1
+    And a requirement r1
+    And the requirement r1 has the tree t1
+    When the person parses the requirement r1
+    Then the language service returns the tree t1
+
+  @g11 @r11
+  Scenario: A line form with a refusal slot is composed to a requirement whose service refuses the request
+    Given a refusal slot r1
+    And a line form l1
+    And the line form l1 has the refusal slot r1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r2
+    And the requirement r2 has the refusal r3
+
+  @g12 @r12
+  Scenario: A line form with a setting slot is composed to a requirement that sets an attribute to a value
+    Given a setting slot s1
+    And a line form l1
+    And the line form l1 has the setting slot s1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `set-attribute`

@@ -60,6 +60,7 @@ object requirement kind of text
   relations: repeats → restriction (many)
   relations: cites → design-decision (many)
   relations: has → tree (one)
+  relations: has → refusal (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -258,6 +259,7 @@ object parse cache kind of file
 object compiled grammar kind of file
 
 object parse kind of text
+  relations: has → tree (many)
 
 object translation
 
@@ -1025,4 +1027,16 @@ object form slot
 object condition slot kind of form slot
 
 object tree
+
+object refusal slot kind of form slot
+
+object setting slot kind of form slot
+
+object negation slot kind of form slot
+
+object second act slot kind of form slot
+
+object owner slot kind of form slot
+
+object parameter slot kind of form slot
 ```
