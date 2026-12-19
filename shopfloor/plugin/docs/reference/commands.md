@@ -2102,6 +2102,23 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `response verb` | an operation's verb, or one of the request pack's (`return`, `keep`, `refuse`), that the service is a subject of |
 | `response object` | a thing the verb's frame takes; left out where the verb takes none |
 
+More slots, all optional, give the constructs a line may use beside these:
+
+| Slot | What it accepts | What the line then says |
+|---|---|---|
+| `condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
+| `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
+| `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
+| `parameter owner` | in place of a value, a thing with the attribute the parameter names; of a thing for a value, that thing's owner | "with the heading of the roadmap" |
+| `response negation` | `not` | "shall not return the item" |
+| `setting thing`, `setting attribute`, `setting value` | in place of the response's verb and object, as the condition's thing, attribute and value | "shall set the status of the item to `ready`" |
+| `second verb`, `second object` | as the response's verb and object | "shall return the item and keep the note"; the negation is of the first act only |
+| `refusal object`, `refusal reason` | in place of every act of the response, the thing, the actor or the parameter of the trigger the refusal names, and the reason in any words | "If ..., then the backlog service shall refuse the request and name the item and the `item not ready` reason" |
+
+```console
+$ shop spec compose '{"trigger actor": "the person", "trigger verb": "show", "trigger object": "item", "response service": "the backlog service", "refusal object": "item", "refusal reason": "item not ready"}'
+```
+
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
 blank one (`""`) is not left out, and is refused as holding nothing. A verb whose frame takes a second noun phrase has no slot for it, so that
@@ -2123,12 +2140,15 @@ prints a line a slot, `<slot> (<optional or required>): <element>, <element>`, o
 A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
 to its values, an actor or a service to its verbs, a verb to the things its frame takes. A slot that is blank or holds
 an element it does not accept narrows nothing (`shop spec compose` refuses it). With a `condition state` the attribute
-and the value accept nothing.
+and the value accept nothing. An owner slot, the setting's attribute and value and the parameter's value and owner
+accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,
+object and owner nothing to accept, and a refusal slot every response slot but `response service`.
 
 A slot is `required` where `shop spec compose` would refuse the form, the other slots as they are, for leaving it out.
 The condition slots are all optional until the form names one; then its thing and its value are required, or its state
 where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
-attributes of the thing have the value. An object is optional while a verb that takes none may still fill the verb's
+attributes of the thing have the value. The parameter, setting, second act and refusal slots are optional the same way
+until the form names one of their own. An object is optional while a verb that takes none may still fill the verb's
 slot. Under `--json` the content is `{"form slots": [{"form slot", "necessity", "accepts": [...]}]}`.
 
 ### `shop spec compile`

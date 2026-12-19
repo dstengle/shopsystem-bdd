@@ -1,4 +1,4 @@
-"""`spec compose <line form>` (composition r1-r3): the requirement spec_compose makes of a line form, then its logical
+"""`spec compose <line form>` (composition r1-r3, r6-r12): the requirement spec_compose makes of a line form, then its logical
 form, the two and its tree the content of a `returned` response (the envelope under `--json`); and `spec slots <line
 form>` (r4, r5): each form slot spec_compose_slots lists, with its necessity and what it accepts. Both modules, which
 read the grammar, are imported by the commands alone, so that `spec` builds its parser without them."""
@@ -46,7 +46,9 @@ def add_parser(sub):
     p = sub.add_parser("compose", help="compose a requirement line from a form of flat slots, writing nothing")
     p.add_argument("form", metavar="line form", help="the form, a JSON object of its slots: condition thing with "
                    "condition value (and condition attribute) or condition state, all optional; trigger actor, trigger "
-                   "verb, trigger object; response service, response verb, response object")
+                   "verb, trigger object, and parameter with parameter value; response service, response verb, response "
+                   "object, or the setting or refusal slots in the act's place; response negation, the second act's "
+                   "slots and each thing's owner; `spec slots {}` lists them all")
     p = sub.add_parser("slots", help="list the slots of a line form, each with whether it is optional and every "
                        "element it accepts, writing nothing")
     p.add_argument("form", metavar="line form", help="the form as far as it is filled, a JSON object of its slots, {} "

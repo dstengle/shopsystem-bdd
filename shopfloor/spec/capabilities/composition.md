@@ -32,3 +32,24 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g5] A form slot that a line form already fills narrows what the other form slots are returned to accept
 - [r5] While a form slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every element that the element admits.
 
+### [g11] A line form with a refusal slot is composed to a requirement whose service refuses the request
+- [r11] When the person composes a line form that has a refusal slot, the specification service shall return a requirement that has a refusal.
+
+### [g12] A line form with a setting slot is composed to a requirement that sets an attribute to a value
+- [r12] When the person composes a line form that has a setting slot, the specification service shall return a requirement that uses `set-attribute`.
+
+### [g6] A line form with a negation slot is composed to a requirement whose act is negated
+- [r6] When the person composes a line form that has a negation slot, the specification service shall return a requirement that uses `not-response`.
+
+### [g7] A line form with a second act slot is composed to a requirement of two acts joined by and
+- [r7] When the person composes a line form that has a second act slot, the specification service shall return a requirement that uses `and-response`.
+
+### [g8] A line form with an owner slot is composed to a requirement that names the thing of a thing
+- [r8] When the person composes a line form that has an owner slot, the specification service shall return a requirement that uses `of-relation`.
+
+### [g9] A line form with a parameter slot is composed to a requirement whose request has the parameter
+- [r9] When the person composes a line form that has a parameter slot, the specification service shall return a requirement that uses `request-params`.
+
+### [g10] A requirement composed parses back to the tree of its line form
+- [r10] While a requirement has the tree of a line form, when the person parses the requirement, the language service shall return the tree of the line form.
+

@@ -1,0 +1,207 @@
+"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r12): the facts of
+a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is listed with
+the elements a refusal of it names.
+
+A thing is "a K" where the line first names it and "the K" after; with an owner it is "the K of" the owner, by a
+relation row `of` of the thing or of a kind above it (`owners`). A frame that takes more than one noun phrase has no
+slots here, so it gives its verb none. A parameter is one the operation of a trigger's verb declares after its object
+(spec_rgl_ops' `said`); its value is one of its values, a thing its type names, or, of a text, a number, a time or a
+version, any code (`ANY`), and its owner a thing with the attribute the parameter names."""
+from typing import NamedTuple
+
+import domain_model
+import spec_grammar4
+import spec_rgl
+import spec_rgl_ops
+
+REQUEST = "request"     # the request pack's kind: a response's "the request" is the one the trigger makes
+REASON = "reason"       # its kind: a refusal names one by a code
+ANY = "any text that is no word of the vocabulary"     # what a slot of a code accepts
+
+
+class Frame(NamedTuple):
+    verb: str
+    fun: str
+    subject: str        # its subject's kind
+    object: str         # its object's kind, or None
+    only: str           # the one actor its subject names (b847), or ""
+    entry: object       # the spec_rgl_vocab.Verb it is of
+
+
+def bare(text):
+    return text.strip().strip("`")
+
+
+def ordered(accepted):
+    """The elements a slot accepts, each once, as a refusal names them and `spec slots` lists them."""
+    return sorted(dict.fromkeys(accepted), key=bare)
+
+
+def held_of(accepted, held):
+    """The element of `accepted` that `held` says, with or without its backticks, or None."""
+    return next((a for a in accepted if held is not None and bare(a) == bare(held)), None)
+
+
+class Facts:
+    """The facts of the context at `root` for the line form `form`; `said`, the kinds the line has named so far."""
+
+    def __init__(self, root, form):
+        self.vocab, self.form = spec_grammar4.load(root)[0], form
+        model = domain_model.load(root)
+        named = {t: e.split(".", 1)[-1] for t, e in self.vocab.elements.items()}
+        self.actors = [t for t, _ in self.vocab.actors if named.get(t) in model.actors]
+        self.services = [t for t, _ in self.vocab.actors if named.get(t) in model.services]
+        self.kind_of = dict(self.vocab.actors)
+        self.said = set()
+
+    def above(self, held):
+        """The kinds a thing or an actor is of, nearest first."""
+        return self.vocab.ancestors(self.kind_of.get(held, held))
+
+    def under(self, kind, above):
+        return above in self.vocab.ancestors(kind)
+
+    def of_kinds(self, kinds):
+        """The things and the actors of one of `kinds`."""
+        kinds = set(kinds)
+        return ([k for k in self.vocab.kinds if kinds & set(self.vocab.ancestors(k))]
+                + [a for a, k in self.vocab.actors if kinds & set(self.vocab.ancestors(k))])
+
+    def noun(self, kind, slot_kind, the=False, owner=None):
+        """The noun phrase of a thing, or of an actor, in a slot of `slot_kind`; of `owner` when one is given."""
+        if kind in self.kind_of:
+            tree, kind = (self.vocab.funs()[kind][0],), self.kind_of[kind]
+        else:
+            K, det = spec_rgl.kid(kind), "DetThe" if the or owner or kind in self.said else "DetA"
+            named = (K + "_UseN", (K + "_n",))
+            if owner:
+                fun, above = self.owners(kind)[owner]
+                named = (fun, (K + "_n",), self.noun(owner, above))
+            tree = (K + "_Det", (det,), named)
+        K, S = spec_rgl.kid(kind), spec_rgl.kid(slot_kind)
+        return (K + "_Simple", tree) if K == S else ("%s_Up_%s" % (K, S), tree)
+
+    def arg(self, kind, slot_kind, the=False, owner=None):
+        return (spec_rgl.kid(slot_kind) + "_One", self.noun(kind, slot_kind, the, owner))
+
+    def owners(self, thing):
+        """{owner: (the modifier's fun, its kind there)} of what a thing may be "the K of", by its own `of` rows and
+        those of the kinds above it, the nearest first (spec_rgl_np's `rows` and `inherited`)."""
+        if thing is None or thing in self.kind_of:
+            return {}
+        funs = {}
+        for above in self.vocab.ancestors(thing):
+            for n, (k1, word, k2) in enumerate(self.vocab.rows, 1):
+                if k1 == above and word == "of":
+                    funs.setdefault(k2, "r%d_of%s_Mod" % (n, "" if above == thing else "_" + spec_rgl.kid(thing)))
+        found = {}
+        for owner in self.of_kinds(funs):
+            kind = next(k for k in self.above(owner) if k in funs)
+            found[owner] = (funs[kind], kind)
+        return found
+
+    def frames(self, aspect, taken):
+        """Each Frame of at most one noun phrase of the verbs of `aspect` that `taken` takes."""
+        for n, v in enumerate(self.vocab.verbs, 1):
+            if v.aspect != aspect or not taken(v):
+                continue
+            for m, (subject, pieces) in enumerate(v.frames, 1):
+                kinds = [k for _, k in pieces if k is not None]
+                if len(kinds) < 2:
+                    yield Frame(v.term.term, "e_%s_%s_%d_%d" % (spec_rgl.slug(v.term.term), aspect, n, m), subject,
+                                kinds[0] if kinds else None, v.actors[m - 1] if len(v.actors) >= m else "", v)
+
+    def attributes(self):
+        """(attribute, its fun's stem, the kinds it is of) of each attribute that has values."""
+        return [(t, "t_%s_%d" % (spec_rgl.slug(t.term), n), ks)
+                for n, (t, ks) in enumerate(self.vocab.attributes, 1) if t.values]
+
+    def attributes_of(self, thing):
+        """{its word: (attribute, stem, kind)} of the attributes of a thing, the nearest kind's entry of each."""
+        mine, attributes = {}, self.attributes()
+        for above in self.vocab.ancestors(thing):
+            for t, T, ks in attributes:
+                if above in ks:
+                    mine.setdefault(t.term, (t, T, above))
+        return mine
+
+    def states(self):
+        """The frames of the state verbs that take no object."""
+        return [f for f in self.frames("state", lambda v: True) if f.object is None and not f.only]
+
+    def valued(self):
+        """The things with an attribute that has values."""
+        holders = {k for _, _, ks in self.attributes() for k in ks}
+        return [k for k in self.vocab.kinds if holders & set(self.vocab.ancestors(k))]
+
+    def things(self):
+        """The things a condition may be of: each with an attribute that has values, or with a state."""
+        holders = {k for _, _, ks in self.attributes() for k in ks} | {f.subject for f in self.states()}
+        return [k for k in self.vocab.kinds if holders & set(self.vocab.ancestors(k))]
+
+    def settable(self, service):
+        """The things an attribute of which a service may set: "set" is an agent's act (spec_rgl's `setters`)."""
+        return self.valued() if service is None or "agent" in self.above(service) else []
+
+    def triggers(self, verb):
+        return verb.term.element in self.vocab.operations
+
+    def responds(self, verb):
+        return not verb.term.element or self.triggers(verb)
+
+    def acting(self, subjects, taken):
+        """The action frames that one of `subjects` is a subject of, of the verbs `taken` takes."""
+        return [f for f in self.frames("action", taken)
+                if any(self.under(self.kind_of[s], f.subject) and f.only in ("", s) for s in subjects)]
+
+    def objects(self, frames):
+        """The things and the actors that the object of one of `frames` may be."""
+        return self.of_kinds({f.object for f in frames} - {None})
+
+    def parameters(self, frames):
+        """{name: [(frame, operation id, parameter)]} of the parameters of the requests `frames` make."""
+        found = {}
+        for f in frames:
+            op = self.vocab.operations.get(f.entry.term.operation)
+            for p in spec_rgl_ops.said(op) if op else ():
+                found.setdefault(p.name, []).append((f, f.entry.term.operation, p))
+        return found
+
+    def parameter_values(self, entries):
+        """What the value of a parameter, one `parameters` gives the entries of, may be."""
+        accepted = []
+        for _, _, p in entries:
+            if p.type == "values":
+                accepted += ["`%s`" % v for v in p.values]
+            elif p.type == "object":
+                accepted += self.of_kinds(k for k in p.targets if k in self.vocab.kinds)
+            elif p.type != "flag":
+                accepted.append(ANY)
+        return accepted
+
+    def parameter_attributes(self, p):
+        """[(stem, its kinds)] of the attributes whose word is the parameter's name (param-of)."""
+        return [(T, self.vocab.attributes[int(T.rsplit("_", 1)[1]) - 1][1])
+                for T in spec_rgl_ops.attributes(self.vocab, p)]
+
+    def parameter_owners(self, entries, value):
+        """The things whose attribute gives the parameter its value, or, with a thing for its value, that thing's
+        owners."""
+        if value is not None:
+            objects = [p for _, _, p in entries if p.type == "object"]
+            return list(self.owners(value)) if objects and value in self.vocab.kinds else []
+        return self.of_kinds(k for _, _, p in entries for _, ks in self.parameter_attributes(p) for k in ks)
+
+    def refusing(self, service):
+        """(the frame a service refuses the request by, the frame it names a thing by), None without them both."""
+        mine = self.acting(self.services if service is None else [service], self.responds)
+        refuse = next((f for f in mine if f.verb == "refuse" and f.object == REQUEST), None)
+        name = next((f for f in mine if f.verb == "name" and f.object == "thing"), None)
+        return (refuse, name) if refuse and name and REASON in self.vocab.kinds else None
+
+    def nameable(self, service, frames):
+        """What a refusal may name beside its reason: a thing, an actor, or a parameter of the request refused."""
+        if not self.refusing(service):
+            return []
+        named = set(spec_rgl_ops.parameter_nps(self.vocab)) & set(self.parameters(frames))
+        return [t for t in self.objects(self.refusing(service)[1:]) if t != REASON] + sorted(named)

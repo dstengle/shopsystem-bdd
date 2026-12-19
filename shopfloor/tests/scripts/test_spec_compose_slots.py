@@ -1,5 +1,6 @@
-"""spec_compose_slots: the slots of a line form (i1743) beyond composition's scenarios, over test_spec_compose's context:
-what each slot an element is in narrows the slots after it to, when a slot is required, and that a slot listed accepts
+"""spec_compose_slots: the slots of a line form (i1743, i1745) beyond composition's scenarios, over
+test_spec_compose's contexts: what each slot an element is in narrows the slots after it to, when a slot is
+required, and that a slot listed accepts
 what `spec compose` names when it refuses it."""
 import json
 
@@ -7,7 +8,7 @@ import pytest
 import spec_compose
 import spec_compose_slots
 from plumbing.shop_refused import Refused
-from test_spec_compose import FORM, root  # noqa: F401
+from test_spec_compose import FORM, root, wide  # noqa: F401
 
 VALUES = ["`high`", "`idea`", "`low`"]
 
@@ -63,6 +64,52 @@ def test_a_slot_is_listed_with_what_its_refusal_names(root, slots):  # noqa: F81
     got = listed(root, form)[slot]
     assert got.accepts == elements
     assert slot in form or got.necessity == "required"
+
+
+@pytest.mark.parametrize("form, slot, accepts, necessity", [
+    ({}, "parameter", ["draft", "heading", "note", "size"], "optional"),
+    ({}, "parameter value", [], "optional"),                        # nothing until the parameter is held
+    ({"trigger verb": "rest"}, "parameter", [], "optional"),
+    ({"parameter value": "wide"}, "parameter", ["draft", "heading", "note", "size"], "required"),
+    ({"parameter": "size"}, "parameter value", ["`narrow`", "`wide`"], "optional"),
+    ({"parameter": "note"}, "parameter value", ["note"], "required"),
+    ({"parameter": "heading"}, "parameter owner", ["roadmap"], "optional"),
+    ({"parameter": "heading", "parameter value": "x"}, "parameter owner", [], "optional"),
+    ({"response object": "note"}, "response owner", ["bug", "item"], "optional"),
+    ({}, "response owner", [], "optional"),
+    ({}, "response negation", ["not"], "optional"),
+    ({}, "setting thing", ["bug", "item", "response"], "optional"),
+    ({}, "setting value", [], "optional"),                          # nothing until the thing is held
+    ({"setting thing": "item"}, "setting value", VALUES, "required"),
+    ({"setting thing": "item", "setting value": "low"}, "setting attribute", ["status", "value"], "required"),
+    ({"setting thing": "item"}, "response verb", [], "optional"),
+    ({"second object": "roadmap", "second verb": "show"}, "second verb", None, "required"),
+    ({"second verb": "show"}, "second object", ["roadmap"], "required"),
+    ({}, "second verb", None, "optional"),
+    ({}, "refusal reason", [spec_compose.ANY], "optional"),
+    ({"refusal reason": "no items"}, "refusal object", None, "required"),
+    ({"refusal object": "item"}, "refusal reason", [spec_compose.ANY], "required"),
+    ({"refusal object": "item"}, "refusal owner", ["roadmap"], "optional"),
+    ({"refusal object": "item"}, "response verb", [], "optional"),
+    ({"refusal object": "item"}, "second verb", [], "optional"),
+])
+def test_a_wider_slot_is_listed(wide, form, slot, accepts, necessity):  # noqa: F811
+    got = listed(wide, form)[slot]
+    assert got.necessity == necessity
+    assert got.accepts == accepts if accepts is not None else got.accepts
+
+
+@pytest.mark.parametrize("slots", [
+    {"response owner": "note"}, {"parameter": "tier"}, {"parameter value": "wide"}, {"parameter": "note"},
+    {"parameter": "size", "parameter value": "tall"}, {"parameter": "heading", "parameter owner": "item"},
+    {"parameter": "heading", "parameter value": "x", "parameter owner": "roadmap"}, {"response negation": "never"},
+    {"setting thing": "item", "setting value": "idea"}, {"second verb": "show"}, {"second object": "item"},
+    {"response verb": None, "response object": None, "setting thing": "item", "setting value": "low"},
+    {"refusal object": "item", "refusal reason": "x"},
+    {"response verb": None, "response object": None, "refusal object": "item"},
+    {"response verb": None, "response object": None, "refusal reason": "x"}])
+def test_a_wider_slot_is_listed_with_what_its_refusal_names(wide, slots):  # noqa: F811
+    test_a_slot_is_listed_with_what_its_refusal_names(wide, slots)
 
 
 def test_a_text_that_is_no_line_form_is_refused(root):  # noqa: F811
