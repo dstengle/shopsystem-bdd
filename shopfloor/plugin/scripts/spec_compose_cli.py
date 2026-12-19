@@ -1,4 +1,4 @@
-"""`spec compose <line form>` (composition r1-r3, r6-r12):the requirement spec_compose makes of a line form, then its logical
+"""`spec compose <line form>` (composition r1-r3, r6-r12): the requirement spec_compose makes of a line form, then its logical
 form, the two and its tree the content of a `returned` response (the envelope under `--json`); and `spec slots <line
 form>` (r4, r5): each form slot spec_compose_slots lists, with its necessity and what it accepts. Both modules, which
 read the grammar, are imported by the commands alone, so that `spec` builds its parser without them."""

@@ -1,5 +1,6 @@
 """spec_compose_slots: the slots of a line form (i1743, i1745) beyond composition's scenarios, over
-test_spec_compose's contexts: what each slot an element is in narrows the slots after it to, when a slot is required, and that a slot listed accepts
+test_spec_compose's contexts: what each slot an element is in narrows the slots after it to, when a slot is
+required, and that a slot listed accepts
 what `spec compose` names when it refuses it."""
 import json
 
