@@ -189,7 +189,7 @@ two responses or two acts of one doer
 - Since: b240
 - Form: <response>, and <response>; <act> and <act>
 - Functions: `AndResp|k_\w+_AndAct`
-- Cited by: consistency#r67
+- Cited by: composition#r7, consistency#r67
 - Example and its reading:
 
 ```construct
@@ -248,7 +248,7 @@ a response that forbids its act
 - Since: b240
 - Form: <doer> shall not <act>
 - Functions: `k_\w+_Act_k_\w+|PNeg`
-- Cited by: no line
+- Cited by: composition#r6
 - Example and its reading:
 
 ```construct
@@ -1095,7 +1095,7 @@ a request with its parameters, given after "with" and absent after "without", in
 - Since: 0.38.0
 - Form: <actor> <operation verb> <np> with the <parameter> <value> and without a <parameter>
 - Functions: `q_\w+|o_\w+|k_\w+_Request|p_\w+_NP`
-- Cited by: parsing#r24
+- Cited by: composition#r9, parsing#r24
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1282,7 +1282,7 @@ a noun of another by a relation row
 - Since: b240
 - Form: <noun> of|in <np>
 - Functions: `r\d+_\w+_Mod`
-- Cited by: consistency#r30, parsing#r58, scenarios#r28, scenarios#r30, scenarios#r41, scenarios#r42, scenarios#r43, scenarios#r45
+- Cited by: composition#r8, consistency#r30, parsing#r58, scenarios#r28, scenarios#r30, scenarios#r41, scenarios#r42, scenarios#r43, scenarios#r45
 - Example and its reading:
 
 ```construct
@@ -1531,7 +1531,7 @@ a doer gives an attribute a value
 - Since: b240
 - Form: set the <attribute> of <np> to <value>
 - Functions: `t_[a-z0-9_]+_\d+_Set`
-- Cited by: checking#r112
+- Cited by: checking#r112, composition#r12
 - Example and its reading:
 
 ```construct

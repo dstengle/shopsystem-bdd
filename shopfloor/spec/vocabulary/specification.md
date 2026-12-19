@@ -610,3 +610,9 @@ module: specification
 - **optional** (adjective) → value form slot.necessity optional. A line form may leave the form slot without an element, as its condition slot.
 - **required** (adjective) → value form slot.necessity required. A line form holds an element in the form slot for the line form to be composed.
 - **admit** (verb, state) → relation element.admits. An element held by a form slot of a line form narrows what another form slot of the line form may hold to the element: a verb admits each object its frame takes, an attribute each of its values, a thing each of its attributes and states. Forms: admits, admitted. Frame: <element> admits <element>.
+- **refusal slot** (noun) → object refusal slot. The form slot of a line form that makes its requirement an If line whose service refuses the request and names a thing and the reason: the If condition and the thing the refusal names. Plural: refusal slots.
+- **setting slot** (noun) → object setting slot. The form slot of a line form that gives an act of its response that sets an attribute of a thing to a value: the attribute and the value. Plural: setting slots.
+- **negation slot** (noun) → object negation slot. The form slot of a line form that makes the act of its response a negated act, one its service shall not do. Plural: negation slots.
+- **second act slot** (noun) → object second act slot. The form slot of a line form that gives a second act of its response, joined to the first by and: its verb and its object. Plural: second act slots.
+- **owner slot** (noun) → object owner slot. The form slot of a line form that gives the thing another slot's thing is of, so that the other slot reads the T of X. Plural: owner slots.
+- **parameter slot** (noun) → object parameter slot. The form slot of a line form that gives a parameter of the request of its trigger and the value of the parameter, a value or the T of X. Plural: parameter slots.
