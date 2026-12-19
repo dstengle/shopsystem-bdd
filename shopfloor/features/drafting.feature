@@ -1577,3 +1577,71 @@ Feature: Drafting
     When the person removes the operation o1 from the item i1
     Then the item i1 does not hold the operation o1
     And the drafting service does not keep the operation o1
+
+  @g151 @r151
+  Scenario: A line form drafted into an item is kept as the requirement it composes, never as the form
+    Given an item i1
+    And a line form l1
+    When the person drafts the item i1 with the line form l1
+    Then the line form l1 has the tree t1
+    And the drafting service keeps the requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 has the tree t1
+    And the drafting service does not keep the line form l1
+
+  @g152 @r152
+  Scenario: A requirement of an item reworded from a line form is kept as the requirement it composes, never as the form
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a line form l1
+    And a requirement r2
+    And a tree t1
+    When the person rewords the requirement r1 with the line form l1
+    Then the line form l1 has the tree t1
+    And the drafting service keeps the requirement r2
+    And the item i1 holds the requirement r2
+    And the requirement r2 has the tree t1
+    And the drafting service does not keep the line form l1
+
+  @g153 @r153
+  Scenario: A line form drafted into an item with a slot that holds nothing the slot accepts is refused as its composition is
+    Given a form slot f1
+    And a line form l1
+    And the line form l1 has the form slot f1
+    And the form slot f1 accepts no element in the form slot f1
+    And an item i1
+    And an element e1
+    And the form slot f1 accepts the element e1
+    And an element e2
+    And the form slot f1 accepts the element e2
+    And an element e3
+    And the form slot f1 does not accept the element e3
+    When the person drafts the item i1 with the line form l1
+    Then the drafting service refuses this request
+    And the drafting service names the form slot f1
+    And the drafting service names the element e1
+    And the drafting service names the element e2
+    And the drafting service does not name the element e3
+
+  @g154 @r154
+  Scenario: A requirement reworded from a line form with a slot that holds nothing the slot accepts is refused as its composition is
+    Given a form slot f1
+    And a line form l1
+    And the line form l1 has the form slot f1
+    And the form slot f1 accepts no element in the form slot f1
+    And a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And an element e1
+    And the form slot f1 accepts the element e1
+    And an element e2
+    And the form slot f1 accepts the element e2
+    And an element e3
+    And the form slot f1 does not accept the element e3
+    When the person rewords the requirement r1 with the line form l1
+    Then the drafting service refuses this request
+    And the drafting service names the form slot f1
+    And the drafting service names the element e1
+    And the drafting service names the element e2
+    And the drafting service does not name the element e3

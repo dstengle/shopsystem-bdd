@@ -39,3 +39,56 @@ Feature: Composition
     And the specification service names the element e1
     And the specification service names the element e2
     And the specification service does not name the element e3
+
+  @g4 @r4
+  Scenario: The form slots of a line form are returned, each with whether it is optional and every element it accepts
+    Given a line form l1
+    And a form slot f1
+    And the line form l1 has the form slot f1
+    And a form slot f2
+    And the line form l1 has the form slot f2
+    And a form slot f3
+    And the line form l1 does not have the form slot f3
+    And a form slot f4
+    And the line form l1 has the form slot f4
+    And a form slot f5
+    And the line form l1 has the form slot f5
+    And an element e1
+    And a form slot f6
+    And the line form l1 has the form slot f6
+    And the form slot f6 accepts the element e1
+    And an element e2
+    And a form slot f7
+    And the line form l1 has the form slot f7
+    And the form slot f7 accepts the element e2
+    And an element e3
+    And a form slot f8
+    And the line form l1 has the form slot f8
+    And the form slot f8 does not accept the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the form slot f1
+    And the specification service returns the form slot f2
+    And the specification service does not return the form slot f3
+    And the specification service returns the necessity of the form slot f4
+    And the specification service returns the necessity of the form slot f5
+    And the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
+
+  @g5 @r5
+  Scenario: A form slot that a line form already fills narrows what the other form slots are returned to accept
+    Given a form slot f1
+    And a line form l1
+    And the line form l1 has the form slot f1
+    And an element e1
+    And the form slot f1 holds the element e1
+    And an element e2
+    And the element e1 admits the element e2
+    And an element e3
+    And the element e1 admits the element e3
+    And an element e4
+    And the element e1 does not admit the element e4
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the element e2
+    And the specification service returns the element e3
+    And the specification service does not return the element e4
