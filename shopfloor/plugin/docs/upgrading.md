@@ -61,6 +61,17 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.83 to 0.84
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**Lines are written as line forms first (0.84.0).** Shaping now writes each requirement line as a JSON line form checked with `shop spec compose` (`shop spec slots` lists the slots and what each accepts) and given to `shop work line`; a sentence checked with `shop spec parse` is the fallback for what a form cannot yet say (durations, defaults, order, formats, counts, givens).
+
+**A session merges a batch's clean pull request itself (0.84.0).** building-a-batch step 7 no longer waits for the person to merge: on a clean review the session merges, then runs `shop work batch merged`; a batch that changes a page has its browser look first.
+
+**Slice and goal runs are involved by default (0.84.0).** `shop spec mark slice` and `shop spec pursue` with no `--mode` run `involved`, putting each slice's entry use case to the person; give `--mode delegated` for the old behaviour.
+
 ## From 0.82 to 0.83
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

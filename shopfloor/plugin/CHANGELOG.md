@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.84 | [0.84.0](#0840-requirement-lines-written-as-forms-of-typed-slots-a-work-page-of-three-columns-and-faster-batches) |
 | 0.83 | [0.83.1](#0831-a-tasks-spec-violation-sent-back-to-its-implementer-and-an-item-not-readied-while-its-laid-spec-violates-a-rule) · [0.83.0](#0830-a-jobs-goal-run-a-slice-checked-end-to-end-before-it-closes-and-rework-slices-declared-when-a-decision-is-superseded) |
 | 0.82 | [0.82.0](#0820-a-contexts-run-asks-its-upstream-contexts-for-what-it-needs-builds-against-what-they-accept-and-integrates-once-they-deliver) |
 | 0.81 | [0.81.0](#0810-slices-of-a-job-run-through-transactions-to-the-context-that-builds-them-the-product-kept-at-the-shops-top-level-and-the-work-structure-drawn-from-the-spec) |
@@ -67,6 +68,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 
 - `shop work ready` no longer refuses an item for a `v_graph_unbound` violation of its laid specification, an operation a graph member line requests with no node binding: the binding is the graph adapter contract's, which only the batch writes, and the batch's finish check still refuses a node its implementer leaves unbound; every other violation is still refused, naming the rule and the violation detail (items r176 retiring r175, i1713).
 - `work converse --message <text> --handoff <text>` takes a message of a conversation with the shop forward: the shop's conversation graph runs on it, its node the new `shop-agent` answering it in the shop's repository, and the command returns the conversation answer, or fails naming the message, so messaging's shop agent port can hand a message to the shop in place of running Claude Code itself (i1711).
