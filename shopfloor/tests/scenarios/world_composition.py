@@ -25,7 +25,9 @@ of each). In g33 the thing slot t1 is the condition thing, which holds the item 
 and not the roadmap's pace. In g34 the comparison slot c1 compares the size of an item with another's; in g35 the order
 slot o1 orders every item returned by its status. In g37 the response object holds the item m1, whose order takes its
 status and its size and not the roadmap's pace; in g38 the condition thing holds it, which admits its own status and
-`ready` and not the pace `quick`."""
+`ready` and not the pace `quick`. In g40 to g42 and g36 a condition is a relation alone, the form with no value for it; in
+g36 and g42 it is the second, beside one of the item's status. In g43 and g39 the determiner slot d1 is the condition
+container's, which holds the epic: in g43 it holds `no`, and in g39 it is listed accepting it."""
 import sys
 
 import spec_modules
@@ -112,7 +114,15 @@ FORMS = {"g1": FORM,
          "g35": {**FORM, "response object": "item", "response object determiner": "every",
                  "response object order attribute": "status", "response object order direction": "descending"},
          "g37": {"response object": "item"},
-         "g38": {"condition thing": "item"}}
+         "g38": {"condition thing": "item"},
+         "g40": {"condition thing": "epic", "condition member": "item", **FORM},
+         "g41": {"condition thing": "item", "condition container": "epic", **FORM},
+         "g36": {"condition thing": "item", "condition value": "ready",
+                 "second condition thing": "epic", "second condition member": "item", **FORM},
+         "g42": {"condition thing": "item", "condition value": "ready",
+                 "second condition thing": "item", "second condition container": "epic", **FORM},
+         "g43": {"condition thing": "item", "condition container": "epic", "condition container determiner": "no", **FORM},
+         "g39": {"condition thing": "item", "condition container": "epic"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
@@ -141,12 +151,17 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
          "g31": "While no item is in an epic, w" + LINE,
          "g32": "When the person shows a roadmap whose pace is `quick`, the epics service shall return the roadmap.",
          "g34": "While the size of an item is after the size of another item, w" + LINE,
-         "g35": SHOWN + "return every item, ordered by status, in descending order."}
-CONSTRUCT = {"g31": "no-noun", "g32": "rc-whose", "g34": "value-compare", "g35": "order-by-every"}     # of the slot
+         "g35": SHOWN + "return every item, ordered by status, in descending order.",
+         "g40": "While an epic holds an item, w" + LINE, "g41": "While an item is in an epic, w" + LINE,
+         "g36": "While the status of an item is `ready` and an epic holds the item, w" + LINE,
+         "g42": "While the status of an item is `ready` and the item is in an epic, w" + LINE,
+         "g43": "While an item is in no epic, w" + LINE}
+CONSTRUCT = {"g31": "no-noun", "g32": "rc-whose", "g34": "value-compare", "g35": "order-by-every",
+             "g43": "no-noun"}     # of the slot
 COMPARED = r"\(t_size_\d+_CmpT "     # value-compare as g34's line uses it, the two sizes of one entry
 SLOTTED = {"g31": (" determiner",), "g32": (" whose attribute", " whose value"),      # the names of the group's slot
            "g34": ("condition thing", "condition attribute", " comparison", " compared thing"),
-           "g35": (" order attribute", " order direction")}
+           "g35": (" order attribute", " order direction"), "g43": (" determiner",)}
 PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # request-params as each group's line uses it
               "g18": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P2 ",
               "g19": r"_Request \(.*\(q_\w+ .*\(o_\w+_Without \(o_\w+_A1 "}
@@ -173,7 +188,8 @@ LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigge
           "g37": {"o1": "response object order attribute", "e1": ("response object order attribute", "status"),
                   "e2": ("response object order attribute", "size"), "e3": ("response object order attribute", "pace")},
           "g38": {"c2": "condition comparison", "e1": ("condition attribute", "status"),
-                  "e2": ("condition value", "`ready`"), "e3": "`quick`"}}
+                  "e2": ("condition value", "`ready`"), "e3": "`quick`"},
+          "g39": {"d1": ("condition container determiner", "no")}}
 
 
 def build(repo):
