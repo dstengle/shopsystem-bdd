@@ -1072,7 +1072,7 @@ a verb that takes nothing after it (the request pack's start)
 - Since: 0.38.0
 - Form: <np> <verb>
 - Functions: `frame:intransitive`
-- Cited by: no line
+- Cited by: composition#r47
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
