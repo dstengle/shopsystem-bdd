@@ -74,8 +74,8 @@ def sized(tmp_path_factory):
     (when("after", thing="bug", compared_thing="item", attribute="value"),
      "the value of a bug is after the value of an item, | the item."),
     ({**when("after", compared_thing="epic"), "condition_owner": "roadmap", "response_object": "epic"},
-     "the size of the item of a roadmap is after the size of an epic, when the person shows the roadmap, the epics "
-     "service shall return the epic."),
+     ("the size of the item of a roadmap is after the size of an epic, when the person shows the roadmap, the epics "
+      "service shall return the epic.")),
     ({**IDEA, **{"second_" + k: v for k, v in when("after", compared_thing="item", attribute="size").items()},
       "second_condition_thing_determiner": "another"},
      "the status of an item is `idea` and the size of another item is after the size of the item, | the item."),
