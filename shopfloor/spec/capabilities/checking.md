@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226]
-unbuilt: []
+unbuilt: [r232, r233]
 ---
 
 # Checking
@@ -693,6 +693,12 @@ the domain model `spec/modules/specification.md` holds:
     relations: holds → conversation (many)
     relations: holds → conversation (many)
 ```
+
+### [g232] A capability whose requirements no group has passes the check
+- [r232] While a capability has a requirement and no requirement group has the requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.
+
+### [g233] A capability holding both a requirement a group has and one no group has is refused by the check, named
+- [r233] While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

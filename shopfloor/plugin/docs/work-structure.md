@@ -603,6 +603,7 @@ stateDiagram-v2
 | requirement group | The requirements of a capability that together make one scenario, named `<capability>#g<n>`, with a title. |
 | requirement id | The id `<capability>#r<n>` of a requirement. |
 | requirement tag | A tag `@r<n>` of a scenario, which names a requirement of its group. |
+| requirement title | The title of a requirement that no requirement group has, written in its own heading `### [r<n>] <title>`, which the scenario generated from the requirement takes as its scenario title. |
 | resolution | The requirement id and version of each accepted line, under a request's `## Resolution`. |
 | response | The part of a requirement after shall: what its agent does. |
 | response request | The request of an operation that a requirement's response makes, said with the verb that names the operation with or without its parameters, as "the batches service shall finish the task", which a requirement that uses `response-request` says and its logical form keeps as `request(e, O, subject: D, object: x)`. |

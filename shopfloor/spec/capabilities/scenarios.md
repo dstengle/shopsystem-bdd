@@ -8,6 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2]
+unbuilt: [r59, r60]
 ---
 
 # Scenarios
@@ -337,4 +338,10 @@ the feature file `features/shelf.feature` holds:
 
 ### [g58] generation writes a scenario of a group whose always line holds every thing of a thing
 - [r58] While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
+
+### [g59] A requirement no group has is generated as a scenario tagged with its id and titled with its own title
+- [r59] While a capability has a requirement and no requirement group has the requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.
+
+### [g60] A capability holding both a requirement a group has and one no group has is refused by generation, named
+- [r60] While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person generates the feature of the capability, then the scenarios service shall refuse the request and name the capability.
 

@@ -2158,3 +2158,28 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the relation row r1
+
+  @g232 @r232
+  Scenario: A capability whose requirements no group has passes the check
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And no thing violates a rule
+    When the person validates this specification
+    Then the specification service returns `0 violations`
+    And the specification service completes this request
+
+  @g233 @r233
+  Scenario: A capability holding both a requirement a group has and one no group has is refused by the check, named
+    Given a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And a requirement group r1
+    And the requirement group r1 has the requirement r2
+    And a requirement r3
+    And no requirement group has the requirement r3
+    And the capability c1 has the requirement r3
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the capability c1
