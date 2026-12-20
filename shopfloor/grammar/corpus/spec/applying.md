@@ -907,3 +907,31 @@ shall [x5: service the batches service (constant), x7: service the specification
       in(x3, x8)
     keep(e2, subject: x7, object: x8)
 ```
+
+## r80
+From: i1772 r80.
+
+```reading
+While the domain model holds a model attribute and an item holds a model line that holds a member line that has the model attribute and the member line holds a model value, when the batches service applies the item to a specification, the specification service shall keep only one member line that has the model attribute in the domain model, keep every model value of the model attribute and keep the model attribute that has the model value.
+shall [x1: domain model "the domain model of this bounded context" (indexical), x7: service the batches service (constant), x9: service the specification service (constant)]
+  while [x2: model attribute, x3: item, x4: model line, x5: member line, x6: model value]
+    in(x2, x1)
+    of(x2, x5)
+    in(x5, x4)
+    in(x4, x3)
+    in(x6, x5)
+  when [x8: specification]
+    request(e1, specification.apply, subject: x7, object: x3, to: x8)
+  response
+    only [x10: member line]
+      in(x2, x1)
+      of(x2, x10)
+      scope
+        keep(e2, subject: x9, object: x10)
+    every [x11: model value]
+      of(x11, x2)
+      scope
+        keep(e3, subject: x9, object: x11)
+    of(x6, x2)
+    keep(e4, subject: x9, object: x2)
+```
