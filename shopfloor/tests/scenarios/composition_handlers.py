@@ -1,9 +1,9 @@
-"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751), each a `work_queue_world.local` that takes
-only a step of that feature. The world is the smallest context importing the request pack whose words the line forms
-use: the module `tickets` with an item whose status and size have values, an epic whose title has none, the
+"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755), each a `work_queue_world.local`
+that takes only a step of that feature. The world is the smallest context importing the request pack whose words the
+line forms use: the module `tickets` with an item whose status and size have values, an epic whose title has none, the
 roadmap, which has epics, and a board (a kind of roadmap), whose pace has values; the epics service, which shows the
-roadmap under a heading and closes it, the desk service, which closes an item and drafts an epic, the driver and the
-person.
+roadmap under a heading and closes it, the desk service, which closes an item, drafts an epic and prunes one, the
+driver, the person, the only one who prunes, and a session, an object that is a kind of agent.
 
 The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`, or
 lists its slots with `spec slots --json`; in g10 it parses, with `spec parse`, the line the form composes. The Thens of
@@ -18,9 +18,11 @@ heading and its scale, and in g19 the missing parameter slot m1 its heading.
 named f3, and no slot accepts the title e3, an attribute with no values. In g5 its condition attribute holds the status
 e1, which admits its own values e2 and e3 and not the size's e4. In g13 and g14 the condition (and the setting) thing
 holds the item m1, which admits its own status and `ready` and not the roadmap's pace `quick`. In g15 the response
-service holds the epics service m1, whose operations are show and close, and draft is the desk's; in g16 the response verb
-also holds its close m1, which takes a roadmap or a board, and the item is the desk's close's: the slots of the trigger and
-of a refusal accept these still, so `absent` names the one slot that may not."""
+service holds the epics service m1, whose operations are show and close, and draft is the desk's; in g16 the response
+verb also holds its close m1, which takes a roadmap or a board, and the item is the desk's close's: the slots of the
+trigger and of a refusal accept these still, so `absent` names the one slot that may not. In g21 the trigger slot t1 is
+the trigger actor, which accepts the session a1; in g22 and g23 it holds it, and the session shows and closes (m1, m2)
+and never prunes (m3)."""
 import json
 import sys
 
@@ -40,7 +42,8 @@ MODEL = ("---\nid: module/example.org/fixture/%s\nkind: module\nimports: []\n---
          "  relations: has → epic (many)\n\n"
          "object board kind of roadmap\n\nservice epics\n  operation show(roadmap, heading, scale)  outcomes: done\n"
          "  operation close(roadmap)  outcomes: done\n\nservice desk\n  operation close(item)  outcomes: done\n"
-         "  operation draft(epic)  outcomes: done\n\n"
+         "  operation draft(epic)  outcomes: done\n  operation prune(epic)  outcomes: done\n\n"
+         "object session kind of agent\n\n"
          "actor the person kind of agent\n\nactor the driver kind of agent\n```\n" % MODULE)
 TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: %s\n---\n\n# The words of %s\n\n"
          "## Terms\n\n"
@@ -57,6 +60,8 @@ TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: 
          "- **close** (verb, action) → operation epics.close. Forms: closes, closed. Frame: <actor> closes <roadmap>.\n"
          "- **close** (verb, action) → operation desk.close. Forms: closes, closed. Frame: <actor> closes <item>.\n"
          "- **draft** (verb, action) → operation desk.draft. Forms: drafts, drafted. Frame: <actor> drafts <epic>.\n"
+         "- **prune** (verb, action) → operation desk.prune. Forms: prunes, pruned. Frame: the person prunes <epic>.\n"
+         "- **session** (noun) → object session. One sitting of an agent. Plural: sessions.\n"
          "- **the desk service** (proper noun) → service desk.\n"
          "- **show** (verb, action) → operation epics.show. Forms: shows, shown. Frame: <actor> shows <roadmap>.\n"
          "- **the epics service** (proper noun) → service epics.\n" % (MODULE, MODULE, MODULE))
@@ -83,7 +88,10 @@ FORMS = {"g1": FORM,
          "g17": {**FORM, "response object": ["roadmap", "epic"]},
          "g18": {**FORM, "parameter": "heading", "parameter value": "This autumn",
                  "second parameter": "scale", "second parameter value": "1:2"},
-         "g19": {**FORM, "missing parameter": "heading"}}
+         "g19": {**FORM, "missing parameter": "heading"},
+         "g21": {},
+         "g22": {**FORM, "trigger actor": "session"},
+         "g23": {"trigger actor": "session"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
@@ -100,7 +108,8 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
          "g17": SHOWN + "return the roadmap and an epic.",
          "g18": "When the person shows a roadmap with the heading `This autumn` and the scale `1:2`, the epics service "
                 "shall return the roadmap.",
-         "g19": "When the person shows a roadmap without a heading, the epics service shall return the roadmap."}
+         "g19": "When the person shows a roadmap without a heading, the epics service shall return the roadmap.",
+         "g22": "When a session shows a roadmap, the epics service shall return the roadmap."}
 PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # request-params as each group's line uses it
               "g18": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P2 ",
               "g19": r"_Request \(.*\(q_\w+ .*\(o_\w+_Without \(o_\w+_A1 "}
@@ -114,7 +123,9 @@ LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigge
           "g14": {"e1": ("setting attribute", "status"), "e2": ("setting value", "`ready`"), "e3": "`quick`"},
           "g15": {"m2": ("response verb", "show"), "m3": ("response verb", "close"), "m4": ("response verb", "draft")},
           "g16": {"m2": ("response object", "roadmap"), "m3": ("response object", "board"),
-                  "m4": ("response object", "item")}}
+                  "m4": ("response object", "item")},
+          "g21": {"t1": "trigger actor", "a1": ("trigger actor", "session")},
+          "g23": {"m1": ("trigger verb", "show"), "m2": ("trigger verb", "close"), "m3": ("trigger verb", "prune")}}
 
 
 def group(step):
@@ -218,7 +229,7 @@ def then_listed(step):
         assert said not in slots and not any(said in s["accepts"] for s in slots.values()), (said, slots)
     elif "the necessity of" in step.text:
         assert slots[said[0]]["necessity"] == said[1], (said, slots)
-    elif name.startswith("f"):
+    elif isinstance(said, str):
         assert said in slots, (said, slots)
     else:
         assert said[1] in slots[said[0]]["accepts"], (said, slots)

@@ -1,4 +1,4 @@
-"""The form slots of a line form (composition r4, r5, r13-r16): each slot of spec_compose's `SLOTS`, in the line's
+"""The form slots of a line form (composition r4, r5, r13-r16, r21, r23): each slot of spec_compose's `SLOTS`, in the line's
 order, with its necessity and every element it accepts, off the facts spec_compose's Builder composes by, so that a slot
 is listed with the elements a refusal of it names, but for another service's verb in a response.
 
@@ -114,9 +114,9 @@ class _Lister(spec_compose.Builder):
 
     def trigger_slots(self):
         """(the slots of the trigger and its parameters, the frames they leave)."""
-        actor = self.held(TRIGGER[0], self.actors)
-        acts, frames = self.act_slots(TRIGGER[1:], self.actors if actor is None else [actor], self.triggers)
-        return [_slot(TRIGGER[0], self.actors, True), *acts, *self.parameter_slots(frames)], frames
+        actor = self.held(TRIGGER[0], self.agents)
+        acts, frames = self.act_slots(TRIGGER[1:], self.agents if actor is None else [actor], self.triggers)
+        return [_slot(TRIGGER[0], self.agents, True), *acts, *self.parameter_slots(frames)], frames
 
     def parameter_slots(self, frames):
         listed, named = [], []
