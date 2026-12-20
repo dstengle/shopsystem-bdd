@@ -265,6 +265,9 @@ stateDiagram-v2
 | compiled grammar | The PGF file a context's grammar compiles to from its sources. |
 | compiled graph | The file the langgraph target writes from the graph of `batches.run`, read from the specification at the base revision of a batch, which the graph runner runs to take the batch through that graph. |
 | compiler | What the specification service compiles the parsed requirement lines of a specification with, which has a compile target for each output it writes from them. |
+| condition container slot | The form slot of a line form that makes its condition a relation between two things read from the member's side: the thing that holds the condition's thing, as an epic in 'an item is in an epic'. |
+| condition member slot | The form slot of a line form that makes its condition a relation between two things read from the container's side: the thing the condition's thing holds, as an item in 'an epic holds an item'. |
+| condition negation slot | The form slot of a line form that makes the condition of its requirement a negated condition, one that does not hold. |
 | condition slot | The form slot of a line form that gives the While condition of its requirement: a thing and a value of one of its attributes, or a thing and a state the domain model names. |
 | consequence | A response that a requirement obliges: a Then of its scenario. |
 | Consequences |  |
@@ -637,6 +640,7 @@ stateDiagram-v2
 | search result | A link on the page of a search that the person follows to open an artifact that the search phrase matches. |
 | search text | The text `features list` is given with its `--title` option, which the scenario titles it prints contain. |
 | second act slot | The form slot of a line form that gives a second act of its response, joined to the first by and: its verb and its object. |
+| second condition slot | The form slot of a line form that gives a second condition of its requirement, joined to the first by and: its thing and its attribute and value or its state, named as the first condition's are. |
 | second object slot | The form slot of a line form that gives the thing the verb of its trigger or of its response takes after a fixed word of the verb's frame, the trigger second object or the response second object, offered only for a verb whose frame takes one. |
 | section | A part of a file under a `##` heading. |
 | sense | One entry of a term that has several entries, with its frames. |

@@ -92,3 +92,18 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g25] A verb a form slot holds narrows the second object to the recipients its frames take after a fixed word
 - [r25] While a form slot of a line form holds a model operation, when the person lists the form slots of the line form, the specification service shall return every recipient that the model operation admits.
 
+### [g26] A line form with a second condition slot is composed to a requirement whose conditions are joined by and
+- [r26] When the person composes a line form that has a second condition slot, the specification service shall return a requirement that uses `and-condition`.
+
+### [g27] A line form with a condition negation slot is composed to a requirement whose condition is negated
+- [r27] When the person composes a line form that has a condition negation slot, the specification service shall return a requirement that uses `not-condition`.
+
+### [g28] A line form with a condition member slot is composed to a requirement whose condition's thing holds another
+- [r28] When the person composes a line form that has a condition member slot, the specification service shall return a requirement that uses `holds-relation`.
+
+### [g29] A line form with a condition container slot is composed to a requirement whose condition's thing is in another
+- [r29] When the person composes a line form that has a condition container slot, the specification service shall return a requirement that uses `is-in`.
+
+### [g30] A thing a second condition slot holds narrows the second condition's attribute, value and state to that thing's
+- [r30] While a second condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
+
