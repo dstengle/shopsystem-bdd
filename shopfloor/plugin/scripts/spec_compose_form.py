@@ -71,12 +71,16 @@ VALUES = (CONDITION[5], SECOND_CONDITION[5])
 SEVERAL = (*VALUES, MISSING, RESPONSE[2], SECOND[1], REFUSAL[0], *BESIDE)
 
 
-def refuse(slot, held, accepted):
-    accepted = ordered(accepted)
+def refuse(slot, held, accepted, instead=None):
+    """Refused, naming the slot and what it accepts, and the slot `instead` that what it holds goes in, if given, with
+    why: (slot, why)."""
+    accepted, (other, why) = ordered(accepted), instead or (None, None)
     holds = 'holds "%s", which it does not accept' % held if held and held.strip() else "holds nothing"
-    raise Refused("the form slot %s %s; it accepts: %s" % (slot, holds, ", ".join(accepted) or "nothing"),
+    raise Refused("the form slot %s %s; it accepts: %s%s" % (slot, holds, ", ".join(accepted) or "nothing",
+                                                             "; %s the form slot %s" % (why, other) if other else ""),
                   reason="form slot holding no element it accepts",
-                  names=["form slot:" + slot] + ["element:" + a for a in accepted])
+                  names=["form slot:" + slot] + ["element:" + a for a in accepted]
+                  + (["form slot:" + other] if other else []))
 
 
 def _text(slot, held):

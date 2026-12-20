@@ -169,6 +169,21 @@ def then_refused(step):
         assert step.term in ("refuse", "refuses"), step.text
 
 
+def then_refused_beside_setting(step):
+    """The refusal of a response verb beside a setting (g50): of that slot, naming the second act's verb slot too."""
+    if group(step) != "g50":
+        return False
+    errors = response(step, "refused")["errors"]
+    assert len(errors) == 1, errors
+    named, said = errors[0]["names"], step.context[STATE].stderr
+    name = step.names[-1] if step.names else ""
+    if name == "s2":
+        assert "form slot:" + C.BESIDE_SETTING[name] in named and C.BESIDE_SETTING[name] in said, (named, said)
+    else:
+        assert step.term in ("refuse", "refuses"), step.text
+        assert named[0] == "form slot:" + C.BESIDE_SETTING["r1"], named
+
+
 for _template in ("GivenK", "GivenDoes", "GivenDoesNot", "GivenNo", "GivenK_A"):
     W.local(_template)(given)
 W.local("WhenRuns")(runs)
@@ -178,6 +193,8 @@ for _template in ("ThenPrints", "ThenPrintsNot", "ThenDoes", "ThenDoesNot", "The
     W.local(_template)(then_listed)
 for _template in ("ThenDoes", "ThenDoesNot", "ThenExitsErr", "ThenPrintsNot"):
     W.local(_template)(then_refused)
+for _template in ("ThenDoes", "ThenExitsErr"):
+    W.local(_template)(then_refused_beside_setting)
 
 
 def untaken(step):

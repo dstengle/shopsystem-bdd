@@ -31,7 +31,8 @@ container's, which holds the epic: in g43 it holds `no`, and in g39 it is listed
 object slot s1 is the trigger's, the roadmap an item is joined to: `different` from the one the condition names, or
 picked out by its pace, the pace it admits and not the item's `ready`. In g47 the trigger verb holds the request pack's
 start, which names no operation; in g48 the trigger actor holds the session e1, which starts (i1) and pauses (i2),
-and never retires (i3), as the person alone does: the last two are of the context's own pack `sittings` (`PACK`)."""
+and never retires (i3), as the person alone does: the last two are of the context's own pack `sittings` (`PACK`).
+In g50 the setting thing s1 holds the item e1, and the response verb r1 the epics' close m1 (`BESIDE_SETTING`)."""
 import sys
 
 import spec_modules
@@ -139,8 +140,10 @@ FORMS = {"g1": FORM,
          "g46": {"trigger verb": "join", "trigger object": "item", "trigger second object": "roadmap"},
          "g47": {**ASKED, "trigger actor": "session", "trigger verb": "start", "trigger object": None,
                  "response verb": "return", "response object": "roadmap"},
-         "g48": {"trigger actor": "session"}}
-LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
+         "g48": {"trigger actor": "session"},
+         "g50": {**ASKED, "response verb": "close", "response object": "roadmap",
+                 "setting thing": "item", "setting attribute": "status", "setting value": "ready"}}
+LINE= "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
          "g6": SHOWN + "not return the roadmap.",
@@ -191,6 +194,7 @@ PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # re
 REFUSAL = {"g11": ("refuse(", "name(", "roadmap not drawn"), "g20": ("refuse(", "name(")}
 RECIPIENT = r"(?s)x2: item, x3: roadmap.*request\(e1, epics\.join, subject: x1, object: x2, to: x3\)"
 SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
+BESIDE_SETTING = {"r1": "response verb", "s2": "second verb"}     # g50's slots: the one refused, the one its act goes in
 LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigger value",
                  "f4": ("condition value", "optional"), "f5": ("trigger verb", "required"),
                  "e1": ("trigger actor", "the driver"), "e2": ("trigger object", "board"), "e3": "title"},
