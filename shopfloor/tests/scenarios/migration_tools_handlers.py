@@ -111,7 +111,7 @@ def ours(step):
     here = step.context.get("repository release", "")
     last = here if releases and re.fullmatch(r"[\d.]+", here) and all(
         _number(r) <= _number(here) for r in releases) else None
-    return plugin(step.context.get("migrate"), last)
+    return plugin(step.context.get("migrate"), last, step.context.get("step of the release"))
 
 
 def _number(version):

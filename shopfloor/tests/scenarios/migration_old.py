@@ -19,17 +19,19 @@ def number(version):
     return tuple(int(p) for p in version.split("."))
 
 
-def plugin(version=None, last=None):
+def plugin(version=None, last=None, now=None):
     """(root, version) of the plugin the scenarios run: a copy of this one's scripts and hooks whose plugin.json says
     `version` (the release of `migrate` a Given gave), made once a version; with none, this one, or, while its
     version is below TARGET, such a copy of TARGET. With `last`, a release, the copy holds no upgrade step after it:
-    the world of a scenario whose every upgrade step is not after a release (upgrades#r67)."""
+    the world of a scenario whose every upgrade step is not after a release (upgrades#r67). With `now`, an upgrade
+    step's name, the copy has that step alone, as one of its own release `version`, whichever release brought it: the
+    world of a scenario whose files are in the forms of the releases since (upgrades#r71 to r77)."""
     data = json.loads(plugin_home.MANIFEST.read_text())
     if version is None:
         if number(data["version"]) >= number(TARGET) and last is None:
             return PLUGIN, data["version"]
         version = data["version"] if last is not None and number(data["version"]) >= number(TARGET) else TARGET
-    if (version, last) not in _copy:
+    if (version, last, now) not in _copy:
         root = pathlib.Path(tempfile.mkdtemp())
         atexit.register(shutil.rmtree, root, True)
         for part in ("scripts", "hooks", "grammar"):     # the grammar a step that parses or checks reads (b851)
@@ -37,17 +39,19 @@ def plugin(version=None, last=None):
         (root / ".claude-plugin").mkdir()
         (root / ".claude-plugin/plugin.json").write_text(json.dumps(dict(data, version=version), indent=2) + "\n")
         if last is not None:
-            steps_up_to(root, last)
-        _copy[(version, last)] = root
-    return _copy[(version, last)], version
+            steps(root, "[s for s in STEPS if number(s[0]) <= number(%r)]" % last)
+        if now is not None:
+            steps(root, "[(%r, *s[1:]) for s in STEPS if s[1] == %r]" % (version, now))
+        _copy[(version, last, now)] = root
+    return _copy[(version, last, now)], version
 
 
-def steps_up_to(root, last):
-    """Cut the copy's upgrade steps to those whose release is not after `last`."""
+def steps(root, value):
+    """Give the copy's upgrade steps the value of the expression `value`."""
     from upgrades import migrate_upgrade
     scripts = root / plugin_home.SCRIPTS.relative_to(PLUGIN)
     module = scripts / pathlib.Path(*migrate_upgrade.__name__.split(".")).with_suffix(".py")
-    module.write_text(module.read_text() + "\nSTEPS = [s for s in STEPS if number(s[0]) <= number(%r)]\n" % last)
+    module.write_text(module.read_text() + "\nSTEPS = %s\n" % value)
 
 
 class Old:
