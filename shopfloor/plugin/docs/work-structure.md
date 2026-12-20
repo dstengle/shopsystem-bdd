@@ -563,6 +563,7 @@ stateDiagram-v2
 | referent | A thing that a noun phrase of a requirement names, which a step of its scenario names by an instance name such as `i1`. |
 | refine item |  |
 | refusal | A response in which a tool refuses a command. |
+| refusal reason slot | The form slot of a line form that gives the reason the refusal of its requirement names, any text that is no word of the vocabulary, which a line form may leave without an element. |
 | refusal slot | The form slot of a line form that makes its requirement an If line whose service refuses the request and names a thing and the reason: the If condition and the thing the refusal names. |
 | refused | The graph run ended at a refusal, with its reason. |
 | refused conclude | A refusal of the request to conclude a review of a batch, counted among the batch's refusals in a row with the reason of its latest refusal, that latest one among them: a conclude done starts the count again. |

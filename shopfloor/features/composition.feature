@@ -261,3 +261,13 @@ Feature: Composition
     When the person composes the line form l1
     Then the specification service returns the requirement r1
     And the requirement r1 uses `request-params`
+
+  @g20 @r20
+  Scenario: A line form with a refusal slot and no refusal reason slot is composed to a requirement that refuses the request and names no reason
+    Given a refusal slot r1
+    And a line form l1
+    And the line form l1 has the refusal slot r1
+    And the line form l1 has no refusal reason slot
+    When the person composes the line form l1
+    Then the specification service returns the requirement r2
+    And the requirement r2 has the refusal r3

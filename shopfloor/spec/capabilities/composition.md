@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r20]
 ---
 
 # Composition
@@ -73,4 +73,7 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g19] A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
 - [r19] When the person composes a line form that has a missing parameter slot, the specification service shall return a requirement that uses `request-params`.
+
+### [g20] A line form with a refusal slot and no refusal reason slot is composed to a requirement that refuses the request and names no reason
+- [r20] When the person composes a line form that has a refusal slot and no refusal reason slot, the specification service shall return a requirement that has a refusal.
 

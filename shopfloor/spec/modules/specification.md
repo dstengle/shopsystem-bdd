@@ -1047,4 +1047,6 @@ object model service kind of element
 object model operation kind of element
 
 object missing parameter slot kind of form slot
+
+object refusal reason slot kind of form slot
 ```

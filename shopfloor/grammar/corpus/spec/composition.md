@@ -313,3 +313,19 @@ shall [x1: agent the person (constant), x4: service the specification service (c
     use(subject: x5, object: x6)
     return(e2, subject: x4, object: x5)
 ```
+
+## r20
+From: i1754 r20.
+
+```reading
+When the person composes a line form that has a refusal slot and no refusal reason slot, the specification service shall return a requirement that has a refusal.
+shall [x1: agent the person (constant), x5: service the specification service (constant)]
+  when [x2: line form, x3: refusal slot]
+    of(x3, x2)
+    not [x4: refusal reason slot]
+      of(x4, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x6: requirement, x7: refusal]
+    of(x7, x6)
+    return(e2, subject: x5, object: x6)
+```
