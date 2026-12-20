@@ -2670,6 +2670,7 @@ requirements = [
   "batches#r518: While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `group of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.",
   "batches#r519: While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and another item in the batch holds the requirement, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r520: While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and the item holds the requirement, if a session finishes the task, then the batches service shall refuse the request and name the requirement, `v_s3` and the `specification violating a rule` reason.",
+  "batches#r521: While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }
