@@ -3,6 +3,7 @@ scenarios of features/pages.feature: the links alone lead from a retired require
 its test; a batch the item was put back from is not the one that brought it; the words of a retired requirement are those
 its capability's file last held, also when the file moved since and another file has its name, and where they are lost the
 page is the capability's and still says what is in its place; and which test modules bind a scenario."""
+import re
 import subprocess
 
 import pages_testing as P
@@ -119,3 +120,49 @@ def test_what_the_lines_of_an_item_write_and_retire():
             "- [r5] also.", "### a model", "- [r6] no."]
     assert spec_requirement_history.written(body) == (
         {"a#r3": ("Three", "- [r3] yes.\n"), "b-c#r5": ("Five", "- [r5] also.\n")}, [("a#r3", "a#r1"), ("b-c#r5", "a#r2")])
+
+
+def ungrouped(shop):
+    """The shop whose item and capability hold each requirement under its own heading, in no group (i1760)."""
+    lay = layout.default(shop)
+    item, kitchen = lay.backlog / "i1.md", lay.capability("kitchen")
+    item.write_text(re.sub(r"#### \[g\d\] (.*)\n- (\[r\d\]) ", r"#### \2 \1\n", item.read_text()))
+    text = kitchen.read_text().partition("### [g2]")[0]
+    kitchen.write_text(text + "### [r2] A drawer opened gives its spoon\n%s\nserves: stir-soup\n" % P.LINE)
+    P.commit(shop)
+
+
+def test_a_requirement_in_no_group_links_the_item_the_batch_and_the_python_files_that_brought_it(shop):
+    without_reasons(shop)
+    ungrouped(shop)
+    assert {"i1", "batch-4", "utensils/spoon.py"} <= set(opens(opened(shop, "kitchen#r2")))
+    gone = opened(shop, "kitchen#r5").artifact      # retired, its words the item's
+    assert (gone.title, gone.text) == ("A drawer is slammed", P.SLAMMED + "\n")
+
+
+def test_the_page_of_an_item_links_its_requirement_in_no_group(shop):
+    ungrouped(shop)
+    page = opened(shop, "i1")
+    assert {"kitchen#r2", "kitchen#r5"} <= set(opens(page))
+    assert '<h4>[<a href="/kitchen%23r2">r2</a>] A drawer opened gives its spoon</h4>' in page.html
+
+
+def test_the_words_of_a_requirement_in_no_group_are_those_the_file_last_held(shop):
+    kitchen = layout.default(shop).capability("kitchen")
+    now = kitchen.read_text()
+    kitchen.write_text(now.partition("### [g2]")[0] + "### [r1] Named alone\nWhen named, the kitchen service shall\n"
+                       "keep the name.\n\n### [r2] Opened\n%s\n" % P.LINE)
+    P.commit(shop)
+    kitchen.write_text(now)
+    P.commit(shop)
+    artifact = opened(shop, "kitchen#r1").artifact
+    assert (artifact.title, artifact.text) == (
+        "Named alone", "When named, the kitchen service shall\nkeep the name.\n")
+
+
+def test_what_the_lines_of_an_item_in_no_group_write():
+    body = ["## Requirements", "### a", "#### [r3] Three", "", "When three, yes.", "```given", "x", "```",
+            "#### [r4] Four", "When four, yes.", "### b", "#### [g5] Five", "- [r5] also."]
+    assert spec_requirement_history.written(body)[0] == {
+        "a#r3": ("Three", "When three, yes.\n"), "a#r4": ("Four", "When four, yes.\n"), "b#r5": ("Five", "- [r5] also.\n")}
+    assert spec_requirement_history.held(body) == {2: "a#r3", 8: "a#r4", 12: "b#r5"}

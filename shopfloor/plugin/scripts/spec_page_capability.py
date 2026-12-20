@@ -13,8 +13,8 @@ import product_store
 import spec_read
 from plumbing.shop_refused import Refused
 from product_layer import name_of
+from spec_read_ungrouped import WRITES
 
-REQUIREMENT = re.compile(r"- \[(r[1-9]\d*)\] ")
 ANCHOR = re.compile(r"<a [^>]*>.*?</a>", re.DOTALL)
 
 
@@ -37,11 +37,11 @@ class Group:
 
 
 def held(body, live):
-    """{the index of a line of a capability's body: the name of the live requirement it writes}; `live`, {its id: the
-    requirement}."""
+    """{the index of a line of a capability's body: the name of the live requirement it writes, in its group or as a
+    heading of its own}; `live`, {its id: the requirement}."""
     start = body.index("## Behaviour") if "## Behaviour" in body else len(body)
     return {at: live[found.group(1)].name for at, line in enumerate(body)
-            if at > start and (found := REQUIREMENT.match(line)) and found.group(1) in live}
+            if at > start and (found := WRITES.match(line)) and found.group(1) in live}
 
 
 def mark(page, requirement):
@@ -93,10 +93,13 @@ def serving(writer, lines):
 
 
 def group(writer, lines, holds):
-    """The requirement group of `lines`, its heading the first; `holds`, the requirement each of them writes."""
-    found = spec_read.GROUP.match(lines[0])
+    """The requirement group of `lines`, its heading the first, or the requirement in no group whose heading that is;
+    `holds`, the requirement each of them writes."""
+    found = spec_read.GROUP.match(lines[0]) or spec_read.ALONE.match(lines[0])
     made = writer.group = Group(list(holds.values()))
     title = writer.inline(found.group(2) if found else lines[0].lstrip("# "))
+    if 0 in holds:      # its heading writes it: its link and its mark are noted here, not at a bullet
+        writer.holds(holds[0], "")
     made.text = writer.blocks([""] + lines[1:], holds)
     writer.group = None
     if made.names:      # a link holds no other: what the title names is linked below it

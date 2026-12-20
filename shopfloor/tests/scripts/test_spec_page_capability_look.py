@@ -101,6 +101,20 @@ def test_the_requirements_of_one_group_each_have_their_link_and_their_mark(shop)
                       page.html) == [("r3", ' <span class="unbuilt">'), ("r4", "")]
 
 
+def test_a_requirement_in_no_group_has_its_link_and_its_mark(shop):
+    path = layout.default(shop).capability("kitchen")
+    path.write_text(path.read_text().partition("### [g2]")[0] + "### [r2] A spoon is given\nWhen asked, the kitchen "
+                    "service shall act on r2.\nserves: stir-soup\n\n### [r3] A drawer is closed\nWhen closed, no.\n")
+    page = opened(shop)
+    assert headings(page)[2:] == [(3, "stir-soup : " + P.JOBS["stir-soup"]), (4, "A spoon is given r2"),
+                                  (3, "Serving no job"), (4, "A drawer is closed r3 not built yet")]
+    assert '<a href="/kitchen%23r2">A spoon is given</a> <small class="id">r2</small>' in page.html
+    assert "<p>When asked, the kitchen service shall act on r2.</p>" in page.html
+    said = page.as_dict()
+    assert [link["for"] for link in said["links"]] == ["kitchen#r2", "kitchen#r3"]
+    assert said["unbuilt_marks"] == [{"for": "kitchen#r3"}]
+
+
 def test_no_heading_of_an_empty_section_is_drawn(shop):
     behaviour(shop, GROUPS[:1], "\n## Terms\n\n```text\n## not a section\n```\n\n## Moved\n\n### Away\n\n## Dropped\n\n")
     page = opened(shop)

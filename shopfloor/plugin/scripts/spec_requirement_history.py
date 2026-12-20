@@ -12,12 +12,13 @@ from backlog_retires import ident_of
 from backlog_section import GROUP, RETIRES
 from plumbing.shop_refused import Refused
 from spec_code_files import git
+from spec_read_ungrouped import WRITES
 
 # the states of an item whose lines are the specification's: the id of a line only proposed may since be another's
 APPLIED = ("in-batch", "delivered")
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 HELD = re.compile(r"- \[(r[1-9]\d*)\] ")
-TAKEN = re.compile(r"^-- \[(r[1-9]\d*)\] ", re.MULTILINE)       # a requirement a commit took out of a file
+TAKEN = re.compile(r"^-(?:- |### )\[(r[1-9]\d*)\] ", re.MULTILINE)      # a requirement a commit took out of a file
 # one form whatever the settings of the person's git are; a merge's own diff is not among them
 LOG = ("-c", "core.quotepath=false", "log", "--topo-order", "-p", "-U0", "-M", "--full-index", "--no-color",
        "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "--format=%x1e")
@@ -40,26 +41,36 @@ def lines_of(body):
             yield at, line, capability
 
 
+def own(body):
+    """(the index of the line that gives it its id, the requirement, the title, its line) of each requirement the
+    `### <capability>` blocks of an item's body write: a `- [r<n>]` bullet, its title the group's, or the line below a
+    `#### [r<n>] <title>` heading of its own (backlog_ungrouped)."""
+    title, alone = "", None     # alone: (the index of its heading, the requirement) whose line is not read yet
+    for at, line, capability in lines_of(body):
+        if group := GROUP.match(line):
+            ident, title = group.group(1), group.group(2).strip()
+            alone = (at, "%s#%s" % (capability, ident)) if capability and ident.startswith("r") else None
+        elif alone and line.strip():
+            yield (*alone, title, line.strip() + "\n")
+            alone = None
+        elif capability and (found := HELD.match(line)):
+            yield at, "%s#%s" % (capability, found.group(1)), title, line.strip() + "\n"
+
+
 def held(body):
-    """{the index of a line: the requirement it writes} of the lines of an item's body: each `- [r<n>]` bullet of a
-    `### <capability>` block."""
-    return {at: "%s#%s" % (capability, written.group(1)) for at, line, capability in lines_of(body)
-            if capability and (written := HELD.match(line))}
+    """{the index of a line: the requirement it gives its id} of the lines of an item's body."""
+    return {at: requirement for at, requirement, _, _ in own(body)}
 
 
 def written(body):
-    """({a requirement the lines of an item's body write: (its group's title, its line)}, [(a requirement, the one it
-    retires)])."""
-    lines, pairs, title = {}, [], ""
+    """({a requirement the lines of an item's body write: (its title or its group's, its line)}, [(a requirement, the
+    one it retires)])."""
+    pairs = []
     for _, line, capability in lines_of(body):
-        if group := GROUP.match(line):
-            title = group.group(2).strip()
-        elif capability and (found := HELD.match(line)):
-            lines["%s#%s" % (capability, found.group(1))] = (title, line.strip() + "\n")
-        elif capability and (found := RETIRES.match(line)):
+        if capability and (found := RETIRES.match(line)):
             pairs += [(ident_of(capability, new), "%s#%s" % (capability, old))
                       for new, old in (pair.split(" ") for pair in found.group(1).split(", "))]
-    return lines, pairs
+    return {requirement: (title, line) for _, requirement, title, line in own(body)}, pairs
 
 
 def requirement_lines(text, at):
@@ -188,9 +199,10 @@ class History:
                 title = ""
                 for number, line in enumerate(text.splitlines(), 1):
                     if line.startswith("### "):
-                        title = re.sub(r"^\[g\d+\] ", "", line[4:].strip())
-                    elif (one := HELD.match(line)) and at.get(one.group(1)) == blob:
-                        read[capability][one.group(1)] = (title, requirement_lines(text, number))
+                        title = re.sub(r"^\[[gr]\d+\] ", "", line[4:].strip())
+                    if (one := WRITES.match(line)) and at.get(one.group(1)) == blob:
+                        # of one with a heading of its own, the line starts below it
+                        read[capability][one.group(1)] = (title, requirement_lines(text, number + line.startswith("#")))
         return read[capability]
 
 
