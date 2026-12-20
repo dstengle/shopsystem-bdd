@@ -8,17 +8,20 @@ thing of it changed (`CHANGES`): in g234 a scenario with no tag is added to the 
 
 The When runs `spec check`; the Thens read its exit, its count and the rows it printed under the group's rule (`RULES`):
 each thing named, bound by `NAMES`, is in its one row, and of g237 there is none."""
-import hashlib
 import re
 import sys
 from pathlib import Path
 
-from plumbing import layout, plugin_home
+from plumbing import layout
 
-HERE = layout.located(plugin_home.PLACE).scenarios.resolve()
 W = sys.modules["shop_work_queue_world"]
-U = sys.modules["shop_handlers_%s" % hashlib.sha256(
-    str(HERE / "checking_handlers_ungrouped.py").encode()).hexdigest()[:12]]
+
+
+def _ungrouped():
+    """checking_handlers_ungrouped, the loaded handler module of that file, found when a step runs: whichever
+    folder the handlers were loaded from (a task's worktree or the base checkout)."""
+    return next(m for m in list(sys.modules.values())
+                if (getattr(m, "__file__", None) or "").endswith("checking_handlers_ungrouped.py"))
 RULES = {"g234": "v_s1", "g235": "v_s2", "g236": "v_s3", "g237": "v_s4", "g238": "v_graph_undeclared"}
 ADDED = "A note is kept by hand"
 NAMES = {"g234": {"s1": "notebook.feature:%s" % ADDED},
@@ -59,9 +62,9 @@ def given(step):
 def runs(step):
     if group(step) is None or step.term != "`spec check`":
         return False
-    U.build(step)
+    _ungrouped().build(step)
     lay = layout.located(step.repo)
-    CHANGES[group(step)](lay.capability(U.NAME), lay.feature(U.NAME))
+    CHANGES[group(step)](lay.capability(_ungrouped().NAME), lay.feature(_ungrouped().NAME))
     step.context["result"] = step.run("spec", "check")
 
 
