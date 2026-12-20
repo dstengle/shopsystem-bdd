@@ -36,8 +36,9 @@ def test_its_malformed_forms_are_reported_by_line(tmp_path):
 
 def test_a_capability_of_both_forms_is_one_problem(tmp_path):
     cap = read(tmp_path, body="\n### [g1] A group\n- [r1] A line.\n### [r2] Alone\nA line.\n### [r3] Alone too\nA line.\n")
-    assert cap.problems == [f"{FIRST + 3}: the capability work-queue has requirements in groups and requirements in no "
-                            "group (r2, r3); write them all in one form"]
+    problem = (f"{FIRST + 3}: the capability work-queue has requirements in groups and requirements in no "
+               "group (r2, r3); write them all in one form")
+    assert cap.problems == [problem]
 
 
 def test_the_rules_of_a_group_hold_of_it(tmp_path):
