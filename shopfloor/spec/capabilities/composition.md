@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: []
+retired: [g13, r13]
 unbuilt: []
 ---
 
@@ -52,9 +52,6 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g10] A requirement composed parses back to the tree of its line form
 - [r10] While a requirement has the tree of a line form, when the person parses the requirement, the language service shall return the tree of the line form.
-
-### [g13] A thing a condition slot holds narrows the condition's attribute, value and state to that thing's
-- [r13] While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
 
 ### [g14] A thing a setting slot holds narrows the setting's attribute and value to that thing's
 - [r14] While a setting slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
@@ -115,4 +112,16 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g33] A thing slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
 - [r33] While a thing slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the thing slot, the relative clause slot of the thing slot and every element that the model object admits.
+
+### [g34] A line form with a comparison slot is composed to a requirement that compares a value or a count
+- [r34] When the person composes a line form that has a comparison slot, the specification service shall return a requirement that uses the construct of the comparison slot.
+
+### [g35] A line form with an order slot is composed to a requirement that orders the thing of its response
+- [r35] When the person composes a line form that has an order slot, the specification service shall return a requirement that uses the construct of the order slot.
+
+### [g37] A response slot that names a thing is listed with its order slot, narrowed to what its thing admits
+- [r37] While a response slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the order slot of the response slot and every element that the model object admits.
+
+### [g38] A condition slot is listed with its comparison slot, narrowed to what its thing admits
+- [r38] While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the comparison slot of the condition slot and every element that the model object admits.
 
