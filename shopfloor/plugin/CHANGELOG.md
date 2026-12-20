@@ -71,7 +71,7 @@ been renamed or retired since.
 ## Unreleased
 
 - An item's model line that adds a value to an attribute the model already declares with values is laid into the attribute's own line, every value of both kept, not as a second attributes line the first of which wins (i1772).
-- The 0.85.0 requirement groups upgrade step is withheld on 0.85.1 and later 0.85.x from a repository of any release, not only one of 0.84.0 or later: `shop migrate status` no longer offers it, nor `shop migrate upgrade` runs it, to a repository upgrading from an older release (i1773).
+- The 0.85.0 requirement groups upgrade step is withheld on 0.85.1 and later 0.85.x from a repository of any release, not only one of 0.84.0 or later: `shop migrate upgrade` no longer runs it in a repository upgrading from an older release, and `shop migrate status` no longer offers it to a repository of 0.24.0 or later, while a repository before 0.24.0 or with no plugin version file is still shown every upgrade step (i1773).
 
 ## 0.85.1: the requirement groups upgrade step withheld
 

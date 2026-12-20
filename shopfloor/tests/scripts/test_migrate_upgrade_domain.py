@@ -57,7 +57,7 @@ def before_line(release):
     release withholds it (upgrades r80)."""
     title = re.search(r"(?m)^### \[g1\] (.*)$", (FROZEN / "notes-cli/spec/capabilities/notes.md").read_text()).group(1)
     there = migrate_upgrade.number(release)
-    applied = there >= (0, 85, 0) and not migrate_withheld.withheld(migrate_upgrade_groups.NAME, there, (0, 37, 0))
+    applied = there >= (0, 85, 0) and not migrate_withheld.withheld(migrate_upgrade_groups.NAME, there)
     return "### [r1] %s\n" % title if applied else "- [r1] "
 
 
