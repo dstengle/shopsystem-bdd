@@ -1,9 +1,10 @@
 """spec_compose and spec_compose_slots of two conditions, a negated one and one of a relation between two things
-(i1746), beyond composition's scenarios: over a context whose epics hold items and whose shelves hold epics, each
+(i1746), and the determiner of its container (i1763), beyond composition's scenarios: over a context whose epics hold items and whose shelves hold epics, each
 composed, each slot refused and listed with what it accepts, and the second condition narrowed by its own thing."""
 import pytest
 import spec_modules
 from plumbing import layout
+from plumbing.shop_refused import Refused
 from test_spec_compose import INDEX, MODEL, TERMS, composed, refused, root  # noqa: F401
 from test_spec_compose_slots import (
     listed,
@@ -111,3 +112,49 @@ def test_a_condition_is_refused_and_listed_with_what_it_accepts(holding, slots, 
 def test_a_condition_slot_is_listed(holding, form, slot, accepts, necessity):
     got = listed(holding, form)[slot]
     assert (got.accepts, got.necessity) == (accepts, necessity)
+
+
+def placed(det, **slots):
+    return {**IN, "condition_container_determiner": det, **slots}
+
+
+@pytest.mark.parametrize("slots, line", [
+    (placed("no"), "While an item is in no epic, " + TAIL + "the item."),
+    (placed("every"), "While an item is in every epic, " + TAIL + "the item."),
+    (placed("no", response_object="epic"),
+     "While an item is in no epic, when the person shows a roadmap, the epics service shall return an epic."),
+    ({**HOLDS, **second(placed("another"))},
+     "While an epic holds an item and the item is in another epic, " + TAIL + "the item."),
+    ({**IDEA, **second(placed("no"))},
+     "While the status of an item is `idea` and the item is in no epic, " + TAIL + "the item."),
+])
+def test_the_determiner_of_a_container_is_composed(holding, slots, line):
+    assert composed(holding, **slots) == line
+
+
+@pytest.mark.parametrize("slots, slot, accepts", [
+    (placed("the"), "condition container determiner", ["a", "every", "no", "one", "two"]),     # no epic named before it
+    ({**HOLDS, **second(placed("a", **NOT))}, "second condition container determiner", ["every", "no", "one", "the"]),
+    ({**IDEA, "condition_container_determiner": "no"}, "condition container determiner", []),
+    ({**HOLDS, "condition_container_determiner": "no"}, "condition container determiner", []),
+])
+def test_the_determiner_of_a_container_is_refused_and_listed(holding, slots, slot, accepts):
+    assert refused(holding, **slots) == (slot, accepts)
+    test_a_slot_is_listed_with_what_its_refusal_names(holding, {k.replace("_", " "): v for k, v in slots.items()})
+
+
+@pytest.mark.parametrize("slots", [
+    IN, {**IN, "condition_thing": "epic"}, {**IN, "condition_thing_determiner": "no"},
+    {**IN, "condition_thing_determiner": "every"}, {**IN, "condition_owner": "epic"},
+    {**IN, **NOT, "condition_owner": "epic"}, {**HOLDS, **second(IN)}, {**HOLDS, **second({**IN, **NOT})},
+    {**IN, "condition_comparison": "at least", "condition_count": "two"},
+], ids=["alone", "own kind", "no", "every", "owner", "owner not", "named", "named not", "count"])
+def test_each_determiner_a_container_is_listed_with_is_composed(holding, slots):
+    name, bad = ("second_" if "second_condition_container" in slots else "") + "condition_container_determiner", []
+    accepts = listed(holding, {k.replace("_", " "): v for k, v in slots.items()})[name.replace("_", " ")].accepts
+    for det in accepts:
+        try:
+            composed(holding, **slots, **{name: det})
+        except Refused as why:
+            bad.append((det, str(why)))
+    assert accepts and not bad, "\n".join(map(str, bad))

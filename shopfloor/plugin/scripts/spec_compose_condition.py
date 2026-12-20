@@ -1,16 +1,20 @@
-"""The While of a line form (composition r2, r26-r29, r34): its condition, or two of them joined by "and", each of the
+"""The While of a line form (composition r2, r26-r29, r34, r36, r40-r43): its condition, or two of them joined by "and", each of the
 slots of spec_compose_form's `CONDITION` or `SECOND_CONDITION`, its comparison spec_compose_compared's.
 
 A condition is a thing with a value of one of its attributes (`condition attribute` only where two of them have the
 value), or with a state, a state verb that takes no object, or in a relation with another thing: the member slot says
 what the thing holds ("an epic holds an item"), the container slot what it is in ("an item is in an epic"), by a
-relation row `in` of the model. One of them alone says it (`said_by`). The negation slot negates it; a negated relation
-names only a thing the line has named before it, "a shelf does not hold the epic" (`others`): the language refuses "an
-item is not in an epic", which reads two ways, for "is in no epic", whose determiner no slot gives."""
+relation row `in` of the model. One of them alone says it (`said_by`), so a relation takes no value. The determiner
+beside the container picks it out, "an item is in no epic" (`placing`). The negation slot negates the condition; a
+negated relation names only a thing the line has named before it, "a shelf does not hold the epic" (`others`): the
+language refuses "an item is not in an epic", which reads two ways, for "is in no epic"."""
 import spec_rgl
 from spec_compose_compared import COUNTS, ORDERED, Comparing
-from spec_compose_facts import held_of
-from spec_compose_form import CONDITION, NOT, SECOND_CONDITION, refuse
+from spec_compose_facts import PLAIN, held_of
+from spec_compose_form import CONDITION, NOT, PLACED, SECOND_CONDITION, refuse
+from spec_compose_picked import DETERMINERS
+
+TWO_WAYS = ("a", "another", "different", "two")     # of a negated condition's container: "is not in two epics"
 
 
 class Condition(Comparing):
@@ -33,7 +37,7 @@ class Condition(Comparing):
         pol = "PNeg" if self.pick(negation, [NOT], optional=True) else "PPos"
         accepted, required = self.comparisons(slots, thing)
         op = self.pick(comparison, accepted, optional=not required)
-        said, other = self.said_by(slots, thing), None
+        said, other, placed = self.said_by(slots, thing), None, PLAIN
         saying = [slot for slot in (word, value, compared, count, state, member, container) if slot != said]
         if said in (value, compared):
             self.none(saying[1:])
@@ -59,18 +63,31 @@ class Condition(Comparing):
             other = self.pick(said, list(related))
             fun, kind, slot_kind = related[other]
         self.none(saying)
+        if said == container:
+            det = self.pick(*PLACED[container], self.placing(container, other, owner, picked, pol == "PNeg"),
+                            optional=True)
+            placed = PLAIN._replace(det=DETERMINERS.get(det))
         subject = self.arg(thing, kind, owner=owner, picked=picked)
         self.say_beside(owner, picked)
-        phrase = (fun,) if other is None else (fun, self.arg(other, slot_kind))
-        self.say_condition(thing, owner, picked, other)       # after the phrase: "an epic holds an epic"
+        phrase = (fun,) if other is None else (fun, self.arg(other, slot_kind, picked=placed))
+        self.say_condition(thing, owner, picked, other, placed)       # after the phrase: "an epic holds an epic"
         return (spec_rgl.kid(kind) + "_Holds", (pol,), subject, phrase)
 
-    def say_condition(self, thing, owner, picked, other):
-        """Say what a condition names: its thing, and the one it holds or is in, which "no item is in an epic" names
-        inside its own clause alone."""
+    def say_condition(self, thing, owner, picked, other, placed=PLAIN):
+        """Say what a condition names: its thing, and the one it holds or is in, as `placed` picks it out, which "no item
+        is in an epic" and "an item is in no epic" name inside its own clause alone."""
         self.say_picked(thing, owner, picked)
-        if not self.boxed(picked):
-            self.say(other)
+        if other is not None and not self.boxed(picked) and not self.boxed(placed):
+            self.say_one(other, placed)
+
+    def placing(self, container, other, owner, picked, negated):
+        """The determiners of the thing `other` the slot `container` holds, or None, in a condition of a thing with an
+        owner or None, of a negated one none that reads two ways."""
+        before = self.named()
+        self.say_beside(owner, picked)
+        accepted = self.determiners(container, other, False)
+        self.name_again(before)
+        return [word for word in accepted if not negated or word not in TWO_WAYS]
 
     def others(self, thing, owner, picked, holds, negated):
         """`holdings` of a thing with an owner or None, of a negated condition only what the line has named."""

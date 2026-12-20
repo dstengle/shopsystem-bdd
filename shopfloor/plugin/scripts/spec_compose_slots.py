@@ -1,4 +1,4 @@
-"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37, r38): each slot of spec_compose's
+"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37-r39): each slot of spec_compose's
 `SLOTS`, in the line's order, with its necessity and every element it accepts, off the facts spec_compose's Builder
 composes by, so that a slot is listed with the elements a refusal of it names, but for another service's verb in a
 response.
@@ -9,7 +9,8 @@ the second objects its frames take after a fixed word. One that is left out, is 
 accept narrows nothing, and the slots after it accept what any element in it would admit; but an owner slot, the
 setting's attribute and value and the parameter's value and owner accept nothing until the thing or the parameter they
 are of is held. A condition holds a value, a state, or a thing held or that holds (a member or a container): with one
-of the last three, the attribute, the value and those of the three after it accept nothing. The compared thing and the
+of the last three, the attribute, the value and those of the three after it accept nothing, and the determiner of the
+container accepts nothing until the container says the condition. The compared thing and the
 count accept nothing until the comparison slot holds a comparison that takes them (spec_compose_compared), which a form
 that has one of them, or several values, requires. Each of the two conditions is narrowed by its own thing. A response
 object's order (spec_compose_ordered) accepts nothing until its thing is held. A setting slot leaves the response's verb and object nothing to accept, and a refusal
@@ -42,6 +43,7 @@ from spec_compose_form import (
     NEGATION,
     NOT,
     PARAMETERS,
+    PLACED,
     REFUSAL,
     RESPONSE,
     SECOND,
@@ -51,6 +53,7 @@ from spec_compose_form import (
     beside,
     with_picks,
 )
+from spec_compose_picked import DETERMINERS
 
 COUNTED = ("DetCount",)     # the determiner of a counted thing, whichever its count: it names nothing after it
 
@@ -135,7 +138,10 @@ class _Lister(spec_compose.Builder):
             if slot == said != state:
                 other = self.held(slot, accepted)
             taken = taken or slot in self.form
-        self.say_condition(thing, owner, picked, other)
+        (det,), contains = PLACED[container], other if said == container else None
+        dets = self.placing(container, contains, owner, picked, negated)
+        listed.append(_slot(det, dets, False))
+        self.say_condition(thing, owner, picked, other, PLAIN._replace(det=DETERMINERS.get(self.held(det, dets))))
         return listed
 
     def comparison_slots(self, slots, thing, said, op, named):

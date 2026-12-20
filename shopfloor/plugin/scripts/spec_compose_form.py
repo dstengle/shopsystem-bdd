@@ -10,7 +10,7 @@ Each thing slot, a thing (`OWNED`) or its owner, has beside it the slots that sa
 read by spec_compose_picked): its determiner, and its relative clause, an attribute and its value or a relation with
 another thing. They follow the thing's owner slot in the line's order (`with_picks`), and those of the response object's
 order (`ORDERS`, read by spec_compose_ordered) follow them; beside a list of things each holds a list as the owner slot
-does.
+does. The container of a condition has its determiner alone beside it (`PLACED`).
 
 A slot that holds nothing it accepts is refused (`refuse`), the first in the line's order, naming the slot and every
 element it accepts given the slots, and the elements of its own list, before it."""
@@ -37,20 +37,23 @@ OWNED = {CONDITION[1]: CONDITION[0], SECOND_CONDITION[1]: SECOND_CONDITION[0], T
 PICKS = {slot: tuple("%s %s" % (slot, of) for of in ("determiner", "whose attribute", "whose value", "relation",
                                                      "related thing")) for pair in OWNED.items() for slot in pair}
 ORDERS = {RESPONSE[2]: (RESPONSE[2] + " order attribute", RESPONSE[2] + " order direction")}
+PLACED = {slot: (slot + " determiner",) for slot in (CONDITION[-1], SECOND_CONDITION[-1])}     # of each container
 
 
 def beside(slot):
-    """The slots beside a thing slot or an owner slot: those that pick its thing out, and those of its order."""
-    return (*PICKS.get(slot, ()), *ORDERS.get(slot, ()))
+    """The slots beside a slot of a thing, an owner or a container: those that pick its thing out, and those of its
+    order."""
+    return (*PICKS.get(slot, ()), *ORDERS.get(slot, ()), *PLACED.get(slot, ()))
 
 
 def with_picks(slots):
     """`slots` with the slots of `PICKS` of each thing and of its owner after the owner, and those of the thing's order
-    after them, in the line's order."""
+    after them, and a container's determiner after it, in the line's order."""
     out = []
     for slot in slots:
         thing = OWNED.get(slot)
-        out += [slot, *PICKS[thing], *PICKS[slot], *ORDERS.get(thing, ())] if thing else [slot]
+        out += [slot, *PICKS[thing], *PICKS[slot], *ORDERS.get(thing, ())] if thing else [
+            slot, *PLACED.get(slot, ())]
     return tuple(out)
 
 

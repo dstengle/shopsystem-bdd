@@ -1,0 +1,1 @@
+- A line form says which container a condition's thing is in: `condition container determiner` and `second condition container determiner` take a determiner (`"no"` gives "while an item is in no epic") in `shop spec compose`, `shop spec slots` and `shop work line`. A condition with a `condition member` or a `condition container` needs no `condition value` (i1763).
