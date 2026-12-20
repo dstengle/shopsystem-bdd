@@ -6,8 +6,9 @@ The actor of a trigger is an actor the model declares or an object of it that is
 (`agents`).
 
 A thing is "a K" where the line first names it and "the K" after; with an owner it is "the K of" the owner, by a
-relation row `of` of the thing or of a kind above it (`owners`). A frame takes an object and, after a fixed word, a
-second object ("joins an item to an epic"); one of more noun phrases has no slots here, so it gives its verb none.
+relation row `of` of the thing or of a kind above it (`owners`), unless its `Picked` says another
+determiner. A frame takes an object and, after a fixed word, a second object ("joins an item to an epic"); one of more
+noun phrases has no slots here, so it gives its verb none.
 A parameter is one the operation of a trigger's verb declares after its object (spec_rgl_ops' `said`); its
 value is one of its values, a thing its type names, or, of a text, a number, a time or a version, any code
 (`ANY`), and its owner a thing with the attribute the parameter names."""
@@ -31,6 +32,17 @@ class Frame(NamedTuple):
     second: str         # the kind it takes after a fixed word beside its object, or None
     only: str           # the one actor its subject names (b847), or ""
     entry: object       # the spec_rgl_vocab.Verb it is of
+
+
+class Picked(NamedTuple):
+    """How a thing is picked out (spec_compose_picked)."""
+    det: str = None         # its determiner's fun; None: "the" of one the line has named, else "a"
+    clause: object = None   # its common noun's tree -> that tree with the relative clause after it
+    related: str = None     # the thing the clause names
+    of: tuple = None        # its owner's Picked
+
+
+PLAIN = Picked()
 
 
 def bare(text):
@@ -75,9 +87,9 @@ class Facts:
         return ([k for k in self.vocab.kinds if kinds & set(self.vocab.ancestors(k))]
                 + [a for a, k in self.vocab.actors if kinds & set(self.vocab.ancestors(k))])
 
-    def noun(self, kind, slot_kind, the=False, owner=None):
+    def noun(self, kind, slot_kind, the=False, owner=None, picked=PLAIN):
         """The noun phrase of a thing, of an actor, or of a parameter a refusal names, in a slot of `slot_kind`; of
-        `owner` when one is given."""
+        `owner` when one is given; with the determiner and the relative clause of `picked`."""
         if kind not in self.kind_of and kind not in self.vocab.kinds:
             return ("k_parameter_Up_" + spec_rgl.kid(slot_kind), ("p_%s_NP" % spec_rgl.slug(kind),))
         if kind in self.kind_of:
@@ -87,13 +99,15 @@ class Facts:
             named = (K + "_UseN", (K + "_n",))
             if owner:
                 fun, above = self.owners(kind)[owner]
-                named = (fun, (K + "_n",), self.noun(owner, above))
-            tree = (K + "_Det", (det,), named)
+                named = (fun, (K + "_n",), self.noun(owner, above, picked=picked.of or PLAIN))
+            if picked.clause:
+                named = picked.clause(named)
+            tree = (K + "_Det", (picked.det or det,), named)
         K, S = spec_rgl.kid(kind), spec_rgl.kid(slot_kind)
         return (K + "_Simple", tree) if K == S else ("%s_Up_%s" % (K, S), tree)
 
-    def arg(self, kind, slot_kind, the=False, owner=None):
-        return (spec_rgl.kid(slot_kind) + "_One", self.noun(kind, slot_kind, the, owner))
+    def arg(self, kind, slot_kind, the=False, owner=None, picked=PLAIN):
+        return (spec_rgl.kid(slot_kind) + "_One", self.noun(kind, slot_kind, the, owner, picked))
 
     def owners(self, thing):
         """{owner: (the modifier's fun, its kind there)} of what a thing may be "the K of", by its own `of` rows and
@@ -144,7 +158,7 @@ class Facts:
         """The states of a thing, or of every thing with None."""
         return [f for f in self.states() if thing is None or self.under(thing, f.subject)]
 
-    def related(self, thing, holds):
+    def holdings(self, thing, holds):
         """{other: (the state's fun, the thing's kind there, the other's)} of what a thing, or any with None, may hold
         (`holds`) or be in, by the relation rows `in` of its own kind and of those above it, the nearest first."""
         rows = [(("r%d_in_Holds" % n, k2, k1) if holds else ("r%d_in_In" % n, k1, k2))

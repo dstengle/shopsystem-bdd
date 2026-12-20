@@ -1,17 +1,21 @@
-"""A line form read into its flat slots (composition r3, r17, r24): the names of the slots (`SLOTS`), the form's JSON
-text (`read`), and the act that a verb's slots give (`Form`), each slot held to what it accepts (spec_compose_facts).
+"""A line form read into its flat slots (composition r3, r17, r31-r33): the names of the slots (`SLOTS`), the form's
+JSON text (`read`), and what each slot holds (`Form`), held to what it accepts (spec_compose_facts).
 
 A slot holds the words of one element. One of `SEVERAL` takes a JSON list of them too: the things a response returns or
 names, said "x, y and z", and the parameters a request is made without. The owner slot beside a list of things holds a
 list as long or shorter, the owner of each thing in its place, null for a thing with none; one owner is the first's.
 
+Each thing slot, a thing (`OWNED`) or its owner, has beside it the slots that say how the thing is picked out (`PICKS`,
+read by spec_compose_picked): its determiner, and its relative clause, an attribute and its value or a relation with
+another thing. They follow the thing's owner slot in the line's order (`with_picks`); beside a list of things each holds a
+list as the owner slot does.
+
 A slot that holds nothing it accepts is refused (`refuse`), the first in the line's order, naming the slot and every
 element it accepts given the slots, and the elements of its own list, before it."""
 import json
 
-import spec_rgl
 from plumbing.shop_refused import Refused
-from spec_compose_facts import ANY, REQUEST, Facts, bare, held_of, ordered
+from spec_compose_facts import ANY, Facts, bare, held_of, ordered
 
 CONDITION = ("condition thing", "condition owner", "condition negation", "condition attribute", "condition value",
              "condition state", "condition member", "condition container")
@@ -25,10 +29,24 @@ RESPONSE = ("response service", "response verb", "response object", "response ow
 SETTING = ("setting thing", "setting owner", "setting attribute", "setting value")
 SECOND = ("second verb", "second object", "second owner")
 REFUSAL = ("refusal object", "refusal owner", "refusal reason")
-SLOTS = (CONDITION + SECOND_CONDITION + TRIGGER + sum(PARAMETERS, ()) + (MISSING,) + RESPONSE[:1] + (NEGATION,)
-         + RESPONSE[1:] + SETTING + SECOND + REFUSAL)
-OWNERS = (RESPONSE[3], SECOND[2], REFUSAL[1])     # each beside a slot of several things
-SEVERAL = (MISSING, RESPONSE[2], SECOND[1], REFUSAL[0], *OWNERS)
+OWNED = {CONDITION[1]: CONDITION[0], SECOND_CONDITION[1]: SECOND_CONDITION[0], TRIGGER[3]: TRIGGER[2],
+         RESPONSE[3]: RESPONSE[2], SETTING[1]: SETTING[0], REFUSAL[1]: REFUSAL[0]}     # each owner slot's thing slot
+PICKS = {slot: tuple("%s %s" % (slot, of) for of in ("determiner", "whose attribute", "whose value", "relation",
+                                                     "related thing")) for pair in OWNED.items() for slot in pair}
+
+
+def with_picks(slots):
+    """`slots` with the slots of `PICKS` of each thing and of its owner after the owner, in the line's order."""
+    out = []
+    for slot in slots:
+        out += [slot, *PICKS.get(OWNED.get(slot), ()), *PICKS.get(slot, ())] if slot in OWNED else [slot]
+    return tuple(out)
+
+
+SLOTS = with_picks(CONDITION + SECOND_CONDITION + TRIGGER + sum(PARAMETERS, ()) + (MISSING,) + RESPONSE[:1]
+                   + (NEGATION,) + RESPONSE[1:] + SETTING + SECOND + REFUSAL)
+BESIDE = (*with_picks(RESPONSE[3:4]), SECOND[2], *with_picks(REFUSAL[1:2]))     # each beside a slot of several things
+SEVERAL = (MISSING, RESPONSE[2], SECOND[1], REFUSAL[0], *BESIDE)
 
 
 def refuse(slot, held, accepted):
@@ -40,9 +58,9 @@ def refuse(slot, held, accepted):
 
 
 def _text(slot, held):
-    """Whether a slot may hold it: a text, or, of one of SEVERAL, a list of them, a null in an owner's."""
+    """Whether a slot may hold it: a text, or, of one of SEVERAL, a list of them, a null in one of BESIDE's."""
     if isinstance(held, list) and slot in SEVERAL:
-        return all(isinstance(h, str) or (h is None and slot in OWNERS) for h in held)
+        return all(isinstance(h, str) or (h is None and slot in BESIDE) for h in held)
     return held is None or isinstance(held, str)
 
 
@@ -67,11 +85,11 @@ def read(text):
 
 
 class Form(Facts):
-    """The slots of one form over the vocabulary of `root`, and the act a verb's slots give."""
+    """The slots of one form over the vocabulary of `root`."""
 
     def names(self, slots):
-        """Whether the form has one of `slots`."""
-        return any(slot in self.form for slot in slots)
+        """Whether the form has one of `slots`, or a slot that picks out the thing of one."""
+        return any(one in self.form for slot in slots for one in (slot, *PICKS.get(slot, ())))
 
     def each(self, slot):
         """What a slot holds, each element of it: none of a slot left out, and a blank one of an empty list."""
@@ -79,6 +97,11 @@ class Form(Facts):
         if isinstance(held, list):
             return list(held) or [""]
         return [] if held is None else [held]
+
+    def at(self, slot, n):
+        """What a slot beside a list of things holds for the thing at `n`, or None."""
+        held = self.each(slot)
+        return held[n] if n < len(held) else None
 
     def take(self, slot, held, accepted):
         """The element of `accepted` that `held` says, with or without its backticks; a code where it accepts any."""
@@ -96,91 +119,8 @@ class Form(Facts):
         return None if held is None and optional else self.take(slot, held, accepted)
 
     def none(self, slots):
-        """The first of `slots` the form has refused: another slot of the form leaves them nothing to accept."""
-        for slot in slots:
+        """The first of `slots`, and of those that pick out their things, the form has refused: another slot of the
+        form leaves them nothing to accept."""
+        for slot in with_picks(slots):
             if slot in self.form:
                 refuse(slot, ", ".join(h or "null" for h in self.each(slot)), [])
-
-    def say(self, *things):
-        self.said.update(t for t in things if t is not None)
-
-    def owned(self, slot, things):
-        """[(thing, its owner or None)] of `things`, by the owner slot beside theirs."""
-        held = self.each(slot)
-        held += [None] * (len(things) - len(held))
-        for extra in held[len(things):]:
-            refuse(slot, extra, [])
-        return [(thing, None if owner is None else self.take(slot, owner, self.owners(thing)))
-                for thing, owner in zip(things, held)]
-
-    def taking(self, frames, thing):
-        """Those of `frames` whose object a thing may be."""
-        return [f for f in frames if f.object in self.above(thing)]
-
-    def taking_second(self, frames, thing):
-        """Those of `frames` whose second object a thing may be."""
-        return [f for f in frames if f.second in self.above(thing)]
-
-    @staticmethod
-    def alone(frames, has_object, has_second):
-        """Whether an act is said with its verb alone: a frame takes no object, the form gives none, and it gives no
-        second object that another of the verb's frames takes beside one."""
-        return (not has_object and any(f.object is None for f in frames)
-                and not (has_second and any(f.second for f in frames)))
-
-    def nouns(self, owned, slot_kind, response=False):
-        """The noun phrase of each (thing, owner), a thing "the" once an earlier one has said it. What the line has
-        named is left as it was: the caller says the things once, however many frames take them."""
-        before, built = set(self.said), []
-        for thing, owner in owned:
-            built.append(self.noun(thing, slot_kind, response and thing == REQUEST, owner))
-            self.say(thing, owner)
-        self.said = before
-        return built
-
-    @staticmethod
-    def joined(nouns, slot_kind):
-        """The argument of one noun phrase, or of several, "x, y and z" (and-list)."""
-        K = spec_rgl.kid(slot_kind)
-        if len(nouns) == 1:
-            return (K + "_One", nouns[0])
-        *others, one, two = nouns
-        tree = (K + "_Two", one, two)
-        for noun in reversed(others):
-            tree = (K + "_More", noun, tree)
-        return (K + "_And", tree)
-
-    def act(self, slots, subject, taken, response=False):
-        """[(frame, its arguments)] of the verb, the objects and their owners, and the second object where the act has a
-        slot for it, that `slots` hold: one for each frame that takes them all, the kinds of its slots nearest them
-        first."""
-        verb, what, of, *after = slots
-        mine = self.acting([subject], taken, second=bool(after))
-        said = self.pick(verb, [f.verb for f in mine])
-        mine = [f for f in mine if f.verb == said]
-        if self.alone(mine, what in self.form, self.names(after)):
-            self.owned(of, [])     # an owner of no object, or a list of them, is refused
-            self.none(after)
-            return [(f, ()) for f in mine if f.object is None]
-        things = []
-        for held in self.each(what) or [None]:
-            things.append(self.take(what, held, self.objects(mine)))
-            mine = self.taking(mine, things[-1])
-        owned = self.owned(of, things)
-        mine, second = self.second(after, mine)
-        mine.sort(key=lambda f: sum(self.above(thing).index(f.object) for thing in things)
-                  + (self.above(second).index(f.second) if second else 0))
-        built = [(f, (self.joined(self.nouns(owned, f.object, response), f.object),)) for f in mine]
-        for pair in owned:
-            self.say(*pair)
-        if second:
-            built = [(f, (*args, self.arg(second, f.second, response and second == REQUEST))) for f, args in built]
-            self.say(second)
-        return built
-
-    def second(self, after, frames):
-        """(those of `frames` that take what the slot `after` holds, the second object it holds or None)."""
-        if not self.names(after) and any(f.second is None for f in frames):
-            return [f for f in frames if f.second is None], None
-        held = self.pick(after[0], self.seconds(frames))
-        return self.taking_second(frames, held), held

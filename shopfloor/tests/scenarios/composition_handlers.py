@@ -1,4 +1,4 @@
-"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755, i1756, i1746), each a
+"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755, i1756, i1746, i1750), each a
 `work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
 to give are world_composition's.
 
@@ -10,7 +10,8 @@ service's acts of the logical form (`REFUSAL`); a construct it uses is told in i
 In g3 the form slot f1 is the trigger object, which holds an item: the verb show takes a roadmap (e1) or a board (e2),
 and no epic (e3). In g17 the response object holds the roadmap e1 and the epic e2; in g18 the parameter slots p1 and
 p2 give the show's heading and its scale, and in g19 the missing parameter slot m1 its heading. In g20 the refusal
-names the roadmap and no reason. In g24 the trigger second object s1 holds the roadmap r2 the item is joined to."""
+names the roadmap and no reason. In g24 the trigger second object s1 holds the roadmap r2 the item is joined to. In
+g31 and g32 the construct c1 is the one `CONSTRUCT` says, which the line of the form without the slot does not use."""
 import json
 import re
 import sys
@@ -22,8 +23,8 @@ W = sys.modules["shop_work_queue_world"]
 C = sys.modules["shop_world_composition"]
 STATE, TREE = "composition", "composition tree"
 MODULE, FORM, FORMS, LINES, LISTED, build = C.MODULE, C.FORM, C.FORMS, C.LINES, C.LISTED, C.build
-PARAMETERS, REFUSAL, RECIPIENT, SLOT, ACCEPTED, OTHER = (
-    C.PARAMETERS, C.REFUSAL, C.RECIPIENT, C.SLOT, C.ACCEPTED, C.OTHER)
+PARAMETERS, REFUSAL, RECIPIENT, SLOT, ACCEPTED, OTHER, CONSTRUCT = (
+    C.PARAMETERS, C.REFUSAL, C.RECIPIENT, C.SLOT, C.ACCEPTED, C.OTHER, C.CONSTRUCT)
 
 
 def group(step):
@@ -70,6 +71,16 @@ def parsed(step, *options):
     return done.stdout.strip()
 
 
+def unslotted(step):
+    """The tree `spec compose` gives the group's form without its determiner slot or its relative clause slot."""
+    whole = FORMS[group(step)]
+    form = {slot: held for slot, held in whole.items()
+            if not slot.endswith((" determiner", " whose attribute", " whose value"))}
+    assert form != whole, form
+    done = step.run("spec", "compose", json.dumps(form), "--json", timeout=300)
+    return json.loads(done.stdout)["content"]["tree"]
+
+
 def then_returned(step):
     """What the service returns, and what the requirement and the line form have: the line word for word, the tree
     `spec parse` reads it as, its logical form, its precondition, the form's While part, its refusal, and a construct it
@@ -87,6 +98,11 @@ def then_returned(step):
         if code == "request-params":     # its `uses` is its example's, a parameter given and one absent
             entry = {**entry, "uses": PARAMETERS[group(step)]}
         assert model_constructs.uses(entry, content["tree"], {}), (code, content)
+        return
+    if " the construct " in step.text:
+        entry = next(e for e in CONSTRUCTS if e["code"] == CONSTRUCT[group(step)])
+        assert model_constructs.uses(entry, content["tree"], {}), (entry["code"], content)
+        assert not model_constructs.uses(entry, unslotted(step), {}), entry["code"]     # it is the slot's
         return
     thing = step.text.rsplit(" the ", 1)[1].rsplit(" ", 1)[0]
     if thing == "requirement":

@@ -2120,16 +2120,34 @@ More slots, all optional, give the constructs a line may use beside these:
 | `response negation` | `not` | "shall not return the item" |
 | `setting thing`, `setting attribute`, `setting value` | in place of the response's verb and object, as the condition's thing, attribute and value | "shall set the status of the item to `ready`" |
 | `second verb`, `second object` | as the response's verb and object | "shall return the item and keep the note"; the negation is of the first act only |
+| `<thing slot> determiner` | `a`, `the`, `no`, `every`, `another`, `different`, `one` or `two`; `the` only of a thing the line has named or one with an owner, `another` and `different` only of one it has named, never `every` or `two` of the trigger's object, nor `two` of an owner | "while no item is in an epic", "shall return every item" |
+| `<thing slot> whose value`, with `<thing slot> whose attribute` where two attributes of the thing have the value | a value of an attribute of the thing | "every item whose status is `ready`" |
+| `<thing slot> relation` and `<thing slot> related thing`, in place of the two above | a state verb or a relation of the thing (`cite`, `have`, `hold`, `in`), or one of the other thing with it (`cited by`, `had by`, `held by`), and the other thing | "an epic that holds an item", "every item that the note cites" |
 | `refusal object`, `refusal reason` | in place of every act of the response, the thing, the actor or the parameter of the trigger the refusal names, and the reason in any words, which may be left out | "If ..., then the backlog service shall refuse the request and name the item and the `item not ready` reason"; with no reason, "... and name the item" |
 
 ```console
 $ shop spec compose '{"trigger actor": "the person", "trigger verb": "show", "trigger object": "item", "response service": "the backlog service", "refusal object": "item", "refusal reason": "item not ready"}'
 ```
 
+A thing slot is `condition thing`, `second condition thing`, `trigger object`, `response object`, `setting thing`,
+`refusal object`, or the owner slot of one of them: `condition thing determiner`, `response owner relation`. A thing with
+no determiner is said "a" or "the" as the line has named it. What `no`, `every` or `one` picks out is named in its own
+clause alone, so the same thing after it is "a" thing again. A thing with an owner takes no clause, since "the item of an
+epic whose status is ..." reads of the epic: the owner takes it, where the thing could not take the same one.
+
+```console
+$ shop spec compose '{"condition thing": "item", "condition thing determiner": "no", "condition container": "epic", "trigger actor": "the person", "trigger verb": "show", "trigger object": "epic", "response service": "the backlog service", "response verb": "return", "response object": "item", "response object determiner": "every", "response object whose value": "ready"}'
+```
+
+gives "While no item is in an epic, when the person shows an epic, the backlog service shall return every item whose
+status is `ready`."
+
 `response object`, `second object`, `refusal object` and `missing parameter` take a JSON list where the line says several
 things: `"response object": ["epic", "item"]` gives "shall return an epic and an item". The owner slot beside such a list
 takes a list too, the owner of each thing in its place and `null` for a thing with none (`"response owner": [null,
-"epic"]`, "an epic and the item of the epic"); one owner alone is the first thing's. No other slot takes a list.
+"epic"]`, "an epic and the item of the epic"); one owner alone is the first thing's. The determiner and the clause slots
+beside `response object` and `refusal object`, and beside their owners, take a list in the same way. No other slot takes
+a list.
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
@@ -2155,7 +2173,7 @@ a verb to the things its frame takes. `shop spec compose` takes the verb of anot
 is blank or holds an element it does not accept narrows nothing (`shop spec compose` refuses it). With a
 `condition state`, a `condition member` or a `condition container` the attribute and the value accept nothing, and nor
 do those of the three after the one given. A second condition's slots are narrowed by its own thing, and but for its
-negation accept nothing until the form holds it. An owner slot, the setting's attribute and value and the parameter's value and owner
+negation accept nothing until the form holds it. An owner slot, the determiner and the clause slots of a thing, the setting's attribute and value and the parameter's value and owner
 accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,
 object and owner nothing to accept, and a refusal slot every response slot but `response service`. A parameter slot does
 not accept a parameter an earlier one names. A slot that holds a list is listed with what it accepts of the first element
