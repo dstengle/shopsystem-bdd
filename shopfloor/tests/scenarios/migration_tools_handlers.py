@@ -187,10 +187,13 @@ def entries(step):
 
 
 def pending(step):
-    """The titles of the upgrade steps after the repository's release, up to the plugin's."""
+    """The titles of the upgrade steps after the repository's release, up to the plugin's, none the plugin's release
+    withholds (upgrades r80, r81)."""
     sys.path.insert(0, str(ours(step)[0] / "scripts"))
-    from upgrades import migrate_upgrade
+    from upgrades import migrate_upgrade, migrate_withheld
     version = held(step).get(".shop/plugin-version", "0.23.1").strip()
     key = tuple(int(p) for p in version.split(".")) if re.fullmatch(r"[\d.]+", version) else (0, 23, 1)
+    there = tuple(int(p) for p in ours(step)[1].split("."))
     return [title for release, title, *_ in migrate_upgrade.STEPS
-            if key < tuple(int(p) for p in release.split(".")) <= tuple(int(p) for p in ours(step)[1].split("."))]
+            if key < tuple(int(p) for p in release.split(".")) <= there
+            and not migrate_withheld.withheld(title, there, key)]

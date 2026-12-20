@@ -1,0 +1,1 @@
+- The 0.85.0 requirement groups upgrade step is withheld on 0.85.1 and later 0.85.x from a repository of any release, not only one of 0.84.0 or later: `shop migrate status` no longer offers it, nor `shop migrate upgrade` runs it, to a repository upgrading from an older release (i1773).
