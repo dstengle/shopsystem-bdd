@@ -27,7 +27,9 @@ slot o1 orders every item returned by its status. In g37 the response object hol
 status and its size and not the roadmap's pace; in g38 the condition thing holds it, which admits its own status and
 `ready` and not the pace `quick`. In g40 to g42 and g36 a condition is a relation alone, the form with no value for it; in
 g36 and g42 it is the second, beside one of the item's status. In g43 and g39 the determiner slot d1 is the condition
-container's, which holds the epic: in g43 it holds `no`, and in g39 it is listed accepting it."""
+container's, which holds the epic: in g43 it holds `no`, and in g39 it is listed accepting it. In g44, g45 and g46 the second
+object slot s1 is the trigger's, the roadmap an item is joined to: `different` from the one the condition names, or
+picked out by its pace, the pace it admits and not the item's `ready`."""
 import sys
 
 import spec_modules
@@ -74,6 +76,8 @@ TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: 
 FORM = {"trigger actor": "the person", "trigger verb": "show", "trigger object": "roadmap",
         "response service": "the epics service", "response verb": "return", "response object": "roadmap"}
 ASKED = {slot: FORM[slot] for slot in FORM if slot not in ("response verb", "response object")}
+JOINED = {**FORM, "trigger verb": "join", "trigger object": "item", "trigger second object": "roadmap",
+          "response object": "item"}
 FORMS = {"g1": FORM,
          "g2": {"condition thing": "item", "condition value": "ready", **FORM},
          "g3": {**FORM, "trigger object": "item"},
@@ -122,7 +126,12 @@ FORMS = {"g1": FORM,
          "g42": {"condition thing": "item", "condition value": "ready",
                  "second condition thing": "item", "second condition container": "epic", **FORM},
          "g43": {"condition thing": "item", "condition container": "epic", "condition container determiner": "no", **FORM},
-         "g39": {"condition thing": "item", "condition container": "epic"}}
+         "g39": {"condition thing": "item", "condition container": "epic"},
+         "g44": {"condition thing": "roadmap", "condition value": "quick", **JOINED,
+                 "trigger second object determiner": "different"},
+         "g45": {**JOINED, "trigger second object whose attribute": "pace",
+                 "trigger second object whose value": "quick"},
+         "g46": {"trigger verb": "join", "trigger object": "item", "trigger second object": "roadmap"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
@@ -155,13 +164,18 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
          "g40": "While an epic holds an item, w" + LINE, "g41": "While an item is in an epic, w" + LINE,
          "g36": "While the status of an item is `ready` and an epic holds the item, w" + LINE,
          "g42": "While the status of an item is `ready` and the item is in an epic, w" + LINE,
-         "g43": "While an item is in no epic, w" + LINE}
+         "g43": "While an item is in no epic, w" + LINE,
+         "g44": "While the pace of a roadmap is `quick`, when the person joins an item to a different roadmap, the epics "
+                "service shall return the item.",
+         "g45": "When the person joins an item to a roadmap whose pace is `quick`, the epics service shall return the "
+                "item."}
 CONSTRUCT = {"g31": "no-noun", "g32": "rc-whose", "g34": "value-compare", "g35": "order-by-every",
-             "g43": "no-noun"}     # of the slot
+             "g43": "no-noun", "g44": "different", "g45": "rc-whose"}     # of the slot
 COMPARED = r"\(t_size_\d+_CmpT "     # value-compare as g34's line uses it, the two sizes of one entry
 SLOTTED = {"g31": (" determiner",), "g32": (" whose attribute", " whose value"),      # the names of the group's slot
            "g34": ("condition thing", "condition attribute", " comparison", " compared thing"),
-           "g35": (" order attribute", " order direction"), "g43": (" determiner",)}
+           "g35": (" order attribute", " order direction"), "g43": (" determiner",),
+           "g44": (" determiner",), "g45": (" whose attribute", " whose value")}
 PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # request-params as each group's line uses it
               "g18": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P2 ",
               "g19": r"_Request \(.*\(q_\w+ .*\(o_\w+_Without \(o_\w+_A1 "}
@@ -189,7 +203,11 @@ LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigge
                   "e2": ("response object order attribute", "size"), "e3": ("response object order attribute", "pace")},
           "g38": {"c2": "condition comparison", "e1": ("condition attribute", "status"),
                   "e2": ("condition value", "`ready`"), "e3": "`quick`"},
-          "g39": {"d1": ("condition container determiner", "no")}}
+          "g39": {"d1": ("condition container determiner", "no")},
+          "g46": {"d1": "trigger second object determiner", "r1": "trigger second object whose value",
+                  "e1": ("trigger second object whose attribute", "pace"),
+                  "e2": ("trigger second object whose value", "`quick`"),
+                  "e3": ("trigger second object whose value", "`ready`")}}
 
 
 def build(repo):

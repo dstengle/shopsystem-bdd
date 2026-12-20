@@ -1,6 +1,7 @@
 """The act that a verb's slots give in a line form (composition r8, r17, r24): the verb, the things it takes, each with
 its owner, picked out by its determiner and its clause (spec_compose_picked) and put in its order
-(spec_compose_ordered), joined "x, y and z", and the second object its frame takes after a fixed word, for the trigger (spec_compose_request) and the response (spec_compose)."""
+(spec_compose_ordered), joined "x, y and z", and the second object its frame takes after a fixed word, picked out as
+they are, for the trigger (spec_compose_request) and the response (spec_compose)."""
 import spec_rgl
 from spec_compose_facts import REQUEST
 from spec_compose_ordered import Ordering
@@ -70,8 +71,10 @@ class Act(Ordering):
         for one in owned:
             self.say_picked(*one)
         if second:
-            built = [(f, (*args, self.arg(second, f.second, response and second == REQUEST))) for f, args in built]
-            self.say(second)
+            picked = self.picked_out(after[0], None, second, None)
+            built = [(f, (*args, self.arg(second, f.second, response and second == REQUEST, picked=picked)))
+                     for f, args in built]
+            self.say_picked(second, None, picked)
         return built
 
     def second(self, after, frames):

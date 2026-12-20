@@ -6,11 +6,12 @@ names, said "x, y and z", the parameters a request is made without, and the valu
 (`VALUES`). The owner slot beside a list of things holds a list as long or shorter, the owner of each thing in its place,
 null for a thing with none; one owner is the first's.
 
-Each thing slot, a thing (`OWNED`) or its owner, has beside it the slots that say how the thing is picked out (`PICKS`,
-read by spec_compose_picked): its determiner, and its relative clause, an attribute and its value or a relation with
-another thing. They follow the thing's owner slot in the line's order (`with_picks`), and those of the response object's
-order (`ORDERS`, read by spec_compose_ordered) follow them; beside a list of things each holds a list as the owner slot
-does. The container of a condition has its determiner alone beside it (`PLACED`).
+Each thing slot, a thing (`OWNED`), its owner or a second object (`SECONDS`), has beside it the slots that say how the
+thing is picked out (`PICKS`, read by spec_compose_picked): its determiner, and its relative clause, an attribute and its
+value or a relation with another thing. They follow the thing's owner slot, or the second object's own, in the line's
+order (`with_picks`), and those of the response object's order (`ORDERS`, read by spec_compose_ordered) follow them;
+beside a list of things each holds a list as the owner slot does. The container of a condition has its determiner alone
+beside it (`PLACED`).
 
 A slot that holds nothing it accepts is refused (`refuse`), the first in the line's order, naming the slot and every
 element it accepts given the slots, and the elements of its own list, before it."""
@@ -34,8 +35,10 @@ SECOND = ("second verb", "second object", "second owner")
 REFUSAL = ("refusal object", "refusal owner", "refusal reason")
 OWNED = {CONDITION[1]: CONDITION[0], SECOND_CONDITION[1]: SECOND_CONDITION[0], TRIGGER[3]: TRIGGER[2],
          RESPONSE[3]: RESPONSE[2], SETTING[1]: SETTING[0], REFUSAL[1]: REFUSAL[0]}     # each owner slot's thing slot
+SECONDS = (TRIGGER[4], RESPONSE[4])     # the second object slots, each a thing with no owner slot
 PICKS = {slot: tuple("%s %s" % (slot, of) for of in ("determiner", "whose attribute", "whose value", "relation",
-                                                     "related thing")) for pair in OWNED.items() for slot in pair}
+                                                     "related thing"))
+         for slot in (*(slot for pair in OWNED.items() for slot in pair), *SECONDS)}
 ORDERS = {RESPONSE[2]: (RESPONSE[2] + " order attribute", RESPONSE[2] + " order direction")}
 PLACED = {slot: (slot + " determiner",) for slot in (CONDITION[-1], SECOND_CONDITION[-1])}     # of each container
 
@@ -47,13 +50,17 @@ def beside(slot):
 
 
 def with_picks(slots):
-    """`slots` with the slots of `PICKS` of each thing and of its owner after the owner, and those of the thing's order
-    after them, and a container's determiner after it, in the line's order."""
+    """`slots` with the slots of `PICKS` of each thing and of its owner after the owner, those of the thing's order
+    after them, those of a second object after it, and a container's determiner after it, in the line's order."""
     out = []
     for slot in slots:
         thing = OWNED.get(slot)
-        out += [slot, *PICKS[thing], *PICKS[slot], *ORDERS.get(thing, ())] if thing else [
-            slot, *PLACED.get(slot, ())]
+        out.append(slot)
+        if thing:
+            out += [*PICKS[thing], *PICKS[slot], *ORDERS.get(thing, ())]
+        elif slot in SECONDS:
+            out += PICKS[slot]
+        out += PLACED.get(slot, ())
     return tuple(out)
 
 
