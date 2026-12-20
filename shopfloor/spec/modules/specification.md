@@ -1050,5 +1050,9 @@ object model operation kind of element
 
 object missing parameter slot kind of form slot
 
+object trigger slot kind of form slot
+
+object agent object kind of model object
+
 object second object slot kind of form slot
 ```

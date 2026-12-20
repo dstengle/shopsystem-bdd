@@ -1,6 +1,8 @@
-"""The trigger of a line form (composition r9, r18, r19): the request an actor makes, with each parameter the parameter
-slots give and without each the missing parameter slot holds, by spec_rgl_ops' funs: "the person shows a roadmap with the
-heading `a` and the scale `b` and without a note".
+"""The trigger of a line form (composition r9, r18, r19, r22): the request an actor makes, with each parameter the
+parameter slots give and without each the missing parameter slot holds, by spec_rgl_ops' funs: "the person shows a
+roadmap with the heading `a` and the scale `b` and without a note".
+
+The actor is one the model declares, or a kind of agent by its noun, "a session" where the line first names it.
 
 The parameters are all of one request, so each narrows the frames the next is of, and none is given twice."""
 import spec_rgl
@@ -22,17 +24,20 @@ class Request(Form):
 
     def trigger(self):
         """([each event the trigger's slots give], the frames they take)."""
-        actor = self.pick(TRIGGER[0], self.actors)
+        actor = self.pick(TRIGGER[0], self.agents)
+        subjects = {kind: self.arg(actor, kind) for kind in self.above(actor)}     # said before the objects are
+        if actor not in self.kind_of:
+            self.say(actor)
         acts = self.act(TRIGGER[1:], actor, self.triggers)
         frames = [f for f, _ in acts]
         if not self.names((*sum(PARAMETERS, ()), MISSING)):
-            return [(spec_rgl.kid(f.subject) + "_Event", self.arg(actor, f.subject), (f.fun, *args))
+            return [(spec_rgl.kid(f.subject) + "_Event", subjects[f.subject], (f.fun, *args))
                     for f, args in acts], frames
         params, events = self.request(frames), []
         for f, args in acts:
             if f.fun in params:
                 request = "q_%s_%s_%s" % (spec_rgl.slug(f.verb), *f.fun.rsplit("_", 2)[1:])
-                events.append((spec_rgl.kid(f.subject) + "_Request", self.arg(actor, f.subject),
+                events.append((spec_rgl.kid(f.subject) + "_Request", subjects[f.subject],
                                (request, *args, params[f.fun])))
         return events, frames
 

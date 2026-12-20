@@ -1,6 +1,9 @@
-"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19): the facts of
-a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is listed with
-the elements a refusal of it names.
+"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19, r21-r23):
+the facts of a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is
+listed with the elements a refusal of it names.
+
+The actor of a trigger is an actor the model declares or an object of it that is a kind of agent, by its noun
+(`agents`).
 
 A thing is "a K" where the line first names it and "the K" after; with an owner it is "the K of" the owner, by a
 relation row `of` of the thing or of a kind above it (`owners`). A frame takes an object and, after a fixed word, a
@@ -53,6 +56,8 @@ class Facts:
         named = {t: e.split(".", 1)[-1] for t, e in self.vocab.elements.items()}
         self.actors = [t for t, _ in self.vocab.actors if named.get(t) in model.actors]
         self.services = [t for t, _ in self.vocab.actors if named.get(t) in model.services]
+        self.agents = self.actors + [k for k in self.vocab.kinds if "agent" in self.vocab.ancestors(k)[1:]
+                                     and (k in self.vocab.objects or k in model.objects)]     # a trigger's
         self.service_of = {t: named[t] for t in self.services}      # its name in the model
         self.kind_of = dict(self.vocab.actors)
         self.said = set()
@@ -165,7 +170,7 @@ class Facts:
         """The action frames that one of `subjects` is a subject of, of the verbs `taken` takes; those of a second
         object only where the act has a slot for it (`second`)."""
         return [f for f in self.frames("action", taken) if (second or f.second is None) and
-                any(self.under(self.kind_of[s], f.subject) and f.only in ("", s) for s in subjects)]
+                any(f.subject in self.above(s) and f.only in ("", s) for s in subjects)]
 
     def objects(self, frames):
         """The things and the actors that the object of one of `frames` may be."""

@@ -2095,7 +2095,7 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `condition value` | a value of an attribute of the thing, with or without its backticks |
 | `condition attribute` | the attribute the value is of, needed only where two attributes of the thing have the value |
 | `condition state` | in place of a value, a state verb of the thing that takes no object (`break`) |
-| `trigger actor` | an actor the domain model declares |
+| `trigger actor` | an actor the domain model declares, or an object of it that is a kind of agent, by its noun (`session`, "when a session shows the item") |
 | `trigger verb` | an operation's verb, in its base form, that the actor is a subject of |
 | `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
 | `response service` | a service the domain model declares |

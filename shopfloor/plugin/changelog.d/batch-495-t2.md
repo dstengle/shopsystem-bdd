@@ -1,0 +1,1 @@
+- `shop spec slots` and `shop spec compose` take a kind of agent the domain model declares as the `trigger actor` of a line form, by its noun, beside the actors: `"trigger actor": "session"` gives "when a session ...".
