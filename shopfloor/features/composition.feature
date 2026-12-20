@@ -626,3 +626,18 @@ Feature: Composition
     Then the specification service returns the intransitive verb i1
     And the specification service returns the intransitive verb i2
     And the specification service does not return the intransitive verb i3
+
+  @g50 @r50
+  Scenario: A line form with a setting and a response verb is refused, naming the second act slot as the way to add the act beside the setting
+    Given a setting slot s1
+    And a line form l1
+    And the line form l1 has the setting slot s1
+    And an element e1
+    And the setting slot s1 holds the element e1
+    And a response slot r1
+    And the line form l1 has the response slot r1
+    And a model operation m1
+    And the response slot r1 holds the model operation m1
+    When the person composes the line form l1
+    Then the specification service refuses this request
+    And the specification service names the second act slot s2

@@ -780,3 +780,21 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       scope
         return(e2, subject: x5, object: x6)
 ```
+
+## r50
+From: i1767 r50.
+
+```reading
+While the setting slot of a line form holds an element and the response slot of the line form holds a model operation, if the person composes the line form, then the specification service shall refuse the request and name a second act slot.
+shall [x6: agent the person (constant), x7: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: line form, x2: setting slot, x3: element, x4: response slot, x5: model operation]
+    of(x2, x1)
+    in(x3, x2)
+    of(x4, x1)
+    in(x5, x4)
+  if
+    request(e1, specification.compose, subject: x6, object: x1)
+  response [x9: second act slot]
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x9)
+```
