@@ -61,6 +61,7 @@ object requirement kind of text
   relations: cites → design-decision (many)
   relations: has → tree (one)
   relations: has → refusal (many)
+  relations: has → recipient (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -1045,6 +1046,15 @@ object response slot kind of form slot
 object model service kind of element
 
 object model operation kind of element
+  relations: admits → recipient (many)
 
 object missing parameter slot kind of form slot
+
+object refusal reason slot kind of form slot
+
+object trigger slot kind of form slot
+
+object agent object kind of model object
+
+object second object slot kind of form slot
 ```

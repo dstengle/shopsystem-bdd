@@ -187,6 +187,7 @@ stateDiagram-v2
 | adjective |  |
 | agent effort | How much an agent thinks before it acts, one of the levels low, medium, high, xhigh and max that the settings give an agent role or a node setting. |
 | agent model | The model an agent of an agent role runs on, the setting value of the agent role. |
+| agent object | A model object that the domain model declares a kind of agent, as session, which a trigger slot of a line form may hold by its noun as the actor of the trigger, composed with a. |
 | agent prompt | The text a node run gives the plugin agent it runs headless: the task, the rules it keeps and the agent tools it may combine in one call. |
 | agent role | A role an agent plays for the shop, a setting of the table `[agents]` of a settings file, whose setting value is the agent model the agent runs on. |
 | agent time | The time the dispatches of a batch spent working, summed by role or by agent type. |
@@ -563,6 +564,7 @@ stateDiagram-v2
 | referent | A thing that a noun phrase of a requirement names, which a step of its scenario names by an instance name such as `i1`. |
 | refine item |  |
 | refusal | A response in which a tool refuses a command. |
+| refusal reason slot | The form slot of a line form that gives the reason the refusal of its requirement names, any text that is no word of the vocabulary, which a line form may leave without an element. |
 | refusal slot | The form slot of a line form that makes its requirement an If line whose service refuses the request and names a thing and the reason: the If condition and the thing the refusal names. |
 | refused | The graph run ended at a refusal, with its reason. |
 | refused conclude | A refusal of the request to conclude a review of a batch, counted among the batch's refusals in a row with the reason of its latest refusal, that latest one among them: a conclude done starts the count again. |
@@ -635,6 +637,7 @@ stateDiagram-v2
 | search result | A link on the page of a search that the person follows to open an artifact that the search phrase matches. |
 | search text | The text `features list` is given with its `--title` option, which the scenario titles it prints contain. |
 | second act slot | The form slot of a line form that gives a second act of its response, joined to the first by and: its verb and its object. |
+| second object slot | The form slot of a line form that gives the thing the verb of its trigger or of its response takes after a fixed word of the verb's frame, the trigger second object or the response second object, offered only for a verb whose frame takes one. |
 | section | A part of a file under a `##` heading. |
 | sense | One entry of a term that has several entries, with its frames. |
 | service |  |
@@ -721,6 +724,7 @@ stateDiagram-v2
 | trial | One run by the `trial-runner` of a plugin tool or `work run` on a real target or a fixture repository, measuring what its input names. |
 | trigger | The When or If clause of a requirement: the event it answers. |
 | trigger referent | A referent that the trigger of a requirement names and a fan-out of its response ranges over, as the batch of "every task of the batch", which the request of a run of the graph names. |
+| trigger slot | The form slot of a line form that gives the trigger of its requirement: its actor, its verb and its object. |
 | turn | Whose move a context request waits on, the asker's or the upstream's. |
 | unbound graph node | The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract. |
 | unbuilt mark | The words on the page of a capability, beside a requirement, that tell the person that the requirement is not built. |
