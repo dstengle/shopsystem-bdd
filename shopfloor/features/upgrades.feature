@@ -1926,3 +1926,38 @@ Feature: Upgrades
     When the person queries this repository
     Then the upgrades service returns the release of this repository
     And the upgrades service does not return the upgrade step u1
+
+  @g82 @r82
+  Scenario: An upgrade rewrites each group id of a test module that binds a capability's feature to the id of the group's requirement
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a feature f1
+    And a capability c1
+    And the capability c1 has the feature f1
+    And a test module t1
+    And the test module t1 binds the feature f1
+    And a requirement group r1
+    And the capability c1 has the requirement group r1
+    And a group id g1
+    And the requirement group r1 has the group id g1
+    And the test module t1 holds the group id g1
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person upgrades this repository
+    Then the upgrades service changes the test module t1
+    And the requirement r2 has the requirement id r3
+    And the test module t1 holds the requirement id r3
+    And the upgrades service keeps the test module t1
+
+  @g83 @r83
+  Scenario: An upgrade names a group id of a test module that no group of a capability it binds has, and leaves the test module unchanged
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a group id g1
+    And a test module t1
+    And the test module t1 holds the group id g1
+    And the test module t1 binds no feature
+    When the person upgrades this repository
+    Then the upgrades service names the test module t1
+    And the upgrades service names the group id g1
+    And the upgrades service does not change the test module t1

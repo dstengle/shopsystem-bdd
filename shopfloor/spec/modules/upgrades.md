@@ -132,4 +132,6 @@ object instructions file kind of tracked file
 object old program name kind of text
 
 object scratch folder kind of file
+
+object group id kind of text
 ```

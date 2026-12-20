@@ -1142,6 +1142,12 @@ the tracked file `spec/capabilities/notes.md` holds:
 ### [g81] A query on a plugin of 0.85.x offers no requirement groups upgrade step, whatever the repository's release
 - [r81] While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.24.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step whose release is `0.85.0`.
 
+### [g82] An upgrade rewrites each group id of a test module that binds a capability's feature to the id of the group's requirement
+- [r82] While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the test module and keep the test module that holds the requirement id of the requirement.
+
+### [g83] An upgrade names a group id of a test module that no group of a capability it binds has, and leaves the test module unchanged
+- [r83] While the release of this repository is before the release of the plugin and a test module holds a group id and no requirement group of a capability that has a feature that the test module binds has the group id, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the test module.
+
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
 - migration-tools#r22@0.29: retired with upgrades#r17 by b110.
