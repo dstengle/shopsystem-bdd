@@ -1,5 +1,5 @@
 """Handlers of batches' lines of a task whose finish is refused for its change, repaired with its refused finishes and
-the batch brief (r361-r366, r432, r441, r445, r504, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
+the batch brief (r361-r366, r432, r441, r445, r504, r522, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
 finish r2` one refusal in a row of the task's finish, the last of them the When's, kept with the When's reason as `work
 batch done` keeps it (batch_refusals). The When runs `work batch route <batch> --from batches.finish --outcome refused
 --reply <file> --task <task> --json` over batches_world's batch, the reply a refused envelope with the When's reason
@@ -20,10 +20,12 @@ from plumbing import layout
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 LINES = {"g362": "batches#r362", "g363": "batches#r363", "g364": "batches#r364", "g365": "batches#r365",
          "g366": "batches#r366", "g361": "batches#r361", "g432": "batches#r432",
-         "g441": "batches#r441", "g445": "batches#r445", "g465": "batches#r465", "g504": "batches#r504"}
+         "g441": "batches#r441", "g445": "batches#r445", "g465": "batches#r465", "g504": "batches#r504",
+         "g522": "batches#r522"}
 BROKEN = {"g361", "g465"}     # the groups whose finish `work batch done` itself refuses (g465: batches_handlers_reads' test)
 NAMED = {"g432": "changelog entry:batch-1-t1.md",       # a refusal's name of the file, else `file:`
-         "g504": "rule:v_aggregate_undeclared"}         # of a specification violating a rule, the rule: no file
+         "g504": "rule:v_aggregate_undeclared",         # of a specification violating a rule, the rule: no file
+         "g522": "failure:KeyError: 'shop_world_absent'"}     # of an audit check breaking, its traceback: no file
 FILE = "file:src/a.py"
 
 
@@ -174,4 +176,5 @@ def repairs(step):
         assert found["file"] == [] and found["scenario"] and found["failure"], (step.text, found)
     else:
         kind, named = NAMED.get(_group(step), FILE).split(":", 1)
-        assert found["file"] == ([] if kind == "rule" else [named]) and found["scenario"] == [], (step.text, found)
+        assert found["file"] == ([] if kind in ("rule", "failure") else [named]), (step.text, found)
+        assert found["scenario"] == [] and found["failure"] == ([named] if kind == "failure" else []), (step.text, found)

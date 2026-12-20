@@ -868,7 +868,8 @@ batch's base, and refuses a finding of ruff, vulture or import-linter the change
 (`Python file adding a finding`); one the file already had at the base is not refused, whatever line it is on now.
 Where the context keeps a step vocabulary (`vocab.py` among its scenario tests), it audits the steps of the item's own
 scenarios, as [`shop features vocab --check`](#shop-features-vocab) does, and refuses one with no handler (`step with no
-handler`); a context bound with plain pytest-bdd is not audited.
+handler`), or an audit that could not run, as when a handler file fails to import, with its traceback (`audit check
+breaking`); a context bound with plain pytest-bdd is not audited.
 For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero or leaves a `refused`, `failed` or `broken`
 [outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name other than the task's own changelog entry (`changelog.d/batch-<n>-t<k>.md` beside the changelog). Once the worktree is
 clean and on its branch, every check is run before it refuses, and the refusal names each that failed with its output
