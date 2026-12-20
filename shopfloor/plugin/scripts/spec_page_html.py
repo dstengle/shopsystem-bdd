@@ -137,7 +137,7 @@ class Writer:
             elif kind == "head":
                 mark, text = HEAD.match(line).groups()
                 shown = self.inline(text) if not self.shop.mentions(text, True) else self.said(text, True)
-                out.append("<h%d>%s</h%d>" % (len(mark), shown, len(mark)))
+                out.append("<h%d>%s</h%d>" % (len(mark), self.holds(held[at], shown) if at in (held or {}) else shown, len(mark)))
                 at += 1
             elif kind == "table":
                 end = run(lines, at, lambda x: x.startswith("|"))
