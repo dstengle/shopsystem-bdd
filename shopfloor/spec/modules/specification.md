@@ -74,6 +74,7 @@ object requirement group
   relations: serves → job (many)
   relations: joins → operation (one, optional)
   relations: restates → requirement id (many)
+  relations: has → given block (one, optional)
 
 object universal condition kind of text
   relations: has → universal condition id | translation (many); entails → step (many)
@@ -107,6 +108,7 @@ object scenario kind of text
   relations: has → failure (many)
   relations: breaks alone in → workspace (many)
   relations: has → requirement title (one, optional)
+  relations: has → group tag (one, optional)
 
 object step kind of text
   relations: has → handler (many); asserts → act (many)
@@ -1098,4 +1100,6 @@ object value slot kind of form slot
 object intransitive verb kind of element
 
 object requirement title kind of text
+
+object group tag kind of text
 ```

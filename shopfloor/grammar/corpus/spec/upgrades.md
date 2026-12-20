@@ -1164,3 +1164,137 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     not
       change(e2, subject: x6, object: x4)
 ```
+
+## r71
+From: i1542 r71.
+
+```reading
+While the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, when the person upgrades this repository, the upgrades service shall change the capability, keep the requirement that has a requirement title and keep no requirement group of the capability.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: requirement group, x4: capability, x5: requirement]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    of(x5, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x6, object: x1)
+  response [x8: requirement title]
+    change(e2, subject: x7, object: x4)
+    of(x8, x5)
+    keep(e3, subject: x7, object: x5)
+    not [x9: requirement group]
+      of(x9, x4)
+      keep(e4, subject: x7, object: x9)
+```
+
+## r72
+From: i1542 r72.
+
+```reading
+While the release of this repository is before the release of the plugin and a requirement group that serves a job has a requirement of a capability, when the person upgrades this repository, the upgrades service shall keep the requirement that serves the job.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: requirement group, x4: job, x5: requirement, x6: capability]
+    cmp(release(x1), before, release(x2))
+    serve(subject: x3, object: x4)
+    of(x5, x6)
+    of(x5, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response
+    serve#4(subject: x5, object: x4)
+    keep(e2, subject: x8, object: x5)
+```
+
+## r73
+From: i1542 r73.
+
+```reading
+While the release of this repository is before the release of the plugin and a requirement group that has a given block has a requirement of a capability, when the person upgrades this repository, the upgrades service shall keep the requirement that has the given block.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: requirement group, x4: given block, x5: requirement, x6: capability]
+    cmp(release(x1), before, release(x2))
+    of(x4, x3)
+    of(x5, x6)
+    of(x5, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response
+    of(x4, x5)
+    keep(e2, subject: x8, object: x5)
+```
+
+## r74
+From: i1542 r74.
+
+```reading
+While the release of this repository is before the release of the plugin and a requirement group that joins an operation has a requirement of a capability, when the person upgrades this repository, the upgrades service shall keep the requirement that joins the operation.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: requirement group, x4: operation, x5: requirement, x6: capability]
+    cmp(release(x1), before, release(x2))
+    join#2(subject: x3, object: x4)
+    of(x5, x6)
+    of(x5, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response
+    join#3(subject: x5, object: x4)
+    keep(e2, subject: x8, object: x5)
+```
+
+## r75
+From: i1542 r75.
+
+```reading
+While the release of this repository is before the release of the plugin and an item holds a given block of a requirement group and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the item and keep the item that holds the given block of the requirement.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: item, x4: given block, x5: requirement group, x6: requirement]
+    cmp(release(x1), before, release(x2))
+    of(x4, x5)
+    in(x4, x3)
+    of(x6, x5)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response [x9: given block]
+    change(e2, subject: x8, object: x3)
+    of(x9, x6)
+    in(x9, x3)
+    keep(e3, subject: x8, object: x3)
+```
+
+## r76
+From: i1542 r76.
+
+```reading
+While the release of this repository is before the release of the plugin and an item holds a graph line for a requirement group and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the item and keep the item that holds a graph line for the requirement.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: item, x4: graph line, x5: requirement group, x6: requirement]
+    cmp(release(x1), before, release(x2))
+    for(x4, x5)
+    in(x4, x3)
+    of(x6, x5)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response [x9: graph line]
+    change(e2, subject: x8, object: x3)
+    for(x9, x6)
+    in(x9, x3)
+    keep(e3, subject: x8, object: x3)
+```
+
+## r77
+From: i1542 r77.
+
+```reading
+While the release of this repository is before the release of the plugin and a capability has a requirement and no requirement group has a requirement of the capability, when the person upgrades this repository, the upgrades service shall not change the capability.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: capability, x4: requirement]
+    cmp(release(x1), before, release(x2))
+    of(x4, x3)
+    not [x5: requirement group, x6: requirement]
+      of(x6, x3)
+      of(x6, x5)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response
+    not
+      change(e2, subject: x8, object: x3)
+```

@@ -640,3 +640,4 @@ module: specification
 - **requirement title** (noun) → object requirement title. The title of a requirement that no requirement group has, written in its own heading `### [r<n>] <title>`, which the scenario generated from the requirement takes as its scenario title.
 - **serve** (verb, state) → relation requirement.serves. A requirement names a job of the product its capability coordinates, by its own serves line or by its requirement group's, so that the job is traced through the requirement. Forms: serves, served. Frame: <requirement> serves <job>.
 - **join** (verb, state) → relation requirement.joins. A requirement names, by its own graph line or by its requirement group's, the operation whose graph declaration holds the requirement as a member. Forms: joins, joined. Frame: <requirement> joins <operation>.
+- **group tag** (noun) → object group tag. A tag `@g<n>` of a scenario, which names the requirement group the scenario is generated from.
