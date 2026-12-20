@@ -339,3 +339,57 @@ Feature: Composition
     Then the specification service returns the recipient r1
     And the specification service returns the recipient r2
     And the specification service does not return the recipient r3
+
+  @g26 @r26
+  Scenario: A line form with a second condition slot is composed to a requirement whose conditions are joined by and
+    Given a second condition slot s1
+    And a line form l1
+    And the line form l1 has the second condition slot s1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `and-condition`
+
+  @g27 @r27
+  Scenario: A line form with a condition negation slot is composed to a requirement whose condition is negated
+    Given a condition negation slot c1
+    And a line form l1
+    And the line form l1 has the condition negation slot c1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `not-condition`
+
+  @g28 @r28
+  Scenario: A line form with a condition member slot is composed to a requirement whose condition's thing holds another
+    Given a condition member slot c1
+    And a line form l1
+    And the line form l1 has the condition member slot c1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `holds-relation`
+
+  @g29 @r29
+  Scenario: A line form with a condition container slot is composed to a requirement whose condition's thing is in another
+    Given a condition container slot c1
+    And a line form l1
+    And the line form l1 has the condition container slot c1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `is-in`
+
+  @g30 @r30
+  Scenario: A thing a second condition slot holds narrows the second condition's attribute, value and state to that thing's
+    Given a second condition slot s1
+    And a line form l1
+    And the line form l1 has the second condition slot s1
+    And a model object m1
+    And the second condition slot s1 holds the model object m1
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3

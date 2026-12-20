@@ -411,3 +411,77 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       scope
         return(e2, subject: x5, object: x6)
 ```
+
+## r26
+From: i1746 r26.
+
+```reading
+When the person composes a line form that has a second condition slot, the specification service shall return a requirement that uses `and-condition`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `and-condition` (parameter)]
+  when [x2: line form, x3: second condition slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r27
+From: i1746 r27.
+
+```reading
+When the person composes a line form that has a condition negation slot, the specification service shall return a requirement that uses `not-condition`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `not-condition` (parameter)]
+  when [x2: line form, x3: condition negation slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r28
+From: i1746 r28.
+
+```reading
+When the person composes a line form that has a condition member slot, the specification service shall return a requirement that uses `holds-relation`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `holds-relation` (parameter)]
+  when [x2: line form, x3: condition member slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r29
+From: i1746 r29.
+
+```reading
+When the person composes a line form that has a condition container slot, the specification service shall return a requirement that uses `is-in`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `is-in` (parameter)]
+  when [x2: line form, x3: condition container slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
+
+## r30
+From: i1746 r30.
+
+```reading
+While a second condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return every element that the model object admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: second condition slot, x2: line form, x3: model object]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: element]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```

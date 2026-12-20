@@ -73,6 +73,7 @@ been renamed or retired since.
 - A line form's `refusal reason` is optional: `shop spec compose` and `shop work line` take a form with a `refusal object` and no reason and compose "shall refuse the request and name the epic", and `shop spec slots` lists the slot as optional (composition r20, i1754).
 - `shop spec slots` and `shop spec compose` take a kind of agent the domain model declares as the `trigger actor` of a line form, by its noun, beside the actors: `"trigger actor": "session"` gives "when a session ...".
 - A line form (`shop spec compose`, `shop spec slots`, `shop work line`) has the slots `trigger second object` and `response second object`, for the thing a verb's frame takes after a fixed word ("joins the item to the epic", "shall notify the session of the handoff"), so a verb such as `notify` or `join` is now offered.
+- A line form says more of its While: a second condition joined by and (`second condition thing` and the slots beside it), a negated one (`condition negation`), and a relation between two things (`condition member`, "an epic holds an item"; `condition container`, "an item is in an epic"), in `shop spec compose`, `shop spec slots` and `shop work line`. A negated relation names only a thing the line has already named; "is in no epic" is still written as a sentence (i1746).
 
 ## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 
