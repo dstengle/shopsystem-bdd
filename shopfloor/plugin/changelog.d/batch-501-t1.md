@@ -1,1 +1,0 @@
-- A line form's `trigger verb` takes a verb of no operation that has nothing after it, such as the request pack's `start`: `"trigger actor": "session", "trigger verb": "start"` gives "when a session starts", in `shop spec compose` and `shop work line`, and `shop spec slots` lists each such verb the actor is a subject of (i1765).
