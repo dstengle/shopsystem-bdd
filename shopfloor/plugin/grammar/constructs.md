@@ -139,7 +139,7 @@ two conditions that both hold
 - Since: b240
 - Form: <condition> and <condition>
 - Functions: `AndCond`
-- Cited by: scenarios#r49
+- Cited by: composition#r26, scenarios#r49
 - Example and its reading:
 
 ```construct
@@ -309,7 +309,7 @@ a condition that does not hold
 - Since: b240
 - Form: <subject> does not <verb> ...; ... is not <value>
 - Functions: `PNeg`
-- Cited by: consistency#r26, scenarios#r24, scenarios#r31, scenarios#r32, scenarios#r57
+- Cited by: composition#r27, consistency#r26, scenarios#r24, scenarios#r31, scenarios#r32, scenarios#r57
 - Example and its reading:
 
 ```construct
@@ -1370,7 +1370,7 @@ a state: the other noun of a relation row "in"
 - Changed: b274
 - Form: <np> holds <np>
 - Functions: `r\d+_\w+_Holds`
-- Cited by: consistency#r15, consistency#r16, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r23, scenarios#r29, scenarios#r39
+- Cited by: composition#r28, consistency#r15, consistency#r16, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r23, scenarios#r29, scenarios#r39
 - Example and its reading:
 
 ```construct
@@ -1392,7 +1392,7 @@ a state: a relation row "in" said from the member's side, as holds-relation
 - Since: b274
 - Form: <np> is in <np>
 - Functions: `r\d+_\w+_In`
-- Cited by: consistency#r19
+- Cited by: composition#r29, consistency#r19
 - Example and its reading:
 
 ```construct
