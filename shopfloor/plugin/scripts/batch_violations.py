@@ -1,9 +1,13 @@
 """The check of a workspace's specification against every rule, solved with model.lp as `spec check` solves it:
 `work batch done`'s of the task's workspace (batches r505, i1706, i1709), so a violation the task brings is caught at its
-finish, and `work batch review`'s of the batch's, every branch merged (reviews r37, i1704, i1706), before the tests
-run, so a merged batch never leaves the context's spec check failing. Each refuses while the specification holds a
-violation, naming each rule and the violation detail of each violation, its reason too (a group with no scenario,
-v_s3, is batch_scenarioless's, checked first at review without a solve)."""
+finish (but a group with no scenario that another item of the batch holds, r516), and `work batch review`'s of the
+batch's, every branch merged (reviews r37, i1704, i1706), before the tests run, so a merged batch
+never leaves the context's spec check failing. Each refuses while the specification holds a violation, naming each
+rule and the violation detail of each violation, its reason too (a group with no scenario, v_s3, is
+batch_scenarioless's, checked first at review without a solve)."""
+import backlog_items
+import backlog_section
+import batch_scenarioless
 import spec_apply_check
 from plumbing.shop_files import Refused
 
@@ -39,11 +43,27 @@ def check(tree, command, batch):
                       reason=said(by), names=["rule:%s" % code for code in by])
 
 
-def finish(tree, branch, prefix):
+def groups(item):
+    """The ids `<capability>#g<n>` of the requirement groups the item holds."""
+    return {"%s#%s" % (b.capability, g.id) for b in backlog_section.read(item, "the item %s" % item.name)
+            for g in b.groups}
+
+
+def others(root, batch, item):
+    """The requirement groups the other items of the batch hold and `item` does not (r516, r517)."""
+    held = [groups(backlog_items.find(root, t.item)) for t in batch.tasks if t.item != item.name]
+    return set().union(*held) - groups(item)
+
+
+def finish(tree, branch, prefix, others=()):
     """Refused with the `specification violating a rule` reason, naming each rule the specification of the task's
     workspace `tree` violates and its violation details, when it violates one (r505), so the driver repairs the
-    task (r504)."""
+    task (r504). A group of `others`, other items of the batch, with no scenario is no violation here: a merge of that
+    item's branch brought it, and the batch's rebuild writes its scenario (r516, i1758)."""
     by = violations(tree)
+    own = [row for row in by.pop(batch_scenarioless.RULE, ()) if row.rsplit("/", 1)[-1] not in others]
+    if own:
+        by[batch_scenarioless.RULE] = own
     if by:
         raise Refused("%s: %s: the specification of its workspace violates %s: %s; run `shop spec check` in %s and "
                       "correct it on %s" % (prefix, VIOLATING, ", ".join(by), said(by), tree, branch),

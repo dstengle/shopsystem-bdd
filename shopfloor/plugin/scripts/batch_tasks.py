@@ -219,7 +219,7 @@ def checked(root, batch, task):
     ], then=[
         lambda: reached_pass(root, batch, task, tree, since, head, ids, said),
     ], along=[
-        lambda: batch_violations.finish(tree, branch, said),      # no rule violated in its workspace (r505)
+        lambda: batch_violations.finish(tree, branch, said, batch_violations.others(root, batch, item)),  # r505, r516
         lambda: batch_audit.refuse(root, tree, ids, branch, said)])     # r443
     return head
 
