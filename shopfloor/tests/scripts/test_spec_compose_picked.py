@@ -157,7 +157,6 @@ def test_a_slot_uses_its_construct(citing, slots, code):
     ({"response_owner": "roadmap", **of("response_object", whose_value="idea")}, "response object whose value", []),
     ({"response_object": None, **of("response_object", determiner="no")}, "response object", None),
     (of("condition_thing", determiner="no"), "condition thing", None),
-    (of("setting_thing", determiner="no"), "response verb", []),
     ({"response_object": ["item", "epic"], "response_object_determiner": ["no", "the"]},
      "response object determiner", NEW),
     ({"response_object_determiner": ["no", "every"]}, "response object determiner", []),
@@ -167,6 +166,15 @@ def test_a_slot_is_refused_and_listed_with_what_it_accepts(citing, slots, slot, 
     assert named == slot and (elements == accepts if accepts is not None else elements)
     if slots != {"response_object_determiner": ["no", "every"]}:     # one more than its things
         test_a_slot_is_listed_with_what_its_refusal_names(citing, {k.replace("_", " "): v for k, v in slots.items()})
+
+
+def test_a_verb_beside_a_setting_s_determiner_is_refused_naming_the_second_act(citing):
+    slots = of("setting_thing", determiner="no")
+    with pytest.raises(Refused) as why:
+        composed(citing, **slots)
+    assert why.value.names == ["form slot:response verb", "form slot:second verb"]
+    form = {**FORM, **{k.replace("_", " "): v for k, v in slots.items()}}
+    assert listed(citing, form)["response verb"].accepts == []
 
 
 @pytest.mark.parametrize("before", [{}, IN, IDEA, {**IDEA, "condition_negation": "not"}], ids=["none", "in", "idea", "not"])
