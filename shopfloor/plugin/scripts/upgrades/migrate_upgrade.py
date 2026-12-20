@@ -116,7 +116,7 @@ def pending(root):
     """The steps above the repository's version and not above the plugin's, oldest first (r20), none withheld (r78)."""
     here, there = number(repository_version(root)), number(plugin_version())
     return [step for step in sorted(STEPS, key=lambda s: number(s[0]))
-            if here < number(step[0]) <= there and not migrate_withheld.withheld(step[1], there)]
+            if here < number(step[0]) <= there and not migrate_withheld.withheld(step[1], there, here)]
 
 
 def step_line(step):
