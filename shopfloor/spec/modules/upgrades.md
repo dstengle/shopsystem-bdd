@@ -49,6 +49,7 @@ object shop directory kind of file
 
 object upgrade step
   attributes: release: 0.24.0 < 0.25.0 < 0.30.0 < 0.31.0 < 0.32.0 < 0.33.0 < 0.34.0 < 0.85.0
+  relations: rewrites → capability (many)
 
 object work-item file kind of file
 
@@ -132,4 +133,6 @@ object instructions file kind of tracked file
 object old program name kind of text
 
 object scratch folder kind of file
+
+object group id kind of text
 ```

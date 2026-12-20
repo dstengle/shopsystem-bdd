@@ -70,6 +70,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- The "requirement groups" upgrade step rewrites each group id a test module names (a quoted `"g<n>"` key or an `@g<n>` tag) to the id of its group's one requirement, where the module binds the capability's feature; it names and leaves as it is a module holding a group id no capability it binds has, names and keeps a group id whose group has several requirements while the module's others are rewritten, and keeps unnamed a group id of a capability it leaves in groups (i1771, upgrades r82, r83, r85, r86).
+
 ## 0.85.2: the requirement groups upgrade step withheld from a repository of any release
 
 - An item's model line that adds a value to an attribute the model already declares with values is laid into the attribute's own line, every value of both kept, not as a second attributes line the first of which wins (i1772).
