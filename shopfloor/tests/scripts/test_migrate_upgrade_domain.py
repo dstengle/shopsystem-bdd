@@ -16,9 +16,8 @@ import domain_model
 import shop_run
 import toolchain
 from plumbing import plugin_home
-from upgrades import migrate_upgrade
+from upgrades import migrate_upgrade, migrate_upgrade_groups, migrate_withheld
 from upgrades import migrate_upgrade_domain as step
-from upgrades import migrate_upgrade_groups, migrate_withheld
 
 FROZEN = ROOT / "tests/scripts/fixtures/upgrade-0.37"
 
