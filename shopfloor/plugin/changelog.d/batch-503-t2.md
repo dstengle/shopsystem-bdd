@@ -1,1 +1,0 @@
-- A line form with a `response verb` beside a setting is refused naming `second verb`, the slot that adds an act to the setting ("shall set the status of the epic to `started` and keep the epic"), in `shop spec compose` and `shop work line` (i1767).
