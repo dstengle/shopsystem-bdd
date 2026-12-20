@@ -1,5 +1,5 @@
-"""A job's trace (b644, product r26-r30; decisions 0140, 0142): what a job of the product rests on, derived and never
-listed. Its requirements are the lines of the requirement groups that serve it (a group's `serves:` line naming the
+"""A job's trace (b644, product r27-r30, r167; decisions 0140, 0142): what a job of the product rests on, derived and
+never listed. Its requirements are those that serve it, by their own `serves:` line or their requirement group's (naming the
 job by its name or its id: `serving`), then every line a request of a line in the trace reaches, a line triggered on a
 request its key covers (spec_entail_chain's `covers`), followed again up to spec_entail_chain's DEPTH hops
 (`reached`); its adapter specs each adapter spec nested at `adapters/<name>/` whose `realises:` names a port line in
@@ -7,7 +7,7 @@ the trace (`realising`); and the traces of the jobs it needs (the product file's
 each requirement and adapter spec once with why it is in the trace. A job no group serves is refused naming it, and
 naming each open item one of whose groups serves it (`holders`, b814), so that the person traces it with that item; one no
 group of an open item serves either that is no job of the product is refused as a job outside the product
-(product_drop's `outside`, b842, r91), while a job a group serves is traced, declared or not (r26).
+(product_drop's `outside`, b842, r91), while a job a group serves is traced, declared or not (r167).
 An adapter spec in the trace is followed into its providers (b637, product r35; decision 0138): for each port
 operation a port line in the trace governs, each provider operation its `uses:` names, the requirements the held
 contract lists under it (adapter_uses' `governed`), each with the provider, its version and the operation
@@ -33,7 +33,8 @@ def name_of(job):
 
 
 def serving(ctx, job):
-    """[(requirement id, text, group id)] of the lines of the groups that serve `job`, in file order."""
+    """[(requirement id, text, id)] of the requirements that serve `job`, in file order, each with the id of what has the
+    `serves:` line: its group, or the requirement itself when no group has it (i1761)."""
     out = []
     for cap_name, cap in sorted(ctx.caps.items()):
         for group in cap.groups:
@@ -124,7 +125,8 @@ def own(root, ctx, job):
     lines = serving(ctx, job)
     if not lines:
         return None
-    reqs = [(rid, text, "served by %s" % gid) for rid, text, gid in lines]
+    reqs = [(rid, text, "serves the job by its own line" if gid == rid else "served by %s" % gid)
+            for rid, text, gid in lines]
     said = texts(ctx)
     reqs += [(rid, said.get(rid, ""), "governs the operation %s uses" % by)
              for rid, by in reached(ctx, [rid for rid, _, _ in lines]).items() if rid in said]

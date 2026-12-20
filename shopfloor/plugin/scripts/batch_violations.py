@@ -1,9 +1,9 @@
 """The check of a workspace's specification against every rule, solved with model.lp as `spec check` solves it:
 `work batch done`'s of the task's workspace (batches r518, i1706, i1709), so a violation the task brings is caught at its
-finish (but a group with no scenario that another item of the batch holds, r516), and `work batch review`'s of the
+finish (but a requirement with no scenario that another item of the batch holds, r519), and `work batch review`'s of the
 batch's, every branch merged (reviews r37, i1704, i1706), before the tests run, so a merged batch
 never leaves the context's spec check failing. Each refuses while the specification holds a violation, naming each
-rule and the violation detail of each violation, its reason too (a group with no scenario, v_s3, is
+rule and the violation detail of each violation, its reason too (a group or requirement with no scenario, v_s3, is
 batch_scenarioless's, checked first at review without a solve)."""
 import backlog_items
 import backlog_section
@@ -43,23 +43,24 @@ def check(tree, command, batch):
                       reason=said(by), names=["rule:%s" % code for code in by])
 
 
-def groups(item):
-    """The ids `<capability>#g<n>` of the requirement groups the item holds."""
-    return {"%s#%s" % (b.capability, g.id) for b in backlog_section.read(item, "the item %s" % item.name)
-            for g in b.groups}
+def held(item):
+    """The ids v_s3 may name of what the item holds: `<capability>#r<n>` of each of its requirements, which no group of
+    the capability may have (i1761), and `<capability>#g<n>` of each of its requirement groups."""
+    return {"%s#%s" % (b.capability, i) for b in backlog_section.read(item, "the item %s" % item.name)
+            for g in b.groups for i in (g.id, *(r for r, _ in g.requirements))}
 
 
 def others(root, batch, item):
-    """The requirement groups the other items of the batch hold and `item` does not (r516, r517)."""
-    held = [groups(backlog_items.find(root, t.item)) for t in batch.tasks if t.item != item.name]
-    return set().union(*held) - groups(item)
+    """The requirements, and their groups, the other items of the batch hold and `item` does not (r519, r520)."""
+    theirs = [held(backlog_items.find(root, t.item)) for t in batch.tasks if t.item != item.name]
+    return set().union(*theirs) - held(item)
 
 
 def finish(tree, branch, prefix, others=()):
     """Refused with the `specification violating a rule` reason, naming each rule the specification of the task's
     workspace `tree` violates and its violation details, when it violates one (r518), so the driver repairs the
-    task (r504). A group of `others`, other items of the batch, with no scenario is no violation here: a merge of that
-    item's branch brought it, and the batch's rebuild writes its scenario (r516, i1758)."""
+    task (r504). A requirement of `others`, other items of the batch, with no scenario is no violation here: a
+    merge of that item's branch brought it, and the batch's rebuild writes its scenario (r519, i1758)."""
     by = violations(tree)
     own = [row for row in by.pop(batch_scenarioless.RULE, ()) if row.rsplit("/", 1)[-1] not in others]
     if own:

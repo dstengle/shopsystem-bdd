@@ -910,8 +910,8 @@ batch-35 b253 "work names prints every item" -> needs-input: Should work names p
 Merges the in-batch items' branches into `batch-<n>`, writes each task's changelog entry
 (`changelog.d/batch-<n>-t<k>.md` beside the changelog, `plugin/changelog.d/` in shopfloor) at the end of the
 changelog's `## Unreleased` heading and removes the entries, runs the tests, pushes, and opens the batch's draft pull
-request. The batch goes `in-review`. A merged specification that has a group with no scenario (`shop spec check`'s
-`v_s3`) is refused before the tests run, naming each such group and `v_s3`.\
+request. The batch goes `in-review`. A merged specification that has a group, or a requirement no group has, with no scenario (`shop spec check`'s
+`v_s3`) is refused before the tests run, naming each one and `v_s3`.\
 Synopsis: `shop work batch review batch`
 
 On a second round it also checks that each fix commit cites an open finding (`Finding: f<k>`) and each open finding
@@ -1984,8 +1984,8 @@ declared the bounded context bounded-context/missingmass.io/shopsystem/shopsyste
 
 ### `shop spec trace`
 
-Prints a job's trace, writing nothing: the requirements of the requirement groups that serve the job (their
-`serves:` line), every requirement the requests of a requirement in the trace reach (a line triggered on a request it
+Prints a job's trace, writing nothing: the requirements that serve the job (by their own `serves:` line,
+or their requirement group's), every requirement the requests of a requirement in the trace reach (a line triggered on a request it
 covers, followed up to three hops), each adapter spec whose `realises:` names a port line in the trace, and the
 traces of the jobs it needs (its needs in the product file), each requirement and adapter spec once with why it is
 in the trace. A job no requirement group serves is refused naming it, as a job outside the product when it is no job
@@ -2002,7 +2002,7 @@ $ shop spec trace j1 --json
 ```
 
 Each requirement is printed as `<capability>#r<n> (<why>): <its text>`, the why one of `served by <capability>#g<n>`,
-`governs the operation <capability>#r<n> uses` and `needed job <job>: ...`, and each adapter spec as
+`serves the job by its own line` (a requirement no group has), `governs the operation <capability>#r<n> uses` and `needed job <job>: ...`, and each adapter spec as
 `adapter spec <id> (realises the port line <capability>#r<n>)`. A provider's requirement, which a contract an adapter
 spec in the trace holds lists under a provider operation it uses, is printed by its provider and its id,
 `<provider id less bounded-context/>:<capability>#r<n> (governs the operation <operation> of <provider>@<version>,

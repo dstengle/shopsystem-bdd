@@ -644,7 +644,7 @@ two groups of a capability share features, condition and trigger
 
 ## v_s1
 
-a scenario names no group and no derived requirement
+a scenario names no group, no requirement without a group and no derived requirement
 
 - Purpose: Every scenario is generated from a group or from a requirement an aggregate's structure gives, so no test exists that the specification does not ask for.
 - Since: b123
@@ -667,7 +667,7 @@ a scenario names no group and no derived requirement
 
 ## v_s2
 
-a scenario is generated from more than one group
+a scenario is generated from more than one group, or more than one requirement no group has
 
 - Purpose: A scenario tests one group, so a failing scenario points at one requirement.
 - Since: b123
@@ -1948,7 +1948,7 @@ an operation no line requests
 
 ## v_graph_undeclared
 
-a requirement group joins an operation that has no graph declaration
+a requirement group, or a requirement no group has, joins an operation that has no graph declaration
 
 - Purpose: Every requirement group's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it.
 - Since: i1260

@@ -294,11 +294,11 @@ v15n(G1, G2) :- unit_of(G1, C), unit_of(G2, C), member_of(Q1, G1), member_of(Q2,
                 pre(Q2, K), G1 < G2.
 
 % scenarios: one per group, generated (C4, C6, C28)
-label("v_s1", "a scenario names no group and no derived requirement").
+label("v_s1", "a scenario names no group, no requirement without a group and no derived requirement").
 % fail v_s1: node("s","scenario").
 % pass v_s1: node("s","scenario"). generates("g","s").
 v_s1(S) :- node(S, "scenario"), not generated(S), not derives(_, S).
-label("v_s2", "a scenario is generated from more than one group").
+label("v_s2", "a scenario is generated from more than one group, or more than one requirement no group has").
 % fail v_s2: generates("g1","s"). generates("g2","s").
 % pass v_s2: generates("g1","s").
 v_s2(S) :- generates(G1, S), generates(G2, S), G1 != G2.
@@ -593,7 +593,7 @@ handled(X)    :- outcome(O, X, K), on_outcome(Q, K, Obj), core_line(Q), op_objec
 handled(X)    :- outcome(O, X, K), on_reply(Q, K, O), core_line(Q).     % a reply to O's request (reply-trigger, b724)
 handled(X)    :- outcome(O, X, "refused"), outcome_reason(X, R), on_reason(Q, O, R), core_line(Q).   % i1229
 excluded(X)   :- outcome(O, X, K), denies(P, O, K), port_line(P).
-label("v_graph_undeclared", "a requirement group joins an operation that has no graph declaration").
+label("v_graph_undeclared", "a requirement group, or a requirement no group has, joins an operation that has no graph declaration").
 % fail v_graph_undeclared: joins("c#g1","queue.start").
 % pass v_graph_undeclared: joins("c#g1","queue.start"). graph_decl("m.md:3: graph queue.start","queue.start").
 graph_for(O)   :- graph_decl(_, O).
