@@ -1,4 +1,4 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r19, r24): the form's flat slots
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r24): the form's flat slots
 (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a tree of
 grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line returned is one
 the language reads and its tree the one the line parses to.
@@ -10,9 +10,9 @@ a service and its act: the verb of an operation or of the request pack (return, 
 the setting slots, an attribute of a thing set to a value. The trigger's act and the response's each have a slot for the
 second object a verb's frame takes after a fixed word ("joins an item to an epic"). The negation slot
 negates that act, and the second act slots join another to it. The refusal slots take the act's
-place: an If line whose service refuses the request and names things and the reason. An owner slot makes the thing of
-the slot it goes with "the T of" the owner. What each slot accepts is spec_compose_facts', and how a slot is read and
-refused spec_compose_form's."""
+place: an If line whose service refuses the request and names things, and the reason if given. An owner slot makes the
+thing of the slot it goes with "the T of" the owner. What each slot accepts is spec_compose_facts', and how a slot is
+read and refused spec_compose_form's."""
 from dataclasses import dataclass
 
 import spec_gf
@@ -109,18 +109,19 @@ class Builder(Request):
         return (T + "_Set", image, value)
 
     def refusal(self, service, frames):
-        """"refuse the request and name x, y and the `r` reason"."""
+        """"refuse the request and name x, y and the `r` reason", or "x and y" alone of a form with no reason."""
         what, of, why = REFUSAL
         accepted = self.nameable(service, frames)
         things = [self.take(what, held, accepted) for held in self.each(what) or [None]]
         owned = self.owned(of, things)
-        reason = self.pick(why, [ANY])
+        reason = self.pick(why, [ANY], optional=True)
         refusing, name = self.refusing(service)
-        R = spec_rgl.kid(REASON)
-        because = (R + "_Up_k_thing", (R + "_Named", ("CodeLit", reason), (R + "_UseN", (R + "_n",))))
-        named = self.joined([*self.nouns(owned, name.object, True), because], name.object)
+        nouns = self.nouns(owned, name.object, True)
+        if reason is not None:
+            R = spec_rgl.kid(REASON)
+            nouns.append((R + "_Up_k_thing", (R + "_Named", ("CodeLit", reason), (R + "_UseN", (R + "_n",)))))
         return [("PPos", refusing.subject, (refusing.fun, self.arg(REQUEST, REQUEST, True))),
-                ("PPos", name.subject, (name.fun, named))]
+                ("PPos", name.subject, (name.fun, self.joined(nouns, name.object)))]
 
     def trees(self):
         """Each tree the slots give, one for each choice of frames that take them."""

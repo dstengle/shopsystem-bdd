@@ -22,7 +22,8 @@ does not accept, or of them all. Each parameter slot accepts no parameter that a
 of a request that has that one too.
 
 A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no condition,
-parameter, setting, second act or refusal slot until the form names one of its own, and never a missing parameter."""
+parameter, setting, second act or refusal slot until the form names one of its own, and never a missing parameter
+or a refusal's reason."""
 from dataclasses import dataclass
 
 import spec_compose
@@ -185,7 +186,7 @@ class _Lister(spec_compose.Builder):
         named, things = self.names(REFUSAL), self.nameable(service, frames)
         held = [held_of(things, one) for one in self.each(what)]
         return [_slot(what, things, named), self.owner_slot(of, *held),
-                _slot(why, [ANY], named)]
+                _slot(why, [ANY], False)]
 
     def slots(self):
         triggers, frames = self.trigger_slots()

@@ -12,8 +12,8 @@ tree t1, its logical form the logical form l2, its While clause the precondition
 the logical form (`REFUSAL`); a construct it uses is told in its tree as `spec constructs` tells it. In g3 the form slot
 f1 is the trigger object, which holds an item: the verb show takes a roadmap (e1) or a board (e2), and no epic (e3).
 In g17 the response object holds the roadmap e1 and the epic e2; in g18 the parameter slots p1 and p2 give the show's
-heading and its scale, and in g19 the missing parameter slot m1 its heading. In g24 the trigger second object s1 holds
-the roadmap r2 the item is joined to.
+heading and its scale, and in g19 the missing parameter slot m1 its heading. In g20 the refusal names the roadmap and
+no reason. In g24 the trigger second object s1 holds the roadmap r2 the item is joined to.
 
 `LISTED` says which slot, necessity and element each name of g4 and g5 is. In g4 the form holds nothing: no slot is
 named f3, and no slot accepts the title e3, an attribute with no values. In g5 its condition attribute holds the status
@@ -90,6 +90,7 @@ FORMS = {"g1": FORM,
          "g18": {**FORM, "parameter": "heading", "parameter value": "This autumn",
                  "second parameter": "scale", "second parameter value": "1:2"},
          "g19": {**FORM, "missing parameter": "heading"},
+         "g20": {**ASKED, "refusal object": "roadmap"},
          "g24": {**FORM, "trigger verb": "join", "trigger object": "item", "trigger second object": "roadmap"},
          "g25": {"trigger verb": "join"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
@@ -109,11 +110,12 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
          "g18": "When the person shows a roadmap with the heading `This autumn` and the scale `1:2`, the epics service "
                 "shall return the roadmap.",
          "g19": "When the person shows a roadmap without a heading, the epics service shall return the roadmap.",
+         "g20": "If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap.",
          "g24": "When the person joins an item to a roadmap, the epics service shall return the roadmap."}
 PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # request-params as each group's line uses it
               "g18": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P2 ",
               "g19": r"_Request \(.*\(q_\w+ .*\(o_\w+_Without \(o_\w+_A1 "}
-REFUSAL = ("refuse(", "name(", "roadmap not drawn")
+REFUSAL = {"g11": ("refuse(", "name(", "roadmap not drawn"), "g20": ("refuse(", "name(")}
 RECIPIENT = r"(?s)x2: item, x3: roadmap.*request\(e1, epics\.join, subject: x1, object: x2, to: x3\)"
 SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
 LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigger value",
@@ -210,7 +212,9 @@ def then_returned(step):
         parts = [line.strip() for line in content["logical form"].splitlines()]
         assert any(p.startswith("while") for p in parts) and "status(x1) = `ready`" in parts, content
     elif thing == "refusal":
-        assert all(said in content["logical form"] for said in REFUSAL), content
+        form = content["logical form"]
+        assert all(said in form for said in REFUSAL[group(step)]), content
+        assert ("reason" in form) == ("refusal reason" in FORMS[group(step)]), content
     elif thing == "recipient":
         assert re.search(RECIPIENT, content["logical form"]), content
     else:

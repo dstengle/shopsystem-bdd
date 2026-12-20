@@ -1050,5 +1050,7 @@ object model operation kind of element
 
 object missing parameter slot kind of form slot
 
+object refusal reason slot kind of form slot
+
 object second object slot kind of form slot
 ```
