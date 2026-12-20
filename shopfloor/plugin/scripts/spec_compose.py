@@ -1,16 +1,17 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20): the form's flat slots
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22): the form's flat slots
 (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a tree of
 grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line returned is one
 the language reads and its tree the one the line parses to.
 
 The condition is a thing with a value of one of its attributes (`condition attribute` only where two of them have the
-value) or with a state, a state verb that takes no object; the trigger an actor the model declares, an operation's verb
-and the object its frame takes, with parameters of the operation and without others (spec_compose_request); the response
-a service and its act: the verb of an operation or of the request pack (return, keep, refuse) and its objects, or, by
-the setting slots, an attribute of a thing set to a value. The negation slot negates that act, and the second act slots
-join another to it. The refusal slots take the act's place: an If line whose service refuses the request and names
-things, and the reason if given. An owner slot makes the thing of the slot it goes with "the T of" the owner. What each slot
-accepts is spec_compose_facts', and how a slot is read and refused spec_compose_form's."""
+value) or with a state, a state verb that takes no object; the trigger an actor the model declares or a kind of agent
+by its noun, an operation's verb and the object its frame takes, with parameters of the operation and without others
+(spec_compose_request); the response a service and its act: the verb of an operation or of the request pack (return,
+keep, refuse) and its objects, or, by the setting slots, an attribute of a thing set to a value. The negation slot
+negates that act, and the second act slots join another to it. The refusal slots take the act's place: an If line whose
+service refuses the request and names things, and the reason if given. An owner slot makes the thing of the slot it
+goes with "the T of" the owner. What each slot accepts is spec_compose_facts', and how a slot is read and refused
+spec_compose_form's."""
 from dataclasses import dataclass
 
 import spec_gf
