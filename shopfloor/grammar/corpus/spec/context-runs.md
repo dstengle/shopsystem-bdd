@@ -111,7 +111,7 @@ shall [x3: service the batches service (constant), x6: service the context servi
     status(x1) = `accepted`
     not
       status(x2) = `delivered`
-    serve#5(subject: x2, object: x1)
+    serve#6(subject: x2, object: x1)
   when [x4: request, x5: batch]
     request(x4, batches.run, object: x5)
     complete(e1, subject: x3, object: x4)
@@ -277,7 +277,7 @@ shall [x4: service the batches service (constant), x7: service the context servi
   while [x1: transaction]
     status(x1) = `accepted`
     every [x2: item]
-      serve#5(subject: x2, object: x1)
+      serve#6(subject: x2, object: x1)
       scope
         status(x2) = `delivered`
     not [x3: transaction]
@@ -299,7 +299,7 @@ shall [x4: service the batches service (constant), x7: service the context servi
   while [x1: transaction]
     status(x1) = `accepted`
     every [x2: item]
-      serve#5(subject: x2, object: x1)
+      serve#6(subject: x2, object: x1)
       scope
         status(x2) = `delivered`
     count at least 1 [x3: transaction]
@@ -425,7 +425,7 @@ shall [x5: service the batches service (constant), x8: service the context servi
   while [x1: transaction]
     status(x1) = `accepted`
     every [x2: item]
-      serve#5(subject: x2, object: x1)
+      serve#6(subject: x2, object: x1)
       scope
         status(x2) = `delivered`
     count at least 1 [x3: transaction]
@@ -489,7 +489,7 @@ From: i1693 r39.
 If the shapers service fails the request to remedy an item that serves a transaction, then the context service shall refuse the request to run the transaction and name the item.
 shall [x1: service the shapers service (constant), x5: service the context service (constant)]
   if [x2: request, x3: item, x4: transaction]
-    serve#5(subject: x3, object: x4)
+    serve#6(subject: x3, object: x4)
     request(x2, shapers.remedy, object: x3)
     fail(e1, subject: x1, object: x2)
   response [x6: request]

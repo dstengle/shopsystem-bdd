@@ -161,16 +161,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the product actor p1
 
-  @g26 @r26
-  Scenario: A job's trace holds the requirements of the groups that serve it
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    When the person traces the job j1
-    Then the product service returns the requirement r2
-
   @g27 @r27
   Scenario: A job's trace holds the requirements that govern the operations its requirements use
     Given a requirement group r1
@@ -1409,6 +1399,14 @@ Feature: Product
     And the product service sets the mode of the slice s1 to `involved`
     And the product service runs the slice s1
     And the product service completes this request
+
+  @g167 @r167
+  Scenario: A job's trace holds the requirements that serve it, by their own serves line or their group's
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    When the person traces the job j1
+    Then the product service returns the requirement r1
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form

@@ -261,21 +261,6 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     name(e3, subject: x4, object: x2)
 ```
 
-## r26
-From: b644 r26.
-
-```reading
-While a requirement group serves a job and the requirement group has a requirement, when the person traces the job, the product service shall return the requirement.
-shall [x4: agent the person (constant), x5: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-  when
-    request(e1, product.trace, subject: x4, object: x2)
-  response
-    return(e2, subject: x5, object: x3)
-```
-
 ## r27
 From: b644 r27.
 
@@ -1565,7 +1550,7 @@ When the shapers service completes the request to remedy an item that serves a t
 shall [x1: service the shapers service (constant), x6: service the product service (constant)]
   when [x2: request, x3: item, x4: transaction, x5: slice]
     for(x4, x5)
-    serve#5(subject: x3, object: x4)
+    serve#6(subject: x3, object: x4)
     request(x2, shapers.remedy, object: x3)
     complete(e1, subject: x1, object: x2)
   response [x7: request]
@@ -1583,7 +1568,7 @@ If the shapers service fails the request to remedy an item that serves a transac
 shall [x1: service the shapers service (constant), x6: service the product service (constant)]
   if [x2: request, x3: item, x4: transaction, x5: slice]
     for(x4, x5)
-    serve#5(subject: x3, object: x4)
+    serve#6(subject: x3, object: x4)
     request(x2, shapers.remedy, object: x3)
     fail(e1, subject: x1, object: x2)
   response [x7: request]
@@ -1993,4 +1978,18 @@ shall [x1: agent the person (constant), x3: service the product service (constan
     initiates(e3, subject: x3, mode(x2) = `involved`)
     request(e4, product.run, subject: x3, object: x2)
     complete(e5, subject: x3, object: x4)
+```
+
+## r167
+Retires: r26. From: i1761 r167.
+
+```reading
+While a requirement serves a job, when the person traces the job, the product service shall return the requirement.
+shall [x3: agent the person (constant), x4: service the product service (constant)]
+  while [x1: requirement, x2: job]
+    serve#4(subject: x1, object: x2)
+  when
+    request(e1, product.trace, subject: x3, object: x2)
+  response
+    return(e2, subject: x4, object: x1)
 ```

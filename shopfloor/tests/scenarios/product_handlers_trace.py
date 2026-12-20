@@ -1,9 +1,10 @@
-"""Handlers of features/product.feature's trace (product r26-r30, b644; r91, b842), beside product_handlers.py, whose world and
+"""Handlers of features/product.feature's trace (product r27-r30, b644; r91, b842; r167), beside product_handlers.py, whose world and
 Givens of instances they share; each a `work_queue_world.local` that takes only a step of a scenario of its groups
 (`mine`), tried before product_handlers'. The Givens are kept as facts (`said`); at the When of `spec trace` the world
 they pick is written: the domain-model fixture (tests/scripts/fixtures/domain-model/), its notebook's lines, and
 
-- a group that serves the job, notebook's g1 (r1, which requests nothing the job's trace needs: r26);
+- a requirement that serves the job: notebook's r1, every requirement of it in no group, by its own `serves:` line; and
+  shelf's r1 by its group's, which the trace returns beside it (r167, i1761);
 - a group whose requirement uses an operation and a different requirement that governs it: notebook's g2 serving the
   job (r2, whose response asks the notes service to archive the note) and `shelf`, another capability whose r1 is on
   a request to archive a note (r27);
@@ -41,7 +42,7 @@ def _module(name):
 P = _module("product_handlers.py")
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g26", "g27", "g28", "g29", "g30", "g35", "g36", "g58", "g68", "g91"}
+GROUPS = {"g167", "g27", "g28", "g29", "g30", "g35", "g36", "g58", "g68", "g91"}
 PARENT = "bounded-context/example.org/fixture/domain-model"
 ADAPTER = "%s/adapter/stock-ledger" % PARENT
 TERMS = ("serve", "has", "use", "govern", "realise", "need", "hold")
@@ -229,8 +230,10 @@ def build(step, job):
         (repo / P.REL).write_text(P.scripts("product_store").render(
             {"id": "example.org", "actors": [], "jobs": {held: {"actors": [], "statement": P.FORMED % held, "needs": []}}}))
     else:
-        serve(notebook, "g1", job)
+        _module("checking_handlers_ungrouped.py").ungroup(notebook, job)
+        shelf = SHELF % ("serves: %s\n" % job, LISTS)
         says = {by_kind["requirement"]: "notebook#r1"}
+        step.context["beside"] = "shelf#r1"     # by its group's line
     if shelf:
         (spec / "capabilities" / "shelf.md").write_text(shelf)
         index.write_text(index.read_text().replace("| notes | core | notebook |", "| notes | core | notebook, shelf |"))
@@ -257,7 +260,7 @@ def then_returns(step):
     want = step.context["says"][step.names[-1]]
     assert done.returncode == 0, done.stdout + done.stderr
     named = [w[2] if w[:2] == ["adapter", "spec"] else w[0] for w in map(str.split, done.stdout.splitlines()[1:]) if w]
-    assert want in named, done.stdout
+    assert {want, step.context.get("beside", want)} <= set(named), done.stdout
     if step.context.get("text"):    # r36: that entry carries the provider's text, beside the port line's own
         assert any(line.split()[0] == want and line.endswith(step.context["text"])
                    for line in done.stdout.splitlines()[1:] if line.split()), done.stdout
