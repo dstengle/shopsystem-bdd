@@ -18,6 +18,7 @@ import domain_model
 import spec_grammar4
 import spec_rgl
 import spec_rgl_ops
+import spec_value_kinds
 
 REQUEST = "request"     # the request pack's kind: a response's "the request" is the one the trigger makes
 REASON = "reason"       # its kind: a refusal names one by a code
@@ -36,10 +37,11 @@ class Frame(NamedTuple):
 
 class Picked(NamedTuple):
     """How a thing is picked out (spec_compose_picked)."""
-    det: str = None         # its determiner's fun; None: "the" of one the line has named, else "a"
+    det: object = None      # its determiner's fun, or a count's tree; None: "the" of one the line has named, else "a"
     clause: object = None   # its common noun's tree -> that tree with the relative clause after it
     related: str = None     # the thing the clause names
     of: tuple = None        # its owner's Picked
+    order: tuple = None     # (an order's fun, whether it takes the common noun, its direction's): spec_compose_ordered
 
 
 PLAIN = Picked()
@@ -95,16 +97,23 @@ class Facts:
         if kind in self.kind_of:
             tree, kind = (self.vocab.funs()[kind][0],), self.kind_of[kind]
         else:
-            K, det = spec_rgl.kid(kind), "DetThe" if the or owner or kind in self.said else "DetA"
-            named = (K + "_UseN", (K + "_n",))
-            if owner:
-                fun, above = self.owners(kind)[owner]
-                named = (fun, (K + "_n",), self.noun(owner, above, picked=picked.of or PLAIN))
-            if picked.clause:
-                named = picked.clause(named)
-            tree = (K + "_Det", (picked.det or det,), named)
+            det = picked.det or ("DetThe" if the or owner or kind in self.said else "DetA")
+            named = self.common(kind, owner, picked)
+            tree = (spec_rgl.kid(kind) + "_Det", det if isinstance(det, tuple) else (det,), named)
+            if picked.order:
+                fun, every, direction = picked.order
+                tree = (fun, named if every else tree, (direction,))
         K, S = spec_rgl.kid(kind), spec_rgl.kid(slot_kind)
         return (K + "_Simple", tree) if K == S else ("%s_Up_%s" % (K, S), tree)
+
+    def common(self, kind, owner, picked):
+        """The common noun of a thing: its noun with its owner or its relative clause, and no determiner."""
+        K = spec_rgl.kid(kind)
+        named = (K + "_UseN", (K + "_n",))
+        if owner:
+            fun, above = self.owners(kind)[owner]
+            named = (fun, (K + "_n",), self.noun(owner, above, picked=picked.of or PLAIN))
+        return picked.clause(named) if picked.clause else named
 
     def arg(self, kind, slot_kind, the=False, owner=None, picked=PLAIN):
         return (spec_rgl.kid(slot_kind) + "_One", self.noun(kind, slot_kind, the, owner, picked))
@@ -136,15 +145,16 @@ class Facts:
                     yield Frame(v.term.term, "e_%s_%s_%d_%d" % (spec_rgl.slug(v.term.term), aspect, n, m), subject,
                                 *(kinds + [None, None])[:2], v.actors[m - 1] if len(v.actors) >= m else "", v)
 
-    def attributes(self):
-        """(attribute, its fun's stem, the kinds it is of) of each attribute that has values."""
-        return [(t, "t_%s_%d" % (spec_rgl.slug(t.term), n), ks)
-                for n, (t, ks) in enumerate(self.vocab.attributes, 1) if t.values]
+    def attributes(self, ordered=False):
+        """(attribute, its fun's stem, the kinds it is of) of each attribute that has values, or that has a value order
+        (`ordered`)."""
+        return [(t, "t_%s_%d" % (spec_rgl.slug(t.term), n), ks) for n, (t, ks) in enumerate(self.vocab.attributes, 1)
+                if (spec_value_kinds.value_order(t) if ordered else t.values)]
 
-    def attributes_of(self, thing):
+    def attributes_of(self, thing, ordered=False):
         """{its word: (attribute, stem, kind)} of the attributes of a thing, the nearest kind's entry of each."""
-        mine, attributes = {}, self.attributes()
-        for above in self.vocab.ancestors(thing):
+        mine, attributes = {}, self.attributes(ordered)
+        for above in self.above(thing):
             for t, T, ks in attributes:
                 if above in ks:
                     mine.setdefault(t.term, (t, T, above))

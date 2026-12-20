@@ -1,5 +1,5 @@
-"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755, i1756, i1746, i1750), each a
-`work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
+"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755, i1756, i1746, i1750,
+i1752), each a `work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
 to give are world_composition's.
 
 The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`,
@@ -11,7 +11,8 @@ In g3 the form slot f1 is the trigger object, which holds an item: the verb show
 and no epic (e3). In g17 the response object holds the roadmap e1 and the epic e2; in g18 the parameter slots p1 and
 p2 give the show's heading and its scale, and in g19 the missing parameter slot m1 its heading. In g20 the refusal
 names the roadmap and no reason. In g24 the trigger second object s1 holds the roadmap r2 the item is joined to. In
-g31 and g32 the construct c1 is the one `CONSTRUCT` says, which the line of the form without the slot does not use."""
+g31, g32, g34 and g35 the slot's construct is the one `CONSTRUCT` says, which the line of the form without the slot does
+not use."""
 import json
 import re
 import sys
@@ -72,10 +73,10 @@ def parsed(step, *options):
 
 
 def unslotted(step):
-    """The tree `spec compose` gives the group's form without its determiner slot or its relative clause slot."""
+    """The tree `spec compose` gives the group's form without the slot its requirement is of (`SLOTTED`), as without
+    its comparison slot the whole condition."""
     whole = FORMS[group(step)]
-    form = {slot: held for slot, held in whole.items()
-            if not slot.endswith((" determiner", " whose attribute", " whose value"))}
+    form = {slot: held for slot, held in whole.items() if not slot.endswith(C.SLOTTED[group(step)])}
     assert form != whole, form
     done = step.run("spec", "compose", json.dumps(form), "--json", timeout=300)
     return json.loads(done.stdout)["content"]["tree"]
@@ -101,6 +102,8 @@ def then_returned(step):
         return
     if " the construct " in step.text:
         entry = next(e for e in CONSTRUCTS if e["code"] == CONSTRUCT[group(step)])
+        if entry["code"] == "value-compare":     # its `uses` is its example's, the sizes of two entries of the word
+            entry = {**entry, "uses": C.COMPARED}
         assert model_constructs.uses(entry, content["tree"], {}), (entry["code"], content)
         assert not model_constructs.uses(entry, unslotted(step), {}), entry["code"]     # it is the slot's
         return

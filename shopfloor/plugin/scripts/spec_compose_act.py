@@ -1,12 +1,12 @@
 """The act that a verb's slots give in a line form (composition r8, r17, r24): the verb, the things it takes, each with
-its owner and picked out by its determiner and its clause (spec_compose_picked), joined "x, y and z", and the second
-object its frame takes after a fixed word, for the trigger (spec_compose_request) and the response (spec_compose)."""
+its owner, picked out by its determiner and its clause (spec_compose_picked) and put in its order
+(spec_compose_ordered), joined "x, y and z", and the second object its frame takes after a fixed word, for the trigger (spec_compose_request) and the response (spec_compose)."""
 import spec_rgl
 from spec_compose_facts import REQUEST
-from spec_compose_picked import Picking
+from spec_compose_ordered import Ordering
 
 
-class Act(Picking):
+class Act(Ordering):
     """The acts of one form over the vocabulary of `root`."""
 
     def taking(self, frames, thing):

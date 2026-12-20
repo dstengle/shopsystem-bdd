@@ -17,7 +17,7 @@ import spec_frames
 import spec_rgl
 import spec_rgl_rel
 from spec_compose_facts import PLAIN, Picked, held_of
-from spec_compose_form import OWNED, PICKS, TRIGGER, Form, refuse
+from spec_compose_form import OWNED, PICKS, TRIGGER, Form, beside, refuse
 
 DETERMINERS = {"a": "DetA", "the": "DetThe", "no": "DetNo", "every": "DetEvery", "another": "DetAnother",
                "different": "DetDifferent", "one": "DetOne", "two": "DetTwo"}
@@ -161,7 +161,7 @@ class Picking(Form):
     def owned(self, what, of, things):
         """[(thing, its owner or None, its Picked)] of `things`, by the owner slot beside theirs and those that pick
         them out, each as the line has named the ones before it."""
-        for slot in (of, *PICKS.get(what, ()), *PICKS.get(of, ())):
+        for slot in (of, *beside(what), *beside(of)):
             for extra in self.each(slot)[len(things):]:
                 refuse(slot, extra, [])
         before, out = self.named(), []
@@ -182,8 +182,8 @@ class Picking(Form):
 
     @staticmethod
     def boxed(picked):
-        """Whether a thing is named inside its clause alone, by its determiner or by its owner's."""
-        return picked.det in BOXING or (picked.of or PLAIN).det in BOXING
+        """Whether a thing is named inside its clause alone, by its determiner, as any count is, or by its owner's."""
+        return any(isinstance(det, tuple) or det in BOXING for det in (picked.det, (picked.of or PLAIN).det))
 
     def say_beside(self, owner, picked):
         """Say what is named with a thing: its owner, and the things the two's clauses name."""
