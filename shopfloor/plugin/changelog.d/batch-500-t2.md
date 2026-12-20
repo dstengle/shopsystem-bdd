@@ -1,1 +1,0 @@
-- A line form says how a second object is picked out: beside `trigger second object` and `response second object`, `shop spec compose` takes a determiner and a relative clause as beside the other things ("joins the item to a different epic"), and `shop spec slots` lists both with what the thing admits (i1764).
