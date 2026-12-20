@@ -60,7 +60,7 @@ def rewritten(root, live, left, name):
             notes.append("%s: %s is left as it is: it holds the group id%s %s: reword %s" % (
                 name, rel, "s" if len(why) > 1 else "", ", ".join(why), "them" if len(why) > 1 else "it"))
             continue
-        new = HELD.sub(lambda m: ids[m.group(0)] or m.group(0), text)
+        new = HELD.sub(lambda m, ids=ids: ids[m.group(0)] or m.group(0), text)
         if new != text:
             texts[rel] = new
     return texts, notes
