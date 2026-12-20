@@ -1064,3 +1064,45 @@ shall [x4: thing `always-never` (parameter), x5: thing `every` (parameter), x6: 
     of(x9, x2)
     keep(e2, subject: x8, object: x9)
 ```
+
+## r59
+From: i1759 r59.
+
+```reading
+While a capability has a requirement and no requirement group has the requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.
+shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+    not [x3: requirement group]
+      of(x2, x3)
+  when [x5: feature]
+    of(x5, x1)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response [x7: scenario, x8: requirement title, x9: requirement tag]
+    of(x8, x2)
+    of(x8, x7)
+    keep(e2, subject: x6, object: x7)
+    of(x9, x2)
+    keep(e3, subject: x6, object: x9)
+```
+
+## r60
+From: i1759 r60.
+
+```reading
+While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person generates the feature of the capability, then the scenarios service shall refuse the request and name the capability.
+shall [x6: agent the person (constant), x8: service the scenarios service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: requirement group, x2: requirement, x3: capability, x4: requirement]
+    of(x2, x3)
+    of(x2, x1)
+    distinct(x4, x2)
+    not [x5: requirement group]
+      of(x4, x5)
+    of(x4, x3)
+  if [x7: feature]
+    of(x7, x3)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+```

@@ -108,7 +108,10 @@ record("decision-argument").  record("initiative-archive").  record("design").  
 origin("observation").  origin("measurement").  origin("review-finding").
 
 % ---------------------------------------------------------------- §3 derivations
-has_req(C, Q)         :- member_of(Q, G), in(G, C), node(G, "requirement-group").          % C5
+unit(G)               :- node(G, "requirement-group").
+unit(Q)               :- member_of(Q, Q).                  % a requirement no group has, a member of itself (i1759)
+unit_of(G, C)         :- group_id(G, C, _).                unit_of(Q, C) :- member_of(Q, Q), in(Q, C).
+has_req(C, Q)         :- member_of(Q, G), in(G, C), unit(G).                               % C5
 depends_on(C, D)      :- using(C, _, D).
 cap_of_wi(W, C)       :- under(W, C).
 cap_of_wi(W, C)       :- for(W, W2), cap_of_wi(W2, C).
@@ -287,7 +290,7 @@ v15m(G, L)  :- given_condition(G, L).
 label("v15n", "two groups of a capability share features, condition and trigger").
 % fail v15n: group_id("g1","c",1). group_id("g2","c",2). member_of("q1","g1"). member_of("q2","g2"). pre("q1","k"). pre("q2","k").
 % pass v15n: group_id("g1","c",1). group_id("g2","c",2). member_of("q1","g1"). member_of("q2","g2"). pre("q1","k"). pre("q2","k2").
-v15n(G1, G2) :- group_id(G1, C, _), group_id(G2, C, _), member_of(Q1, G1), member_of(Q2, G2), pre(Q1, K),
+v15n(G1, G2) :- unit_of(G1, C), unit_of(G2, C), member_of(Q1, G1), member_of(Q2, G2), pre(Q1, K),
                 pre(Q2, K), G1 < G2.
 
 % scenarios: one per group, generated (C4, C6, C28)
@@ -302,7 +305,7 @@ v_s2(S) :- generates(G1, S), generates(G2, S), G1 != G2.
 label("v_s3", "a group has no scenario").
 % fail v_s3: node("g","requirement-group"). in("g","c").
 % pass v_s3: node("g","requirement-group"). in("g","c"). generates("g","s").
-v_s3(G) :- node(G, "requirement-group"), in(G, C), not has_scenario(G), not logic_only(G), not group(C, "guarantees").
+v_s3(G) :- unit(G), in(G, C), not has_scenario(G), not logic_only(G), not group(C, "guarantees").
 label("v_s4", "a requirement of a codified capability is in no group, or in two").
 % fail v_s4: req_id("q","c",1). codified("c").
 % pass v_s4: req_id("q","c",1). codified("c"). member_of("q","g").
@@ -713,7 +716,7 @@ label("w_unserved_cap", "a capability serves no job").
 % fail w_unserved_cap: node("c","capability"). node("j","job").
 % pass w_unserved_cap: node("c","capability"). node("j","job"). group_id("g","c",1). serves("g","j").
 cap_serves(C)      :- serves(C, _), node(C, "capability").
-cap_serves(C)      :- serves(G, _), group_id(G, C, _).     % a requirement group serves a job (decision 0140, b641)
+cap_serves(C)      :- serves(G, _), unit_of(G, C).         % a requirement group serves a job (decision 0140, b641)
 cap_serves(C)      :- job_reaches(_, Q), req_id(Q, C, _).   % a participant: a job's trace reaches it (decision 0144, b643)
 cap_serves(C)      :- port_line(Q), req_id(Q, C, _).        % a port: it specifies a driven port
 cap_serves(C)      :- group(C, "guarantees"), serves(_, _). % a guarantees capability constrains the jobs' lines

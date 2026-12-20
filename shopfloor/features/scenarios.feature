@@ -982,3 +982,34 @@ Feature: Scenarios
     When the person generates the feature f1
     Then the scenarios service keeps the scenario s1
     And the requirement group r2 has the scenario s1
+
+  @g59 @r59
+  Scenario: A requirement no group has is generated as a scenario tagged with its id and titled with its own title
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the requirement r1 has the requirement title r2
+    And the scenarios service keeps the scenario s1
+    And the scenario s1 has the requirement title r2
+    And the scenarios service keeps the requirement tag r3
+    And the requirement r1 has the requirement tag r3
+
+  @g60 @r60
+  Scenario: A capability holding both a requirement a group has and one no group has is refused by generation, named
+    Given a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And a requirement group r1
+    And the requirement group r1 has the requirement r2
+    And a requirement r3
+    And no requirement group has the requirement r3
+    And the capability c1 has the requirement r3
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service refuses this request
+    And the scenarios service names the capability c1

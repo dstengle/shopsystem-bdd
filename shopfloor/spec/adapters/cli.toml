@@ -349,6 +349,8 @@ requirements = [
   "scenarios#r56: While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.",
   "scenarios#r57: While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.",
   "scenarios#r58: While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.",
+  "scenarios#r59: While a capability has a requirement and no requirement group has the requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.",
+  "scenarios#r60: While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person generates the feature of the capability, then the scenarios service shall refuse the request and name the capability.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }
@@ -2098,6 +2100,8 @@ requirements = [
   "checking#r229: While a design-decision revises a term and the term predates the design-decision, when the person validates this specification, the specification service shall name the term and the design-decision and complete the request.",
   "checking#r230: While the domain model holds a model object and no term whose part of speech is `noun` means the model object and no term whose part of speech is `proper noun` means the model object and no term of a pack that this bounded context imports means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.",
   "checking#r231: While a relation row violates `v_t10`, if the person validates this specification, then the specification service shall fail the check and name the relation row.",
+  "checking#r232: While a capability has a requirement and no requirement group has the requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.",
+  "checking#r233: While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

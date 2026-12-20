@@ -6,7 +6,8 @@ A requirement an aggregate's structure gives (spec_derive) has its scenario afte
 capability that specifies its operation (spec_derive_scenarios, i1600), by the same steps.
 
 A scenario is its group's example data first, then the steps of its requirements; a comment line is written as
-`# <text>`. A requirement that does not parse is refused. A capability file in `codified-1`, or with no marker, is
+`# <text>`. A requirement no group has is a group of one (spec_read): its scenario is tagged with its id alone and titled
+with its own title (i1759). A requirement that does not parse is refused. A capability file in `codified-1`, or with no marker, is
 refused naming `migrate upgrade`; a lexicon with a term that names no part of speech is
 refused naming each such term (`spec_lexicon.unlabelled`). The context is read once per state of its files (`spec_context.load`).
 """
@@ -98,7 +99,8 @@ def scenario_four(root, ctx, cap, group, skipped=None):
         found = features_generate4.lines(root, ctx, cap, group, skipped)
     except features_generate4.GenerateError as err:
         raise GenerateError(str(err))
-    return _cases([group.id] + [r.id for r in group.requirements], group.title, found)
+    tags = dict.fromkeys([group.id] + [r.id for r in group.requirements])     # one, of a requirement alone (i1759)
+    return _cases(tags, group.title, found)
 
 
 def scenario_derived(root, ctx, derived, skipped=None):

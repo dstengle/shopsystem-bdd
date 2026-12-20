@@ -17,6 +17,7 @@ before the command (`prepare`) and read by its Thens:
 - a capability whose requirement uses a construct (b274): its catalogue example (feature_file_tools_uses), of
   `no-noun`, `of-relation` and a code a no box of two atoms (b716);
 - a capability that has a derived requirement: feature_file_tools_derived's (i1600);
+- a capability with a requirement no requirement group has: feature_file_tools_ungrouped's (i1759);
 - a capability whose requirement uses `always-never` and `every`: feature_file_tools_collections' invariant, the row it
   needs added to the context (`ROWS`), its scenario read back by `has` (i1702);
 - else the capability of the example data, run on by no name.
@@ -55,6 +56,7 @@ COL = shared("shop_feature_file_tools_collections", "feature_file_tools_collecti
 REQ = shared("shop_feature_file_tools_request", "feature_file_tools_request.py")     # b418
 AMB = shared("shop_feature_file_tools_ambiguous", "feature_file_tools_ambiguous.py")     # b733
 DERIVED = shared("shop_feature_file_tools_derived", "feature_file_tools_derived.py")     # i1600
+UNGROUPED = shared("shop_feature_file_tools_ungrouped", "feature_file_tools_ungrouped.py")     # i1759
 
 
 def _codified2():
@@ -122,6 +124,8 @@ def prepare(step):
         return [held.NAME]
     if DERIVED.mine(w):     # a requirement an aggregate's structure gives (i1600)
         return DERIVED.prepare(step, w)
+    if UNGROUPED.mine(w):     # a requirement no group has (i1759)
+        return UNGROUPED.prepare(step, w, capability, examples(), NAME, W.kind)
     if w.get("unlabelled"):     # a term of no part of speech in the capability's context (b171)
         unlabelled(step.repo, w["unlabelled"])
         w["groups"] = 1
