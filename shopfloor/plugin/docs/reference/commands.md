@@ -2158,7 +2158,9 @@ slot takes a list.
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
-blank one (`""`) is not left out, and is refused as holding nothing. The second act has no slot for a second object, so
+blank one (`""`) is not left out, and is refused as holding nothing. A `response verb` beside a setting is refused naming
+`second verb`, the slot that adds an act to the setting ("shall set the status of the epic to `started` and keep the
+epic"). The second act has no slot for a second object, so
 `second verb` is offered no frame that takes one. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
 
 ### `shop spec slots`

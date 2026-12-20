@@ -10,7 +10,7 @@ import spec_compose_slots
 import spec_modules
 from plumbing import layout
 from plumbing.shop_refused import Refused
-from test_spec_compose import FORM, INDEX, MODEL, TERMS, composed, root, wide  # noqa: F401
+from test_spec_compose import FORM, INDEX, MODEL, TERMS, composed, named, root, wide  # noqa: F401
 
 VALUES = ["`high`", "`idea`", "`low`"]
 
@@ -62,7 +62,7 @@ def test_a_slot_is_listed_with_what_its_refusal_names(root, slots):  # noqa: F81
     form = {k: v for k, v in {**FORM, **slots}.items() if v is not None}
     with pytest.raises(Refused) as why:
         spec_compose.compose(root, json.dumps(form))
-    slot, *elements = (name.split(":", 1)[1] for name in why.value.names)
+    slot, elements = named(why.value)
     got = listed(root, form)[slot]
     assert got.accepts == elements
     assert slot in form or got.necessity == "required"
