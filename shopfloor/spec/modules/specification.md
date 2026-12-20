@@ -66,6 +66,7 @@ object requirement kind of text
   relations: has → requirement tag (one, optional)
   relations: serves → job (many)
   relations: joins → operation (one, optional)
+  relations: has → given block (one, optional)
 
 object requirement group
   relations: has → requirement | scenario (many)
