@@ -742,3 +742,9 @@ graph: batches.run
 ### [g515] A batch is not opened while another batch is in review
 - [r515] While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.
 
+### [g516] A task finishes while its workspace holds another item's group of its batch with no scenario
+- [r516] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement group of the capability violates `v_s3` and another item in the batch holds the requirement group, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g517] A task is not finished while its workspace holds its own item's group with no scenario, naming the group and v_s3
+- [r517] While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement group of the capability violates `v_s3` and the item holds the requirement group, if a session finishes the task, then the batches service shall refuse the request and name the requirement group, `v_s3` and the `specification violating a rule` reason.
+
