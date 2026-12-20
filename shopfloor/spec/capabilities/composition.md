@@ -125,3 +125,30 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g38] A condition slot is listed with its comparison slot, narrowed to what its thing admits
 - [r38] While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the comparison slot of the condition slot and every element that the model object admits.
 
+### [g40] A line form with a condition member slot and no value slot is composed to a requirement whose condition's thing holds another
+- [r40] When the person composes a line form that has a condition member slot and no value slot, the specification service shall return a requirement that uses `holds-relation`.
+
+### [g41] A line form with a condition container slot and no value slot is composed to a requirement whose condition's thing is in another
+- [r41] When the person composes a line form that has a condition container slot and no value slot, the specification service shall return a requirement that uses `is-in`.
+
+### [g36] A second condition with a condition member slot and no value slot is composed to a condition whose thing holds another
+- [r36] While a second condition slot of a line form has a condition member slot and no value slot, when the person composes the line form, the specification service shall return a requirement that uses `holds-relation`.
+
+### [g42] A second condition with a condition container slot and no value slot is composed to a condition whose thing is in another
+- [r42] While a second condition slot of a line form has a condition container slot and no value slot, when the person composes the line form, the specification service shall return a requirement that uses `is-in`.
+
+### [g43] The determiner of a condition container slot is composed to the construct that says the container with it
+- [r43] While a condition container slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.
+
+### [g39] A condition container slot that holds a model object is listed with its determiner slot
+- [r39] While a condition container slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the condition container slot.
+
+### [g44] A line form whose second object slot has a determiner slot is composed to a requirement that says the second object with the determiner
+- [r44] While a second object slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.
+
+### [g45] A line form whose second object slot has a relative clause slot is composed to a requirement that says a relative clause on the second object
+- [r45] While a second object slot of a line form has a relative clause slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the relative clause slot.
+
+### [g46] A second object slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
+- [r46] While a second object slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the second object slot, the relative clause slot of the second object slot and every element that the model object admits.
+
