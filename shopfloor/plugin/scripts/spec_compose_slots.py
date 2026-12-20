@@ -1,4 +1,4 @@
-"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37-r39, r46): each slot of spec_compose's
+"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37-r39, r46, r48): each slot of spec_compose's
 `SLOTS`, in the line's order, with its necessity and every element it accepts, off the facts spec_compose's Builder
 composes by, so that a slot is listed with the elements a refusal of it names, but for another service's verb in a
 response.

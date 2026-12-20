@@ -18,6 +18,7 @@ import re
 import sys
 
 import model_constructs
+import spec_grammar4
 from model_constructs_table import CONSTRUCTS
 
 W = sys.modules["shop_work_queue_world"]
@@ -98,7 +99,8 @@ def then_returned(step):
         entry = next(e for e in CONSTRUCTS if e["code"] == code)
         if code == "request-params":     # its `uses` is its example's, a parameter given and one absent
             entry = {**entry, "uses": PARAMETERS[group(step)]}
-        assert model_constructs.uses(entry, content["tree"], {}), (code, content)
+        frames = model_constructs.roles(spec_grammar4.load(step.repo)[0])     # what `frame:intransitive` is here
+        assert model_constructs.uses(entry, content["tree"], frames), (code, content)
         return
     if " the construct " in step.text:
         entry = next(e for e in CONSTRUCTS if e["code"] == CONSTRUCT[group(step)])

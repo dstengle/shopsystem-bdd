@@ -52,7 +52,7 @@ class Picking(Form):
         """{a relation's word: {the other thing: (the thing's kind there, the other's, the state's fun, whether the thing
         is its subject)}} of what may relate a thing to another, the kinds nearest the thing first."""
         rows = []
-        for f in self.frames("state", lambda v: True):
+        for f in self.frames("state", lambda v, after: True):
             if f.object is None or f.second is not None:
                 continue
             rows.append((f.verb, f.subject, f.object, f.fun, True, f.only))

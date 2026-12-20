@@ -45,6 +45,10 @@ RESTS = {"trigger_verb": "rest", "trigger_object": None}
      "While the mood of a helper is `calm`, when the helper rests, the epics service shall return an item."),
     ({"trigger_actor": "pilot", "trigger_verb": "join", "trigger_object": "helper"},
      "When a pilot joins a helper, the epics service shall return an item."),
+    ({**RESTS, "trigger_verb": "start"}, "When the person starts, the epics service shall return an item."),
+    ({"trigger_actor": "helper", **RESTS, "trigger_verb": "start", "condition_thing": "helper",
+      "condition_value": "calm"},       # a verb of no operation (i1765)
+     "While the mood of a helper is `calm`, when the helper starts, the epics service shall return an item."),
 ])
 def test_a_kind_of_agent_is_the_actor_of_a_trigger_by_its_noun(agents, slots, line):
     assert composed(agents, **slots) == line
@@ -53,7 +57,7 @@ def test_a_kind_of_agent_is_the_actor_of_a_trigger_by_its_noun(agents, slots, li
 @pytest.mark.parametrize("slots, slot, accepts", [
     ({"trigger_actor": "service"}, "trigger actor", ["helper", "pilot", "the person"]),    # no pack's kind of agent
     ({"trigger_actor": "agent"}, "trigger actor", ["helper", "pilot", "the person"]),
-    ({"trigger_actor": "helper", "trigger_verb": "prune"}, "trigger verb", ["join", "rest", "show"]),
+    ({"trigger_actor": "helper", "trigger_verb": "prune"}, "trigger verb", ["join", "rest", "show", "start"]),
 ])
 def test_a_trigger_of_a_kind_of_agent_is_refused_naming_what_it_accepts(agents, slots, slot, accepts):
     assert refused(agents, **slots) == (slot, accepts)

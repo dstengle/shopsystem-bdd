@@ -746,3 +746,37 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       scope
         return(e4, subject: x5, object: x8)
 ```
+
+## r47
+From: i1765 r47.
+
+```reading
+While a trigger slot of a line form holds an intransitive verb, when the person composes the line form, the specification service shall return a requirement that uses `intransitive`.
+shall [x4: agent the person (constant), x5: service the specification service (constant), x7: thing `intransitive` (parameter)]
+  while [x1: trigger slot, x2: line form, x3: intransitive verb]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.compose, subject: x4, object: x2)
+  response [x6: requirement]
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r48
+From: i1765 r48.
+
+```reading
+While a trigger slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every intransitive verb that the element admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: trigger slot, x2: line form, x3: element]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: intransitive verb]
+      admit(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```

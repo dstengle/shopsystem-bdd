@@ -1088,4 +1088,6 @@ object order slot kind of form slot
   relations: has → construct (one)
 
 object value slot kind of form slot
+
+object intransitive verb kind of element
 ```

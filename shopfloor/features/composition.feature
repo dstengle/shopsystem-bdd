@@ -597,3 +597,32 @@ Feature: Composition
     And the specification service returns the element e1
     And the specification service returns the element e2
     And the specification service does not return the element e3
+
+  @g47 @r47
+  Scenario: A line form whose trigger slot holds an intransitive verb is composed to a requirement whose actor acts with nothing after the verb
+    Given a trigger slot t1
+    And a line form l1
+    And the line form l1 has the trigger slot t1
+    And an intransitive verb i1
+    And the trigger slot t1 holds the intransitive verb i1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `intransitive`
+
+  @g48 @r48
+  Scenario: A thing a trigger slot holds narrows the trigger verb to the intransitive verbs it may act with, beside its operations
+    Given a trigger slot t1
+    And a line form l1
+    And the line form l1 has the trigger slot t1
+    And an element e1
+    And the trigger slot t1 holds the element e1
+    And an intransitive verb i1
+    And the element e1 admits the intransitive verb i1
+    And an intransitive verb i2
+    And the element e1 admits the intransitive verb i2
+    And an intransitive verb i3
+    And the element e1 does not admit the intransitive verb i3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the intransitive verb i1
+    And the specification service returns the intransitive verb i2
+    And the specification service does not return the intransitive verb i3
