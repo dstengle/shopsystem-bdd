@@ -1,7 +1,8 @@
 """A model line that adds a value to a model attribute (applying r80, i1772): an item's `attributes:` member line that
-gives values to an attribute the element declares with values already is merged into the element's own attributes line,
-not laid as a second one (the first of which the model reader would take): that line keeps one attribute of the name,
-its values every value of both, the item's in its order, then the element's the item leaves out (`merge`)."""
+gives values to an attribute the element declares (with values, typed or bare) is merged into the element's own
+attributes line, not laid as a second one (the first of which the model reader would take): that line keeps one
+attribute of the name, in its place, its values every value of both, the item's in its order, then the element's the
+item leaves out (`merge`)."""
 import re
 
 ATTRIBUTES = "attributes:"
@@ -28,15 +29,25 @@ def _items(segment):
     return [i.strip() for i in segment.split(",")]
 
 
+def _named(item):
+    """The name of an attribute item declared with values, typed (`name (type)`) or bare (`name`), else None."""
+    valued = _valued(item)
+    if valued:
+        return valued[0]
+    if ":" in item or "→" in item or "->" in item:
+        return None
+    return re.sub(r"\s*\(\w+\)$", "", item).strip() or None
+
+
 def _declared(body, at, end, name):
-    """(index of the element's attributes line, segment index, item index) giving `name` values, or None."""
+    """(index of the element's attributes line, segment index, item index) declaring `name` with its values, its type
+    or bare, or None."""
     for n in range(at + 1, end):
         if not body[n].strip().startswith(ATTRIBUTES):
             continue
         for s, segment in enumerate(_segments(body[n])):
             for i, item in enumerate(_items(segment)):
-                valued = _valued(item)
-                if valued and valued[0] == name:
+                if _named(item) == name:
                     return n, s, i
     return None
 
@@ -47,8 +58,8 @@ def _joined(segments):
 
 def merge(body, at, end, members):
     """`members` without each valued attribute the element at `at` of `body` (its members ending at `end`) declares
-    with values already, those values merged into the element's line in `body` in place; a member line left with no
-    attribute dropped."""
+    already (with values, typed or bare), those values merged into the element's line in `body` in place; a member
+    line left with no attribute dropped."""
     out = []
     for member in members:
         if not member.strip().startswith(ATTRIBUTES):
@@ -66,7 +77,7 @@ def merge(body, at, end, members):
                 line, s, i = where
                 segments = _segments(body[line])
                 old = _items(segments[s])
-                values = _valued(old[i])[1]
+                values = (_valued(old[i]) or (None, []))[1]
                 merged = valued[1] + [v for v in values if v not in valued[1]]
                 old[i] = "%s: %s" % (valued[0], (" %s " % valued[2]).join(merged))
                 segments[s] = ", ".join(old)
