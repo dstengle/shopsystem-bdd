@@ -90,7 +90,7 @@ def test_a_slot_is_listed_with_what_its_refusal_names(root, slots):  # noqa: F81
     ({}, "second verb", None, "optional"),
     ({}, "refusal reason", [spec_compose.ANY], "optional"),
     ({"refusal reason": "no items"}, "refusal object", None, "required"),
-    ({"refusal object": "item"}, "refusal reason", [spec_compose.ANY], "required"),
+    ({"refusal object": "item"}, "refusal reason", [spec_compose.ANY], "optional"),        # a refusal may name none
     ({"refusal object": "item"}, "refusal owner", ["roadmap"], "optional"),
     ({"refusal object": "item"}, "response verb", [], "optional"),
     ({"refusal object": "item"}, "second verb", [], "optional"),
@@ -108,7 +108,7 @@ def test_a_wider_slot_is_listed(wide, form, slot, accepts, necessity):  # noqa: 
     {"setting thing": "item", "setting value": "idea"}, {"second verb": "show"}, {"second object": "item"},
     {"response verb": None, "response object": None, "setting thing": "item", "setting value": "low"},
     {"refusal object": "item", "refusal reason": "x"},
-    {"response verb": None, "response object": None, "refusal object": "item"},
+    {"response verb": None, "response object": None, "refusal object": "item", "refusal reason": ""},
     {"response verb": None, "response object": None, "refusal reason": "x"}])
 def test_a_wider_slot_is_listed_with_what_its_refusal_names(wide, slots):  # noqa: F811
     test_a_slot_is_listed_with_what_its_refusal_names(wide, slots)
