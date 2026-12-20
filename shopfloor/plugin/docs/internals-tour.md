@@ -531,9 +531,9 @@ The tour above served no declared job. This walk is the machinery under
 [the conversation about your product and its jobs](working-with-claude.md#your-product-and-its-jobs), on the notes
 tool, as [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps it. That folder is where these steps
 **end**, before the driven port it went on with ([the tutorial's step 10](tutorial.md#10-a-driven-port)): its product
-file and the `serves:` lines of its first groups are what they write. To replay them from their start, take the folder
+file and the `serves:` lines of its first requirements are what they write. To replay them from their start, take the folder
 as the tutorial's step 9 leaves it into a git repository of its own, take out `.shop/product/`, every `serves:` line
-and the group g5 of `spec/capabilities/notes.md`, run `shop spec annotate` and `shop features generate`, and commit.
+and the requirement r5 of `spec/capabilities/notes.md`, run `shop spec annotate` and `shop features generate`, and commit.
 
 ### The product, its actor and its jobs
 
@@ -608,28 +608,28 @@ warning w_untriggered_actor  a product actor of a job held here whose actor here
 
 These are warnings, not errors: they say what is still to do.
 
-### Each group dedicated to its job
+### Each requirement dedicated to its job
 
-Claude dedicates each existing group to its job on an item, by the group's id. The behaviour you added gets a new
-line, and its group a job too:
+Claude dedicates each existing requirement to its job on an item, by its id (in a capability written in groups, by
+the group's). The behaviour you added gets a new line, and a job too:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
 $ shop work idea "The notes serve the writer's jobs"
 b1 "The notes serve the writer's jobs" idea
-$ shop work shape b1 --note "Dedicate each group of notes to the job it does, and refuse removing a removed note."
+$ shop work shape b1 --note "Dedicate each line of notes to the job it does, and refuse removing a removed note."
 b1 "The notes serve the writer's jobs" shaped
-$ shop work line b1 --serves notes#g1 keep-notes
-b1 "The notes serve the writer's jobs": notes#g1 serves keep-notes
-$ shop work line b1 --serves notes#g2 keep-notes
-b1 "The notes serve the writer's jobs": notes#g2 serves keep-notes
-$ shop work line b1 --serves notes#g3 find-notes
-b1 "The notes serve the writer's jobs": notes#g3 serves find-notes
-$ shop work line b1 --serves notes#g4 clear-notes
-b1 "The notes serve the writer's jobs": notes#g4 serves clear-notes
+$ shop work line b1 --serves notes#r1 keep-notes
+b1 "The notes serve the writer's jobs": notes#r1 serves keep-notes
+$ shop work line b1 --serves notes#r2 keep-notes
+b1 "The notes serve the writer's jobs": notes#r2 serves keep-notes
+$ shop work line b1 --serves notes#r3 find-notes
+b1 "The notes serve the writer's jobs": notes#r3 serves find-notes
+$ shop work line b1 --serves notes#r4 clear-notes
+b1 "The notes serve the writer's jobs": notes#r4 serves clear-notes
 $ shop work line b1 --into notes --group "A removed note is not removed again" 'If the person removes a note whose status is `removed`, then the notes service shall refuse the request.' --serves clear-notes
 b1 "The notes serve the writer's jobs": notes#r5 If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-b1 "The notes serve the writer's jobs": notes#g5 serves clear-notes
+b1 "The notes serve the writer's jobs": notes#r5 serves clear-notes
 ```
 
 `shop work ready` takes a shaped item, never an idea, so the idea is shaped first: `shop work shape` gives it its
@@ -641,7 +641,7 @@ not hold is refused, so a typo in a job's id can't slip through:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
-$ shop work line b1 --serves notes#g1 write-notes
+$ shop work line b1 --serves notes#r1 write-notes
 work line: --serves: the product holds no job write-notes
 ```
 
@@ -662,13 +662,13 @@ $ shop spec check --item b1
 0 violations, 0 warnings, 0 unresolved references, 0 file problems
 $ shop spec trace clear-notes --item b1
 the trace of the job clear-notes:
-  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
-  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-  notes#r1 (needed job keep-notes: served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
-  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r4 (serves the job by its own line): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (serves the job by its own line): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r1 (needed job keep-notes: serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  notes#r2 (needed job keep-notes: serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 ```
 
-Ten warnings down to none. Each line of the trace says why it's there: served by a group of the job, or brought by a
+Ten warnings down to none. Each line of the trace says why it's there: it serves the job itself, or is brought by a
 job it needs.
 
 ### The batch, and the trace after it
@@ -683,7 +683,7 @@ batch brief: .../.shop/worktrees/batch-1-driver/brief.md
 driving instruction: graph-runner: run `... work batch run batch-1` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-1-driver/node-runs.jsonl
 ```
 
-The batch writes each pair as its group's `serves:` line in `spec/capabilities/notes.md`, and r5 with its scenario.
+The batch writes each pair as its requirement's `serves:` line in `spec/capabilities/notes.md`, and r5 with its scenario.
 Once its pull request is merged, the trace needs no `--item`. On the example as it's kept, since its driven port, the
 traces hold the lines that request the port and the port lines that govern what they request:
 
@@ -692,19 +692,19 @@ traces hold the lines that request the port and the port lines that govern what 
 $ shop spec --root docs/examples/notes-cli trace keep-notes
 the trace of the job keep-notes:
   coordination: port request
-  notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-  notes#r6 (served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
-  notes#r9 (served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  notes#r2 (serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (serves the job by its own line): When the note storage service completes the request to store a note, the notes service shall keep the note.
   note-storage#r1 (governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
 $ shop spec --root docs/examples/notes-cli trace find-notes
 the trace of the job find-notes:
   coordination: port request
-  notes#r7 (served by notes#g7): When the person lists the notes, the notes service shall fetch the notes.
-  notes#r10 (served by notes#g10): When the note storage service returns the request to fetch the notes, the notes service shall return every note.
+  notes#r7 (serves the job by its own line): When the person lists the notes, the notes service shall fetch the notes.
+  notes#r10 (serves the job by its own line): When the note storage service returns the request to fetch the notes, the notes service shall return every note.
   note-storage#r2 (governs the operation notes#r7 uses): When the notes service fetches the notes, the note storage service shall return every note.
-  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
-  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  notes#r2 (needed job keep-notes: serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: serves the job by its own line): When the note storage service completes the request to store a note, the notes service shall keep the note.
   note-storage#r1 (needed job keep-notes: governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
 ```
 

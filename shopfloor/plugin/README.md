@@ -40,7 +40,7 @@ And here is the scenario `shop features generate` wrote from it:
 Feature: Notes
   Narrator: the person
 
-  @g4 @r4
+  @r4
   Scenario: Removing a note sets its status to removed
     Given a note n1
     When the person removes the note n1
@@ -237,9 +237,9 @@ Ask the session "Trace the job keep-notes" and it reads the chain back from the 
 ```text
 the trace of the job keep-notes:
   coordination: port request
-  notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-  notes#r6 (served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
-  notes#r9 (served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  notes#r2 (serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (serves the job by its own line): When the note storage service completes the request to store a note, the notes service shall keep the note.
   note-storage#r1 (governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
   example.org/notes/file-system:files#r2 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
   example.org/notes/file-system:files#r3 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...

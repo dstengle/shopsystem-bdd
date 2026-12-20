@@ -1,7 +1,7 @@
 """spec/index.md's `## Composition` written from the capability files (b606, batches r113-r115), as `work batch start`
 writes it on every lay: the index form, one table `| module | kind |
 capabilities |`, each module's row naming the capabilities of that module that hold a requirement (a `- [r<n>]` line of
-their `## Behaviour`). A capability with no live requirement (retired, or every line moved) is named nowhere in the
+their `## Behaviour`, or a `### [r<n>]` heading of one in no group). A capability with no live requirement (retired, or every line moved) is named nowhere in the
 index: its file, with `retired:` and `## Moved`, and spec/moves.json stay its record. The section's prose before its
 first table or heading is kept; its subsections (the old tables and the Retired lists) are not. A module is a
 capability's `module:`, else its name when that module has a model file (spec_read's `module_of`, b907); a capability
@@ -14,6 +14,7 @@ import re
 import spec_modules
 import spec_read
 from plumbing import layout
+from spec_read_ungrouped import WRITES
 
 HEADER = "| module | kind | capabilities |\n|---|---|---|"
 SECTION = re.compile(r"(?ms)^## Composition[ \t]*\n(.*?)(?=^## |\Z)")
@@ -35,7 +36,7 @@ def held(root):
     for path in sorted(layout.located(root).capabilities.glob("*.md")):
         text = path.read_text()
         module = spec_read.module_of(root, path)
-        if module and any(spec_read.REQ.match(line) for _, line in spec_read.numbered(text, "Behaviour")):
+        if module and any(WRITES.match(line) for _, line in spec_read.numbered(text, "Behaviour")):
             found.append((path.stem, module))
     return found
 

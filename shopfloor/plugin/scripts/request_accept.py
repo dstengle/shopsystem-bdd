@@ -16,6 +16,7 @@ from backlog_items import Item, label, next_name, one_line, rel_of, render
 from plumbing import shop_files
 from plumbing.shop_files import Refused
 from request_text import SETTLED, countered, entries, field, with_field
+from spec_read_ungrouped import alone
 
 TAKES = ("open", "awaiting-upstream")      # the upstream's turn
 
@@ -67,7 +68,8 @@ def _write_lines(root, item, accepted):
         item.request_lines[ident] = number
         if not group and capability not in shared:
             block = next(b for b in backlog_lines.read(item, rel_of(root, item.name)) if b.capability == capability)
-            shared[capability] = block.groups[-1].id
+            if not alone(block.groups[-1]):     # a requirement with its own title takes no second line (i1760)
+                shared[capability] = block.groups[-1].id
 
 
 def accept(root, ident):

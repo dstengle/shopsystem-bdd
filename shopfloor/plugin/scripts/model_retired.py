@@ -13,6 +13,7 @@ import model_decisions
 import spec_read
 from model_parse import frontmatter
 from plumbing import layout
+from spec_read_ungrouped import WRITES
 
 RETIRED = "retired"
 
@@ -30,7 +31,7 @@ def decision_slugs(root):
 def live(path):
     """The ids `<cap>#r<n>` of the live requirements the capability file at `path` holds, in file order."""
     return ["%s#%s" % (path.stem, m.group(1)) for _, line in spec_read.numbered(path.read_text(), "Behaviour")
-            for m in [spec_read.REQ.match(line)] if m]
+            for m in [WRITES.match(line)] if m]
 
 
 def _listed(value):
