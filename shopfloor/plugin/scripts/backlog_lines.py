@@ -23,6 +23,7 @@ import backlog_restating
 import backlog_retires
 import backlog_section
 import backlog_serves
+import backlog_ungrouped
 import backlog_universal
 import spec_held
 import spec_lexicon
@@ -54,6 +55,7 @@ def next_ids(root, capability, blocks):
     and retired ids, and the item's own block for it (D3)."""
     cap = _spec_of(root, capability, blocks)
     groups = [g.id for g in cap.groups] + [g.id for b in blocks if b.capability == capability for g in b.groups]
+    groups = [g for g in groups if g.startswith("g")]       # not a requirement's that no group has (i1760)
     reqs = [r.id for g in cap.groups for r in g.requirements] + [r for r in cap.retired if re.fullmatch(r"r\d+", r)]
     reqs += [r for b in blocks if b.capability == capability for g in b.groups for r, _ in g.requirements]
     return "g%d" % (max(map(_number, groups), default=0) + 1), "r%d" % (max(map(_number, reqs), default=0) + 1)
@@ -82,19 +84,24 @@ def block_of(blocks, capability):
     return found
 
 
-def add_line_to(root, item, capability, text, group=None, in_group=None, command="work line"):
+def add_line_to(root, item, capability, text, group=None, in_group=None, command="work line", retires=None):
     """Write one requirement into the item's block for `capability`, in the group `in_group`, else its group titled
-    `group` (else the item's title), opened when it has none (r65); nothing committed. Its `<capability>#r<n>`."""
+    `group` (else the item's title), opened when it has none (r65), or, when no group has a requirement of the
+    capability, as a requirement with its own title (backlog_ungrouped, i1760), which keeps what the requirement
+    `retires` (`<capability>#r<n>`) had; nothing committed. Its `<capability>#r<n>`."""
     takes(item, command)
     blocks = read(item, "the item %s" % item.name)
-    _spec_of(root, capability, blocks)
+    cap = _spec_of(root, capability, blocks)
     text = _text(text, "line", item, command)
     g_next, r_next = next_ids(root, capability, blocks)
     block = block_of(blocks, capability)
     if in_group is not None:
-        target = next((g for g in block.groups if g.id == in_group), None)
+        target = next((g for g in block.groups if g.id == in_group and in_group.startswith("g")), None)
         if target is None:
             raise Refused("work line: %s has no group %s in %s" % (label(item), in_group, capability))
+    elif backlog_ungrouped.stands(cap, block):
+        title = _text(group, "requirement title", item, command) if group is not None else None
+        target = backlog_ungrouped.open_for(root, blocks, block, r_next, title, item.title, retires)
     else:   # the item's group of that title joined, never a second one of it (drafting#r65, b583)
         title = _text(group, "group title", item, command) if group is not None else item.title
         target = next((g for g in block.groups if g.title == title), None) or Group(g_next, title, [])
@@ -139,7 +146,8 @@ def retire(root, name, ident, text, into=None, group=None, in_group=None):
         commit(root, item, "work line: %s into %s, restating %s" % (label(item), new, ident))
         return item, new, None
     capability, rid = backlog_retires.check(root, item, ident, into, text is not None)
-    new = None if text is None else add_line_to(root, item, into or capability, text, group, in_group)
+    new = None if text is None else add_line_to(root, item, into or capability, text, group, in_group,
+                                                retires=ident)
     blocks = read(item, "the item %s" % item.name)
     block_of(blocks, capability)        # the retired id's block, which a line of another capability opens (b882)
     item.sections[SECTION] = render(blocks)

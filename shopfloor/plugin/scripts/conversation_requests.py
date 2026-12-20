@@ -11,7 +11,7 @@ from plumbing.shop_files import read
 
 CLOSED = ("delivered", "refused", "withdrawn")
 HEADING = re.compile(r"(?m)^# (\S.*)$")
-GROUP = re.compile(r"^###? \[(g[1-9]\d*)\] (\S.*)$")
+GROUP = re.compile(r"^###? \[([gr][1-9]\d*)\] (\S.*)$")
 LINE = re.compile(r"^- \[(r[1-9]\d*)\] ")
 
 
@@ -35,7 +35,7 @@ def titles(root):
 
 
 def group_title(root, capability, requirement):
-    """The title of the group of `<capability>#<requirement>` in the context's capability file; None when the file or
+    """The title of the group of `<capability>#<requirement>`, or its own, in the context's capability file; None when the file or
     the requirement is not there."""
     path = layout.located(root).capability(capability)
     if not path.is_file():
@@ -45,6 +45,8 @@ def group_title(root, capability, requirement):
         heading = GROUP.match(line)
         if heading:
             group = heading.group(2).strip()
+            if heading.group(1) == requirement:     # in no group: its own title (i1760)
+                return group
             continue
         held = LINE.match(line)
         if held and held.group(1) == requirement:

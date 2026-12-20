@@ -130,17 +130,19 @@ def add_relation(root, name, capability, row):
 
 
 def add_given(root, name, capability, group, text):
-    """`work line --given`: the given block of one of the item's own groups in `capability`, written and committed."""
+    """`work line --given`: the given block of one of the item's own groups in `capability`, or of its requirement
+    `r<n>` that no group has (drafting r158), written and committed."""
     item = find(root, name)
     takes(item)
     capability_file(root, capability)
+    group = group.removeprefix(capability + "#")     # `<capability>#r<n>`, as --serves takes it (i1760)
     blocks = _blocks(item)
     lines = given_block(text)
     block = next((b for b in blocks if b.capability == capability), None)
     at = next((i for i, g in enumerate(block.groups) if g.id == group), None) if block else None
     if at is None:
-        raise Refused("work line: %s has no group %s in %s: a given block goes under one of the item's own groups"
-                      % (label(item), group, capability))
+        raise Refused("work line: %s has no group %s in %s: a given block goes under one of the item's own groups, or "
+                      "a requirement of it that no group has" % (label(item), group, capability))
     if block.groups[at].given:
         raise Refused("work line: %s: the group %s of %s has a given block already" % (label(item), group, capability))
     block.groups[at] = block.groups[at]._replace(given=lines)

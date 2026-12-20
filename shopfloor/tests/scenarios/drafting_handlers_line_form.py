@@ -20,7 +20,7 @@ OLD = "When the person shows a board, the epics service shall return the board."
 OWN = "### %s\n\n#### [g1] Shown\n- [%s] %s" % (CAPABILITY, RID, OLD)
 TEXT = ("---\nid: capability/example.org/fixture/%s\nkind: capability\ntitle: Ticketing\nnarrator: a person\n"
         "group: service\nmodule: %s\nspecifies: service epics\nlanguage: codified-2\nretired: []\nunbuilt: []\n---\n\n"
-        "# Ticketing\n\n## Purpose\nA person sees the roadmap.\n\n## Behaviour\n")
+        "# Ticketing\n\n## Purpose\nA person sees the roadmap.\n\n## Behaviour\n\n### [g1] Shown\n")     # of groups (i1760)
 # composition_handlers, which vocab.load_handlers loads before this file (by their names' order)
 C = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", None)).endswith("composition_handlers.py"))

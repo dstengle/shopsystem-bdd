@@ -146,8 +146,8 @@ def test_a_quote_that_differs_from_its_feature_file_is_caught():
     last = "    Then the notes service sets the status of the note n1 to `removed`\n"
     text = broken(page, last, last + "    And the notes service keeps the note n1\n")
     assert any("is not as notes.feature has it" in p for p in gherkin_problems(page, text))
-    text = broken(page, "Feature: Notes\n  Narrator: the person\n\n  @g1",
-                  "Feature: Notes\n  Narrator: a person\n\n  @g1")
+    text = broken(page, "Feature: Notes\n  Narrator: the person\n\n  @r1",
+                  "Feature: Notes\n  Narrator: a person\n\n  @r1")
     assert any("'Narrator: a person' is not notes.feature's" in p for p in gherkin_problems(page, text))
 
 

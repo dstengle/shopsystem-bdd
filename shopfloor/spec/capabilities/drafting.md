@@ -460,3 +460,33 @@ capabilities, retirements, rewordings and chores.
 ### [g154] A requirement reworded from a line form with a slot that holds nothing the slot accepts is refused as its composition is
 - [r154] While a form slot of a line form holds no element that the form slot accepts, if the person rewords a requirement in an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.
 
+### [g155] A line drafted into a capability whose requirements no group has is kept as a requirement with its own title, in no group
+- [r155] While a capability has a requirement and no requirement group has a requirement of the capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
+
+### [g156] A line drafted into a new capability is kept as a requirement with its own title, in no group
+- [r156] When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
+
+### [g157] A line drafted into a capability whose requirements groups have is kept in a group, as before
+- [r157] While a requirement group has a requirement of a capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep a requirement group that has the requirement in the item.
+
+### [g158] A given block drafted for a requirement no group has, named by its id, is kept as the requirement's
+- [r158] While an item holds a requirement that no requirement group has, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.
+
+### [g159] A requirement dedicated to a job serves the job in the item
+- [r159] When the person dedicates a requirement to a job with an item, the drafting service shall keep the item that holds the requirement that serves the job.
+
+### [g160] A reworded requirement keeps the job it serves
+- [r160] While an item holds a requirement that serves a job, when the person rewords the requirement in the item, the drafting service shall keep the item that holds a different requirement that serves the job.
+
+### [g161] A reworded requirement keeps its title
+- [r161] While an item holds a requirement that has a requirement title, when the person rewords the requirement in the item, the drafting service shall keep the item that holds a different requirement that has the requirement title.
+
+### [g162] A reworded requirement keeps its given block
+- [r162] While an item holds a requirement that has a given block, when the person rewords the requirement in the item, the drafting service shall keep the item that holds a different requirement that has the given block.
+
+### [g163] A removed requirement takes its given block out of the item
+- [r163] While an item holds a requirement that has a given block, when the person removes the requirement, the drafting service shall not keep the given block in the item.
+
+### [g164] A line that retires a requirement no group has is kept as a requirement with its own title
+- [r164] While a capability has a requirement and no requirement group has the requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
+

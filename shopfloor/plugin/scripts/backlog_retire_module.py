@@ -28,6 +28,7 @@ def _held(root, module):
     """The first thing the module holds, as (reason, name, message), or None when it holds nothing."""
     import backlog_model
     import spec_read
+    import spec_read_ungrouped
     import spec_vocabulary
     path = backlog_model.model_path(root, module)
     lines, start, end = backlog_model._fence(path.read_text(), path.name)
@@ -39,7 +40,7 @@ def _held(root, module):
         return "module holding a term", "term:%s" % term, "the term %s" % term
     for cap in capabilities(root, module):
         rid = next((m.group(1) for _, line in spec_read.numbered(cap.read_text(), "Behaviour")
-                    for m in [spec_read.REQ.match(line)] if m), None)
+                    for m in [spec_read_ungrouped.WRITES.match(line)] if m), None)
         if rid is not None:
             ident = "%s#%s" % (cap.stem, rid)
             return "module holding a requirement", "requirement:%s" % ident, "the requirement %s" % ident

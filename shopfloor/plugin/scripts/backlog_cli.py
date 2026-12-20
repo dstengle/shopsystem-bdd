@@ -53,7 +53,7 @@ def add_parsers(sub):
     p.add_argument("name")
     p.add_argument("--into", help="the codified capability the line (term, relation row, given block) goes into")
     where = p.add_mutually_exclusive_group()
-    where.add_argument("--group", help="the title of the new group the line opens (default: the item's title)")
+    where.add_argument("--group", help="the title of the requirement, or of the group it opens in a capability of groups (default: the item's)")
     where.add_argument("--in", dest="in_group", help="the item's group g<n> the line joins")
     p.add_argument("text", nargs="?", help="the requirement line, or the line form (JSON) `spec compose` takes")
     p.add_argument("--retires", metavar="CAP#rN", help="the live requirement `<capability>#r<n>` the line replaces: "
@@ -67,7 +67,7 @@ def add_parsers(sub):
     p.add_argument("--no-line", action="store_true", help="with --retires: the live requirement retired with no line "
                    "replacing it, its id under the block's retired: and no line written")
     p.add_argument("--reword", metavar="CAP#rN", help="the item's own line `<capability>#r<n>` the requirement line "
-                   "takes the place of, keeping its id and group")
+                   "takes the place of, all else of it kept")
     p.add_argument("--remove", metavar="CAP#rN|CAP", help="the item's own line `<capability>#r<n>` taken out, "
                    "an id it retires reinstated, or a bare <capability>: its whole block and model lines")
     p.add_argument("--term", action="append", help="a term bullet for the capability's ## Terms (with a domain "
@@ -78,7 +78,7 @@ def add_parsers(sub):
                    "with a domain model, `<object>: <phrase> → <object> (<cardinality>)` for its module's model")
     p.add_argument("--model", help="with a domain model: model lines for the module of the capability --into names")
     p.add_argument("--given", nargs=2, metavar=("GROUP", "BLOCK"),
-                   help="the given block of the item's group g<n> in the capability: example data, one line a row")
+                   help="the given block of the item's requirement r<n> or group g<n>: example data, one line a row")
     p.add_argument("--universal", help="a universal condition for spec/universal.md, with no --into")
     p.add_argument("--capability", help="a capability new to the context, written as a block of the item with "
                    "--narrator, --group (service or guarantees, default service) and its purpose as the text")

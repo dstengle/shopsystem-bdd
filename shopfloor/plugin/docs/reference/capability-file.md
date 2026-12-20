@@ -100,6 +100,19 @@ A group holds one line, which makes one scenario (`v15l`), and two groups of one
 features, condition and trigger (`v15n`): join such lines into one, `shall A and B`. A long line may be wrapped, its
 later lines indented two spaces.
 
+A requirement may also stand in no group, under a heading of its own, with its line the paragraph below it, then
+its `serves:` line and its given block:
+
+```text
+### [r14] An idea shaped becomes shaped
+While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of
+the item to `shaped`.
+serves: shape-work
+```
+
+`shop work line` writes this form in a capability new to the context and in one whose requirements no group has, its
+`--group` the requirement's title. A capability holds one form: `shop spec check` fails one that has both.
+
 A group may say, on the line under its heading, the jobs of the product it serves:
 
 ```markdown
@@ -108,8 +121,8 @@ serves: shape-work
 ```
 
 **`serves: <job>, ...`** names each job by its id, as `shop spec job` declared it in the product file
-(`.shop/product/product.toml`). It is never written by hand: `shop work line <b> --serves <cap>#g<n> <job>` puts the
-pair on an item, and the batch that applies the item writes the line. A job's trace (`shop spec trace <job>`) starts from
+(`.shop/product/product.toml`). It is never written by hand: `shop work line <b> --serves <cap>#g<n> <job>` (`<cap>#r<n>`
+for a requirement no group has) puts the pair on an item, and the batch that applies the item writes the line. A job's trace (`shop spec trace <job>`) starts from
 the groups that serve it, and `shop spec check` warns of a job no group serves (`w_unserved_job`) and of a capability
 none of whose groups serves a job (`w_unserved_cap`). Before the batch applies the item, `shop spec trace <job> --item b<n>`
 and `shop spec check --item b<n>` read it with the item's pairs applied. [Concepts](../concepts.md#product-job-and-trace)

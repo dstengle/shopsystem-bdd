@@ -9,6 +9,7 @@ import backlog_pack
 import backlog_retire
 from backlog_model import CLOSE as MODEL_CLOSE
 from backlog_model import FENCE as MODEL_FENCE
+from spec_read_ungrouped import alone
 
 UNIVERSAL, INDEX = "universal", "index"
 NEW_FIELDS = ("narrator", "group", "purpose", "module", "kind")  # a new capability's block (`work line --capability`,
@@ -20,11 +21,12 @@ LISTS = (("moves", backlog_module_move), ("imports", backlog_import), ("retireme
 
 def laid_group(group, level="###"):
     """A group's text as in a capability file (`level` its heading): its lines, each with the ids it is relied on by,
-    then its given block."""
+    then its given block; the line of a requirement no group has without its id, which the heading gives (i1760)."""
     relied = dict(getattr(group, "relied", ()))     # each line's `Relied on by:` line after it (b705)
     text = "%s [%s] %s" % (level, group.id, group.title) + "".join(
-        "\n- [%s] %s" % r + ("\nRelied on by: %s" % ", ".join(relied[r[0]]) if relied.get(r[0]) else "")
-        for r in group.requirements)
+        "\n%s%s" % ("" if alone(group) else "- [%s] " % rid, line)
+        + ("\nRelied on by: %s" % ", ".join(relied[rid]) if relied.get(rid) else "")
+        for rid, line in group.requirements)
     return text + ("\n\n%s\n%s\n%s" % (FENCE, "\n".join(group.given), CLOSE) if group.given else "")
 
 

@@ -19,7 +19,7 @@ Here is one line from the capability file, and the scenario the plugin generated
 ```
 
 ```gherkin
-  @g2 @r2
+  @r2
   Scenario: A note added without a title is refused
     When the person adds a note n1 without a title
     Then the notes service refuses this request
@@ -53,7 +53,7 @@ docs/examples/notes-cli/
 │   │   ├── note-storage.md   the port's words
 │   │   └── shared.md         the words every module reads: the person
 │   ├── capabilities/
-│   │   ├── notes.md          the notes service: eight groups, eight lines, two ids retired
+│   │   ├── notes.md          the notes service: eight requirements, two ids retired
 │   │   └── note-storage.md   the port: two port lines, each naming the core lines that rely on it
 │   ├── adapters/
 │   │   └── cli.toml          the CLI adapter's contract: each operation's command and options
@@ -259,7 +259,7 @@ module: notes-cli
 specifies: service notes
 language: codified-2
 rests_on: []
-retired: [g1, r1, g3, r3]
+retired: [r1, r3]
 unbuilt: []
 ---
 
@@ -271,60 +271,60 @@ Adding, listing and removing notes.
 
 ## Behaviour
 
-### [g2] A note added without a title is refused
+### [r2] A note added without a title is refused
+If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 serves: keep-notes
-- [r2] If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 
-### [g4] Removing a note sets its status to removed
+### [r4] Removing a note sets its status to removed
+When the person removes a note, the notes service shall set the status of the note to `removed`.
 serves: clear-notes
-- [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
 
-### [g5] A removed note is not removed again
+### [r5] A removed note is not removed again
+If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 serves: clear-notes
-- [r5] If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 
-### [g6] A note added with a title and a tag is stored
+### [r6] A note added with a title and a tag is stored
+When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
 serves: keep-notes
-- [r6] When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
 
-### [g7] Listing the notes fetches them
+### [r7] Listing the notes fetches them
+When the person lists the notes, the notes service shall fetch the notes.
 serves: find-notes
-- [r7] When the person lists the notes, the notes service shall fetch the notes.
 
-### [g8] Removing a kept note stores it
+### [r8] Removing a kept note stores it
+When the person removes a note whose status is `kept`, the notes service shall store the note.
 serves: clear-notes
-- [r8] When the person removes a note whose status is `kept`, the notes service shall store the note.
 
-### [g9] A stored note is kept
+### [r9] A stored note is kept
+When the note storage service completes the request to store a note, the notes service shall keep the note.
 serves: keep-notes
-- [r9] When the note storage service completes the request to store a note, the notes service shall keep the note.
 
-### [g10] The fetched notes are returned
+### [r10] The fetched notes are returned
+When the note storage service returns the request to fetch the notes, the notes service shall return every note.
 serves: find-notes
-- [r10] When the note storage service returns the request to fetch the notes, the notes service shall return every note.
 
 ## Dropped
 ````
 
-Eight groups, each dedicated to the job it does by its `serves:` line (the product, below):
+Eight requirements, each dedicated to the job it does by its `serves:` line (the product, below):
 
-| group | form | read it as |
+| requirement | form | read it as |
 |---|---|---|
-| g2 | unwanted behaviour: **If** ..., **then** ... **shall** | a parameter is missing; the service refuses the request and says why. |
-| g4 | event-driven, with a definite | "a note" introduces the note; "the note" later means that same one. |
-| g5 | unwanted behaviour, with **whose** | the note is already removed; the service refuses the request. |
-| g6 | event-driven: **When** ..., ... **shall** | the person makes a request with two parameters; the service asks the port to store the note under the tag. |
-| g7 | a response that is a request | listing the notes asks the port to fetch them. |
-| g8 | event-driven, with **whose** | only a kept note that is removed is stored. |
-| g9 | a reply: the port **completes the request** | the port has stored the note; the service keeps it. |
-| g10 | a reply, about **every** thing | the port has returned the notes; "every note" is tested on two notes. |
+| r2 | unwanted behaviour: **If** ..., **then** ... **shall** | a parameter is missing; the service refuses the request and says why. |
+| r4 | event-driven, with a definite | "a note" introduces the note; "the note" later means that same one. |
+| r5 | unwanted behaviour, with **whose** | the note is already removed; the service refuses the request. |
+| r6 | event-driven: **When** ..., ... **shall** | the person makes a request with two parameters; the service asks the port to store the note under the tag. |
+| r7 | a response that is a request | listing the notes asks the port to fetch them. |
+| r8 | event-driven, with **whose** | only a kept note that is removed is stored. |
+| r9 | a reply: the port **completes the request** | the port has stored the note; the service keeps it. |
+| r10 | a reply, about **every** thing | the port has returned the notes; "every note" is tested on two notes. |
 
-The groups g1 and g3 were the first lines of adding and listing a note, which kept and returned the notes themselves.
+The requirements r1 and r3 were the first lines of adding and listing a note, which kept and returned the notes themselves.
 When the port came, their lines were not edited: new lines, r6 and r7, retired them, and their ids went to `retired:`.
 
-A core line that requests the port (g6, g7, g8) is not enough on its own. `shop spec check` holds the core and the port
+A core line that requests the port (r6, r7, r8) is not enough on its own. `shop spec check` holds the core and the port
 to each other, the **bound check**: every operation of the port is requested by a core line (`v_pb1`), every outcome of
-it is handled by one (`v_pb2`: g9 handles the store's done, g10 the fetch's returned), and every port line is relied
+it is handled by one (`v_pb2`: r9 handles the store's done, r10 the fetch's returned), and every port line is relied
 on by a core line that requests its operation (`v_pb3`, `v_pb4`).
 
 The port has a capability of its own, `spec/capabilities/note-storage.md`, narrated by the notes service, the one
@@ -352,12 +352,12 @@ Storing and fetching the notes the notes service keeps.
 
 ## Behaviour
 
-### [g1] Storing a note keeps it
-- [r1] When the notes service stores a note, the note storage service shall keep the note.
+### [r1] Storing a note keeps it
+When the notes service stores a note, the note storage service shall keep the note.
 Relied on by: notes#r6, notes#r8
 
-### [g2] Fetching the notes returns every note
-- [r2] When the notes service fetches the notes, the note storage service shall return every note.
+### [r2] Fetching the notes returns every note
+When the notes service fetches the notes, the note storage service shall return every note.
 Relied on by: notes#r7
 ````
 
@@ -366,11 +366,11 @@ that request it (`shop work line --relied-on-by` writes it).
 
 A few fields of the frontmatter matter from day one:
 
-- **`id`** names the capability. Its groups and lines are `notes#g6`, `notes#r6` and so on.
+- **`id`** names the capability. Its requirements are `notes#r6`, `notes#r7` and so on.
 - **`module:`** is the module of the model the lines are read in; **`specifies:`** names what the capability is about.
 - **`unbuilt:`** lists the ids that have no code yet. Their scenarios run as expected failures. It's empty here.
 - **`retired:`** is where an old id goes when a line changes. A line is never edited in place: it gets a new id.
-  Here `g1, r1, g3, r3`, retired by r6 and r7.
+  Here `r1, r3`, retired by r6 and r7.
 
 ## `spec/adapters/cli.toml`: how the CLI asks
 
@@ -437,52 +437,52 @@ table here: the CLI asks the notes service, never the note storage service.
 Feature: Notes
   Narrator: the person
 
-  @g2 @r2
+  @r2
   Scenario: A note added without a title is refused
     When the person adds a note n1 without a title
     Then the notes service refuses this request
     And the notes service names the title
 
-  @g4 @r4
+  @r4
   Scenario: Removing a note sets its status to removed
     Given a note n1
     When the person removes the note n1
     Then the notes service sets the status of the note n1 to `removed`
 
-  @g5 @r5
+  @r5
   Scenario: A removed note is not removed again
     Given a note n1
     And the status of the note n1 is `removed`
     When the person removes the note n1
     Then the notes service refuses this request
 
-  @g6 @r6
+  @r6
   Scenario: A note added with a title and a tag is stored
     Given a tag t1
     When the person adds a note n1 with a title and the tag t1
     Then the note n1 is under the tag t1
     And the notes service stores the note n1
 
-  @g7 @r7
+  @r7
   Scenario: Listing the notes fetches them
     When the person lists the notes
     Then the notes service fetches the notes
 
-  @g8 @r8
+  @r8
   Scenario: Removing a kept note stores it
     Given a note n1
     And the status of the note n1 is `kept`
     When the person removes the note n1
     Then the notes service stores the note n1
 
-  @g9 @r9
+  @r9
   Scenario: A stored note is kept
     Given a note n1
     And the notes service stores the note n1
     When the note storage service completes the request to store the note n1
     Then the notes service keeps the note n1
 
-  @g10 @r10
+  @r10
   Scenario: The fetched notes are returned
     Given the notes service fetches the notes
     And a note n1
@@ -494,14 +494,14 @@ Feature: Notes
 
 Things to notice:
 
-- **One scenario a group**, tagged with the group and its line: `@g7 @r7`. A test failure points straight back to
+- **One scenario a requirement**, tagged with its id: `@r7`. A test failure points straight back to
   the line.
 - **"every note" became two notes, n1 and n2.** A scenario can't test every note there is, so the generator
   brings in two and says the Then of each.
 - **"this request"** is the request the When makes: the service refuses that one.
 - **Names like n1 and t1** stand for the instances the line talks about. Your step handlers bind them to real
   notes and tags, and drive the program through its adapter.
-- **A reply is a When** (g9, g10): the Given makes the request the reply is to, "the notes service stores the note n1".
+- **A reply is a When** (r9, r10): the Given makes the request the reply is to, "the notes service stores the note n1".
 
 The port's scenarios, `features/note-storage.feature`, are narrated by the notes service:
 
@@ -510,13 +510,13 @@ The port's scenarios, `features/note-storage.feature`, are narrated by the notes
 Feature: Note storage
   Narrator: the notes service
 
-  @g1 @r1
+  @r1
   Scenario: Storing a note keeps it
     Given a note n1
     When the notes service stores the note n1
     Then the note storage service keeps the note n1
 
-  @g2 @r2
+  @r2
   Scenario: Fetching the notes returns every note
     Given a note n1
     And a note n2
@@ -773,7 +773,7 @@ addresses, assigns all three to it, and maps the writer to the actor this contex
 file system, which the file store's adapter spec reaches, is a third-party provider: a bounded context with no shop,
 addressing a generic subdomain of its own, `file-storage`, that serves no job of the product.
 
-The capability says which group does which job, by each group's `serves:` line. A job's **trace** is every
+The capability says which requirement does which job, by its `serves:` line. A job's **trace** is every
 requirement that does it, derived from those lines and never written down; a job it needs brings its own trace
 along:
 
@@ -781,16 +781,16 @@ along:
 $ shop spec --root docs/examples/notes-cli trace clear-notes
 the trace of the job clear-notes:
   coordination: port request
-  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
-  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-  notes#r8 (served by notes#g8): When the person removes a note whose status is `kept`, the notes service shall store the note.
+  notes#r4 (serves the job by its own line): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (serves the job by its own line): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r8 (serves the job by its own line): When the person removes a note whose status is `kept`, the notes service shall store the note.
   note-storage#r1 (governs the operation notes#r8 uses): When the notes service stores a note, the note storage service shall keep the note.
   example.org/notes/file-system:files#r2 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
   example.org/notes/file-system:files#r3 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
   example.org/notes/file-system:files#r1 (governs the operation file-system.write of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
-  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
-  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  notes#r2 (needed job keep-notes: serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: serves the job by its own line): When the note storage service completes the request to store a note, the notes service shall keep the note.
   adapter spec bounded-context/example.org/notes/notes-cli/adapter/file-store (realises the port line note-storage#r1)
 ```
 
@@ -806,7 +806,7 @@ the commands under it, and how to replay them on a copy of this folder, are in
 
 ## What a line means
 
-`shop spec parse --form` prints what the plugin reads a line as. Here is the refusal line, g2:
+`shop spec parse --form` prints what the plugin reads a line as. Here is the refusal line, r2:
 
 ```console
 $ shop spec --root docs/examples/notes-cli parse --form "If the person adds a note without a title, then the notes service shall refuse the request and name the title."
@@ -837,7 +837,7 @@ refused: "the note" has no antecedent: no earlier noun phrase, functional relati
 ```
 
 "The note" points back to a note, but nothing before it introduced one. Which note would the service remove? Say
-where the note comes from, and the line parses. That's g4's line:
+where the note comes from, and the line parses. That's r4's line:
 
 ```markdown
 - [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
@@ -852,12 +852,12 @@ The aim was the smallest context that passes every check. Four things were added
 - **The feature file.** Without it, `shop spec check` reports `v_s3  a group has no scenario` for each group.
   `shop features generate` writes it.
 - **A line for every operation.** `shop spec check` reports `v_m7  an operation no line requests` for an operation of
-  the model that no line asks for, and `v_m4` for a refusal reason no line states (`no title` is g2's).
+  the model that no line asks for, and `v_m4` for a refusal reason no line states (`no title` is r2's).
 - **`notes.py`.** The adapter's contract names a program, and `shop spec check` reads its argparse: a command or an
   option the contract names that the program lacks is `v_a3`, one the program has that the contract does not name
   is `v_a4`.
 - **A core line for each outcome of the port.** With the driven port, the bound check reports `v_pb2` for an outcome of
-  its operations that no core line handles: the store's done and the fetch's returned are g9's and g10's.
+  its operations that no core line handles: the store's done and the fetch's returned are r9's and r10's.
 
 `shop spec check` asked for no decisions, records or backlog. A context can start with only a spec; the rest of the
 `.shop/` folder (the backlog, the batches, your quotes) comes when you start working with Claude. Three files of it are

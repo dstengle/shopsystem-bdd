@@ -327,3 +327,4 @@ module: tracking
 - **go-ahead** (noun) → object go-ahead. What lets a ready item be built: a transaction the item serves that its bounded context has accepted, or the item's own go-ahead from the person (decision 0219).
 - **go-ahead** (attribute) → attribute item.go-ahead. Whether the person has given an item its own go-ahead to be built, whatever transaction it serves (decision 0219).
 - **precede** (verb, state) → relation shaping note.precedes. A shaping note was written under an item's `## Notes` before another shaping note of the item. Forms: precedes, preceded. Frame: <shaping note> precedes <shaping note>.
+- **dedicate** (verb, action) → operation drafting.dedicate. The person names a job that a requirement no requirement group has serves, on an item. Forms: dedicates, dedicated. Frame: <actor> dedicates <requirement> to <job>.
