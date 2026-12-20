@@ -3,9 +3,11 @@ capability c1", "the capability c1 has the requirement group r1" and "the requir
 commit on the first item's branch that adds the capability `ledger` (`CAPABILITY`), a service capability of one group
 whose one line is a line of "always" no step words, and no feature, so the batch's workspace, every branch merged,
 holds a group spec check fails as v_s3. The Thens: `work batch review` refused, naming the group `ledger#g1` and
-`v_s3`."""
+`v_s3`. Of a task's finish (batches r516, r517, i1758), "the item i2 holds the requirement group r1" writes the group
+in the requirement lines of that item, the task's own or another of the batch, once the batch is made."""
 import sys
 
+import backlog_items
 from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
@@ -46,6 +48,32 @@ def violates(step):
     """The requirement group violates `v_s3`: its line one no step words, and no feature of the capability."""
     if _world(step) is None or parts(step)[0][0] != "requirement group" or step.nps != ["`v_s3`"]:
         return False
+
+
+@four("GivenDoes", "holds", *BOTH)
+def item_holds_group(step):
+    """The item holds the requirement group: its requirement lines lay the capability's one group (`holding`)."""
+    (k1, item), (k2, group) = parts(step)
+    if _world(step) is None or (k1, k2) != ("item", "requirement group") or group != _world(step).get("group"):
+        return False
+    _world(step)["holder"] = item
+
+
+def holding(step, name):
+    """The group written in the requirement lines of the item that holds it, beside the lines the batch `name` gave
+    it, committed on main: its own branch is made before, so only the first item's holds the capability."""
+    holder = (_world(step) or {}).get("holder")
+    if holder is None or step.context["given"]["item"][holder]["batch"] != name:
+        return
+    sections = dict(step.context["item_fields"][holder]["sections"])
+    sections["Requirements"] += "\n\n### %s\n\n%s" % (NAME, CAPABILITY.split("## Behaviour\n\n")[1].replace(
+        "### [g1]", "#### [g1]").rstrip())
+    B.write_item(step, holder, sections=sections)
+    W.init(step.repo)
+    assert "#### [g1]" in backlog_items.find(step.repo, B.ident(holder)).sections["Requirements"], holder
+
+
+T.AFTER_BATCH.append(holding)
 
 
 def add_capability(step, name):
