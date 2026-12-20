@@ -13,9 +13,9 @@ import re
 import sys
 from pathlib import Path
 
-from plumbing import layout
+from plumbing import layout, plugin_home
 
-HERE = Path(__file__).resolve().parent
+HERE = layout.located(plugin_home.PLACE).scenarios.resolve()
 W = sys.modules["shop_work_queue_world"]
 U = sys.modules["shop_handlers_%s" % hashlib.sha256(
     str(HERE / "checking_handlers_ungrouped.py").encode()).hexdigest()[:12]]
