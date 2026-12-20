@@ -112,11 +112,11 @@ def refusal(held, root):
     return "%s holds no version: %s" % (path, held)
 
 
-def pending(root):
+def pending(root, query=False):
     """The steps above the repository's version and not above the plugin's, oldest first (r20), none withheld (r80, r81)."""
     here, there = number(repository_version(root)), number(plugin_version())
     return [step for step in sorted(STEPS, key=lambda s: number(s[0]))
-            if here < number(step[0]) <= there and not migrate_withheld.withheld(step[1], there, here)]
+            if here < number(step[0]) <= there and not migrate_withheld.held(step[1], there, here, query and root)]
 
 
 def step_line(step):
@@ -130,7 +130,7 @@ def status(root):
         return 1
     print("the repository's plugin version: %s" % repository_version(root))
     print("the plugin's version: %s" % plugin_version())
-    for step in pending(root):
+    for step in pending(root, query=True):
         print("pending upgrade step " + step_line(step))
     return 0
 
@@ -147,7 +147,7 @@ def session_text(root):
     if number(here) > number(there):
         return ("This repository is on plugin version %s, above the plugin's %s: tell the person to update the plugin.\n"
                 % (here, there))
-    steps = pending(root)
+    steps = pending(root, query=True)     # told what a query returns (r66)
     if not steps:
         return ""
     return migrate_upgrade_notice.offer(here, there, [step_line(s) for s in steps], SCRIPTS / "shop")
