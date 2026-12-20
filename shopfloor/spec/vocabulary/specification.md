@@ -641,3 +641,5 @@ module: specification
 - **serve** (verb, state) → relation requirement.serves. A requirement names a job of the product its capability coordinates, by its own serves line or by its requirement group's, so that the job is traced through the requirement. Forms: serves, served. Frame: <requirement> serves <job>.
 - **join** (verb, state) → relation requirement.joins. A requirement names, by its own graph line or by its requirement group's, the operation whose graph declaration holds the requirement as a member. Forms: joins, joined. Frame: <requirement> joins <operation>.
 - **group tag** (noun) → object group tag. A tag `@g<n>` of a scenario, which names the requirement group the scenario is generated from.
+- **model attribute** (noun) → object model attribute. An attribute that an object of the domain model declares on an `attributes:` member line, with its type or its values. Plural: model attributes.
+- **model value** (noun) → object model value. One of the values that an `attributes:` member line of the domain model gives a model attribute, as `0.85.0` of the release of an upgrade step. Plural: model values.

@@ -170,3 +170,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g79] An item applied that retires an element keeps no aggregate holding it
 - [r79] While an item retires a model line that restates an element and an aggregate holds the element, when the batches service applies the item to a specification, the specification service shall keep an aggregate that does not hold the element.
 
+### [g80] An item applied whose model line adds a value to a model attribute keeps one member line of the attribute with every value
+- [r80] While the domain model holds a model attribute and an item holds a model line that holds a member line that has the model attribute and the member line holds a model value, when the batches service applies the item to a specification, the specification service shall keep only one member line that has the model attribute in the domain model, keep every model value of the model attribute and keep the model attribute that has the model value.
+

@@ -464,11 +464,13 @@ stateDiagram-v2
 | missing exit | A graph node of a graph compiled for the operation of a graph declaration, for one operation outcome of that operation that no requirement the graph declaration holds reaches, so the person sees which end of the graph is not written yet. |
 | missing parameter slot | The form slot of a line form that gives a parameter the request of its trigger is made without, so that the request reads without the parameter. |
 | model |  |
+| model attribute | An attribute that an object of the domain model declares on an `attributes:` member line, with its type or its values. |
 | model file | A file `spec/modules/<x>.md` of the domain model, declaring one part of it. |
 | model line | A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the module of one of its capabilities until its batch applies it to `spec/modules/<module>.md`. |
 | model object | An element the domain model declares with an `object` line, as `object term`, which a vocabulary entry whose part of speech is noun is to name. |
 | model operation | An element the domain model declares with an `operation` line of a model service, whose verb a response slot of a line form may hold. |
 | model service | An element the domain model declares with a `service` line, which a response slot of a line form may hold. |
+| model value | One of the values that an `attributes:` member line of the domain model gives a model attribute, as `0.85.0` of the release of an upgrade step. |
 | module | One part of this bounded context's domain model, a file `spec/modules/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). |
 | modules folder | The folder `spec/modules/` of a repository, which holds its model files (decision 0155). |
 | monitor |  |
