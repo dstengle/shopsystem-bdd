@@ -261,6 +261,7 @@ stateDiagram-v2
 | command |  |
 | compaction | Claude Code's replacement of a session's earlier messages by a summary, recorded in its transcript. |
 | comparison | One thing's value of an attribute said against another thing's value of the attribute, as "the release of x is after the release of y" or "is the same as", in the precondition of a requirement. |
+| comparison slot | The form slot of a line form beside a condition slot, which compares the thing of the condition: its value one of or none of several values, its value before or after the value of another thing, or its number more than, fewer than, at most, at least or exactly a count, and whose construct is the construct of the construct catalogue that says the comparison, `value-set` for one of or none of, `value-compare` for before or after, `count` or `number-of` for a count. |
 | compile target | An output the compiler writes from the parsed requirement lines of a specification, which the person names when they compile the specification. |
 | compiled grammar | The PGF file a context's grammar compiles to from its sources. |
 | compiled graph | The file the langgraph target writes from the graph of `batches.run`, read from the specification at the base revision of a batch, which the graph runner runs to take the batch through that graph. |
@@ -500,6 +501,7 @@ stateDiagram-v2
 | opus |  |
 | order | "ordered by" an attribute and "in ascending order" or "in descending order" after a noun phrase, which a requirement that uses `order-by` or `order-by-every` requires of a collection or of what an agent prints, and which its logical form keeps as one atom `ordered(x, T, ascending)` or `ordered(x, T, descending)`. |
 | order counter-example | The steps of a scenario that state an order: its Then that the members are ordered by the order's attribute in its direction, and the Givens of at least three members with distinct values of that attribute, given in neither that direction nor the opposite one, so that the Then fails when the members are not so ordered. |
+| order slot | The form slot of a line form beside a response slot that names a thing, which gives the attribute the thing is ordered by and whether in ascending or in descending order, and whose construct is the construct of the construct catalogue that says the order, `order-by` for a thing or `order-by-every` for every thing. |
 | original | The report that a report declined as a duplicate repeats. |
 | outlier | A batch whose figure stands apart from its trend, named with the figure and its value. |
 | own |  |

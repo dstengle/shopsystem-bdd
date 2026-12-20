@@ -1026,6 +1026,7 @@ object form slot
   attributes: necessity: optional | required
 
 object condition slot kind of form slot
+  relations: has → comparison slot (one)
 
 object tree
 
@@ -1042,6 +1043,7 @@ object owner slot kind of form slot
 object parameter slot kind of form slot
 
 object response slot kind of form slot
+  relations: has → order slot (one)
 
 object model service kind of element
 
@@ -1074,4 +1076,10 @@ object relative clause slot kind of form slot
 
 object thing slot kind of form slot
   relations: has → determiner slot (one); has → relative clause slot (one)
+
+object comparison slot kind of form slot
+  relations: has → construct (one)
+
+object order slot kind of form slot
+  relations: has → construct (one)
 ```

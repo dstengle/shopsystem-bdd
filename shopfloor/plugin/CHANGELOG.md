@@ -77,6 +77,7 @@ been renamed or retired since.
 - `shop work batch done` no longer refuses a task for a requirement group with no scenario (`v_s3`) that another item of the batch holds, as a merge of that item's branch brings in: the batch's rebuild writes that group's scenario. A group of the task's own item with no scenario is still refused, named with `v_s3` (batches r516, r517, i1758).
 - building-a-batch step 7: the session merges a batch's clean pull request itself whatever the batch changes; a look in a real browser is no longer a condition of the merge for a batch that changes a page or a screen (decision 0226, i1757).
 - A line form says how a thing is picked out: beside each thing slot and its owner, `shop spec compose` takes a determiner (`a`, `the`, `no`, `every`, `another`, `different`, `one`, `two`) and a relative clause ("whose status is `ready`", "that holds an item", "that the note cites"), and `shop spec slots` lists both with what the thing admits (i1750).
+- A line form says comparisons and order: `shop spec compose` takes a `condition comparison` (`one of` or `none of` several values, `after` or `before` the value of a `condition compared thing`, or `more than`, `fewer than`, `at most`, `at least` or `exactly` a `condition count`), and a `response object order attribute` with its `response object order direction` ("every item, ordered by size, in ascending order"); `shop spec slots` lists each with what the thing admits (i1752).
 
 ## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 

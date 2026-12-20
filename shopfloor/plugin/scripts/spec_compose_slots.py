@@ -1,4 +1,4 @@
-"""The form slots of a line form (composition r4, r5, r13-r16, r21, r23, r25, r30, r33): each slot of spec_compose's
+"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37, r38): each slot of spec_compose's
 `SLOTS`, in the line's order, with its necessity and every element it accepts, off the facts spec_compose's Builder
 composes by, so that a slot is listed with the elements a refusal of it names, but for another service's verb in a
 response.
@@ -9,8 +9,10 @@ the second objects its frames take after a fixed word. One that is left out, is 
 accept narrows nothing, and the slots after it accept what any element in it would admit; but an owner slot, the
 setting's attribute and value and the parameter's value and owner accept nothing until the thing or the parameter they
 are of is held. A condition holds a value, a state, or a thing held or that holds (a member or a container): with one
-of the last three, the attribute, the value and those of the three after it accept nothing. Each of the two conditions
-is narrowed by its own thing. A setting slot leaves the response's verb and object nothing to accept, and a refusal
+of the last three, the attribute, the value and those of the three after it accept nothing. The compared thing and the
+count accept nothing until the comparison slot holds a comparison that takes them (spec_compose_compared), which a form
+that has one of them, or several values, requires. Each of the two conditions is narrowed by its own thing. A response
+object's order (spec_compose_ordered) accepts nothing until its thing is held. A setting slot leaves the response's verb and object nothing to accept, and a refusal
 slot every other slot of the response but its service.
 
 A service lists the verbs of its own operations and the verbs of no operation ("return"), and a verb of its own the
@@ -32,6 +34,7 @@ from dataclasses import dataclass
 
 import spec_compose
 from plumbing.shop_refused import Refused
+from spec_compose_compared import COUNTS, ORDERED
 from spec_compose_facts import ANY, PLAIN, held_of, ordered
 from spec_compose_form import (
     CONDITION,
@@ -39,15 +42,17 @@ from spec_compose_form import (
     NEGATION,
     NOT,
     PARAMETERS,
-    PICKS,
     REFUSAL,
     RESPONSE,
     SECOND,
     SECOND_CONDITION,
     SETTING,
     TRIGGER,
+    beside,
     with_picks,
 )
+
+COUNTED = ("DetCount",)     # the determiner of a counted thing, whichever its count: it names nothing after it
 
 
 @dataclass
@@ -77,11 +82,11 @@ class _Lister(spec_compose.Builder):
         wrong = [thing for thing, owner in zip(things, self.each(of))
                  if owner is not None and held_of(self.owners(thing), owner) is None]
         owners = _slot(of, [owner for thing in wrong[:1] or things for owner in self.owners(thing)], False)
-        listed, unfit = {slot: _slot(slot, [], False) for base in (what, of) for slot in PICKS.get(base, ())}, set()
+        listed, unfit = {slot: _slot(slot, [], False) for slot in with_picks([of])[1:]}, set()
         for n, thing in enumerate(things):
             owner = held_of(self.owners(thing), self.at(of, n))
             for slot, accepted, required in (*self.picks(what, thing, owner, n=n),
-                                             *self.picks(of, owner, within=thing, n=n)):
+                                             *self.picks(of, owner, within=thing, n=n), *self.orders(what, thing, n)):
                 if slot not in unfit:       # of a list, as the first element it does not accept is refused
                     listed[slot] = _slot(slot, accepted, required)
                 held = self.at(slot, n)
@@ -99,15 +104,15 @@ class _Lister(spec_compose.Builder):
 
     def value_slots(self, slots, thing, entries, named):
         """The slots of an attribute and its value, of `entries`, (attribute, values) pairs."""
-        words, values, shared = self.narrowed(entries, *map(self.form.get, slots), certain=thing is not None)
+        words, values, shared = self.narrowed(entries, *map(self.text, slots), certain=thing is not None)
         return [_slot(slots[0], words, shared), _slot(slots[1], values, named)]
 
     def condition_slots(self, slots, named):
         """The slots of one condition, `named` where the line has it. One of them says it (`said_by`), and one the form
         has leaves those after it, and the attribute and the value, nothing to accept. Those of a second condition
         accept nothing until its thing is held; what a condition names is said, for a negated one after it."""
-        about, of, negation, *words, state, member, container = slots
-        things = self.things()
+        about, of, negation, _, comparison, _, compared, _, state, member, container = slots
+        things = self.compared_things(slots)
         thing = self.held(about, things)
         before = self.named()
         head = [_slot(about, things, named), *self.thing_slots(about, of, thing), _slot(negation, [NOT], False)]
@@ -116,11 +121,13 @@ class _Lister(spec_compose.Builder):
             return [*head, *_nothing(slots[3:])]
         owner, negated = held_of(self.owners(thing), self.form.get(of)), self.held(negation, [NOT]) is not None
         picked = self.picked_so_far(about, of, thing, owner)
-        entries = self.attributes() if thing is None else self.attributes_of(thing).values()
-        mine = [(t.term, t.values) for t, _, _ in entries]
-        said = self.said_by(slots, thing)
-        listed = [*head, *(self.value_slots(words, thing, mine, named) if said == words[1] else _nothing(words))]
-        taken, other = False, None
+        said, op = self.said_by(slots, thing), self.held(comparison, self.comparisons(slots, thing)[0])
+        listed, other = [*head, *self.comparison_slots(slots, thing, said, op, named)], None
+        if op in COUNTS:
+            picked = picked._replace(det=COUNTED)
+        if said == compared and thing is not None:
+            other = self.held(compared, [one for _, others in self.comparables(thing) for one in others])
+        taken = False
         for slot, accepted in ((state, [f.verb for f in self.states_of(thing)]),
                                (member, self.others(thing, owner, picked, True, negated)),
                                (container, self.others(thing, owner, picked, False, negated))):
@@ -131,6 +138,31 @@ class _Lister(spec_compose.Builder):
         self.say_condition(thing, owner, picked, other)
         return listed
 
+    def comparison_slots(self, slots, thing, said, op, named):
+        """The slots of a condition's attribute, its comparison (`op`, or None), its value or values, the thing it is
+        compared with and the count, of the one of `slots` that says it (`said`)."""
+        _, _, _, word, comparison, value, compared, count, *_ = slots
+        accepted, required = self.comparisons(slots, thing)
+        listed = {slot: _slot(slot, [], False) for slot in (word, value, compared, count)}
+        listed[comparison] = _slot(comparison, accepted, required)
+        if op in COUNTS:
+            listed[count] = _slot(count, self.numbers(said != count), True)
+        elif op in ORDERED:
+            entries = self.comparables(thing) if thing else [
+                (t.term, self.of_kinds(ks)) for t, _, ks in self.attributes(ordered=True)]
+            listed.update((s.name, s) for s in self.value_slots((word, compared), thing, entries, True))
+        elif op:
+            sets = self.sets_of(thing)
+            left, _, values, whole = self.among(slots, sets)
+            shared = thing is not None and whole and word not in self.form and len(left) > 1
+            listed[word] = _slot(word, [w for w, _ in (left if shared else sets)], shared)
+            listed[value] = _slot(value, values, True)
+        elif said == value:
+            entries = self.attributes() if thing is None else self.attributes_of(thing).values()
+            mine = [(t.term, t.values) for t, _, _ in entries]
+            listed.update((s.name, s) for s in self.value_slots((word, value), thing, mine, named))
+        return [listed[slot] for slot in (word, comparison, value, compared, count)]
+
     def act_slots(self, slots, subjects, taken, required=True, service=None):
         """(the slots of a verb, its object, the object's owner, those that pick the two out and the second object of an
         act that has a slot for it, the frames they leave), those of a response narrowed to the operations of its
@@ -140,7 +172,7 @@ class _Lister(spec_compose.Builder):
         verbs = [f.verb for f in self.own(service, frames)]
         said = self.held(verb, [f.verb for f in frames])
         frames = [f for f in frames if said in (None, f.verb)]
-        picks = any(slot in self.form for slot in PICKS.get(what, ()))
+        picks = any(slot in self.form for slot in beside(what))
         alone = self.alone(frames, picks, self.names(after))      # a verb that may stand without its object
         before, things = frames, []
         for one in self.each(what):

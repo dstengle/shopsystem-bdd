@@ -2110,7 +2110,10 @@ More slots, all optional, give the constructs a line may use beside these:
 |---|---|---|
 | `condition owner`, `second condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
 | `condition negation`, `second condition negation` | `not` | "while the status of an item is not `ready`"; with a member or a container, that thing is then one the line has already named ("while an item is in an epic and a shelf does not hold the epic"), since "an item is not in an epic" reads two ways |
-| `second condition thing`, then `second condition` with `attribute`, `value`, `state`, `member` or `container` | as the condition's, beside a first condition | "while the status of an item is `ready` and the item is in an epic" |
+| `condition comparison` `one of` or `none of`, with a list of two values or more in `condition value` | values of one attribute of the thing | "while the status of an item is one of `idea` or `ready`"; "is not `idea` or `ready`" |
+| `condition comparison` `after` or `before`, with `condition compared thing` in place of a value, and `condition attribute` where the two share several | a thing with the same attribute in the same value order; one of the condition thing's own kind is "another" | "while the size of an item is after the size of another item" |
+| `condition comparison` `more than`, `fewer than`, `at most`, `at least` or `exactly`, with `condition count` | any thing, with no determiner, and a count, `one` to `ten`; with no state, member or container, any code too (`12`, `limit`) | "while the number of items whose status is `ready` is more than ten" (`fewer than` is then said "less than"); with a state, a member or a container, "while at least two items are in an epic" |
+| `second condition thing`, then `second condition` with `attribute`, `comparison`, `value`, `compared thing`, `count`, `state`, `member` or `container` | as the condition's, beside a first condition | "while the status of an item is `ready` and the item is in an epic" |
 | `trigger second object`, `response second object` | a thing the verb's frame takes after a fixed word, beside its object; required where every frame of the verb that takes the object takes one | "joins the item to the epic", "shall notify the session of the handoff" |
 | `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
 | `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
@@ -2123,6 +2126,7 @@ More slots, all optional, give the constructs a line may use beside these:
 | `<thing slot> determiner` | `a`, `the`, `no`, `every`, `another`, `different`, `one` or `two`; `the` only of a thing the line has named or one with an owner, `another` and `different` only of one it has named, never `every` or `two` of the trigger's object, nor `two` of an owner | "while no item is in an epic", "shall return every item" |
 | `<thing slot> whose value`, with `<thing slot> whose attribute` where two attributes of the thing have the value | a value of an attribute of the thing | "every item whose status is `ready`" |
 | `<thing slot> relation` and `<thing slot> related thing`, in place of the two above | a state verb or a relation of the thing (`cite`, `have`, `hold`, `in`), or one of the other thing with it (`cited by`, `had by`, `held by`), and the other thing | "an epic that holds an item", "every item that the note cites" |
+| `response object order attribute` and `response object order direction` | an attribute with a value order, of the thing with the determiner `every`, or of what the thing holds by a `holds` relation with `a`, `the` or none; and `ascending` or `descending`. None in an act with `response negation`, nor by an attribute that would read of both | "shall return every item, ordered by size, in ascending order"; "an epic, ordered by size, in descending order", of the items it holds |
 | `refusal object`, `refusal reason` | in place of every act of the response, the thing, the actor or the parameter of the trigger the refusal names, and the reason in any words, which may be left out | "If ..., then the backlog service shall refuse the request and name the item and the `item not ready` reason"; with no reason, "... and name the item" |
 
 ```console
@@ -2146,8 +2150,9 @@ status is `ready`."
 things: `"response object": ["epic", "item"]` gives "shall return an epic and an item". The owner slot beside such a list
 takes a list too, the owner of each thing in its place and `null` for a thing with none (`"response owner": [null,
 "epic"]`, "an epic and the item of the epic"); one owner alone is the first thing's. The determiner and the clause slots
-beside `response object` and `refusal object`, and beside their owners, take a list in the same way. No other slot takes
-a list.
+beside `response object` and `refusal object`, and beside their owners, take a list in the same way, and so do the order
+slots. `condition value` and `second condition value` take one where the comparison is `one of` or `none of`. No other
+slot takes a list.
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
@@ -2172,8 +2177,9 @@ to its values, an actor to its verbs, a service to the verbs of its own operatio
 a verb to the things its frame takes. `shop spec compose` takes the verb of another service's operation too. A slot that
 is blank or holds an element it does not accept narrows nothing (`shop spec compose` refuses it). With a
 `condition state`, a `condition member` or a `condition container` the attribute and the value accept nothing, and nor
-do those of the three after the one given. A second condition's slots are narrowed by its own thing, and but for its
-negation accept nothing until the form holds it. An owner slot, the determiner and the clause slots of a thing, the setting's attribute and value and the parameter's value and owner
+do those of the three after the one given. The compared thing and the count accept nothing until the comparison holds one
+that takes them, and a negated condition takes no comparison but `after` and `before`. A second condition's slots are narrowed by its own thing, and but for its
+negation accept nothing until the form holds it. An owner slot, the determiner, the clause and the order slots of a thing, the setting's attribute and value and the parameter's value and owner
 accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,
 object and owner nothing to accept, and a refusal slot every response slot but `response service`. A parameter slot does
 not accept a parameter an earlier one names. A slot that holds a list is listed with what it accepts of the first element
@@ -2182,7 +2188,8 @@ it does not accept, or of the last.
 A slot is `required` where `shop spec compose` would refuse the form, the other slots as they are, for leaving it out.
 The condition slots are all optional until the form names one; then its thing and its value are required, or its state,
 member or container where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
-attributes of the thing have the value. The second condition's are the same, and require a first condition. The
+attributes of the thing have the value. The comparison is required once the form gives a compared thing, a count or
+several values. The second condition's are the same, and require a first condition. The
 parameter, setting, second act and refusal slots are optional the same way
 until the form names one of their own; the `refusal reason` stays optional then too. An object is optional while a verb that takes none may still fill the verb's
 slot. Under `--json` the content is `{"form slots": [{"form slot", "necessity", "accepts": [...]}]}`.
