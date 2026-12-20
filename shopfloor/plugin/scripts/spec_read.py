@@ -6,7 +6,8 @@ serves (decision 0140, b641), an optional `graph: <service>.<operation>` line, t
 requirements (i1256), an optional `Restates:` line, `- [r<n>] <statement>`
 bullets, each with an optional `Relied on by: <cap>#r<n>, ...` line after it, a port line's ids of the requirements it
 supports (b548), and an optional fenced `given` block, read by spec_read_given), its `## Dropped` bullets and its `retired:`
-ids. A statement kept out of a group's requirements (no id,
+ids. A requirement under its own heading `### [r<n>] <title>` is a group of one, `r<n>` (spec_read_ungrouped, i1759).
+A statement kept out of a group's requirements (no id,
 or an id used before) is in the group's `odd`, beside its problem. `## Terms` is not read here: spec_lexicon is the
 one reader of term entries. `universal(root)` reads `spec/universal.md`, `restated(root)` reads `spec/restated.json`. `module_of(root, path)` is a
 capability's module. Nothing is refused: what is malformed is a problem `<line>: <what>`, with the file's own line number.
@@ -20,6 +21,7 @@ import spec_modules
 from model_parse import frontmatter
 from plumbing import layout
 from spec_read_given import Block, GivenLines  # noqa: F401  (Block: what readers of `given` meet)
+from spec_read_ungrouped import UngroupedLines, alone
 
 MARKER = "codified-1"
 MARKER4 = "codified-2"      # a file in the new language, read through grammar 4 (CNL 4's call 15, I19)
@@ -34,6 +36,7 @@ UniversalFile = namedtuple("UniversalFile", "path frontmatter conditions problem
 
 
 GROUP = re.compile(r"^### \[(g[1-9]\d*)\] (\S.*)$")
+ALONE = re.compile(r"^### \[(r[1-9]\d*)\] (\S.*)$")     # a requirement no group has (i1759)
 REQ = re.compile(r"^- \[(r[1-9]\d*)\] (\S.*)$")
 U = re.compile(r"^- \[(U[1-9]\d*)\] (\S.*)$")
 OLD = re.compile(r"^(?:(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#)?r(?P<n>[1-9]\d*)@0\.29$")
@@ -78,7 +81,7 @@ def items(lines):
     return [tuple(i) for i in out if i is not None]
 
 
-class Reader(GivenLines):
+class Reader(GivenLines, UngroupedLines):
     """One capability file's Behaviour read line by line into groups."""
 
     def __init__(self, name, retired):
@@ -119,6 +122,8 @@ class Reader(GivenLines):
                 self.relied(n, line)
             elif line.strip() == "```given":
                 self.fence = n
+            elif self.group and alone(self.group) and line.strip():
+                self.paragraph(n, line, Requirement)
             elif line.startswith("- "):
                 self.requirement(n, line)
             elif line.startswith("  ") and line.strip() and self.group and self.group.requirements:
@@ -127,10 +132,11 @@ class Reader(GivenLines):
         if self.fence is not None:
             self.problem(self.fence, "a given block is not closed")
         self.close_group()
+        self.mixed()
 
     def heading(self, n, line):
         self.close_group()
-        m = GROUP.match(line)
+        m = GROUP.match(line) or ALONE.match(line)
         if not m:
             self.problem(n, "a group heading is not '### [g<n>] <title>'")
         else:
