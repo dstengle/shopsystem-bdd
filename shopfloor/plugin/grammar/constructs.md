@@ -598,7 +598,7 @@ any one in a condition or a trigger, a new one in a response
 - Since: b240
 - Form: a <noun>
 - Functions: `DetA`
-- Cited by: no line
+- Cited by: composition#r22
 - Example and its reading:
 
 ```construct

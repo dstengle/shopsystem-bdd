@@ -187,6 +187,7 @@ stateDiagram-v2
 | adjective |  |
 | agent effort | How much an agent thinks before it acts, one of the levels low, medium, high, xhigh and max that the settings give an agent role or a node setting. |
 | agent model | The model an agent of an agent role runs on, the setting value of the agent role. |
+| agent object | A model object that the domain model declares a kind of agent, as session, which a trigger slot of a line form may hold by its noun as the actor of the trigger, composed with a. |
 | agent prompt | The text a node run gives the plugin agent it runs headless: the task, the rules it keeps and the agent tools it may combine in one call. |
 | agent role | A role an agent plays for the shop, a setting of the table `[agents]` of a settings file, whose setting value is the agent model the agent runs on. |
 | agent time | The time the dispatches of a batch spent working, summed by role or by agent type. |
@@ -721,6 +722,7 @@ stateDiagram-v2
 | trial | One run by the `trial-runner` of a plugin tool or `work run` on a real target or a fixture repository, measuring what its input names. |
 | trigger | The When or If clause of a requirement: the event it answers. |
 | trigger referent | A referent that the trigger of a requirement names and a fan-out of its response ranges over, as the batch of "every task of the batch", which the request of a run of the graph names. |
+| trigger slot | The form slot of a line form that gives the trigger of its requirement: its actor, its verb and its object. |
 | turn | Whose move a context request waits on, the asker's or the upstream's. |
 | unbound graph node | The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract. |
 | unbuilt mark | The words on the page of a capability, beside a requirement, that tell the person that the requirement is not built. |

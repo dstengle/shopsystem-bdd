@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r21, r22, r23]
 ---
 
 # Composition
@@ -73,4 +73,13 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g19] A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
 - [r19] When the person composes a line form that has a missing parameter slot, the specification service shall return a requirement that uses `request-params`.
+
+### [g21] A trigger slot accepts every kind of agent by its noun, beside the actors
+- [r21] While a domain model holds an agent object, when the person lists the form slots of a line form, the specification service shall return a trigger slot of the line form that accepts the agent object.
+
+### [g22] A kind of agent a trigger slot holds is composed with a, as the actor of the trigger
+- [r22] While a trigger slot of a line form holds an agent object, when the person composes the line form, the specification service shall return a requirement that uses `a-noun`.
+
+### [g23] A kind of agent a trigger slot holds narrows the trigger verb as an actor does
+- [r23] While a trigger slot of a line form holds an agent object, when the person lists the form slots of the line form, the specification service shall return every model operation that the agent object admits.
 
