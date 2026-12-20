@@ -61,6 +61,10 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.85 to 0.86
+
+**The requirement groups upgrade step (0.85.0) runs again.** `shop migrate upgrade` writes each requirement group of one requirement as that requirement (its heading, serves line and given block), and rewrites each group id a test module names (a quoted `"g<n>"` key or an `@g<n>` tag) to that requirement's id, so the scenarios pass as before. A capability it cannot write so (an empty group, a group line the form has no place for, an unclosed given block) stays in groups with its tests' ids; a group id no bound capability has, or one of a group of several requirements, is named and kept. Run `shop features generate` and the suite after it. Upgraded with 0.85.0 already: revert that upgrade's commit first.
+
 ## From 0.84 to 0.85
 
 **No upgrade step runs (0.85.1).** The upgrade step 0.85.0 "requirement groups" is withheld: from 0.85.1 to the next minor release, `shop migrate status` does not show it as pending and an upgrade does not run it. An upgrade records the plugin's version alone and leaves each capability's requirement groups as they are. The step as 0.85.0 shipped it rewrote each capability file, and each item's block of one, from requirement groups to requirements under their own heading. It also dropped the `@g<n>` tags that a context's scenario handlers dispatch on, so every scenario of a context it upgraded failed. A later release offers it again once it also moves a context's tests from group ids to requirement ids. If 0.85.0 already ran the step on your repository, put the capability files back from the commit before the upgrade (`git revert` the upgrade's commit), and record 0.85.1 with an upgrade.
