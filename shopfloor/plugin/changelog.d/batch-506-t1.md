@@ -1,0 +1,1 @@
+- `shop work batch done` refuses a task whose step audit could not run, as when a handler file of the task fails to import, with the `audit check breaking` reason, naming the audit and giving its traceback, and `shop work batch run` routes that refusal back to the task's implementer to repair (at most twice in a row) instead of ending the run (i1768).
