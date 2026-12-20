@@ -619,3 +619,4 @@ module: specification
 - **response slot** (noun) → object response slot. The form slot of a line form that gives the act of its response: its service, its verb and its object. Plural: response slots.
 - **model service** (noun) → object model service. An element the domain model declares with a `service` line, which a response slot of a line form may hold. Plural: model services.
 - **model operation** (noun) → object model operation. An element the domain model declares with an `operation` line of a model service, whose verb a response slot of a line form may hold. Plural: model operations.
+- **missing parameter slot** (noun) → object missing parameter slot. The form slot of a line form that gives a parameter the request of its trigger is made without, so that the request reads without the parameter. Plural: missing parameter slots.

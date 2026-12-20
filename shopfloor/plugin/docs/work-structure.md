@@ -453,6 +453,7 @@ stateDiagram-v2
 | merge date | The day on which a batch was merged. |
 | message | One turn of the person or of a session in a transcript, without its tool uses. |
 | missing exit | A graph node of a graph compiled for the operation of a graph declaration, for one operation outcome of that operation that no requirement the graph declaration holds reaches, so the person sees which end of the graph is not written yet. |
+| missing parameter slot | The form slot of a line form that gives a parameter the request of its trigger is made without, so that the request reads without the parameter. |
 | model |  |
 | model file | A file `spec/modules/<x>.md` of the domain model, declaring one part of it. |
 | model line | A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the module of one of its capabilities until its batch applies it to `spec/modules/<module>.md`. |

@@ -855,7 +855,7 @@ noun phrases joined by "and"
 - Since: b240
 - Form: <np>, <np> and <np>
 - Functions: `k_\w+_And|k_\w+_Two|k_\w+_More`
-- Cited by: no line
+- Cited by: composition#r17
 - Example and its reading:
 
 ```construct
@@ -1095,7 +1095,7 @@ a request with its parameters, given after "with" and absent after "without", in
 - Since: 0.38.0
 - Form: <actor> <operation verb> <np> with the <parameter> <value> and without a <parameter>
 - Functions: `q_\w+|o_\w+|k_\w+_Request|p_\w+_NP`
-- Cited by: composition#r9, parsing#r24
+- Cited by: composition#r9, composition#r18, composition#r19, parsing#r24
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
