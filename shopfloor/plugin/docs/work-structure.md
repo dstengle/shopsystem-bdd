@@ -390,6 +390,7 @@ stateDiagram-v2
 | graph runner | The session runs the batch with the graph runner. |
 | graph runner | The graph runner ran the graph of `batches.run` for the batch and kept its run log. |
 | graph transition | One requirement of a graph, from the node of the operation its trigger is a request or a reply of to the node of the operation its response requests, with the outcome, the refusal reason and the precondition it is on. |
+| group of another item | The violation is one of `v_s3`: a requirement group that another item of the batch holds, and the item of the task does not, has no scenario in the workspace of the task. |
 | group title | The title of a requirement group, which the scenario generated from the group takes as its scenario title. |
 | guarantees |  |
 | haiku |  |
@@ -676,7 +677,7 @@ stateDiagram-v2
 | sonnet |  |
 | spec folder | The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. |
 | specification | The bounded context's model, vocabulary, requirements and decisions. |
-| specification content | The violation is one of a rule other than `v_graph_unbound`: the lines, model or vocabulary of the specification break it. |
+| specification content | The violation is neither an unbound graph node nor a group of another item: the lines, model or vocabulary of the specification break it. |
 | stage directory | The directory `.shop/work/<initiative>/runs/<work-item>/` of a work-item's stages. |
 | stage row | The figures a measurement gives for one logged stage: its work-item, stage, agent, session and turns. |
 | start-up | The work of the session that started a batch, from the batch's start to its dispatch of the batch's driver, or to the batch's build when it dispatched no driver. |

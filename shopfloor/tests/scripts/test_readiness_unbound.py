@@ -1,6 +1,6 @@
 """The readiness bar leaves an operation's graph node binding to the batch (items r176, i1713): a violation of
 `v_graph_unbound` in the specification with the item's lines laid in keeps no item from ready, which the batch's
-finish check refuses (batches r505); a violation of another rule is still named by its rule and violation detail."""
+finish check refuses (batches r518); a violation of another rule is still named by its rule and violation detail."""
 
 import model_check
 import model_facts

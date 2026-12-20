@@ -583,9 +583,10 @@ module: specification
 - **ended** (adjective) → value context run.status ended. The context run has completed or refused the request to run its transaction.
 - **context run** (noun) → object context run. One run of the context service's graph on a transaction the bounded context receives, from receiving the transaction until the run ends. Plural: context runs.
 - **status** (attribute) → attribute context run.status. Whether a context run still runs its transaction or has ended.
-- **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, or the lines, model or vocabulary of the specification.
+- **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, a requirement group of another item of the batch with no scenario, or the lines, model or vocabulary of the specification.
 - **unbound graph node** (noun) → value violation.cause unbound graph node. The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract.
-- **specification content** (noun) → value violation.cause specification content. The violation is one of a rule other than `v_graph_unbound`: the lines, model or vocabulary of the specification break it.
+- **group of another item** (noun) → value violation.cause group of another item. The violation is one of `v_s3`: a requirement group that another item of the batch holds, and the item of the task does not, has no scenario in the workspace of the task.
+- **specification content** (noun) → value violation.cause specification content. The violation is neither an unbound graph node nor a group of another item: the lines, model or vocabulary of the specification break it.
 - **mode** (attribute) → attribute job.mode. Whether the goal run of a job and each slice run it starts is involved or delegated, delegated unless the person chooses involved.
 - **involved** (adjective) → value job.mode involved. A job whose goal run has each call that is the person's wait for them.
 - **delegated** (adjective) → value job.mode delegated. A job whose goal run has the system make each call that is the person's and keep it as a design-decision with its reasons.
