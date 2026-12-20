@@ -22,6 +22,7 @@ from upgrades import (
     migrate_upgrade_domain,
     migrate_upgrade_frames,
     migrate_upgrade_gates,
+    migrate_upgrade_groups,
     migrate_upgrade_ids,
     migrate_upgrade_kinds,
     migrate_upgrade_modules,
@@ -75,7 +76,8 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
            "contracts under spec/adapters/, and name each other file that mentions the old folder, for a session to reword")
           % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder),
          *migrate_upgrade_adapters.STEPS,
-         ("0.53.0", migrate_upgrade_gates.NAME, migrate_upgrade_gates.WHAT, migrate_upgrade_gates)]
+         ("0.53.0", migrate_upgrade_gates.NAME, migrate_upgrade_gates.WHAT, migrate_upgrade_gates),
+         ("0.85.0", migrate_upgrade_groups.NAME, migrate_upgrade_groups.WHAT, migrate_upgrade_groups)]
 
 
 def number(version):

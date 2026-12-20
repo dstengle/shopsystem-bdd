@@ -3,6 +3,7 @@ notes-cli example and the docs-shop fixture, `migrate upgrade` scaffolds the dom
 contract, imports the request pack and names by file and id each line a session rewords; a second run changes
 nothing; and the copy reworded by hand passes `spec check`, `features generate --check` and `spec logic`."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -50,6 +51,13 @@ def module_field(release):
     return "module" if migrate_upgrade.number(release) >= (0, 46, 0) else "area"
 
 
+def before_line(release):
+    """What stands before r1's line once upgraded to `release`: the 0.85.0 step "requirement groups" writes the
+    requirement under its own heading, with its group's title, in place of the group's bullet."""
+    title = re.search(r"(?m)^### \[g1\] (.*)$", (FROZEN / "notes-cli/spec/capabilities/notes.md").read_text()).group(1)
+    return "### [r1] %s\n" % title if migrate_upgrade.number(release) >= (0, 85, 0) else "- [r1] "
+
+
 def test_notes_cli_is_scaffolded_and_its_lines_named(tmp_path):
     root = repository(tmp_path, "notes-cli")
     done = migrate(root)
@@ -73,7 +81,7 @@ def test_notes_cli_is_scaffolded_and_its_lines_named(tmp_path):
     capability = (root / "spec/capabilities/notes.md").read_text()
     plugin = json.loads(plugin_home.MANIFEST.read_text())["version"]
     assert "\n%s: notes-cli\n" % module_field(plugin) in capability
-    assert "- [r1] When the person runs `notes add`" in capability       # no line reworded
+    assert "\n%sWhen the person runs `notes add`" % before_line(plugin) in capability       # no line reworded
     assert (root / "spec/moves.json").read_text() == "{}\n"
     assert git(root, "status", "--porcelain") == ""                       # one commit
     assert (root / ".shop/plugin-version").read_text() == plugin + "\n"       # the release upgraded to
