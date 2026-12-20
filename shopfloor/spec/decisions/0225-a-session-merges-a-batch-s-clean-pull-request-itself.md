@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-session-merges-a-
 kind: design-decision
 summary: "Once a batch's review leaves it awaiting-merge, the session merges its pull request and records the merge, without waiting for the person; a batch that changes a page has its browser look by the session before the merge."
 date: 2026-12-18
-status: accepted
+status: superseded
 tier: judgement
 ---
 
