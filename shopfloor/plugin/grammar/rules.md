@@ -695,7 +695,7 @@ a group has no scenario
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/batch_scenarioless.py`, `scripts/readiness_bar.py`
-- Cited by: checking#r153, items#r173, reviews#r35
+- Cited by: batches#r516, batches#r517, checking#r153, items#r173, reviews#r35
 - Fails on:
 
   ```prolog

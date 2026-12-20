@@ -4755,3 +4755,54 @@ shall [x2: agent the person (constant), x4: service the batches service (constan
     name(e3, subject: x4, object: x6)
     name(e4, subject: x4, object: x7)
 ```
+
+## r516
+From: i1758 r516.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement group of the capability violates `v_s3` and another item in the batch holds the requirement group, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x8: rule `v_s3` (parameter), x11: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace, x6: capability, x7: requirement group, x9: item]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x1)
+    of(x5, x3)
+    succeed(subject: x4, in: x5)
+    in(x6, x5)
+    of(x7, x6)
+    violate(subject: x7, object: x8)
+    distinct(x9, x1)
+    in(x9, x2)
+    in(x7, x9)
+  when [x10: session]
+    request(e1, batches.finish, subject: x10, object: x3)
+  response
+    initiates(e2, subject: x11, status(x3) = `done`)
+```
+
+## r517
+From: i1758 r517.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement group of the capability violates `v_s3` and the item holds the requirement group, if a session finishes the task, then the batches service shall refuse the request and name the requirement group, `v_s3` and the `specification violating a rule` reason.
+shall [x7: rule `v_s3` (parameter), x9: service the batches service (constant), x10: request "the request the trigger makes" (indexical), x11: reason `specification violating a rule` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: workspace, x5: capability, x6: requirement group]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    in(x5, x4)
+    of(x6, x5)
+    violate(subject: x6, object: x7)
+    in(x6, x1)
+  if [x8: session]
+    request(e1, batches.finish, subject: x8, object: x3)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x6)
+    name(e4, subject: x9, object: x7)
+    name(e5, subject: x9, object: x11)
+```
