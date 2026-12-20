@@ -24,7 +24,7 @@ def test_an_empty_form_lists_every_slot_in_the_line_s_order(root):  # noqa: F811
     assert tuple(slots) == spec_compose.SLOTS
     assert {n for n, s in slots.items() if s.necessity == "required"} == {
         "trigger actor", "trigger verb", "response service", "response verb"}   # a verb may take no object
-    assert slots["trigger verb"].accepts == ["rest", "show"]
+    assert slots["trigger verb"].accepts == ["rest", "show", "start"]
     assert slots["trigger object"].accepts == ["roadmap"]
     assert {"return", "refuse", "show"} <= set(slots["response verb"].accepts)
     assert set(VALUES) <= set(slots["condition value"].accepts)

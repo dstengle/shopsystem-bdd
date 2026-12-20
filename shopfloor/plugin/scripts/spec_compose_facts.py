@@ -135,13 +135,14 @@ class Facts:
         return found
 
     def frames(self, aspect, taken):
-        """Each Frame of at most two noun phrases of the verbs of `aspect` that `taken` takes."""
+        """Each Frame of at most two noun phrases of the verbs of `aspect` that `taken` takes, given the verb and what
+        the frame has after it."""
         for n, v in enumerate(self.vocab.verbs, 1):
-            if v.aspect != aspect or not taken(v):
+            if v.aspect != aspect:
                 continue
             for m, (subject, pieces) in enumerate(v.frames, 1):
                 kinds = [k for _, k in pieces if k is not None]
-                if len(kinds) < 3:
+                if len(kinds) < 3 and taken(v, pieces):
                     yield Frame(v.term.term, "e_%s_%s_%d_%d" % (spec_rgl.slug(v.term.term), aspect, n, m), subject,
                                 *(kinds + [None, None])[:2], v.actors[m - 1] if len(v.actors) >= m else "", v)
 
@@ -162,7 +163,7 @@ class Facts:
 
     def states(self):
         """The frames of the state verbs that take no object."""
-        return [f for f in self.frames("state", lambda v: True) if f.object is None and not f.only]
+        return [f for f in self.frames("state", lambda v, after: True) if f.object is None and not f.only]
 
     def states_of(self, thing):
         """The states of a thing, or of every thing with None."""
@@ -198,11 +199,13 @@ class Facts:
         """The things an attribute of which a service may set: "set" is an agent's act (spec_rgl's `setters`)."""
         return self.valued() if service is None or "agent" in self.above(service) else []
 
-    def triggers(self, verb):
-        return verb.term.element in self.vocab.operations
+    def triggers(self, verb, after):
+        """Whether a trigger takes a frame: an operation's verb, or an intransitive one, of no operation and with
+        nothing `after` it ("a session starts", i1765)."""
+        return verb.term.element in self.vocab.operations or not (verb.term.element or after)
 
-    def responds(self, verb):
-        return not verb.term.element or self.triggers(verb)
+    def responds(self, verb, after):
+        return not verb.term.element or verb.term.element in self.vocab.operations
 
     def own(self, service, frames):
         """Those of `frames` whose verb is of an operation of `service`, or of no operation; all of them with no service

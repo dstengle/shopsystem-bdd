@@ -1,8 +1,9 @@
-"""The trigger of a line form (composition r9, r18, r19, r22): the request an actor makes, with each parameter the
+"""The trigger of a line form (composition r9, r18, r19, r22, r47): the request an actor makes, with each parameter the
 parameter slots give and without each the missing parameter slot holds, by spec_rgl_ops' funs: "the person shows a
 roadmap with the heading `a` and the scale `b` and without a note".
 
-The actor is one the model declares, or a kind of agent by its noun, "a session" where the line first names it.
+The actor is one the model declares, or a kind of agent by its noun, "a session" where the line first names it. Its
+verb is an operation's, or one of no operation that takes nothing after it, "a session starts" (r47).
 
 The parameters are all of one request, so each narrows the frames the next is of, and none is given twice."""
 import spec_rgl

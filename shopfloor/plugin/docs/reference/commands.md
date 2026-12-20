@@ -2099,7 +2099,7 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `condition container` | in place of a value, a thing that holds the condition's thing ("while an item is in an epic") |
 | `condition container determiner` | which container: a determiner, as a thing slot's below ("while an item is in no epic"); left out, "an epic", or "the epic" where the line has named it |
 | `trigger actor` | an actor the domain model declares, or an object of it that is a kind of agent, by its noun (`session`, "when a session shows the item") |
-| `trigger verb` | an operation's verb, in its base form, that the actor is a subject of |
+| `trigger verb` | an operation's verb, in its base form, that the actor is a subject of, or a verb of no operation that takes nothing after it (the request pack's `start`, "when a session starts") |
 | `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
 | `response service` | a service the domain model declares |
 | `response verb` | an operation's verb, or one of the request pack's (`return`, `keep`, `refuse`), that the service is a subject of |
