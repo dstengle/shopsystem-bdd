@@ -393,3 +393,47 @@ Feature: Composition
     Then the specification service returns the element e1
     And the specification service returns the element e2
     And the specification service does not return the element e3
+
+  @g31 @r31
+  Scenario: A line form with a determiner slot is composed to a requirement that says its thing with the determiner
+    Given a determiner slot d1
+    And a line form l1
+    And the line form l1 has the determiner slot d1
+    When the person composes the line form l1
+    Then the determiner slot d1 has the construct c1
+    And the specification service returns the requirement r1
+    And the requirement r1 uses the construct c1
+
+  @g32 @r32
+  Scenario: A line form with a relative clause slot is composed to a requirement that says a relative clause on its thing
+    Given a relative clause slot r1
+    And a line form l1
+    And the line form l1 has the relative clause slot r1
+    When the person composes the line form l1
+    Then the relative clause slot r1 has the construct c1
+    And the specification service returns the requirement r2
+    And the requirement r2 uses the construct c1
+
+  @g33 @r33
+  Scenario: A thing slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
+    Given a thing slot t1
+    And a line form l1
+    And the line form l1 has the thing slot t1
+    And a model object m1
+    And the thing slot t1 holds the model object m1
+    And a determiner slot d1
+    And the thing slot t1 has the determiner slot d1
+    And a relative clause slot r1
+    And the thing slot t1 has the relative clause slot r1
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the determiner slot d1
+    And the specification service returns the relative clause slot r1
+    And the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
