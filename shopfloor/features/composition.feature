@@ -157,24 +157,6 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `set-attribute`
 
-  @g13 @r13
-  Scenario: A thing a condition slot holds narrows the condition's attribute, value and state to that thing's
-    Given a condition slot c1
-    And a line form l1
-    And the line form l1 has the condition slot c1
-    And a model object m1
-    And the condition slot c1 holds the model object m1
-    And an element e1
-    And the model object m1 admits the element e1
-    And an element e2
-    And the model object m1 admits the element e2
-    And an element e3
-    And the model object m1 does not admit the element e3
-    When the person lists the form slots of the line form l1
-    Then the specification service returns the element e1
-    And the specification service returns the element e2
-    And the specification service does not return the element e3
-
   @g14 @r14
   Scenario: A thing a setting slot holds narrows the setting's attribute and value to that thing's
     Given a setting slot s1
@@ -434,6 +416,68 @@ Feature: Composition
     When the person lists the form slots of the line form l1
     Then the specification service returns the determiner slot d1
     And the specification service returns the relative clause slot r1
+    And the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
+
+  @g34 @r34
+  Scenario: A line form with a comparison slot is composed to a requirement that compares a value or a count
+    Given a comparison slot c1
+    And a line form l1
+    And the line form l1 has the comparison slot c1
+    When the person composes the line form l1
+    Then the comparison slot c1 has the construct c2
+    And the specification service returns the requirement r1
+    And the requirement r1 uses the construct c2
+
+  @g35 @r35
+  Scenario: A line form with an order slot is composed to a requirement that orders the thing of its response
+    Given an order slot o1
+    And a line form l1
+    And the line form l1 has the order slot o1
+    When the person composes the line form l1
+    Then the order slot o1 has the construct c1
+    And the specification service returns the requirement r1
+    And the requirement r1 uses the construct c1
+
+  @g37 @r37
+  Scenario: A response slot that names a thing is listed with its order slot, narrowed to what its thing admits
+    Given a response slot r1
+    And a line form l1
+    And the line form l1 has the response slot r1
+    And a model object m1
+    And the response slot r1 holds the model object m1
+    And an order slot o1
+    And the response slot r1 has the order slot o1
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the order slot o1
+    And the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
+
+  @g38 @r38
+  Scenario: A condition slot is listed with its comparison slot, narrowed to what its thing admits
+    Given a condition slot c1
+    And a line form l1
+    And the line form l1 has the condition slot c1
+    And a model object m1
+    And the condition slot c1 holds the model object m1
+    And a comparison slot c2
+    And the condition slot c1 has the comparison slot c2
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the comparison slot c2
     And the specification service returns the element e1
     And the specification service returns the element e2
     And the specification service does not return the element e3
