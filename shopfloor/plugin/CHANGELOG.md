@@ -71,6 +71,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- The requirement groups upgrade step is keyed 0.86.0, not 0.85.0: `shop migrate status` and `shop migrate upgrade` offer and run it on a plugin of 0.86.0 or later in a repository that recorded 0.85.0, 0.85.1 or 0.85.2, and no 0.85.x plugin offers or runs it; the window that withheld it on 0.85.x is gone (i1774).
+
 ## 0.86.0: the requirement groups upgrade step moves a context's tests too
 
 - The "requirement groups" upgrade step rewrites each group id a test module names (a quoted `"g<n>"` key or an `@g<n>` tag) to the id of its group's one requirement, where the module binds the capability's feature; it names and leaves as it is a module holding a group id no capability it binds has, names and keeps a group id whose group has several requirements while the module's others are rewritten, and keeps unnamed a group id of a capability it leaves in groups (i1771, upgrades r82, r83, r85, r86).

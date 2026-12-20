@@ -16,7 +16,7 @@ import domain_model
 import shop_run
 import toolchain
 from plumbing import plugin_home
-from upgrades import migrate_upgrade, migrate_upgrade_groups, migrate_withheld
+from upgrades import migrate_upgrade, migrate_upgrade_groups
 from upgrades import migrate_upgrade_domain as step
 
 FROZEN = ROOT / "tests/scripts/fixtures/upgrade-0.37"
@@ -52,12 +52,12 @@ def module_field(release):
 
 
 def before_line(release):
-    """What stands before r1's line once upgraded to `release`: the 0.85.0 step "requirement groups" writes the
-    requirement under its own heading, with its group's title, in place of the group's bullet, unless the plugin's
-    release withholds it (upgrades r80)."""
+    """What stands before r1's line once upgraded to `release`: the step "requirement groups", of its release in
+    STEPS (0.86.0, upgrades r87), writes the requirement under its own heading, with its group's title, in place of
+    the group's bullet."""
     title = re.search(r"(?m)^### \[g1\] (.*)$", (FROZEN / "notes-cli/spec/capabilities/notes.md").read_text()).group(1)
-    there = migrate_upgrade.number(release)
-    applied = there >= (0, 85, 0) and not migrate_withheld.withheld(migrate_upgrade_groups.NAME, there)
+    keyed = next(s[0] for s in migrate_upgrade.STEPS if s[1] == migrate_upgrade_groups.NAME)
+    applied = migrate_upgrade.number(release) >= migrate_upgrade.number(keyed)
     return "### [r1] %s\n" % title if applied else "- [r1] "
 
 

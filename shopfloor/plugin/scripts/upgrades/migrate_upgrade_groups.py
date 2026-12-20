@@ -1,4 +1,4 @@
-"""The 0.85.0 upgrade step "requirement groups" (i1542, upgrades r71-r77): each group `### [g<n>] <title>` of a
+"""The 0.86.0 upgrade step "requirement groups" (i1542, upgrades r71-r77, r87): each group `### [g<n>] <title>` of a
 codified capability, an adapter spec's too, written as its requirement under its own heading, the form
 spec_read_ungrouped reads:
 

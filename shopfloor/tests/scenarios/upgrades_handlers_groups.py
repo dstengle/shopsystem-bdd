@@ -6,7 +6,8 @@ scenario's (a job served, an operation joined, a given block), and the item `ITE
 a group with a given block and graph lines of that group and of the capability's; of r77 `UNGROUPED`, as the upgrade
 leaves `GROUPED`. The Thens read each file as the upgrade's one commit left it, whole, and the part a Then says. Of r80
 (i1770, i1773) the capability `GROUPED` and the item `ITEM` under a plugin of 0.85.x whose one step is "requirement
-groups", in a repository of any release (an earlier step would rewrite `GROUPED`): the step withheld, the upgrade
+groups" at its own release, 0.86.0 (i1774), in a repository of any release (an earlier step would rewrite
+`GROUPED`): the step not run, the upgrade
 records the release alone and leaves the capability `GROUPED`."""
 import re
 import sys
@@ -125,7 +126,8 @@ def runs(step):
         # imported here: the audit loads this file over a base without the step
         from upgrades import migrate_upgrade_groups
         step.context["step of the release"] = migrate_upgrade_groups.NAME
-        if which == "r80":   # the step alone, withheld by the plugin's release from a repository of any release
+        if which == "r80":   # the step alone, at its own release: none a 0.85.x plugin runs, whatever the repository's
+            step.context["step at its own release"] = True
             M.held(step).update({CAPABILITY: GROUPED, BACKLOG: ITEM})
         elif which == "r77":
             M.held(step)[CAPABILITY] = UNGROUPED
