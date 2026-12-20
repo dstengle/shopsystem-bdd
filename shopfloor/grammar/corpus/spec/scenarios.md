@@ -1065,27 +1065,6 @@ shall [x4: thing `always-never` (parameter), x5: thing `every` (parameter), x6: 
     keep(e2, subject: x8, object: x9)
 ```
 
-## r59
-From: i1759 r59.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.
-shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
-  while [x1: capability, x2: requirement]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-  when [x5: feature]
-    of(x5, x1)
-    request(e1, scenarios.generate, subject: x4, object: x5)
-  response [x7: scenario, x8: requirement title, x9: requirement tag]
-    of(x8, x2)
-    of(x8, x7)
-    keep(e2, subject: x6, object: x7)
-    of(x9, x2)
-    keep(e3, subject: x6, object: x9)
-```
-
 ## r60
 From: i1759 r60.
 
@@ -1105,4 +1084,28 @@ shall [x6: agent the person (constant), x8: service the scenarios service (const
   response
     refuse(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x3)
+```
+
+## r61
+Retires: r59. From: i1542 r61.
+
+```reading
+While a capability has a requirement and no requirement group has the requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement and keep no scenario that has a group tag.
+shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+    not [x3: requirement group]
+      of(x2, x3)
+  when [x5: feature]
+    of(x5, x1)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response [x7: scenario, x8: requirement title, x9: requirement tag]
+    of(x8, x2)
+    of(x8, x7)
+    keep(e2, subject: x6, object: x7)
+    of(x9, x2)
+    keep(e3, subject: x6, object: x9)
+    not [x10: scenario, x11: group tag]
+      of(x11, x10)
+      keep(e4, subject: x6, object: x10)
 ```

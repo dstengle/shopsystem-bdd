@@ -39,7 +39,7 @@ KINDS = ("feature file", "scenario", "scenario title", "tag", "requirement tag",
          "scenarios call", "test module", "step", "feature", "requirement", "requirement group", "universal condition",
          "capability", "handler", "act", "referent", "description", "precondition", "count", "restriction",
          "upper bound", "instance", "counter-example", "boundary", "given step", "order", "verb", "workspace", VOC.KIND,
-         GEN.DERIVED.KIND) + GEN.REQ.KINDS
+         GEN.DERIVED.KIND, GEN.UNGROUPED.KIND) + GEN.REQ.KINDS
 FILES = ("`features count`", "`features list`", "`features deprecated`", "`features bindings`")
 
 
@@ -248,6 +248,8 @@ def then_does_not(step):
     w = W.world(step)
     if GEN.REQ.mine(w):     # a request's feature (b418)
         return GEN.REQ.then(step, w, False)
+    if GEN.UNGROUPED.mine(w):     # the scenario of a group tag (i1542)
+        return GEN.UNGROUPED.then_not(step, w, GEN.NAME)
     (ORDER.writes_not if ORDER.mine(w, step) else GEN.writes_not)(step, w)
 
 
