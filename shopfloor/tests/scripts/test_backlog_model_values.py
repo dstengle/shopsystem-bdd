@@ -15,6 +15,12 @@ def test_a_bare_attribute_given_values_in_place():
     assert laid == ["object note", "  attributes: priority: low | high, title (text)", ""]
 
 
+def test_bare_names_before_a_typed_attribute_given_values_keep_its_type():
+    body = ["object note", "  attributes: size, priority (number)", ""]
+    laid = backlog_model.merged(body, ["object note", "  attributes: priority: low | high"])
+    assert laid == ["object note", "  attributes: size (number), priority: low | high", ""]
+
+
 def test_a_valued_attribute_still_merges_its_values():
     body = ["object note", "  attributes: priority: low | high", ""]
     laid = backlog_model.merged(body, ["object note", "  attributes: priority: urgent"])

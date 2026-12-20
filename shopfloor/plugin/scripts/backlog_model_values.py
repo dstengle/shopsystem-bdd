@@ -52,6 +52,24 @@ def _declared(body, at, end, name):
     return None
 
 
+TYPED = re.compile(r"^(.+?)\s*\((\w+)\)$")
+
+
+def _keep_type(old, i):
+    """Bare names before the typed item `old[i]` take its type (the model reader gives each pending bare name the type of
+    the typed item that ends them): before that item is given values, the last of them is written with its type, so
+    none of them turns text."""
+    typed = TYPED.match(old[i])
+    if not typed or ":" in old[i]:
+        return
+    for j in range(i - 1, -1, -1):
+        if "→" in old[j] or "->" in old[j]:
+            continue
+        if old[j] and ":" not in old[j] and not TYPED.match(old[j]):
+            old[j] = "%s (%s)" % (old[j], typed.group(2))
+        return
+
+
 def _joined(segments):
     return "  %s %s" % (ATTRIBUTES, "; ".join(segments))
 
@@ -79,6 +97,7 @@ def merge(body, at, end, members):
                 old = _items(segments[s])
                 values = (_valued(old[i]) or (None, []))[1]
                 merged = valued[1] + [v for v in values if v not in valued[1]]
+                _keep_type(old, i)
                 old[i] = "%s: %s" % (valued[0], (" %s " % valued[2]).join(merged))
                 segments[s] = ", ".join(old)
                 body[line] = _joined(segments)
