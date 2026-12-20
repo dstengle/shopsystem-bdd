@@ -31,6 +31,7 @@ from upgrades import (
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
     migrate_upgrade_values,
+    migrate_withheld,
 )
 
 SCRIPTS = plugin_home.SCRIPTS
@@ -112,9 +113,10 @@ def refusal(held, root):
 
 
 def pending(root):
-    """The steps above the repository's version and not above the plugin's, oldest first (r20)."""
+    """The steps above the repository's version and not above the plugin's, oldest first (r20), none withheld (r78)."""
     here, there = number(repository_version(root)), number(plugin_version())
-    return [step for step in sorted(STEPS, key=lambda s: number(s[0])) if here < number(step[0]) <= there]
+    return [step for step in sorted(STEPS, key=lambda s: number(s[0]))
+            if here < number(step[0]) <= there and not migrate_withheld.withheld(step[1], there, here)]
 
 
 def step_line(step):
@@ -274,12 +276,9 @@ def upgrade(root):
               % (getattr(error, "stderr", None) or error), file=sys.stderr)
         return 1
     shop_files.pushed(root)   # U4: after the try, so a push git refuses keeps the upgrade's commit
-    if not steps:  # r84: behind the plugin with no step between, only the version recorded (and the conftest)
-        print("no upgrade step is pending")
-        for note in notes:
-            print(note)
-        return 0
-    print("upgraded to %s: %s" % (plugin_version(), ", ".join(s[1] for s in steps)))
+    # r84: behind the plugin with no step between, only the version recorded (and the conftest)
+    print("upgraded to %s: %s" % (plugin_version(), ", ".join(s[1] for s in steps)) if steps
+          else "no upgrade step is pending")
     for note in notes:
         print(note)
     return 0
