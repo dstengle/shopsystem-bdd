@@ -34,6 +34,13 @@ def given(step):
         w["mixed"] = True
 
 
+def ungroup(path, job):
+    """The notebook at `path` with every requirement under its own heading, the first serving `job` by its own line."""
+    text, count = GROUP.subn(r"### [\2] \1\n", path.read_text())
+    assert count > 1 and "[g" not in text.split("## Behaviour")[1], text
+    path.write_text(text.replace("\n\n### [r2]", "\nserves: %s\n\n### [r2]" % job, 1))
+
+
 def build(step):
     lay = layout.located(step.repo)
     shutil.copytree(FIXTURE.spec, lay.spec, dirs_exist_ok=True)
@@ -42,12 +49,10 @@ def build(step):
     (step.repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                             repr(str(plugin_home.SCRIPTS))))
     path = lay.capability(NAME)
-    text, count = GROUP.subn(r"### [\2] \1\n", path.read_text())
-    assert count > 1 and "[g" not in text.split("## Behaviour")[1], text
-    path.write_text(text.replace("\n\n### [r2]", "\nserves: keep-notes\n\n### [r2]", 1))
+    ungroup(path, "keep-notes")
     generated = step.run("features", "generate")
     assert generated.returncode == 0, generated.stdout + generated.stderr
-    if step.context["ungrouped"]["mixed"]:      # its first requirement in a group again
+    if step.context.get("ungrouped", {}).get("mixed"):      # its first requirement in a group again
         first, rest = path.read_text().split("### [r1] ", 1)
         title, line = rest.split("\n", 1)
         path.write_text("%s### [g1] %s\n- [r1] %s" % (first, title, line))
