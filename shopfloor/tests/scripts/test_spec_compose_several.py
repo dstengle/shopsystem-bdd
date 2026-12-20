@@ -26,6 +26,13 @@ PARAMETERS = ["draft", "heading", "note", "size"]
     ({**REFUSES, "missing_parameter": "heading", "refusal_object": ["heading", "roadmap"]},
      ("If the person shows a roadmap without a heading, then the epics service shall refuse the request and name the "
       "heading, the roadmap and the `no items` reason.")),
+    ({**REFUSES, "missing_parameter": "note", "refusal_object": "note"},       # no thing the line names has a note
+     ("If the person shows a roadmap without a note, then the epics service shall refuse the request and name a note "
+      "and the `no items` reason.")),
+    ({**REFUSES, "condition_thing": "item", "condition_value": "idea", "missing_parameter": "note",
+      "refusal_object": "note"},                                               # the item's note
+     ("While the status of an item is `idea`, if the person shows a roadmap without a note, then the epics service shall "
+      "refuse the request and name the note and the `no items` reason.")),
     ({"parameter": "heading", "parameter_value": "x", "second_parameter": "size", "second_parameter_value": "wide",
       "third_parameter": "note", "third_parameter_value": "note", "third_parameter_owner": "item",
       "fourth_parameter": "draft"},

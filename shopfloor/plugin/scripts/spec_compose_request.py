@@ -53,6 +53,8 @@ class Request(Form):
             frames = [f for f, _, _ in entries]
             absent = {f.fun: absent[f.fun] + [(self.stem(operation, p) + ("_NoFlag" if p.type == "flag" else "_No"),)]
                       for f, operation, p in entries}
+            if self.said & set(self.owners(named[-1])):
+                self.say(named[-1])      # "an epic without a title": "the title" after it is the epic's
         return {f.fun: self.params(spec_rgl_ops.oid(f.entry.term.operation), given[f.fun], absent[f.fun])
                 for f in frames}
 
