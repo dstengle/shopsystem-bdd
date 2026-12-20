@@ -10,7 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
-| 0.86 | [0.86.0](#0860-the-requirement-groups-upgrade-step-moves-a-contexts-tests-too) |
+| 0.86 | [0.86.1](#0861-the-requirement-groups-upgrade-step-keyed-0860) · [0.86.0](#0860-the-requirement-groups-upgrade-step-moves-a-contexts-tests-too) |
 | 0.85 | [0.85.2](#0852-the-requirement-groups-upgrade-step-withheld-from-a-repository-of-any-release) · [0.85.1](#0851-the-requirement-groups-upgrade-step-withheld) · [0.85.0](#0850-line-forms-that-say-every-construct-the-trial-needed-and-requirements-that-stand-without-groups) |
 | 0.84 | [0.84.0](#0840-requirement-lines-written-as-forms-of-typed-slots-a-work-page-of-three-columns-and-faster-batches) |
 | 0.83 | [0.83.1](#0831-a-tasks-spec-violation-sent-back-to-its-implementer-and-an-item-not-readied-while-its-laid-spec-violates-a-rule) · [0.83.0](#0830-a-jobs-goal-run-a-slice-checked-end-to-end-before-it-closes-and-rework-slices-declared-when-a-decision-is-superseded) |
@@ -70,6 +70,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.86.1: the requirement groups upgrade step keyed 0.86.0
 
 - The requirement groups upgrade step is keyed 0.86.0, not 0.85.0: `shop migrate status` and `shop migrate upgrade` offer and run it on a plugin of 0.86.0 or later in a repository that recorded 0.85.0, 0.85.1 or 0.85.2, and no 0.85.x plugin offers or runs it; the window that withheld it on 0.85.x is gone (i1774).
 
