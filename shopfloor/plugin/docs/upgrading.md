@@ -69,6 +69,8 @@ prints the request that starts the graph runner, and the session follows it.
 
 **Line forms cover the constructs lines use most (0.85.0).** `shop spec compose` and `shop spec slots` take joined and negated conditions, relations, determiners and relative clauses, lists, several parameters, comparisons, order, a second object and a thing acting on its own; a refusal is always composed through the refusal slot to an If line. Write lines as forms first; a sentence is the fallback.
 
+**The requirement groups upgrade step is withheld (0.85.1).** 0.85.0's step dropped the scenario tags a context's test handlers find their worlds by, so its scenarios failed after the upgrade; on 0.85.1 `shop migrate upgrade` neither offers nor runs it, and a repository keeps its requirement groups. A later release offers it again once it also moves the tests. Upgraded with 0.85.0 already: revert the upgrade's commit.
+
 ## From 0.83 to 0.84
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
