@@ -1342,3 +1342,102 @@ shall [x1: plugin "the plugin the request is made with" (indexical), x2: reposit
       release(x7) = `0.85.0`
       return(e3, subject: x5, object: x7)
 ```
+
+## r82
+From: i1771 r82.
+
+```reading
+While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has one requirement, when the person upgrades this repository, the upgrades service shall change the test module and keep the test module that holds the requirement id of the requirement of the requirement group.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x9: agent the person (constant), x10: service the upgrades service (constant)]
+  while [x3: test module, x4: capability, x5: feature, x6: requirement group, x7: group id]
+    cmp(release(x1), before, release(x2))
+    of(x5, x4)
+    bind#2(subject: x3, object: x5)
+    of(x6, x4)
+    of(x7, x6)
+    in(x7, x3)
+    count exactly 1 [x8: requirement]
+      scope
+        of(x8, x6)
+  when
+    request(e1, upgrades.upgrade, subject: x9, object: x1)
+  response [x11: requirement, x12: requirement id]
+    change(e2, subject: x10, object: x3)
+    of(x11, x6)
+    of(x12, x11)
+    in(x12, x3)
+    keep(e3, subject: x10, object: x3)
+```
+
+## r83
+From: i1771 r83.
+
+```reading
+While the release of this repository is before the release of the plugin and a test module holds a group id and no requirement group of a capability that has a feature that the test module binds has the group id, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the test module.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x8: agent the person (constant), x9: service the upgrades service (constant)]
+  while [x3: test module, x4: group id]
+    cmp(release(x1), before, release(x2))
+    in(x4, x3)
+    not [x5: requirement group, x6: capability, x7: feature]
+      bind#2(subject: x3, object: x7)
+      of(x7, x6)
+      of(x5, x6)
+      of(x4, x5)
+  when
+    request(e1, upgrades.upgrade, subject: x8, object: x1)
+  response
+    name(e2, subject: x9, object: x3)
+    name(e3, subject: x9, object: x4)
+    not
+      change(e4, subject: x9, object: x3)
+```
+
+## r85
+From: i1771 r85.
+
+```reading
+While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and a requirement group of the capability has no requirement, if the person upgrades this repository, then the upgrades service shall not change the group id and not name the group id.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x10: agent the person (constant), x11: service the upgrades service (constant)]
+  while [x3: test module, x4: capability, x5: feature, x6: requirement group, x7: group id, x8: requirement group]
+    cmp(release(x1), before, release(x2))
+    of(x5, x4)
+    bind#2(subject: x3, object: x5)
+    of(x6, x4)
+    of(x7, x6)
+    in(x7, x3)
+    of(x8, x4)
+    not [x9: requirement]
+      of(x9, x8)
+  if
+    request(e1, upgrades.upgrade, subject: x10, object: x1)
+  response
+    not
+      change(e2, subject: x11, object: x7)
+    not
+      name(e3, subject: x11, object: x7)
+```
+
+## r86
+From: i1771 r86.
+
+```reading
+While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has at least two requirements, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the group id.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x9: agent the person (constant), x10: service the upgrades service (constant)]
+  while [x3: test module, x4: capability, x5: feature, x6: requirement group, x7: group id]
+    cmp(release(x1), before, release(x2))
+    of(x5, x4)
+    bind#2(subject: x3, object: x5)
+    of(x6, x4)
+    of(x7, x6)
+    in(x7, x3)
+    count at least 2 [x8: requirement]
+      scope
+        of(x8, x6)
+  when
+    request(e1, upgrades.upgrade, subject: x9, object: x1)
+  response
+    name(e2, subject: x10, object: x3)
+    name(e3, subject: x10, object: x7)
+    not
+      change(e4, subject: x10, object: x7)
+```

@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62, g78, r78, g79, r79]
-unbuilt: []
+unbuilt: [r82, r83, r85, r86]
 ---
 
 # Upgrades
@@ -1141,6 +1141,18 @@ the tracked file `spec/capabilities/notes.md` holds:
 
 ### [g81] A query on a plugin of 0.85.x offers no requirement groups upgrade step, whatever the repository's release
 - [r81] While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.24.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step whose release is `0.85.0`.
+
+### [g82] An upgrade rewrites each group id of a test module that binds a capability's feature to the id of the group's requirement
+- [r82] While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has one requirement, when the person upgrades this repository, the upgrades service shall change the test module and keep the test module that holds the requirement id of the requirement of the requirement group.
+
+### [g83] An upgrade names a group id of a test module that no group of a capability it binds has, and leaves the test module unchanged
+- [r83] While the release of this repository is before the release of the plugin and a test module holds a group id and no requirement group of a capability that has a feature that the test module binds has the group id, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the test module.
+
+### [g85] An upgrade keeps a group id of a test module whose capability it leaves in groups, unchanged and not named
+- [r85] While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and a requirement group of the capability has no requirement, if the person upgrades this repository, then the upgrades service shall not change the group id and not name the group id.
+
+### [g86] An upgrade leaves a test module unchanged that holds the group id of a group with several requirements
+- [r86] While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has at least two requirements, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the group id.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.

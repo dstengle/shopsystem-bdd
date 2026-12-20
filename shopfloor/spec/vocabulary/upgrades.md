@@ -89,3 +89,4 @@ module: upgrades
 - **status gate** (noun) → object status gate. A line of a tracked file that runs the program `shop` and reads its exit, as one before `&&`, in an `if` or in a CI step. Plural: status gates.
 - **scratch folder** (noun) → object scratch folder. The folder `.shop/scratch/` of a repository, where the plugin writes files it keeps only while it works and never commits. Plural: scratch folders.
 - **0.85.0** (noun) → value upgrade step.release 0.85.0. The release of the requirement groups upgrade step.
+- **group id** (noun) → object group id. The id `g<n>` of a requirement group, as a test module names it: a quoted key or a tag `@g<n>`.

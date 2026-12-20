@@ -100,3 +100,4 @@ module: analysis
 - **other-machine** (adjective) → value platform.machine other-machine. Any other operating system or processor, where the grammar tools are not installed.
 - **context package** (noun) → object context package. A package that a dependency file of this repository holds, which the program of the context needs beyond the plugin's own and its tests run with, so the toolchain service probes and installs it as an analysis tool. Plural: context packages.
 - **finding** (noun) → object finding. What ruff, vulture or import-linter reports of the code, not a review finding, which a review raises of a batch's change.
+- **bind** (verb, state) → relation test module.binds. A test module names the feature of a capability, by its path or by the name of its handler files, so that its handlers run the scenarios of the feature. Forms: binds, bound. Frame: <test module> binds <feature>.
