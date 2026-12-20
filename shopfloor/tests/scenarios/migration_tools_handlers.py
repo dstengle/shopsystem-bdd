@@ -140,6 +140,7 @@ def runs_migrate(step):
         step.context["done"] = hook(step, HOOKS[step.command])
         return
     args = shlex.split(bare(step.command))[1:]
+    step.context["ran"] = list(args)
     if args == ["run"]:
         args += ["--context", CONTEXT]
     if args == ["init"] and any(code == "`--id`" for code, _ in step.options):
@@ -187,10 +188,17 @@ def entries(step):
 
 
 def pending(step):
-    """The titles of the upgrade steps after the repository's release, up to the plugin's."""
+    """The titles of the upgrade steps after the repository's release, up to the plugin's: every one of them, as a
+    query and a session's start return them (upgrades r10, r11, r66); of `migrate upgrade`, all but the step r80
+    withholds from an upgrade while the plugin's release is in its window, as the line names them, not as the code."""
     sys.path.insert(0, str(ours(step)[0] / "scripts"))
     from upgrades import migrate_upgrade
     version = held(step).get(".shop/plugin-version", "0.23.1").strip()
     key = tuple(int(p) for p in version.split(".")) if re.fullmatch(r"[\d.]+", version) else (0, 23, 1)
+    there = _number(ours(step)[1])
+    upgrade = step.context.get("ran") == ["upgrade"] and R80_FROM <= there < R80_BEFORE
     return [title for release, title, *_ in migrate_upgrade.STEPS
-            if key < tuple(int(p) for p in release.split(".")) <= tuple(int(p) for p in ours(step)[1].split("."))]
+            if key < _number(release) <= there and not (upgrade and title == R80_STEP)]
+
+
+R80_STEP, R80_FROM, R80_BEFORE = "requirement groups", (0, 85, 1), (0, 86, 0)     # upgrades r80
