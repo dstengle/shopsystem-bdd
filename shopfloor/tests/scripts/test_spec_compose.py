@@ -228,7 +228,6 @@ def test_a_wider_form_is_composed(wide, slots, line):
     ({"parameter": "heading", "parameter_owner": "item"}, "parameter owner", ["roadmap"]),
     ({"parameter": "heading", "parameter_value": "x", "parameter_owner": "roadmap"}, "parameter owner", []),
     ({"response_negation": "never"}, "response negation", ["not"]),
-    ({"setting_thing": "item", "setting_value": "idea"}, "response verb", []),
     ({**NO_ACT, "setting_thing": "item"}, "setting value", ["`high`", "`idea`", "`low`"]),
     ({**NO_ACT, "setting_thing": "item", "setting_value": "low"}, "setting attribute", ["status", "value"]),
     ({**NO_ACT, "setting_value": "low"}, "setting thing", ["bug", "item", "response"]),
@@ -241,6 +240,19 @@ def test_a_wider_form_is_composed(wide, slots, line):
 ])
 def test_a_wider_slot_is_refused_naming_what_it_accepts(wide, slots, slot, accepts):
     assert refused(wide, **slots) == (slot, accepts)
+
+
+@pytest.mark.parametrize("verb, names", [
+    ("return", ["form slot:response verb", "form slot:second verb"]),
+    ("keep", ["form slot:response verb", "form slot:second verb"]),
+    ("show", ["form slot:response verb", "form slot:second verb"]),
+    ("item", ["form slot:response verb"]),     # no verb, so no act to add
+])
+def test_a_verb_beside_a_setting_is_refused_naming_the_second_act(wide, verb, names):
+    with pytest.raises(Refused) as why:
+        composed(wide, setting_thing="item", setting_value="idea", response_verb=verb)
+    assert why.value.names == names
+    assert all(name.split(":", 1)[1] in str(why.value) for name in names)
 
 
 def test_a_refusal_names_no_parameter_of_another_request_and_no_bare_reason(wide):

@@ -8,6 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g13, r13]
+unbuilt: []
 ---
 
 # Composition
@@ -156,4 +157,7 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g48] A thing a trigger slot holds narrows the trigger verb to the intransitive verbs it may act with, beside its operations
 - [r48] While a trigger slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every intransitive verb that the element admits.
+
+### [g50] A line form with a setting and a response verb is refused, naming the second act slot as the way to add the act beside the setting
+- [r50] While the setting slot of a line form holds an element and the response slot of the line form holds a model operation, if the person composes the line form, then the specification service shall refuse the request and name a second act slot.
 

@@ -1,4 +1,4 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32, r34, r35, r44, r45): the
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32, r34, r35, r44, r45, r50): the
 form's flat slots (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a
 tree of grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line
 returned is one the language reads and its tree the one the line parses to.
@@ -23,7 +23,7 @@ import spec_lf
 import spec_rgl
 from plumbing.shop_refused import Refused
 from spec_compose_condition import Condition
-from spec_compose_facts import ANY, REASON, REQUEST
+from spec_compose_facts import ANY, REASON, REQUEST, held_of
 from spec_compose_form import (
     NEGATION,
     NOT,
@@ -33,6 +33,7 @@ from spec_compose_form import (
     SETTING,
     SLOTS,
     read,
+    refuse,
 )
 
 __all__ = ["ANY", "SLOTS", "Builder", "Composed", "compose", "read"]
@@ -56,6 +57,7 @@ class Builder(Condition):
             return service, [self.refusal(service, frames)]
         pol = "PNeg" if self.pick(NEGATION, [NOT], optional=True) else "PPos"
         if self.names(SETTING):
+            self.no_verb_beside_setting()
             self.none(RESPONSE[1:])
             first = [(pol, "agent", self.setting(service))]
         else:
@@ -66,6 +68,12 @@ class Builder(Condition):
         second = [("PPos", f.subject, (f.fun, *args))
                   for f, args in self.act(SECOND, service, self.responds, response=True)]
         return service, [[one, two] for one in first for two in second]
+
+    def no_verb_beside_setting(self):
+        """A verb in the response's slot beside a setting is refused naming the second act's, which adds an act to it."""
+        verb = RESPONSE[1]
+        if held_of([f.verb for f in self.frames("action", self.responds)], self.text(verb)) is not None:
+            refuse(verb, self.text(verb), [], (SECOND[0], "an act beside a setting is the second act, its verb in"))
 
     def setting(self, service):
         """"set the T of x to v"."""

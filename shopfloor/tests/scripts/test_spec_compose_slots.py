@@ -105,13 +105,21 @@ def test_a_wider_slot_is_listed(wide, form, slot, accepts, necessity):  # noqa: 
     {"response owner": "note"}, {"parameter": "tier"}, {"parameter value": "wide"}, {"parameter": "note"},
     {"parameter": "size", "parameter value": "tall"}, {"parameter": "heading", "parameter owner": "item"},
     {"parameter": "heading", "parameter value": "x", "parameter owner": "roadmap"}, {"response negation": "never"},
-    {"setting thing": "item", "setting value": "idea"}, {"second verb": "show"}, {"second object": "item"},
+    {"second verb": "show"}, {"second object": "item"},
     {"response verb": None, "response object": None, "setting thing": "item", "setting value": "low"},
     {"refusal object": "item", "refusal reason": "x"},
     {"response verb": None, "response object": None, "refusal object": "item", "refusal reason": ""},
     {"response verb": None, "response object": None, "refusal reason": "x"}])
 def test_a_wider_slot_is_listed_with_what_its_refusal_names(wide, slots):  # noqa: F811
     test_a_slot_is_listed_with_what_its_refusal_names(wide, slots)
+
+
+def test_a_verb_beside_a_setting_is_listed_accepting_nothing_where_its_refusal_names_the_second_act(wide):  # noqa: F811
+    form = {**FORM, "setting thing": "item", "setting value": "idea"}
+    with pytest.raises(Refused) as why:
+        spec_compose.compose(wide, json.dumps(form))
+    assert why.value.names == ["form slot:response verb", "form slot:second verb"]
+    assert listed(wide, form)["response verb"].accepts == []
 
 
 def test_a_text_that_is_no_line_form_is_refused(root):  # noqa: F811
