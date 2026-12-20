@@ -178,6 +178,9 @@ REFUSES = {**NO_ACT, "refusal_object": "roadmap", "refusal_reason": "no items"}
     (REFUSES,
      ("If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap and "
       "the `no items` reason.")),
+    ({**REFUSES, "refusal_object": ["roadmap", "bug"], "refusal_owner": [None, "roadmap"], "refusal_reason": None},
+     ("If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap and the bug "
+      "of the roadmap.")),
     ({**REFUSES, "refusal_object": "bug", "refusal_owner": "roadmap"},
      ("If the person shows a roadmap, then the epics service shall refuse the request and name the bug of the roadmap "
       "and the `no items` reason.")),
@@ -232,7 +235,7 @@ def test_a_wider_form_is_composed(wide, slots, line):
     ({"second_verb": "show"}, "second object", ["roadmap"]),
     ({**REFUSES, "response_negation": "not"}, "response negation", []),
     ({**REFUSES, "second_verb": "return"}, "second verb", []),
-    ({**REFUSES, "refusal_reason": None}, "refusal reason", [spec_compose.ANY]),
+    ({**REFUSES, "refusal_reason": ""}, "refusal reason", [spec_compose.ANY]),
     ({**REFUSES, "refusal_reason": "a `b` c"}, "refusal reason", [spec_compose.ANY]),
     ({**REFUSES, "refusal_owner": "item"}, "refusal owner", []),
 ])
