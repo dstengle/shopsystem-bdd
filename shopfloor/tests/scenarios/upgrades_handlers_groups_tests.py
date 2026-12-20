@@ -38,7 +38,8 @@ def runs(step):
     """The scenario's files written before migration-tools' own When runs the upgrade."""
     which = mine(step)
     if which:
-        from upgrades import migrate_upgrade_groups   # imported here: the audit loads this file over a base without it
+        # imported here: the audit loads this file over a base without it
+        from upgrades import migrate_upgrade_groups
         step.context["step of the release"] = migrate_upgrade_groups.NAME
         if which == "r82":
             M.held(step).update({G.CAPABILITY: G.GROUPED, BOUND: MODULE % ("g1", "g1")})
