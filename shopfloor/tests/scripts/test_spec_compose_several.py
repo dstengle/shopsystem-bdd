@@ -71,6 +71,15 @@ def test_an_owner_of_no_thing_of_the_list_is_refused(wide):  # noqa: F811
     assert refused(wide, response_object=["item"], response_owner=["roadmap", "item"]) == ("response owner", [])
 
 
+@pytest.mark.parametrize("owner", [["roadmap"], [None], [], "roadmap", ""])
+@pytest.mark.parametrize("slots, slot", [
+    ({"response_verb": "rest", "response_object": None}, "response owner"),
+    ({"second_verb": "rest"}, "second owner"),
+])
+def test_an_owner_beside_a_verb_of_no_object_is_refused(wide, slots, slot, owner):  # noqa: F811
+    assert refused(wide, **slots, **{slot.replace(" ", "_"): owner}) == (slot, [])
+
+
 def test_a_list_in_a_slot_a_refusal_leaves_nothing_is_refused(wide):  # noqa: F811
     slots = {**REFUSES, "response_object": ["item", "note"]}
     assert refused(wide, **slots) == ("response object", [])

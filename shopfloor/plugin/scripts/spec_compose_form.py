@@ -145,7 +145,7 @@ class Form(Facts):
         said = self.pick(verb, [f.verb for f in mine])
         mine = [f for f in mine if f.verb == said]
         if what not in self.form and any(f.object is None for f in mine):
-            self.pick(of, {}, optional=True)     # an owner of no object
+            self.owned(of, [])     # an owner of no object, or a list of them, is refused
             return [(f, ()) for f in mine if f.object is None]
         things = []
         for held in self.each(what) or [None]:
