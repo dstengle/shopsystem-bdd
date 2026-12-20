@@ -228,3 +228,36 @@ Feature: Composition
     Then the specification service returns the model object m2
     And the specification service returns the model object m3
     And the specification service does not return the model object m4
+
+  @g17 @r17
+  Scenario: A line form whose response slot holds several things is composed to a requirement that names them joined by and
+    Given a response slot r1
+    And a line form l1
+    And the line form l1 has the response slot r1
+    And an element e1
+    And the response slot r1 holds the element e1
+    And an element e2
+    And the response slot r1 holds the element e2
+    When the person composes the line form l1
+    Then the specification service returns the requirement r2
+    And the requirement r2 uses `and-list`
+
+  @g18 @r18
+  Scenario: A line form with several parameter slots is composed to a requirement whose request has each parameter
+    Given a parameter slot p1
+    And a line form l1
+    And the line form l1 has the parameter slot p1
+    And a parameter slot p2
+    And the line form l1 has the parameter slot p2
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `request-params`
+
+  @g19 @r19
+  Scenario: A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
+    Given a missing parameter slot m1
+    And a line form l1
+    And the line form l1 has the missing parameter slot m1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `request-params`

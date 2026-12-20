@@ -265,3 +265,51 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       scope
         return(e2, subject: x5, object: x6)
 ```
+
+## r17
+From: i1751 r17.
+
+```reading
+While a response slot of a line form holds two elements, when the person composes the line form, the specification service shall return a requirement that uses `and-list`.
+shall [x5: agent the person (constant), x6: service the specification service (constant), x8: thing `and-list` (parameter)]
+  while [x1: response slot, x2: line form, x3: element, x4: element]
+    of(x1, x2)
+    in(x3, x1)
+    distinct(x4, x3)
+    in(x4, x1)
+  when
+    request(e1, specification.compose, subject: x5, object: x2)
+  response [x7: requirement]
+    use(subject: x7, object: x8)
+    return(e2, subject: x6, object: x7)
+```
+
+## r18
+From: i1751 r18.
+
+```reading
+When the person composes a line form that has two parameter slots, the specification service shall return a requirement that uses `request-params`.
+shall [x1: agent the person (constant), x5: service the specification service (constant), x7: thing `request-params` (parameter)]
+  when [x2: line form, x3: parameter slot, x4: parameter slot]
+    of(x3, x2)
+    distinct(x4, x3)
+    of(x4, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x6: requirement]
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r19
+From: i1751 r19.
+
+```reading
+When the person composes a line form that has a missing parameter slot, the specification service shall return a requirement that uses `request-params`.
+shall [x1: agent the person (constant), x4: service the specification service (constant), x6: thing `request-params` (parameter)]
+  when [x2: line form, x3: missing parameter slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement]
+    use(subject: x5, object: x6)
+    return(e2, subject: x4, object: x5)
+```
