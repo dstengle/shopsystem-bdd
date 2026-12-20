@@ -2183,3 +2183,76 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the capability c1
+
+  @g234 @r234
+  Scenario: A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And a feature f1
+    And the capability c1 has the feature f1
+    And a scenario s1
+    And the feature f1 has the scenario s1
+    And the scenario s1 refers to no requirement id
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the scenario s1
+    And the specification service names `v_s1`
+
+  @g235 @r235
+  Scenario: A scenario of a capability written without groups that is generated from more than one requirement fails the check, naming the scenario and v_s2
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And a feature f1
+    And the capability c1 has the feature f1
+    And a scenario s1
+    And the feature f1 has the scenario s1
+    And a requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a requirement id r3
+    And the scenario s1 refers to the requirement id r3
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the scenario s1
+    And the specification service names `v_s2`
+
+  @g236 @r236
+  Scenario: A requirement no group has with no scenario fails the check, naming the requirement and v_s3
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And no scenario refers to a requirement id of the requirement r1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the requirement r1
+    And the specification service names `v_s3`
+
+  @g237 @r237
+  Scenario: A requirement no group has is not held against v_s4
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And a requirement r2
+    And the requirement r2 violates `v_s4`
+    When the person validates this specification
+    Then the specification service does not return the requirement r2
+
+  @g238 @r238
+  Scenario: A requirement no group has that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has the requirement r1
+    And an operation o1
+    And the operation o1 has no graph declaration
+    And the requirement r1 joins the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the requirement r1
+    And the specification service names the operation o1
+    And the specification service names `v_graph_undeclared`

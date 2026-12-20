@@ -651,7 +651,7 @@ a scenario names no group and no derived requirement
 - Changed: i1607
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: no line
+- Cited by: checking#r234
 - Fails on:
 
   ```prolog
@@ -673,7 +673,7 @@ a scenario is generated from more than one group
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: no line
+- Cited by: checking#r235
 - Fails on:
 
   ```prolog
@@ -695,7 +695,7 @@ a group has no scenario
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/batch_scenarioless.py`, `scripts/readiness_bar.py`
-- Cited by: batches#r516, batches#r517, checking#r153, items#r173, reviews#r35
+- Cited by: batches#r519, batches#r520, checking#r153, checking#r236, items#r173, reviews#r35
 - Fails on:
 
   ```prolog
@@ -719,7 +719,7 @@ a requirement of a codified capability is in no group, or in two
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r237
 - Fails on:
 
   ```prolog
@@ -1954,7 +1954,7 @@ a requirement group joins an operation that has no graph declaration
 - Since: i1260
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_graph.py`
-- Cited by: no line
+- Cited by: checking#r238
 - Fails on:
 
   ```prolog

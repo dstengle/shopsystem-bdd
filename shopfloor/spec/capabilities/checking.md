@@ -700,6 +700,21 @@ the domain model `spec/modules/specification.md` holds:
 ### [g233] A capability holding both a requirement a group has and one no group has is refused by the check, named
 - [r233] While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.
 
+### [g234] A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
+- [r234] While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.
+
+### [g235] A scenario of a capability written without groups that is generated from more than one requirement fails the check, naming the scenario and v_s2
+- [r235] While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.
+
+### [g236] A requirement no group has with no scenario fails the check, naming the requirement and v_s3
+- [r236] While a capability has a requirement and no requirement group has the requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.
+
+### [g237] A requirement no group has is not held against v_s4
+- [r237] While a capability has a requirement and no requirement group has the requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.
+
+### [g238] A requirement no group has that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
+- [r238] While a capability has a requirement and no requirement group has the requirement and the requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
