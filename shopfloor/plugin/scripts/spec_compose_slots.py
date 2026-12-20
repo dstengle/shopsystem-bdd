@@ -1,14 +1,15 @@
-"""The form slots of a line form (composition r4, r5, r13-r16, r21, r23): each slot of spec_compose's `SLOTS`, in the line's
+"""The form slots of a line form (composition r4, r5, r13-r16, r21, r23, r25): each slot of spec_compose's `SLOTS`, in the line's
 order, with its necessity and every element it accepts, off the facts spec_compose's Builder composes by, so that a slot
 is listed with the elements a refusal of it names, but for another service's verb in a response.
 
 A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
-to its values, an actor or a service to its verbs, a verb to the things its frame takes. One that is left out, is blank
-or holds an element it does not accept narrows nothing, and the slots after it accept what any element in it would
-admit; but an owner slot, the setting's attribute and value and the parameter's value and owner accept nothing until
-the thing or the parameter they are of is held. A condition holds a value or a state: with a state, the attribute and
-the value accept nothing. A setting slot leaves the response's verb and object nothing to accept, and a refusal slot
-every other slot of the response but its service.
+to its values, an actor or a service to its verbs, a verb to the things its frame takes, and a verb and its
+object to the second objects its frames take after a fixed word. One that is left out, is blank or holds an element it
+does not accept narrows nothing, and the slots after it accept what any element in it would admit; but an
+owner slot, the setting's attribute and value and the parameter's value and owner accept nothing until the thing
+or the parameter they are of is held. A condition holds a value or a state: with a state, the attribute and the value
+accept nothing. A setting slot leaves the response's verb and object nothing to accept, and a refusal slot every
+other slot of the response but its service.
 
 A service lists the verbs of its own operations and the verbs of no operation ("return"), and a verb of its own the
 things that operation takes (`Facts.own`). `spec compose` takes another service's verb too, as a service asks another for
@@ -95,14 +96,15 @@ class _Lister(spec_compose.Builder):
                 _slot(state_slot, states, named and by_state)]
 
     def act_slots(self, slots, subjects, taken, required=True, service=None):
-        """(the slots of a verb, its object and the object's owner, the frames they leave), those of a response
-        narrowed to the operations of its `service`."""
-        verb, what, of = slots
-        frames = self.acting(subjects, taken)
+        """(the slots of a verb, its object, the object's owner and the second object of an act that has a slot for it,
+        the frames they leave), those of a response narrowed to the operations of its `service`."""
+        verb, what, of, *after = slots
+        frames = self.acting(subjects, taken, second=bool(after))
         verbs = [f.verb for f in self.own(service, frames)]
         said = self.held(verb, [f.verb for f in frames])
         frames = [f for f in frames if said in (None, f.verb)]
-        needed, before, things = all(f.object is not None for f in frames), frames, []
+        alone = self.alone(frames, False, self.names(after))      # a verb that may stand without its object
+        before, things = frames, []
         for one in self.each(what):
             before, held = frames, held_of(self.objects(frames), one)
             if held is None:
@@ -110,8 +112,18 @@ class _Lister(spec_compose.Builder):
             things.append(held)
             frames = self.taking(frames, held)
         objects = self.objects(self.own(service, before) or before)
-        return [_slot(verb, verbs, required), _slot(what, objects, required and needed),
-                self.owner_slot(of, *things)], frames
+        listed = [_slot(verb, verbs, required), _slot(what, objects, required and not alone),
+                  self.owner_slot(of, *things)]
+        for slot in after:
+            seconds = self.seconds(self.own(service, frames) or frames)
+            needed = required and all(f.second is not None for f in frames)
+            listed.append(_slot(slot, seconds, needed))
+            held = held_of(self.seconds(frames), self.form.get(slot))
+            if held is not None:
+                frames = self.taking_second(frames, held)
+            elif said is not None and slot not in self.form:
+                frames = [f for f in frames if f.second is None] or frames
+        return listed, frames
 
     def trigger_slots(self):
         """(the slots of the trigger and its parameters, the frames they leave)."""

@@ -2107,6 +2107,7 @@ More slots, all optional, give the constructs a line may use beside these:
 | Slot | What it accepts | What the line then says |
 |---|---|---|
 | `condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
+| `trigger second object`, `response second object` | a thing the verb's frame takes after a fixed word, beside its object; required where every frame of the verb that takes the object takes one | "joins the item to the epic", "shall notify the session of the handoff" |
 | `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
 | `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
 | `parameter owner` | in place of a value, a thing with the attribute the parameter names; of a thing for a value, that thing's owner | "with the heading of the roadmap" |
@@ -2128,8 +2129,8 @@ takes a list too, the owner of each thing in its place and `null` for a thing wi
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
-blank one (`""`) is not left out, and is refused as holding nothing. A verb whose frame takes a second noun phrase has no slot for it, so that
-frame is not offered. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
+blank one (`""`) is not left out, and is refused as holding nothing. The second act has no slot for a second object, so
+`second verb` is offered no frame that takes one. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
 
 ### `shop spec slots`
 

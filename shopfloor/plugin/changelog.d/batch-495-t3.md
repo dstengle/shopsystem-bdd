@@ -1,0 +1,1 @@
+- A line form (`shop spec compose`, `shop spec slots`, `shop work line`) has the slots `trigger second object` and `response second object`, for the thing a verb's frame takes after a fixed word ("joins the item to the epic", "shall notify the session of the handoff"), so a verb such as `notify` or `join` is now offered.
