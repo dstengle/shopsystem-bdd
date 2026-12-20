@@ -7,7 +7,7 @@ From: analysis-tools#r47, reworded in request words (0.38.0).
 While a test breaks, when the person maps this repository, the code analysis service shall keep a coverage map and complete the request.
 shall [x2: agent the person (constant), x3: repository "the repository the request is made in" (indexical), x4: service the code analysis service (constant), x6: request "the request the trigger makes" (indexical)]
   while [x1: test]
-    break(subject: x1)
+    break#2(subject: x1)
   when
     request(e1, code analysis.map, subject: x2, object: x3)
   response [x5: coverage map]
