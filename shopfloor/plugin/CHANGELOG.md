@@ -70,6 +70,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- An item's model line that adds a value to an attribute the model already declares with values is laid into the attribute's own line, every value of both kept, not as a second attributes line the first of which wins (i1772).
+
 ## 0.85.1: the requirement groups upgrade step withheld
 
 - `shop migrate status` no longer shows the 0.85.0 upgrade step "requirement groups" as pending, and `shop migrate upgrade` no longer runs it, on a plugin from 0.85.1 to the next minor release: the step dropped the `@g<n>` tags a context's scenario handlers dispatch on, so every scenario of a context it upgraded failed. An upgrade from 0.84 records the plugin's version alone and leaves each requirement group as it is; the Upgrading page says what to do if 0.85.0 already ran the step (upgrades r78, r79, i1770).

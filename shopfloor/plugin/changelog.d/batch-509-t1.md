@@ -1,1 +1,0 @@
-- An item's model line that adds a value to an attribute the model already declares with values is laid into the attribute's own line, every value of both kept, not as a second attributes line the first of which wins (i1772).
