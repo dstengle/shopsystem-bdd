@@ -261,3 +261,81 @@ Feature: Composition
     When the person composes the line form l1
     Then the specification service returns the requirement r1
     And the requirement r1 uses `request-params`
+
+  @g20 @r20
+  Scenario: A line form with a refusal slot and no refusal reason slot is composed to a requirement that refuses the request and names no reason
+    Given a refusal slot r1
+    And a line form l1
+    And the line form l1 has the refusal slot r1
+    And the line form l1 has no refusal reason slot
+    When the person composes the line form l1
+    Then the specification service returns the requirement r2
+    And the requirement r2 has the refusal r3
+
+  @g21 @r21
+  Scenario: A trigger slot accepts every kind of agent by its noun, beside the actors
+    Given an agent object a1
+    And a domain model d1
+    And the domain model d1 holds the agent object a1
+    And a line form l1
+    And a trigger slot t1
+    And the line form l1 has the trigger slot t1
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the trigger slot t1
+    And the trigger slot t1 accepts the agent object a1
+
+  @g22 @r22
+  Scenario: A kind of agent a trigger slot holds is composed with a, as the actor of the trigger
+    Given a trigger slot t1
+    And a line form l1
+    And the line form l1 has the trigger slot t1
+    And an agent object a1
+    And the trigger slot t1 holds the agent object a1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `a-noun`
+
+  @g23 @r23
+  Scenario: A kind of agent a trigger slot holds narrows the trigger verb as an actor does
+    Given a trigger slot t1
+    And a line form l1
+    And the line form l1 has the trigger slot t1
+    And an agent object a1
+    And the trigger slot t1 holds the agent object a1
+    And a model operation m1
+    And the agent object a1 admits the model operation m1
+    And a model operation m2
+    And the agent object a1 admits the model operation m2
+    And a model operation m3
+    And the agent object a1 does not admit the model operation m3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the model operation m1
+    And the specification service returns the model operation m2
+    And the specification service does not return the model operation m3
+
+  @g24 @r24
+  Scenario: A line form with a second object slot is composed to a requirement whose act takes a recipient after a fixed word
+    Given a second object slot s1
+    And a line form l1
+    And the line form l1 has the second object slot s1
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 has the recipient r2
+
+  @g25 @r25
+  Scenario: A verb a form slot holds narrows the second object to the recipients its frames take after a fixed word
+    Given a form slot f1
+    And a line form l1
+    And the line form l1 has the form slot f1
+    And a model operation m1
+    And the form slot f1 holds the model operation m1
+    And a recipient r1
+    And the model operation m1 admits the recipient r1
+    And a recipient r2
+    And the model operation m1 admits the recipient r2
+    And a recipient r3
+    And the model operation m1 does not admit the recipient r3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the recipient r1
+    And the specification service returns the recipient r2
+    And the specification service does not return the recipient r3

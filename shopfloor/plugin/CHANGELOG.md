@@ -70,6 +70,9 @@ been renamed or retired since.
 ## Unreleased
 
 - A line form (`shop spec compose`, `shop spec slots`, `shop work line`) says several things: `response object`, `second object` and `refusal object` take a JSON list ("return an epic and the item of the epic", a list in the owner slot giving each thing's owner), `second parameter`, `third parameter` and `fourth parameter`, each with its value and owner, give a request more parameters, and `missing parameter`, one or a list, gives those it is made without ("without a title").
+- A line form's `refusal reason` is optional: `shop spec compose` and `shop work line` take a form with a `refusal object` and no reason and compose "shall refuse the request and name the epic", and `shop spec slots` lists the slot as optional (composition r20, i1754).
+- `shop spec slots` and `shop spec compose` take a kind of agent the domain model declares as the `trigger actor` of a line form, by its noun, beside the actors: `"trigger actor": "session"` gives "when a session ...".
+- A line form (`shop spec compose`, `shop spec slots`, `shop work line`) has the slots `trigger second object` and `response second object`, for the thing a verb's frame takes after a fixed word ("joins the item to the epic", "shall notify the session of the handoff"), so a verb such as `notify` or `join` is now offered.
 
 ## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 

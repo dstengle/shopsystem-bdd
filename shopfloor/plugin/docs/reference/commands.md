@@ -2095,7 +2095,7 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `condition value` | a value of an attribute of the thing, with or without its backticks |
 | `condition attribute` | the attribute the value is of, needed only where two attributes of the thing have the value |
 | `condition state` | in place of a value, a state verb of the thing that takes no object (`break`) |
-| `trigger actor` | an actor the domain model declares |
+| `trigger actor` | an actor the domain model declares, or an object of it that is a kind of agent, by its noun (`session`, "when a session shows the item") |
 | `trigger verb` | an operation's verb, in its base form, that the actor is a subject of |
 | `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
 | `response service` | a service the domain model declares |
@@ -2107,6 +2107,7 @@ More slots, all optional, give the constructs a line may use beside these:
 | Slot | What it accepts | What the line then says |
 |---|---|---|
 | `condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
+| `trigger second object`, `response second object` | a thing the verb's frame takes after a fixed word, beside its object; required where every frame of the verb that takes the object takes one | "joins the item to the epic", "shall notify the session of the handoff" |
 | `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
 | `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
 | `parameter owner` | in place of a value, a thing with the attribute the parameter names; of a thing for a value, that thing's owner | "with the heading of the roadmap" |
@@ -2115,7 +2116,7 @@ More slots, all optional, give the constructs a line may use beside these:
 | `response negation` | `not` | "shall not return the item" |
 | `setting thing`, `setting attribute`, `setting value` | in place of the response's verb and object, as the condition's thing, attribute and value | "shall set the status of the item to `ready`" |
 | `second verb`, `second object` | as the response's verb and object | "shall return the item and keep the note"; the negation is of the first act only |
-| `refusal object`, `refusal reason` | in place of every act of the response, the thing, the actor or the parameter of the trigger the refusal names, and the reason in any words | "If ..., then the backlog service shall refuse the request and name the item and the `item not ready` reason" |
+| `refusal object`, `refusal reason` | in place of every act of the response, the thing, the actor or the parameter of the trigger the refusal names, and the reason in any words, which may be left out | "If ..., then the backlog service shall refuse the request and name the item and the `item not ready` reason"; with no reason, "... and name the item" |
 
 ```console
 $ shop spec compose '{"trigger actor": "the person", "trigger verb": "show", "trigger object": "item", "response service": "the backlog service", "refusal object": "item", "refusal reason": "item not ready"}'
@@ -2128,8 +2129,8 @@ takes a list too, the owner of each thing in its place and `null` for a thing wi
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
-blank one (`""`) is not left out, and is refused as holding nothing. A verb whose frame takes a second noun phrase has no slot for it, so that
-frame is not offered. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
+blank one (`""`) is not left out, and is refused as holding nothing. The second act has no slot for a second object, so
+`second verb` is offered no frame that takes one. Under `--json` the content is `{"requirement", "tree", "logical form"}`.
 
 ### `shop spec slots`
 
@@ -2158,7 +2159,7 @@ A slot is `required` where `shop spec compose` would refuse the form, the other 
 The condition slots are all optional until the form names one; then its thing and its value are required, or its state
 where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
 attributes of the thing have the value. The parameter, setting, second act and refusal slots are optional the same way
-until the form names one of their own. An object is optional while a verb that takes none may still fill the verb's
+until the form names one of their own; the `refusal reason` stays optional then too. An object is optional while a verb that takes none may still fill the verb's
 slot. Under `--json` the content is `{"form slots": [{"form slot", "necessity", "accepts": [...]}]}`.
 
 ### `shop spec compile`

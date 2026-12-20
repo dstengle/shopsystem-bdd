@@ -1,7 +1,7 @@
-"""`spec compose <line form>` (composition r1-r3, r6-r12, r17-r19): the requirement spec_compose makes of a line form,
-then its logical form, the two and its tree the content of a `returned` response (the envelope under `--json`);
-and `spec slots <line form>` (r4, r5, r13-r16): each form slot spec_compose_slots lists, with its necessity and what it
-accepts. Both modules, which read the grammar, are imported by the commands alone, so that `spec` builds its parser
+"""`spec compose <line form>` (composition r1-r3, r6-r12, r17-r19, r24): the requirement spec_compose makes of a line
+form, then its logical form, the two and its tree the content of a `returned` response (the envelope under `--json`);
+and `spec slots <line form>` (r4, r5, r13-r16, r25): each form slot spec_compose_slots lists, with its necessity and what
+it accepts. Both modules, which read the grammar, are imported by the commands alone, so that `spec` builds its parser
 without them."""
 from plumbing.domain_envelope import Response
 from plumbing.shop_refused import Refused
@@ -49,7 +49,8 @@ def add_parser(sub):
                    "condition value (and condition attribute) or condition state, all optional; trigger actor, trigger "
                    "verb, trigger object, and parameter with parameter value; response service, response verb, response "
                    "object, or the setting or refusal slots in the act's place; response negation, the second act's "
-                   "slots and each thing's owner; second to fourth parameters and a missing parameter; a list of things "
+                   "slots and each thing's owner; trigger second object and response second object, what a verb's "
+                   "frame takes after a fixed word; second to fourth parameters and a missing parameter; a list of things "
                    "in response object, second object, refusal object, their owners or missing parameter; `spec slots "
                    "{}` lists them all")
     p = sub.add_parser("slots", help="list the slots of a line form, each with whether it is optional and every "

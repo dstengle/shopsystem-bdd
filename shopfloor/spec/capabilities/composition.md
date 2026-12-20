@@ -74,3 +74,21 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g19] A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
 - [r19] When the person composes a line form that has a missing parameter slot, the specification service shall return a requirement that uses `request-params`.
 
+### [g20] A line form with a refusal slot and no refusal reason slot is composed to a requirement that refuses the request and names no reason
+- [r20] When the person composes a line form that has a refusal slot and no refusal reason slot, the specification service shall return a requirement that has a refusal.
+
+### [g21] A trigger slot accepts every kind of agent by its noun, beside the actors
+- [r21] While a domain model holds an agent object, when the person lists the form slots of a line form, the specification service shall return a trigger slot of the line form that accepts the agent object.
+
+### [g22] A kind of agent a trigger slot holds is composed with a, as the actor of the trigger
+- [r22] While a trigger slot of a line form holds an agent object, when the person composes the line form, the specification service shall return a requirement that uses `a-noun`.
+
+### [g23] A kind of agent a trigger slot holds narrows the trigger verb as an actor does
+- [r23] While a trigger slot of a line form holds an agent object, when the person lists the form slots of the line form, the specification service shall return every model operation that the agent object admits.
+
+### [g24] A line form with a second object slot is composed to a requirement whose act takes a recipient after a fixed word
+- [r24] When the person composes a line form that has a second object slot, the specification service shall return a requirement that has a recipient.
+
+### [g25] A verb a form slot holds narrows the second object to the recipients its frames take after a fixed word
+- [r25] While a form slot of a line form holds a model operation, when the person lists the form slots of the line form, the specification service shall return every recipient that the model operation admits.
+

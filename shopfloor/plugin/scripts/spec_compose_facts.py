@@ -1,12 +1,16 @@
-"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19): the facts of
-a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is listed with
-the elements a refusal of it names.
+"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19, r21-r23):
+the facts of a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is
+listed with the elements a refusal of it names.
+
+The actor of a trigger is an actor the model declares or an object of it that is a kind of agent, by its noun
+(`agents`).
 
 A thing is "a K" where the line first names it and "the K" after; with an owner it is "the K of" the owner, by a
-relation row `of` of the thing or of a kind above it (`owners`). A frame that takes more than one noun phrase has no
-slots here, so it gives its verb none. A parameter is one the operation of a trigger's verb declares after its object
-(spec_rgl_ops' `said`); its value is one of its values, a thing its type names, or, of a text, a number, a time or a
-version, any code (`ANY`), and its owner a thing with the attribute the parameter names."""
+relation row `of` of the thing or of a kind above it (`owners`). A frame takes an object and, after a fixed word, a
+second object ("joins an item to an epic"); one of more noun phrases has no slots here, so it gives its verb none.
+A parameter is one the operation of a trigger's verb declares after its object (spec_rgl_ops' `said`); its
+value is one of its values, a thing its type names, or, of a text, a number, a time or a version, any code
+(`ANY`), and its owner a thing with the attribute the parameter names."""
 from typing import NamedTuple
 
 import domain_model
@@ -24,6 +28,7 @@ class Frame(NamedTuple):
     fun: str
     subject: str        # its subject's kind
     object: str         # its object's kind, or None
+    second: str         # the kind it takes after a fixed word beside its object, or None
     only: str           # the one actor its subject names (b847), or ""
     entry: object       # the spec_rgl_vocab.Verb it is of
 
@@ -51,6 +56,8 @@ class Facts:
         named = {t: e.split(".", 1)[-1] for t, e in self.vocab.elements.items()}
         self.actors = [t for t, _ in self.vocab.actors if named.get(t) in model.actors]
         self.services = [t for t, _ in self.vocab.actors if named.get(t) in model.services]
+        self.agents = self.actors + [k for k in self.vocab.kinds if "agent" in self.vocab.ancestors(k)[1:]
+                                     and (k in self.vocab.objects or k in model.objects)]     # a trigger's
         self.service_of = {t: named[t] for t in self.services}      # its name in the model
         self.kind_of = dict(self.vocab.actors)
         self.said = set()
@@ -105,15 +112,15 @@ class Facts:
         return found
 
     def frames(self, aspect, taken):
-        """Each Frame of at most one noun phrase of the verbs of `aspect` that `taken` takes."""
+        """Each Frame of at most two noun phrases of the verbs of `aspect` that `taken` takes."""
         for n, v in enumerate(self.vocab.verbs, 1):
             if v.aspect != aspect or not taken(v):
                 continue
             for m, (subject, pieces) in enumerate(v.frames, 1):
                 kinds = [k for _, k in pieces if k is not None]
-                if len(kinds) < 2:
+                if len(kinds) < 3:
                     yield Frame(v.term.term, "e_%s_%s_%d_%d" % (spec_rgl.slug(v.term.term), aspect, n, m), subject,
-                                kinds[0] if kinds else None, v.actors[m - 1] if len(v.actors) >= m else "", v)
+                                *(kinds + [None, None])[:2], v.actors[m - 1] if len(v.actors) >= m else "", v)
 
     def attributes(self):
         """(attribute, its fun's stem, the kinds it is of) of each attribute that has values."""
@@ -159,14 +166,19 @@ class Facts:
         operations = [(f, self.vocab.operations.get(f.entry.term.element)) for f in frames]
         return [f for f, op in operations if service is None or op is None or op.service == self.service_of[service]]
 
-    def acting(self, subjects, taken):
-        """The action frames that one of `subjects` is a subject of, of the verbs `taken` takes."""
-        return [f for f in self.frames("action", taken)
-                if any(self.under(self.kind_of[s], f.subject) and f.only in ("", s) for s in subjects)]
+    def acting(self, subjects, taken, second=False):
+        """The action frames that one of `subjects` is a subject of, of the verbs `taken` takes; those of a second
+        object only where the act has a slot for it (`second`)."""
+        return [f for f in self.frames("action", taken) if (second or f.second is None) and
+                any(f.subject in self.above(s) and f.only in ("", s) for s in subjects)]
 
     def objects(self, frames):
         """The things and the actors that the object of one of `frames` may be."""
         return self.of_kinds({f.object for f in frames} - {None})
+
+    def seconds(self, frames):
+        """The things and the actors that the second object of one of `frames` may be."""
+        return self.of_kinds({f.second for f in frames} - {None})
 
     def parameters(self, frames, named=()):
         """{name: [(frame, operation id, parameter)]} of the parameters of the requests `frames` make, but `named`."""
