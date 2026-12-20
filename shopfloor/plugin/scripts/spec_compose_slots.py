@@ -15,23 +15,29 @@ things that operation takes (`Facts.own`). `spec compose` takes another service'
 an operation ("the batches service shall allocate the item"), so a refusal there names more than is listed, and such a
 verb, once held, lists the things its own frames take.
 
+A slot that holds a list of elements is listed with what it accepts of the first of them it does not accept, or of the
+last of them, the ones before it as they are; an owner slot beside a list with the owners of the thing whose owner it
+does not accept, or of them all. Each parameter slot accepts no parameter that a slot before it names, and only those
+of a request that has that one too.
+
 A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no condition,
-parameter, setting, second act or refusal slot until the form names one of its own."""
+parameter, setting, second act or refusal slot until the form names one of its own, and never a missing parameter."""
 from dataclasses import dataclass
 
 import spec_compose
-from spec_compose import (
+from spec_compose_facts import ANY, held_of, ordered
+from spec_compose_form import (
     CONDITION,
+    MISSING,
     NEGATION,
     NOT,
-    PARAMETER,
+    PARAMETERS,
     REFUSAL,
     RESPONSE,
     SECOND,
     SETTING,
     TRIGGER,
 )
-from spec_compose_facts import ANY, held_of, ordered
 
 
 @dataclass
@@ -55,8 +61,10 @@ class _Lister(spec_compose.Builder):
     def held(self, slot, accepted):
         return held_of(accepted, self.form.get(slot))
 
-    def owner_slot(self, name, thing):
-        return _slot(name, self.owners(thing), False)
+    def owner_slot(self, name, *things):
+        wrong = [thing for thing, owner in zip(things, self.each(name))
+                 if owner is not None and held_of(self.owners(thing), owner) is None]
+        return _slot(name, [owner for thing in wrong[:1] or things for owner in self.owners(thing)], False)
 
     def value_slots(self, slots, thing, entries, named):
         """The slots of an attribute and its value, of `entries`, (attribute, values) pairs."""
@@ -93,30 +101,51 @@ class _Lister(spec_compose.Builder):
         verbs = [f.verb for f in self.own(service, frames)]
         said = self.held(verb, [f.verb for f in frames])
         frames = [f for f in frames if said in (None, f.verb)]
-        held = self.held(what, self.objects(frames))
-        objects = self.objects(self.own(service, frames) or frames)
-        listed = [_slot(verb, verbs, required),
-                  _slot(what, objects, required and all(f.object is not None for f in frames)),
-                  self.owner_slot(of, held)]
-        return listed, [f for f in frames if held is None or f.object in self.above(held)]
+        needed, before, things = all(f.object is not None for f in frames), frames, []
+        for one in self.each(what):
+            before, held = frames, held_of(self.objects(frames), one)
+            if held is None:
+                break
+            things.append(held)
+            frames = self.taking(frames, held)
+        objects = self.objects(self.own(service, before) or before)
+        return [_slot(verb, verbs, required), _slot(what, objects, required and needed),
+                self.owner_slot(of, *things)], frames
 
     def trigger_slots(self):
-        """(the slots of the trigger and its parameter, the frames they leave)."""
+        """(the slots of the trigger and its parameters, the frames they leave)."""
         actor = self.held(TRIGGER[0], self.actors)
         acts, frames = self.act_slots(TRIGGER[1:], self.actors if actor is None else [actor], self.triggers)
         return [_slot(TRIGGER[0], self.actors, True), *acts, *self.parameter_slots(frames)], frames
 
     def parameter_slots(self, frames):
-        name_slot, value_slot, of = PARAMETER
-        every = self.parameters(frames)
-        entries = every.get(self.held(name_slot, list(every)), [])
-        values = self.parameter_values(entries)
-        value = self.held(value_slot, values)
-        if value is None and ANY in values:
-            value = self.form.get(value_slot)
-        return [_slot(name_slot, every, self.names(PARAMETER)),
-                _slot(value_slot, values, bool(entries) and all(p.type == "object" for _, _, p in entries)),
-                _slot(of, self.parameter_owners(entries, value), False)]
+        listed, named = [], []
+        for slots in PARAMETERS:
+            name_slot, value_slot, of = slots
+            every = self.parameters(frames, named)
+            name = self.held(name_slot, list(every))
+            entries = every.get(name, [])
+            values = self.parameter_values(entries)
+            value = self.held(value_slot, values)
+            if value is None and ANY in values:
+                value = self.form.get(value_slot)
+            owners = self.parameter_owners(entries, value)
+            listed += [_slot(name_slot, every, self.names(slots)),
+                       _slot(value_slot, values, bool(entries) and all(p.type == "object" for _, _, p in entries)),
+                       _slot(of, owners, False)]
+            if entries:
+                named.append(name)
+                taking = self.parameter_takers(entries, value, self.held(of, owners))
+                frames = [f for f, _, _ in entries if f.fun in taking or not taking]
+        every = self.parameters(frames, named)
+        for one in self.each(MISSING):
+            every = self.parameters(frames, named)
+            name = held_of(every, one)
+            if name is None:
+                break
+            named.append(name)
+            frames = [f for f, _, _ in every[name]]
+        return [*listed, _slot(MISSING, every, False)]
 
     def response_slots(self, frames):
         service = self.held(RESPONSE[0], self.services)
@@ -142,8 +171,8 @@ class _Lister(spec_compose.Builder):
     def refusal_slots(self, service, frames):
         what, of, why = REFUSAL
         named, things = self.names(REFUSAL), self.nameable(service, frames)
-        held = self.held(what, things)
-        return [_slot(what, things, named), self.owner_slot(of, held if held in self.vocab.kinds else None),
+        held = [held_of(things, one) for one in self.each(what)]
+        return [_slot(what, things, named), self.owner_slot(of, *held),
                 _slot(why, [ANY], named)]
 
     def slots(self):

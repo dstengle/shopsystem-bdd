@@ -65,3 +65,12 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g16] A verb a response slot holds narrows the response object to the objects its frames take
 - [r16] While a response slot of a line form holds a model operation, when the person lists the form slots of the line form, the specification service shall return every model object that the model operation admits.
 
+### [g17] A line form whose response slot holds several things is composed to a requirement that names them joined by and
+- [r17] While a response slot of a line form holds two elements, when the person composes the line form, the specification service shall return a requirement that uses `and-list`.
+
+### [g18] A line form with several parameter slots is composed to a requirement whose request has each parameter
+- [r18] When the person composes a line form that has two parameter slots, the specification service shall return a requirement that uses `request-params`.
+
+### [g19] A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
+- [r19] When the person composes a line form that has a missing parameter slot, the specification service shall return a requirement that uses `request-params`.
+

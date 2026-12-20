@@ -1,4 +1,4 @@
-"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749), each a `work_queue_world.local` that takes
+"""Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751), each a `work_queue_world.local` that takes
 only a step of that feature. The world is the smallest context importing the request pack whose words the line forms
 use: the module `tickets` with an item whose status and size have values, an epic whose title has none, the
 roadmap, which has epics, and a board (a kind of roadmap), whose pace has values; the epics service, which shows the
@@ -11,6 +11,8 @@ a composition read its response against what `spec parse` says of the line the f
 tree t1, its logical form the logical form l2, its While clause the precondition p1, its refusal the service's acts of
 the logical form (`REFUSAL`); a construct it uses is told in its tree as `spec constructs` tells it. In g3 the form slot
 f1 is the trigger object, which holds an item: the verb show takes a roadmap (e1) or a board (e2), and no epic (e3).
+In g17 the response object holds the roadmap e1 and the epic e2; in g18 the parameter slots p1 and p2 give the show's
+heading and its scale, and in g19 the missing parameter slot m1 its heading.
 
 `LISTED` says which slot, necessity and element each name of g4 and g5 is. In g4 the form holds nothing: no slot is
 named f3, and no slot accepts the title e3, an attribute with no values. In g5 its condition attribute holds the status
@@ -36,7 +38,7 @@ MODEL = ("---\nid: module/example.org/fixture/%s\nkind: module\nimports: []\n---
          "size: large | small\n\n"
          "object epic\n  attributes: title\n\nobject roadmap\n  attributes: pace: quick | slow\n"
          "  relations: has → epic (many)\n\n"
-         "object board kind of roadmap\n\nservice epics\n  operation show(roadmap, heading)  outcomes: done\n"
+         "object board kind of roadmap\n\nservice epics\n  operation show(roadmap, heading, scale)  outcomes: done\n"
          "  operation close(roadmap)  outcomes: done\n\nservice desk\n  operation close(item)  outcomes: done\n"
          "  operation draft(epic)  outcomes: done\n\n"
          "actor the person kind of agent\n\nactor the driver kind of agent\n```\n" % MODULE)
@@ -77,7 +79,11 @@ FORMS = {"g1": FORM,
          "g13": {"condition thing": "item"},
          "g14": {"condition thing": "item", "setting thing": "item"},
          "g15": {"response service": "the epics service"},
-         "g16": {"response service": "the epics service", "response verb": "close"}}
+         "g16": {"response service": "the epics service", "response verb": "close"},
+         "g17": {**FORM, "response object": ["roadmap", "epic"]},
+         "g18": {**FORM, "parameter": "heading", "parameter value": "This autumn",
+                 "second parameter": "scale", "second parameter value": "1:2"},
+         "g19": {**FORM, "missing parameter": "heading"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
@@ -90,7 +96,14 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
          "g11": "If the person shows a roadmap, then the epics service shall refuse the request and name the roadmap "
                 "and the `roadmap not drawn` reason.",
          "g12": "While the status of an item is `idea`, when the person shows a roadmap, the epics service shall set "
-                "the status of the item to `ready`."}
+                "the status of the item to `ready`.",
+         "g17": SHOWN + "return the roadmap and an epic.",
+         "g18": "When the person shows a roadmap with the heading `This autumn` and the scale `1:2`, the epics service "
+                "shall return the roadmap.",
+         "g19": "When the person shows a roadmap without a heading, the epics service shall return the roadmap."}
+PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # request-params as each group's line uses it
+              "g18": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P2 ",
+              "g19": r"_Request \(.*\(q_\w+ .*\(o_\w+_Without \(o_\w+_A1 "}
 REFUSAL = ("refuse(", "name(", "roadmap not drawn")
 SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
 LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigger value",
@@ -171,7 +184,7 @@ def then_returned(step):
         code = step.text.rsplit("`", 2)[1]
         entry = next(e for e in CONSTRUCTS if e["code"] == code)
         if code == "request-params":     # its `uses` is its example's, a parameter given and one absent
-            entry = {**entry, "uses": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 "}
+            entry = {**entry, "uses": PARAMETERS[group(step)]}
         assert model_constructs.uses(entry, content["tree"], {}), (code, content)
         return
     thing = step.text.rsplit(" the ", 1)[1].rsplit(" ", 1)[0]
