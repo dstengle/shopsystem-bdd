@@ -19,19 +19,20 @@ def number(version):
     return tuple(int(p) for p in version.split("."))
 
 
-def plugin(version=None, last=None, now=None):
+def plugin(version=None, last=None, now=None, own=False):
     """(root, version) of the plugin the scenarios run: a copy of this one's scripts and hooks whose plugin.json says
     `version` (the release of `migrate` a Given gave), made once a version; with none, this one, or, while its
     version is below TARGET, such a copy of TARGET. With `last`, a release, the copy holds no upgrade step after it:
     the world of a scenario whose every upgrade step is not after a release (upgrades#r67). With `now`, an upgrade
     step's name, the copy has that step alone, as one of its own release `version`, whichever release brought it: the
-    world of a scenario whose files are in the forms of the releases since (upgrades#r71 to r77)."""
+    world of a scenario whose files are in the forms of the releases since (upgrades#r71 to r77); with `own` too, the
+    step alone at the release it is keyed in STEPS (upgrades#r80)."""
     data = json.loads(plugin_home.MANIFEST.read_text())
     if version is None:
         if number(data["version"]) >= number(TARGET) and last is None:
             return PLUGIN, data["version"]
         version = data["version"] if last is not None and number(data["version"]) >= number(TARGET) else TARGET
-    if (version, last, now) not in _copy:
+    if (version, last, now, own) not in _copy:
         root = pathlib.Path(tempfile.mkdtemp())
         atexit.register(shutil.rmtree, root, True)
         for part in ("scripts", "hooks", "grammar"):     # the grammar a step that parses or checks reads (b851)
@@ -41,9 +42,10 @@ def plugin(version=None, last=None, now=None):
         if last is not None:
             steps(root, "[s for s in STEPS if number(s[0]) <= number(%r)]" % last)
         if now is not None:
-            steps(root, "[(%r, *s[1:]) for s in STEPS if s[1] == %r]" % (version, now))
-        _copy[(version, last, now)] = root
-    return _copy[(version, last, now)], version
+            steps(root, ("[s for s in STEPS if s[1] == %r]" % now) if own else
+                  "[(%r, *s[1:]) for s in STEPS if s[1] == %r]" % (version, now))
+        _copy[(version, last, now, own)] = root
+    return _copy[(version, last, now, own)], version
 
 
 def steps(root, value):
