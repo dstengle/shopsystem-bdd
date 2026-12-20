@@ -3090,6 +3090,11 @@ requirements = [
   "composition#r32: When the person composes a line form that has a relative clause slot, the specification service shall return a requirement that uses the construct of the relative clause slot.",
   "composition#r34: When the person composes a line form that has a comparison slot, the specification service shall return a requirement that uses the construct of the comparison slot.",
   "composition#r35: When the person composes a line form that has an order slot, the specification service shall return a requirement that uses the construct of the order slot.",
+  "composition#r36: While a second condition slot of a line form has a condition member slot and no value slot, when the person composes the line form, the specification service shall return a requirement that uses `holds-relation`.",
+  "composition#r40: When the person composes a line form that has a condition member slot and no value slot, the specification service shall return a requirement that uses `holds-relation`.",
+  "composition#r41: When the person composes a line form that has a condition container slot and no value slot, the specification service shall return a requirement that uses `is-in`.",
+  "composition#r42: While a second condition slot of a line form has a condition container slot and no value slot, when the person composes the line form, the specification service shall return a requirement that uses `is-in`.",
+  "composition#r43: While a condition container slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.",
 ]
 [operations."specification.compose".parameters]
 "line form" = { positional = 1 }
@@ -3109,6 +3114,7 @@ requirements = [
   "composition#r33: While a thing slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the thing slot, the relative clause slot of the thing slot and every element that the model object admits.",
   "composition#r37: While a response slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the order slot of the response slot and every element that the model object admits.",
   "composition#r38: While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the comparison slot of the condition slot and every element that the model object admits.",
+  "composition#r39: While a condition container slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the condition container slot.",
 ]
 [operations."specification.list form slots".parameters]
 "line form" = { positional = 1 }

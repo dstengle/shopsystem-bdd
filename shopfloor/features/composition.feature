@@ -440,6 +440,18 @@ Feature: Composition
     And the specification service returns the requirement r1
     And the requirement r1 uses the construct c1
 
+  @g36 @r36
+  Scenario: A second condition with a condition member slot and no value slot is composed to a condition whose thing holds another
+    Given a second condition slot s1
+    And a line form l1
+    And the line form l1 has the second condition slot s1
+    And a condition member slot c1
+    And the second condition slot s1 has the condition member slot c1
+    And the second condition slot s1 has no value slot
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `holds-relation`
+
   @g37 @r37
   Scenario: A response slot that names a thing is listed with its order slot, narrowed to what its thing admits
     Given a response slot r1
@@ -481,3 +493,59 @@ Feature: Composition
     And the specification service returns the element e1
     And the specification service returns the element e2
     And the specification service does not return the element e3
+
+  @g39 @r39
+  Scenario: A condition container slot that holds a model object is listed with its determiner slot
+    Given a condition container slot c1
+    And a line form l1
+    And the line form l1 has the condition container slot c1
+    And a model object m1
+    And the condition container slot c1 holds the model object m1
+    And a determiner slot d1
+    And the condition container slot c1 has the determiner slot d1
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the determiner slot d1
+
+  @g40 @r40
+  Scenario: A line form with a condition member slot and no value slot is composed to a requirement whose condition's thing holds another
+    Given a condition member slot c1
+    And a line form l1
+    And the line form l1 has the condition member slot c1
+    And the line form l1 has no value slot
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `holds-relation`
+
+  @g41 @r41
+  Scenario: A line form with a condition container slot and no value slot is composed to a requirement whose condition's thing is in another
+    Given a condition container slot c1
+    And a line form l1
+    And the line form l1 has the condition container slot c1
+    And the line form l1 has no value slot
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `is-in`
+
+  @g42 @r42
+  Scenario: A second condition with a condition container slot and no value slot is composed to a condition whose thing is in another
+    Given a second condition slot s1
+    And a line form l1
+    And the line form l1 has the second condition slot s1
+    And a condition container slot c1
+    And the second condition slot s1 has the condition container slot c1
+    And the second condition slot s1 has no value slot
+    When the person composes the line form l1
+    Then the specification service returns the requirement r1
+    And the requirement r1 uses `is-in`
+
+  @g43 @r43
+  Scenario: The determiner of a condition container slot is composed to the construct that says the container with it
+    Given a condition container slot c1
+    And a line form l1
+    And the line form l1 has the condition container slot c1
+    And a determiner slot d1
+    And the condition container slot c1 has the determiner slot d1
+    When the person composes the line form l1
+    Then the determiner slot d1 has the construct c2
+    And the specification service returns the requirement r1
+    And the requirement r1 uses the construct c2

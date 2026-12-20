@@ -751,6 +751,7 @@ stateDiagram-v2
 | use case name | The name of the use case a slice enters by, its service and operation joined by a dot, a use case of the bounded context the slice has (decision 0217). |
 | value in use | The value of a request's parameter that is another referent's value of the attribute the parameter names, as "with the title of another checklist", which a requirement that uses `param-of` says and its logical form keeps as `param(e, T, v)` beside `T(x) = v`. |
 | value order | The order of an attribute's values: the order its entry's `Order:` gives, or the order of the type its entry's `Type:` declares (a number, a time or a text). |
+| value slot | The form slot of a line form that gives the value of an attribute of the thing of a condition, the condition value or the second condition value, which a condition of a relation between two things leaves without one. |
 | variable | A word `<name>=<value>` at the start of a test invocation, set in the environment its tests run in. |
 | verb | A term whose entry names it a verb. |
 | violation | A row of a rule `model check` finds, printed under the rule's code and plain label. |

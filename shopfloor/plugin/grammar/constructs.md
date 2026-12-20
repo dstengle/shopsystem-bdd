@@ -1370,7 +1370,7 @@ a state: the other noun of a relation row "in"
 - Changed: b274
 - Form: <np> holds <np>
 - Functions: `r\d+_\w+_Holds`
-- Cited by: composition#r28, consistency#r15, consistency#r16, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r23, scenarios#r29, scenarios#r39
+- Cited by: composition#r28, composition#r40, composition#r36, consistency#r15, consistency#r16, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r23, scenarios#r29, scenarios#r39
 - Example and its reading:
 
 ```construct
@@ -1392,7 +1392,7 @@ a state: a relation row "in" said from the member's side, as holds-relation
 - Since: b274
 - Form: <np> is in <np>
 - Functions: `r\d+_\w+_In`
-- Cited by: composition#r29, consistency#r19
+- Cited by: composition#r29, composition#r41, composition#r42, consistency#r19
 - Example and its reading:
 
 ```construct
