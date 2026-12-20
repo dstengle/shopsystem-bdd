@@ -61,6 +61,14 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.84 to 0.85
+
+**An upgrade step: requirement groups.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new plugin." Its step 0.85.0 rewrites each capability file, and each item's block of one, from requirement groups to requirements under their own heading, `### [r<n>] <title>`, with the group's serves line, given block and graph line; a group id an item cites becomes the requirement's id. Commit the result; the scenarios generated after it are the same, with the `@g<n>` tag gone.
+
+**Requirements stand without groups (0.85.0).** A capability's requirement may be written under its own heading with its serves line and given block; the grouped form still reads until a later release removes it.
+
+**Line forms cover the constructs lines use most (0.85.0).** `shop spec compose` and `shop spec slots` take joined and negated conditions, relations, determiners and relative clauses, lists, several parameters, comparisons, order, a second object and a thing acting on its own; a refusal is always composed through the refusal slot to an If line. Write lines as forms first; a sentence is the fallback.
+
 ## From 0.83 to 0.84
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
