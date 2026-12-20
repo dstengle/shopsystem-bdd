@@ -1,18 +1,17 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24): the form's flat slots
-(spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a tree of
-grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line returned is one
-the language reads and its tree the one the line parses to.
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29): the form's flat
+slots (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a
+tree of grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line
+returned is one the language reads and its tree the one the line parses to.
 
-The condition is a thing with a value of one of its attributes (`condition attribute` only where two of them have the
-value) or with a state, a state verb that takes no object; the trigger an actor the model declares or a kind of agent
-by its noun, an operation's verb and the object its frame takes, with parameters of the operation and without others
-(spec_compose_request); the response a service and its act: the verb of an operation or of the request pack (return,
-keep, refuse) and its objects, or, by the setting slots, an attribute of a thing set to a value. The trigger's act and
-the response's each have a slot for the second object a verb's frame takes after a fixed word ("joins an item to an
-epic"). The negation slot negates that act, and the second act slots join another to it. The refusal slots take the
-act's place: an If line whose service refuses the request and names things, and the reason if given. An owner slot makes
-the thing of the slot it goes with "the T of" the owner. What each slot accepts is spec_compose_facts', and how a slot
-is read and refused spec_compose_form's."""
+The condition, or two joined by "and", is spec_compose_condition's; the trigger an actor the model declares or a kind
+of agent by its noun, an operation's verb and the object its frame takes, with parameters of the operation and without
+others (spec_compose_request); the response a service and its act: the verb of an operation or of the request pack
+(return, keep, refuse) and its objects, or, by the setting slots, an attribute of a thing set to a value. The
+trigger's act and the response's each have a slot for the second object a verb's frame takes after a fixed word
+("joins an item to an epic"). The negation slot negates that act, and the second act slots join another to it. The
+refusal slots take the act's place: an If line whose service refuses the request and names things, and the reason if
+given. An owner slot makes the thing of the slot it goes with "the T of" the owner. What each slot accepts is
+spec_compose_facts', and how a slot is read and refused spec_compose_form's."""
 from dataclasses import dataclass
 
 import spec_gf
@@ -22,8 +21,8 @@ import spec_lf
 import spec_rgl
 from plumbing.shop_refused import Refused
 from spec_compose_facts import ANY, REASON, REQUEST
+from spec_compose_condition import Condition
 from spec_compose_form import (
-    CONDITION,
     NEGATION,
     NOT,
     REFUSAL,
@@ -32,9 +31,7 @@ from spec_compose_form import (
     SETTING,
     SLOTS,
     read,
-    refuse,
 )
-from spec_compose_request import Request
 
 __all__ = ["ANY", "SLOTS", "Builder", "Composed", "compose", "read"]
 
@@ -46,39 +43,8 @@ class Composed:
     form: str       # the logical form, as `spec parse --form` shows it
 
 
-class Builder(Request):
+class Builder(Condition):
     """The trees of one form over the vocabulary of `root`."""
-
-    def condition(self):
-        if not self.names(CONDITION):
-            return ("NoPre",)
-        about, of, *value_slots, state_slot = CONDITION
-        thing = self.pick(about, self.things())
-        owner = self.pick(of, self.owners(thing), optional=True)
-        mine = self.attributes_of(thing)
-        has = [f for f in self.states() if self.under(thing, f.subject)]
-        if state_slot in self.form or (not mine and value_slots[1] not in self.form):
-            state = self.pick(state_slot, [f.verb for f in has])
-            self.none(value_slots)        # a condition is a value or a state
-            f = next(f for f in has if f.verb == state)
-            cond = (spec_rgl.kid(f.subject) + "_Holds", ("PPos",), self.arg(thing, f.subject, owner=owner), (f.fun,))
-        else:
-            T, image, value = self.value(value_slots, thing, owner, mine)
-            cond = (T + "_IsOf", ("PPos",), image, value)
-        self.say(thing, owner)
-        return ("While", ("OneCond", cond))
-
-    def value(self, slots, thing, owner, mine):
-        """(the stem, "the T of x", the value) of the attribute and the value that `slots` hold of a thing."""
-        word = self.pick(slots[0], list(mine), optional=True)
-        of = [mine[word]] if word else list(mine.values())
-        value = self.pick(slots[1], [v for t, _, _ in of for v in t.values])
-        of = [entry for entry in of if value in entry[0].values]
-        if len(of) > 1:
-            refuse(slots[0], None, [t.term for t, _, _ in of])
-        _, T, kind = of[0]
-        return (T, ("%s_Of_%s" % (T, spec_rgl.kid(kind)), self.noun(thing, kind, owner=owner)),
-                ("%s_v_%s" % (T, spec_rgl.slug(value)),))
 
     def response(self, frames):
         """(the service, [each list of (polarity, its subject's kind, verb phrase) of its acts the slots give])."""

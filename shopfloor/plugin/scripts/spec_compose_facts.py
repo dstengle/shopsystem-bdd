@@ -1,6 +1,6 @@
-"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19, r21-r23):
-the facts of a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is
-listed with the elements a refusal of it names.
+"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19, r21-r23,
+r26-r30): the facts of a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that
+a slot is listed with the elements a refusal of it names.
 
 The actor of a trigger is an actor the model declares or an object of it that is a kind of agent, by its noun
 (`agents`).
@@ -140,14 +140,34 @@ class Facts:
         """The frames of the state verbs that take no object."""
         return [f for f in self.frames("state", lambda v: True) if f.object is None and not f.only]
 
+    def states_of(self, thing):
+        """The states of a thing, or of every thing with None."""
+        return [f for f in self.states() if thing is None or self.under(thing, f.subject)]
+
+    def related(self, thing, holds):
+        """{other: (the state's fun, the thing's kind there, the other's)} of what a thing, or any with None, may hold
+        (`holds`) or be in, by the relation rows `in` of its own kind and of those above it, the nearest first."""
+        rows = [(("r%d_in_Holds" % n, k2, k1) if holds else ("r%d_in_In" % n, k1, k2))
+                for n, (k1, word, k2) in enumerate(self.vocab.rows, 1) if word == "in"]
+        above = self.above(thing) if thing else []
+        rows = [row for row in rows if thing is None or row[1] in above]
+        found = {}
+        for other in self.of_kinds(theirs for _, _, theirs in rows):
+            kinds = self.above(other)
+            found[other] = min((row for row in rows if row[2] in kinds),
+                               key=lambda row: (above.index(row[1]) if above else 0) + kinds.index(row[2]))
+        return found
+
     def valued(self):
         """The things with an attribute that has values."""
         holders = {k for _, _, ks in self.attributes() for k in ks}
         return [k for k in self.vocab.kinds if holders & set(self.vocab.ancestors(k))]
 
     def things(self):
-        """The things a condition may be of: each with an attribute that has values, or with a state."""
-        holders = {k for _, _, ks in self.attributes() for k in ks} | {f.subject for f in self.states()}
+        """The things a condition may be of: each with an attribute that has values, with a state, or in a relation of
+        a thing that holds another."""
+        holders = ({k for _, _, ks in self.attributes() for k in ks} | {f.subject for f in self.states()}
+                   | {k for k1, word, k2 in self.vocab.rows if word == "in" for k in (k1, k2)})
         return [k for k in self.vocab.kinds if holders & set(self.vocab.ancestors(k))]
 
     def settable(self, service):
