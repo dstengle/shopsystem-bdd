@@ -13,7 +13,9 @@ import spec_rgl
 from plumbing.shop_refused import Refused
 from spec_compose_facts import ANY, REQUEST, Facts, bare, held_of, ordered
 
-CONDITION = ("condition thing", "condition owner", "condition attribute", "condition value", "condition state")
+CONDITION = ("condition thing", "condition owner", "condition negation", "condition attribute", "condition value",
+             "condition state", "condition member", "condition container")
+SECOND_CONDITION = tuple("second " + slot for slot in CONDITION)
 TRIGGER = ("trigger actor", "trigger verb", "trigger object", "trigger owner", "trigger second object")
 PARAMETER = ("parameter", "parameter value", "parameter owner")
 PARAMETERS = (PARAMETER, *(tuple("%s %s" % (nth, slot) for slot in PARAMETER) for nth in ("second", "third", "fourth")))
@@ -23,8 +25,8 @@ RESPONSE = ("response service", "response verb", "response object", "response ow
 SETTING = ("setting thing", "setting owner", "setting attribute", "setting value")
 SECOND = ("second verb", "second object", "second owner")
 REFUSAL = ("refusal object", "refusal owner", "refusal reason")
-SLOTS = (CONDITION + TRIGGER + sum(PARAMETERS, ()) + (MISSING,) + RESPONSE[:1] + (NEGATION,) + RESPONSE[1:] + SETTING
-         + SECOND + REFUSAL)
+SLOTS = (CONDITION + SECOND_CONDITION + TRIGGER + sum(PARAMETERS, ()) + (MISSING,) + RESPONSE[:1] + (NEGATION,)
+         + RESPONSE[1:] + SETTING + SECOND + REFUSAL)
 OWNERS = (RESPONSE[3], SECOND[2], REFUSAL[1])     # each beside a slot of several things
 SEVERAL = (MISSING, RESPONSE[2], SECOND[1], REFUSAL[0], *OWNERS)
 

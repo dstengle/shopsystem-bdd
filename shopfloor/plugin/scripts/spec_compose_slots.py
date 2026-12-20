@@ -1,29 +1,31 @@
-"""The form slots of a line form (composition r4, r5, r13-r16, r21, r23, r25): each slot of spec_compose's `SLOTS`, in the line's
-order, with its necessity and every element it accepts, off the facts spec_compose's Builder composes by, so that a slot
-is listed with the elements a refusal of it names, but for another service's verb in a response.
+"""The form slots of a line form (composition r4, r5, r13-r16, r21, r23, r25, r30): each slot of spec_compose's
+`SLOTS`, in the line's order, with its necessity and every element it accepts, off the facts spec_compose's Builder
+composes by, so that a slot is listed with the elements a refusal of it names, but for another service's verb in a
+response.
 
 A slot the form fills narrows the slots after it: a thing to its attributes, their values and its states, an attribute
-to its values, an actor or a service to its verbs, a verb to the things its frame takes, and a verb and its
-object to the second objects its frames take after a fixed word. One that is left out, is blank or holds an element it
-does not accept narrows nothing, and the slots after it accept what any element in it would admit; but an
-owner slot, the setting's attribute and value and the parameter's value and owner accept nothing until the thing
-or the parameter they are of is held. A condition holds a value or a state: with a state, the attribute and the value
-accept nothing. A setting slot leaves the response's verb and object nothing to accept, and a refusal slot every
-other slot of the response but its service.
+to its values, an actor or a service to its verbs, a verb to the things its frame takes, and a verb and its object to
+the second objects its frames take after a fixed word. One that is left out, is blank or holds an element it does not
+accept narrows nothing, and the slots after it accept what any element in it would admit; but an owner slot, the
+setting's attribute and value and the parameter's value and owner accept nothing until the thing or the parameter they
+are of is held. A condition holds a value, a state, or a thing held or that holds (a member or a container): with one
+of the last three, the attribute, the value and those of the three after it accept nothing. Each of the two conditions
+is narrowed by its own thing. A setting slot leaves the response's verb and object nothing to accept, and a refusal
+slot every other slot of the response but its service.
 
 A service lists the verbs of its own operations and the verbs of no operation ("return"), and a verb of its own the
-things that operation takes (`Facts.own`). `spec compose` takes another service's verb too, as a service asks another for
-an operation ("the batches service shall allocate the item"), so a refusal there names more than is listed, and such a
-verb, once held, lists the things its own frames take.
+things that operation takes (`Facts.own`). `spec compose` takes another service's verb too, as a service asks another
+for an operation ("the batches service shall allocate the item"), so a refusal there names more than is listed, and
+such a verb, once held, lists the things its own frames take.
 
 A slot that holds a list of elements is listed with what it accepts of the first of them it does not accept, or of the
 last of them, the ones before it as they are; an owner slot beside a list with the owners of the thing whose owner it
 does not accept, or of them all. Each parameter slot accepts no parameter that a slot before it names, and only those
 of a request that has that one too.
 
-A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no condition,
-parameter, setting, second act or refusal slot until the form names one of its own, and never a missing parameter
-or a refusal's reason."""
+A slot is required where `spec compose` refuses the form, the other slots as they are, for leaving it out: no
+condition, second condition (a first one is required with it), parameter, setting, second act or refusal slot until
+the form names one of its own, and never a missing parameter or a refusal's reason."""
 from dataclasses import dataclass
 
 import spec_compose
@@ -37,6 +39,7 @@ from spec_compose_form import (
     REFUSAL,
     RESPONSE,
     SECOND,
+    SECOND_CONDITION,
     SETTING,
     TRIGGER,
 )
@@ -81,19 +84,31 @@ class _Lister(spec_compose.Builder):
             words = sharing
         return [_slot(word_slot, words, shared), _slot(value_slot, values, named)]
 
-    def condition_slots(self):
-        about, of, word_slot, value_slot, state_slot = CONDITION
-        named = self.names(CONDITION)
+    def condition_slots(self, slots, named):
+        """The slots of one condition, `named` where the line has it. One of them says it (`said_by`), and one the form
+        has leaves those after it, and the attribute and the value, nothing to accept. Those of a second condition
+        accept nothing until its thing is held; what a condition names is said, for a negated one after it."""
+        about, of, negation, *words, state, member, container = slots
         things = self.things()
         thing = self.held(about, things)
+        head = [_slot(about, things, named), self.owner_slot(of, thing), _slot(negation, [NOT], False)]
+        if thing is None and slots is SECOND_CONDITION:
+            return [*head, *_nothing(slots[3:])]
+        owner, negated = held_of(self.owners(thing), self.form.get(of)), self.held(negation, [NOT]) is not None
         entries = self.attributes() if thing is None else self.attributes_of(thing).values()
         mine = [(t.term, t.values) for t, _, _ in entries]
-        states = [f.verb for f in self.states() if thing is None or self.under(thing, f.subject)]
-        by_state = state_slot in self.form or (not mine and value_slot not in self.form)    # as Builder.condition
-        slots = (word_slot, value_slot)
-        return [_slot(about, things, named), self.owner_slot(of, thing),
-                *(_nothing(slots) if by_state else self.value_slots(slots, thing, mine, named)),
-                _slot(state_slot, states, named and by_state)]
+        said = self.said_by(slots, thing)
+        listed = [*head, *(self.value_slots(words, thing, mine, named) if said == words[1] else _nothing(words))]
+        taken, other = False, None
+        for slot, accepted in ((state, [f.verb for f in self.states_of(thing)]),
+                               (member, self.others(thing, owner, True, negated)),
+                               (container, self.others(thing, owner, False, negated))):
+            listed.append(_slot(slot, [] if taken else accepted, named and slot == said))
+            if slot == said != state:
+                other = self.held(slot, accepted)
+            taken = taken or slot in self.form
+        self.say(thing, owner, other)
+        return listed
 
     def act_slots(self, slots, subjects, taken, required=True, service=None):
         """(the slots of a verb, its object, the object's owner and the second object of an act that has a slot for it,
@@ -190,7 +205,9 @@ class _Lister(spec_compose.Builder):
 
     def slots(self):
         triggers, frames = self.trigger_slots()
-        return self.condition_slots() + triggers + self.response_slots(frames)
+        second = self.names(SECOND_CONDITION)
+        return (self.condition_slots(CONDITION, second or self.names(CONDITION))
+                + self.condition_slots(SECOND_CONDITION, second) + triggers + self.response_slots(frames))
 
 
 def slots(root, text):

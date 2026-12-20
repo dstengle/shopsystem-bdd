@@ -2091,10 +2091,12 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 
 | Slot | What it accepts |
 |---|---|
-| `condition thing` | a thing with an attribute that has values, or with a state; left out with the other condition slots, the line has no While |
+| `condition thing` | a thing with an attribute that has values, with a state, or that holds or is held by another; left out with the other condition slots, the line has no While |
 | `condition value` | a value of an attribute of the thing, with or without its backticks |
 | `condition attribute` | the attribute the value is of, needed only where two attributes of the thing have the value |
 | `condition state` | in place of a value, a state verb of the thing that takes no object (`break`) |
+| `condition member` | in place of a value, a thing the condition's thing holds, by a `holds` relation of the domain model ("while an epic holds an item") |
+| `condition container` | in place of a value, a thing that holds the condition's thing ("while an item is in an epic") |
 | `trigger actor` | an actor the domain model declares, or an object of it that is a kind of agent, by its noun (`session`, "when a session shows the item") |
 | `trigger verb` | an operation's verb, in its base form, that the actor is a subject of |
 | `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
@@ -2106,7 +2108,9 @@ More slots, all optional, give the constructs a line may use beside these:
 
 | Slot | What it accepts | What the line then says |
 |---|---|---|
-| `condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
+| `condition owner`, `second condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
+| `condition negation`, `second condition negation` | `not` | "while the status of an item is not `ready`"; with a member or a container, that thing is then one the line has already named ("while an item is in an epic and a shelf does not hold the epic"), since "an item is not in an epic" reads two ways |
+| `second condition thing`, then `second condition` with `attribute`, `value`, `state`, `member` or `container` | as the condition's, beside a first condition | "while the status of an item is `ready` and the item is in an epic" |
 | `trigger second object`, `response second object` | a thing the verb's frame takes after a fixed word, beside its object; required where every frame of the verb that takes the object takes one | "joins the item to the epic", "shall notify the session of the handoff" |
 | `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
 | `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
@@ -2149,16 +2153,19 @@ A slot the form fills narrows the slots after it: a thing to its attributes, the
 to its values, an actor to its verbs, a service to the verbs of its own operations and those of no operation (`return`),
 a verb to the things its frame takes. `shop spec compose` takes the verb of another service's operation too. A slot that
 is blank or holds an element it does not accept narrows nothing (`shop spec compose` refuses it). With a
-`condition state` the attribute and the value accept nothing. An owner slot, the setting's attribute and value and the parameter's value and owner
+`condition state`, a `condition member` or a `condition container` the attribute and the value accept nothing, and nor
+do those of the three after the one given. A second condition's slots are narrowed by its own thing, and but for its
+negation accept nothing until the form holds it. An owner slot, the setting's attribute and value and the parameter's value and owner
 accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,
 object and owner nothing to accept, and a refusal slot every response slot but `response service`. A parameter slot does
 not accept a parameter an earlier one names. A slot that holds a list is listed with what it accepts of the first element
 it does not accept, or of the last.
 
 A slot is `required` where `shop spec compose` would refuse the form, the other slots as they are, for leaving it out.
-The condition slots are all optional until the form names one; then its thing and its value are required, or its state
-where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
-attributes of the thing have the value. The parameter, setting, second act and refusal slots are optional the same way
+The condition slots are all optional until the form names one; then its thing and its value are required, or its state,
+member or container where the form names one in the value's place or the thing has no attribute with values, and its attribute where two
+attributes of the thing have the value. The second condition's are the same, and require a first condition. The
+parameter, setting, second act and refusal slots are optional the same way
 until the form names one of their own; the `refusal reason` stays optional then too. An object is optional while a verb that takes none may still fill the verb's
 slot. Under `--json` the content is `{"form slots": [{"form slot", "necessity", "accepts": [...]}]}`.
 
