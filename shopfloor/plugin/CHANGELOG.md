@@ -76,6 +76,7 @@ been renamed or retired since.
 - A line form says more of its While: a second condition joined by and (`second condition thing` and the slots beside it), a negated one (`condition negation`), and a relation between two things (`condition member`, "an epic holds an item"; `condition container`, "an item is in an epic"), in `shop spec compose`, `shop spec slots` and `shop work line`. A negated relation names only a thing the line has already named; "is in no epic" is still written as a sentence (i1746).
 - `shop work batch done` no longer refuses a task for a requirement group with no scenario (`v_s3`) that another item of the batch holds, as a merge of that item's branch brings in: the batch's rebuild writes that group's scenario. A group of the task's own item with no scenario is still refused, named with `v_s3` (batches r516, r517, i1758).
 - building-a-batch step 7: the session merges a batch's clean pull request itself whatever the batch changes; a look in a real browser is no longer a condition of the merge for a batch that changes a page or a screen (decision 0226, i1757).
+- A line form says how a thing is picked out: beside each thing slot and its owner, `shop spec compose` takes a determiner (`a`, `the`, `no`, `every`, `another`, `different`, `one`, `two`) and a relative clause ("whose status is `ready`", "that holds an item", "that the note cites"), and `shop spec slots` lists both with what the thing admits (i1750).
 
 ## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 
