@@ -115,7 +115,7 @@ def test_a_form_is_composed(root, slots, line):
 @pytest.mark.parametrize("slots, slot, accepts", [
     ({"trigger_actor": "the driver"}, "trigger actor", ["the person"]),
     ({"trigger_actor": None}, "trigger actor", ["the person"]),
-    ({"trigger_verb": "return"}, "trigger verb", ["rest", "show"]),
+    ({"trigger_verb": "return"}, "trigger verb", ["rest", "show", "start"]),
     ({"trigger_object": "item"}, "trigger object", ["roadmap"]),
     ({"trigger_object": None}, "trigger object", ["roadmap"]),
     ({"trigger_verb": "rest"}, "trigger object", []),

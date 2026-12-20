@@ -2,7 +2,7 @@
 drafting_handlers_line_form read (split from composition_handlers, i1746): `build` writes the context, `FORMS` is each
 group's line form, `LINES` the line it is to give and `LISTED` what its slots are listed with.
 
-The world is the smallest context importing the request pack whose words the line forms use: the module `tickets` with
+The world is the smallest context importing the request pack, and one of its own, whose words the line forms use: the module `tickets` with
 an item whose status and size have values, in an order, an epic, which holds items and whose title has none, the
 roadmap, which has epics, and a board (a kind of roadmap), whose pace has values, in an order; the epics service, which shows the roadmap under a
 heading, closes it and joins an item to it, the desk service, which closes an item, drafts an epic and prunes one, the
@@ -29,7 +29,9 @@ status and its size and not the roadmap's pace; in g38 the condition thing holds
 g36 and g42 it is the second, beside one of the item's status. In g43 and g39 the determiner slot d1 is the condition
 container's, which holds the epic: in g43 it holds `no`, and in g39 it is listed accepting it. In g44, g45 and g46 the second
 object slot s1 is the trigger's, the roadmap an item is joined to: `different` from the one the condition names, or
-picked out by its pace, the pace it admits and not the item's `ready`."""
+picked out by its pace, the pace it admits and not the item's `ready`. In g47 the trigger verb holds the request pack's
+start, which names no operation; in g48 the trigger actor holds the session e1, which starts (i1) and pauses (i2),
+and never retires (i3), as the person alone does: the last two are of the context's own pack `sittings` (`PACK`)."""
 import sys
 
 import spec_modules
@@ -38,7 +40,7 @@ from plumbing import layout
 sys.modules.setdefault("shop_world_composition", sys.modules[__name__])     # what handler modules import
 MODULE = "tickets"
 INDEX = ("---\nid: bounded-context/example.org/fixture/composed\nkind: bounded-context\ntitle: Composed\n"
-         "language: codified-2\nimports: [request]\n---\n\n# Composed\n")
+         "language: codified-2\nimports: [request, sittings]\n---\n\n# Composed\n")
 MODEL = ("---\nid: module/example.org/fixture/%s\nkind: module\nimports: []\n---\n\n# Tickets\n\n## Purpose\n\n"
          "Items, epics and the roadmap.\n\n```model\nobject item\n  attributes: status: idea < ready; "
          "size: small < large\n\n"
@@ -73,6 +75,9 @@ TERMS = ("---\nid: vocabulary/example.org/fixture/%s\nkind: vocabulary\nmodule: 
          "- **the desk service** (proper noun) → service desk.\n"
          "- **show** (verb, action) → operation epics.show. Forms: shows, shown. Frame: <actor> shows <roadmap>.\n"
          "- **the epics service** (proper noun) → service epics.\n" % (MODULE, MODULE, MODULE))
+PACK = ("# sittings\n\nThe verbs of a sitting, which name no operation.\n\n## Glossary\n\n"
+        "- **pause** (verb, action): a session stops for a while. Forms: pauses, paused. Frame: session pauses.\n"
+        "- **retire** (verb, action): the person stops for good. Forms: retires, retired. Frame: the person retires.\n")
 FORM = {"trigger actor": "the person", "trigger verb": "show", "trigger object": "roadmap",
         "response service": "the epics service", "response verb": "return", "response object": "roadmap"}
 ASKED = {slot: FORM[slot] for slot in FORM if slot not in ("response verb", "response object")}
@@ -131,7 +136,10 @@ FORMS = {"g1": FORM,
                  "trigger second object determiner": "different"},
          "g45": {**JOINED, "trigger second object whose attribute": "pace",
                  "trigger second object whose value": "quick"},
-         "g46": {"trigger verb": "join", "trigger object": "item", "trigger second object": "roadmap"}}
+         "g46": {"trigger verb": "join", "trigger object": "item", "trigger second object": "roadmap"},
+         "g47": {**ASKED, "trigger actor": "session", "trigger verb": "start", "trigger object": None,
+                 "response verb": "return", "response object": "roadmap"},
+         "g48": {"trigger actor": "session"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
@@ -168,7 +176,8 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
          "g44": "While the pace of a roadmap is `quick`, when the person joins an item to a different roadmap, the epics "
                 "service shall return the item.",
          "g45": "When the person joins an item to a roadmap whose pace is `quick`, the epics service shall return the "
-                "item."}
+                "item.",
+         "g47": "When a session starts, the epics service shall return a roadmap."}
 CONSTRUCT = {"g31": "no-noun", "g32": "rc-whose", "g34": "value-compare", "g35": "order-by-every",
              "g43": "no-noun", "g44": "different", "g45": "rc-whose"}     # of the slot
 COMPARED = r"\(t_size_\d+_CmpT "     # value-compare as g34's line uses it, the two sizes of one entry
@@ -207,12 +216,13 @@ LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigge
           "g46": {"d1": "trigger second object determiner", "r1": "trigger second object whose value",
                   "e1": ("trigger second object whose attribute", "pace"),
                   "e2": ("trigger second object whose value", "`quick`"),
-                  "e3": ("trigger second object whose value", "`ready`")}}
+                  "e3": ("trigger second object whose value", "`ready`")},
+          "g48": {"i1": ("trigger verb", "start"), "i2": ("trigger verb", "pause"), "i3": ("trigger verb", "retire")}}
 
 
 def build(repo):
     lay = layout.located(repo)
     for path, text in ((lay.index, INDEX), (spec_modules.path(repo, MODULE), MODEL),
-                       (lay.vocabulary / ("%s.md" % MODULE), TERMS)):
+                       (lay.vocabulary / ("%s.md" % MODULE), TERMS), (lay.packs / "sittings.md", PACK)):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
