@@ -1,0 +1,1 @@
+- A line form says how a thing is picked out: beside each thing slot and its owner, `shop spec compose` takes a determiner (`a`, `the`, `no`, `every`, `another`, `different`, `one`, `two`) and a relative clause ("whose status is `ready`", "that holds an item", "that the note cites"), and `shop spec slots` lists both with what the thing admits (i1750).
