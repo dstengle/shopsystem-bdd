@@ -1299,18 +1299,16 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
       change(e2, subject: x8, object: x3)
 ```
 
-## r78
-From: i1770 r78.
+## r80
+Retires: r78. From: i1773 r80.
 
 ```reading
-While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and the release of this repository is not before `0.84.0` and the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, if the person upgrades this repository, then the upgrades service shall not change the capability.
+While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, if the person upgrades this repository, then the upgrades service shall not change the capability.
 shall [x1: plugin "the plugin the request is made with" (indexical), x2: repository "the repository the request is made in" (indexical), x6: agent the person (constant), x7: service the upgrades service (constant)]
   while [x3: requirement group, x4: capability, x5: requirement]
     not
       cmp(release(x1)) before `0.85.1`
     cmp(release(x1)) before `0.86.0`
-    not
-      cmp(release(x2)) before `0.84.0`
     cmp(release(x2), before, release(x1))
     of(x3, x4)
     of(x5, x3)
@@ -1321,11 +1319,11 @@ shall [x1: plugin "the plugin the request is made with" (indexical), x2: reposit
       change(e2, subject: x7, object: x4)
 ```
 
-## r79
-From: i1770 r79.
+## r81
+Retires: r79. From: i1773 r81.
 
 ```reading
-While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.84.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step.
+While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.24.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step whose release is `0.85.0`.
 shall [x1: plugin "the plugin the request is made with" (indexical), x2: repository "the repository the request is made in" (indexical), x4: agent the person (constant), x5: service the upgrades service (constant)]
   while [x3: plugin version file]
     not
@@ -1333,7 +1331,7 @@ shall [x1: plugin "the plugin the request is made with" (indexical), x2: reposit
     cmp(release(x1)) before `0.86.0`
     of(x3, x2)
     not
-      cmp(release(x2)) before `0.84.0`
+      cmp(release(x2)) before `0.24.0`
     cmp(release(x2), before, release(x1))
   when
     request(e1, upgrades.query, subject: x4, object: x2)
@@ -1341,5 +1339,6 @@ shall [x1: plugin "the plugin the request is made with" (indexical), x2: reposit
     release(x2) = x6
     return(e2, subject: x5, object: x6)
     not [x7: upgrade step]
+      release(x7) = `0.85.0`
       return(e3, subject: x5, object: x7)
 ```

@@ -1903,10 +1903,10 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service does not change the capability c1
 
-  @g78 @r78
-  Scenario: An upgrade on a plugin of 0.85.x keeps each requirement group: the requirement groups upgrade step is withheld
-    Given the release of this plugin is `0.85.2`
-    And the release of this repository is `0.84.1`
+  @g80 @r80
+  Scenario: An upgrade on a plugin of 0.85.x keeps each requirement group, whatever the repository's release
+    Given the release of this plugin is `0.85.1`
+    And the release of this repository is `0.23.1`
     And a requirement group r1
     And a capability c1
     And the capability c1 has the requirement group r1
@@ -1915,12 +1915,14 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service does not change the capability c1
 
-  @g79 @r79
-  Scenario: A query on a plugin of 0.85.x offers no requirement groups upgrade step
-    Given the release of this plugin is `0.85.2`
+  @g81 @r81
+  Scenario: A query on a plugin of 0.85.x offers no requirement groups upgrade step, whatever the repository's release
+    Given the release of this plugin is `0.85.1`
     And a plugin version file p1
     And this repository has the plugin version file p1
-    And the release of this repository is `0.84.1`
+    And the release of this repository is `0.24.0`
+    And an upgrade step u1
+    And the release of the upgrade step u1 is `0.85.0`
     When the person queries this repository
     Then the upgrades service returns the release of this repository
-    And the upgrades service does not return an upgrade step
+    And the upgrades service does not return the upgrade step u1

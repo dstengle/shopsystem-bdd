@@ -1352,7 +1352,7 @@ requirements = [
   "upgrades#r10: While the release of this repository is before `0.24.0`, when the person queries this repository, the upgrades service shall return the release of this repository and every upgrade step and complete the request.",
   "upgrades#r11: While this repository has a shop directory and this repository has no plugin version file, when the person queries this repository, the upgrades service shall return every upgrade step.",
   "upgrades#r12: While a plugin version file of this repository holds no version, if the person queries this repository, then the upgrades service shall refuse the request and name the content of the plugin version file.",
-  "upgrades#r79: While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.84.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step.",
+  "upgrades#r81: While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.24.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step whose release is `0.85.0`.",
 ]
 
 [operations."upgrades.upgrade"]
@@ -1395,7 +1395,7 @@ requirements = [
   "upgrades#r75: While the release of this repository is before the release of the plugin and an item holds a given block of a requirement group and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the item and keep the item that holds the given block of the requirement.",
   "upgrades#r76: While the release of this repository is before the release of the plugin and an item holds a graph line for a requirement group and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the item and keep the item that holds a graph line for the requirement.",
   "upgrades#r77: While the release of this repository is before the release of the plugin and a capability has a requirement and no requirement group has a requirement of the capability, when the person upgrades this repository, the upgrades service shall not change the capability.",
-  "upgrades#r78: While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and the release of this repository is not before `0.84.0` and the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, if the person upgrades this repository, then the upgrades service shall not change the capability.",
+  "upgrades#r80: While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, if the person upgrades this repository, then the upgrades service shall not change the capability.",
 ]
 
 [operations."upgrades.relocate"]

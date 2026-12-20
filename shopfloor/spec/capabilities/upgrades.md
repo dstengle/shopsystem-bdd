@@ -7,7 +7,7 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62]
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62, g78, r78, g79, r79]
 unbuilt: []
 ---
 
@@ -1136,11 +1136,11 @@ the tracked file `spec/capabilities/notes.md` holds:
 ### [g77] An upgrade leaves a capability whose requirements no group has unchanged, so it can run again
 - [r77] While the release of this repository is before the release of the plugin and a capability has a requirement and no requirement group has a requirement of the capability, when the person upgrades this repository, the upgrades service shall not change the capability.
 
-### [g78] An upgrade on a plugin of 0.85.x keeps each requirement group: the requirement groups upgrade step is withheld
-- [r78] While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and the release of this repository is not before `0.84.0` and the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, if the person upgrades this repository, then the upgrades service shall not change the capability.
+### [g80] An upgrade on a plugin of 0.85.x keeps each requirement group, whatever the repository's release
+- [r80] While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, if the person upgrades this repository, then the upgrades service shall not change the capability.
 
-### [g79] A query on a plugin of 0.85.x offers no requirement groups upgrade step
-- [r79] While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.84.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step.
+### [g81] A query on a plugin of 0.85.x offers no requirement groups upgrade step, whatever the repository's release
+- [r81] While the release of the plugin is not before `0.85.1` and the release of the plugin is before `0.86.0` and this repository has a plugin version file and the release of this repository is not before `0.24.0` and the release of this repository is before the release of the plugin, when the person queries this repository, the upgrades service shall return the release of this repository and no upgrade step whose release is `0.85.0`.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
