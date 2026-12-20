@@ -130,14 +130,15 @@ def test_an_item_s_pairs_name_its_own_groups_requirements_then_the_capability_s(
     assert step.plan(context).texts == {}
 
 
-def test_the_group_tags_of_a_rewritten_capability_s_feature_are_gone(context):
+def test_a_rewritten_capability_s_feature_is_left_to_features_generate(context):
     _capability(context, "notes", SEVERAL)
     feature = layout.located(context).feature("notes")
     feature.parent.mkdir(parents=True)
-    held = "Feature: Notes\n\n  %s@r1\n  Scenario: A\n    Given the file `a` holds:\n      \"\"\"\n      @g9 @r1\n      \"\"\"\n"
-    feature.write_text(held % "@g1 ")
-    _plan(context)
-    assert feature.read_text() == held % ""
+    held = "Feature: Notes\n\n  @g1 @r1 @r2\n  Scenario: A\n    Given a\n"
+    feature.write_text(held)
+    changes = step.plan(context)
+    assert feature.relative_to(context).as_posix() not in changes.texts
+    assert any("run shop features generate" in note for note in changes.notes), changes.notes
 
 
 def test_a_comment_of_a_0_29_line_is_dropped(context):

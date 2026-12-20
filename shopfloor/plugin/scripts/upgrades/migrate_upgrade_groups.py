@@ -9,8 +9,8 @@ spec_read_ungrouped reads:
 and the group's given block. A group of several requirements gives each of them its lines and its given block, the
 title of each after the first numbered (`<title> (2)`). The same is done, one heading level down, in each item's block
 of a capability, and a group id its `serves:` and `graph:` lines name becomes the ids of the group's requirements: the
-item's own group's, else the capability's. The group tags `@g<n>` go from the capability's feature with the groups, so
-`spec check` finds no tag of a group that is gone.
+item's own group's, else the capability's. A feature is not touched: `shop features generate`, which the step's note
+names, writes its scenarios again with no group tag.
 
 A comment holding a 0.29 line (the 0.30.0 step's scaffold) is dropped, `spec/restated.json` holding the line. A
 capability with a group that has no requirement, or text the new form has no place for, is left whole with the items'
@@ -121,11 +121,6 @@ def capability(text):
     return (joined(before, new, after), ids) if ids else (text, {})
 
 
-def untagged(text, ids):
-    """A feature's text with the tag of each group of `ids` gone from its scenarios' tags."""
-    return re.sub(r"(?m)^( *)@(g[1-9]\d*) (?=@r)", lambda m: m.group(1) if m.group(2) in ids else m.group(0), text)
-
-
 def pairs(line, ids):
     """A `serves:` or `graph:` line of an item's block, each group `ids` knows under its requirements' ids."""
     found = PAIRS.match(line)
@@ -177,9 +172,6 @@ def plan(root):
             if new == text:
                 continue
             changes.texts[rel] = new
-            feature = layout.located(root / folder).feature(path.stem)
-            if feature.is_file():
-                changes.texts[feature.relative_to(root).as_posix()] = untagged(feature.read_text(), ids)
     if changes.texts:
         changes.notes.append("%s: run shop features generate: a feature's scenarios have no group tag now, and come in "
                              "the order of their requirements' ids" % NAME)
