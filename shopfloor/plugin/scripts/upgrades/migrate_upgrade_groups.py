@@ -10,7 +10,8 @@ and the group's given block. A group of several requirements gives each of them 
 title of each after the first numbered (`<title> (2)`). The same is done, one heading level down, in each item's block
 of a capability, and a group id its `serves:` and `graph:` lines name becomes the ids of the group's requirements: the
 item's own group's, else the capability's. A feature is not touched: `shop features generate`, which the step's note
-names, writes its scenarios again with no group tag.
+names, writes its scenarios again with no group tag; each group id a test module that binds the feature names is
+written as its requirement's id (migrate_upgrade_groups_tests).
 
 A comment holding a 0.29 line (the 0.30.0 step's scaffold) is dropped, `spec/restated.json` holding the line. A
 capability with a group that has no requirement, or text the new form has no place for, is left whole with the items'
@@ -22,6 +23,7 @@ from pathlib import Path
 import spec_read
 from plumbing import layout
 
+from upgrades import migrate_upgrade_groups_tests
 from upgrades.migrate_upgrade_adapters import folders
 from upgrades.migrate_upgrade_ids import Changes
 
@@ -183,4 +185,7 @@ def plan(root):
         changes.notes += ["%s: %s is left in groups: %s" % (NAME, rel, why) for why in reasons]
         if new != text:
             changes.texts[rel] = new
+    texts, notes = migrate_upgrade_groups_tests.rewritten(root, live, left, NAME)
+    changes.texts.update(texts)
+    changes.notes += notes
     return changes
