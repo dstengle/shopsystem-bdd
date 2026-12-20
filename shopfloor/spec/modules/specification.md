@@ -75,6 +75,7 @@ object requirement group
   relations: joins → operation (one, optional)
   relations: restates → requirement id (many)
   relations: has → given block (one, optional)
+  relations: has → group id (one)
 
 object universal condition kind of text
   relations: has → universal condition id | translation (many); entails → step (many)
