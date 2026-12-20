@@ -1065,4 +1065,13 @@ object condition negation slot kind of form slot
 object condition container slot kind of form slot
 
 object condition member slot kind of form slot
+
+object determiner slot kind of form slot
+  relations: has → construct (one)
+
+object relative clause slot kind of form slot
+  relations: has → construct (one)
+
+object thing slot kind of form slot
+  relations: has → determiner slot (one); has → relative clause slot (one)
 ```

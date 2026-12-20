@@ -10,7 +10,8 @@ driver, the person, the only one who prunes, and a session, an object that is a 
 
 `LISTED` says which slot, necessity and element each name of g4 and g5 is. In g4 the form holds nothing: no slot is
 named f3, and no slot accepts the title e3, an attribute with no values. In g5 its condition attribute holds the status
-e1, which admits its own values e2 and e3 and not the size's e4. In g13 and g14 the condition (and the setting) thing
+e1, which admits its own values e2 and e3 and not the size's e4, and no thing, whose clause would take its size. In
+g13 and g14 the condition (and the setting) thing
 holds the item m1, which admits its own status and `ready` and not the roadmap's pace `quick`. In g15 the response
 service holds the epics service m1, whose operations are show, close and join; draft is the desk's; in g16 the response
 verb also holds its close m1, which takes a roadmap or a board, and the item is the desk's close's: the slots of the
@@ -18,7 +19,10 @@ trigger and of a refusal accept these still, so `absent` names the one slot that
 the trigger actor, which accepts the session a1; in g22 and g23 it holds it, and the session shows and closes (m1, m2)
 and never prunes (m3). In g25 the trigger verb f1 holds the epics' join m1, whose frame takes a roadmap or a board after
 `to`, and no epic. In g30 the second condition thing holds the item m1, beside a first condition of a roadmap, whose
-pace `quick` the second condition's value does not accept."""
+pace `quick` the second condition's value does not accept. In g31 the determiner slot d1 is the condition thing's, which
+holds `no`; in g32 the relative clause slot r1 is the trigger object's, a pace and its value (`CONSTRUCT`, the construct
+of each). In g33 the thing slot t1 is the condition thing, which holds the item m1: its clause takes the item's status
+and not the roadmap's pace."""
 import sys
 
 import spec_modules
@@ -69,7 +73,7 @@ FORMS = {"g1": FORM,
          "g2": {"condition thing": "item", "condition value": "ready", **FORM},
          "g3": {**FORM, "trigger object": "item"},
          "g4": {},
-         "g5": {"condition thing": "item", "condition attribute": "status"},
+         "g5": {"condition attribute": "status"},
          "g6": {**FORM, "response negation": "not"},
          "g7": {**FORM, "second verb": "keep", "second object": "epic"},
          "g8": {**FORM, "response object": "epic", "response owner": "roadmap"},
@@ -97,7 +101,10 @@ FORMS = {"g1": FORM,
          "g27": {"condition thing": "item", "condition negation": "not", "condition value": "ready", **FORM},
          "g28": {"condition thing": "epic", "condition member": "item", **FORM},
          "g29": {"condition thing": "item", "condition container": "epic", **FORM},
-         "g30": {"condition thing": "roadmap", "second condition thing": "item"}}
+         "g30": {"condition thing": "roadmap", "second condition thing": "item"},
+         "g31": {"condition thing": "item", "condition thing determiner": "no", "condition container": "epic", **FORM},
+         "g32": {**FORM, "trigger object whose attribute": "pace", "trigger object whose value": "quick"},
+         "g33": {"condition thing": "item"}}
 LINE = "hen the person shows a roadmap, the epics service shall return the roadmap."
 SHOWN = "When the person shows a roadmap, the epics service shall "
 LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + LINE,
@@ -122,7 +129,10 @@ LINES = {"g1": "W" + LINE, "g2": "While the status of an item is `ready`, w" + L
                 "roadmap, the epics service shall return the roadmap.",
          "g27": "While the status of an item is not `ready`, w" + LINE,
          "g28": "While an epic holds an item, w" + LINE,
-         "g29": "While an item is in an epic, w" + LINE}
+         "g29": "While an item is in an epic, w" + LINE,
+         "g31": "While no item is in an epic, w" + LINE,
+         "g32": "When the person shows a roadmap whose pace is `quick`, the epics service shall return the roadmap."}
+CONSTRUCT = {"g31": "no-noun", "g32": "rc-whose"}     # of the determiner slot d1 and the relative clause slot r1
 PARAMETERS = {"g9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # request-params as each group's line uses it
               "g18": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P2 ",
               "g19": r"_Request \(.*\(q_\w+ .*\(o_\w+_Without \(o_\w+_A1 "}
@@ -143,7 +153,10 @@ LISTED = {"g4": {"f1": "condition thing", "f2": "response object", "f3": "trigge
           "g25": {"r1": ("trigger second object", "roadmap"), "r2": ("trigger second object", "board"),
                   "r3": ("trigger second object", "epic")},
           "g30": {"e1": ("second condition attribute", "status"), "e2": ("second condition value", "`ready`"),
-                  "e3": ("second condition value", "`quick`")}}
+                  "e3": ("second condition value", "`quick`")},
+          "g33": {"d1": "condition thing determiner", "r1": "condition thing whose value",
+                  "e1": ("condition thing whose attribute", "status"),
+                  "e2": ("condition thing whose value", "`ready`"), "e3": "`quick`"}}
 
 
 def build(repo):

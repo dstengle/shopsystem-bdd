@@ -7,8 +7,9 @@ The actor is one the model declares, or a kind of agent by its noun, "a session"
 The parameters are all of one request, so each narrows the frames the next is of, and none is given twice."""
 import spec_rgl
 import spec_rgl_ops
+from spec_compose_act import Act
 from spec_compose_facts import bare
-from spec_compose_form import MISSING, PARAMETERS, TRIGGER, Form
+from spec_compose_form import MISSING, PARAMETERS, TRIGGER
 
 
 def _list(stem, role, members):
@@ -19,7 +20,7 @@ def _list(stem, role, members):
     return tree
 
 
-class Request(Form):
+class Request(Act):
     """The trigger of one form over the vocabulary of `root`."""
 
     def trigger(self):

@@ -1,5 +1,5 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29): the form's flat
-slots (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32): the
+form's flat slots (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a
 tree of grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line
 returned is one the language reads and its tree the one the line parses to.
 
@@ -10,8 +10,9 @@ others (spec_compose_request); the response a service and its act: the verb of a
 trigger's act and the response's each have a slot for the second object a verb's frame takes after a fixed word
 ("joins an item to an epic"). The negation slot negates that act, and the second act slots join another to it. The
 refusal slots take the act's place: an If line whose service refuses the request and names things, and the reason if
-given. An owner slot makes the thing of the slot it goes with "the T of" the owner. What each slot accepts is
-spec_compose_facts', and how a slot is read and refused spec_compose_form's."""
+given. An owner slot makes the thing of the slot it goes with "the T of" the owner, and the slots beside the two give
+each a determiner and a relative clause (spec_compose_picked). What each slot accepts is spec_compose_facts', how a slot
+is read and refused spec_compose_form's, and the act of a verb's slots spec_compose_act's."""
 from dataclasses import dataclass
 
 import spec_gf
@@ -70,8 +71,9 @@ class Builder(Condition):
         about, of, *value_slots = SETTING
         thing = self.pick(about, self.settable(service))
         owner = self.pick(of, self.owners(thing), optional=True)
-        T, image, value = self.value(value_slots, thing, owner, self.attributes_of(thing))
-        self.say(thing, owner)
+        picked = self.picked_out(about, of, thing, owner)
+        T, image, value = self.value(value_slots, thing, owner, picked)
+        self.say_picked(thing, owner, picked)
         return (T + "_Set", image, value)
 
     def refusal(self, service, frames):
@@ -79,7 +81,7 @@ class Builder(Condition):
         what, of, why = REFUSAL
         accepted = self.nameable(service, frames)
         things = [self.take(what, held, accepted) for held in self.each(what) or [None]]
-        owned = self.owned(of, things)
+        owned = self.owned(what, of, things)
         reason = self.pick(why, [ANY], optional=True)
         refusing, name = self.refusing(service)
         nouns = self.nouns(owned, name.object, True)
