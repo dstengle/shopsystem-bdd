@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-512
 kind: batch
-status: in-review
+status: building
 base: main
 forked_from: 43255b3df1b72629cc3b2753e4983f9dfd55c26b
 branch: shopfloor/batch-512
