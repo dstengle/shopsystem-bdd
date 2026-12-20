@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: [r24, r25]
+unbuilt: []
 ---
 
 # Composition
