@@ -1,14 +1,16 @@
-"""A line form read into its flat slots (composition r3, r17, r31-r33): the names of the slots (`SLOTS`), the form's
+"""A line form read into its flat slots (composition r3, r17, r31-r35): the names of the slots (`SLOTS`), the form's
 JSON text (`read`), and what each slot holds (`Form`), held to what it accepts (spec_compose_facts).
 
 A slot holds the words of one element. One of `SEVERAL` takes a JSON list of them too: the things a response returns or
-names, said "x, y and z", and the parameters a request is made without. The owner slot beside a list of things holds a
-list as long or shorter, the owner of each thing in its place, null for a thing with none; one owner is the first's.
+names, said "x, y and z", the parameters a request is made without, and the values a condition's is one or none of
+(`VALUES`). The owner slot beside a list of things holds a list as long or shorter, the owner of each thing in its place,
+null for a thing with none; one owner is the first's.
 
 Each thing slot, a thing (`OWNED`) or its owner, has beside it the slots that say how the thing is picked out (`PICKS`,
 read by spec_compose_picked): its determiner, and its relative clause, an attribute and its value or a relation with
-another thing. They follow the thing's owner slot in the line's order (`with_picks`); beside a list of things each holds a
-list as the owner slot does.
+another thing. They follow the thing's owner slot in the line's order (`with_picks`), and those of the response object's
+order (`ORDERS`, read by spec_compose_ordered) follow them; beside a list of things each holds a list as the owner slot
+does.
 
 A slot that holds nothing it accepts is refused (`refuse`), the first in the line's order, naming the slot and every
 element it accepts given the slots, and the elements of its own list, before it."""
@@ -17,8 +19,9 @@ import json
 from plumbing.shop_refused import Refused
 from spec_compose_facts import ANY, Facts, bare, held_of, ordered
 
-CONDITION = ("condition thing", "condition owner", "condition negation", "condition attribute", "condition value",
-             "condition state", "condition member", "condition container")
+CONDITION = ("condition thing", "condition owner", "condition negation", "condition attribute", "condition comparison",
+             "condition value", "condition compared thing", "condition count", "condition state", "condition member",
+             "condition container")
 SECOND_CONDITION = tuple("second " + slot for slot in CONDITION)
 TRIGGER = ("trigger actor", "trigger verb", "trigger object", "trigger owner", "trigger second object")
 PARAMETER = ("parameter", "parameter value", "parameter owner")
@@ -33,20 +36,29 @@ OWNED = {CONDITION[1]: CONDITION[0], SECOND_CONDITION[1]: SECOND_CONDITION[0], T
          RESPONSE[3]: RESPONSE[2], SETTING[1]: SETTING[0], REFUSAL[1]: REFUSAL[0]}     # each owner slot's thing slot
 PICKS = {slot: tuple("%s %s" % (slot, of) for of in ("determiner", "whose attribute", "whose value", "relation",
                                                      "related thing")) for pair in OWNED.items() for slot in pair}
+ORDERS = {RESPONSE[2]: (RESPONSE[2] + " order attribute", RESPONSE[2] + " order direction")}
+
+
+def beside(slot):
+    """The slots beside a thing slot or an owner slot: those that pick its thing out, and those of its order."""
+    return (*PICKS.get(slot, ()), *ORDERS.get(slot, ()))
 
 
 def with_picks(slots):
-    """`slots` with the slots of `PICKS` of each thing and of its owner after the owner, in the line's order."""
+    """`slots` with the slots of `PICKS` of each thing and of its owner after the owner, and those of the thing's order
+    after them, in the line's order."""
     out = []
     for slot in slots:
-        out += [slot, *PICKS.get(OWNED.get(slot), ()), *PICKS.get(slot, ())] if slot in OWNED else [slot]
+        thing = OWNED.get(slot)
+        out += [slot, *PICKS[thing], *PICKS[slot], *ORDERS.get(thing, ())] if thing else [slot]
     return tuple(out)
 
 
 SLOTS = with_picks(CONDITION + SECOND_CONDITION + TRIGGER + sum(PARAMETERS, ()) + (MISSING,) + RESPONSE[:1]
                    + (NEGATION,) + RESPONSE[1:] + SETTING + SECOND + REFUSAL)
 BESIDE = (*with_picks(RESPONSE[3:4]), SECOND[2], *with_picks(REFUSAL[1:2]))     # each beside a slot of several things
-SEVERAL = (MISSING, RESPONSE[2], SECOND[1], REFUSAL[0], *BESIDE)
+VALUES = (CONDITION[5], SECOND_CONDITION[5])
+SEVERAL = (*VALUES, MISSING, RESPONSE[2], SECOND[1], REFUSAL[0], *BESIDE)
 
 
 def refuse(slot, held, accepted):
@@ -88,8 +100,8 @@ class Form(Facts):
     """The slots of one form over the vocabulary of `root`."""
 
     def names(self, slots):
-        """Whether the form has one of `slots`, or a slot that picks out the thing of one."""
-        return any(one in self.form for slot in slots for one in (slot, *PICKS.get(slot, ())))
+        """Whether the form has one of `slots`, or a slot beside one."""
+        return any(one in self.form for slot in slots for one in (slot, *beside(slot)))
 
     def each(self, slot):
         """What a slot holds, each element of it: none of a slot left out, and a blank one of an empty list."""
@@ -103,6 +115,11 @@ class Form(Facts):
         held = self.each(slot)
         return held[n] if n < len(held) else None
 
+    def text(self, slot):
+        """What a slot of one element holds, or None; of a list of several their words together, which no slot accepts."""
+        held = self.each(slot)
+        return ", ".join(h or "null" for h in held) if len(held) > 1 else held[0] if held else None
+
     def take(self, slot, held, accepted):
         """The element of `accepted` that `held` says, with or without its backticks; a code where it accepts any."""
         found = held_of([a for a in accepted if a != ANY], held)
@@ -115,7 +132,7 @@ class Form(Facts):
 
     def pick(self, slot, accepted, optional=False):
         """The element of `accepted` the slot holds, None of an optional one left out."""
-        held = self.form.get(slot)
+        held = self.text(slot)
         return None if held is None and optional else self.take(slot, held, accepted)
 
     def none(self, slots):
