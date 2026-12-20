@@ -43,7 +43,9 @@ contract:
     optional `Restates: r<n>@0.29, <cap>#r<n>@0.29.` line,
     `- [r<n>] <statement>` bullets (a port line's followed by
     `Relied on by: <cap>#r<n>, ...`) and an optional fenced `given` block of
-    example data; its `## Dropped` lists the 0.29 ids no group restates. A
+    example data, or, in no group, requirements `### [r<n>] <title>`, the
+    line a paragraph below, each a member of itself, never both forms (a
+    file problem); its `## Dropped` lists the 0.29 ids no group restates. A
     capability file or spec/universal.md that does not say
     `language: codified-2` is not read: it is v_p0, which `migrate upgrade`
     converts, as is a spec/index.md that names no codified language;

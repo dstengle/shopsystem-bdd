@@ -8,7 +8,7 @@ quoted string naming no declared constant (spec_example, w_example); given_condi
 is not example data (spec_read_given, v15m). `spec/universal.md` in `codified-2` gives the universal conditions (in
 any other language it is v_p0), `spec/restated.json` the 0.29 ids a group may restate, and a typed glossary
 (spec_lexicon) the terms with their categories. A scenario of a codified capability names its group by `@g<n>`:
-generates(G, S); one of a derived requirement names it by its tag: derives(D, S) (spec_derive_scenarios, i1607)."""
+generates(G, S); a requirement no group has is a member of itself, its scenario naming it by `@r<n>` (i1759); one of a derived requirement names it by its tag: derives(D, S) (spec_derive_scenarios, i1607)."""
 
 import re
 from collections import Counter
@@ -20,6 +20,7 @@ import spec_meaning
 import spec_packs
 import spec_read
 import spec_read_given
+import spec_read_ungrouped
 import spec_rgl_vocab
 import spec_value_kinds
 from plumbing import layout
@@ -175,8 +176,9 @@ class SpecReading:
                 self.fact("retired_id", cap, int(m.group(2)))
         for g in doc.groups:
             gid = f"{cap}#{g.id}"
-            self.node(gid, "requirement-group")
-            self.fact("group_id", gid, cap, int(g.id[1:]))
+            if not spec_read_ungrouped.alone(g):     # else the requirement itself, a member of itself (i1759)
+                self.node(gid, "requirement-group")
+                self.fact("group_id", gid, cap, int(g.id[1:]))
             self.fact("in", gid, cap)
             self.groups[gid] = g
             for job in g.serves:    # decision 0140 (b641): a job a group serves is one this context has
@@ -251,10 +253,14 @@ class SpecReading:
         return entry["derived"]
 
     def codified_scenario(self, cap, key, title, tags, s):
-        """generates(G, S) for each @g<n> tag naming a group of the capability, derives(D, S) for each tag that is the
-        name of a derived requirement D whose scenario the capability's feature holds."""
+        """generates(G, S) for each @g<n> tag naming a group of the capability and each @r<n> tag naming a requirement
+        no group has (i1759), derives(D, S) for each tag that is the name of a derived requirement D whose scenario the
+        capability's feature holds."""
         self.unmentioned.add(s)
         for tag in tags:
+            if f"{cap}#{tag[1:]}" in self.groups and tag.startswith("@r"):
+                self.fact("generates", f"{cap}#{tag[1:]}", s)
+                continue
             m = re.fullmatch(r"@(g\d+)", tag)
             if not m:
                 if "/" in tag and tag[1:] in self.derived_names(cap):
