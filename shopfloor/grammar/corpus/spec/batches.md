@@ -46,7 +46,7 @@ shall [x8: service the batches service (constant)]
     status(x4) = `needs-input`
     of(x5, x4)
     of(x6, x3)
-    break(subject: x5, in: x6)
+    break#2(subject: x5, in: x6)
   when [x7: session]
     request(e1, batches.finish, subject: x7, object: x3)
   response
@@ -113,7 +113,7 @@ shall [x10: service the batches service (constant)]
     of(x5, x4)
     of(x7, x4)
     of(x8, x3)
-    break(subject: x7, in: x8)
+    break#2(subject: x7, in: x8)
   when [x9: session]
     request(e1, batches.finish, subject: x9, object: x3)
   response
@@ -149,7 +149,7 @@ shall [x10: service the batches service (constant)]
     of(x1, x2)
     status(x1) = `running`
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     of(x5, x3)
     not [x6: requirement id]
       in(x6, x5)
@@ -853,7 +853,7 @@ shall [x9: service the batches service (constant)]
     in(x7, x8)
     touch(subject: x7, object: x6)
     not
-      break(subject: x5, in: x8)
+      break#2(subject: x5, in: x8)
   when
     request(e1, batches.finish, subject: x1, object: x3)
   response
@@ -910,7 +910,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     not
       succeed(subject: x3, in: x6)
     not
-      break(subject: x3, in: x6)
+      break#2(subject: x3, in: x6)
   when
     request(e1, batches.open, subject: x8, object: x7)
   response
@@ -995,7 +995,7 @@ shall [x11: service the batches service (constant)]
     not [x7: settings file, x8: layout rule]
       in(x8, x7)
     not [x9: scenario]
-      break(subject: x9, in: x4)
+      break#2(subject: x9, in: x4)
   when [x10: session]
     request(e1, batches.finish, subject: x10, object: x1)
   response
@@ -1193,7 +1193,7 @@ shall [x6: service the batches service (constant), x7: request "the request the 
     status(x1) = `running`
     in(x3, x2)
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
   if [x5: session]
     request(e1, batches.finish, subject: x5, object: x1)
   response
@@ -1376,7 +1376,7 @@ shall [x8: service the batches service (constant)]
     of(x6, x1)
     touch(subject: x4, object: x6)
     not
-      break(subject: x3, in: x5)
+      break#2(subject: x3, in: x5)
   when [x7: session]
     request(e1, batches.finish, subject: x7, object: x1)
   response
@@ -1865,7 +1865,7 @@ shall [x7: service the batches service (constant), x8: request "the request the 
     status(x3) = `done`
     of(x4, x2)
     of(x5, x3)
-    break(subject: x4, in: x5)
+    break#2(subject: x4, in: x5)
   if [x6: session]
     request(e1, batches.finish, subject: x6, object: x3)
     param(e1, batch, x1)
@@ -2033,7 +2033,7 @@ shall [x5: service the batches service (constant), x7: agent the driver (constan
     in(x2, x3)
     of(x1, x2)
     of(x4, x3)
-    break(subject: x1, in: x4)
+    break#2(subject: x1, in: x4)
   if [x6: request]
     request(x6, batches.submit, object: x3)
     refuse(e1, subject: x5, object: x6)
@@ -2350,7 +2350,7 @@ shall [x7: service the batches service (constant), x9: agent the driver (constan
         of(x4, x1)
     of(x5, x2)
     of(x6, x1)
-    break(subject: x5, in: x6)
+    break#2(subject: x5, in: x6)
   if [x8: request]
     request(x8, batches.finish, object: x1)
     refuse(e1, subject: x7, object: x8)
@@ -2502,7 +2502,7 @@ shall [x7: service the batches service (constant), x8: request "the request the 
     status(x3) = `running`
     of(x4, x1)
     of(x5, x3)
-    break(subject: x4, in: x5)
+    break#2(subject: x4, in: x5)
   if [x6: session]
     request(e1, batches.finish, subject: x6, object: x3)
     param(e1, batch, x2)
@@ -2548,11 +2548,11 @@ shall [x7: service the batches service (constant)]
       scope
         of(x2, x1)
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     not [x5: scenario, x6: item]
       in(x6, x1)
       of(x5, x6)
-      break(subject: x5, in: x4)
+      break#2(subject: x5, in: x4)
   if [x8: request]
     request(x8, batches.submit, object: x1)
     refuse(e1, subject: x7, object: x8)
@@ -3421,7 +3421,7 @@ shall [x14: service the batches service (constant)]
     in(x11, x10)
     in(x10, x5)
     not [x12: scenario]
-      break(subject: x12, in: x5)
+      break#2(subject: x12, in: x5)
   when [x13: session]
     request(e1, batches.finish, subject: x13, object: x3)
     param(e1, batch, x2)
@@ -3442,7 +3442,7 @@ shall [x13: service the batches service (constant), x14: request "the request th
     status(x3) = `running`
     in(x4, x1)
     of(x5, x3)
-    break(subject: x4, in: x5)
+    break#2(subject: x4, in: x5)
     in(x6, x5)
     touch(subject: x6, object: x7)
     of(x8, x9)
@@ -3669,16 +3669,16 @@ shall [x10: service the batches service (constant), x12: agent the driver (const
       scope
         of(x2, x1)
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     not [x5: scenario, x6: item]
       in(x6, x1)
       of(x5, x6)
-      break(subject: x5, in: x4)
+      break#2(subject: x5, in: x4)
     in(x7, x1)
     status(x7) = `in-batch`
     of(x8, x7)
     of(x9, x8)
-    break(subject: x3, in: x9)
+    break#2(subject: x3, in: x9)
   if [x11: request]
     request(x11, batches.submit, object: x1)
     refuse(e1, subject: x10, object: x11)
@@ -3692,7 +3692,7 @@ shall [x10: service the batches service (constant), x12: agent the driver (const
     param(e2, batch brief, x14)
     not [x15: task, x16: workspace]
       not
-        break(subject: x3, in: x16)
+        break#2(subject: x3, in: x16)
       of(x16, x15)
       request(e3, implementers.repair, subject: x12, object: x15)
 ```
@@ -3708,15 +3708,15 @@ shall [x12: service the batches service (constant), x15: agent the driver (const
       scope
         of(x2, x1)
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     not [x5: scenario, x6: item]
       in(x6, x1)
       of(x5, x6)
-      break(subject: x5, in: x4)
+      break#2(subject: x5, in: x4)
     not [x7: workspace, x8: task]
       of(x8, x1)
       of(x7, x8)
-      break(subject: x3, in: x7)
+      break#2(subject: x3, in: x7)
     in(x9, x1)
     status(x9) = `in-batch`
     of(x10, x9)
@@ -3806,7 +3806,7 @@ shall [x9: service the batches service (constant), x10: request "the request the
     in(x4, x5)
     touch(subject: x4, object: x6)
     read#2(subject: x7, object: x6)
-    break(subject: x7)
+    break#2(subject: x7)
   if [x8: session]
     request(e1, batches.finish, subject: x8, object: x3)
     param(e1, batch, x2)
@@ -3831,7 +3831,7 @@ shall [x8: service the batches service (constant), x10: agent the driver (consta
     in(x4, x5)
     touch(subject: x4, object: x6)
     read#2(subject: x7, object: x6)
-    break(subject: x7)
+    break#2(subject: x7)
   if [x9: request]
     request(x9, batches.finish, object: x1)
     refuse(e1, subject: x8, object: x9)
@@ -4555,7 +4555,7 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     of(x4, x2)
     touch(subject: x4, object: x5)
     read#2(subject: x6, object: x5)
-    break(subject: x6)
+    break#2(subject: x6)
   if [x7: session]
     request(e1, batches.finish, subject: x7, object: x3)
     param(e1, batch, x2)
@@ -4581,7 +4581,7 @@ shall [x9: service the batches service (constant), x10: request "the request the
       in(x6, x3)
     touch(subject: x4, object: x6)
     read#2(subject: x7, object: x6)
-    break(subject: x7)
+    break#2(subject: x7)
   if [x8: session]
     request(e1, batches.finish, subject: x8, object: x1)
   response
@@ -4611,7 +4611,7 @@ shall [x7: size limit `300` (parameter), x12: service the batches service (const
     in(x9, x8)
     in(x8, x5)
     of(x10, x1)
-    break(subject: x10, in: x5)
+    break#2(subject: x10, in: x5)
   if [x11: session]
     request(e1, batches.finish, subject: x11, object: x3)
     param(e1, batch, x2)
@@ -4646,7 +4646,7 @@ shall [x14: service the batches service (constant), x15: request "the request th
     in(x11, x10)
     in(x10, x9)
     read#2(subject: x12, object: x6)
-    break(subject: x12)
+    break#2(subject: x12)
   if [x13: session]
     request(e1, batches.finish, subject: x13, object: x3)
     param(e1, batch, x2)
@@ -4807,4 +4807,46 @@ shall [x7: rule `v_s3` (parameter), x9: service the batches service (constant), 
     name(e3, subject: x9, object: x6)
     name(e4, subject: x9, object: x7)
     name(e5, subject: x9, object: x11)
+```
+
+## r521
+From: i1768 r521.
+
+```reading
+While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.
+shall [x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x8: reason `audit check breaking` (parameter)]
+  while [x1: task, x2: item, x3: audit check, x4: workspace]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x1)
+    break(subject: x3, in: x4)
+  if [x5: session]
+    request(e1, batches.finish, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    name(e4, subject: x6, object: x8)
+```
+
+## r522
+From: i1768 r522.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `audit check breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "audit check breaking")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
 ```

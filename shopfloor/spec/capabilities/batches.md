@@ -748,3 +748,10 @@ graph: batches.run
 ### [g520] A task is not finished while its workspace holds its own item's requirement with no scenario, naming the requirement and v_s3
 - [r520] While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and the item holds the requirement, if a session finishes the task, then the batches service shall refuse the request and name the requirement, `v_s3` and the `specification violating a rule` reason.
 
+### [g521] A task whose audit check breaks in its workspace is not finished, naming the audit check and the audit check breaking reason
+- [r521] While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.
+
+### [g522] A task whose finish is refused for an audit check breaking, at most twice in a row, is repaired with its refused finishes and the batch brief
+graph: batches.run
+- [r522] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `audit check breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+

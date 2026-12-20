@@ -3777,3 +3777,34 @@ Feature: Batches
     And the batches service names the requirement r1
     And the batches service names `v_s3`
     And the batches service names `specification violating a rule`
+
+  @g521 @r521
+  Scenario: A task whose audit check breaks in its workspace is not finished, naming the audit check and the audit check breaking reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And an audit check a1
+    And the audit check a1 breaks in the workspace w1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the audit check a1
+    And the batches service names `audit check breaking`
+
+  @g522 @r522
+  Scenario: A task whose finish is refused for an audit check breaking, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `audit check breaking` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2

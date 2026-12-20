@@ -372,9 +372,9 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
       scope
         status(x2) = `done`
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     every [x5: scenario]
-      break(subject: x5, in: x4)
+      break#2(subject: x5, in: x4)
       scope
         succeed alone(subject: x5, in: x4)
   when
@@ -492,7 +492,7 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
       scope
         status(x2) = `done`
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     not
       succeed alone(subject: x3, in: x4)
   if
@@ -524,9 +524,9 @@ shall [x7: agent the person (constant), x8: service the batches service (constan
     of(x3, x1)
     parallelism(x3) = `parallel`
     of(x5, x1)
-    break(subject: x4, in: x5)
+    break#2(subject: x4, in: x5)
     every [x6: scenario]
-      break(subject: x6, in: x5)
+      break#2(subject: x6, in: x5)
       scope
         succeed alone(subject: x6, in: x5)
   when
@@ -556,7 +556,7 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
     of(x3, x1)
     parallelism(x3) = `parallel`
     of(x5, x1)
-    break(subject: x4, in: x5)
+    break#2(subject: x4, in: x5)
     break alone(subject: x4, in: x5)
   if
     request(e1, batches.submit, subject: x6, object: x1)
@@ -585,7 +585,7 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
       scope
         status(x2) = `done`
     of(x4, x1)
-    break(subject: x3, in: x4)
+    break#2(subject: x3, in: x4)
     not
       succeed alone(subject: x3, in: x4)
     not
