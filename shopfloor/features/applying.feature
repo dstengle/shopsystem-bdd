@@ -675,3 +675,32 @@ Feature: Applying
     When the batches service applies the item i1 to the specification s1
     Then the specification service keeps the aggregate a2
     And the aggregate a2 does not hold the element e1
+
+  @g80 @r80
+  Scenario: An item applied whose model line adds a value to a model attribute keeps one member line of the attribute with every value
+    Given a model attribute m1
+    And this domain model holds the model attribute m1
+    And a member line m3
+    And the member line m3 has the model attribute m1
+    And a model line m2
+    And the model line m2 holds the member line m3
+    And an item i1
+    And the item i1 holds the model line m2
+    And a model value m4
+    And the member line m3 holds the model value m4
+    And a specification s1
+    And a member line m5
+    And the member line m5 does not have the model attribute m1
+    And a model value m6
+    And the model attribute m1 has the model value m6
+    And a model value m7
+    And the model attribute m1 has the model value m7
+    And a model value m8
+    And the model attribute m1 does not have the model value m8
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service does not keep the member line m5
+    And the specification service keeps the model value m6
+    And the specification service keeps the model value m7
+    And the specification service does not keep the model value m8
+    And the model attribute m1 has the model value m4
+    And the specification service keeps the model attribute m1

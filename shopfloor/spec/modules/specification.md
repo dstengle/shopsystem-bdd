@@ -521,6 +521,8 @@ object lifecycle
 object transition
 
 object member line kind of text
+  relations: has → model attribute (many)
+  relations: holds → model value (many)
 
 object event kind of element
 
@@ -1102,4 +1104,9 @@ object intransitive verb kind of element
 object requirement title kind of text
 
 object group tag kind of text
+
+object model attribute kind of element
+  relations: has → model value (many)
+
+object model value kind of element
 ```
