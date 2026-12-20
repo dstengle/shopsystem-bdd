@@ -1342,3 +1342,49 @@ shall [x1: plugin "the plugin the request is made with" (indexical), x2: reposit
       release(x7) = `0.85.0`
       return(e3, subject: x5, object: x7)
 ```
+
+## r82
+From: i1771 r82.
+
+```reading
+While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the test module and keep the test module that holds the requirement id of the requirement.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x9: agent the person (constant), x10: service the upgrades service (constant)]
+  while [x3: test module, x4: capability, x5: feature, x6: requirement group, x7: group id, x8: requirement]
+    cmp(release(x1), before, release(x2))
+    of(x5, x4)
+    bind#2(subject: x3, object: x5)
+    of(x6, x4)
+    of(x7, x6)
+    in(x7, x3)
+    of(x8, x6)
+  when
+    request(e1, upgrades.upgrade, subject: x9, object: x1)
+  response [x11: requirement id]
+    change(e2, subject: x10, object: x3)
+    of(x11, x8)
+    in(x11, x3)
+    keep(e3, subject: x10, object: x3)
+```
+
+## r83
+From: i1771 r83.
+
+```reading
+While the release of this repository is before the release of the plugin and a test module holds a group id and no requirement group of a capability that has a feature that the test module binds has the group id, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the test module.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x8: agent the person (constant), x9: service the upgrades service (constant)]
+  while [x3: test module, x4: group id]
+    cmp(release(x1), before, release(x2))
+    in(x4, x3)
+    not [x5: requirement group, x6: capability, x7: feature]
+      bind#2(subject: x3, object: x7)
+      of(x7, x6)
+      of(x5, x6)
+      of(x4, x5)
+  when
+    request(e1, upgrades.upgrade, subject: x8, object: x1)
+  response
+    name(e2, subject: x9, object: x3)
+    name(e3, subject: x9, object: x4)
+    not
+      change(e4, subject: x9, object: x3)
+```
