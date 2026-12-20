@@ -313,3 +313,35 @@ shall [x1: agent the person (constant), x4: service the specification service (c
     use(subject: x5, object: x6)
     return(e2, subject: x4, object: x5)
 ```
+
+## r24
+From: i1756 r24.
+
+```reading
+When the person composes a line form that has a second object slot, the specification service shall return a requirement that has a recipient.
+shall [x1: agent the person (constant), x4: service the specification service (constant)]
+  when [x2: line form, x3: second object slot]
+    of(x3, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x5: requirement, x6: recipient]
+    of(x6, x5)
+    return(e2, subject: x4, object: x5)
+```
+
+## r25
+From: i1756 r25.
+
+```reading
+While a form slot of a line form holds a model operation, when the person lists the form slots of the line form, the specification service shall return every recipient that the model operation admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: form slot, x2: line form, x3: model operation]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response
+    every [x6: recipient]
+      admit#2(subject: x3, object: x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```

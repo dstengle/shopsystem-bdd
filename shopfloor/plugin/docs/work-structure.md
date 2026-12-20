@@ -635,6 +635,7 @@ stateDiagram-v2
 | search result | A link on the page of a search that the person follows to open an artifact that the search phrase matches. |
 | search text | The text `features list` is given with its `--title` option, which the scenario titles it prints contain. |
 | second act slot | The form slot of a line form that gives a second act of its response, joined to the first by and: its verb and its object. |
+| second object slot | The form slot of a line form that gives the thing the verb of its trigger or of its response takes after a fixed word of the verb's frame, the trigger second object or the response second object, offered only for a verb whose frame takes one. |
 | section | A part of a file under a `##` heading. |
 | sense | One entry of a term that has several entries, with its frames. |
 | service |  |
