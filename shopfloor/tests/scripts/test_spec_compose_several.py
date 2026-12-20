@@ -6,7 +6,10 @@ import pytest
 import spec_compose
 from plumbing.shop_refused import Refused
 from test_spec_compose import NO_ACT, REFUSES, SHOWN, composed, refused, root, wide  # noqa: F401
-from test_spec_compose_slots import listed, test_a_slot_is_listed_with_what_its_refusal_names
+from test_spec_compose_slots import (
+    listed,
+    test_a_slot_is_listed_with_what_its_refusal_names,
+)
 
 ASKED = "When the person shows a roadmap %s, the epics service shall return %s."
 PARAMETERS = ["draft", "heading", "note", "size"]

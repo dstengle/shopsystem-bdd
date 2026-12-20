@@ -20,7 +20,18 @@ import spec_lf
 import spec_rgl
 from plumbing.shop_refused import Refused
 from spec_compose_facts import ANY, REASON, REQUEST
-from spec_compose_form import CONDITION, NEGATION, NOT, REFUSAL, RESPONSE, SECOND, SETTING, SLOTS, read, refuse
+from spec_compose_form import (
+    CONDITION,
+    NEGATION,
+    NOT,
+    REFUSAL,
+    RESPONSE,
+    SECOND,
+    SETTING,
+    SLOTS,
+    read,
+    refuse,
+)
 from spec_compose_request import Request
 
 __all__ = ["ANY", "SLOTS", "Builder", "Composed", "compose", "read"]
