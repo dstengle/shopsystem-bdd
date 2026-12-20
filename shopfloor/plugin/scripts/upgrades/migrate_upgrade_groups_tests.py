@@ -1,7 +1,7 @@
-"""The test modules of the 0.85.0 upgrade step "requirement groups" (i1771, upgrades r82, r83): once the step writes
-each group of a capability as its requirement, a feature generated again tags each scenario with its requirement's id
-alone, so each group id a test module names, a quoted key `"g<n>"` and a tag `@g<n>`, is written as the id of the
-group's one requirement.
+"""The test modules of the 0.85.0 upgrade step "requirement groups" (i1771, upgrades r82, r83, r85, r86): once the
+step writes each group of a capability as its requirement, a feature generated again tags each scenario with its
+requirement's id alone, so each group id a test module names, a quoted key `"g<n>"` and a tag `@g<n>`, is written as
+the id of the group's one requirement.
 
 A Python file under the context's tests folder binds a capability's feature when its name is the capability's handler
 files' (`<capability>_handlers*.py`, a hyphen written `_`) or its text names the feature (`<capability>.feature`). A
@@ -49,8 +49,9 @@ def noted(name, rel, why, whole):
 
 
 def rewritten(root, live, left, name):
-    """({path from the context folder: new text} of the test modules, [the note of each group id left]): `live`, {capability: {group id: its
-    requirements' ids}}; `left`, the capabilities left in groups; `name`, the step's, each note's head."""
+    """({path from the context folder: new text} of the test modules, [the note of each group id left]): `live`,
+    {capability: {group id: its requirements' ids}}; `left`, the capabilities left in groups, for any cause (r85);
+    `name`, the step's, each note's head."""
     lay, kept, texts, notes = layout.located(root), groups(root, left), {}, []
     capabilities = set(live) | set(left)
     for path in sorted(lay.tests.rglob("*.py")) if lay.tests.is_dir() else []:
