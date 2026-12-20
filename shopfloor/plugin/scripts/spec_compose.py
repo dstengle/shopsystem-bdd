@@ -20,8 +20,8 @@ import spec_language
 import spec_lf
 import spec_rgl
 from plumbing.shop_refused import Refused
-from spec_compose_facts import ANY, REASON, REQUEST
 from spec_compose_condition import Condition
+from spec_compose_facts import ANY, REASON, REQUEST
 from spec_compose_form import (
     NEGATION,
     NOT,

@@ -52,8 +52,8 @@ def holding(tmp_path_factory):
     ({**STALLS, **NOT}, "While an item does not stall, " + TAIL + "the item."),
     ({**IDEA, **NOT}, "While the status of an item is not `idea`, " + TAIL + "the item."),
     ({**IN, "condition_owner": "roadmap", "response_object": "epic"},
-     "While the item of a roadmap is in an epic, when the person shows the roadmap, the epics service shall return the "
-     "epic."),
+     ("While the item of a roadmap is in an epic, when the person shows the roadmap, the epics service shall return the "
+      "epic.")),
     ({**IDEA, **second(IN)}, "While the status of an item is `idea` and the item is in an epic, " + TAIL + "the item."),
     ({**IN, **second({**IDEA, **NOT})},
      "While an item is in an epic and the status of the item is not `idea`, " + TAIL + "the item."),
