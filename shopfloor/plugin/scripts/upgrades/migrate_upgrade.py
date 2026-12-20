@@ -31,7 +31,6 @@ from upgrades import (
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
     migrate_upgrade_values,
-    migrate_withheld,
 )
 
 SCRIPTS = plugin_home.SCRIPTS
@@ -78,7 +77,7 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
           % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder),
          *migrate_upgrade_adapters.STEPS,
          ("0.53.0", migrate_upgrade_gates.NAME, migrate_upgrade_gates.WHAT, migrate_upgrade_gates),
-         ("0.85.0", migrate_upgrade_groups.NAME, migrate_upgrade_groups.WHAT, migrate_upgrade_groups)]
+         ("0.86.0", migrate_upgrade_groups.NAME, migrate_upgrade_groups.WHAT, migrate_upgrade_groups)]
 
 
 def number(version):
@@ -112,11 +111,11 @@ def refusal(held, root):
     return "%s holds no version: %s" % (path, held)
 
 
-def pending(root, query=False):
-    """The steps above the repository's version and not above the plugin's, oldest first (r20), none withheld (r80, r81)."""
+def pending(root):
+    """The steps above the repository's version and not above the plugin's, oldest first (r20): "requirement groups"
+    keyed 0.86.0, so no 0.85.x offers or runs it (r80, r81) and a repository of 0.85.x is offered it (r87)."""
     here, there = number(repository_version(root)), number(plugin_version())
-    return [step for step in sorted(STEPS, key=lambda s: number(s[0]))
-            if here < number(step[0]) <= there and not migrate_withheld.held(step[1], there, here, query and root)]
+    return [step for step in sorted(STEPS, key=lambda s: number(s[0])) if here < number(step[0]) <= there]
 
 
 def step_line(step):
@@ -130,7 +129,7 @@ def status(root):
         return 1
     print("the repository's plugin version: %s" % repository_version(root))
     print("the plugin's version: %s" % plugin_version())
-    for step in pending(root, query=True):
+    for step in pending(root):
         print("pending upgrade step " + step_line(step))
     return 0
 
@@ -147,7 +146,7 @@ def session_text(root):
     if number(here) > number(there):
         return ("This repository is on plugin version %s, above the plugin's %s: tell the person to update the plugin.\n"
                 % (here, there))
-    steps = pending(root, query=True)     # told what a query returns (r66)
+    steps = pending(root)     # told what a query returns (r66)
     if not steps:
         return ""
     return migrate_upgrade_notice.offer(here, there, [step_line(s) for s in steps], SCRIPTS / "shop")

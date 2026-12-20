@@ -1,0 +1,1 @@
+- The requirement groups upgrade step is keyed 0.86.0, not 0.85.0: `shop migrate status` and `shop migrate upgrade` offer and run it on a plugin of 0.86.0 or later in a repository that recorded 0.85.0, 0.85.1 or 0.85.2, and no 0.85.x plugin offers or runs it; the window that withheld it on 0.85.x is gone (i1774).

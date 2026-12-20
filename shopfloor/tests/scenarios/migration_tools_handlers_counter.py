@@ -55,6 +55,18 @@ def given_release(step):
     return False
 
 
+@local("ThenK_A")
+def returned_release(step):
+    """`the release of the upgrade step u1 is X` after a query: a pending upgrade step of release X is printed, the
+    step the query returns (upgrades#r87)."""
+    if not (M.migration(step) and step.text.startswith("the release of the upgrade step ")):
+        return False
+    out = step.context["done"].stdout
+    release = M.bare(step.values[0])
+    assert re.search(r"^pending upgrade step %s \"" % re.escape(release), out, re.M), (release, out)
+    return None
+
+
 def unchanged(step, name):
     """`migrate` does not rewrite the counter-example's file: it is there, byte for byte as the Given wrote it."""
     rel = counter(step).get(name)
@@ -69,8 +81,8 @@ def step_not_printed(step, name):
     from upgrades import migrate_upgrade
     release = step.context.get("releases", {}).get(name)
     titles = [title for r, title, *_ in migrate_upgrade.STEPS if r == release]
-    assert titles, "no upgrade step of release %s" % release
     out = step.context["done"].stdout
+    assert not re.search(r"^pending upgrade step %s \"" % re.escape(release), out, re.M), (release, out)
     assert not [t for t in titles if t in out], (titles, out)
 
 
