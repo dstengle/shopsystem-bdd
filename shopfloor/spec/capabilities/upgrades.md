@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62, g78, r78, g79, r79]
-unbuilt: []
+unbuilt: [r87]
 ---
 
 # Upgrades
@@ -1153,6 +1153,9 @@ the tracked file `spec/capabilities/notes.md` holds:
 
 ### [g86] An upgrade leaves a test module unchanged that holds the group id of a group with several requirements
 - [r86] While the release of this repository is before the release of the plugin and a test module binds the feature of a capability and the test module holds the group id of a requirement group of the capability and the requirement group has at least two requirements, when the person upgrades this repository, the upgrades service shall name the test module and the group id and not change the group id.
+
+### [g87] A query on a plugin of 0.86.0 or later offers a repository of 0.85.x the requirement groups upgrade step, keyed 0.86.0
+- [r87] While the release of the plugin is not before `0.86.0` and the release of this repository is not before `0.85.0` and the release of this repository is before `0.86.0` and a requirement group of a capability has a requirement, when the person queries this repository, the upgrades service shall return the release of this repository and an upgrade step whose release is `0.86.0`.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.

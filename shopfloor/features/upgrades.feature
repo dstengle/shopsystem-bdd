@@ -1118,7 +1118,7 @@ Feature: Upgrades
       - cart: the goods a shopper picks.
       """
     And the release of this repository is `0.34.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a term t1
     And the term t1 violates `v_t13`
     And a term t2
@@ -1199,7 +1199,7 @@ Feature: Upgrades
       # Checkout
       """
     And the release of this repository is `0.45.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a model file m1
     And the model file m1 does not conform to the model form
     And a model file m2
@@ -1267,7 +1267,7 @@ Feature: Upgrades
       ## Behaviour
       """
     And the release of this repository is `0.45.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a capability c1
     And the capability c1 has no requirement
     When the person upgrades this repository
@@ -1296,7 +1296,7 @@ Feature: Upgrades
             - run: shop spec check && echo checked
       """
     And the release of this repository is `0.52.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a status gate s1
     And a tracked file t1
     And the tracked file t1 holds the status gate s1
@@ -1361,7 +1361,7 @@ Feature: Upgrades
       # Checkout
       """
     And the release of this repository is `0.46.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a design-decision d1
     And the design-decision d1 does not conform to the kind form
     And a design-decision d2
@@ -1428,7 +1428,7 @@ Feature: Upgrades
       # The cart
       """
     And the release of this repository is `0.46.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a model file m1
     And an old modules folder o1
     And the old modules folder o1 holds the model file m1
@@ -1464,7 +1464,7 @@ Feature: Upgrades
     And the tracked file `README.md` holds "The cart is kept in spec/model/cart.md."
     And the tracked file `CHANGELOG.md` holds "0.46.0 keeps the cart in spec/model/cart.md."
     And the release of this repository is `0.46.1`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a model file m1
     And an old modules folder o1
     And the old modules folder o1 holds the model file m1
@@ -1520,7 +1520,7 @@ Feature: Upgrades
       # Stock
       """
     And the release of this repository is `0.47.0`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a capability c1
     And the capability c1 does not conform to the kind form
     And an adapter spec a1
@@ -1567,7 +1567,7 @@ Feature: Upgrades
       # Stock
       """
     And the release of this repository is `0.47.0`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a capability c1
     And the capability c1 does not conform to the capability form
     And an adapter spec a1
@@ -1610,7 +1610,7 @@ Feature: Upgrades
       # The stock
       """
     And the release of this repository is `0.47.0`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And a model file m1
     And an old modules folder o1
     And the old modules folder o1 holds the model file m1
@@ -1768,7 +1768,7 @@ Feature: Upgrades
   @g70 @r70
   Scenario: An upgrade from 0.45.0 or later keeps an old program name of an instructions file
     Given the release of this repository is `0.45.0`
-    And the release of this plugin is `0.99.0`
+    And the release of this plugin is `0.86.0`
     And an instructions file i1
     And this repository has the instructions file i1
     And an old program name o1
@@ -2006,3 +2006,17 @@ Feature: Upgrades
     Then the upgrades service names the test module t1
     And the upgrades service names the group id g1
     And the upgrades service does not change the group id g1
+
+  @g87 @r87
+  Scenario: A query on a plugin of 0.86.0 or later offers a repository of 0.85.x the requirement groups upgrade step, keyed 0.86.0
+    Given the release of this plugin is `0.86.0`
+    And the release of this repository is `0.85.0`
+    And a requirement group r1
+    And a capability c1
+    And the capability c1 has the requirement group r1
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person queries this repository
+    Then the upgrades service returns the release of this repository
+    And the upgrades service returns the upgrade step u1
+    And the release of the upgrade step u1 is `0.86.0`

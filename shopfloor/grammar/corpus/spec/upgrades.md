@@ -1441,3 +1441,26 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     not
       change(e4, subject: x10, object: x7)
 ```
+
+## r87
+From: i1774 r87.
+
+```reading
+While the release of the plugin is not before `0.86.0` and the release of this repository is not before `0.85.0` and the release of this repository is before `0.86.0` and a requirement group of a capability has a requirement, when the person queries this repository, the upgrades service shall return the release of this repository and an upgrade step whose release is `0.86.0`.
+shall [x1: plugin "the plugin the request is made with" (indexical), x2: repository "the repository the request is made in" (indexical), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: requirement group, x4: capability, x5: requirement]
+    not
+      cmp(release(x1)) before `0.86.0`
+    not
+      cmp(release(x2)) before `0.85.0`
+    cmp(release(x2)) before `0.86.0`
+    of(x3, x4)
+    of(x5, x3)
+  when
+    request(e1, upgrades.query, subject: x6, object: x2)
+  response [x8: release, x9: upgrade step]
+    release(x2) = x8
+    return(e2, subject: x7, object: x8)
+    release(x9) = `0.86.0`
+    return(e3, subject: x7, object: x9)
+```
