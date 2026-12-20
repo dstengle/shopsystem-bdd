@@ -3506,28 +3506,6 @@ Feature: Batches
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
 
-  @g505 @r505
-  Scenario: A finish whose workspace specification holds a violation is refused, naming the rule, the violation detail and the specification violating a rule reason
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a specification s1
-    And the workspace w1 has the specification s1
-    And a violation v1
-    And a rule r1
-    And the rule r1 has the violation v1
-    And the specification s1 holds the violation v1
-    And a session s2
-    When the session s2 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the rule r1
-    And the batches service names the violation detail v2
-    And the violation v1 has the violation detail v2
-    And the batches service names `specification violating a rule`
-
   @g506 @r506
   Scenario: A batch opened with an item that holds a model line lays a work structure page that does not differ from the work structure
     Given an item i1
@@ -3775,4 +3753,27 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names the requirement group r1
     And the batches service names `v_s3`
+    And the batches service names `specification violating a rule`
+
+  @g518 @r518
+  Scenario: A finish whose workspace specification holds a violation other than v_s3 of a group another item of the batch holds is refused, naming the rule, the violation detail and the specification violating a rule reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a specification s1
+    And the workspace w1 has the specification s1
+    And a violation v1
+    And a rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
+    And the cause of the violation v1 is not `group of another item`
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the rule r1
+    And the batches service names the violation detail v2
+    And the violation v1 has the violation detail v2
     And the batches service names `specification violating a rule`

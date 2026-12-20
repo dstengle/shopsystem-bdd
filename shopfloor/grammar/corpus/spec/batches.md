@@ -4495,11 +4495,11 @@ shall [x4: service the batches service (constant), x6: agent the driver (constan
     param(e2, batch brief, x8)
 ```
 
-## r505
-Retires: r500. From: i1709 r505.
+## r518
+Retires: r505. From: i1758 r518.
 
 ```reading
-While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
+While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `group of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
 shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `specification violating a rule` (parameter)]
   while [x1: task, x2: item, x3: workspace, x4: specification, x5: violation, x6: rule]
     of(x1, x2)
@@ -4508,6 +4508,8 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     of(x4, x3)
     of(x5, x6)
     in(x5, x4)
+    not
+      cause(x5) = `group of another item`
   if [x7: session]
     request(e1, batches.finish, subject: x7, object: x1)
   response [x10: violation detail]
