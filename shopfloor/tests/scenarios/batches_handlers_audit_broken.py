@@ -64,7 +64,7 @@ def given_breaks(step):
     handler file that fails to import."""
     if not mine(step):
         return False
-    assert [kind for kind, _ in F.parts(step)][0] == "audit check", step.text
+    assert next(kind for kind, _ in F.parts(step)) == "audit check", step.text
     step.context["audit breaks"] = True
 
 
