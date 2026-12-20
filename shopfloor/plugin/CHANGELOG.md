@@ -70,6 +70,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop migrate status` no longer shows the 0.85.0 upgrade step "requirement groups" as pending, and `shop migrate upgrade` no longer runs it, on a plugin from 0.85.1 to the next minor release: the step dropped the `@g<n>` tags a context's scenario handlers dispatch on, so every scenario of a context it upgraded failed. An upgrade from 0.84 records the plugin's version alone and leaves each requirement group as it is; the Upgrading page says what to do if 0.85.0 already ran the step (upgrades r78, r79, i1770).
+
 ## 0.85.0: line forms that say every construct the trial needed, and requirements that stand without groups
 
 - A line form (`shop spec compose`, `shop spec slots`, `shop work line`) says several things: `response object`, `second object` and `refusal object` take a JSON list ("return an epic and the item of the epic", a list in the owner slot giving each thing's owner), `second parameter`, `third parameter` and `fourth parameter`, each with its value and owner, give a request more parameters, and `missing parameter`, one or a list, gives those it is made without ("without a title").

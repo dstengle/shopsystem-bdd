@@ -148,6 +148,9 @@ def test_the_reworded_notes_cli_passes_the_checks_after_the_later_steps(tmp_path
     assert refused.gave("refused") and "spec/model/" in refused.stderr, refused.stdout + refused.stderr
     done = migrate(reworded)
     assert done.returncode == 0, done.stdout + done.stderr
+    # the requirement groups step leaves each feature to `features generate`, as its note tells a session (i1542 f1)
+    written = shop_run.run("features", "generate", "--root", reworded)
+    assert written.returncode == 0, written.stdout + written.stderr
     check = shop_run.run("spec", "--root", reworded, "check")
     assert check.returncode == 0 and "0 violations, 0 warnings" in check.stdout, check.stdout + check.stderr
     generated = shop_run.run("features", "generate", "--root", reworded, "--check")

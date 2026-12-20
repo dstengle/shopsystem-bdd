@@ -4,7 +4,9 @@ work_queue_world's table taken before migration-tools' own, of those scenarios a
 "requirement groups" (an earlier step would scaffold a capability of today's form again): of r71 the given block's capability; of r72-r76 the capability `GROUPED`, its group the
 scenario's (a job served, an operation joined, a given block), and the item `ITEM`, whose block of the capability holds
 a group with a given block and graph lines of that group and of the capability's; of r77 `UNGROUPED`, as the upgrade
-leaves `GROUPED`. The Thens read each file as the upgrade's one commit left it, whole, and the part a Then says."""
+leaves `GROUPED`. The Thens read each file as the upgrade's one commit left it, whole, and the part a Then says. Of r78
+(i1770) the capability `GROUPED` and the item `ITEM` under a plugin of 0.85.x, whose every step is today's: the step
+withheld, the upgrade records the release alone and leaves the capability `GROUPED`."""
 import re
 import sys
 from pathlib import Path
@@ -15,7 +17,7 @@ from scenarios import migration_tools_handlers as M
 from scenarios.migration_old import CONTEXT
 
 local = M.local
-IDS = {"r%d" % n for n in range(71, 78)}
+IDS = {"r%d" % n for n in range(71, 79)}
 LAYOUT = layout.default()
 CAPABILITY = LAYOUT.capability("notes").as_posix()
 BACKLOG = (LAYOUT.backlog / "i1.md").as_posix()
@@ -118,7 +120,9 @@ def mine(step):
 def runs(step):
     """The scenario's files written before migration-tools' own When runs the upgrade."""
     which = mine(step)
-    if which:
+    if which == "r78":   # the plugin's own steps, the 0.85.0 step among them, withheld by its release
+        M.held(step).update({CAPABILITY: GROUPED, BACKLOG: ITEM})
+    elif which:
         # imported here: the audit loads this file over a base without the step
         from upgrades import migrate_upgrade_groups
         step.context["step of the release"] = migrate_upgrade_groups.NAME
@@ -200,6 +204,7 @@ def then_not(step):
     if which == "r71":
         assert "requirement group" in step.text and "[g" not in whole(step, CAPABILITY), step.text
     else:
+        kept = GROUPED if which == "r78" else UNGROUPED
         assert "the capability" in step.text, step.text
-        assert CAPABILITY not in committed(step) and M.read(step, CAPABILITY) == UNGROUPED, M.read(step, CAPABILITY)
+        assert CAPABILITY not in committed(step) and M.read(step, CAPABILITY) == kept, M.read(step, CAPABILITY)
     return None

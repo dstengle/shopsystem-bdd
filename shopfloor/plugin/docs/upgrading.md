@@ -63,7 +63,7 @@ prints the request that starts the graph runner, and the session follows it.
 
 ## From 0.84 to 0.85
 
-**An upgrade step: requirement groups.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new plugin." Its step 0.85.0 rewrites each capability file, and each item's block of one, from requirement groups to requirements under their own heading, `### [r<n>] <title>`, with the group's serves line, given block and graph line; a group id an item cites becomes the requirement's id. Commit the result; the scenarios generated after it are the same, with the `@g<n>` tag gone.
+**No upgrade step runs (0.85.1).** The upgrade step 0.85.0 "requirement groups" is withheld: from 0.85.1 to the next minor release, `shop migrate status` does not show it as pending and an upgrade does not run it. An upgrade records the plugin's version alone and leaves each capability's requirement groups as they are. The step as 0.85.0 shipped it rewrote each capability file, and each item's block of one, from requirement groups to requirements under their own heading. It also dropped the `@g<n>` tags that a context's scenario handlers dispatch on, so every scenario of a context it upgraded failed. A later release offers it again once it also moves a context's tests from group ids to requirement ids. If 0.85.0 already ran the step on your repository, put the capability files back from the commit before the upgrade (`git revert` the upgrade's commit), and record 0.85.1 with an upgrade.
 
 **Requirements stand without groups (0.85.0).** A capability's requirement may be written under its own heading with its serves line and given block; the grouped form still reads until a later release removes it.
 
