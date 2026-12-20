@@ -19,729 +19,739 @@ when the change is merged.
 
 ## Behaviour
 
-### [r52] A batch abandoned keeps no review folder
-When the person abandons a batch, the batches service shall keep no review folder of the batch.
+### [g52] A batch abandoned keeps no review folder
+- [r52] When the person abandons a batch, the batches service shall keep no review folder of the batch.
 
-### [r56] A batch resumed gives its plan and asks nothing
-While a batch is `building`, when a session resumes the batch, the batches service shall return the batch plan of the batch and not ask a question.
+### [g56] A batch resumed gives its plan and asks nothing
+- [r56] While a batch is `building`, when a session resumes the batch, the batches service shall return the batch plan
+  of the batch and not ask a question.
 
-### [r61] A task finishes while a parked item's scenario breaks
-While an item in a batch is `in-batch` and a task of the item is `running` and the status of an item in the batch is `needs-input` and a scenario of the item breaks in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g61] A task finishes while a parked item's scenario breaks
+- [r61] While an item in a batch is `in-batch` and a task of the item is `running` and the status of an item in the
+  batch is `needs-input` and a scenario of the item breaks in the workspace of the task, when a session finishes the
+  task, the batches service shall set the status of the task to `done`.
 
-### [r62] A task finishes while another item's scenario succeeds
-While an item in a batch is `in-batch` and a task of the item is `running` and another item in the batch is `in-batch` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g62] A task finishes while another item's scenario succeeds
+- [r62] While an item in a batch is `in-batch` and a task of the item is `running` and another item in the batch is
+  `in-batch` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the
+  batches service shall set the status of the task to `done`.
 
-### [r63] A batch monitored gives its items, tasks and their status
-While a batch holds an item and the batch has a task, when the person monitors the batch, the batches service shall return the item, the task and the status of the task.
+### [g63] A batch monitored gives its items, tasks and their status
+- [r63] While a batch holds an item and the batch has a task, when the person monitors the batch, the batches service
+  shall return the item, the task and the status of the task.
 
-### [r70] A task finishes while a parked item's line is out of the batch
-While an item in a batch is `in-batch` and a task of the item is `running` and the status of an item in the batch is `needs-input` and the item has a requirement that is not in the workspace of the batch and a scenario of the item breaks in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g70] A task finishes while a parked item's line is out of the batch
+- [r70] While an item in a batch is `in-batch` and a task of the item is `running` and the status of an item in the
+  batch is `needs-input` and the item has a requirement that is not in the workspace of the batch and a scenario of the
+  item breaks in the workspace of the task, when a session finishes the task, the batches service shall set the status
+  of the task to `done`.
 
-### [r77] A task finishes with its tests run by the workspace's virtual environment
-While a task of an item is `running` and the workspace of the task holds a virtual environment and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g77] A task finishes with its tests run by the workspace's virtual environment
+- [r77] While a task of an item is `running` and the workspace of the task holds a virtual environment and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r78] A task finishes while a scenario its change does not reach breaks
-While a task of an item is `running` and a scenario breaks in the workspace of the task and the scenario has a capability and the item holds no requirement id that is in the capability and no kept change in the workspace of the task touches the feature of the capability, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g78] A task finishes while a scenario its change does not reach breaks
+- [r78] While a task of an item is `running` and a scenario breaks in the workspace of the task and the scenario has a capability and the item holds no requirement id that is in the capability and no kept change in the workspace of the task touches the feature of the capability, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r83] Amending an item that is not in a batch is refused
-While an item is not `in-batch`, if the person amends the item, then the batches service shall refuse the request and name the item.
+### [g83] Amending an item that is not in a batch is refused
+- [r83] While an item is not `in-batch`, if the person amends the item, then the batches service shall refuse the request and name the item.
 
-### [r84] `work settings set` writes a setting in its own table
-When the person configures a setting with a setting value, the batches service shall keep a settings file that holds the setting, keep the settings file that conforms to the delivery settings form and complete the request.
+### [g84] `work settings set` writes a setting in its own table
+- [r84] When the person configures a setting with a setting value, the batches service shall keep a settings file that holds the setting, keep the settings file that conforms to the delivery settings form and complete the request.
 
-### [r85] `work settings set` refuses a setting the plugin does not read
-If the person configures a setting that does not conform to the delivery settings form, then the batches service shall refuse the request and name the setting.
+### [g85] `work settings set` refuses a setting the plugin does not read
+- [r85] If the person configures a setting that does not conform to the delivery settings form, then the batches service shall refuse the request and name the setting.
 
-### [r86] `work settings set` refuses a value of the wrong type
-If the person configures a setting with a setting value that does not conform to the delivery settings form, then the batches service shall refuse the request and name the setting value.
+### [g86] `work settings set` refuses a value of the wrong type
+- [r86] If the person configures a setting with a setting value that does not conform to the delivery settings form, then the batches service shall refuse the request and name the setting value.
 
-### [r96] An in-batch item amended that does not meet the readiness bar is refused and nothing changes
-While an item in a batch is `in-batch` and the item does not meet the readiness bar, if the person amends the item, then the batches service shall refuse the request, name the item and change nothing.
+### [g96] An in-batch item amended that does not meet the readiness bar is refused and nothing changes
+- [r96] While an item in a batch is `in-batch` and the item does not meet the readiness bar, if the person amends the item, then the batches service shall refuse the request, name the item and change nothing.
 
-### [r98] A batch opened keeps a brief that holds each batch rule of the settings file
-While a settings file holds a batch rule, when the person opens a batch, the batches service shall keep a batch brief that holds the batch rule.
+### [g98] A batch opened keeps a brief that holds each batch rule of the settings file
+- [r98] While a settings file holds a batch rule, when the person opens a batch, the batches service shall keep a batch brief that holds the batch rule.
 
-### [r99] A batch opened with no batch rule keeps a brief that holds none
-While no settings file holds a batch rule, when the person opens a batch, the batches service shall keep a batch brief that holds no batch rule.
+### [g99] A batch opened with no batch rule keeps a brief that holds none
+- [r99] While no settings file holds a batch rule, when the person opens a batch, the batches service shall keep a batch brief that holds no batch rule.
 
-### [r102] Every batch summary states its cost and timing
-When the person merges the proposed change of a batch, the batches service shall keep no review folder of the batch and return the batch summary of the batch.
+### [g102] Every batch summary states its cost and timing
+- [r102] When the person merges the proposed change of a batch, the batches service shall keep no review folder of the batch and return the batch summary of the batch.
 
-### [r104] Every batch brief holds the batch summary form
-When the person opens a batch, the batches service shall keep a batch brief that holds a batch summary form and return the batch brief.
+### [g104] Every batch brief holds the batch summary form
+- [r104] When the person opens a batch, the batches service shall keep a batch brief that holds a batch summary form and return the batch brief.
 
-### [r100] Merging a batch's change delivers its items
-While an item in a batch is `in-batch`, when the person merges the proposed change of the batch, the batches service shall deliver the item and set the status of the batch to `merged`.
+### [g100] Merging a batch's change delivers its items
+- [r100] While an item in a batch is `in-batch`, when the person merges the proposed change of the batch, the batches service shall deliver the item and set the status of the batch to `merged`.
 
-### [r110] An item a ready item depends on and that is not ready is not allocated
-While an item is not `ready` or `delivered` and a dependency on the item exists and another item whose status is `ready` has the dependency, when the person opens a batch, the batches service shall not allocate the item.
+### [g110] An item a ready item depends on and that is not ready is not allocated
+- [r110] While an item is not `ready` or `delivered` and a dependency on the item exists and another item whose status is `ready` has the dependency, when the person opens a batch, the batches service shall not allocate the item.
 
-### [r111] An item parked is suspended and the batch goes on
-While an item in a batch is `in-batch`, when a session parks the item, the batches service shall suspend the item with a question and not set the status of the batch to `abandoned`.
+### [g111] An item parked is suspended and the batch goes on
+- [r111] While an item in a batch is `in-batch`, when a session parks the item, the batches service shall suspend the item with a question and not set the status of the batch to `abandoned`.
 
-### [r112] A batch abandoned restores its items
-While a batch is `building`, when the person abandons the batch, the batches service shall set the status of the batch to `abandoned` and restore every item in the batch whose status is `in-batch`.
+### [g112] A batch abandoned restores its items
+- [r112] While a batch is `building`, when the person abandons the batch, the batches service shall set the status of the batch to `abandoned` and restore every item in the batch whose status is `in-batch`.
 
-### [r105] Merging a batch's change resolves the accepted context request of its item
-While an item in a batch is `in-batch` and the item has a request line of a context request and the context request is `accepted`, when the person merges the proposed change of the batch, the batches service shall resolve the context request.
+### [g105] Merging a batch's change resolves the accepted context request of its item
+- [r105] While an item in a batch is `in-batch` and the item has a request line of a context request and the context request is `accepted`, when the person merges the proposed change of the batch, the batches service shall resolve the context request.
 
-### [r125] An item amended with a review finding keeps a change for the finding, which its review accepts
-While an item in a batch is `in-batch` and a review of the batch holds a review finding, when the person amends the item with the review finding, the batches service shall keep a kept change for the review finding.
+### [g125] An item amended with a review finding keeps a change for the finding, which its review accepts
+- [r125] While an item in a batch is `in-batch` and a review of the batch holds a review finding, when the person amends the item with the review finding, the batches service shall keep a kept change for the review finding.
 
-### [r131] A ready item whose change would take the batch past the review limit is not allocated, whether or not it meets the bar
-While an item is `ready` and the item exceeds the review limit, when the person opens a batch, the batches service shall not allocate the item.
+### [g131] A ready item whose change would take the batch past the review limit is not allocated, whether or not it meets the bar
+- [r131] While an item is `ready` and the item exceeds the review limit, when the person opens a batch, the batches service shall not allocate the item.
 
-### [r171] An in-batch item amended with no review finding given keeps a change for the review finding its batch holds open
-While an item in a batch is `in-batch` and a review of the batch holds a review finding, when the person amends the item, the batches service shall keep a kept change for the review finding.
+### [g171] An in-batch item amended with no review finding given keeps a change for the review finding its batch holds open
+- [r171] While an item in a batch is `in-batch` and a review of the batch holds a review finding, when the person amends the item, the batches service shall keep a kept change for the review finding.
 
-### [r173] A batch opened supersedes each accepted decision a laid line's retirement leaves unenforced
-While an item is `ready` and the item meets the readiness bar and the item holds a requirement and the requirement retires the requirement id of a requirement that enforces a design-decision whose status is `accepted`, when the person opens a batch, the batches service shall set the status of the design-decision to `superseded`, keep a design-decision that supersedes the design-decision and name the design-decision.
+### [g173] A batch opened supersedes each accepted decision a laid line's retirement leaves unenforced
+- [r173] While an item is `ready` and the item meets the readiness bar and the item holds a requirement and the requirement retires the requirement id of a requirement that enforces a design-decision whose status is `accepted`, when the person opens a batch, the batches service shall set the status of the design-decision to `superseded`, keep a design-decision that supersedes the design-decision and name the design-decision.
 
-### [r177] A batch opened with two items retiring ids of one decision supersedes it by one decision every retiring line enforces
-While an item is `ready` and the item meets the readiness bar and the item holds a requirement and the requirement retires the requirement id of a requirement that enforces a design-decision whose status is `accepted` and a requirement that enforces the design-decision has a requirement id and another item that meets the readiness bar holds another requirement and the requirement retires the requirement id, when the person opens a batch, the batches service shall keep a design-decision that the requirement enforces.
+### [g177] A batch opened with two items retiring ids of one decision supersedes it by one decision every retiring line enforces
+- [r177] While an item is `ready` and the item meets the readiness bar and the item holds a requirement and the requirement retires the requirement id of a requirement that enforces a design-decision whose status is `accepted` and a requirement that enforces the design-decision has a requirement id and another item that meets the readiness bar holds another requirement and the requirement retires the requirement id, when the person opens a batch, the batches service shall keep a design-decision that the requirement enforces.
 
-### [r187] A ready item that no longer meets the readiness bar at opening is reopened naming each bar check it does not meet
-While an item is `ready` and the item does not meet the readiness bar and the item does not exceed the review limit, when the person opens a batch, the batches service shall reopen the item and name every bar check that the item does not meet.
+### [g187] A ready item that no longer meets the readiness bar at opening is reopened naming each bar check it does not meet
+- [r187] While an item is `ready` and the item does not meet the readiness bar and the item does not exceed the review limit, when the person opens a batch, the batches service shall reopen the item and name every bar check that the item does not meet.
 
-### [r190] An item picked whose requirement id a capability holds keeps its pack term once renumbered
-While an item is `ready` and the item meets the readiness bar and the item holds a term of a pack and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the pack that has the term.
+### [g190] An item picked whose requirement id a capability holds keeps its pack term once renumbered
+- [r190] While an item is `ready` and the item meets the readiness bar and the item holds a term of a pack and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the pack that has the term.
 
-### [r191] An item picked whose requirement id a capability holds keeps its operation table once renumbered
-While an item is `ready` and the item meets the readiness bar and the item holds an operation table and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep an adapter contract that holds the operation table.
+### [g191] An item picked whose requirement id a capability holds keeps its operation table once renumbered
+- [r191] While an item is `ready` and the item meets the readiness bar and the item holds an operation table and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep an adapter contract that holds the operation table.
 
-### [r195] A specification the specification service has applied an item to is validated with the item
-When the specification service completes the request to apply an item to a specification, the batches service shall validate the specification with the item.
+### [g195] A specification the specification service has applied an item to is validated with the item
+- [r195] When the specification service completes the request to apply an item to a specification, the batches service shall validate the specification with the item.
 
-### [r196] An item whose task's specification fails validation is reopened naming the rules it violates
-While the workspace of a task of an item has a specification, when the specification service fails the request to validate the specification, the batches service shall reopen the item and name every rule that a requirement of the item violates.
+### [g196] An item whose task's specification fails validation is reopened naming the rules it violates
+- [r196] While the workspace of a task of an item has a specification, when the specification service fails the request to validate the specification, the batches service shall reopen the item and name every rule that a requirement of the item violates.
 
-### [r197] An item whose task's specification is validated is kept in a change that cites it
-While the workspace of a task of an item has a specification, when the specification service completes the request to validate the specification, the batches service shall keep a kept change that cites the item.
+### [g197] An item whose task's specification is validated is kept in a change that cites it
+- [r197] While the workspace of a task of an item has a specification, when the specification service completes the request to validate the specification, the batches service shall keep a kept change that cites the item.
 
-### [r198] An amended item is applied again to the specification of its task's workspace
-While an item in a batch is `in-batch` and a task of the item is `running`, when the person amends the item, the batches service shall apply the item to the specification of the workspace of the task.
+### [g198] An amended item is applied again to the specification of its task's workspace
+- [r198] While an item in a batch is `in-batch` and a task of the item is `running`, when the person amends the item, the batches service shall apply the item to the specification of the workspace of the task.
 
-### [r199] An in-batch item amended has its features written by the generator its task's workspace holds
-While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a requirement and the workspace of the task has a feature generator, when the person amends the item, the batches service shall keep a workspace of the task that holds a feature of the feature generator.
+### [g199] An in-batch item amended has its features written by the generator its task's workspace holds
+- [r199] While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a requirement and the workspace of the task has a feature generator, when the person amends the item, the batches service shall keep a workspace of the task that holds a feature of the feature generator.
 
-### [r200] An in-batch item amended keeps a corpus of the corpus form in its task's workspace
-While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a requirement and this corpus holds the requirement, when the person amends the item, the batches service shall keep a corpus that conforms to the corpus form and keep a workspace of the task that holds the corpus.
+### [g200] An in-batch item amended keeps a corpus of the corpus form in its task's workspace
+- [r200] While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a requirement and this corpus holds the requirement, when the person amends the item, the batches service shall keep a corpus that conforms to the corpus form and keep a workspace of the task that holds the corpus.
 
-### [r201] An in-batch item amended while its task's feature generator is unresponsive is refused, naming the generator
-While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task has a feature generator and the feature generator is `unresponsive`, if the person amends the item, then the batches service shall refuse the request, name the feature generator and change nothing.
+### [g201] An in-batch item amended while its task's feature generator is unresponsive is refused, naming the generator
+- [r201] While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task has a feature generator and the feature generator is `unresponsive`, if the person amends the item, then the batches service shall refuse the request, name the feature generator and change nothing.
 
-### [r202] A dependent item's task workspace holds the lines of the item it depends on
-While an item in a batch is `in-batch` and a task of the item has a workspace and the item has a dependency on an item that holds a requirement, when the person opens the batch, the batches service shall keep the workspace that holds the requirement.
+### [g202] A dependent item's task workspace holds the lines of the item it depends on
+- [r202] While an item in a batch is `in-batch` and a task of the item has a workspace and the item has a dependency on an item that holds a requirement, when the person opens the batch, the batches service shall keep the workspace that holds the requirement.
 
-### [r203] An item reopened at opening reopens each item of the batch that depends on it
-When the batches service reopens an item in a batch, the batches service shall reopen every item in the batch that has a dependency on the item.
+### [g203] An item reopened at opening reopens each item of the batch that depends on it
+- [r203] When the batches service reopens an item in a batch, the batches service shall reopen every item in the batch that has a dependency on the item.
 
-### [r204] An amended item is applied again to the task workspace of each item that depends on it
-While an item in a batch is `in-batch` and a task of the item is `running` and the item has a dependency on an item in the batch, when the person amends the item, the batches service shall apply the item to the specification of the workspace of the task.
+### [g204] An amended item is applied again to the task workspace of each item that depends on it
+- [r204] While an item in a batch is `in-batch` and a task of the item is `running` and the item has a dependency on an item in the batch, when the person amends the item, the batches service shall apply the item to the specification of the workspace of the task.
 
-### [r206] An item picked whose requirement id a capability holds keeps the term it moves once renumbered
-While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.
+### [g206] An item picked whose requirement id a capability holds keeps the term it moves once renumbered
+- [r206] While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.
 
-### [r209] A task finishes with its tests run by the base checkout's `venv` virtual environment
-While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g209] A task finishes with its tests run by the base checkout's `venv` virtual environment
+- [r209] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r223] A layout file's shop directory holds the plan of an opened batch
-While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.
+### [g223] A layout file's shop directory holds the plan of an opened batch
+- [r223] While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.
 
-### [r227] A task in a project folder whose kept change touches a file of its chore finishes
-While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.
+### [g227] A task in a project folder whose kept change touches a file of its chore finishes
+- [r227] While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r229] A batch is not opened where no shared store exists to share its change
-While no shared store exists, if the person opens a batch, then the batches service shall refuse the request and name the shared store.
+### [g229] A batch is not opened where no shared store exists to share its change
+- [r229] While no shared store exists, if the person opens a batch, then the batches service shall refuse the request and name the shared store.
 
-### [r230] A batch is not opened while the issue host denies this repository's access
-While the access of the issue host is `denied`, if the person opens a batch, then the batches service shall refuse the request and name the issue host and the `issue host denying access` reason.
+### [g230] A batch is not opened while the issue host denies this repository's access
+- [r230] While the access of the issue host is `denied`, if the person opens a batch, then the batches service shall refuse the request and name the issue host and the `issue host denying access` reason.
 
-### [r231] An item whose laid scenario neither succeeds nor breaks is allocated, naming the scenario
-While an item is `ready` and the item meets the readiness bar and a scenario of the item refers to the requirement id of a requirement of the item and a workspace of a batch holds the requirement and the scenario does not succeed in the workspace and the scenario does not break in the workspace, when the person opens the batch, the batches service shall name the scenario.
+### [g231] An item whose laid scenario neither succeeds nor breaks is allocated, naming the scenario
+- [r231] While an item is `ready` and the item meets the readiness bar and a scenario of the item refers to the requirement id of a requirement of the item and a workspace of a batch holds the requirement and the scenario does not succeed in the workspace and the scenario does not break in the workspace, when the person opens the batch, the batches service shall name the scenario.
 
-### [r235] A batch is not opened while the shared store does not answer
-While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.
+### [g235] A batch is not opened while the shared store does not answer
+- [r235] While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.
 
-### [r236] A task whose test run selects a few tests finishes with no test worker
-While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and a test run of the task selects at most ten tests, when a session finishes the task, the batches service shall set the status of the task to `done` and keep a test run of the task whose parallelism is `serial`.
+### [g236] A task whose test run selects a few tests finishes with no test worker
+- [r236] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and a test run of the task selects at most ten tests, when a session finishes the task, the batches service shall set the status of the task to `done` and keep a test run of the task whose parallelism is `serial`.
 
-### [r237] A batch whose items hold a few requirements opens with no test worker
-While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.
+### [g237] A batch whose items hold a few requirements opens with no test worker
+- [r237] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.
 
-### [r239] A task whose kept change adds a layout path to a Python file finishes where the context holds no layout rule
-While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and no settings file holds a layout rule and no scenario breaks in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g239] A task whose kept change adds a layout path to a Python file finishes where the context holds no layout rule
+- [r239] While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and no settings file holds a layout rule and no scenario breaks in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r240] A review brief holds no code rule the context does not hold
-While no settings file holds a review check, the batches service shall not keep a review brief that holds a code rule that no settings file holds.
+### [g240] A review brief holds no code rule the context does not hold
+- [r240] While no settings file holds a review check, the batches service shall not keep a review brief that holds a code rule that no settings file holds.
 
-### [r245] The workspace name of an item's task holds the item id of the item, of either form
-While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.
+### [g245] The workspace name of an item's task holds the item id of the item, of either form
+- [r245] While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.
 
-### [r247] A merged batch names each started epic it moved with the epic's items still to deliver, to read again
-While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.
+### [g247] A merged batch names each started epic it moved with the epic's items still to deliver, to read again
+- [r247] While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.
 
-### [r246] A merged batch names no started epic it did not move
-While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.
+### [g246] A merged batch names no started epic it did not move
+- [r246] While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.
 
-### [r261] A task repaired is finished again
-When the implementers service completes the request to repair a task, the driver shall finish the task.
+### [g261] A task repaired is finished again
 graph: batches.run
+- [r261] When the implementers service completes the request to repair a task, the driver shall finish the task.
 
-### [r264] A task built is finished
-When the implementers service completes the request to build a task, the driver shall finish the task.
+### [g264] A task built is finished
 graph: batches.run
+- [r264] When the implementers service completes the request to build a task, the driver shall finish the task.
 
-### [r267] A proposed change reviewed has its review concluded
-When the reviews service completes the request to review a proposed change and returns a review, the driver shall conclude the review.
+### [g267] A proposed change reviewed has its review concluded
 graph: batches.run
+- [r267] When the reviews service completes the request to review a proposed change and returns a review, the driver shall conclude the review.
 
-### [r269] A batch whose finding is corrected is submitted again
-When the implementers service completes the request to correct a review finding on the proposed change of a batch, the driver shall submit the batch.
+### [g269] A batch whose finding is corrected is submitted again
 graph: batches.run
+- [r269] When the implementers service completes the request to correct a review finding on the proposed change of a batch, the driver shall submit the batch.
 
-### [r271] A building batch whose last item is parked is abandoned
-While a batch is `building` and the status of every item in the batch is `needs-input`, when the batches service completes the request to park an item in the batch, the driver shall abandon the batch.
+### [g271] A building batch whose last item is parked is abandoned
 graph: batches.run
+- [r271] While a batch is `building` and the status of every item in the batch is `needs-input`, when the batches service completes the request to park an item in the batch, the driver shall abandon the batch.
 
-### [r279] A task whose chore breaks is not finished, naming the chore breaking reason
-While a task of an item is `running` and the item holds a chore and the chore breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the chore and the `chore breaking` reason.
+### [g279] A task whose chore breaks is not finished, naming the chore breaking reason
+- [r279] While a task of an item is `running` and the item holds a chore and the chore breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the chore and the `chore breaking` reason.
 
-### [r280] A task that touches a file outside its chore is not finished, naming the file outside the chore reason
-While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if a session finishes the task, then the batches service shall refuse the request and name the file and the `file outside the chore` reason.
+### [g280] A task that touches a file outside its chore is not finished, naming the file outside the chore reason
+- [r280] While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if a session finishes the task, then the batches service shall refuse the request and name the file and the `file outside the chore` reason.
 
-### [r278] A task whose kept change adds a layout path to a Python file is not finished, naming the Python file adding a layout path reason
-While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path, the Python file and the `Python file adding a layout path` reason.
+### [g278] A task whose kept change adds a layout path to a Python file is not finished, naming the Python file adding a layout path reason
+- [r278] While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path, the Python file and the `Python file adding a layout path` reason.
 
-### [r284] A batch submitted has its review brief written
-When the batches service completes the request to submit a batch and returns a proposed change, the driver shall brief the batch.
+### [g284] A batch submitted has its review brief written
 graph: batches.run
+- [r284] When the batches service completes the request to submit a batch and returns a proposed change, the driver shall brief the batch.
 
-### [r285] A batch whose review brief is written has its proposed change reviewed
-When the batches service completes the request to brief a batch and returns a review brief, the driver shall review the proposed change of the batch.
+### [g285] A batch whose review brief is written has its proposed change reviewed
 graph: batches.run
+- [r285] When the batches service completes the request to brief a batch and returns a review brief, the driver shall review the proposed change of the batch.
 
-### [r287] A batch whose review is concluded with no open finding to fix now on its proposed change ends its run done
-While a batch has a proposed change and no review finding on the proposed change whose triage is `fix now` is `open`, when the reviews service completes the request to conclude a review of the batch, the batches service shall complete the request to run the batch.
+### [g287] A batch whose review is concluded with no open finding to fix now on its proposed change ends its run done
 graph: batches.run
+- [r287] While a batch has a proposed change and no review finding on the proposed change whose triage is `fix now` is `open`, when the reviews service completes the request to conclude a review of the batch, the batches service shall complete the request to run the batch.
 
-### [r288] A completed correction of a review finding sets its status to corrected
-When the implementers service completes the request to correct a review finding, the batches service shall set the status of the review finding to `corrected`.
+### [g288] A completed correction of a review finding sets its status to corrected
+- [r288] When the implementers service completes the request to correct a review finding, the batches service shall set the status of the review finding to `corrected`.
 
-### [r290] An item whose task's finish is refused a third time in a row for one reason is parked, naming the reason
-While a task of an item has at least three refused finishes and a refused finish of the task has a reason, if the batches service refuses the request to finish the task, then the driver shall park the item and name the reason.
+### [g290] An item whose task's finish is refused a third time in a row for one reason is parked, naming the reason
 graph: batches.run
+- [r290] While a task of an item has at least three refused finishes and a refused finish of the task has a reason, if the batches service refuses the request to finish the task, then the driver shall park the item and name the reason.
 
-### [r291] A refused finish of a task is kept by the batches service, so any driver reads the count
-If the batches service refuses the request to finish a task, then the batches service shall keep a refused finish of the task that has a reason.
+### [g291] A refused finish of a task is kept by the batches service, so any driver reads the count
+- [r291] If the batches service refuses the request to finish a task, then the batches service shall keep a refused finish of the task that has a reason.
 
-### [r292] A finish done of a task starts the count of its refused finishes again
-While a task has a refused finish, when the batches service completes the request to finish the task, the batches service shall keep no refused finish of the task.
+### [g292] A finish done of a task starts the count of its refused finishes again
+- [r292] While a task has a refused finish, when the batches service completes the request to finish the task, the batches service shall keep no refused finish of the task.
 
-### [r295] A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
-While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+### [g295] A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
+- [r295] While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
 
-### [r296] A chore task whose kept change touches its own changelog entry finishes
-While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches the changelog entry of the task and the chore does not break in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g296] A chore task whose kept change touches its own changelog entry finishes
+- [r296] While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches the changelog entry of the task and the chore does not break in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r298] A task finished with its batch is done
-While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+### [g298] A task finished with its batch is done
+- [r298] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
 
-### [r299] An item parked with its batch and a question is suspended with the question
-While an item in a batch is `in-batch`, when a session parks the item with the batch and a question, the batches service shall suspend the item with the question.
+### [g299] An item parked with its batch and a question is suspended with the question
+- [r299] While an item in a batch is `in-batch`, when a session parks the item with the batch and a question, the batches service shall suspend the item with the question.
 
-### [r300] A task whose kept change pushes a Python file over the size limit is not finished, naming the Python file exceeding the size limit reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.
+### [g300] A task whose kept change pushes a Python file over the size limit is not finished, naming the Python file exceeding the size limit reason
+- [r300] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.
 
-### [r301] A batch monitored gives itself in the read object form
-When the person monitors a batch, the batches service shall return the batch that conforms to the read object form.
+### [g301] A batch monitored gives itself in the read object form
+- [r301] When the person monitors a batch, the batches service shall return the batch that conforms to the read object form.
 
-### [r302] A batch monitored gives each task in the read object form
-While a batch has a task, when the person monitors the batch, the batches service shall return the task that conforms to the read object form.
+### [g302] A batch monitored gives each task in the read object form
+- [r302] While a batch has a task, when the person monitors the batch, the batches service shall return the task that conforms to the read object form.
 
-### [r303] A batch monitored gives each item in the read object form
-While a batch holds an item, when the person monitors the batch, the batches service shall return the item that conforms to the read object form.
+### [g303] A batch monitored gives each item in the read object form
+- [r303] While a batch holds an item, when the person monitors the batch, the batches service shall return the item that conforms to the read object form.
 
-### [r304] A batch monitored gives each workspace of a task in the read object form
-While a task of a batch has a workspace, when the person monitors the batch, the batches service shall return the workspace that conforms to the read object form.
+### [g304] A batch monitored gives each workspace of a task in the read object form
+- [r304] While a task of a batch has a workspace, when the person monitors the batch, the batches service shall return the workspace that conforms to the read object form.
 
-### [r305] A batch monitored gives each kept change of a workspace in the read object form
-While a workspace of a batch holds a kept change, when the person monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+### [g305] A batch monitored gives each kept change of a workspace in the read object form
+- [r305] While a workspace of a batch holds a kept change, when the person monitors the batch, the batches service shall return the kept change that conforms to the read object form.
 
-### [r306] A batch monitored gives its proposed change in the read object form
-While a batch has a proposed change, when the person monitors the batch, the batches service shall return the proposed change that conforms to the read object form.
+### [g306] A batch monitored gives its proposed change in the read object form
+- [r306] While a batch has a proposed change, when the person monitors the batch, the batches service shall return the proposed change that conforms to the read object form.
 
-### [r307] A batch monitored gives each review finding in the read object form
-While a review of a batch holds a review finding, when the person monitors the batch, the batches service shall return the review finding that conforms to the read object form.
+### [g307] A batch monitored gives each review finding in the read object form
+- [r307] While a review of a batch holds a review finding, when the person monitors the batch, the batches service shall return the review finding that conforms to the read object form.
 
-### [r308] A batch monitored gives each refused finish and its reason in the read object form
-While a task of a batch has a refused finish, when the person monitors the batch, the batches service shall return the refused finish that conforms to the read object form.
+### [g308] A batch monitored gives each refused finish and its reason in the read object form
+- [r308] While a task of a batch has a refused finish, when the person monitors the batch, the batches service shall return the refused finish that conforms to the read object form.
 
-### [r309] A batch monitored gives the reason of each refused finish in the read object form
-While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.
+### [g309] A batch monitored gives the reason of each refused finish in the read object form
+- [r309] While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.
 
-### [r312] A concluded review has every finding to fix now on its batch's proposed change corrected
-While a review finding on the proposed change of a batch is `open` and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude a review of the batch, the driver shall correct every review finding on the proposed change of the batch whose triage is `fix now` and whose status is `open`.
+### [g312] A concluded review has every finding to fix now on its batch's proposed change corrected
 graph: batches.run
+- [r312] While a review finding on the proposed change of a batch is `open` and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude a review of the batch, the driver shall correct every review finding on the proposed change of the batch whose triage is `fix now` and whose status is `open`.
 
-### [r313] A batch monitored in a project folder gives a kept change that conflicts with another on a file they touch in the read object form
-While a session works in a project folder and a kept change in a workspace of a batch touches a file and the kept change conflicts with another kept change that touches the file, when the session monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+### [g313] A batch monitored in a project folder gives a kept change that conflicts with another on a file they touch in the read object form
+- [r313] While a session works in a project folder and a kept change in a workspace of a batch touches a file and the kept change conflicts with another kept change that touches the file, when the session monitors the batch, the batches service shall return the kept change that conforms to the read object form.
 
-### [r314] A batch monitored in a project folder gives each workspace of a task holding the project folder
-While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.
+### [g314] A batch monitored in a project folder gives each workspace of a task holding the project folder
+- [r314] While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.
 
-### [r315] A task finishes while the tests of another task of its batch run
-While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g315] A task finishes while the tests of another task of its batch run
+- [r315] While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r316] A review finding a concluded review confirms is fixed
-While a review of a batch confirms a review finding, when the reviews service completes the request to conclude the review, the batches service shall set the status of the review finding to `fixed`.
+### [g316] A review finding a concluded review confirms is fixed
+- [r316] While a review of a batch confirms a review finding, when the reviews service completes the request to conclude the review, the batches service shall set the status of the review finding to `fixed`.
 
-### [r317] A batch monitored gives a review finding a later review confirms as fixed
-While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.
+### [g317] A batch monitored gives a review finding a later review confirms as fixed
+- [r317] While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.
 
-### [r318] A node run routed returns a next request for each transition it takes, holding every thing the next operation takes
-While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches another graph node for an operation and the operation takes a referent, when the driver routes the node run with a batch, the batches service shall return a next request for the operation that holds the referent.
+### [g318] A node run routed returns a next request for each transition it takes, holding every thing the next operation takes
+- [r318] While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches another graph node for an operation and the operation takes a referent, when the driver routes the node run with a batch, the batches service shall return a next request for the operation that holds the referent.
 
-### [r325] A building batch run is resumed
-While a batch is `building`, when the person runs the batch, the driver shall resume the batch.
+### [g325] A building batch run is resumed
 graph: batches.run
+- [r325] While a batch is `building`, when the person runs the batch, the driver shall resume the batch.
 
-### [r326] A batch run in review has its review brief written
-While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.
+### [g326] A batch run in review has its review brief written
 graph: batches.run
+- [r326] While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.
 
-### [r330] An item whose task's build is refused with an open question is parked with that question
-If the implementers service refuses the request to build a task of an item with an open question, then the driver shall park the item with the open question.
+### [g330] An item whose task's build is refused with an open question is parked with that question
 graph: batches.run
+- [r330] If the implementers service refuses the request to build a task of an item with an open question, then the driver shall park the item with the open question.
 
-### [r331] An item whose task's repair is refused with an open question is parked with that question
-If the implementers service refuses the request to repair a task of an item with an open question, then the driver shall park the item with the open question.
+### [g331] An item whose task's repair is refused with an open question is parked with that question
 graph: batches.run
+- [r331] If the implementers service refuses the request to repair a task of an item with an open question, then the driver shall park the item with the open question.
 
-### [r332] An item whose finding's correction is refused with an open question is parked with that question
-If the implementers service refuses the request to correct a review finding that cites an item with an open question, then the driver shall park the item with the open question.
+### [g332] An item whose finding's correction is refused with an open question is parked with that question
 graph: batches.run
+- [r332] If the implementers service refuses the request to correct a review finding that cites an item with an open question, then the driver shall park the item with the open question.
 
-### [r333] A node run routed on a transition to an exit node returns the exit node, which ends the run
-While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches an exit node, when the driver routes the node run with a batch, the batches service shall return the exit node.
+### [g333] A node run routed on a transition to an exit node returns the exit node, which ends the run
+- [r333] While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches an exit node, when the driver routes the node run with a batch, the batches service shall return the exit node.
 
-### [r335] A done task repaired after a refused submit is finished again
-While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+### [g335] A done task repaired after a refused submit is finished again
+- [r335] While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
 
-### [r336] A done task whose scenario breaks after its repair is refused again
-While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario.
+### [g336] A done task whose scenario breaks after its repair is refused again
+- [r336] While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario.
 
-### [r337] An abandoned batch refuses its run, naming the batch abandoned reason
-When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch and name the `batch abandoned` reason.
+### [g337] An abandoned batch refuses its run, naming the batch abandoned reason
 graph: batches.run
+- [r337] When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch and name the `batch abandoned` reason.
 
-### [r338] A node run whose outcome no transition takes is refused, naming its replied reason
-While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason of the node run and the `graph node outcome no graph transition takes` reason.
+### [g338] A node run whose outcome no transition takes is refused, naming its replied reason
+- [r338] While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason of the node run and the `graph node outcome no graph transition takes` reason.
 
-### [r341] Every task of the item whose kept change conflicts is repaired with the file and the branch, while the batch's submit is refused at most twice in a row for one reason
-While a batch has at most two refused submits and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair every task of the item with the file and the branch of the workspace.
+### [g341] Every task of the item whose kept change conflicts is repaired with the file and the branch, while the batch's submit is refused at most twice in a row for one reason
 graph: batches.run
+- [r341] While a batch has at most two refused submits and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair every task of the item with the file and the branch of the workspace.
 
-### [r342] Only the task whose own kept change cites no item of its batch is repaired, with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
-While a batch has at most two refused submits and a kept change of a task of the batch cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
+### [g342] Only the task whose own kept change cites no item of its batch is repaired, with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
 graph: batches.run
+- [r342] While a batch has at most two refused submits and a kept change of a task of the batch cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
 
-### [r343] The item whose kept change conflicts is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
-While a batch has at least three refused submits and a refused submit of the batch has a reason and a kept change that cites an item in the batch conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall park the item and name the reason.
+### [g343] The item whose kept change conflicts is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
 graph: batches.run
+- [r343] While a batch has at least three refused submits and a refused submit of the batch has a reason and a kept change that cites an item in the batch conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall park the item and name the reason.
 
-### [r339] The item of the task whose own kept change cites no item of its batch is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
-While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and a kept change of the task cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
+### [g339] The item of the task whose own kept change cites no item of its batch is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
 graph: batches.run
+- [r339] While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and a kept change of the task cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
 
-### [r344] Every task of an item whose scenario breaks is repaired when the submit is refused with the breaking scenario reason
-While a scenario of an item in a batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair every task of the item.
+### [g344] Every task of an item whose scenario breaks is repaired when the submit is refused with the breaking scenario reason
 graph: batches.run
+- [r344] While a scenario of an item in a batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair every task of the item.
 
-### [r346] A task finishes while its workspace holds another task's merged kept change that cites no item of the batch
-While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g346] A task finishes while its workspace holds another task's merged kept change that cites no item of the batch
+- [r346] While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r347] A task whose own kept change cites no item of its batch is not finished, naming the kept change citing no item reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+### [g347] A task whose own kept change cites no item of its batch is not finished, naming the kept change citing no item reason
+- [r347] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
 
-### [r348] A task whose finish is refused for its own kept change citing no item, at most twice in a row, is repaired with the kept change
-While a task of an item in a batch has at most two refused finishes and a kept change of the task cites no item in the batch, if the batches service refuses the request to finish the task with the `kept change citing no item` reason, then the driver shall repair the task with the kept change.
+### [g348] A task whose finish is refused for its own kept change citing no item, at most twice in a row, is repaired with the kept change
 graph: batches.run
+- [r348] While a task of an item in a batch has at most two refused finishes and a kept change of the task cites no item in the batch, if the batches service refuses the request to finish the task with the `kept change citing no item` reason, then the driver shall repair the task with the kept change.
 
-### [r349] A refused node run that no transition routes onward is refused, naming its own replied reason
-While a node run for a graph node has a replied reason and the node run has no next request and the node run has no exit node, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome of the node run, the replied reason and the `graph node refused with no next request` reason.
+### [g349] A refused node run that no transition routes onward is refused, naming its own replied reason
+- [r349] While a node run for a graph node has a replied reason and the node run has no next request and the node run has no exit node, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome of the node run, the replied reason and the `graph node refused with no next request` reason.
 
-### [r351] The item of a task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
-While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
+### [g351] The item of a task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
 graph: batches.run
+- [r351] While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
 
-### [r354] A run of a batch awaiting merge ends at once
-While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.
+### [g354] A run of a batch awaiting merge ends at once
 graph: batches.run
+- [r354] While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.
 
-### [r355] A node run with a replied reason whose outcome no transition takes, as an agent's failed reply with its own reason, is refused naming that reason
-While a node run for a graph node has an operation outcome and the node run has a replied reason and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason and the `graph node outcome no graph transition takes` reason.
+### [g355] A node run with a replied reason whose outcome no transition takes, as an agent's failed reply with its own reason, is refused naming that reason
+- [r355] While a node run for a graph node has an operation outcome and the node run has a replied reason and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason and the `graph node outcome no graph transition takes` reason.
 
-### [r356] A run whose task's build fails is refused, naming the task
-If the implementers service fails the request to build a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
+### [g356] A run whose task's build fails is refused, naming the task
 graph: batches.run
+- [r356] If the implementers service fails the request to build a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
 
-### [r357] A run whose task's repair fails is refused, naming the task
-If the implementers service fails the request to repair a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
+### [g357] A run whose task's repair fails is refused, naming the task
 graph: batches.run
+- [r357] If the implementers service fails the request to repair a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
 
-### [r358] A run whose finding's correction fails is refused, naming the review finding
-If the implementers service fails the request to correct a review finding on the proposed change of a batch, then the batches service shall refuse the request to run the batch and name the review finding.
+### [g358] A run whose finding's correction fails is refused, naming the review finding
 graph: batches.run
+- [r358] If the implementers service fails the request to correct a review finding on the proposed change of a batch, then the batches service shall refuse the request to run the batch and name the review finding.
 
-### [r359] A task whose workspace holds a kept change citing no item of the batch through a merge of another task's branch is repaired with that branch, to merge it again, while the batch's submit is refused at most twice in a row for one reason
-While a batch has at most two refused submits and the workspace of a task of the batch has a branch and the workspace of another task of the batch holds a kept change that merges the branch and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch.
+### [g359] A task whose workspace holds a kept change citing no item of the batch through a merge of another task's branch is repaired with that branch, to merge it again, while the batch's submit is refused at most twice in a row for one reason
 graph: batches.run
+- [r359] While a batch has at most two refused submits and the workspace of a task of the batch has a branch and the workspace of another task of the batch holds a kept change that merges the branch and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch.
 
-### [r360] Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch, through no merge of another task's branch, is repaired with the kept change and its own branch, while the batch's submit is refused at most twice in a row for one reason
-While a batch has at most two refused submits and the workspace of a task of the batch holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch and no kept change in the workspace of the task merges the branch of the workspace of a task of the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
+### [g360] Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch, through no merge of another task's branch, is repaired with the kept change and its own branch, while the batch's submit is refused at most twice in a row for one reason
 graph: batches.run
+- [r360] While a batch has at most two refused submits and the workspace of a task of the batch holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch and no kept change in the workspace of the task merges the branch of the workspace of a task of the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
 
-### [r362] A task whose finish is refused for its breaking chore, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g362] A task whose finish is refused for its breaking chore, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r362] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r363] A task whose finish is refused for a file outside its chore, at most twice in a row, is repaired with the file, its refused finishes and the batch brief
-While a task of an item in a batch has at most two refused finishes and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task with the file and the refused finishes of the task and the batch brief of the batch.
+### [g363] A task whose finish is refused for a file outside its chore, at most twice in a row, is repaired with the file, its refused finishes and the batch brief
 graph: batches.run
+- [r363] While a task of an item in a batch has at most two refused finishes and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task with the file and the refused finishes of the task and the batch brief of the batch.
 
-### [r364] A task whose finish is refused for a kept change touching a feature, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g364] A task whose finish is refused for a kept change touching a feature, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r364] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r365] A task whose finish is refused for a Python file adding a layout path, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g365] A task whose finish is refused for a Python file adding a layout path, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r365] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r366] A task whose finish is refused for a Python file exceeding the size limit, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g366] A task whose finish is refused for a Python file exceeding the size limit, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r366] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r367] A running task whose scenario breaks is not finished, naming the scenario, its failure and the breaking scenario reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.
+### [g367] A running task whose scenario breaks is not finished, naming the scenario, its failure and the breaking scenario reason
+- [r367] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.
 
-### [r361] A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired with the scenario, its failure, the task's refused finishes and the batch brief
-While a task of an item in a batch has at most two refused finishes and a scenario of the item breaks in the workspace of the task, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the refused finishes of the task and the batch brief of the batch.
+### [g361] A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired with the scenario, its failure, the task's refused finishes and the batch brief
 graph: batches.run
+- [r361] While a task of an item in a batch has at most two refused finishes and a scenario of the item breaks in the workspace of the task, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the refused finishes of the task and the batch brief of the batch.
 
-### [r370] A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
-While a batch is `building` and a task of an item in the batch is `running` and the item holds no requirement and the item holds no chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
+### [g370] A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
 graph: batches.run
+- [r370] While a batch is `building` and a task of an item in the batch is `running` and the item holds no requirement and the item holds no chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
 
-### [r373] A run whose submit is refused a second time in a row for a scenario of no item in the batch is refused, naming the scenario
-While a batch has at least two refused submits and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall refuse the request to run the batch and name the scenario.
+### [g373] A run whose submit is refused a second time in a row for a scenario of no item in the batch is refused, naming the scenario
 graph: batches.run
+- [r373] While a batch has at least two refused submits and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall refuse the request to run the batch and name the scenario.
 
-### [r375] A task whose kept change joins a requirement group to an operation is not finished
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.
+### [g375] A task whose kept change joins a requirement group to an operation is not finished
+- [r375] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.
 
-### [r377] An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
-While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.
+### [g377] An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
+- [r377] While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.
 
-### [r378] A task finishes while its workspace holds another task's merged kept change that touches a feature
-While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change touches a feature, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g378] A task finishes while its workspace holds another task's merged kept change that touches a feature
+- [r378] While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change touches a feature, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r379] A task whose own change touches a feature is not finished, naming the kept change touching a feature reason
-While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
+### [g379] A task whose own change touches a feature is not finished, naming the kept change touching a feature reason
+- [r379] While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
 
-### [r381] A refused conclude of a batch's review is kept by the batches service, so any driver reads the count
-If the reviews service refuses the request to conclude a review of a batch, then the batches service shall keep a refused conclude of the batch that has a reason.
+### [g381] A refused conclude of a batch's review is kept by the batches service, so any driver reads the count
 graph: batches.run
+- [r381] If the reviews service refuses the request to conclude a review of a batch, then the batches service shall keep a refused conclude of the batch that has a reason.
 
-### [r382] A conclude done of a batch's review starts the count of its refused concludes again
-While a batch has a refused conclude, when the reviews service completes the request to conclude a review of the batch, the batches service shall keep no refused conclude of the batch.
+### [g382] A conclude done of a batch's review starts the count of its refused concludes again
 graph: batches.run
+- [r382] While a batch has a refused conclude, when the reviews service completes the request to conclude a review of the batch, the batches service shall keep no refused conclude of the batch.
 
-### [r385] A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
-While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+### [g385] A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
+- [r385] While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
 
-### [r391] A batch resumed gives each running chore task its check naming the task's workspace
-While a batch is `building` and a task of an item in the batch is `running` and the item holds a chore, when a session resumes the batch, the batches service shall return a chore check that holds the workspace of the task.
+### [g391] A batch resumed gives each running chore task its check naming the task's workspace
+- [r391] While a batch is `building` and a task of an item in the batch is `running` and the item holds a chore, when a session resumes the batch, the batches service shall return a chore check that holds the workspace of the task.
 
-### [r393] A batch opened keeps a brief that holds each chore and its check naming each task's workspace
-While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.
+### [g393] A batch opened keeps a brief that holds each chore and its check naming each task's workspace
+- [r393] While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.
 
-### [r397] A resumed batch has each running task whose workspace holds a kept change citing its item finished, with no build asked
-While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
+### [g397] A resumed batch has each running task whose workspace holds a kept change citing its item finished, with no build asked
 graph: batches.run
+- [r397] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
 
-### [r398] A resumed batch has each running task whose workspace holds no kept change citing its item built with the batch brief
-While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds no kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
+### [g398] A resumed batch has each running task whose workspace holds no kept change citing its item built with the batch brief
 graph: batches.run
+- [r398] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds no kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
 
-### [r396] A resumed batch has each running task whose only kept change citing its item is an amendment built with the batch brief
-While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds an amendment that cites the item and the workspace of the task holds exactly one kept change that cites the item and the item holds a requirement or the item holds a chore, if the batches service completes the request to resume the batch, then the driver shall build the task with the batch brief of the batch.
+### [g396] A resumed batch has each running task whose only kept change citing its item is an amendment built with the batch brief
 graph: batches.run
+- [r396] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds an amendment that cites the item and the workspace of the task holds exactly one kept change that cites the item and the item holds a requirement or the item holds a chore, if the batches service completes the request to resume the batch, then the driver shall build the task with the batch brief of the batch.
 
-### [r400] A batch whose every task of an item still in it is done when a task is finished, with no open review finding to fix now of such an item, is submitted
-While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review of the batch holds a review finding whose triage is `fix now` and whose status is `open` that cites an item whose status is `in-batch`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
+### [g400] A batch whose every task of an item still in it is done when a task is finished, with no open review finding to fix now of such an item, is submitted
 graph: batches.run
+- [r400] While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review of the batch holds a review finding whose triage is `fix now` and whose status is `open` that cites an item whose status is `in-batch`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
 
-### [r401] A batch whose every task of an item still in it is done when an item is parked, with no open review finding to fix now of such an item, is submitted
-While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review of the batch holds a review finding whose triage is `fix now` and whose status is `open` that cites an item whose status is `in-batch`, when the batches service completes the request to park an item in the batch, the driver shall submit the batch.
+### [g401] A batch whose every task of an item still in it is done when an item is parked, with no open review finding to fix now of such an item, is submitted
 graph: batches.run
+- [r401] While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review of the batch holds a review finding whose triage is `fix now` and whose status is `open` that cites an item whose status is `in-batch`, when the batches service completes the request to park an item in the batch, the driver shall submit the batch.
 
-### [r402] A batch whose every task of an item still in it is done when a task is finished has each open review finding to fix now with no correction under way corrected
-While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input` and no correction for the review finding exists, when the batches service completes the request to finish a task of the batch, the driver shall correct the review finding.
+### [g402] A batch whose every task of an item still in it is done when a task is finished has each open review finding to fix now with no correction under way corrected
 graph: batches.run
+- [r402] While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input` and no correction for the review finding exists, when the batches service completes the request to finish a task of the batch, the driver shall correct the review finding.
 
-### [r403] A batch whose every task of an item still in it is done when an item is parked has each open review finding to fix now with no correction under way corrected
-While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input` and no correction for the review finding exists, when the batches service completes the request to park an item in the batch, the driver shall correct the review finding.
+### [g403] A batch whose every task of an item still in it is done when an item is parked has each open review finding to fix now with no correction under way corrected
 graph: batches.run
+- [r403] While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input` and no correction for the review finding exists, when the batches service completes the request to park an item in the batch, the driver shall correct the review finding.
 
-### [r404] A review finding the driver has corrected keeps its correction as under way
-When the driver corrects a review finding, the batches service shall keep a correction for the review finding.
+### [g404] A review finding the driver has corrected keeps its correction as under way
+- [r404] When the driver corrects a review finding, the batches service shall keep a correction for the review finding.
 
-### [r399] A batch resumed keeps no correction of the run before it
-When the driver resumes a batch, the batches service shall keep no correction for a review finding on the proposed change of the batch.
+### [g399] A batch resumed keeps no correction of the run before it
+- [r399] When the driver resumes a batch, the batches service shall keep no correction for a review finding on the proposed change of the batch.
 
-### [r411] A resumed batch whose every task of an item still in it is done, with no open review finding to fix now of such an item, is submitted
-While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review of the batch holds a review finding whose triage is `fix now` and whose status is `open` that cites an item whose status is `in-batch`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
+### [g411] A resumed batch whose every task of an item still in it is done, with no open review finding to fix now of such an item, is submitted
 graph: batches.run
+- [r411] While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review of the batch holds a review finding whose triage is `fix now` and whose status is `open` that cites an item whose status is `in-batch`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
 
-### [r412] A resumed batch whose every task of an item still in it is done has each open review finding to fix now of such an item corrected
-While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input`, when the batches service completes the request to resume the batch, the driver shall correct the review finding.
+### [g412] A resumed batch whose every task of an item still in it is done has each open review finding to fix now of such an item corrected
 graph: batches.run
+- [r412] While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input`, when the batches service completes the request to resume the batch, the driver shall correct the review finding.
 
-### [r413] A batch another run holds refuses a second run, naming the run that holds it
-While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.
+### [g413] A batch another run holds refuses a second run, naming the run that holds it
 graph: batches.run
+- [r413] While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.
 
-### [r414] A building batch that no run holds is held by the run that starts
-While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
+### [g414] A building batch that no run holds is held by the run that starts
+- [r414] While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
 
-### [r415] A batch in review that no run holds is held by the run that starts
-While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
+### [g415] A batch in review that no run holds is held by the run that starts
+- [r415] While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
 
-### [r416] The hold on a batch ends with its run
-While a driving run holds a batch and the driving run is `running`, when the driver ends the driving run, the batches service shall set the status of the driving run to `ended` and keep a batch that the driving run does not hold.
+### [g416] The hold on a batch ends with its run
+- [r416] While a driving run holds a batch and the driving run is `running`, when the driver ends the driving run, the batches service shall set the status of the driving run to `ended` and keep a batch that the driving run does not hold.
 
-### [r417] A batch held by a run that no longer runs is taken over
-While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.
+### [g417] A batch held by a run that no longer runs is taken over
+- [r417] While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.
 
-### [r424] A batch merged keeps its run log for its measurement
-While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.
+### [g424] A batch merged keeps its run log for its measurement
+- [r424] While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.
 
-### [r425] A batch abandoned keeps its run log for its measurement
-While a batch has a run log, when the person abandons the batch, the batches service shall keep the run log.
+### [g425] A batch abandoned keeps its run log for its measurement
+- [r425] While a batch has a run log, when the person abandons the batch, the batches service shall keep the run log.
 
-### [r435] A task finishes with a test invocation that names the base checkout's virtual environment
-While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g435] A task finishes with a test invocation that names the base checkout's virtual environment
+- [r435] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r427] A task finishes with a test invocation that begins with a variable
-While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g427] A task finishes with a test invocation that begins with a variable
+- [r427] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r436] A batch opened keeps a brief whose test invocation names the base checkout's virtual environment
-While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds the virtual environment.
+### [g436] A batch opened keeps a brief whose test invocation names the base checkout's virtual environment
+- [r436] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds the virtual environment.
 
-### [r437] A task whose changelog entry mentions a retired name is not finished, naming the retired name and the changelog entry mentioning a retired name reason
-While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired name, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired name, the changelog entry and the `changelog entry mentioning a retired name` reason.
+### [g437] A task whose changelog entry mentions a retired name is not finished, naming the retired name and the changelog entry mentioning a retired name reason
+- [r437] While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired name, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired name, the changelog entry and the `changelog entry mentioning a retired name` reason.
 
-### [r432] A task whose finish is refused for a changelog entry mentioning a retired name, at most twice in a row, is repaired
-While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired name, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired name` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
+### [g432] A task whose finish is refused for a changelog entry mentioning a retired name, at most twice in a row, is repaired
 graph: batches.run
+- [r432] While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired name, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired name` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
 
-### [r434] A batch opened keeps a brief whose test invocations hold no variable and name each task's workspace
-While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds no variable and keep a test invocation in the batch brief that holds the workspace of a task of the batch.
+### [g434] A batch opened keeps a brief whose test invocations hold no variable and name each task's workspace
+- [r434] While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds no variable and keep a test invocation in the batch brief that holds the workspace of a task of the batch.
 
-### [r443] A task whose item's scenario has a step with no handler is not finished, naming the step and the step with no handler reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item has a step that has no handler, if a session finishes the task with the batch, then the batches service shall refuse the request and name the step and the `step with no handler` reason.
+### [g443] A task whose item's scenario has a step with no handler is not finished, naming the step and the step with no handler reason
+- [r443] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item has a step that has no handler, if a session finishes the task with the batch, then the batches service shall refuse the request and name the step and the `step with no handler` reason.
 
-### [r445] A task whose finish is refused for a step with no handler, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `step with no handler` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g445] A task whose finish is refused for a step with no handler, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r445] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `step with no handler` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r438] A task whose kept change adds a finding of an analysis tool to a Python file is not finished, naming the finding and the Python file adding a finding reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the finding, the Python file and the `Python file adding a finding` reason.
+### [g438] A task whose kept change adds a finding of an analysis tool to a Python file is not finished, naming the finding and the Python file adding a finding reason
+- [r438] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the finding, the Python file and the `Python file adding a finding` reason.
 
-### [r439] A task whose kept change touches a Python file that held a finding before it and adds none is finished
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file holds a finding of an analysis tool and the Python file adds no finding and the workspace of the task holds a settings file that holds a layout rule and no scenario breaks in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+### [g439] A task whose kept change touches a Python file that held a finding before it and adds none is finished
+- [r439] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file holds a finding of an analysis tool and the Python file adds no finding and the workspace of the task holds a settings file that holds a layout rule and no scenario breaks in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
 
-### [r440] A task whose Python file adds a finding and whose chore breaks is not finished, naming both with their reasons
-While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a chore and the chore breaks in the workspace of the task and a kept change in the workspace of the task touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the finding, the Python file, the `Python file adding a finding` reason, the chore and the `chore breaking` reason.
+### [g440] A task whose Python file adds a finding and whose chore breaks is not finished, naming both with their reasons
+- [r440] While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a chore and the chore breaks in the workspace of the task and a kept change in the workspace of the task touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the finding, the Python file, the `Python file adding a finding` reason, the chore and the `chore breaking` reason.
 
-### [r441] A task whose finish is refused for a Python file adding a finding, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a finding` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g441] A task whose finish is refused for a Python file adding a finding, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r441] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a finding` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r442] A batch opened keeps a brief with no lint check and no audit check, which finishing a task runs itself
-While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint check and keep no audit check in the batch brief.
+### [g442] A batch opened keeps a brief with no lint check and no audit check, which finishing a task runs itself
+- [r442] While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint check and keep no audit check in the batch brief.
 
-### [r450] A ready item whose every line retires a requirement is not reopened when the scenario of a line that retires a requirement of another capability passes on the lay
-While an item is `ready` and the item meets the readiness bar and the item holds no requirement that retires no requirement id and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.
+### [g450] A ready item whose every line retires a requirement is not reopened when the scenario of a line that retires a requirement of another capability passes on the lay
+- [r450] While an item is `ready` and the item meets the readiness bar and the item holds no requirement that retires no requirement id and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.
 
-### [r451] A batch whose review's conclude is refused once for its reply has the review mended, told every slip in the reply
-While a batch has exactly one refused conclude and a review folder of the batch holds a findings file that holds a reply, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall mend the review with every slip in the reply.
+### [g451] A batch whose review's conclude is refused once for its reply has the review mended, told every slip in the reply
 graph: batches.run
+- [r451] While a batch has exactly one refused conclude and a review folder of the batch holds a findings file that holds a reply, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall mend the review with every slip in the reply.
 
-### [r452] A batch whose review's conclude is refused twice in a row for its reply has its proposed change reviewed again
-While a batch has exactly two refused concludes, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
+### [g452] A batch whose review's conclude is refused twice in a row for its reply has its proposed change reviewed again
 graph: batches.run
+- [r452] While a batch has exactly two refused concludes, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
 
-### [r453] A review mended is concluded
-When the reviews service completes the request to mend a review of a batch and returns a review, the driver shall conclude the review.
+### [g453] A review mended is concluded
 graph: batches.run
+- [r453] When the reviews service completes the request to mend a review of a batch and returns a review, the driver shall conclude the review.
 
-### [r454] A batch whose review's mend fails has its proposed change reviewed again
-If the reviews service fails the request to mend a review of a batch, then the driver shall review the proposed change of the batch.
+### [g454] A batch whose review's mend fails has its proposed change reviewed again
 graph: batches.run
+- [r454] If the reviews service fails the request to mend a review of a batch, then the driver shall review the proposed change of the batch.
 
-### [r460] A task whose own workspace breaks a scenario of no item in the batch is repaired with the scenario and its failure, when the batch's submit is refused for it the first time in a row
-While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and an item in the batch is `in-batch` and the scenario breaks in the workspace of a task of the item, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the batch brief of the batch, and the driver shall not repair a task that has a workspace that the scenario does not break in.
+### [g460] A task whose own workspace breaks a scenario of no item in the batch is repaired with the scenario and its failure, when the batch's submit is refused for it the first time in a row
 graph: batches.run
+- [r460] While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and an item in the batch is `in-batch` and the scenario breaks in the workspace of a task of the item, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the batch brief of the batch, and the driver shall not repair a task that has a workspace that the scenario does not break in.
 
-### [r461] The last task of a batch is repaired, with the batch's branch, for a scenario of no item in the batch that breaks in the batch's workspace and in no task's own, a fault of the tasks together
-While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and the scenario breaks in no workspace of a task of the batch and an item in the batch is `in-batch` and a task of the item is `done` and no task of the batch follows the task, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall keep the workspace of the batch that holds every kept change of the batch, and the driver shall repair the task with the scenario and the failure of the scenario and the branch of the workspace of the batch and the batch brief of the batch.
+### [g461] The last task of a batch is repaired, with the batch's branch, for a scenario of no item in the batch that breaks in the batch's workspace and in no task's own, a fault of the tasks together
 graph: batches.run
+- [r461] While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and the scenario breaks in no workspace of a task of the batch and an item in the batch is `in-batch` and a task of the item is `done` and no task of the batch follows the task, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall keep the workspace of the batch that holds every kept change of the batch, and the driver shall repair the task with the scenario and the failure of the scenario and the branch of the workspace of the batch and the batch brief of the batch.
 
-### [r462] A building batch monitored gives each task's agent time so far and the batch's cost so far
-While a batch is `building` and the batch has a task, when the person monitors the batch, the batches service shall return the task, the agent time of the task and the cost of the batch.
+### [g462] A building batch monitored gives each task's agent time so far and the batch's cost so far
+- [r462] While a batch is `building` and the batch has a task, when the person monitors the batch, the batches service shall return the task, the agent time of the task and the cost of the batch.
 
-### [r463] A task finished runs each test that reads a file its kept change touches
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a file and a test reads the file and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done` and keep a test run of the task that selects the test.
+### [g463] A task finished runs each test that reads a file its kept change touches
+- [r463] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a file and a test reads the file and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done` and keep a test run of the task that selects the test.
 
-### [r464] A task whose kept change touches a file that a breaking test reads is not finished, naming the test and the breaking scenario reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a file and a test reads the file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request and name the test and the `breaking scenario` reason.
+### [g464] A task whose kept change touches a file that a breaking test reads is not finished, naming the test and the breaking scenario reason
+- [r464] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a file and a test reads the file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request and name the test and the `breaking scenario` reason.
 
-### [r465] A task whose finish is refused for a breaking test that reads a file its kept change touches, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes and a kept change in the workspace of the task touches a file and a test reads the file and the test breaks, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g465] A task whose finish is refused for a breaking test that reads a file its kept change touches, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r465] While a task of a batch has at most two refused finishes and a kept change in the workspace of the task touches a file and a test reads the file and the test breaks, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r467] A batch started where LangGraph is installed says to run it with the graph runner, and how
-While `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
+### [g467] A batch started where LangGraph is installed says to run it with the graph runner, and how
+- [r467] While `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
 
-### [r468] A batch started where LangGraph is missing says to run it with the graph runner once the toolchain is installed, naming the package, the version the plugin pins and how to install it
-While `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner` and name `langgraph`, the version of `langgraph` that the plugin pins and the installation of the toolchain.
+### [g468] A batch started where LangGraph is missing says to run it with the graph runner once the toolchain is installed, naming the package, the version the plugin pins and how to install it
+- [r468] While `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner` and name `langgraph`, the version of `langgraph` that the plugin pins and the installation of the toolchain.
 
-### [r470] A batch run replies with the outcome its graph run ended with
-While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome, when the person runs the batch, the batches service shall return the operation outcome.
+### [g470] A batch run replies with the outcome its graph run ended with
+- [r470] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome, when the person runs the batch, the batches service shall return the operation outcome.
 
-### [r471] A batch run that has a proposed change names it with the outcome of its graph run
-While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch, the batches service shall return the operation outcome and name the proposed change.
+### [g471] A batch run that has a proposed change names it with the outcome of its graph run
+- [r471] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch, the batches service shall return the operation outcome and name the proposed change.
 
-### [r472] A batch run where LangGraph is missing is refused, naming the package and the version the plugin pins
-While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.
+### [g472] A batch run where LangGraph is missing is refused, naming the package and the version the plugin pins
 graph: batches.run
+- [r472] While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.
 
-### [r473] A batch run where the specification holds no graph declaration of the operation runs the graph the plugin ships
-While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch, the batches service shall keep a graph run of the shipped graph.
+### [g473] A batch run where the specification holds no graph declaration of the operation runs the graph the plugin ships
+- [r473] While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch, the batches service shall keep a graph run of the shipped graph.
 
-### [r474] A building batch run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
-While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
+### [g474] A building batch run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+- [r474] While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
 
-### [r475] A batch in review run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
-While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
+### [g475] A batch in review run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+- [r475] While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
 
-### [r476] A batch whose graph run breaks is held by no driving run, so it may be run again
-While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.
+### [g476] A batch whose graph run breaks is held by no driving run, so it may be run again
+- [r476] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.
 
-### [r477] A batch whose graph run ends refused is held by no driving run, so it may be run again
-While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.
+### [g477] A batch whose graph run ends refused is held by no driving run, so it may be run again
+- [r477] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch, the batches service shall keep a driving run whose status is `ended`.
 
-### [r485] In a shop of several bounded contexts, a batch's branch carries the context name of the context it is opened in
-While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name, when the person opens a batch, the batches service shall keep a workspace of the batch that has a workspace name that holds the context name.
+### [g485] In a shop of several bounded contexts, a batch's branch carries the context name of the context it is opened in
+- [r485] While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name, when the person opens a batch, the batches service shall keep a workspace of the batch that has a workspace name that holds the context name.
 
-### [r486] In a shop of several bounded contexts, each task's branch carries the context name of the context its batch is opened in
-While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the context name.
+### [g486] In a shop of several bounded contexts, each task's branch carries the context name of the context its batch is opened in
+- [r486] While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the context name.
 
-### [r487] In a shop of one bounded context, a batch's branch carries no context name
-While no context folder that holds this repository has a context name, when the person opens a batch, the batches service shall not keep a workspace of the batch that has a workspace name that holds a context name.
+### [g487] In a shop of one bounded context, a batch's branch carries no context name
+- [r487] While no context folder that holds this repository has a context name, when the person opens a batch, the batches service shall not keep a workspace of the batch that has a workspace name that holds a context name.
 
-### [r488] A task's branch that carries the context name is read as a task's, so nothing is kept on it
-While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.
+### [g488] A task's branch that carries the context name is read as a task's, so nothing is kept on it
+- [r488] While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.
 
-### [r489] A batch opened where a context package is missing names it and the installation of the toolchain
-While a dependency file holds a context package and the context package is `missing`, when the person opens a batch, the batches service shall name the context package and the installation of the toolchain.
+### [g489] A batch opened where a context package is missing names it and the installation of the toolchain
+- [r489] While a dependency file holds a context package and the context package is `missing`, when the person opens a batch, the batches service shall name the context package and the installation of the toolchain.
 
 ```given
 the dependency file `requirements.txt` holds "textual>=8.2"
 ```
 
-### [r490] A batch opened where every context package is installed does not name it
-While a dependency file holds a context package and the context package is `installed`, when the person opens a batch, the batches service shall not name the context package.
+### [g490] A batch opened where every context package is installed does not name it
+- [r490] While a dependency file holds a context package and the context package is `installed`, when the person opens a batch, the batches service shall not name the context package.
 
-### [r492] An item whose port outcomes were unhandled before it is allocated at the opening, with its go-ahead
-While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.
+### [g492] An item whose port outcomes were unhandled before it is allocated at the opening, with its go-ahead
+- [r492] While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.
 
-### [r493] An item allocated to a batch is applied to the specification of its task's workspace, with its go-ahead
-While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.
+### [g493] An item allocated to a batch is applied to the specification of its task's workspace, with its go-ahead
+- [r493] While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.
 
-### [r494] A batch opened from a project folder keeps each task's workspace holding the project folder, with its go-ahead
-While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.
+### [g494] A batch opened from a project folder keeps each task's workspace holding the project folder, with its go-ahead
+- [r494] While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.
 
-### [r495] A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces, with its go-ahead
-While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens the batch, the batches service shall allocate the item.
+### [g495] A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces, with its go-ahead
+- [r495] While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens the batch, the batches service shall allocate the item.
 
-### [r496] A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces, with its go-ahead
-While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.
+### [g496] A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces, with its go-ahead
+- [r496] While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.
 
-### [r497] A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces, with its go-ahead
-While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.
+### [g497] A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces, with its go-ahead
+- [r497] While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted`, when the person opens a batch, the batches service shall allocate the item.
 
-### [r498] A ready item with no go-ahead of its own and no accepted transaction it serves is left out of an opened batch and named
-While an item is `ready` and the go-ahead of the item is `withheld` and the item serves no transaction whose status is `accepted`, when the person opens a batch, the batches service shall not allocate the item and name the item.
+### [g498] A ready item with no go-ahead of its own and no accepted transaction it serves is left out of an opened batch and named
+- [r498] While an item is `ready` and the go-ahead of the item is `withheld` and the item serves no transaction whose status is `accepted`, when the person opens a batch, the batches service shall not allocate the item and name the item.
 
-### [r499] A ready item that serves a transaction its bounded context has accepted is allocated to an opened batch with no go-ahead of its own
-While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item serves a transaction whose status is `accepted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.
+### [g499] A ready item that serves a transaction its bounded context has accepted is allocated to an opened batch with no go-ahead of its own
+- [r499] While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item serves a transaction whose status is `accepted`, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.
 
-### [r501] A ready item whose new line of no graph has a scenario that passes on the lay is reopened
-While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.
+### [g501] A ready item whose new line of no graph has a scenario that passes on the lay is reopened
+- [r501] While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.
 
-### [r502] A ready item whose new graph member line has a scenario that passes on the lay keeps its status, the line taken as built by the lay
-While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall set the progress of the requirement to `built` and name the requirement.
+### [g502] A ready item whose new graph member line has a scenario that passes on the lay keeps its status, the line taken as built by the lay
+- [r502] While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall set the progress of the requirement to `built` and name the requirement.
 
-### [r504] A task whose finish is refused for a specification violating a rule, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `specification violating a rule` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g504] A task whose finish is refused for a specification violating a rule, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r504] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `specification violating a rule` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 
-### [r518] A finish whose workspace specification holds a violation other than v_s3 of a group another item of the batch holds is refused, naming the rule, the violation detail and the specification violating a rule reason
-While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `group of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
+### [g518] A finish whose workspace specification holds a violation other than v_s3 of a group another item of the batch holds is refused, naming the rule, the violation detail and the specification violating a rule reason
+- [r518] While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `group of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
 
-### [r506] A batch opened with an item that holds a model line lays a work structure page that does not differ from the work structure
-While an item is `ready` and the item meets the readiness bar and the item holds a model line, when the person opens a batch, the batches service shall keep a task of the item whose workspace holds a work structure page that does not differ from the work structure.
+### [g506] A batch opened with an item that holds a model line lays a work structure page that does not differ from the work structure
+- [r506] While an item is `ready` and the item meets the readiness bar and the item holds a model line, when the person opens a batch, the batches service shall keep a task of the item whose workspace holds a work structure page that does not differ from the work structure.
 
-### [r507] A task is not finished while a test breaks that reads a file a kept change of its batch touches, the lines commit among them, naming the test and the breaking scenario reason
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the batch touches a file and a test reads the file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request and name the test and the `breaking scenario` reason.
+### [g507] A task is not finished while a test breaks that reads a file a kept change of its batch touches, the lines commit among them, naming the test and the breaking scenario reason
+- [r507] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the batch touches a file and a test reads the file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request and name the test and the `breaking scenario` reason.
 
-### [r509] A task whose Python file exceeds the size limit is not finished, naming it, and its tests are not run
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request, name the Python file and the `Python file exceeding the size limit` reason and keep no test run of the task.
+### [g509] A task whose Python file exceeds the size limit is not finished, naming it, and its tests are not run
+- [r509] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request, name the Python file and the `Python file exceeding the size limit` reason and keep no test run of the task.
 
-### [r510] A task whose kept change cites no item and adds a finding is not finished, naming both, and its tests are not run
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch and the kept change touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule and a test reads the Python file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request, name the kept change, the `kept change citing no item` reason, the finding, the Python file and the `Python file adding a finding` reason and keep no test run of the task.
+### [g510] A task whose kept change cites no item and adds a finding is not finished, naming both, and its tests are not run
+- [r510] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch and the kept change touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule and a test reads the Python file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request, name the kept change, the `kept change citing no item` reason, the finding, the Python file and the `Python file adding a finding` reason and keep no test run of the task.
 
-### [r508] A task whose kept change touches a file outside its chore is not finished, naming the file, and its tests are not run
-While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore and a test reads the file and the test breaks, if a session finishes the task, then the batches service shall refuse the request, name the file and the `file outside the chore` reason and keep no test run of the task.
+### [g508] A task whose kept change touches a file outside its chore is not finished, naming the file, and its tests are not run
+- [r508] While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore and a test reads the file and the test breaks, if a session finishes the task, then the batches service shall refuse the request, name the file and the `file outside the chore` reason and keep no test run of the task.
 
-### [r511] A refused submit of a batch is kept by the batches service, so any driver reads the count, and no review brief for the batch's head is kept
-If the batches service refuses the request to submit a batch, then the batches service shall keep a refused submit of the batch that has a reason and keep no review brief for the head of the batch.
+### [g511] A refused submit of a batch is kept by the batches service, so any driver reads the count, and no review brief for the batch's head is kept
 graph: batches.run
+- [r511] If the batches service refuses the request to submit a batch, then the batches service shall keep a refused submit of the batch that has a reason and keep no review brief for the head of the batch.
 
-### [r512] A batch in review has a review brief for its head written, with no lint check, which finishing a task ran on the same head
-While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head, keep no lint check in the review brief and return the review brief.
+### [g512] A batch in review has a review brief for its head written, with no lint check, which finishing a task ran on the same head
+- [r512] While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head, keep no lint check in the review brief and return the review brief.
 
-### [r513] A batch is opened while every other open batch awaits its merge
-While a batch is `awaiting-merge` and no batch is `building` and no batch is `in-review`, when the person opens another batch, the batches service shall set the status of the batch to `building`.
+### [g513] A batch is opened while every other open batch awaits its merge
+- [r513] While a batch is `awaiting-merge` and no batch is `building` and no batch is `in-review`, when the person opens another batch, the batches service shall set the status of the batch to `building`.
 
-### [r514] A batch is not opened while another batch is being built
-While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
+### [g514] A batch is not opened while another batch is being built
+- [r514] While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
 
-### [r515] A batch is not opened while another batch is in review
-While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.
+### [g515] A batch is not opened while another batch is in review
+- [r515] While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.
 
-### [r519] A task finishes while its workspace holds another item's requirement of its batch with no scenario
-While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and another item in the batch holds the requirement, when a session finishes the task, the batches service shall set the status of the task to `done`.
+### [g519] A task finishes while its workspace holds another item's requirement of its batch with no scenario
+- [r519] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and another item in the batch holds the requirement, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [r520] A task is not finished while its workspace holds its own item's requirement with no scenario, naming the requirement and v_s3
-While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and the item holds the requirement, if a session finishes the task, then the batches service shall refuse the request and name the requirement, `v_s3` and the `specification violating a rule` reason.
+### [g520] A task is not finished while its workspace holds its own item's requirement with no scenario, naming the requirement and v_s3
+- [r520] While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and the item holds the requirement, if a session finishes the task, then the batches service shall refuse the request and name the requirement, `v_s3` and the `specification violating a rule` reason.
 
-### [r521] A task whose audit check breaks in its workspace is not finished, naming the audit check and the audit check breaking reason
-While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.
+### [g521] A task whose audit check breaks in its workspace is not finished, naming the audit check and the audit check breaking reason
+- [r521] While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.
 
-### [r522] A task whose finish is refused for an audit check breaking, at most twice in a row, is repaired with its refused finishes and the batch brief
-While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `audit check breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+### [g522] A task whose finish is refused for an audit check breaking, at most twice in a row, is repaired with its refused finishes and the batch brief
 graph: batches.run
+- [r522] While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `audit check breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+

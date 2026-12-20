@@ -19,11 +19,11 @@ back.
 
 ## Behaviour
 
-### [r1] Nothing waits on the person's reading
-When the brainstorming session readies an item, the brainstorming session shall not ask a question.
+### [g1] Nothing waits on the person's reading
+- [r1] When the brainstorming session readies an item, the brainstorming session shall not ask a question.
 
-### [r2] Lines are drafted and readied
-When the brainstorming session shapes an item, the brainstorming session shall draft the item and ready the item.
+### [g2] Lines are drafted and readied
+- [r2] When the brainstorming session shapes an item, the brainstorming session shall draft the item and ready the item.
 
-### [r3] A quote keeps its turns
-When the person prompts the brainstorming session, the brainstorming session shall quote a message.
+### [g3] A quote keeps its turns
+- [r3] When the person prompts the brainstorming session, the brainstorming session shall quote a message.

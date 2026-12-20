@@ -17,212 +17,213 @@ unbuilt: []
 An artifact of the shop opened by its name as a readable page that links every artifact it names, so the person follows the work from one artifact to the next.
 
 ## Behaviour
-### [r2] The page of an artifact that has a status gives its status
-While a text has an artifact status, when the person opens an artifact name that identifies the text, the pages service shall return a page that holds the artifact status.
+### [g2] The page of an artifact that has a status gives its status
+- [r2] While a text has an artifact status, when the person opens an artifact name that identifies the text, the pages service shall return a page that holds the artifact status.
 
-### [r3] The page of a requirement links the capability it is in
-While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability.
+### [g3] The page of a requirement links the capability it is in
+- [r3] While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability.
 
-### [r4] The page of an artifact links each artifact its text names
-While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.
+### [g4] The page of an artifact links each artifact its text names
+- [r4] While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.
 
-### [r5] A name of nothing the shop holds is no link on a page
-While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.
+### [g5] A name of nothing the shop holds is no link on a page
+- [r5] While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.
 
-### [r7] The page of an artifact links back to each other artifact that names it
-While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+### [g7] The page of an artifact links back to each other artifact that names it
+- [r7] While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
 
-### [r8] The page of an item links each requirement it holds
-While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.
+### [g8] The page of an item links each requirement it holds
+- [r8] While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.
 
-### [r9] The page of a requirement links back to the item that holds it
-While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.
+### [g9] The page of a requirement links back to the item that holds it
+- [r9] While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.
 
-### [r10] The page of a Python file links, beside each passage, the item whose commit last changed it
-While a Python file holds a passage and a kept change that writes the passage cites an item, when the person opens an artifact name that identifies the Python file, the pages service shall return a link for the item that marks the passage.
+### [g10] The page of a Python file links, beside each passage, the item whose commit last changed it
+- [r10] While a Python file holds a passage and a kept change that writes the passage cites an item, when the person opens an artifact name that identifies the Python file, the pages service shall return a link for the item that marks the passage.
 
-### [r11] A passage whose last commit names no item has no link beside it
-While a Python file holds a passage and no kept change that cites an item writes the passage, when the person opens an artifact name that identifies the Python file, the pages service shall not return a link that marks the passage.
+### [g11] A passage whose last commit names no item has no link beside it
+- [r11] While a Python file holds a passage and no kept change that cites an item writes the passage, when the person opens an artifact name that identifies the Python file, the pages service shall not return a link that marks the passage.
 
-### [r12] The page of an item links each Python file its commits changed
-While a kept change that touches a Python file cites an item, when the person opens an artifact name that identifies the item, the pages service shall return a link for the Python file.
+### [g12] The page of an item links each Python file its commits changed
+- [r12] While a kept change that touches a Python file cites an item, when the person opens an artifact name that identifies the item, the pages service shall return a link for the Python file.
 
-### [r13] The page of a capability links each requirement it has
-While a capability has a requirement, when the person opens an artifact name that identifies the capability, the pages service shall return a link for the requirement.
+### [g13] The page of a capability links each requirement it has
+- [r13] While a capability has a requirement, when the person opens an artifact name that identifies the capability, the pages service shall return a link for the requirement.
 
-### [r14] The page of a capability marks each requirement that is not built
-While a capability has a requirement and the requirement is `unbuilt`, when the person opens an artifact name that identifies the capability, the pages service shall return a page that has an unbuilt mark for the requirement.
+### [g14] The page of a capability marks each requirement that is not built
+- [r14] While a capability has a requirement and the requirement is `unbuilt`, when the person opens an artifact name that identifies the capability, the pages service shall return a page that has an unbuilt mark for the requirement.
 
-### [r15] The page of a capability does not mark a requirement that is built
-While a capability has a requirement and the requirement is `built`, when the person opens an artifact name that identifies the capability, the pages service shall not return an unbuilt mark for the requirement.
+### [g15] The page of a capability does not mark a requirement that is built
+- [r15] While a capability has a requirement and the requirement is `built`, when the person opens an artifact name that identifies the capability, the pages service shall not return an unbuilt mark for the requirement.
 
-### [r16] The page of a capability says how many requirements it has and how many are built
-When the person opens an artifact name that identifies a capability, the pages service shall return the number of requirements of the capability and the number of requirements of the capability whose progress is `built`.
+### [g16] The page of a capability says how many requirements it has and how many are built
+- [r16] When the person opens an artifact name that identifies a capability, the pages service shall return the number of requirements of the capability and the number of requirements of the capability whose progress is `built`.
 
-### [r17] The page of a capability says the statement of each job it serves
-While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
+### [g17] The page of a capability says the statement of each job it serves
+- [r17] While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
 
-### [r21] The front page says what the product is for and who it is for
-While the shop has a product, when the person opens the front page, the pages service shall return a page that holds the product, the purpose of the product and every product actor in the product.
+### [g21] The front page says what the product is for and who it is for
+- [r21] While the shop has a product, when the person opens the front page, the pages service shall return a page that holds the product, the purpose of the product and every product actor in the product.
 
-### [r22] The front page says each job of the product in its own statement
-While a job is in the product of the shop, when the person opens the front page, the pages service shall return a page that holds the job statement of the job.
+### [g22] The front page says each job of the product in its own statement
+- [r22] While a job is in the product of the shop, when the person opens the front page, the pages service shall return a page that holds the job statement of the job.
 
-### [r23] The front page links, beside each job, each capability that serves it
-While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
+### [g23] The front page links, beside each job, each capability that serves it
+- [r23] While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
 
-### [r25] The front page of a shop with no product links its capabilities
-While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.
+### [g25] The front page of a shop with no product links its capabilities
+- [r25] While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.
 
-### [r18] The front page links each started epic
-While an epic is `started`, when the person opens the front page, the pages service shall return a link for the epic.
+### [g18] The front page links each started epic
+- [r18] While an epic is `started`, when the person opens the front page, the pages service shall return a link for the epic.
 
-### [r19] The front page links the batch that is open
-While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the front page, the pages service shall return a link for the batch.
+### [g19] The front page links the batch that is open
+- [r19] While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the front page, the pages service shall return a link for the batch.
 
-### [r20] The front page links each ready item
-While an item is `ready`, when the person opens the front page, the pages service shall return a link for the item.
+### [g20] The front page links each ready item
+- [r20] While an item is `ready`, when the person opens the front page, the pages service shall return a link for the item.
 
-### [r26] The page of a requirement gives its scenario and links the test module that runs it
-While a scenario refers to the requirement id of a requirement and a test module has a binding and the binding binds the scenario, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the scenario and a link for the test module.
+### [g26] The page of a requirement gives its scenario and links the test module that runs it
+- [r26] While a scenario refers to the requirement id of a requirement and a test module has a binding and the binding binds the scenario, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the scenario and a link for the test module.
 
-### [r27] The page of a requirement links the item and the batch that brought it, apart from what only names it
-While an item holds a requirement and a batch holds the item and the batch is `merged`, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the item and a link for the batch.
+### [g27] The page of a requirement links the item and the batch that brought it, apart from what only names it
+- [r27] While an item holds a requirement and a batch holds the item and the batch is `merged`, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the item and a link for the batch.
 
-### [r28] The page of a requirement links each Python file the commits of its item changed
-While an item holds a requirement and a kept change that touches a Python file cites the item, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the requirement and a link for the Python file.
+### [g28] The page of a requirement links each Python file the commits of its item changed
+- [r28] While an item holds a requirement and a kept change that touches a Python file cites the item, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the requirement and a link for the Python file.
 
-### [r29] The page of a requirement links the requirement it replaced
-While a requirement retires a requirement id, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the requirement id.
+### [g29] The page of a requirement links the requirement it replaced
+- [r29] While a requirement retires a requirement id, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the requirement id.
 
-### [r30] The page of a replaced requirement links the requirement in its place
-While a requirement retires a requirement id, when the person opens an artifact name that stands for the requirement id, the pages service shall return a link for the requirement.
+### [g30] The page of a replaced requirement links the requirement in its place
+- [r30] While a requirement retires a requirement id, when the person opens an artifact name that stands for the requirement id, the pages service shall return a link for the requirement.
 
-### [r31] The page of a retired requirement gives its own words and links the capability that retires it
-While a capability withdraws the requirement id of a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability and a page that holds the requirement.
+### [g31] The page of a retired requirement gives its own words and links the capability that retires it
+- [r31] While a capability withdraws the requirement id of a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability and a page that holds the requirement.
 
-### [r32] A search links each artifact the search phrase matches with its kind and its title
-While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase, a search result for the text, the artifact kind of the text and the artifact title of the text.
+### [g32] A search links each artifact the search phrase matches with its kind and its title
+- [r32] While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase, a search result for the text, the artifact kind of the text and the artifact title of the text.
 
-### [r33] A search that matches nothing says so
-While a search phrase matches no text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase and `no matches`.
+### [g33] A search that matches nothing says so
+- [r33] While a search phrase matches no text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase and `no matches`.
 
-### [r34] A name of nothing the shop holds is not opened and is offered as a search
-If the person opens an artifact name that identifies no text, then the pages service shall refuse the request, name the artifact name and return a search box that holds the artifact name and a link for the front page.
+### [g34] A name of nothing the shop holds is not opened and is offered as a search
+- [r34] If the person opens an artifact name that identifies no text, then the pages service shall refuse the request, name the artifact name and return a search box that holds the artifact name and a link for the front page.
 
-### [r36] The page of an epic links each of its items with its title and its status
-While an epic holds an item, when the person opens an artifact name that identifies the epic, the pages service shall return a link for the item, the title of the item and the status of the item.
+### [g36] The page of an epic links each of its items with its title and its status
+- [r36] While an epic holds an item, when the person opens an artifact name that identifies the epic, the pages service shall return a link for the item, the title of the item and the status of the item.
 
-### [r37] The page of an epic gives the items still to deliver before the delivered ones
-While an epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the epic holds another item whose status is `delivered`, when the person opens an artifact name that identifies the epic, the pages service shall return the item whose status is `delivered` that the item precedes.
+### [g37] The page of an epic gives the items still to deliver before the delivered ones
+- [r37] While an epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the epic holds another item whose status is `delivered`, when the person opens an artifact name that identifies the epic, the pages service shall return the item whose status is `delivered` that the item precedes.
 
-### [r38] The page of an epic gives the withdrawn and the refused items last
-While an epic holds an item and the item is one of `refused` or `withdrawn`, when the person opens an artifact name that identifies the epic, the pages service shall return the item that every item in the epic whose status is not `withdrawn` and whose status is not `refused` precedes.
+### [g38] The page of an epic gives the withdrawn and the refused items last
+- [r38] While an epic holds an item and the item is one of `refused` or `withdrawn`, when the person opens an artifact name that identifies the epic, the pages service shall return the item that every item in the epic whose status is not `withdrawn` and whose status is not `refused` precedes.
 
-### [r39] The page of an epic says how many items it has and how many are delivered
-When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
+### [g39] The page of an epic says how many items it has and how many are delivered
+- [r39] When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
 
-### [r41] An old number in a note of an item's renumbering is no link on the page of the item
-While a shaping note of an item holds an old number, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
+### [g41] An old number in a note of an item's renumbering is no link on the page of the item
+- [r41] While a shaping note of an item holds an old number, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
 
-### [r42] An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
-While a shaping note of an item holds an old number that stands for an artifact name and the artifact name identifies no requirement in the item and the item holds no artifact mention that stands for the artifact name, when the person opens the artifact name, the pages service shall not return a link back for the item.
+### [g42] An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
+- [r42] While a shaping note of an item holds an old number that stands for an artifact name and the artifact name identifies no requirement in the item and the item holds no artifact mention that stands for the artifact name, when the person opens the artifact name, the pages service shall not return a link back for the item.
 
-### [r43] The front page links each capability beside its purpose, with how many requirements it has and how many are not built
-While the status of a capability is `live`, when the person opens the front page, the pages service shall return a page that holds the purpose of the capability, a link for the capability that marks the purpose, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
+### [g43] The front page links each capability beside its purpose, with how many requirements it has and how many are not built
+- [r43] While the status of a capability is `live`, when the person opens the front page, the pages service shall return a page that holds the purpose of the capability, a link for the capability that marks the purpose, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
 
-### [r45] The front page does not link a batch merged before the last five
-While a batch is `merged` and the batch precedes at least five batches, when the person opens the front page, the pages service shall not return a link for the batch.
+### [g45] The front page does not link a batch merged before the last five
+- [r45] While a batch is `merged` and the batch precedes at least five batches, when the person opens the front page, the pages service shall not return a link for the batch.
 
-### [r46] The front page links each item the last five merged batches delivered, with its title
-While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person opens the front page, the pages service shall return a link for the item and the title of the item.
+### [g46] The front page links each item the last five merged batches delivered, with its title
+- [r46] While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person opens the front page, the pages service shall return a link for the item and the title of the item.
 
-### [r47] The front page of a shop with no product says that no product is described
-While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.
+### [g47] The front page of a shop with no product says that no product is described
+- [r47] While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.
 
-### [r48] The page of a requirement says the statement of each job its group serves
-While a requirement group has a requirement and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
+### [g48] The page of a requirement says the statement of each job its group serves
+- [r48] While a requirement group has a requirement and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
 
-### [r49] The page of a requirement links each quote its item cites, with the first words of the quote
-While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
+### [g49] The page of a requirement links each quote its item cites, with the first words of the quote
+- [r49] While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
 
-### [r50] The page of a requirement links each design-decision its item cites, with its title
-While an item holds a requirement and the item cites a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
+### [g50] The page of a requirement links each design-decision its item cites, with its title
+- [r50] While an item holds a requirement and the item cites a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
 
-### [r51] The page of a requirement links each review of the batch that built it
-While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.
+### [g51] The page of a requirement links each review of the batch that built it
+- [r51] While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.
 
-### [r52] The page of a batch gives the status of the batch
-When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.
+### [g52] The page of a batch gives the status of the batch
+- [r52] When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.
 
-### [r53] The page of a batch links each of its items with its title and its status
-While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.
+### [g53] The page of a batch links each of its items with its title and its status
+- [r53] While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.
 
-### [r55] The page of a batch gives each item that waits on the person with its question
-While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.
+### [g55] The page of a batch gives each item that waits on the person with its question
+- [r55] While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.
 
-### [r56] The page of a batch whose items wait on nobody says that nothing waits on the person
-While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.
+### [g56] The page of a batch whose items wait on nobody says that nothing waits on the person
+- [r56] While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.
 
-### [r58] The work page links the batch being built with its status
-While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.
+### [g58] The work page links the batch being built with its status
+- [r58] While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.
 
-### [r59] The work page links each item of the batch being built with its title and its status
-While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.
+### [g59] The work page links each item of the batch being built with its title and its status
+- [r59] While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.
 
-### [r61] The work page links each of the last three merged batches
-While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.
+### [g61] The work page links each of the last three merged batches
+- [r61] While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.
 
-### [r57] The work page of a shop with no open batch says that no batch is being built
-While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
+### [g57] The work page of a shop with no open batch says that no batch is being built
+- [r57] While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
 
-### [r72] A page shows each item that has a plain title by its plain title
-While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.
+### [g72] A page shows each item that has a plain title by its plain title
+- [r72] While an item has a plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the plain title of the item.
 
-### [r73] A page shows each item that has no plain title by its title
-While an item has no plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the title of the item.
+### [g73] A page shows each item that has no plain title by its title
+- [r73] While an item has no plain title and a page has a link for the item, when the person opens an artifact name, the pages service shall return a page that holds the title of the item.
 
-### [r74] The page of an item gives its benefit
-While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.
+### [g74] The page of an item gives its benefit
+- [r74] While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.
 
-### [r75] The front page links each of the last five merged batches with the day the merge commit of its branch was made
-While a batch is `merged` and the batch precedes fewer than five batches and a kept change merges the branch of the batch, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the kept change.
+### [g75] The front page links each of the last five merged batches with the day the merge commit of its branch was made
+- [r75] While a batch is `merged` and the batch precedes fewer than five batches and a kept change merges the branch of the batch, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the kept change.
 
-### [r76] Each artifact that a range or a list of names names links back to the artifact that names it
-While an item holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the item, when the person opens the artifact name, the pages service shall return a link back for the item.
+### [g76] Each artifact that a range or a list of names names links back to the artifact that names it
+- [r76] While an item holds a mention list and the mention list holds an artifact mention that stands for an artifact name and the artifact name does not identify the item, when the person opens the artifact name, the pages service shall return a link back for the item.
 
-### [r77] The page of a requirement links each quote that a range or a list of quotes in its item names, with the first words of the quote
-While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
+### [g77] The page of a requirement links each quote that a range or a list of quotes in its item names, with the first words of the quote
+- [r77] While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
 
-### [r78] The page of a requirement links each design-decision that a list of decisions in its item names, with its title
-While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
+### [g78] The page of a requirement links each design-decision that a list of decisions in its item names, with its title
+- [r78] While an item holds a requirement and the item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
 
-### [r79] The page of an item links each quote that a range or a list of quotes in the item names
-While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.
+### [g79] The page of an item links each quote that a range or a list of quotes in the item names
+- [r79] While an item holds a mention list and the mention list holds an artifact mention and the artifact mention identifies a quote, when the person opens an artifact name that identifies the item, the pages service shall return a link for the quote.
 
-### [r80] The work page gives each item of a started epic still to deliver under its epic
-While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
+### [g80] The work page gives each item of a started epic still to deliver under its epic
+- [r80] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
 
-### [r81] The work page links each ready and each shaped item with its title
-While an item is one of `ready` or `shaped`, when the person opens the work page, the pages service shall return a link for the item and the title of the item.
+### [g81] The work page links each ready and each shaped item with its title
+- [r81] While an item is one of `ready` or `shaped`, when the person opens the work page, the pages service shall return a link for the item and the title of the item.
 
-### [r82] The work page gives the ready and the shaped items in the backlog's rank order
-While an item is one of `ready` or `shaped` and the item follows an item, when the person opens the work page, the pages service shall return the item that precedes the item.
+### [g82] The work page gives the ready and the shaped items in the backlog's rank order
+- [r82] While an item is one of `ready` or `shaped` and the item follows an item, when the person opens the work page, the pages service shall return the item that precedes the item.
 
-### [r83] The work page gives the ready items before the shaped items
-While an item is `ready` and another item is `shaped`, when the person opens the work page, the pages service shall return the item whose status is `shaped` that the item whose status is `ready` precedes.
+### [g83] The work page gives the ready items before the shaped items
+- [r83] While an item is `ready` and another item is `shaped`, when the person opens the work page, the pages service shall return the item whose status is `shaped` that the item whose status is `ready` precedes.
 
-### [r86] The work page gives the delivered items newest first
-While a batch holds an item whose status is `delivered` and a batch that precedes the batch holds an item whose status is `delivered`, when the person opens the work page, the pages service shall return the item in the batch that the item precedes.
+### [g86] The work page gives the delivered items newest first
+- [r86] While a batch holds an item whose status is `delivered` and a batch that precedes the batch holds an item whose status is `delivered`, when the person opens the work page, the pages service shall return the item in the batch that the item precedes.
 
-### [r87] The front page links the work page
-When the person opens the front page, the pages service shall return a link for the work page.
+### [g87] The front page links the work page
+- [r87] When the person opens the front page, the pages service shall return a link for the work page.
 
-### [r88] An artifact opened by its name gives its page with its kind, its title, its whole text and a link for the work page
-When the person opens an artifact name that identifies a text, the pages service shall change nothing, return a link for the work page and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
+### [g88] An artifact opened by its name gives its page with its kind, its title, its whole text and a link for the work page
+- [r88] When the person opens an artifact name that identifies a text, the pages service shall change nothing, return a link for the work page and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
 
-### [r89] The work page links each item the last five merged batches delivered with its title, its batch and the day its merge commit was made
-While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
+### [g89] The work page links each item the last five merged batches delivered with its title, its batch and the day its merge commit was made
+- [r89] While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.
 
-### [r90] The page of an item shows each note under its Notes as an entry of its own, in the order the notes were written
-While an item has a shaping note, when the person opens an artifact name that identifies the item, the pages service shall return a page that has a note entry for the shaping note that precedes every note entry for a shaping note of the item that the shaping note precedes.
+### [g90] The page of an item shows each note under its Notes as an entry of its own, in the order the notes were written
+- [r90] While an item has a shaping note, when the person opens an artifact name that identifies the item, the pages service shall return a page that has a note entry for the shaping note that precedes every note entry for a shaping note of the item that the shaping note precedes.
+

@@ -18,22 +18,24 @@ One trial conducted by `trial-runner` on its target, changing nothing but the me
 
 ## Behaviour
 
-### [r11] A trial handed to `trial-runner` is conducted
-When a session hands a trial to `trial-runner`, `trial-runner` shall conduct the trial.
+### [g11] A trial handed to `trial-runner` is conducted
 Restates: trials#r1@0.29.
+- [r11] When a session hands a trial to `trial-runner`, `trial-runner` shall conduct the trial.
 
-### [r12] A trial reads only its target
-`trial-runner` shall review only files in the target of a trial.
+### [g12] A trial reads only its target
 Restates: trials#r2@0.29.
+- [r12] `trial-runner` shall review only files in the target of a trial.
 
-### [r13] A trial changes only its measurement
-`trial-runner` shall change only the measurement of a trial.
+### [g13] A trial changes only its measurement
 Restates: trials#r3@0.29.
+- [r13] `trial-runner` shall change only the measurement of a trial.
 
-### [r14] A trial's measurement names its target
-When `trial-runner` conducts a trial, `trial-runner` shall change a measurement of the trial that includes the target of the trial.
+### [g14] A trial's measurement names its target
 Restates: trials#r4@0.29.
+- [r14] When `trial-runner` conducts a trial, `trial-runner` shall change a measurement of the trial that includes the
+  target of the trial.
 
-### [r15] A trial's reply names its measurement
-While a trial has a measurement, when `trial-runner` conducts the trial, `trial-runner` shall name the measurement of the trial.
+### [g15] A trial's reply names its measurement
 Restates: trials#r5@0.29.
+- [r15] While a trial has a measurement, when `trial-runner` conducts the trial, `trial-runner` shall name the
+  measurement of the trial.
