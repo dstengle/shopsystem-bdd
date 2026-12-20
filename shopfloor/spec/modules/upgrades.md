@@ -48,7 +48,7 @@ object shop directory kind of file
   relations: holds → scratch folder (one)
 
 object upgrade step
-  attributes: release: 0.24.0 < 0.25.0 < 0.30.0 < 0.31.0 < 0.32.0 < 0.33.0 < 0.34.0
+  attributes: release: 0.24.0 < 0.25.0 < 0.30.0 < 0.31.0 < 0.32.0 < 0.33.0 < 0.34.0 < 0.85.0
 
 object work-item file kind of file
 

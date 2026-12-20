@@ -175,6 +175,7 @@ stateDiagram-v2
 | 0.34.0 |  |
 | 0.34.1 |  |
 | 0.45.0 |  |
+| 0.85.0 | The release of the requirement groups upgrade step. |
 | 0.99.0 |  |
 | abandon batch | A batch step that asks the driver to abandon a batch that is still building when every item it held is parked, so no item is left to build. |
 | absent | A bounded context with no command line, such as a web app whose operations a browser requests over HTTP, whose operations need no table in a CLI adapter's contract and for which none is written. |
