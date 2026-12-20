@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g13, r13]
-unbuilt: []
+unbuilt: [r44, r45, r46]
 ---
 
 # Composition
@@ -124,4 +124,13 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 
 ### [g38] A condition slot is listed with its comparison slot, narrowed to what its thing admits
 - [r38] While a condition slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the comparison slot of the condition slot and every element that the model object admits.
+
+### [g44] A line form whose second object slot has a determiner slot is composed to a requirement that says the second object with the determiner
+- [r44] While a second object slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.
+
+### [g45] A line form whose second object slot has a relative clause slot is composed to a requirement that says a relative clause on the second object
+- [r45] While a second object slot of a line form has a relative clause slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the relative clause slot.
+
+### [g46] A second object slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
+- [r46] While a second object slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the second object slot, the relative clause slot of the second object slot and every element that the model object admits.
 

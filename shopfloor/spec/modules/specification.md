@@ -1059,6 +1059,8 @@ object trigger slot kind of form slot
 object agent object kind of model object
 
 object second object slot kind of form slot
+  relations: has → determiner slot (one)
+  relations: has → relative clause slot (one)
 
 object second condition slot kind of form slot
 

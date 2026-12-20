@@ -481,3 +481,51 @@ Feature: Composition
     And the specification service returns the element e1
     And the specification service returns the element e2
     And the specification service does not return the element e3
+
+  @g44 @r44
+  Scenario: A line form whose second object slot has a determiner slot is composed to a requirement that says the second object with the determiner
+    Given a second object slot s1
+    And a line form l1
+    And the line form l1 has the second object slot s1
+    And a determiner slot d1
+    And the second object slot s1 has the determiner slot d1
+    When the person composes the line form l1
+    Then the determiner slot d1 has the construct c1
+    And the specification service returns the requirement r1
+    And the requirement r1 uses the construct c1
+
+  @g45 @r45
+  Scenario: A line form whose second object slot has a relative clause slot is composed to a requirement that says a relative clause on the second object
+    Given a second object slot s1
+    And a line form l1
+    And the line form l1 has the second object slot s1
+    And a relative clause slot r1
+    And the second object slot s1 has the relative clause slot r1
+    When the person composes the line form l1
+    Then the relative clause slot r1 has the construct c1
+    And the specification service returns the requirement r2
+    And the requirement r2 uses the construct c1
+
+  @g46 @r46
+  Scenario: A second object slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
+    Given a second object slot s1
+    And a line form l1
+    And the line form l1 has the second object slot s1
+    And a model object m1
+    And the second object slot s1 holds the model object m1
+    And a determiner slot d1
+    And the second object slot s1 has the determiner slot d1
+    And a relative clause slot r1
+    And the second object slot s1 has the relative clause slot r1
+    And an element e1
+    And the model object m1 admits the element e1
+    And an element e2
+    And the model object m1 admits the element e2
+    And an element e3
+    And the model object m1 does not admit the element e3
+    When the person lists the form slots of the line form l1
+    Then the specification service returns the determiner slot d1
+    And the specification service returns the relative clause slot r1
+    And the specification service returns the element e1
+    And the specification service returns the element e2
+    And the specification service does not return the element e3
