@@ -314,56 +314,6 @@ shall [x1: agent the person (constant), x4: service the specification service (c
     return(e2, subject: x4, object: x5)
 ```
 
-## r21
-From: i1755 r21.
-
-```reading
-While a domain model holds an agent object, when the person lists the form slots of a line form, the specification service shall return a trigger slot of the line form that accepts the agent object.
-shall [x3: agent the person (constant), x5: service the specification service (constant)]
-  while [x1: domain model, x2: agent object]
-    in(x2, x1)
-  when [x4: line form]
-    request(e1, specification.list form slots, subject: x3, the form slots of: x4)
-  response [x6: trigger slot]
-    of(x6, x4)
-    accept#2(subject: x6, object: x2)
-    return(e2, subject: x5, object: x6)
-```
-
-## r22
-From: i1755 r22.
-
-```reading
-While a trigger slot of a line form holds an agent object, when the person composes the line form, the specification service shall return a requirement that uses `a-noun`.
-shall [x4: agent the person (constant), x5: service the specification service (constant), x7: thing `a-noun` (parameter)]
-  while [x1: trigger slot, x2: line form, x3: agent object]
-    of(x1, x2)
-    in(x3, x1)
-  when
-    request(e1, specification.compose, subject: x4, object: x2)
-  response [x6: requirement]
-    use(subject: x6, object: x7)
-    return(e2, subject: x5, object: x6)
-```
-
-## r23
-From: i1755 r23.
-
-```reading
-While a trigger slot of a line form holds an agent object, when the person lists the form slots of the line form, the specification service shall return every model operation that the agent object admits.
-shall [x4: agent the person (constant), x5: service the specification service (constant)]
-  while [x1: trigger slot, x2: line form, x3: agent object]
-    of(x1, x2)
-    in(x3, x1)
-  when
-    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
-  response
-    every [x6: model operation]
-      admit(subject: x3, object: x6)
-      scope
-        return(e2, subject: x5, object: x6)
-```
-
 ## r24
 From: i1756 r24.
 
