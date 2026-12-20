@@ -313,6 +313,7 @@ stateDiagram-v2
 | design | A folder `.shop/records/<date>-<topic>/` whose `design.md` says how a piece of work is to be built and which holds the plans that carry the design out. |
 | design-decision | A decision of the bounded context's design, with its context, what is decided, the alternatives weighed, its tier and its status, kept as one file under `spec/decisions/`. |
 | determiner | The word before the noun of a noun phrase that says which or how many things it names, as "a", "the", "this", "every" or "no". |
+| determiner slot | The form slot of a line form beside a thing slot, which gives the determiner of the thing, a, the, no, every, another, different, one or two, and whose construct is the construct of the construct catalogue that says the thing with that determiner, as `no-noun` for no. |
 | digression | The work of a session the person started, inside a batch's window, that is not the start-up of the batch: work on something other than the batch while it runs, counted in no role of the batch. |
 | directive | A file under `.shop/directives/` that cites a quote of the person's words which every session follows until the directive is promoted or dropped. |
 | dispatch | A session another session starts with its Agent tool, and the transcript it leaves. |
@@ -580,6 +581,7 @@ stateDiagram-v2
 | relation phrase | The words before the arrow of a relation's line of the domain model, as `under` in `note: under → tag (many)`. |
 | relation row | A row of the `## Relations` table of a capability: from, word, to and cardinality. |
 | Relations |  |
+| relative clause slot | The form slot of a line form beside a thing slot, which gives a relative clause on the thing, an attribute of the thing and its value or a relation of the thing with another thing, and whose construct is the construct of the construct catalogue that says the clause, `rc-whose` for an attribute, `rc-subject` or `rc-object` for a relation. |
 | release | A section of CHANGELOG.md, named by the version it shipped, as `0.31.0`, that a catalogue entry from before items were tracked mentions in place of an item, while a new or changed catalogue entry mentions an item. |
 | release note | The note of the next release, holding each item delivered since the newest release tag. |
 | remedy | What a warning that a new bounded context expects at its stage is cleared by, printed beside the rule's row, as "expected until a requirement group serves the job". |
@@ -710,6 +712,7 @@ stateDiagram-v2
 | test invocation | What runs the tests of a task or of a batch, a program with its arguments: the setting `[batch] tests` of a settings file, or what the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. |
 | test module | A Python file under the directory `--tests` names (default `tests`), with its bindings. |
 | test run | One run of the tests of a batch when `work` finishes a task of the batch or submits the batch. |
+| thing slot | A form slot of a line form that names a thing: the condition thing, the second condition thing, the trigger object, the response object, the refusal object, the setting thing or the owner of one of them, beside which the line form takes a determiner slot and a relative clause slot. |
 | third-party provider | A bounded context of the domain map that no shop hosts (decision 0143). |
 | thread | The GitHub issue, on the GitHub repository of a request's upstream, that carries the request's conversation. |
 | title | The name of an item that the person reads beside its id. |
