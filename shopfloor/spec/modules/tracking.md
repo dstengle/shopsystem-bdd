@@ -375,6 +375,7 @@ object installed plugin kind of plugin
 
 object graph line kind of text
   relations: for → requirement group (one)
+  relations: for → requirement (one, optional)
 
 object file name limit
 

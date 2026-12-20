@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62]
-unbuilt: []
+unbuilt: [r71, r72, r73, r74, r75, r76, r77]
 ---
 
 # Upgrades
@@ -1093,6 +1093,48 @@ the tracked file `docs/guide.md` holds:
 
 ### [g70] An upgrade from 0.45.0 or later keeps an old program name of an instructions file
 - [r70] While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old program name, when the person upgrades this repository, the upgrades service shall not change the old program name.
+
+### [g71] An upgrade rewrites each requirement group of a capability as its requirement under its own heading, with the group's title
+- [r71] While the release of this repository is before the release of the plugin and a requirement group of a capability has a requirement, when the person upgrades this repository, the upgrades service shall change the capability, keep the requirement that has a requirement title and keep no requirement group of the capability.
+
+```given
+the tracked file `spec/capabilities/notes.md` holds:
+  ---
+  id: capability/example.org/acme/shop/notes
+  kind: capability
+  title: Notes
+  narrator: the person
+  group: service
+  module: notes
+  language: codified-2
+  retired: []
+  unbuilt: []
+  ---
+  # Notes
+  ## Purpose
+  Notes kept.
+  ## Behaviour
+  ### [g1] A note added is kept
+  - [r1] When the person adds a note, the notes service shall keep the note.
+```
+
+### [g72] An upgrade keeps the job a requirement group serves as its requirement's serves line
+- [r72] While the release of this repository is before the release of the plugin and a requirement group that serves a job has a requirement of a capability, when the person upgrades this repository, the upgrades service shall keep the requirement that serves the job.
+
+### [g73] An upgrade keeps a requirement group's given block as its requirement's
+- [r73] While the release of this repository is before the release of the plugin and a requirement group that has a given block has a requirement of a capability, when the person upgrades this repository, the upgrades service shall keep the requirement that has the given block.
+
+### [g74] An upgrade keeps the operation a requirement group joins as its requirement's graph line
+- [r74] While the release of this repository is before the release of the plugin and a requirement group that joins an operation has a requirement of a capability, when the person upgrades this repository, the upgrades service shall keep the requirement that joins the operation.
+
+### [g75] An upgrade rewrites an item's given block of a requirement group to the group's requirement id
+- [r75] While the release of this repository is before the release of the plugin and an item holds a given block of a requirement group and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the item and keep the item that holds the given block of the requirement.
+
+### [g76] An upgrade rewrites an item's graph line of a requirement group to the group's requirement id
+- [r76] While the release of this repository is before the release of the plugin and an item holds a graph line for a requirement group and the requirement group has a requirement, when the person upgrades this repository, the upgrades service shall change the item and keep the item that holds a graph line for the requirement.
+
+### [g77] An upgrade leaves a capability whose requirements no group has unchanged, so it can run again
+- [r77] While the release of this repository is before the release of the plugin and a capability has a requirement and no requirement group has a requirement of the capability, when the person upgrades this repository, the upgrades service shall not change the capability.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.

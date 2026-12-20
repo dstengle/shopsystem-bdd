@@ -1775,3 +1775,130 @@ Feature: Upgrades
     And the instructions file i1 holds the old program name o1
     When the person upgrades this repository
     Then the upgrades service does not change the old program name o1
+
+  @g71 @r71
+  Scenario: An upgrade rewrites each requirement group of a capability as its requirement under its own heading, with the group's title
+    Given the tracked file `spec/capabilities/notes.md` holds:
+      """
+      ---
+      id: capability/example.org/acme/shop/notes
+      kind: capability
+      title: Notes
+      narrator: the person
+      group: service
+      module: notes
+      language: codified-2
+      retired: []
+      unbuilt: []
+      ---
+      # Notes
+      ## Purpose
+      Notes kept.
+      ## Behaviour
+      ### [g1] A note added is kept
+      - [r1] When the person adds a note, the notes service shall keep the note.
+      """
+    And the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a requirement group r1
+    And a capability c1
+    And the capability c1 has the requirement group r1
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    And a requirement group r4
+    And the capability c1 has the requirement group r4
+    When the person upgrades this repository
+    Then the upgrades service changes the capability c1
+    And the requirement r2 has the requirement title r3
+    And the upgrades service keeps the requirement r2
+    And the upgrades service does not keep the requirement group r4
+
+  @g72 @r72
+  Scenario: An upgrade keeps the job a requirement group serves as its requirement's serves line
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a requirement group r1
+    And a job j1
+    And the requirement group r1 serves the job j1
+    And a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person upgrades this repository
+    Then the requirement r2 serves the job j1
+    And the upgrades service keeps the requirement r2
+
+  @g73 @r73
+  Scenario: An upgrade keeps a requirement group's given block as its requirement's
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a given block g1
+    And a requirement group r1
+    And the requirement group r1 has the given block g1
+    And a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person upgrades this repository
+    Then the requirement r2 has the given block g1
+    And the upgrades service keeps the requirement r2
+
+  @g74 @r74
+  Scenario: An upgrade keeps the operation a requirement group joins as its requirement's graph line
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a requirement group r1
+    And an operation o1
+    And the requirement group r1 joins the operation o1
+    And a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person upgrades this repository
+    Then the requirement r2 joins the operation o1
+    And the upgrades service keeps the requirement r2
+
+  @g75 @r75
+  Scenario: An upgrade rewrites an item's given block of a requirement group to the group's requirement id
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a given block g1
+    And a requirement group r1
+    And the requirement group r1 has the given block g1
+    And an item i1
+    And the item i1 holds the given block g1
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person upgrades this repository
+    Then the upgrades service changes the item i1
+    And the requirement r2 has the given block g2
+    And the item i1 holds the given block g2
+    And the upgrades service keeps the item i1
+
+  @g76 @r76
+  Scenario: An upgrade rewrites an item's graph line of a requirement group to the group's requirement id
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a graph line g1
+    And a requirement group r1
+    And the graph line g1 is for the requirement group r1
+    And an item i1
+    And the item i1 holds the graph line g1
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    When the person upgrades this repository
+    Then the upgrades service changes the item i1
+    And the graph line g2 is for the requirement r2
+    And the item i1 holds the graph line g2
+    And the upgrades service keeps the item i1
+
+  @g77 @r77
+  Scenario: An upgrade leaves a capability whose requirements no group has unchanged, so it can run again
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And no requirement group has a requirement of the capability c1
+    When the person upgrades this repository
+    Then the upgrades service does not change the capability c1
