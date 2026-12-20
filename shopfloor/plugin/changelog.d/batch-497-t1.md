@@ -1,1 +1,0 @@
-- `shop work batch done` no longer refuses a task for a requirement group with no scenario (`v_s3`) that another item of the batch holds, as a merge of that item's branch brings in: the batch's rebuild writes that group's scenario. A group of the task's own item with no scenario is still refused, named with `v_s3` (batches r516, r517, i1758).

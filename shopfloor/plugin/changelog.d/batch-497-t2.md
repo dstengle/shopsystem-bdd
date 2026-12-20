@@ -1,1 +1,0 @@
-- building-a-batch step 7: the session merges a batch's clean pull request itself whatever the batch changes; a look in a real browser is no longer a condition of the merge for a batch that changes a page or a screen (decision 0226, i1757).

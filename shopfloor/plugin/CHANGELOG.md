@@ -74,6 +74,8 @@ been renamed or retired since.
 - `shop spec slots` and `shop spec compose` take a kind of agent the domain model declares as the `trigger actor` of a line form, by its noun, beside the actors: `"trigger actor": "session"` gives "when a session ...".
 - A line form (`shop spec compose`, `shop spec slots`, `shop work line`) has the slots `trigger second object` and `response second object`, for the thing a verb's frame takes after a fixed word ("joins the item to the epic", "shall notify the session of the handoff"), so a verb such as `notify` or `join` is now offered.
 - A line form says more of its While: a second condition joined by and (`second condition thing` and the slots beside it), a negated one (`condition negation`), and a relation between two things (`condition member`, "an epic holds an item"; `condition container`, "an item is in an epic"), in `shop spec compose`, `shop spec slots` and `shop work line`. A negated relation names only a thing the line has already named; "is in no epic" is still written as a sentence (i1746).
+- `shop work batch done` no longer refuses a task for a requirement group with no scenario (`v_s3`) that another item of the batch holds, as a merge of that item's branch brings in: the batch's rebuild writes that group's scenario. A group of the task's own item with no scenario is still refused, named with `v_s3` (batches r516, r517, i1758).
+- building-a-batch step 7: the session merges a batch's clean pull request itself whatever the batch changes; a look in a real browser is no longer a condition of the merge for a batch that changes a page or a screen (decision 0226, i1757).
 
 ## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 
