@@ -74,9 +74,6 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g19] A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
 - [r19] When the person composes a line form that has a missing parameter slot, the specification service shall return a requirement that uses `request-params`.
 
-### [g20] A line form with a refusal slot and no refusal reason slot is composed to a requirement that refuses the request and names no reason
-- [r20] When the person composes a line form that has a refusal slot and no refusal reason slot, the specification service shall return a requirement that has a refusal.
-
 ### [g21] A trigger slot accepts every kind of agent by its noun, beside the actors
 - [r21] While a domain model holds an agent object, when the person lists the form slots of a line form, the specification service shall return a trigger slot of the line form that accepts the agent object.
 

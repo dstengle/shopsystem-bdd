@@ -1048,8 +1048,6 @@ object model operation kind of element
 
 object missing parameter slot kind of form slot
 
-object refusal reason slot kind of form slot
-
 object trigger slot kind of form slot
 
 object agent object kind of model object
