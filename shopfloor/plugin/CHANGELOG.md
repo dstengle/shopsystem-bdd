@@ -69,6 +69,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A line form (`shop spec compose`, `shop spec slots`, `shop work line`) says several things: `response object`, `second object` and `refusal object` take a JSON list ("return an epic and the item of the epic", a list in the owner slot giving each thing's owner), `second parameter`, `third parameter` and `fourth parameter`, each with its value and owner, give a request more parameters, and `missing parameter`, one or a list, gives those it is made without ("without a title").
+
 ## 0.84.0: requirement lines written as forms of typed slots, a work page of three columns, and faster batches
 
 - `shop work ready` no longer refuses an item for a `v_graph_unbound` violation of its laid specification, an operation a graph member line requests with no node binding: the binding is the graph adapter contract's, which only the batch writes, and the batch's finish check still refuses a node its implementer leaves unbound; every other violation is still refused, naming the rule and the violation detail (items r176 retiring r175, i1713).
