@@ -1059,12 +1059,16 @@ object trigger slot kind of form slot
 object agent object kind of model object
 
 object second object slot kind of form slot
+  relations: has → determiner slot (one)
+  relations: has → relative clause slot (one)
 
 object second condition slot kind of form slot
+  relations: has → form slot (many)
 
 object condition negation slot kind of form slot
 
 object condition container slot kind of form slot
+  relations: has → determiner slot (one)
 
 object condition member slot kind of form slot
 
@@ -1082,4 +1086,6 @@ object comparison slot kind of form slot
 
 object order slot kind of form slot
   relations: has → construct (one)
+
+object value slot kind of form slot
 ```

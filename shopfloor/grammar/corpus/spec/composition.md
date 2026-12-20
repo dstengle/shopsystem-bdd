@@ -550,6 +550,24 @@ shall [x1: agent the person (constant), x4: service the specification service (c
     return(e2, subject: x4, object: x5)
 ```
 
+## r36
+From: i1763 r36.
+
+```reading
+While a second condition slot of a line form has a condition member slot and no value slot, when the person composes the line form, the specification service shall return a requirement that uses `holds-relation`.
+shall [x5: agent the person (constant), x6: service the specification service (constant), x8: thing `holds-relation` (parameter)]
+  while [x1: second condition slot, x2: line form, x3: condition member slot]
+    of(x1, x2)
+    of(x3, x1)
+    not [x4: value slot]
+      of(x4, x1)
+  when
+    request(e1, specification.compose, subject: x5, object: x2)
+  response [x7: requirement]
+    use(subject: x7, object: x8)
+    return(e2, subject: x6, object: x7)
+```
+
 ## r37
 From: i1752 r37.
 
@@ -588,4 +606,143 @@ shall [x4: agent the person (constant), x5: service the specification service (c
       admit(subject: x3, object: x7)
       scope
         return(e3, subject: x5, object: x7)
+```
+
+## r39
+From: i1763 r39.
+
+```reading
+While a condition container slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the condition container slot.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: condition container slot, x2: line form, x3: model object]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response [x6: determiner slot]
+    of(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
+
+## r40
+From: i1763 r40.
+
+```reading
+When the person composes a line form that has a condition member slot and no value slot, the specification service shall return a requirement that uses `holds-relation`.
+shall [x1: agent the person (constant), x5: service the specification service (constant), x7: thing `holds-relation` (parameter)]
+  when [x2: line form, x3: condition member slot]
+    of(x3, x2)
+    not [x4: value slot]
+      of(x4, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x6: requirement]
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r41
+From: i1763 r41.
+
+```reading
+When the person composes a line form that has a condition container slot and no value slot, the specification service shall return a requirement that uses `is-in`.
+shall [x1: agent the person (constant), x5: service the specification service (constant), x7: thing `is-in` (parameter)]
+  when [x2: line form, x3: condition container slot]
+    of(x3, x2)
+    not [x4: value slot]
+      of(x4, x2)
+    request(e1, specification.compose, subject: x1, object: x2)
+  response [x6: requirement]
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r42
+From: i1763 r42.
+
+```reading
+While a second condition slot of a line form has a condition container slot and no value slot, when the person composes the line form, the specification service shall return a requirement that uses `is-in`.
+shall [x5: agent the person (constant), x6: service the specification service (constant), x8: thing `is-in` (parameter)]
+  while [x1: second condition slot, x2: line form, x3: condition container slot]
+    of(x1, x2)
+    of(x3, x1)
+    not [x4: value slot]
+      of(x4, x1)
+  when
+    request(e1, specification.compose, subject: x5, object: x2)
+  response [x7: requirement]
+    use(subject: x7, object: x8)
+    return(e2, subject: x6, object: x7)
+```
+
+## r43
+From: i1763 r43.
+
+```reading
+While a condition container slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: condition container slot, x2: line form, x3: determiner slot]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, specification.compose, subject: x4, object: x2)
+  response [x6: requirement, x7: construct]
+    of(x7, x3)
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r44
+From: i1764 r44.
+
+```reading
+While a second object slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: second object slot, x2: line form, x3: determiner slot]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, specification.compose, subject: x4, object: x2)
+  response [x6: requirement, x7: construct]
+    of(x7, x3)
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r45
+From: i1764 r45.
+
+```reading
+While a second object slot of a line form has a relative clause slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the relative clause slot.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: second object slot, x2: line form, x3: relative clause slot]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, specification.compose, subject: x4, object: x2)
+  response [x6: requirement, x7: construct]
+    of(x7, x3)
+    use(subject: x6, object: x7)
+    return(e2, subject: x5, object: x6)
+```
+
+## r46
+From: i1764 r46.
+
+```reading
+While a second object slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the second object slot, the relative clause slot of the second object slot and every element that the model object admits.
+shall [x4: agent the person (constant), x5: service the specification service (constant)]
+  while [x1: second object slot, x2: line form, x3: model object]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, specification.list form slots, subject: x4, the form slots of: x2)
+  response [x6: determiner slot, x7: relative clause slot]
+    of(x6, x1)
+    return(e2, subject: x5, object: x6)
+    of(x7, x1)
+    return(e3, subject: x5, object: x7)
+    every [x8: element]
+      admit(subject: x3, object: x8)
+      scope
+        return(e4, subject: x5, object: x8)
 ```

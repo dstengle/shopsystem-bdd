@@ -2097,6 +2097,7 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `condition state` | in place of a value, a state verb of the thing that takes no object (`break`) |
 | `condition member` | in place of a value, a thing the condition's thing holds, by a `holds` relation of the domain model ("while an epic holds an item") |
 | `condition container` | in place of a value, a thing that holds the condition's thing ("while an item is in an epic") |
+| `condition container determiner` | which container: a determiner, as a thing slot's below ("while an item is in no epic"); left out, "an epic", or "the epic" where the line has named it |
 | `trigger actor` | an actor the domain model declares, or an object of it that is a kind of agent, by its noun (`session`, "when a session shows the item") |
 | `trigger verb` | an operation's verb, in its base form, that the actor is a subject of |
 | `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
@@ -2109,11 +2110,11 @@ More slots, all optional, give the constructs a line may use beside these:
 | Slot | What it accepts | What the line then says |
 |---|---|---|
 | `condition owner`, `second condition owner`, `trigger owner`, `response owner`, `setting owner`, `second owner`, `refusal owner` | a thing that has the thing of the slot it goes with, by a `has` relation of the domain model | "the epic of the roadmap" in the thing's place |
-| `condition negation`, `second condition negation` | `not` | "while the status of an item is not `ready`"; with a member or a container, that thing is then one the line has already named ("while an item is in an epic and a shelf does not hold the epic"), since "an item is not in an epic" reads two ways |
+| `condition negation`, `second condition negation` | `not` | "while the status of an item is not `ready`"; with a member or a container, that thing is then one the line has already named ("while an item is in an epic and a shelf does not hold the epic"), since "an item is not in an epic" reads two ways; say "an item is in no epic" by the container's determiner |
 | `condition comparison` `one of` or `none of`, with a list of two values or more in `condition value` | values of one attribute of the thing | "while the status of an item is one of `idea` or `ready`"; "is not `idea` or `ready`" |
 | `condition comparison` `after` or `before`, with `condition compared thing` in place of a value, and `condition attribute` where the two share several | a thing with the same attribute in the same value order; one of the condition thing's own kind is "another" | "while the size of an item is after the size of another item" |
 | `condition comparison` `more than`, `fewer than`, `at most`, `at least` or `exactly`, with `condition count` | any thing, with no determiner, and a count, `one` to `ten`; with no state, member or container, any code too (`12`, `limit`) | "while the number of items whose status is `ready` is more than ten" (`fewer than` is then said "less than"); with a state, a member or a container, "while at least two items are in an epic" |
-| `second condition thing`, then `second condition` with `attribute`, `comparison`, `value`, `compared thing`, `count`, `state`, `member` or `container` | as the condition's, beside a first condition | "while the status of an item is `ready` and the item is in an epic" |
+| `second condition thing`, then `second condition` with `attribute`, `comparison`, `value`, `compared thing`, `count`, `state`, `member`, `container` or `container determiner` | as the condition's, beside a first condition | "while the status of an item is `ready` and the item is in an epic" |
 | `trigger second object`, `response second object` | a thing the verb's frame takes after a fixed word, beside its object; required where every frame of the verb that takes the object takes one | "joins the item to the epic", "shall notify the session of the handoff" |
 | `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
 | `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
@@ -2123,7 +2124,7 @@ More slots, all optional, give the constructs a line may use beside these:
 | `response negation` | `not` | "shall not return the item" |
 | `setting thing`, `setting attribute`, `setting value` | in place of the response's verb and object, as the condition's thing, attribute and value | "shall set the status of the item to `ready`" |
 | `second verb`, `second object` | as the response's verb and object | "shall return the item and keep the note"; the negation is of the first act only |
-| `<thing slot> determiner` | `a`, `the`, `no`, `every`, `another`, `different`, `one` or `two`; `the` only of a thing the line has named or one with an owner, `another` and `different` only of one it has named, never `every` or `two` of the trigger's object, nor `two` of an owner | "while no item is in an epic", "shall return every item" |
+| `<thing slot> determiner` | `a`, `the`, `no`, `every`, `another`, `different`, `one` or `two`; `the` only of a thing the line has named or one with an owner, `another` and `different` only of one it has named, never `every` or `two` of the trigger's object or second object, nor `two` of an owner | "while no item is in an epic", "shall return every item", "joins the item to a different epic" |
 | `<thing slot> whose value`, with `<thing slot> whose attribute` where two attributes of the thing have the value | a value of an attribute of the thing | "every item whose status is `ready`" |
 | `<thing slot> relation` and `<thing slot> related thing`, in place of the two above | a state verb or a relation of the thing (`cite`, `have`, `hold`, `in`), or one of the other thing with it (`cited by`, `had by`, `held by`), and the other thing | "an epic that holds an item", "every item that the note cites" |
 | `response object order attribute` and `response object order direction` | an attribute with a value order, of the thing with the determiner `every`, or of what the thing holds by a `holds` relation with `a`, `the` or none; and `ascending` or `descending`. None in an act with `response negation`, nor by an attribute that would read of both | "shall return every item, ordered by size, in ascending order"; "an epic, ordered by size, in descending order", of the items it holds |
@@ -2134,7 +2135,8 @@ $ shop spec compose '{"trigger actor": "the person", "trigger verb": "show", "tr
 ```
 
 A thing slot is `condition thing`, `second condition thing`, `trigger object`, `response object`, `setting thing`,
-`refusal object`, or the owner slot of one of them: `condition thing determiner`, `response owner relation`. A thing with
+`refusal object`, or the owner slot of one of them: `condition thing determiner`, `response owner relation`. The two second
+object slots take the same slots beside them (`trigger second object determiner`), but no owner. A thing with
 no determiner is said "a" or "the" as the line has named it. What `no`, `every` or `one` picks out is named in its own
 clause alone, so the same thing after it is "a" thing again. A thing with an owner takes no clause, since "the item of an
 epic whose status is ..." reads of the epic: the owner takes it, where the thing could not take the same one.
@@ -2176,8 +2178,9 @@ A slot the form fills narrows the slots after it: a thing to its attributes, the
 to its values, an actor to its verbs, a service to the verbs of its own operations and those of no operation (`return`),
 a verb to the things its frame takes. `shop spec compose` takes the verb of another service's operation too. A slot that
 is blank or holds an element it does not accept narrows nothing (`shop spec compose` refuses it). With a
-`condition state`, a `condition member` or a `condition container` the attribute and the value accept nothing, and nor
-do those of the three after the one given. The compared thing and the count accept nothing until the comparison holds one
+`condition state`, a `condition member` or a `condition container` the attribute and the value accept nothing and are
+optional, and those of the three after the one given accept nothing. The determiner of a container accepts
+nothing until the container is held. The compared thing and the count accept nothing until the comparison holds one
 that takes them, and a negated condition takes no comparison but `after` and `before`. A second condition's slots are narrowed by its own thing, and but for its
 negation accept nothing until the form holds it. An owner slot, the determiner, the clause and the order slots of a thing, the setting's attribute and value and the parameter's value and owner
 accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,

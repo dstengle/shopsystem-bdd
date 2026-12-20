@@ -4,8 +4,8 @@ spec_compose_slots lists and a refusal names.
 
 The determiner is one of `DETERMINERS`: "the" only of a thing the line has named, or of one with an owner; "another"
 and "different" only of one it has named, the one this is another than; and neither "every" nor "two" of a trigger's
-object, since a request acts on one thing, nor "two" of an owner, since "the item of two epics" names no one item. The
-clause is "whose T is v", of an attribute of the thing, or a relation of the thing with another, by a state verb of one
+object or second object, since a request acts on one thing, nor "two" of an owner, since "the item of two epics" names
+no one item. The clause is "whose T is v", of an attribute of the thing, or a relation of the thing with another, by a state verb of one
 object or a relation row of the model: the thing its subject ("that holds an item", `hold`), or the other's ("that an
 epic holds", `held by`). A thing with an owner takes no clause: after "the item of an epic" it would be read of the
 epic, so the owner takes it, and only one its thing has not too, which would read of either.
@@ -41,7 +41,7 @@ class Picking(Form):
 
         def has(named):
             return any(thing in self.vocab.ancestors(k) for k in named if k in self.vocab.kinds)
-        refused = {"every", "two"} if what == TRIGGER[2] else {"two"} if what in OWNED else set()
+        refused = {"every", "two"} if what in (TRIGGER[2], TRIGGER[4]) else {"two"} if what in OWNED else set()
         if not (owned or has(self.said) or thing in self.vocab.this):
             refused.add("the")
         if not has(self.said | self.paired):

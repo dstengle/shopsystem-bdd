@@ -1,4 +1,4 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32, r34, r35): the
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32, r34, r35, r44, r45): the
 form's flat slots (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a
 tree of grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line
 returned is one the language reads and its tree the one the line parses to.
@@ -8,8 +8,8 @@ of agent by its noun, an operation's verb and the object its frame takes, with p
 others (spec_compose_request); the response a service and its act: the verb of an operation or of the request pack
 (return, keep, refuse) and its objects, or, by the setting slots, an attribute of a thing set to a value. The
 trigger's act and the response's each have a slot for the second object a verb's frame takes after a fixed word
-("joins an item to an epic"). The negation slot negates that act, and the second act slots join another to it. The
-refusal slots take the act's place: an If line whose service refuses the request and names things, and the reason if
+("joins an item to an epic"), with the determiner and the clause slots of the other things. The negation slot negates
+that act, and the second act slots join another to it. The refusal slots take the act's place: an If line whose service refuses the request and names things, and the reason if
 given. An owner slot makes the thing of the slot it goes with "the T of" the owner, and the slots beside the two give
 each a determiner and a relative clause (spec_compose_picked), and those beside the response's object its order
 (spec_compose_ordered). What each slot accepts is spec_compose_facts', how a slot

@@ -1,5 +1,5 @@
 """Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755, i1756, i1746, i1750,
-i1752), each a `work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
+i1752, i1763), each a `work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
 to give are world_composition's.
 
 The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`,
@@ -11,7 +11,7 @@ In g3 the form slot f1 is the trigger object, which holds an item: the verb show
 and no epic (e3). In g17 the response object holds the roadmap e1 and the epic e2; in g18 the parameter slots p1 and
 p2 give the show's heading and its scale, and in g19 the missing parameter slot m1 its heading. In g20 the refusal
 names the roadmap and no reason. In g24 the trigger second object s1 holds the roadmap r2 the item is joined to. In
-g31, g32, g34 and g35 the slot's construct is the one `CONSTRUCT` says, which the line of the form without the slot does
+g31, g32, g34, g35, g43, g44 and g45 the slot's construct is the one `CONSTRUCT` says, which the line of the form without the slot does
 not use."""
 import json
 import re

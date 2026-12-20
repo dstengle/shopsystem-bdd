@@ -1,4 +1,4 @@
-"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37, r38): each slot of spec_compose's
+"""The form slots of a line form (composition r4, r5, r14-r16, r21, r23, r25, r30, r33, r37-r39, r46): each slot of spec_compose's
 `SLOTS`, in the line's order, with its necessity and every element it accepts, off the facts spec_compose's Builder
 composes by, so that a slot is listed with the elements a refusal of it names, but for another service's verb in a
 response.
@@ -9,7 +9,8 @@ the second objects its frames take after a fixed word. One that is left out, is 
 accept narrows nothing, and the slots after it accept what any element in it would admit; but an owner slot, the
 setting's attribute and value and the parameter's value and owner accept nothing until the thing or the parameter they
 are of is held. A condition holds a value, a state, or a thing held or that holds (a member or a container): with one
-of the last three, the attribute, the value and those of the three after it accept nothing. The compared thing and the
+of the last three, the attribute, the value and those of the three after it accept nothing, and the determiner of the
+container accepts nothing until the container says the condition. The compared thing and the
 count accept nothing until the comparison slot holds a comparison that takes them (spec_compose_compared), which a form
 that has one of them, or several values, requires. Each of the two conditions is narrowed by its own thing. A response
 object's order (spec_compose_ordered) accepts nothing until its thing is held. A setting slot leaves the response's verb and object nothing to accept, and a refusal
@@ -22,8 +23,8 @@ such a verb, once held, lists the things its own frames take.
 
 A slot that holds a list of elements is listed with what it accepts of the first of them it does not accept, or of the
 last of them, the ones before it as they are; an owner slot beside a list with the owners of the thing whose owner it
-does not accept, or of them all. The slots that pick out a thing or its owner, the determiner and the relative clause
-(spec_compose_picked's `picks`), accept nothing until it is held, and beside a list what they accept of the first thing
+does not accept, or of them all. The slots that pick out a thing, its owner or a second object, the determiner and the
+relative clause (spec_compose_picked's `picks`), accept nothing until it is held, and beside a list what they accept of the first thing
 whose own they do not accept, or of the last. Each parameter slot accepts no parameter that a slot before it names, and
 only those of a request that has that one too.
 
@@ -42,6 +43,7 @@ from spec_compose_form import (
     NEGATION,
     NOT,
     PARAMETERS,
+    PLACED,
     REFUSAL,
     RESPONSE,
     SECOND,
@@ -51,6 +53,7 @@ from spec_compose_form import (
     beside,
     with_picks,
 )
+from spec_compose_picked import DETERMINERS
 
 COUNTED = ("DetCount",)     # the determiner of a counted thing, whichever its count: it names nothing after it
 
@@ -95,6 +98,14 @@ class _Lister(spec_compose.Builder):
             self.say_picked(thing, owner, self.picked_so_far(what, of, thing, owner, n))
         return [owners, *listed.values()]
 
+    def second_picks(self, slot, thing):
+        """The slots that pick out the second object the slot `slot` holds, None for none; what they name is said."""
+        if thing is None:
+            return _nothing([slot])[1:]
+        listed = [_slot(*one) for one in self.picks(slot, thing)]
+        self.say_picked(thing, None, self.picked_so_far(slot, None, thing, None))
+        return listed
+
     def picked_so_far(self, what, of, thing, owner, n=0):
         """`picked_out`, or of a thing the form does not pick out as it may yet, as if it did not."""
         try:
@@ -135,7 +146,10 @@ class _Lister(spec_compose.Builder):
             if slot == said != state:
                 other = self.held(slot, accepted)
             taken = taken or slot in self.form
-        self.say_condition(thing, owner, picked, other)
+        (det,), contains = PLACED[container], other if said == container else None
+        dets = self.placing(container, contains, owner, picked, negated)
+        listed.append(_slot(det, dets, False))
+        self.say_condition(thing, owner, picked, other, PLAIN._replace(det=DETERMINERS.get(self.held(det, dets))))
         return listed
 
     def comparison_slots(self, slots, thing, said, op, named):
@@ -186,13 +200,12 @@ class _Lister(spec_compose.Builder):
                   *self.thing_slots(what, of, *things)]
         for slot in after:
             seconds = self.seconds(self.own(service, frames) or frames)
-            needed = required and all(f.second is not None for f in frames)
-            listed.append(_slot(slot, seconds, needed))
+            needed = required and (self.names([slot]) or all(f.second is not None for f in frames))
             held = held_of(self.seconds(frames), self.form.get(slot))
             if held is not None:
                 frames = self.taking_second(frames, held)
-                self.say(held)
-            elif said is not None and slot not in self.form:
+            listed += [_slot(slot, seconds, needed), *self.second_picks(slot, held)]
+            if held is None and said is not None and not self.names([slot]):
                 frames = [f for f in frames if f.second is None] or frames
         return listed, frames
 
