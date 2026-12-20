@@ -4380,7 +4380,7 @@ shall [x3: agent the person (constant), x5: service the batches service (constan
     go-ahead(x1) = `withheld`
     not [x2: transaction]
       status(x2) = `accepted`
-      serve#5(subject: x1, object: x2)
+      serve#6(subject: x1, object: x2)
   when [x4: batch]
     request(e1, batches.open, subject: x3, object: x4)
   response
@@ -4406,7 +4406,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     not
       exceed#4(subject: x1, object: x5)
     status(x6) = `accepted`
-    serve#5(subject: x1, object: x6)
+    serve#6(subject: x1, object: x6)
   when [x8: batch]
     request(e1, batches.open, subject: x7, object: x8)
   response [x10: batch, x11: batch plan, x12: task, x13: workspace, x14: specification]
@@ -4758,13 +4758,13 @@ shall [x2: agent the person (constant), x4: service the batches service (constan
     name(e4, subject: x4, object: x7)
 ```
 
-## r516
-From: i1758 r516.
+## r519
+Retires: r516. From: i1761 r519.
 
 ```reading
-While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement group of the capability violates `v_s3` and another item in the batch holds the requirement group, when a session finishes the task, the batches service shall set the status of the task to `done`.
+While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and another item in the batch holds the requirement, when a session finishes the task, the batches service shall set the status of the task to `done`.
 shall [x8: rule `v_s3` (parameter), x11: service the batches service (constant)]
-  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace, x6: capability, x7: requirement group, x9: item]
+  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace, x6: capability, x7: requirement, x9: item]
     in(x1, x2)
     status(x1) = `in-batch`
     of(x3, x1)
@@ -4784,13 +4784,13 @@ shall [x8: rule `v_s3` (parameter), x11: service the batches service (constant)]
     initiates(e2, subject: x11, status(x3) = `done`)
 ```
 
-## r517
-From: i1758 r517.
+## r520
+Retires: r517. From: i1761 r520.
 
 ```reading
-While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement group of the capability violates `v_s3` and the item holds the requirement group, if a session finishes the task, then the batches service shall refuse the request and name the requirement group, `v_s3` and the `specification violating a rule` reason.
+While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and the item holds the requirement, if a session finishes the task, then the batches service shall refuse the request and name the requirement, `v_s3` and the `specification violating a rule` reason.
 shall [x7: rule `v_s3` (parameter), x9: service the batches service (constant), x10: request "the request the trigger makes" (indexical), x11: reason `specification violating a rule` (parameter)]
-  while [x1: item, x2: batch, x3: task, x4: workspace, x5: capability, x6: requirement group]
+  while [x1: item, x2: batch, x3: task, x4: workspace, x5: capability, x6: requirement]
     in(x1, x2)
     status(x1) = `in-batch`
     of(x3, x1)

@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226]
-unbuilt: []
+unbuilt: [r234, r235, r236, r237, r238]
 ---
 
 # Checking
@@ -699,6 +699,21 @@ the domain model `spec/modules/specification.md` holds:
 
 ### [g233] A capability holding both a requirement a group has and one no group has is refused by the check, named
 - [r233] While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.
+
+### [g234] A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
+- [r234] While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.
+
+### [g235] A scenario of a capability written without groups that is generated from more than one requirement fails the check, naming the scenario and v_s2
+- [r235] While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.
+
+### [g236] A requirement no group has with no scenario fails the check, naming the requirement and v_s3
+- [r236] While a capability has a requirement and no requirement group has the requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.
+
+### [g237] A requirement no group has is not held against v_s4
+- [r237] While a capability has a requirement and no requirement group has the requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.
+
+### [g238] A requirement no group has that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
+- [r238] While a capability has a requirement and no requirement group has the requirement and the requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

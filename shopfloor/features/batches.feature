@@ -3705,56 +3705,6 @@ Feature: Batches
     And the status of the batch b3 is `in-review`
     And the batches service names `batch in review`
 
-  @g516 @r516
-  Scenario: A task finishes while its workspace holds another item's group of its batch with no scenario
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    And a capability c1
-    And the workspace w1 holds the capability c1
-    And a requirement group r1
-    And the capability c1 has the requirement group r1
-    And the requirement group r1 violates `v_s3`
-    And an item i2
-    And the batch b1 holds the item i2
-    And the item i2 holds the requirement group r1
-    And a session s2
-    When the session s2 finishes the task t1
-    Then the batches service sets the status of the task t1 to `done`
-
-  @g517 @r517
-  Scenario: A task is not finished while its workspace holds its own item's group with no scenario, naming the group and v_s3
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a capability c1
-    And the workspace w1 holds the capability c1
-    And a requirement group r1
-    And the capability c1 has the requirement group r1
-    And the requirement group r1 violates `v_s3`
-    And the item i1 holds the requirement group r1
-    And a session s1
-    When the session s1 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the requirement group r1
-    And the batches service names `v_s3`
-    And the batches service names `specification violating a rule`
-
   @g518 @r518
   Scenario: A finish whose workspace specification holds a violation other than v_s3 of a group another item of the batch holds is refused, naming the rule, the violation detail and the specification violating a rule reason
     Given a task t1
@@ -3776,4 +3726,54 @@ Feature: Batches
     And the batches service names the rule r1
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
+    And the batches service names `specification violating a rule`
+
+  @g519 @r519
+  Scenario: A task finishes while its workspace holds another item's requirement of its batch with no scenario
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a capability c1
+    And the workspace w1 holds the capability c1
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    And the requirement r1 violates `v_s3`
+    And an item i2
+    And the batch b1 holds the item i2
+    And the item i2 holds the requirement r1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g520 @r520
+  Scenario: A task is not finished while its workspace holds its own item's requirement with no scenario, naming the requirement and v_s3
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a capability c1
+    And the workspace w1 holds the capability c1
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    And the requirement r1 violates `v_s3`
+    And the item i1 holds the requirement r1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the requirement r1
+    And the batches service names `v_s3`
     And the batches service names `specification violating a rule`

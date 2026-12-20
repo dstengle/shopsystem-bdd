@@ -64,6 +64,8 @@ object requirement kind of text
   relations: has → recipient (many)
   relations: has → requirement title (one, optional)
   relations: has → requirement tag (one, optional)
+  relations: serves → job (many)
+  relations: joins → operation (one, optional)
 
 object requirement group
   relations: has → requirement | scenario (many)
