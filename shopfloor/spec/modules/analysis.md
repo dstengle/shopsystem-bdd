@@ -58,6 +58,8 @@ object feature file kind of file
 
 object test module kind of file
   relations: has → binding (many)
+  relations: holds → group id | requirement id (many)
+  relations: binds → feature (many)
 
 object subdirectory kind of file
   relations: holds → feature file (many)
