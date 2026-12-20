@@ -1,4 +1,4 @@
-"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r12): the facts of
+"""What the form slots of a line form accept, and the noun phrases their elements give (composition r1-r19): the facts of
 a context's vocabulary that spec_compose builds a line by and spec_compose_slots lists, so that a slot is listed with
 the elements a refusal of it names.
 
@@ -69,7 +69,10 @@ class Facts:
                 + [a for a, k in self.vocab.actors if kinds & set(self.vocab.ancestors(k))])
 
     def noun(self, kind, slot_kind, the=False, owner=None):
-        """The noun phrase of a thing, or of an actor, in a slot of `slot_kind`; of `owner` when one is given."""
+        """The noun phrase of a thing, of an actor, or of a parameter a refusal names, in a slot of `slot_kind`; of
+        `owner` when one is given."""
+        if kind not in self.kind_of and kind not in self.vocab.kinds:
+            return ("k_parameter_Up_" + spec_rgl.kid(slot_kind), ("p_%s_NP" % spec_rgl.slug(kind),))
         if kind in self.kind_of:
             tree, kind = (self.vocab.funs()[kind][0],), self.kind_of[kind]
         else:
@@ -88,7 +91,7 @@ class Facts:
     def owners(self, thing):
         """{owner: (the modifier's fun, its kind there)} of what a thing may be "the K of", by its own `of` rows and
         those of the kinds above it, the nearest first (spec_rgl_np's `rows` and `inherited`)."""
-        if thing is None or thing in self.kind_of:
+        if thing in self.kind_of or thing not in self.vocab.kinds:
             return {}
         funs = {}
         for above in self.vocab.ancestors(thing):
@@ -165,13 +168,14 @@ class Facts:
         """The things and the actors that the object of one of `frames` may be."""
         return self.of_kinds({f.object for f in frames} - {None})
 
-    def parameters(self, frames):
-        """{name: [(frame, operation id, parameter)]} of the parameters of the requests `frames` make."""
+    def parameters(self, frames, named=()):
+        """{name: [(frame, operation id, parameter)]} of the parameters of the requests `frames` make, but `named`."""
         found = {}
         for f in frames:
             op = self.vocab.operations.get(f.entry.term.operation)
             for p in spec_rgl_ops.said(op) if op else ():
-                found.setdefault(p.name, []).append((f, f.entry.term.operation, p))
+                if p.name not in named:
+                    found.setdefault(p.name, []).append((f, f.entry.term.operation, p))
         return found
 
     def parameter_values(self, entries):

@@ -2110,6 +2110,8 @@ More slots, all optional, give the constructs a line may use beside these:
 | `parameter` | a parameter of the trigger's operation | "with a heading"; a flag, "with the draft" |
 | `parameter value` | a value of the parameter, a thing its type names, or any text of a parameter of text | "with the heading `This autumn`" |
 | `parameter owner` | in place of a value, a thing with the attribute the parameter names; of a thing for a value, that thing's owner | "with the heading of the roadmap" |
+| `second parameter`, `third parameter`, `fourth parameter`, each with its `value` and its `owner` (`second parameter value`) | as the parameter's, of the same operation and none of the parameters before it | "with the heading `This autumn` and the size `wide`" |
+| `missing parameter` | a parameter of the trigger's operation that the form does not give, or a list of them | "without a heading"; beside a parameter given, "with the size `wide` and without a heading" |
 | `response negation` | `not` | "shall not return the item" |
 | `setting thing`, `setting attribute`, `setting value` | in place of the response's verb and object, as the condition's thing, attribute and value | "shall set the status of the item to `ready`" |
 | `second verb`, `second object` | as the response's verb and object | "shall return the item and keep the note"; the negation is of the first act only |
@@ -2118,6 +2120,11 @@ More slots, all optional, give the constructs a line may use beside these:
 ```console
 $ shop spec compose '{"trigger actor": "the person", "trigger verb": "show", "trigger object": "item", "response service": "the backlog service", "refusal object": "item", "refusal reason": "item not ready"}'
 ```
+
+`response object`, `second object`, `refusal object` and `missing parameter` take a JSON list where the line says several
+things: `"response object": ["epic", "item"]` gives "shall return an epic and an item". The owner slot beside such a list
+takes a list too, the owner of each thing in its place and `null` for a thing with none (`"response owner": [null,
+"epic"]`, "an epic and the item of the epic"); one owner alone is the first thing's. No other slot takes a list.
 
 A slot that holds nothing it accepts is refused, naming the slot and every element it accepts given the slots before
 it, the first such slot of the line alone. A slot is left out when the form does not name it or gives it `null`; a
@@ -2143,7 +2150,9 @@ a verb to the things its frame takes. `shop spec compose` takes the verb of anot
 is blank or holds an element it does not accept narrows nothing (`shop spec compose` refuses it). With a
 `condition state` the attribute and the value accept nothing. An owner slot, the setting's attribute and value and the parameter's value and owner
 accept nothing until the form holds the thing or the parameter they are of. A setting slot leaves the response's verb,
-object and owner nothing to accept, and a refusal slot every response slot but `response service`.
+object and owner nothing to accept, and a refusal slot every response slot but `response service`. A parameter slot does
+not accept a parameter an earlier one names. A slot that holds a list is listed with what it accepts of the first element
+it does not accept, or of the last.
 
 A slot is `required` where `shop spec compose` would refuse the form, the other slots as they are, for leaving it out.
 The condition slots are all optional until the form names one; then its thing and its value are required, or its state
