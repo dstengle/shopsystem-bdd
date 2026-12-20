@@ -1,0 +1,1 @@
+- The "requirement groups" upgrade step rewrites each group id a test module names (a quoted `"g<n>"` key or an `@g<n>` tag) to the id of its group's one requirement, where the module binds the capability's feature, and names each module holding a group id it cannot map, leaving that module as it is (i1771, upgrades r82, r83).
