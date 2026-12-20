@@ -62,6 +62,8 @@ object requirement kind of text
   relations: has → tree (one)
   relations: has → refusal (many)
   relations: has → recipient (many)
+  relations: has → requirement title (one, optional)
+  relations: has → requirement tag (one, optional)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -101,6 +103,7 @@ object scenario kind of text
   relations: succeeds alone in → workspace (many)
   relations: has → failure (many)
   relations: breaks alone in → workspace (many)
+  relations: has → requirement title (one, optional)
 
 object step kind of text
   relations: has → handler (many); asserts → act (many)
@@ -397,7 +400,7 @@ service records
   operation file observation(observation, summary)  outcomes: done → the observation
 
 service scenarios
-  operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature
+  operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature | refused: capability mixing requirement forms
   operation audit(feature)  outcomes: passed | failed → each step with no handler | refused: bounded context with no step vocabulary
 
 object adapter contract kind of file
@@ -1090,4 +1093,6 @@ object order slot kind of form slot
 object value slot kind of form slot
 
 object intransitive verb kind of element
+
+object requirement title kind of text
 ```

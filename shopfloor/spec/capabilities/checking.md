@@ -694,6 +694,12 @@ the domain model `spec/modules/specification.md` holds:
     relations: holds → conversation (many)
 ```
 
+### [g232] A capability whose requirements no group has passes the check
+- [r232] While a capability has a requirement and no requirement group has the requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.
+
+### [g233] A capability holding both a requirement a group has and one no group has is refused by the check, named
+- [r233] While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
