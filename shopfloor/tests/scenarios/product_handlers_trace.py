@@ -164,8 +164,10 @@ def given_does(step):
     said(step).append((step.term if step.term == "has" else step.term.rstrip("s"), tuple(step.names)))
 
 
-def serve(path, group, job):
-    head = next(line for line in path.read_text().splitlines() if line.startswith("### [%s] " % group))
+def serve(path, number, job):
+    """The fixture's group g<number> serves `job`: its number, not its id, so the groups upgrade, which writes this
+    context's group ids as requirement ids, leaves the fixture's (i1776)."""
+    head = next(line for line in path.read_text().splitlines() if line.startswith("### [g%d] " % number))
     path.write_text(path.read_text().replace(head + "\n", "%s\nserves: %s\n" % (head, job), 1))
 
 
@@ -193,7 +195,7 @@ def build(step, job):
                                                    "| notes | core | notebook |\n| stock | port | stock-port |\n"))
         (repo / "adapters" / "stock-ledger" / "spec").mkdir(parents=True)
         (repo / "adapters" / "stock-ledger" / "spec" / "index.md").write_text(INDEX % ADAPTER)
-        serve(notebook, "g10", job)
+        serve(notebook, 10, job)
         says = {by_kind["requirement"]: "notebook#r10", by_kind["adapter spec"]: ADAPTER}
         if "contract" in kinds:     # r35: the ledger's contract held, its ledger.post used for stock.reserve
             held = next(ns[-1] for t, ns in facts if t == "hold" and names.get(ns[0]) == "contract")
@@ -205,12 +207,12 @@ def build(step, job):
             step.context["text"] = LEDGER_TEXT if same else None
     elif "operation" in kinds:
         shelf = SHELF % ("", ARCHIVES)
-        serve(notebook, "g2", job)
+        serve(notebook, 2, job)
         says = {by_term["has"][-1]: "notebook#r2", by_term["govern"][0]: "shelf#r1"}
     elif "need" in kinds:
         need = by_kind["need"]
         shelf = SHELF % ("serves: %s\n" % job, LISTS)
-        serve(notebook, "g1", need)
+        serve(notebook, 1, need)
         product = {"actors": [], "jobs": {n: {"actors": [], "statement": P.FORMED % n, "needs": [need] if n == job
                                                else []} for n in (job, need)}}
         (repo / P.REL).parent.mkdir(parents=True, exist_ok=True)

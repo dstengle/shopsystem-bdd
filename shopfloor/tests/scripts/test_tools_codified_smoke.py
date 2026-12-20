@@ -38,6 +38,6 @@ def test_the_coverage_tools_map_and_answer():
     run(SCRIPTS / "tools", "untested", "--json", (SCRIPTS / "spec_read.py").relative_to(ROOT))
 
 
-@pytest.mark.parametrize("argv", [["count", "--by-tag"], ["list", "--tag", "@g1"], ["bindings"]])
+@pytest.mark.parametrize("argv", [["count", "--by-tag"], ["list", "--tag", "@r1"], ["bindings"]])
 def test_features_reads_the_generated_features(argv):
     run(SCRIPTS / "features", *argv)

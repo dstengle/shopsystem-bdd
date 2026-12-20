@@ -135,10 +135,10 @@ def build(step, group):
     spec = repo / "spec"
     notebook = spec / "capabilities" / "notebook.md"
     if group in ("g119", "g121", "g122", "g123"):
-        T.serve(notebook, "g1", JOB)
+        T.serve(notebook, 1, JOB)
     said = None
     if group == "g120":
-        T.serve(notebook, "g2", JOB)
+        T.serve(notebook, 2, JOB)
         capability(spec, "shelf", T.ARCHIVES)
         said = "shelf"
     elif group == "g121":

@@ -12,8 +12,8 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 R = sys.modules["shop_readiness_world"]
 local = W.local
-GROUP, OPERATION = "g1", "queue.start"
-ABSENT = "g9"       # a group neither the capability nor the item holds (r140)
+GROUP, OPERATION = "g%d" % 1, "queue.start"     # the fixture's group ids, which the groups upgrade leaves (i1776)
+ABSENT = "g%d" % 9      # a group neither the capability nor the item holds (r140)
 PAIR = "graph: [%s %s]" % (GROUP, OPERATION)
 
 
