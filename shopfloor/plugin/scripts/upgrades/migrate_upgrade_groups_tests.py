@@ -5,14 +5,16 @@ group's one requirement.
 
 A Python file under the context's tests folder binds a capability's feature when its name is the capability's handler
 files' (`<capability>_handlers*.py`, a hyphen written `_`) or its text names the feature (`<capability>.feature`). A
-group id of a capability left in groups is kept. A group id that no capability the module binds has, or whose group has
-several requirements, is named, the module and the id, for a session to reword, and the module is left as it is."""
+group id of a capability left in groups is kept (r85). A group id that no capability the module binds has is named, the
+module and the id, for a session to reword, and the module is left as it is (r83); one whose group has several
+requirements is named and kept, the module's other group ids written as their requirements' (r86)."""
 import re
 
 from plumbing import layout
 
 HELD = re.compile(r"""(?<=["'])g[1-9]\d*(?=["'])|(?<=@)g[1-9]\d*\b""")
 HEADING = re.compile(r"^### \[(g[1-9]\d*)\] ", re.MULTILINE)
+UNMAPPED = "no group of a capability it binds has it"
 
 
 def binds(path, text, name):
@@ -33,10 +35,17 @@ def mapped(gid, bound, live, kept):
         return None, None
     found = {tuple(live[name][gid]) for name in bound if gid in live.get(name, {})}
     if not found:
-        return None, "no group of a capability it binds has it"
+        return None, UNMAPPED
     if len(found) > 1 or len(next(iter(found))) != 1:
         return None, "its group has no one requirement"
     return next(iter(found))[0], None
+
+
+def noted(name, rel, why, whole):
+    """The note of the group ids `why` names of the module `rel`, left whole or kept in it."""
+    return "%s: %s %s the group id%s %s: reword %s" % (
+        name, rel, "is left as it is: it holds" if whole else "keeps", "s" if len(why) > 1 else "", ", ".join(why),
+        "them" if len(why) > 1 else "it")
 
 
 def rewritten(root, live, left, name):
@@ -54,12 +63,14 @@ def rewritten(root, live, left, name):
         for gid in held:
             ids[gid], reason = mapped(gid, bound, live, kept)
             if reason:
-                why.append("%s (%s)" % (gid, reason))
+                why.append((reason, "%s (%s)" % (gid, reason)))
         rel = lay.relative(path)
-        if why:
-            notes.append("%s: %s is left as it is: it holds the group id%s %s: reword %s" % (
-                name, rel, "s" if len(why) > 1 else "", ", ".join(why), "them" if len(why) > 1 else "it"))
+        whole = [said for reason, said in why if reason == UNMAPPED]
+        if whole:
+            notes.append(noted(name, rel, whole, True))
             continue
+        if why:
+            notes.append(noted(name, rel, [said for _, said in why], False))
         new = HELD.sub(lambda m, ids=ids: ids[m.group(0)] or m.group(0), text)
         if new != text:
             texts[rel] = new

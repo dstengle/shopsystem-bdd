@@ -1,6 +1,7 @@
-"""migrate_upgrade_groups_tests (i1771, upgrades r82, r83) on what the scenarios do not build: a module that binds a
-feature by naming it, a name that only ends in the feature's, a group of several requirements, a capability left in
-groups, and a second run that changes nothing."""
+"""migrate_upgrade_groups_tests (i1771, upgrades r82, r83, r85, r86) on what the scenarios do not build: a module that
+binds a feature by naming it, a name that only ends in the feature's, a group of several requirements, alone and beside
+one of one, a group id no capability has beside one it maps, a capability left in groups, and a second run that changes
+nothing."""
 import pytest
 from plumbing import layout
 from upgrades import migrate_upgrade_groups as step
@@ -63,6 +64,25 @@ def test_a_group_of_several_requirements_is_named_and_its_module_left(context):
     assert path.read_text() == MODULE % ("notes", "g1", "g1")
     (note,) = [note for note in changes.notes if "notes_handlers.py" in note]
     assert "g1 (its group has no one requirement)" in note, note
+
+
+def test_beside_a_group_of_several_requirements_a_group_of_one_is_written_as_its_requirement(context):
+    _capability(context, SEVERAL + "\n### [g2] A page is shown\n- [r6] When the person shows a page, the notes "
+                "service shall show the page.\n")
+    path = _module(context, "notes_handlers.py", MODULE % ("notes", "g1", "g2"))
+    changes = _plan(context)
+    assert path.read_text() == MODULE % ("notes", "g1", "r6"), changes.notes
+    (note,) = [note for note in changes.notes if "notes_handlers.py" in note]
+    assert "keeps the group id g1 (its group has no one requirement)" in note and "g2" not in note, note
+
+
+def test_a_group_id_no_capability_it_binds_has_leaves_its_module_whole(context):
+    _capability(context, ONE)
+    path = _module(context, "notes_handlers.py", MODULE % ("notes", "g1", "g9"))
+    changes = _plan(context)
+    assert path.read_text() == MODULE % ("notes", "g1", "g9")
+    (note,) = [note for note in changes.notes if "notes_handlers.py" in note]
+    assert "is left as it is" in note and "g9 (no group of a capability it binds has it)" in note, note
 
 
 def test_a_group_id_of_a_capability_left_in_groups_is_kept_and_not_named(context):
