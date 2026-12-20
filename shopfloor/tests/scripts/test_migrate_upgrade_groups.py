@@ -171,8 +171,9 @@ def test_a_group_beside_a_requirement_of_none_is_written_in_its_form(context):
 
 
 def test_an_adapter_spec_s_capability_is_rewritten_and_names_no_item_s_group(tmp_path, monkeypatch):
-    monkeypatch.setattr(step, "folders", lambda root: ["adapters/depot/"])
-    path = _capability(tmp_path, "stock", "### [g1] A\n- [r1] A line.\n", "adapters/depot/")
+    depot = "%s/" % (layout.default().adapters / "depot").as_posix()
+    monkeypatch.setattr(step, "folders", lambda root: [depot])
+    path = _capability(tmp_path, "stock", "### [g1] A\n- [r1] A line.\n", depot)
     item = _item(tmp_path, "stock")
     _plan(tmp_path)
     assert path.read_text() == HEAD % "stock" + "### [r1] A\nA line.\n"
