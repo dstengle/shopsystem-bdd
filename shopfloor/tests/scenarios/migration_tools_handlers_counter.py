@@ -63,9 +63,11 @@ def returned_release(step):
         return False
     out = step.context["done"].stdout
     release = M.bare(step.values[0])
-    assert re.search(r"^pending upgrade step %s \"" % re.escape(release), out, re.M), (release, out)
+    assert re.search(r"^pending upgrade step %s \"" % re.escape(release), out, re.MULTILINE), (release, out)
     return None
 
+
+sys.modules["vocab"].handler("ThenK_A", "upgrade step")(returned_release)   # a claim `features vocab --check` sees
 
 def unchanged(step, name):
     """`migrate` does not rewrite the counter-example's file: it is there, byte for byte as the Given wrote it."""
@@ -82,7 +84,7 @@ def step_not_printed(step, name):
     release = step.context.get("releases", {}).get(name)
     titles = [title for r, title, *_ in migrate_upgrade.STEPS if r == release]
     out = step.context["done"].stdout
-    assert not re.search(r"^pending upgrade step %s \"" % re.escape(release), out, re.M), (release, out)
+    assert not re.search(r"^pending upgrade step %s \"" % re.escape(release), out, re.MULTILINE), (release, out)
     assert not [t for t in titles if t in out], (titles, out)
 
 
