@@ -152,3 +152,9 @@ A requirement composed from a line form of flat slots, an optional condition, a 
 ### [g46] A second object slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
 - [r46] While a second object slot of a line form holds a model object, when the person lists the form slots of the line form, the specification service shall return the determiner slot of the second object slot, the relative clause slot of the second object slot and every element that the model object admits.
 
+### [g47] A line form whose trigger slot holds an intransitive verb is composed to a requirement whose actor acts with nothing after the verb
+- [r47] While a trigger slot of a line form holds an intransitive verb, when the person composes the line form, the specification service shall return a requirement that uses `intransitive`.
+
+### [g48] A thing a trigger slot holds narrows the trigger verb to the intransitive verbs it may act with, beside its operations
+- [r48] While a trigger slot of a line form holds an element, when the person lists the form slots of the line form, the specification service shall return every intransitive verb that the element admits.
+
