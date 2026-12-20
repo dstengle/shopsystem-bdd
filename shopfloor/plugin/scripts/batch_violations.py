@@ -1,5 +1,5 @@
 """The check of a workspace's specification against every rule, solved with model.lp as `spec check` solves it:
-`work batch done`'s of the task's workspace (batches r505, i1706, i1709), so a violation the task brings is caught at its
+`work batch done`'s of the task's workspace (batches r518, i1706, i1709), so a violation the task brings is caught at its
 finish (but a group with no scenario that another item of the batch holds, r516), and `work batch review`'s of the
 batch's, every branch merged (reviews r37, i1704, i1706), before the tests run, so a merged batch
 never leaves the context's spec check failing. Each refuses while the specification holds a violation, naming each
@@ -12,7 +12,7 @@ import spec_apply_check
 from plumbing.shop_files import Refused
 
 SHOWN = 3       # the violation details named of one rule, the rest counted
-VIOLATING = "specification violating a rule"     # a task's finish refused for its workspace's violations (r505)
+VIOLATING = "specification violating a rule"     # a task's finish refused for its workspace's violations (r518)
 
 
 def violations(tree):
@@ -57,7 +57,7 @@ def others(root, batch, item):
 
 def finish(tree, branch, prefix, others=()):
     """Refused with the `specification violating a rule` reason, naming each rule the specification of the task's
-    workspace `tree` violates and its violation details, when it violates one (r505), so the driver repairs the
+    workspace `tree` violates and its violation details, when it violates one (r518), so the driver repairs the
     task (r504). A group of `others`, other items of the batch, with no scenario is no violation here: a merge of that
     item's branch brought it, and the batch's rebuild writes its scenario (r516, i1758)."""
     by = violations(tree)

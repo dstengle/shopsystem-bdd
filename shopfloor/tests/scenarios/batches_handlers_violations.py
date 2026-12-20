@@ -1,4 +1,4 @@
-"""A finish or a submit whose workspace's specification holds a violation of a rule (batches r505, reviews r37, i1706):
+"""A finish or a submit whose workspace's specification holds a violation of a rule (batches r518, reviews r37, i1706):
 "the workspace w1 has the specification s1", "the rule r1 has the violation v1" and "the specification s1 holds the
 violation v1" are a commit on the first task's branch that adds the module `ledger` (`MODULE`), whose aggregate
 `ledger` holds `entry`, an element no model declares, so the task's workspace, and the batch's with every branch
@@ -54,6 +54,16 @@ def holds(step):
         return False
     assert (n1, n2) == (_world(step)["specification"], _world(step).get("violation")), (step.text, _world(step))
     _world(step)["held"] = True
+
+
+@four("GivenK_A", "violation", *BOTH)
+def given_cause(step):
+    """`the cause of the violation v1 is not `group of another item``: the violation is of `RULE`, never `v_s3` (a group
+    with no scenario that another item of the batch holds), which the finish lets through (r516, r518)."""
+    if _world(step) is None or step.attribute != "cause" or " is not " not in step.text:
+        return False
+    assert step.values[0].strip("`") == "group of another item" and RULE != "v_s3", (step.text, RULE)
+    _world(step)["cause"] = "specification content"
 
 
 def add_module(step, name):
