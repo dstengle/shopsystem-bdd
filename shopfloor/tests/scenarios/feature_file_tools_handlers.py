@@ -216,6 +216,8 @@ def then_does(step):
     done, w = result(step), W.world(step)
     if GEN.REQ.mine(w):     # a request's feature (b418)
         return GEN.REQ.then(step, w)
+    if GEN.UNGROUPED.mine(w):     # a requirement no group has (i1759)
+        return GEN.UNGROUPED.then(step, w, GEN.NAME)
     if ORDER.mine(w, step):     # the order of a scenario's Thens (r111)
         getattr(ORDER, {"has": "has", "follow": "follows"}.get(step.term, "writes"))(step, w)
     elif step.term == "use" and step.subject.startswith("the step"):     # the step s2 uses `nothing` (b274)
