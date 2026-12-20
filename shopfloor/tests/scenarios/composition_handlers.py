@@ -263,3 +263,12 @@ for _template in ("ThenPrints", "ThenPrintsNot", "ThenDoes", "ThenDoesNot", "The
     W.local(_template)(then_listed)
 for _template in ("ThenDoes", "ThenDoesNot", "ThenExitsErr", "ThenPrintsNot"):
     W.local(_template)(then_refused)
+
+
+def untaken(step):
+    """The registry's key of `the trigger slot t1 accepts the agent object a1`, which `features vocab --check` reads:
+    what is left when the locals take no step."""
+    raise AssertionError("no handler of this scenario's feature took the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoes", "accept")(untaken)     # `features vocab --check`
