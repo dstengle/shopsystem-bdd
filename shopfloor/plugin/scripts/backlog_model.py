@@ -15,6 +15,7 @@ from collections import namedtuple
 import backlog_model_elements
 import backlog_model_module
 import backlog_model_ops
+import backlog_model_values
 import model_forms
 import spec_modules
 from backlog_items import Refused, commit, find, label, one_line
@@ -67,7 +68,7 @@ def _at(body, header):
 
 def merged(body, lines):
     """`body` (model lines) with `lines` merged in: an object that restates its element, and an event's or an actor's
-    line that restates one of its phrase or name, in place of it (backlog_model_elements), each other element's members after the element's own, else the element appended after a blank line (before any blank lines the body ends with)."""
+    line that restates one of its phrase or name, in place of it (backlog_model_elements), each other element's members after the element's own, a value added to an attribute the element declares merged into its line (backlog_model_values), else the element appended after a blank line (before any blank lines the body ends with)."""
     body = list(body)
     for header, members in chunks(lines):
         at = _at(body, header)
@@ -77,6 +78,7 @@ def merged(body, lines):
             backlog_model_elements.restate(body, at, _end(body, at), header, members)
         elif at is not None:
             body[at] = backlog_model_elements.formed(body[at], header)
+            members = backlog_model_values.merge(body, at, _end(body, at), members)
             members, end = backlog_model_ops.restate(body, at, _end(body, at), members)
             body[end:end] = members
         else:
