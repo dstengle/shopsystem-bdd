@@ -1,1 +1,0 @@
-- A line form's `refusal reason` is optional: `shop spec compose` and `shop work line` take a form with a `refusal object` and no reason and compose "shall refuse the request and name the epic", and `shop spec slots` lists the slot as optional (composition r20, i1754).
