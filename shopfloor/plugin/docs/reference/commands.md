@@ -2123,7 +2123,7 @@ More slots, all optional, give the constructs a line may use beside these:
 | `response negation` | `not` | "shall not return the item" |
 | `setting thing`, `setting attribute`, `setting value` | in place of the response's verb and object, as the condition's thing, attribute and value | "shall set the status of the item to `ready`" |
 | `second verb`, `second object` | as the response's verb and object | "shall return the item and keep the note"; the negation is of the first act only |
-| `<thing slot> determiner` | `a`, `the`, `no`, `every`, `another`, `different`, `one` or `two`; `the` only of a thing the line has named or one with an owner, `another` and `different` only of one it has named, never `every` or `two` of the trigger's object, nor `two` of an owner | "while no item is in an epic", "shall return every item" |
+| `<thing slot> determiner` | `a`, `the`, `no`, `every`, `another`, `different`, `one` or `two`; `the` only of a thing the line has named or one with an owner, `another` and `different` only of one it has named, never `every` or `two` of the trigger's object or second object, nor `two` of an owner | "while no item is in an epic", "shall return every item", "joins the item to a different epic" |
 | `<thing slot> whose value`, with `<thing slot> whose attribute` where two attributes of the thing have the value | a value of an attribute of the thing | "every item whose status is `ready`" |
 | `<thing slot> relation` and `<thing slot> related thing`, in place of the two above | a state verb or a relation of the thing (`cite`, `have`, `hold`, `in`), or one of the other thing with it (`cited by`, `had by`, `held by`), and the other thing | "an epic that holds an item", "every item that the note cites" |
 | `response object order attribute` and `response object order direction` | an attribute with a value order, of the thing with the determiner `every`, or of what the thing holds by a `holds` relation with `a`, `the` or none; and `ascending` or `descending`. None in an act with `response negation`, nor by an attribute that would read of both | "shall return every item, ordered by size, in ascending order"; "an epic, ordered by size, in descending order", of the items it holds |
@@ -2134,7 +2134,8 @@ $ shop spec compose '{"trigger actor": "the person", "trigger verb": "show", "tr
 ```
 
 A thing slot is `condition thing`, `second condition thing`, `trigger object`, `response object`, `setting thing`,
-`refusal object`, or the owner slot of one of them: `condition thing determiner`, `response owner relation`. A thing with
+`refusal object`, or the owner slot of one of them: `condition thing determiner`, `response owner relation`. The two second
+object slots take the same slots beside them (`trigger second object determiner`), but no owner. A thing with
 no determiner is said "a" or "the" as the line has named it. What `no`, `every` or `one` picks out is named in its own
 clause alone, so the same thing after it is "a" thing again. A thing with an owner takes no clause, since "the item of an
 epic whose status is ..." reads of the epic: the owner takes it, where the thing could not take the same one.
