@@ -6,7 +6,11 @@
 
 and its given block, where it has them, as a group has them. It is kept as a group of one whose id is the requirement's
 own, `r<n>`, so what reads a capability's groups reads it too; `alone(group)` tells it from a group `g<n>`. A capability
-holds one form: one with requirements in groups and requirements in none is a problem (`mixed`)."""
+holds one form: one with requirements in groups and requirements in none is a problem (`mixed`). `WRITES` matches the
+line of a capability file that gives a live requirement its id, in either form."""
+import re
+
+WRITES = re.compile(r"^(?:- |### )\[(r[1-9]\d*)\] \S")
 
 
 def alone(group):

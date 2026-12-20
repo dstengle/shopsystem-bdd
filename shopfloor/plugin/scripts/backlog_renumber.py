@@ -51,7 +51,9 @@ def renumber(root, item, taken):
         groups = []
         for g in block.groups:
             gid = _fresh(g.id, block.capability, used, seen, pairs)
-            fresh = [(r, _fresh(r, block.capability, used, seen, pairs), text) for r, text in g.requirements]
+            # a requirement no group has is its own group, of one id (i1760)
+            fresh = [(r, gid if r == g.id else _fresh(r, block.capability, used, seen, pairs), text)
+                     for r, text in g.requirements]
             keys = {r: n for r, n, _ in fresh}
             groups.append(Group(gid, g.title, [(n, text) for _, n, text in fresh], g.given,
                                 tuple((keys.get(r, r), ids) for r, ids in g.relied)))

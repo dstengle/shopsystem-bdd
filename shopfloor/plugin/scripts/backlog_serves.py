@@ -9,7 +9,9 @@ r97, b803); each the pair
 (g<n>, job) under the `serves: [g<n> <job>, ...]` line of the item's block of the capability (backlog_section),
 one commit of the item. Laid by `lay` into the group's `serves: <job>, ...` line under its heading in the capability
 file (spec_read reads it, `spec check` its serves fact); a pair a live group serves already, or another open item holds, refused; the pairs
-of the item's own groups carried to their new ids by `renumbered` (backlog_renumber)."""
+of the item's own groups carried to their new ids by `renumbered` (backlog_renumber). A requirement no group has is named
+by its own id, `<capability>#r<n>`, wherever a group is named here, and its `serves:` line is laid under its line
+(drafting r159, i1760)."""
 import re
 import sys
 from pathlib import Path
@@ -20,14 +22,15 @@ import spec_read
 from backlog_items import Refused, commit, find, items, label
 from product_layer import name_of
 
-GROUP = re.compile(r"^(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<g>g[1-9]\d*)$")
+GROUP = re.compile(r"^(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<g>[gr][1-9]\d*)$")
 
 
 def add_arguments(p):
     p.add_argument("--serves", nargs="+", action="extend", metavar="CAP#gN JOB",
-                   help="the requirement group `<capability>#g<n>` (a live one, or the item's own) and the job it "
-                        "serves, written into the item's block of the capability; with --into and a requirement line "
-                        "(before or after it), the job alone, which the group the line goes into serves")
+                   help="the requirement group `<capability>#g<n>`, or the requirement `<capability>#r<n>` no group "
+                        "has (a live one, or the item's own), and the job it serves, written into the item's block of "
+                        "the capability; with --into and a requirement line (before or after it), the job alone, "
+                        "which the line, or the group it goes into, serves")
 
 
 def given(args):
@@ -78,26 +81,26 @@ def _holder(root, item, capability, gid, job):
 def dedicate(root, item, capability, gid, job):
     """The pair (gid, job) under the item's block of the capability; nothing committed. Refused, naming the group,
     when neither the capability nor the item holds it; and, naming the group and the job, when the capability's live
-    group serves the job already or another open item holds the pair."""
+    group serves the job already or this item or another open one holds the pair."""
     from backlog_lines import block_of
     from backlog_section import SECTION, capability_file, read, render, takes
     takes(item)
     blocks = read(item, "the item %s" % item.name)
     found = next((b for b in blocks if b.capability == capability), None)
     if gid not in _groups(root, capability, found):
-        raise Refused("work line: there is no requirement group %s#%s in the capability or in %s"
-                      % (capability, gid, label(item)))
+        raise Refused("work line: there is no requirement %s%s#%s in the capability or in %s"
+                      % ("no group has, " if gid.startswith("r") else "group ", capability, gid, label(item)))
     own = {g.id for g in found.groups} if found is not None else set()
+    what = "requirement" if gid.startswith("r") else "requirement group"
     if gid not in own and any(g.id == gid and job in g.serves
                               for g in spec_read.capability(capability_file(root, capability)).groups):
-        raise Refused("work line: the requirement group %s#%s serves the job %s already" % (capability, gid, job))
-    other = _holder(root, item, capability, gid, job)
+        raise Refused("work line: the %s %s#%s serves the job %s already" % (what, capability, gid, job))
+    other = item if found is not None and (gid, job) in found.serves else _holder(root, item, capability, gid, job)
     if other is not None:
-        raise Refused("work line: %s dedicates the requirement group %s#%s to the job %s already"
-                      % (label(other), capability, gid, job))
+        raise Refused("work line: %s dedicates the %s %s#%s to the job %s already"
+                      % (label(other), what, capability, gid, job))
     block = block_of(blocks, capability)
-    if (gid, job) not in block.serves:
-        blocks[blocks.index(block)] = block._replace(serves=tuple(block.serves) + ((gid, job),))
+    blocks[blocks.index(block)] = block._replace(serves=tuple(block.serves) + ((gid, job),))
     item.sections[SECTION] = render(blocks)
 
 
@@ -122,7 +125,8 @@ def cmd(args):
     if len(args.serves) == 2 and args.text is None:
         m = GROUP.match(args.serves[0])
         if not m:
-            raise Refused("work line: --serves: %r is not a requirement group <capability>#g<n>" % args.serves[0])
+            raise Refused("work line: --serves: %r is not a requirement group <capability>#g<n> or a requirement "
+                          "<capability>#r<n>" % args.serves[0])
         capability, gid = m.group("cap"), m.group("g")
         job, notice = _job(args.root, args.serves[1])
     elif len(args.serves) == 1 and args.text is not None and args.into is not None:
@@ -150,12 +154,14 @@ def cmd(args):
 def renumbered(block, pairs):
     """The block's pairs, each of the item's own groups under the id `pairs` moved it to."""
     own = {g.id for g in block.groups}
-    moved = {o.split("#")[1]: n.split("#")[1] for o, n in pairs if o.startswith(block.capability + "#g")}
+    moved = {o.split("#")[1]: n.split("#")[1] for o, n in pairs if o.startswith(block.capability + "#")}
     return tuple((moved.get(g, g) if g in own else g, job) for g, job in block.serves)
 
 
 def _heading(text, gid):
-    found = re.search(r"(?m)^### \[%s\] .*$" % gid, text)
+    """Where the heading of the group ends in `text`, or, of a requirement no group has, the line below it."""
+    below = r"(?:\n(?!serves:|graph:|```|#|[ \t]*$).+)*" if gid.startswith("r") else ""
+    found = re.search(r"(?m)^### \[%s\] .*$%s" % (gid, below), text)
     if found is None:
         raise Refused("there is no requirement group %s to serve a job in the capability" % gid)
     return found.end()

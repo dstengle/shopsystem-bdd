@@ -14,7 +14,7 @@ from backlog_items import Refused, label
 from backlog_section import SECTION, capability_file, read, render, takes
 
 IDENT = re.compile(r"^([a-z0-9]+(?:-[a-z0-9]+)*)#(r[1-9]\d*)$")
-GROUP = r"(?ms)^### \[(g[1-9]\d*)\] [^\n]*\n.*?(?=^### |^## |\Z)"
+GROUP = r"(?ms)^### \[([gr][1-9]\d*)\] [^\n]*\n.*?(?=^### |^## |\Z)"     # r<n>: a requirement no group has (i1760)
 LINE = r"^- \[%s\] .*(?:\n  .*)*(?:\nRelied on by:.*)?(?:\n|\Z)"        # a line, continued, with its support
 
 
@@ -90,8 +90,9 @@ def _listed(text, ids):
 
 
 def _group_of(text, rid):
-    """The group chunk of `text` holding the requirement `rid`, as a match, or None."""
-    return next((g for g in re.finditer(GROUP, text) if re.search(_line(rid), g.group(0))), None)
+    """The group chunk of `text` holding the requirement `rid`, or that requirement's own under its own heading, as a
+    match, or None."""
+    return next((g for g in re.finditer(GROUP, text) if g.group(1) == rid or re.search(_line(rid), g.group(0))), None)
 
 
 def lay(text, capability, rids, item=None):
@@ -109,7 +110,7 @@ def lay(text, capability, rids, item=None):
             gone.append(rid)
         else:
             text = text[:chunk.start()] + text[chunk.end():]
-            gone += [chunk.group(1), rid]
+            gone += [chunk.group(1), rid] if chunk.group(1) != rid else [rid]
             text = _dropped(text, capability, rid, item, _restates(chunk.group(0)))
     return _listed(text, gone)
 

@@ -36,7 +36,7 @@ DESIGN_SLICE = "designers.design slice"
 DECIDED = re.compile(r"^design-decision:\s*(\S+)\s*$", re.MULTILINE)
 LAST = {DESIGN: DECIDED, DESIGN_SLICE: DECIDED, SHAPE: ITEMS, REMEDY: ITEMS}
 AGENT_TIMEOUT = 3600
-ID = re.compile(r"^- \[(r\d+)\]", re.MULTILINE)
+ID = re.compile(r"^(?:- |#### )\[(r\d+)\]", re.MULTILINE)       # of a group, or with its own title (i1760)
 
 
 def _failed(operation, ident, why, kind="transaction"):

@@ -31,9 +31,10 @@ def test_it_writes_the_block_and_lines_go_into_it(ready_repo):
     assert git(ready_repo, "show", "--name-only", "--format=", "HEAD").split() == [".shop/backlog/b1.md"]
     done = work(ready_repo, "line", "b1", "--into", "shelf", LINE)
     assert done.returncode == 0 and done.stdout.endswith("shelf#r1 %s\n" % LINE), done.stderr
-    assert blocks(ready_repo) == [Block("shelf", [], [Group("g1", "Fix the parser", [("r1", LINE)])], new=NEW)]
+    assert blocks(ready_repo) == [Block("shelf", [], [Group("r1", "Fix the parser", [("r1", LINE)])], new=NEW)]
     text = (ready_repo / ".shop" / "backlog" / "b1.md").read_text()
-    assert "### shelf\n\nnarrator: %s\ngroup: service\npurpose: %s\n\n#### [g1]" % (NEW[0], NEW[2]) in text
+    assert "### shelf\n\nnarrator: %s\ngroup: service\npurpose: %s\n\n#### [r1] Fix the parser\n%s\n" % (
+        NEW[0], NEW[2], LINE) in text      # in no group (drafting r156, i1760)
 
 
 def test_it_refuses_an_existing_capability_a_second_block_and_a_bad_group(ready_repo):
@@ -62,7 +63,7 @@ def test_lay_writes_the_file_and_row(ready_repo, tmp_path_factory):
     assert text.startswith("---\nid: capability/ex.com/prod/ctx/shelf\nkind: capability\ntitle: Shelf\nnarrator: %s\ngroup: service\n"
                            "module: shelf\nspecifies: service shelf\nlanguage: codified-2\nretired: []\n---\n\n# Shelf\n\n"
                            "## Purpose\n%s\n\n## Behaviour\n" % (NEW[0], NEW[2]))
-    assert "### [g1] Fix the parser\n- [r1] %s" % LINE in text
+    assert "### [r1] Fix the parser\n%s\n" % LINE in text
     assert "## Terms" not in text
     laid = (tmp_path / "spec" / "index.md").read_text()
     assert laid.count("## Composition") == 1
@@ -170,7 +171,7 @@ def test_a_new_capability_in_the_old_form_is_read_and_written_with_module(ready_
     done = work(ready_repo, "line", "b1", "--into", "shelf", LINE)
     assert done.returncode == 0, done.stderr
     text = path.read_text()
-    assert "purpose: %s\nmodule: stock\nkind: port\n\n#### [g1]" % NEW[2] in text and old not in text
+    assert "purpose: %s\nmodule: stock\nkind: port\n\n#### [r1]" % NEW[2] in text and old not in text
     path.write_text(head + old + "module: stock\n")
     done = work(ready_repo, "line", "b1", "--into", "shelf", LINE)
     assert done.returncode == 1 and "a `module:` line that is not in the order" in done.stderr, done.stderr

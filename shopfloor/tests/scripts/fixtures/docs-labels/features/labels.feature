@@ -2,7 +2,7 @@
 Feature: Labels
   Narrator: a person grouping items
 
-  @g1 @r1
+  @r1
   Scenario: An item shown returns its labels
     Given an item i1
     And a label l1
@@ -16,7 +16,7 @@ Feature: Labels
     And the backlog service returns the label l2
     And the backlog service does not return the label l3
 
-  @g2 @r2
+  @r2
   Scenario: A label an item is tagged with is kept
     Given an item i1
     And a label l1

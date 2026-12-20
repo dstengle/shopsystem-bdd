@@ -257,7 +257,8 @@ b251 "work backlog shows labels": an upstream entry
   $ shop work line b250 --into items --relation "item: has label"
   work line: the relation item: has label is not `<object>: <phrase> → <object> (<cardinality>)`
   ```
-- **`--given <group> '<data>'`** puts example data under one of the item's own groups. Sample values belong
+- **`--given <group> '<data>'`** puts example data under one of the item's own groups, or, given its `r<n>`, under a
+  requirement no group has. Sample values belong
   here, never in a line. The data must look like data: `the <words> <name> holds` and a code span or a quoted
   string, or `the <words> <name> holds:` with a block under it. Anything else is refused:
 
@@ -366,7 +367,7 @@ purpose: The person gives items short words, labels, to group them, and reads th
 ```
 
 Then add its model lines, vocabulary entries and lines through the same item with `shop work line b260 --into labels`,
-as in the first recipe; they take the ids `g1` and `r1` on. `shop work ready` checks them with the capability applied to
+as in the first recipe; they take the ids `r1` on, each a requirement with its own title (`--group`). `shop work ready` checks them with the capability applied to
 a copy of `spec/`. When the batch starts, `shop work batch start` writes `spec/capabilities/labels.md` (its id your
 context's with `capability/` in front and the name at the end, its title, narrator and group, its `module:` and `specifies:`, `language: codified-2`,
 `## Purpose`, `## Behaviour`, the item's lines with their ids in `unbuilt:`), its name in its module's row of the
@@ -377,7 +378,7 @@ context's with `capability/` in front and the name at the end, its title, narrat
 Feature: Labels
   Narrator: a person grouping items
 
-  @g1 @r1
+  @r1
   Scenario: An item shown returns its labels
     Given an item i1
     And a label l1

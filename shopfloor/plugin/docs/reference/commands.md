@@ -173,18 +173,22 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   line printed, and nothing of the form; the item's own model lines and terms count in its slots. A form `shop spec
   compose` refuses is refused the same way, naming the slot and every element it accepts, and the item is left as it
   was.
-- `--group "<title>"`: the title of the line's group (default: the item's title). A group is one line, so give each
+- `--group "<title>"`: the requirement's title (default: the item's title, numbered when it is taken), which names its
+  scenario. In a capability new to the context, or one whose requirements no group has, the line is kept as a
+  requirement with its own title, `### [r<n>] <title>`, in no group. In a capability whose requirements are in
+  groups it goes into one, `### [g<n>] <title>`, as no capability holds both forms. A group is one line, so give each
   line a title of its own: a second line of one title goes into the same group, which `shop work ready` refuses
   (`v15l`). Two statements of one trigger and condition are one line, `shall A and B`. `--in g<n>` names one of the
   item's groups for `--relied-on-by`, below. Beside a piece that is no requirement line, both are refused.
 - `--retires <cap>#r<n>`: the line replaces a live requirement, whose id goes to `retired:`, and the pair of the
   two to the block's `retires:` line. Ids are never reused. With `--no-line` and no line, the requirement is retired
   with nothing in its place, and no pair is written. Each design-decision whose `enforced_by` names the retired
-  requirement is named, with the `shop work decision --amend` that names what holds it now.
+  requirement is named, with the `shop work decision --amend` that names what holds it now. The line that retires a
+  requirement no group has keeps its title (unless `--group` gives another), the jobs it serves and its given block.
 - `--retirement-list <file>`: a retirement list, one pair a line, `<cap>#r<n> <line>`: each line retires its live
   requirement as `--retires` does, all in one commit. An id no requirement has refuses the whole list, naming it,
   and the item is left as it was.
-- `--reword <cap>#r<n>`: the line takes the place of one of the item's own lines, keeping its id and group, and is
+- `--reword <cap>#r<n>`: the line takes the place of one of the item's own lines, keeping its id, its title or group, its job and its given block, and is
   printed after its id (`<cap>#r<n> reworded: <line>`); a line the item holds with that text already is left as it
   is, nothing committed, and printed `<cap>#r<n> unchanged: <line>`.
   `--remove <cap>#r<n>` takes one of them out, its group with it when it was the last line, and the id its
@@ -202,7 +206,7 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   a term, as `--term` takes it, the capability's module or its own block. A word the item holds no term of, which a layer holds as an entry
   with no arrow, is reworded with `--into`: the item keeps the entry's retirement and the new entry.
 - `--remove-universal U<n>`, `--remove-upstream <bounded-context id>`, `--remove-given <cap>#g<n>`: the item's own
-  universal condition, upstream entry or given block of its group taken out. `--replace-universal U<n> "<statement>"`,
+  universal condition, upstream entry or given block of its group (or, as `<cap>#r<n>`, of its requirement no group has) taken out. `--replace-universal U<n> "<statement>"`,
   `--replace-upstream <id> "<entry>"` and `--replace-given <cap>#g<n> "<block>"` put the one given (checked as
   `--universal`'s, `--upstream`'s and `--given`'s are) in its place, a universal condition keeping its id. Each
   refuses a piece the item does not hold, naming it.
@@ -221,8 +225,8 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   already is refused, naming the term.
 - `--model "<lines>"`: model lines for the domain model of the capability's module (`object label`, `item: has → label (many)`); an element the module declares already gets the member lines, and an operation it declares already (same service and name) is restated: applied in place of its own line, with the parameters, outcomes and reasons the model line gives, and put back when the item leaves the batch.
 - `--relation "<object>: <phrase> → <object> (<cardinality>)"`, `--given`, `--universal`, `--upstream`: the other
-  spec pieces an item can carry: a relation of the model, a group's given block, a universal condition, an upstream
-  entry.
+  spec pieces an item can carry: a relation of the model, the given block of a requirement (`--given r<n> "<block>"`) or of a
+  group (`--given g<n> "<block>"`), a universal condition, an upstream entry.
 - `--recodify <cap>`: switch a capability's block to the current language (`codified-2`).
 - `--capability <name> --narrator "<who>" [--group service|guarantees] "<purpose>"`: a capability new to the
   context, written as a block of the item (its narrator, group, default `service`, and purpose); refused when
@@ -249,8 +253,9 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   batch start` writes it as the group's `serves: <job>` line. Beside a requirement line, `--serves <job>` alone
   dedicates the group the line goes into, and the line added is printed before the pair; with `--into`, `--serves`
   takes the job alone and the line may follow it, as `shop work line b1 --into bookings --group "Booking a slot"
-  --serves book-repair "<line>"`. Only a first word of the form `<cap>#g<n>` makes it take two. A job the product does not
-  hold is refused naming it, and so is a pair the group serves already or another open item holds.
+  --serves book-repair "<line>"`. A requirement no group has is named by its own id,
+  `--serves <cap>#r<n> <job>`. Only a first word of the form `<cap>#g<n>` or `<cap>#r<n>` makes it take two. A job the product does not
+  hold is refused naming it, and so is a pair the group serves already or an open item, this one or another, holds.
   [`shop spec trace`](#shop-spec-trace) shows what serves a job.
 - `--graph <cap>#g<n> <service>.<operation>`: join a requirement group (a live one, or one of the item's own) to the
   graph of an operation, kept as the pair under the item's block of the capability's `graph:` line; `shop work batch

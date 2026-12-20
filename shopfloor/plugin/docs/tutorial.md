@@ -288,27 +288,27 @@ with the person's, in `.shop/backlog/i1.md`. [The domain model](reference/domain
 
 ## 6. The lines
 
-**The session does:** it writes what you typed as requirement lines, one group each, and dedicates each group to the
-job it does (`--serves`). No line names a command, an option or an exit code: they say what the person asks of the
+**The session does:** it writes what you typed as requirement lines, each with a title of its own (`--group`), and
+dedicates each to the job it does (`--serves`). No line names a command, an option or an exit code: they say what the person asks of the
 notes service and what it answers.
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
 $ shop work line i1 --into notes --group "A note added with a title and a tag is kept" "When the person adds a note with a title and a tag, the notes service shall keep the note under the tag." --serves keep-notes
 i1 "A command-line notes tool": notes#r1 When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
-i1 "A command-line notes tool": notes#g1 serves keep-notes
+i1 "A command-line notes tool": notes#r1 serves keep-notes
 $ shop work line i1 --into notes --group "A note added without a title is refused" "If the person adds a note without a title, then the notes service shall refuse the request and name the title." --serves keep-notes
 i1 "A command-line notes tool": notes#r2 If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-i1 "A command-line notes tool": notes#g2 serves keep-notes
+i1 "A command-line notes tool": notes#r2 serves keep-notes
 $ shop work line i1 --into notes --group "Listing the notes returns every note" "When the person lists the notes, the notes service shall return every note." --serves find-notes
 i1 "A command-line notes tool": notes#r3 When the person lists the notes, the notes service shall return every note.
-i1 "A command-line notes tool": notes#g3 serves find-notes
+i1 "A command-line notes tool": notes#r3 serves find-notes
 $ shop work line i1 --into notes --group "Removing a note sets its status to removed" 'When the person removes a note, the notes service shall set the status of the note to `removed`.' --serves clear-notes
 i1 "A command-line notes tool": notes#r4 When the person removes a note, the notes service shall set the status of the note to `removed`.
-i1 "A command-line notes tool": notes#g4 serves clear-notes
+i1 "A command-line notes tool": notes#r4 serves clear-notes
 $ shop work line i1 --into notes --group "A removed note is not removed again" 'If the person removes a note whose status is `removed`, then the notes service shall refuse the request.' --serves clear-notes
 i1 "A command-line notes tool": notes#r5 If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-i1 "A command-line notes tool": notes#g5 serves clear-notes
+i1 "A command-line notes tool": notes#r5 serves clear-notes
 ```
 
 Each operation the item's model adds is one the person runs, so the item exposes each in the CLI adapter contract
@@ -326,7 +326,7 @@ i1 "A command-line notes tool": the operation table of notes.remove
 ```
 
 Then it rates the item and readies it: on a copy of `spec/` with the item applied, every line parses to one meaning,
-no two lines clash, every operation of the model is requested by a line and its refusal stated by one, and each group
+no two lines clash, every operation of the model is requested by a line and its refusal stated by one, and each line
 can be written as a scenario.
 
 ```console
@@ -344,7 +344,7 @@ The session doesn't ask you to approve the lines; it tells you the item is ready
 r2 say exactly?" and it reads the line back from its logical form ([the example](examples/notes-cli/README.md#what-a-line-means)
 shows it).
 
-**The files:** the item's groups and lines in `.shop/backlog/i1.md`, its rating, and its status `ready`.
+**The files:** the item's lines in `.shop/backlog/i1.md`, its rating, and its status `ready`.
 
 ## 7. The batch
 
@@ -376,20 +376,20 @@ and the scenarios, `features/notes.feature`, which nobody writes by hand:
 Feature: Notes
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A note added with a title and a tag is kept
     Given a tag t1
     When the person adds a note n1 with a title and the tag t1
     Then the note n1 is under the tag t1
     And the notes service keeps the note n1
 
-  @g2 @r2
+  @r2
   Scenario: A note added without a title is refused
     When the person adds a note n1 without a title
     Then the notes service refuses this request
     And the notes service names the title
 
-  @g3 @r3
+  @r3
   Scenario: Listing the notes returns every note
     Given a note n1
     And a note n2
@@ -397,13 +397,13 @@ Feature: Notes
     Then the notes service returns the note n1
     And the notes service returns the note n2
 
-  @g4 @r4
+  @r4
   Scenario: Removing a note sets its status to removed
     Given a note n1
     When the person removes the note n1
     Then the notes service sets the status of the note n1 to `removed`
 
-  @g5 @r5
+  @r5
   Scenario: A removed note is not removed again
     Given a note n1
     And the status of the note n1 is `removed`
@@ -660,25 +660,25 @@ Adding, listing and removing notes.
 
 ## Behaviour
 
-### [g1] A note added with a title and a tag is kept
+### [r1] A note added with a title and a tag is kept
+When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
 serves: keep-notes
-- [r1] When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
 
-### [g2] A note added without a title is refused
+### [r2] A note added without a title is refused
+If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 serves: keep-notes
-- [r2] If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 
-### [g3] Listing the notes returns every note
+### [r3] Listing the notes returns every note
+When the person lists the notes, the notes service shall return every note.
 serves: find-notes
-- [r3] When the person lists the notes, the notes service shall return every note.
 
-### [g4] Removing a note sets its status to removed
+### [r4] Removing a note sets its status to removed
+When the person removes a note, the notes service shall set the status of the note to `removed`.
 serves: clear-notes
-- [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
 
-### [g5] A removed note is not removed again
+### [r5] A removed note is not removed again
+If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 serves: clear-notes
-- [r5] If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 
 ## Dropped
 ````
@@ -806,10 +806,10 @@ needs bringing its own:
 ```console
 $ shop spec trace clear-notes
 the trace of the job clear-notes:
-  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
-  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-  notes#r1 (needed job keep-notes: served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
-  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r4 (serves the job by its own line): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (serves the job by its own line): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r1 (needed job keep-notes: serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  notes#r2 (needed job keep-notes: serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 ```
 
 **The files:** the context's actor mapping in `.shop/product/product.toml`.
@@ -847,7 +847,8 @@ Then the core lines that request the port. A requirement is never edited in plac
 note get new ids that **retire** the old ones (`--retires`), their responses now requests of the note storage service,
 and removing a kept note gets a line of its own that stores it. Each outcome of the port's operations is handled by a
 core line on the service's reply (*completes the request to store*, *returns the request to fetch*): `shop work ready`
-fails an outcome of a driven port that no core line handles. Each new group is dedicated to its job:
+fails an outcome of a driven port that no core line handles. A line that
+retires another keeps the job it served, and each other new line is dedicated to its job:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
@@ -863,16 +864,12 @@ $ shop work line i2 --into notes --group "A stored note is kept" "When the note 
 i2 "The notes kept by a note storage port": notes#r9 When the note storage service completes the request to store a note, the notes service shall keep the note.
 $ shop work line i2 --into notes --group "The fetched notes are returned" "When the note storage service returns the request to fetch the notes, the notes service shall return every note."
 i2 "The notes kept by a note storage port": notes#r10 When the note storage service returns the request to fetch the notes, the notes service shall return every note.
-$ shop work line i2 --serves notes#g6 keep-notes
-i2 "The notes kept by a note storage port": notes#g6 serves keep-notes
-$ shop work line i2 --serves notes#g7 find-notes
-i2 "The notes kept by a note storage port": notes#g7 serves find-notes
-$ shop work line i2 --serves notes#g8 clear-notes
-i2 "The notes kept by a note storage port": notes#g8 serves clear-notes
-$ shop work line i2 --serves notes#g9 keep-notes
-i2 "The notes kept by a note storage port": notes#g9 serves keep-notes
-$ shop work line i2 --serves notes#g10 find-notes
-i2 "The notes kept by a note storage port": notes#g10 serves find-notes
+$ shop work line i2 --serves notes#r8 clear-notes
+i2 "The notes kept by a note storage port": notes#r8 serves clear-notes
+$ shop work line i2 --serves notes#r9 keep-notes
+i2 "The notes kept by a note storage port": notes#r9 serves keep-notes
+$ shop work line i2 --serves notes#r10 find-notes
+i2 "The notes kept by a note storage port": notes#r10 serves find-notes
 ```
 
 And the port's own lines, what the note storage service does when the notes service asks, each naming the core lines
@@ -928,13 +925,13 @@ The port's scenarios, `features/note-storage.feature`, narrated by the notes ser
 Feature: Note storage
   Narrator: the notes service
 
-  @g1 @r1
+  @r1
   Scenario: Storing a note keeps it
     Given a note n1
     When the notes service stores the note n1
     Then the note storage service keeps the note n1
 
-  @g2 @r2
+  @r2
   Scenario: Fetching the notes returns every note
     Given a note n1
     And a note n2
@@ -1227,7 +1224,7 @@ def returns(world, n):
 ```
 
 With each scenario red first and then green, it takes the ids out of both capabilities' `unbuilt:`. The notes
-capability it leaves, the retired groups gone from `## Behaviour` and their ids in `retired:`, at
+capability it leaves, the retired requirements gone from `## Behaviour` and their ids in `retired:`, at
 `.shop/worktrees/batch-2-t1/spec/capabilities/notes.md`:
 
 <!-- tutorial: file .shop/worktrees/batch-2-t1/spec/capabilities/notes.md -->
@@ -1243,7 +1240,7 @@ module: notes-cli
 specifies: service notes
 language: codified-2
 rests_on: []
-retired: [g1, r1, g3, r3]
+retired: [r1, r3]
 unbuilt: []
 ---
 
@@ -1255,37 +1252,37 @@ Adding, listing and removing notes.
 
 ## Behaviour
 
-### [g2] A note added without a title is refused
+### [r2] A note added without a title is refused
+If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 serves: keep-notes
-- [r2] If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 
-### [g4] Removing a note sets its status to removed
+### [r4] Removing a note sets its status to removed
+When the person removes a note, the notes service shall set the status of the note to `removed`.
 serves: clear-notes
-- [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
 
-### [g5] A removed note is not removed again
+### [r5] A removed note is not removed again
+If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 serves: clear-notes
-- [r5] If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 
-### [g6] A note added with a title and a tag is stored
+### [r6] A note added with a title and a tag is stored
+When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
 serves: keep-notes
-- [r6] When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
 
-### [g7] Listing the notes fetches them
+### [r7] Listing the notes fetches them
+When the person lists the notes, the notes service shall fetch the notes.
 serves: find-notes
-- [r7] When the person lists the notes, the notes service shall fetch the notes.
 
-### [g8] Removing a kept note stores it
+### [r8] Removing a kept note stores it
+When the person removes a note whose status is `kept`, the notes service shall store the note.
 serves: clear-notes
-- [r8] When the person removes a note whose status is `kept`, the notes service shall store the note.
 
-### [g9] A stored note is kept
+### [r9] A stored note is kept
+When the note storage service completes the request to store a note, the notes service shall keep the note.
 serves: keep-notes
-- [r9] When the note storage service completes the request to store a note, the notes service shall keep the note.
 
-### [g10] The fetched notes are returned
+### [r10] The fetched notes are returned
+When the note storage service returns the request to fetch the notes, the notes service shall return every note.
 serves: find-notes
-- [r10] When the note storage service returns the request to fetch the notes, the notes service shall return every note.
 
 ## Dropped
 ````
@@ -1316,12 +1313,12 @@ Storing and fetching the notes the notes service keeps.
 
 ## Behaviour
 
-### [g1] Storing a note keeps it
-- [r1] When the notes service stores a note, the note storage service shall keep the note.
+### [r1] Storing a note keeps it
+When the notes service stores a note, the note storage service shall keep the note.
 Relied on by: notes#r6, notes#r8
 
-### [g2] Fetching the notes returns every note
-- [r2] When the notes service fetches the notes, the note storage service shall return every note.
+### [r2] Fetching the notes returns every note
+When the notes service fetches the notes, the note storage service shall return every note.
 Relied on by: notes#r7
 ````
 
@@ -1386,13 +1383,13 @@ $ shop spec check
 $ shop spec trace clear-notes
 the trace of the job clear-notes:
   coordination: port request
-  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
-  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-  notes#r8 (served by notes#g8): When the person removes a note whose status is `kept`, the notes service shall store the note.
+  notes#r4 (serves the job by its own line): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (serves the job by its own line): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r8 (serves the job by its own line): When the person removes a note whose status is `kept`, the notes service shall store the note.
   note-storage#r1 (governs the operation notes#r8 uses): When the notes service stores a note, the note storage service shall keep the note.
-  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
-  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  notes#r2 (needed job keep-notes: serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: serves the job by its own line): When the note storage service completes the request to store a note, the notes service shall keep the note.
 ```
 
 **The files:** `main` holds the port and its store; `.shop/backlog/i2.md` is `delivered`.
@@ -1714,16 +1711,16 @@ the contract above, cut here to `...`), and the adapter spec that realises the p
 $ shop spec trace clear-notes
 the trace of the job clear-notes:
   coordination: port request
-  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
-  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-  notes#r8 (served by notes#g8): When the person removes a note whose status is `kept`, the notes service shall store the note.
+  notes#r4 (serves the job by its own line): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (serves the job by its own line): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r8 (serves the job by its own line): When the person removes a note whose status is `kept`, the notes service shall store the note.
   note-storage#r1 (governs the operation notes#r8 uses): When the notes service stores a note, the note storage service shall keep the note.
   example.org/notes/file-system:files#r2 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
   example.org/notes/file-system:files#r3 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
   example.org/notes/file-system:files#r1 (governs the operation file-system.write of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
-  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
-  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  notes#r2 (needed job keep-notes: serves the job by its own line): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: serves the job by its own line): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: serves the job by its own line): When the note storage service completes the request to store a note, the notes service shall keep the note.
   adapter spec bounded-context/example.org/notes/notes-cli/adapter/file-store (realises the port line note-storage#r1)
 ```
 

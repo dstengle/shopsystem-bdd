@@ -32,7 +32,7 @@ and the plugin writes its test scenario from it:
 Feature: Notes
   Narrator: the person
 
-  @g4 @r4
+  @r4
   Scenario: Removing a note sets its status to removed
     Given a note n1
     When the person removes the note n1

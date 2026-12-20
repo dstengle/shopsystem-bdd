@@ -91,7 +91,8 @@ def cmd(args):
         raise Refused("work line: --retires with --relied-on-by takes a requirement line")
     if args.text is not None:
         old = retires and backlog_retires.check(args.root, item, retires, capability)[1]
-        rid = backlog_lines.add_line_to(args.root, item, capability, args.text, args.group, args.in_group).split("#")[1]
+        rid = backlog_lines.add_line_to(args.root, item, capability, args.text, args.group, args.in_group,
+                                        retires=retires).split("#")[1]
         if old:
             backlog_retires.with_retired(item, capability, old, rid)
         blocks = read(item, "the item %s" % item.name)

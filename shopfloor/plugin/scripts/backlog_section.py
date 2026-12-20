@@ -5,11 +5,12 @@ file's own syntax one heading level down: an optional `language: codified-2` lin
 the capability's file to (`work line --recodify`, backlog_recodify), an optional `retired: [r<n>, ...]` line next, the live requirements of the
 capability the item's lines replace (`work line --retires`, backlog_retires), then an optional `retires: [r<n> r<m>, ...]`
 line, which of the item's lines retires which of those ids (b323; a line of another capability as `<cap>#r<n>`, b882; an id
-`--no-line` retired is in no pair), then an
-optional `serves: [g<n> <job>, ...]` line, the jobs the item dedicates groups of the capability to (b641), then an optional
-`graph: [g<n> <service>.<operation>, ...]` line, the operations whose graphs groups of it join (backlog_graph, i1260), then optional term bullets, then relation rows (`| from | word | to |
-cardinality |`), then `#### [g<n>] <title>` groups of `- [r<n>] <statement>` bullets, one line each, a group's fenced
-`given` block after its lines. After the capability blocks, a `### universal` block of `- [U<n>] <statement>`
+`--no-line` retired is in no pair), then an optional `serves: [g<n> <job>, ...]` line, the jobs the item dedicates groups
+of the capability to (b641), then an optional `graph: [g<n> <service>.<operation>, ...]` line, the operations whose graphs
+groups of it join (backlog_graph, i1260), each naming a requirement no group has by its `r<n>`, then optional term bullets,
+then relation rows (`| from | word | to | cardinality |`), then `#### [g<n>] <title>` groups of `- [r<n>] <statement>`
+bullets, one line each, or requirements in no group, `#### [r<n>] <title>` and the statement below (backlog_ungrouped), a
+fenced `given` block after the lines of each. After the capability blocks, a `### universal` block of `- [U<n>] <statement>`
 conditions (after an optional `language: codified-2` line and an optional `retired: [U<n>, ...]` line, spec/universal.md
 switched and the conditions the item's replace: backlog_universal) and a `### index` block of upstream entries (`- bounded-context/<path>: ...`), the pieces of
 `spec/universal.md` and of `spec/index.md`'s `## Upstreams` (b43). Between the capability blocks and the universal
@@ -24,6 +25,7 @@ from collections import namedtuple
 import backlog_adapter
 import backlog_pack
 import backlog_relied
+import backlog_ungrouped
 import spec_read
 from backlog_items import Refused, label
 from backlog_model import CLOSE as MODEL_CLOSE
@@ -49,19 +51,18 @@ OLD = "area"     # the field of an item of a release before 0.46.0, which no upg
 TAKES = ("idea", "refined", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
 Group = namedtuple("Group", "id title requirements given relied", defaults=((), ()))   # relied: (r<n>, ids) (b705)
 Block = namedtuple("Block", "capability terms groups relations retired language new retires serves graphs",
-                   defaults=((), (), None, None, (), (), ()))     # serves: (g<n>, job) pairs (backlog_serves, b641)
-# graphs: (g<n>, <service>.<operation>) pairs, the operations whose graphs the groups join (backlog_graph, i1260)
+                   defaults=((), (), None, None, (), (), ()))     # serves, graphs: (id, job), (id, operation) pairs
 
 CAP = re.compile(r"^### ([a-z0-9]+(?:-[a-z0-9]+)*)$")
-GROUP = re.compile(r"^#### \[(g[1-9]\d*)\] (\S.*)$")
+GROUP = re.compile(r"^#### \[([gr][1-9]\d*)\] (\S.*)$")     # r<n>: a requirement no group has (i1760)
 REQ = re.compile(r"^- \[(r[1-9]\d*)\] (\S.*)$")
 U = re.compile(r"^- \[(U[1-9]\d*)\] (\S.*)$")
 RETIRED = re.compile(r"^retired: \[(r[1-9]\d*(?:, r[1-9]\d*)*)\]$")
 PAIR = r"(?:[a-z0-9]+(?:-[a-z0-9]+)*#)?r[1-9]\d* r[1-9]\d*"       # a line of another capability's as <cap>#r<n>
 RETIRES = re.compile(r"^retires: \[(%s(?:, %s)*)\]$" % (PAIR, PAIR))
 U_RETIRED = re.compile(r"^retired: \[(U[1-9]\d*(?:, U[1-9]\d*)*)\]$")
-SERVES = re.compile(r"^serves: \[(g[1-9]\d* \S+(?:, g[1-9]\d* \S+)*)\]$")
-GRAPHS = re.compile(r"^graph: \[(g[1-9]\d* \S+\.\S+(?:, g[1-9]\d* \S+\.\S+)*)\]$")
+SERVES = re.compile(r"^serves: \[([gr][1-9]\d* \S+(?:, [gr][1-9]\d* \S+)*)\]$")
+GRAPHS = re.compile(r"^graph: \[([gr][1-9]\d* \S+\.\S+(?:, [gr][1-9]\d* \S+\.\S+)*)\]$")
 LANGUAGE = re.compile(r"^language: (codified-2)$")
 NEW = re.compile(r"^(%s): (\S.*)$" % "|".join((*NEW_FIELDS, OLD)))     # the old field read as `module:` (`new`)
 LISTED = tuple(name for name, _ in LISTS)
@@ -138,7 +139,7 @@ class _Reader:
             if not line.startswith("- "):
                 self.refuse("a line of the index block that is no upstream entry: %s" % line)
             return self.blocks.upstreams.append(line[2:].strip())
-        return self.capability_line(line)
+        return backlog_ungrouped.takes_line(self.blocks, line) or self.capability_line(line)
 
     def condition(self, line):
         blocks = self.blocks
@@ -233,9 +234,9 @@ class _Reader:
                 self.refuse("the group %s is there twice" % m.group(1))
             blocks[-1].groups.append(Group(m.group(1), m.group(2).strip(), []))
         elif (m := REQ.match(line)):
-            if not blocks or not blocks[-1].groups or blocks[-1].groups[-1].given:
-                self.refuse("the requirement %s comes before any `#### [g<n>]` heading, or after its given block"
-                            % m.group(1))
+            if not blocks or not blocks[-1].groups or blocks[-1].groups[-1].given \
+                    or backlog_ungrouped.alone(blocks[-1].groups[-1]):
+                self.refuse("the requirement %s is not under a `#### [g<n>]` heading, before its given block" % m.group(1))
             if m.group(1) in {r for g in blocks[-1].groups for r, _ in g.requirements}:
                 self.refuse("the requirement %s is there twice" % m.group(1))
             blocks[-1].groups[-1].requirements.append((m.group(1), m.group(2).strip()))

@@ -48,7 +48,7 @@ def apply(root, name, path):
     done = []
     for ident, text in listed:
         capability, rid = backlog_retires.check(root, item, ident)
-        new = backlog_lines.add_line_to(root, item, capability, text)
+        new = backlog_lines.add_line_to(root, item, capability, text, retires=ident)
         backlog_retires.with_retired(item, capability, rid, new.split("#")[1])
         done.append((new, ident, text))
     commit(root, item, "work line: %s retirement list: %s" % (
