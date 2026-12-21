@@ -38,6 +38,19 @@ def flow_does_not_reach(world, flows, p):
     assert OTHER not in [step["enters"] for step in flows.steps]
 
 
+@given(parsers.re(r"the flow f\d+ does not finish from the page (?P<p>p\d+)"))
+def flow_does_not_finish_from(world, flows, p):
+    """A page whose one step out enters it again, beside the step from the entry page to the done page."""
+    world.named[p] = OTHER
+    flows.steps[0]["leaves"] = flows.steps[0]["enters"] = OTHER
+    flows.add(PAGE, flows.done[0])
+
+
+@given(parsers.re(r"the flow f\d+ reaches the page (?P<p>p\d+)"))
+def flow_reaches(world, flows, p):
+    flows.add(flows.entry, world.named[p])
+
+
 @given(parsers.re(r"the flow f\d+ does not end at the page (?P<p>p\d+)"))
 def flow_does_not_end_at(world, flows, p):
     """A page the flow goes to beside its done page."""
@@ -65,13 +78,15 @@ def flow_ends_at(world, flows, p):
 
 @given(parsers.re(r"the flow f\d+ has the step (?P<s>s\d+)"))
 def flow_has_step(world, flows, s):
-    assert [step["name"] for step in flows.steps] == [world.named[s]]
+    assert flows.steps[0]["name"] == world.named[s]
 
 
 @given(parsers.re(r"the step s\d+ leaves the page (?P<p>p\d+)"))
 def step_leaves(world, flows, p):
-    """The flow begins there, so that the page is reached."""
-    flows.entry = flows.steps[0]["leaves"] = world.named[p]
+    """The flow begins there where no step enters the page, so that the page is reached."""
+    flows.steps[0]["leaves"] = world.named[p]
+    if world.named[p] not in [step["enters"] for step in flows.steps]:
+        flows.entry = world.named[p]
 
 
 @given(parsers.re(r"the step s\d+ enters the page (?P<p>p\d+)"))
