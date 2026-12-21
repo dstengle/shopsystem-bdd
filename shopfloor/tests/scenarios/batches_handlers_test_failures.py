@@ -8,7 +8,6 @@ is kept by such a run, refused, before it; the file is then made, so the When's 
 batch_failures keeps, and that its commit is the one the run was on."""
 import sys
 
-import batch_failures
 import batch_git
 from plumbing import layout
 
@@ -22,6 +21,12 @@ BREAKS = "def test_selected():\n    assert __import__('pathlib').Path(%r).exists
 FLAKY = ("def test_selected(request):\n    assert not any('test_review' in i.nodeid for i in request.session.items), "
          "'broke here\\nand more'\n")
 TESTS = "[batch]\ntests = 'python3 -m pytest -q -p work_items -p no:cacheprovider'\nworktrees = '%s'\n"
+
+
+def listed(step):
+    """batch_failures' `listed`, imported when a step runs, so an audit by an earlier plugin loads this file."""
+    import batch_failures
+    return batch_failures.listed(step.repo)
 
 
 def mine(step):
@@ -131,7 +136,7 @@ def replies(step):
     if world(step)["earlier"]:
         done, commit = _run(step)
         assert done.returncode != 0, (step.text, done.stdout, done.stderr)
-        world(step)["before"], world(step)["commit"] = batch_failures.listed(step.repo), commit
+        world(step)["before"], world(step)["commit"] = listed(step), commit
         assert len(world(step)["before"]) == 1, (step.text, world(step)["before"])
         mended.write_text("")
     done, commit = _run(step)
@@ -142,7 +147,7 @@ def replies(step):
 
 def _kept(step):
     """The one test failure kept, still the one kept before a run that passed."""
-    found = batch_failures.listed(step.repo)
+    found = listed(step)
     assert len(found) == 1, (step.text, found)
     for before in world(step).get("before", []):
         assert {k: v for k, v in found[0].items() if k != "later pass"} == {
