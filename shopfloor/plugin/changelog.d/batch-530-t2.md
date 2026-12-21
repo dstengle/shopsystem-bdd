@@ -1,1 +1,0 @@
-- `shop work ready` and `shop spec parse --item` lay the undelivered items an item depends on before it, in the order of their dependencies, so an item may use a word or a line one of them brings before that one merges; `shop work ready` refuses an item whose dependency does not itself meet the readiness bar, naming that dependency.

@@ -91,6 +91,8 @@ been renamed or retired since.
 - `shop spec check` takes `--help` and `-h` as options an adapter contract may name for a command, and still asks for
   them of no contract that does not (i1817).
 - `shop work batch start` opens sooner: it reads the check `shop work ready` already made of each item while neither the item nor the specification has changed, and checks the items it picks together once in place of one after another; a go-ahead given, or an item readied that has one, starts that check in the background (i1814).
+- `shop work ready` and `shop spec parse --item` lay the undelivered items an item depends on before it, in the order of their dependencies, so an item may use a word or a line one of them brings before that one merges; `shop work ready` refuses an item whose dependency does not itself meet the readiness bar, naming that dependency.
+- In a shop of several bounded contexts, a batch command no longer waits while another context's runs its tests: each context has a lock of its own, and the contexts wait for each other only for one commit, push, branch or worktree. The time `shop work batch start` waits for a lock is an opening phase of its own, `wait for a lock` (i1822).
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 

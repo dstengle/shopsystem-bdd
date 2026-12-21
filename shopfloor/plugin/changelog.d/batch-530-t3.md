@@ -1,1 +1,0 @@
-- In a shop of several bounded contexts, a batch command no longer waits while another context's runs its tests: each context has a lock of its own, and the contexts wait for each other only for one commit, push, branch or worktree. The time `shop work batch start` waits for a lock is an opening phase of its own, `wait for a lock` (i1822).
