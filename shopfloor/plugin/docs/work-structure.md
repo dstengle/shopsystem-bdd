@@ -254,6 +254,8 @@ stateDiagram-v2
 | cluster | A set of ideas in no epic that dependencies link, which a session proposes to the person as a candidate epic. |
 | code | A word between backticks that names a thing. |
 | code block | A part of a message written between two fence lines of three backticks or three tildes, such as a command to copy and run. |
+| code map | The file `docs/reference/code-map.md` of the context folder, which holds a row for each Python file of the bounded context with its concern. |
+| code map row | One row of the table of a code map: a Python file, or a pattern or folder of files, and the concern it holds. |
 | code rule | A rule of how a bounded context's own code is written, which the plugin applies to the code of a context only where the settings file of the context holds it, as one entry of the setting `[code] rules`. |
 | code span | A part of a message written between backticks on one line, such as a command set in a sentence. |
 | codified-1 |  |
@@ -456,6 +458,8 @@ stateDiagram-v2
 | long-running process | A job's coordination that is an object of the core whose lifecycle waits on the replies to its requests. |
 | look at | The agent of the node run looks at a scenario that broke a submit and is of no task's item. |
 | look at failure | A batch step that asks the driver to look at the scenarios that broke a submit when they are of no task's item, with no task to fix named. |
+| lookup | The one or more lookup texts a session searches the code map for in one request. |
+| lookup text | A text a session searches the code map for: a file name, part of one, or words of a concern. |
 | measurement | A record under `.shop/records/measurements/` of the figures of one batch, of one earlier delivery or of a trial, written by `measure` or by the trial. |
 | member | A thing that a collection holds, as a file is a member of a workspace, and that an order said after the collection is of. |
 | member line | A line indented under an element's line in the domain model, an attribute, a relation, a lifecycle or an operation that the element holds. |

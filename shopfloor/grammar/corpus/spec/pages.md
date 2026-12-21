@@ -9,7 +9,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: text, x2: artifact status]
     of(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: page]
     in(x2, x6)
@@ -25,7 +25,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: capability, x2: requirement]
     of(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x2)
+    identify#3(subject: x4, object: x2)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link]
     for(x6, x1)
@@ -39,11 +39,11 @@ From: i1536 r4.
 While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.
 shall [x4: agent the person (constant), x6: service the pages service (constant)]
   while [x1: artifact mention, x2: text, x3: text]
-    identify#3(subject: x1, object: x2)
+    identify#4(subject: x1, object: x2)
     distinct(x3, x2)
     in(x1, x3)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x3)
+    identify#3(subject: x5, object: x3)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: link]
     for(x7, x1)
@@ -58,10 +58,10 @@ While an artifact mention identifies no text and a text holds the artifact menti
 shall [x4: agent the person (constant), x6: service the pages service (constant)]
   while [x1: artifact mention, x3: text]
     not [x2: text]
-      identify#3(subject: x1, object: x2)
+      identify#4(subject: x1, object: x2)
     in(x1, x3)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x3)
+    identify#3(subject: x5, object: x3)
     request(e1, pages.open, subject: x4, object: x5)
   response
     not [x7: link]
@@ -79,7 +79,7 @@ shall [x4: agent the person (constant), x5: service the pages service (constant)
     stand#2(subject: x2, for: x3)
     in(x2, x1)
     not
-      identify#2(subject: x3, object: x1)
+      identify#3(subject: x3, object: x1)
   when
     request(e1, pages.open, subject: x4, object: x3)
   response [x6: link back]
@@ -96,7 +96,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: item, x2: requirement]
     in(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link]
     for(x6, x2)
@@ -112,7 +112,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: item, x2: requirement]
     in(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x2)
+    identify#3(subject: x4, object: x2)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link back]
     for(x6, x1)
@@ -130,7 +130,7 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
     write(subject: x3, object: x2)
     cite(subject: x3, object: x4)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x1)
+    identify#3(subject: x6, object: x1)
     request(e1, pages.open, subject: x5, object: x6)
   response [x8: link]
     for(x8, x4)
@@ -150,7 +150,7 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
       cite(subject: x3, object: x4)
       write(subject: x3, object: x2)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x1)
+    identify#3(subject: x6, object: x1)
     request(e1, pages.open, subject: x5, object: x6)
   response
     not [x8: link]
@@ -168,7 +168,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     touch(subject: x1, object: x2)
     cite(subject: x1, object: x3)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x3)
+    identify#3(subject: x5, object: x3)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: link]
     for(x7, x2)
@@ -184,7 +184,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: capability, x2: requirement]
     of(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link]
     for(x6, x2)
@@ -201,7 +201,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
     of(x2, x1)
     progress(x2) = `unbuilt`
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: page, x7: unbuilt mark]
     for(x7, x2)
@@ -219,7 +219,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
     of(x2, x1)
     progress(x2) = `built`
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response
     not [x6: unbuilt mark]
@@ -234,7 +234,7 @@ From: i1556 r16.
 When the person opens an artifact name that identifies a capability, the pages service shall return the number of requirements of the capability and the number of requirements of the capability whose progress is `built`.
 shall [x1: agent the person (constant), x4: service the pages service (constant)]
   when [x2: artifact name, x3: capability]
-    identify#2(subject: x2, object: x3)
+    identify#3(subject: x2, object: x3)
     request(e1, pages.open, subject: x1, object: x2)
   response [x5: number, x7: number]
     number x5 of [x6: requirement]
@@ -361,7 +361,7 @@ shall [x6: agent the person (constant), x8: service the pages service (constant)
     of(x5, x4)
     bind(subject: x5, object: x1)
   when [x7: artifact name]
-    identify#2(subject: x7, object: x2)
+    identify#3(subject: x7, object: x2)
     request(e1, pages.open, subject: x6, object: x7)
   response [x9: page, x10: link]
     in(x1, x9)
@@ -381,7 +381,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     in(x1, x3)
     status(x3) = `merged`
   when [x5: artifact name]
-    identify#2(subject: x5, object: x2)
+    identify#3(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: link, x8: link]
     for(x7, x1)
@@ -401,7 +401,7 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
     touch(subject: x3, object: x4)
     cite(subject: x3, object: x1)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x2)
+    identify#3(subject: x6, object: x2)
     request(e1, pages.open, subject: x5, object: x6)
   response [x8: page, x9: link]
     in(x2, x8)
@@ -419,7 +419,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: requirement, x2: requirement id]
     retire(subject: x1, object: x2)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link]
     for(x6, x2)
@@ -452,7 +452,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     of(x3, x2)
     withdraw(subject: x1, object: x3)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x2)
+    identify#3(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: link, x8: page]
     for(x7, x1)
@@ -507,7 +507,7 @@ If the person opens an artifact name that identifies no text, then the pages ser
 shall [x1: agent the person (constant), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical), x8: front page "the front page of the shop the request is made in" (indexical)]
   if [x2: artifact name]
     not [x3: text]
-      identify#2(subject: x2, object: x3)
+      identify#3(subject: x2, object: x3)
     request(e1, pages.open, subject: x1, object: x2)
   response [x6: search box, x7: link]
     refuse(e2, subject: x4, object: x5)
@@ -527,7 +527,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: epic, x2: item]
     in(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link, x7: title, x8: status]
     for(x6, x2)
@@ -556,7 +556,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     status(x3) = `delivered`
     in(x3, x1)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x1)
+    identify#3(subject: x5, object: x1)
     request(e1, pages.open, subject: x4, object: x5)
   response
     status(x3) = `delivered`
@@ -578,7 +578,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
       case
         status(x2) = `withdrawn`
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response
     every [x6: item]
@@ -599,7 +599,7 @@ From: i1575 r39.
 When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
 shall [x1: agent the person (constant), x4: service the pages service (constant)]
   when [x2: artifact name, x3: epic]
-    identify#2(subject: x2, object: x3)
+    identify#3(subject: x2, object: x3)
     request(e1, pages.open, subject: x1, object: x2)
   response [x5: number, x7: number]
     number x5 of [x6: item]
@@ -625,7 +625,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     of(x1, x2)
     in(x3, x1)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x2)
+    identify#3(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)
   response
     not [x7: link]
@@ -645,7 +645,7 @@ shall [x7: agent the person (constant), x8: service the pages service (constant)
     in(x3, x1)
     not [x5: requirement]
       in(x5, x2)
-      identify#2(subject: x4, object: x5)
+      identify#3(subject: x4, object: x5)
     not [x6: artifact mention]
       stand#2(subject: x6, for: x4)
       in(x6, x2)
@@ -750,7 +750,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     in(x2, x1)
     cite#6(subject: x1, object: x3)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x2)
+    identify#3(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: link, x8: artifact title]
     for(x7, x3)
@@ -769,7 +769,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     in(x2, x1)
     cite#6(subject: x1, object: x3)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x2)
+    identify#3(subject: x5, object: x2)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: link, x8: artifact title]
     for(x7, x3)
@@ -790,7 +790,7 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
     status(x3) = `merged`
     of(x4, x3)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x2)
+    identify#3(subject: x6, object: x2)
     request(e1, pages.open, subject: x5, object: x6)
   response [x8: link]
     for(x8, x4)
@@ -804,7 +804,7 @@ From: i1625 r52.
 When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.
 shall [x1: agent the person (constant), x4: service the pages service (constant)]
   when [x2: artifact name, x3: batch]
-    identify#2(subject: x2, object: x3)
+    identify#3(subject: x2, object: x3)
     request(e1, pages.open, subject: x1, object: x2)
   response [x5: status]
     status(x3) = x5
@@ -820,7 +820,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: batch, x2: item]
     in(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: link, x7: title, x8: status]
     for(x6, x2)
@@ -841,7 +841,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
     in(x2, x1)
     status(x2) = `needs-input`
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response
     return(e2, subject: x5, object: x2)
@@ -862,7 +862,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
       status(x2) = `needs-input`
       in(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response
     return(e2, subject: x5, object: x6)
@@ -1000,7 +1000,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: item, x2: benefit]
     of(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: page, x7: benefit]
     of(x7, x1)
@@ -1041,7 +1041,7 @@ shall [x5: agent the person (constant), x6: service the pages service (constant)
     stand#2(subject: x3, for: x4)
     in(x3, x2)
     not
-      identify#2(subject: x4, object: x1)
+      identify#3(subject: x4, object: x1)
   when
     request(e1, pages.open, subject: x5, object: x4)
   response [x7: link back]
@@ -1059,9 +1059,9 @@ shall [x6: agent the person (constant), x8: service the pages service (constant)
     in(x2, x1)
     in(x3, x1)
     in(x4, x3)
-    identify#3(subject: x4, object: x5)
+    identify#4(subject: x4, object: x5)
   when [x7: artifact name]
-    identify#2(subject: x7, object: x2)
+    identify#3(subject: x7, object: x2)
     request(e1, pages.open, subject: x6, object: x7)
   response [x9: link, x10: artifact title]
     for(x9, x5)
@@ -1080,9 +1080,9 @@ shall [x6: agent the person (constant), x8: service the pages service (constant)
     in(x2, x1)
     in(x3, x1)
     in(x4, x3)
-    identify#3(subject: x4, object: x5)
+    identify#4(subject: x4, object: x5)
   when [x7: artifact name]
-    identify#2(subject: x7, object: x2)
+    identify#3(subject: x7, object: x2)
     request(e1, pages.open, subject: x6, object: x7)
   response [x9: link, x10: artifact title]
     for(x9, x5)
@@ -1100,9 +1100,9 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
   while [x1: item, x2: mention list, x3: artifact mention, x4: quote]
     in(x2, x1)
     in(x3, x2)
-    identify#3(subject: x3, object: x4)
+    identify#4(subject: x3, object: x4)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x1)
+    identify#3(subject: x6, object: x1)
     request(e1, pages.open, subject: x5, object: x6)
   response [x8: link]
     for(x8, x4)
@@ -1232,7 +1232,7 @@ Retires: r1. From: i1728 r88.
 When the person opens an artifact name that identifies a text, the pages service shall change nothing, return a link for the work page and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
 shall [x1: agent the person (constant), x4: service the pages service (constant), x7: work page "the work page of the shop the request is made in" (indexical)]
   when [x2: artifact name, x3: text]
-    identify#2(subject: x2, object: x3)
+    identify#3(subject: x2, object: x3)
     request(e1, pages.open, subject: x1, object: x2)
   response [x6: link, x8: page, x9: artifact kind, x10: artifact title]
     not [x5: thing]
@@ -1285,7 +1285,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
   while [x1: item, x2: shaping note]
     of(x2, x1)
   when [x4: artifact name]
-    identify#2(subject: x4, object: x1)
+    identify#3(subject: x4, object: x1)
     request(e1, pages.open, subject: x3, object: x4)
   response [x6: page, x7: note entry]
     for(x7, x2)
@@ -1310,7 +1310,7 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
     serve#4(subject: x2, object: x3)
     of(x4, x3)
   when [x6: artifact name]
-    identify#2(subject: x6, object: x1)
+    identify#3(subject: x6, object: x1)
     request(e1, pages.open, subject: x5, object: x6)
   response [x8: page]
     in(x4, x8)
@@ -1347,7 +1347,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     serve#4(subject: x1, object: x2)
     of(x3, x2)
   when [x5: artifact name]
-    identify#2(subject: x5, object: x1)
+    identify#3(subject: x5, object: x1)
     request(e1, pages.open, subject: x4, object: x5)
   response [x7: page]
     in(x3, x7)

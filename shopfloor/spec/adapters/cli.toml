@@ -3155,3 +3155,15 @@ requirements = [
 ]
 [operations."specification.list form slots".parameters]
 "line form" = { positional = 1 }
+
+[operations."code analysis.search"]
+command = "tools code-map"
+requirements = [
+  "code-analysis#r29: While a lookup holds a lookup text and another lookup text and a code map row contains the lookup text, when a session searches the code map with the lookup, the code analysis service shall return the code map row.",
+  "code-analysis#r30: While a code map exists and a lookup holds no lookup text that a code map row contains, when a session searches the code map with the lookup, the code analysis service shall return `no row` and complete the request.",
+  "code-analysis#r31: While a lookup holds a lookup text that identifies a Python file and a code map exists and no code map row describes the Python file, when a session searches the code map with the lookup, the code analysis service shall return the Python file and `no row`.",
+  "code-analysis#r32: While no code map exists, if a session searches the code map with a lookup, then the code analysis service shall refuse the request and name the code map.",
+  "code-analysis#r33: When a session searches the code map with a lookup, the code analysis service shall return every code map row that contains a lookup text in the lookup, ordered by row number, in ascending order.",
+]
+[operations."code analysis.search".parameters]
+"lookup" = { positional = 1, repeat = true, example = "tools_size.py" }

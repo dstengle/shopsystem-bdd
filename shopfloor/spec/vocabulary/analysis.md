@@ -101,3 +101,12 @@ module: analysis
 - **context package** (noun) → object context package. A package that a dependency file of this repository holds, which the program of the context needs beyond the plugin's own and its tests run with, so the toolchain service probes and installs it as an analysis tool. Plural: context packages.
 - **finding** (noun) → object finding. What ruff, vulture or import-linter reports of the code, not a review finding, which a review raises of a batch's change.
 - **bind** (verb, state) → relation test module.binds. A test module names the feature of a capability, by its path or by the name of its handler files, so that its handlers run the scenarios of the feature. Forms: binds, bound. Frame: <test module> binds <feature>.
+- **code map** (noun) → object code map. The file `docs/reference/code-map.md` of the context folder, which holds a row for each Python file of the bounded context with its concern. This: the code map of this bounded context. Plural: code maps.
+- **code map row** (noun) → object code map row. One row of the table of a code map: a Python file, or a pattern or folder of files, and the concern it holds. Plural: code map rows.
+- **row number** (attribute) → attribute code map row.row number. The place of a code map row among the rows of its code map, the first row the lowest number. Type: number.
+- **lookup text** (noun) → object lookup text. A text a session searches the code map for: a file name, part of one, or words of a concern. Plural: lookup texts.
+- **`no row`** (proper noun) → object no row. The words that tell a session that the code map holds no row for what the session searches the code map for.
+- **describe** (verb, state) → relation code map row.describes. A code map row is the row of the Python file: its file cell names the Python file. Forms: describes, described. Frame: <code map row> describes <Python file>.
+- **identify** (verb, state) → relation lookup text.identifies. A lookup text is the path or the file name of a Python file of the bounded context. Forms: identifies, identified. Frame: <lookup text> identifies <Python file>.
+- **search** (verb, action) → operation code analysis.search. A session asks which rows of the code map contain any lookup text of a lookup. Forms: searches, searched. Frame: <actor> searches <code map>.
+- **lookup** (noun) → object lookup. The one or more lookup texts a session searches the code map for in one request. Plural: lookups.

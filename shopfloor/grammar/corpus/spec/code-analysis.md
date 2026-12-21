@@ -469,3 +469,95 @@ shall [x2: base branch "the base branch of the repository the request is made in
     fail(e4, subject: x8, object: x10)
     name(e5, subject: x8, object: x1)
 ```
+
+## r29
+From: i1783 r29.
+
+```reading
+While a lookup holds a lookup text and another lookup text and a code map row contains the lookup text, when a session searches the code map with the lookup, the code analysis service shall return the code map row.
+shall [x6: code map "the code map of this bounded context" (indexical), x7: service the code analysis service (constant)]
+  while [x1: lookup, x2: lookup text, x3: lookup text, x4: code map row]
+    in(x2, x1)
+    distinct(x3, x2)
+    in(x3, x1)
+    contain(subject: x4, object: x3)
+  when [x5: session]
+    request(e1, code analysis.search, subject: x5, object: x6)
+    param(e1, lookup, x1)
+  response
+    return(e2, subject: x7, object: x4)
+```
+
+## r30
+From: i1783 r30.
+
+```reading
+While a code map exists and a lookup holds no lookup text that a code map row contains, when a session searches the code map with the lookup, the code analysis service shall return `no row` and complete the request.
+shall [x6: service the code analysis service (constant), x7: text `no row` (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: code map, x2: lookup]
+    exists(x1)
+    not [x3: lookup text, x4: code map row]
+      contain(subject: x4, object: x3)
+      in(x3, x2)
+  when [x5: session]
+    request(e1, code analysis.search, subject: x5, object: x1)
+    param(e1, lookup, x2)
+  response
+    return(e2, subject: x6, object: x7)
+    complete(e3, subject: x6, object: x8)
+```
+
+## r31
+From: i1783 r31.
+
+```reading
+While a lookup holds a lookup text that identifies a Python file and a code map exists and no code map row describes the Python file, when a session searches the code map with the lookup, the code analysis service shall return the Python file and `no row`.
+shall [x7: service the code analysis service (constant), x8: text `no row` (constant)]
+  while [x1: lookup, x2: lookup text, x3: Python file, x4: code map]
+    identify(subject: x2, object: x3)
+    in(x2, x1)
+    exists(x4)
+    not [x5: code map row]
+      describe(subject: x5, object: x3)
+  when [x6: session]
+    request(e1, code analysis.search, subject: x6, object: x4)
+    param(e1, lookup, x1)
+  response
+    return(e2, subject: x7, object: x3)
+    return(e3, subject: x7, object: x8)
+```
+
+## r32
+From: i1783 r32.
+
+```reading
+While no code map exists, if a session searches the code map with a lookup, then the code analysis service shall refuse the request and name the code map.
+shall [x3: code map "the code map of this bounded context" (indexical), x5: service the code analysis service (constant), x6: request "the request the trigger makes" (indexical)]
+  while
+    not [x1: code map]
+      exists(x1)
+  if [x2: session, x4: lookup]
+    request(e1, code analysis.search, subject: x2, object: x3)
+    param(e1, lookup, x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r33
+From: i1783 r33.
+
+```reading
+When a session searches the code map with a lookup, the code analysis service shall return every code map row that contains a lookup text in the lookup, ordered by row number, in ascending order.
+shall [x2: code map "the code map of this bounded context" (indexical), x4: service the code analysis service (constant)]
+  when [x1: session, x3: lookup]
+    request(e1, code analysis.search, subject: x1, object: x2)
+    param(e1, lookup, x3)
+  response
+    every [x5: code map row, x6: lookup text]
+      in(x6, x3)
+      contain(subject: x5, object: x6)
+      scope
+        return(e2, subject: x4, object: x5)
+        ordered(x5, row number, ascending)
+```
