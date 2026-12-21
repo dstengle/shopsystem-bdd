@@ -426,6 +426,8 @@ stateDiagram-v2
 | installed plugin | The release of the plugin that Claude Code has installed, which a session started now would run. |
 | instance | A thing that a step names by its kind and a name, as "the item i1", one thing within its scenario. |
 | instructions file | A file of a repository that runs the programs of the plugin for a session or a person: the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml` or a page under `docs/`. |
+| interface word | A word that names a part of an interface or an act on one, as `page`, `button` or `click`, which a requirement leaves to the channel that owns the interface. |
+| interface word list | The one list of the interface words that the check of a specification looks for, which a person can change: page, screen, button, link, menu, tab, form field, dialog, panel, column, scroll, click and their like, each taken from the words of the domain model where it has one. |
 | interpreter | A `python3` that `model` runs under or tries. |
 | intervening change | A kept change that another request commits to an item after a request of the backlog service has read the item and before that request keeps the item. |
 | intransitive verb | A verb whose frame takes nothing after it and names no operation of the domain model, as start in 'when a session starts', which a trigger slot of a line form may hold for a thing that acts with no operation of its own. |

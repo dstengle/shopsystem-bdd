@@ -68,6 +68,7 @@ object requirement kind of text
   relations: joins → operation (one, optional)
   relations: has → given block (one, optional)
   relations: has → scenario (many)
+  relations: uses → interface word (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -1128,4 +1129,9 @@ object test output kind of file
 object earlier test output kind of file
 
 object refusal verb kind of element
+
+object interface word kind of word
+
+object interface word list kind of file
+  relations: holds → interface word (many)
 ```
