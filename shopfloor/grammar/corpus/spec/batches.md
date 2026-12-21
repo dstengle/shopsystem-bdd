@@ -5025,3 +5025,45 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     follow#2(subject: x16, object: x17)
     keep(e2, subject: x15, object: x16)
 ```
+
+## r534
+From: b1196 r534.
+
+```reading
+While a test run of a task of a batch selects a test and the test breaks, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the batches service shall keep a test failure of the batch that has the test, set the batch operation of the test failure to `finish` and keep the error line of the test failure and the kept change of the test failure.
+shall [x5: service the batches service (constant)]
+  while [x1: test run, x2: task, x3: batch, x4: test]
+    of(x2, x3)
+    of(x1, x2)
+    select(subject: x1, object: x4)
+    break#2(subject: x4)
+  if [x6: request]
+    request(x6, batches.finish, object: x2)
+    refuse(e1, subject: x5, object: x6)
+    reason(x6, "breaking scenario")
+  response [x7: test failure, x8: error line, x9: kept change]
+    of(x7, x3)
+    of(x4, x7)
+    keep(e2, subject: x5, object: x7)
+    initiates(e3, subject: x5, batch operation(x7) = `finish`)
+    of(x8, x7)
+    keep(e4, subject: x5, object: x8)
+    of(x9, x7)
+    keep(e5, subject: x5, object: x9)
+```
+
+## r535
+From: b1196 r535.
+
+```reading
+While a batch has a test failure, when the batches service completes the request to finish a task of the batch, the batches service shall keep the test failure.
+shall [x3: service the batches service (constant)]
+  while [x1: batch, x2: test failure]
+    of(x2, x1)
+  when [x4: request, x5: task]
+    of(x5, x1)
+    request(x4, batches.finish, object: x5)
+    complete(e1, subject: x3, object: x4)
+  response
+    keep(e2, subject: x3, object: x2)
+```

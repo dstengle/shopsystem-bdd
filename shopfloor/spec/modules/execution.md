@@ -65,6 +65,7 @@ object batch kind of file
   relations: precedes → batch (many)
   relations: has → cost (one)
   relations: has → branch (one)
+  relations: has → test failure (many)
 
 object batch plan kind of file
 

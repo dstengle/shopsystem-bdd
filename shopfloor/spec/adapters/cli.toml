@@ -3240,3 +3240,12 @@ requirements = [
 ]
 [operations."drafting.write piece".parameters]
 item = { positional = 1 }
+
+[operations."measurement.list test failures"]
+command = "measure list failures"
+requirements = [
+  "measurement#r27: While a batch has a test failure, when the person lists the failures, the measurement service shall return the batch, the test of the test failure, the error line of the test failure, the batch operation of the test failure and the kept change of the test failure.",
+  "measurement#r28: While a test failure has a test and the test failure has a kept change and the test passes later on the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.",
+  "measurement#r29: While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.",
+  "measurement#r30: While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.",
+]

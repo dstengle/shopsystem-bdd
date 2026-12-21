@@ -572,3 +572,50 @@ Feature: Reviews
     Then the batches service refuses this request
     And the batches service names the requirement r1
     And the batches service names `v_s3`
+
+  @r40
+  Scenario: A submit refused for a failed test run keeps each failed test with the first line of its error, the batch, the submit and the commit it ran on
+    Given a test run t1
+    And a batch b1
+    And the batch b1 has the test run t1
+    And a test t2
+    And the test run t1 selects the test t2
+    And the test t2 breaks
+    And the driver submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the batches service keeps the test failure t3
+    And the batch b1 has the test failure t3
+    And the test failure t3 has the test t2
+    And the batches service sets the batch operation of the test failure t3 to `submit`
+    And the batches service keeps the error line e1
+    And the test failure t3 has the error line e1
+    And the batches service keeps the kept change k1
+    And the test failure t3 has the kept change k1
+
+  @r41
+  Scenario: A submit done though a test of its test run failed, the test passing when run again alone, keeps the failed test the same way
+    Given a test run t1
+    And a batch b1
+    And the batch b1 has the test run t1
+    And a test t2
+    And the test run t1 selects the test t2
+    And the test t2 breaks
+    And the driver submits the batch b1
+    When the batches service completes the request to submit the batch b1
+    Then the batches service keeps the test failure t3
+    And the batch b1 has the test failure t3
+    And the test failure t3 has the test t2
+    And the batches service sets the batch operation of the test failure t3 to `submit`
+    And the batches service keeps the error line e1
+    And the test failure t3 has the error line e1
+    And the batches service keeps the kept change k1
+    And the test failure t3 has the kept change k1
+
+  @r42
+  Scenario: A later submit that passes keeps the failed tests of its batch
+    Given a test failure t1
+    And a batch b1
+    And the batch b1 has the test failure t1
+    And the driver submits the batch b1
+    When the batches service completes the request to submit the batch b1
+    Then the batches service keeps the test failure t1

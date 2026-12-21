@@ -3925,3 +3925,35 @@ Feature: Batches
     And the batches service keeps the task t2
     And the item i1 has the task t2
     And the task t2 follows the task t1
+
+  @r534
+  Scenario: A finish refused for a failed test run keeps each failed test with the first line of its error, the batch, the finish and the commit it ran on
+    Given a task t2
+    And a batch b1
+    And the batch b1 has the task t2
+    And a test run t1
+    And the task t2 has the test run t1
+    And a test t3
+    And the test run t1 selects the test t3
+    And the test t3 breaks
+    And the driver finishes the task t2
+    When the batches service refuses the request to finish the task t2 with the `breaking scenario` reason
+    Then the batches service keeps the test failure t4
+    And the batch b1 has the test failure t4
+    And the test failure t4 has the test t3
+    And the batches service sets the batch operation of the test failure t4 to `finish`
+    And the batches service keeps the error line e1
+    And the test failure t4 has the error line e1
+    And the batches service keeps the kept change k1
+    And the test failure t4 has the kept change k1
+
+  @r535
+  Scenario: A later finish that passes keeps the failed tests of its batch
+    Given a test failure t1
+    And a batch b1
+    And the batch b1 has the test failure t1
+    And a task t2
+    And the driver finishes the task t2
+    And the batch b1 has the task t2
+    When the batches service completes the request to finish the task t2
+    Then the batches service keeps the test failure t1

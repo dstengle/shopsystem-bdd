@@ -486,3 +486,79 @@ shall [x3: agent the person (constant), x4: service the measurement service (con
     batch driver(x5) = `graph runner`
     keep(e2, subject: x4, object: x5)
 ```
+
+## r27
+From: b1196 r27.
+
+```reading
+While a batch has a test failure, when the person lists the failures, the measurement service shall return the batch, the test of the test failure, the error line of the test failure, the batch operation of the test failure and the kept change of the test failure.
+shall [x3: agent the person (constant), x4: service the measurement service (constant)]
+  while [x1: batch, x2: test failure]
+    of(x2, x1)
+  when
+    request(e1, measurement.list test failures, subject: x3, the failures)
+  response [x5: test, x6: error line, x7: batch operation, x8: kept change]
+    return(e2, subject: x4, object: x1)
+    of(x5, x2)
+    return(e3, subject: x4, object: x5)
+    of(x6, x2)
+    return(e4, subject: x4, object: x6)
+    batch operation(x2) = x7
+    return(e5, subject: x4, object: x7)
+    of(x8, x2)
+    return(e6, subject: x4, object: x8)
+```
+
+## r28
+From: b1196 r28.
+
+```reading
+While a test failure has a test and the test failure has a kept change and the test passes later on the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: test failure, x2: test, x3: kept change]
+    of(x2, x1)
+    of(x3, x1)
+    pass later on(subject: x2, object: x3)
+  when
+    request(e1, measurement.list test failures, subject: x4, the failures)
+  response
+    later pass(x1) = `same commit`
+    return(e2, subject: x5, object: x1)
+```
+
+## r29
+From: b1196 r29.
+
+```reading
+While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.
+shall [x5: agent the person (constant), x6: service the measurement service (constant)]
+  while [x1: test failure, x2: test, x3: kept change, x4: kept change]
+    of(x2, x1)
+    of(x3, x1)
+    not
+      pass later on(subject: x2, object: x3)
+    distinct(x4, x3)
+    pass later on(subject: x2, object: x4)
+  when
+    request(e1, measurement.list test failures, subject: x5, the failures)
+  response
+    later pass(x1) = `another commit`
+    return(e2, subject: x6, object: x1)
+```
+
+## r30
+From: b1196 r30.
+
+```reading
+While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: test failure, x2: test]
+    of(x2, x1)
+    not [x3: kept change]
+      pass later on(subject: x2, object: x3)
+  when
+    request(e1, measurement.list test failures, subject: x4, the failures)
+  response
+    later pass(x1) = `no commit`
+    return(e2, subject: x5, object: x1)
+```

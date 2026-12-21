@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g4, r4, g8, r8, g1, r1, g12, r12]
-unbuilt: []
+unbuilt: [r27, r28, r29, r30]
 ---
 
 # Measurement
@@ -112,6 +112,18 @@ While a batch has no run log, when the person measures the batch, the measuremen
 
 ### [r26] A batch with a run log is measured as run by the graph runner
 While a batch has a run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `graph runner`.
+
+### [r27] The failed tests listed give each one's batch, test, first error line, operation and commit
+While a batch has a test failure, when the person lists the failures, the measurement service shall return the batch, the test of the test failure, the error line of the test failure, the batch operation of the test failure and the kept change of the test failure.
+
+### [r28] A failed test that passed later on the same commit is listed as a failure that is no fault
+While a test failure has a test and the test failure has a kept change and the test passes later on the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.
+
+### [r29] A failed test that passed later only on another commit is listed so
+While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.
+
+### [r30] A failed test that has not passed since is listed so
+While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.
 
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.
