@@ -1,9 +1,10 @@
-# The CLI adapter's contract of the surfaces service: each operation of the domain model with the command that requests
-# it and the option of each parameter, checked both ways against scripts/surfaces.py's argparse by `spec check`.
+# The CLI adapter's contract of the surfaces and channels services: each operation of the domain model with the command
+# that requests it and the option of each parameter, checked both ways against each program's argparse by `spec check`.
 adapter = "cli"
 
 [programs]
 surfaces = "scripts/surfaces.py"
+channels = "scripts/channels.py"
 
 [outcomes]
 passed = { exit = 0, content = "stdout" }
