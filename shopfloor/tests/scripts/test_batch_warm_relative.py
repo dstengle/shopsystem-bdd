@@ -51,7 +51,7 @@ def test_a_folder_that_is_no_context_is_said_in_the_cache(tmp_path, cache, task)
 
 def test_a_warming_that_fails_is_said_in_the_cache(tmp_path, monkeypatch, cache):
     monkeypatch.setattr(batch_warm, "warm", lambda root: 1 / 0)
-    monkeypatch.setattr(batch_warm.layout, "holds_context", lambda folder: True)
+    monkeypatch.setattr(batch_warm.layout, "holds_context", lambda _folder: True)
     batch_warm.run(tmp_path)
     (line,) = (cache / "warming.log").read_text().splitlines()
     assert "%s: ZeroDivisionError: division by zero" % tmp_path in line
