@@ -20,7 +20,7 @@ spec/
   modules/<module>.md          the domain model of one module: objects, lifecycles, relations, services, operations
   vocabulary/<module>.md       the words of one module, each naming one element of the model
   vocabulary/shared.md         the words every module reads
-  capabilities/<name>.md       one capability: its groups of requirement lines
+  capabilities/<name>.md       one capability: its requirements, each under its own title
   universal.md                 the universal conditions, true everywhere
   decisions/<nnnn>-<slug>.md   one design-decision each
   decisions/index.md           the decisions' table, generated
@@ -34,7 +34,7 @@ The specification has four parts: the **domain model**, the **vocabulary**, the 
 and the universal conditions) and the **decisions**; the adapter contracts sit beside them. The model and the
 vocabulary have their own reference, [the domain model](domain-model.md); the adapter contracts theirs,
 [adapter contracts](adapters.md). A **capability** is one file under `spec/capabilities/`: the rules about one service
-or one object's lifecycle, told as groups of lines. Its **feature** is the Gherkin file `shop features generate` writes
+or one object's lifecycle, told as requirement lines. Its **feature** is the Gherkin file `shop features generate` writes
 from it. You never edit a feature by hand.
 
 ## A capability file, section by section
@@ -58,8 +58,8 @@ unbuilt: []
 ---
 ```
 
-- **`id`**: `capability/` and the context's path, then the file's name. Its groups and lines are written
-  `items#g14` and `items#r14` from anywhere else.
+- **`id`**: `capability/` and the context's path, then the file's name. Its requirement `r14` is
+  written `items#r14` from anywhere else.
 - **`title`**: the feature's name.
 - **`narrator`**: who the scenarios are told for, written under the feature's title.
 - **`group`**: `service` (what a service does when it is asked) or `guarantees` (what holds of an agent's work).
@@ -81,27 +81,23 @@ declined, withdrawn, answered and listed.
 One paragraph for people. No tool reads it. A capability has no `## Terms` and no `## Relations`: its words are the
 vocabulary's and its relations the model's.
 
-### Behaviour: groups of lines
+### Behaviour: the requirements
 
-This is the part everything else is generated from. Two groups from `items.md`:
+This is the part everything else is generated from. Two requirements from `items.md`:
 
 ```markdown
 ## Behaviour
 
-### [g14] An idea shaped becomes shaped
-- [r14] While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
+### [r14] An idea shaped becomes shaped
+While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
 
-### [g15] Only an idea is shaped
-- [r15] While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.
+### [r15] Only an idea is shaped
+While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.
 ```
 
-`### [g<n>] <title>` opens a group; the title becomes the scenario's name. `- [r<n>] <line>` is one requirement.
-A group holds one line, which makes one scenario (`v15l`), and two groups of one capability may not share their
-features, condition and trigger (`v15n`): join such lines into one, `shall A and B`. A long line may be wrapped, its
-later lines indented two spaces.
-
-A requirement may also stand in no group, under a heading of its own, with its line the paragraph below it, then
-its `serves:` line and its given block:
+`### [r<n>] <title>` opens a requirement; the title becomes the scenario's name. Its line is the paragraph below the
+heading, and makes one scenario; a long line may be wrapped. Two lines with one condition and one trigger are joined
+into one, `shall A and B`. After the line come its `serves:` line and its given block, where it has them:
 
 ```text
 ### [r14] An idea shaped becomes shaped
@@ -110,24 +106,18 @@ the item to `shaped`.
 serves: shape-work
 ```
 
-`shop work line` writes this form in a capability new to the context and in one whose requirements no group has, its
-`--group` the requirement's title. A capability holds one form: `shop spec check` fails one that has both.
+`shop work line` writes this form, its `--group` the requirement's title. An older form put each line under a
+`### [g<n>] <title>` heading: `shop spec check`, `shop work ready` and `shop work batch start` refuse a capability that
+still has one, and `shop migrate upgrade` writes it in this form.
 
-A group may say, on the line under its heading, the jobs of the product it serves:
-
-```markdown
-### [g14] An idea shaped becomes shaped
-serves: shape-work
-```
-
-**`serves: <job>, ...`** names each job by its id, as `shop spec job` declared it in the product file
+**`serves: <job>, ...`** says the jobs of the product the requirement serves, each by its id, as `shop spec job` declared it in the product file
 (`.shop/product/product.toml`). It is never written by hand: `shop work line <b> --serves <cap>#r<n> <job>` puts the pair on an item, and the batch that applies the item writes the line. A job's trace (`shop spec trace <job>`) starts from
-the groups that serve it, and `shop spec check` warns of a job no group serves (`w_unserved_job`) and of a capability
-none of whose groups serves a job (`w_unserved_cap`). Before the batch applies the item, `shop spec trace <job> --item b<n>`
+the requirements that serve it, and `shop spec check` warns of a job no requirement serves (`w_unserved_job`) and of a capability
+none of whose requirements serves a job (`w_unserved_cap`). Before the batch applies the item, `shop spec trace <job> --item b<n>`
 and `shop spec check --item b<n>` read it with the item's pairs applied. [Concepts](../concepts.md#product-job-and-trace)
 has the product's words.
 
-Every line must parse to exactly one meaning. Here is what g14's line means:
+Every line must parse to exactly one meaning. Here is what r14's line means:
 
 ```reading
 While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
@@ -141,7 +131,7 @@ shall [x2: agent the person (constant), x3: service the backlog service (constan
 ```
 
 "The person shapes the item" is a request of the operation `backlog.shape`, which `spec/modules/tracking.md` declares
-with its outcomes (`done | refused: item not an idea, no note`). g15's line states the refusal `item not an idea`; a
+with its outcomes (`done | refused: item not an idea, no note`). r15's line states the refusal `item not an idea`; a
 refusal reason no line states is a violation (`v_m4`). `shop spec explain` prints what else a line means, here from the
 universal condition U17:
 
@@ -162,16 +152,16 @@ A capability may end with sections of prose that no tool parses:
 - **`## Dropped`**: 0.29 ids not restated, each with why; **`## Moved`**: each old id and the new id it moved to, in
   a capability whose lines moved to another (0.38.0 moved every line; `spec/moves.json` holds the whole map).
 
-## A given block: example data for a group
+## A given block: example data for a requirement
 
-Sample values never go in a line. They go in a fenced `given` block under the group, from
+Sample values never go in a line. They go in a fenced `given` block under the requirement's line, from
 `spec/capabilities/measurement.md`:
 
 ````markdown
-### [g6] A measurement viewed gives no round trip of a stage row that has none
+### [r6] A measurement viewed gives no round trip of a stage row that has none
+When the person views a measurement that has a stage row that has no round trip, the measurement service shall return every stage row of the measurement and not return a round trip.
 Restates: batch-measurement#r56@0.29.
-- [r6] When the person views a measurement that has a stage row that has no round trip, the measurement service shall
-  return every stage row of the measurement and not return a round trip.
+
 ```given
 the measurement `m2` holds:
   {"stages": [{"work-item": "cart-1", "stage": "research", "agent": "researcher", "session": "s-1", "turns": 14}], "work_items": [], "totals": {"stages": 1, "sessions": 1, "turns": 14}}
@@ -179,7 +169,7 @@ the measurement `m2` holds:
 ````
 
 Each line of the block is a step of the step grammar: `the <kind> <name> holds:` with data under it, or `the <kind>
-<name> holds` and one code span or quoted string. `Restates:` names the 0.29 ids the group stands for. Add a block
+<name> holds` and one code span or quoted string. `Restates:` names the 0.29 ids the requirement stands for. Add a block
 with `shop work line --given`.
 
 ## `spec/index.md`: the bounded context
@@ -210,7 +200,7 @@ A Claude Code plugin that runs a behaviour-driven workflow in a consuming reposi
   `time`; their words are in [`grammar/packs/`](../../grammar/packs/). A vocabulary entry that takes a pack's word over
   says `Redefines: <pack>`. `imports: [cli]` is refused since 0.38.0 (`v_t21`).
 - **`## Composition`**: the modules of the context, each with its kind (`module`, or `port` for a driven port) and
-  its capabilities, narrators and groups.
+  its capabilities.
 - **`## Upstreams`**: the contexts this one asks for things, each with its `github:` repository; `work line
   --upstream` adds one.
 
@@ -270,14 +260,14 @@ decision, never a requirement line. A capability's `rests_on:` points at these i
 
 ## The generated feature, beside its lines
 
-g14 and g15 again, then what they became in `features/items.feature`:
+r14 and r15 again, then what they became in `features/items.feature`:
 
 ```markdown
-### [g14] An idea shaped becomes shaped
-- [r14] While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
+### [r14] An idea shaped becomes shaped
+While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
 
-### [g15] Only an idea is shaped
-- [r15] While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.
+### [r15] Only an idea is shaped
+While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.
 ```
 
 ```gherkin
@@ -285,16 +275,16 @@ g14 and g15 again, then what they became in `features/items.feature`:
 Feature: Items
   Narrator: the person
 
-  # ... the scenarios before g14
+  # ... the scenarios before r14
 
-  @g14 @r14
+  @r14
   Scenario: An idea shaped becomes shaped
     Given an item i1
     And the status of the item i1 is `idea`
     When the person shapes the item i1
     Then the backlog service sets the status of the item i1 to `shaped`
 
-  @g15 @r15
+  @r15
   Scenario: Only an idea is shaped
     Given an item i1
     And the status of the item i1 is not `idea`
@@ -305,10 +295,10 @@ Feature: Items
 
 The While clause became Givens, the request a When, the response Thens. "this request" is the request the When
 makes. A given block becomes a docstring, and "every" becomes two instances and their Thens, with a third the line
-excludes (g6 of `measurement.md`):
+excludes (r6 of `measurement.md`):
 
 ```gherkin
-  @g6 @r6
+  @r6
   Scenario: A measurement viewed gives no round trip of a stage row that has none
     Given the measurement `m2` holds:
       """
@@ -340,9 +330,9 @@ $ shop features generate items
 wrote features/items.feature
 ```
 
-## Ids: groups, requirements and `retired:`
+## Ids: requirements and `retired:`
 
-Ids are short and local to their file: `g14` and `r14` in `items.md`, written `items#r14` from elsewhere. An id is
+Ids are short and local to their file: `r14` in `items.md`, written `items#r14` from elsewhere. An id is
 never reused and a line is never edited in place: a changed line gets a new id and the old one goes to `retired:`
 ([decision 0085](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/decisions/0085-requirements-retired-never-edited.md)).
 
@@ -359,7 +349,7 @@ b250 "Showing an item gives its status too": items#r31 When the person shows an 
 b250 "Showing an item gives its status too": items#r31 retires items#r12
 ```
 
-`shop work line` gave the line the next free ids of the capability, and the item now holds a block for `items`:
+`shop work line` gave the line the next free id of the capability, and the item now holds a block for `items`:
 
 ```markdown
 ## Requirements
@@ -369,12 +359,12 @@ b250 "Showing an item gives its status too": items#r31 retires items#r12
 retired: [r12]
 retires: [r31 r12]
 
-#### [g31] An item shown gives its title and status
-- [r31] When the person shows an item, the backlog service shall return the title of the item and the status of the item.
+#### [r31] An item shown gives its title and status
+When the person shows an item, the backlog service shall return the title of the item and the status of the item.
 ```
 
 Meanwhile a second item, b251, also took a line for `items`. It was written before b250 reached `spec/`, so it got
-the same ids. That's fine: `shop work batch start` renumbers each item's ids past the capability's and the other picked
+the same id. That's fine: `shop work batch start` renumbers each item's ids past the capability's and the other picked
 items' when it applies them:
 
 ```console
@@ -382,15 +372,15 @@ $ shop work line b251 --into items --group 'An item shown gives its provenance' 
 b251 "Showing an item gives its provenance": items#r31 When the person shows an item, the backlog service shall return the provenance of the item.
 $ shop work batch start
 batch-34 building: t1 b250 "Showing an item gives its status too", t2 b251 "Showing an item gives its provenance"
-b251 "Showing an item gives its provenance" renumbered: items#g31 -> items#g32, items#r31 -> items#r32
+b251 "Showing an item gives its provenance" renumbered: items#r31 -> items#r32
 ```
 
 On the new branch `batch-34`, one commit did four things:
 
-- `r12` went to `retired:`, and its group `g12` with it, since the group had no line left.
+- `r12` went to `retired:`, and its heading, line and given block left the file.
 - `r31` and `r32` went into `unbuilt:`. Their scenarios run as expected failures until the task that builds each
   takes its id out, in the commit that makes it pass.
-- The feature was regenerated: `@g12 @r12` is gone, and `@g31 @r31` and `@g32 @r32` are new.
+- The feature was regenerated: `@r12` is gone, and `@r31` and `@r32` are new.
 - The commit cites both items (`Item: b250`, `Item: b251`).
 
 ## Who writes which file

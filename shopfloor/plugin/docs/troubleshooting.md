@@ -170,7 +170,6 @@ you.
 
 ```text
 work ready: b250 "The backlog keeps quiet about an item's title" is not passing:
-  items#g31: v15n two groups of a capability share features, condition and trigger: with items#g12
   L1 items#r12 and #r31 clash: on "the person shows an item", r12 obliges and r31 forbids the backlog service to return a title
 ```
 
@@ -178,7 +177,7 @@ Your new line (r31) and a delivered one (r12) can't both hold: one says return, 
 change r12, tell the session ("my line replaces items#r12"): the session puts r12 under `retired:` and your line takes its
 place. If you didn't mean to contradict it, narrow your line with a While.
 
-### A group with no scenario
+### A requirement with no scenario
 
 ```text
 work ready: b255 "probe steps 3" is not passing:
@@ -186,7 +185,7 @@ work ready: b255 "probe steps 3" is not passing:
 ```
 
 The line parses, but `shop features generate` can't write its scenario, so nothing could test it. The bar names the
-line. A group whose lines translate but that no step can say is named as `<capability>#g<n> has no scenario: <why>`.
+line. A requirement whose line translates but that no step can say is named as `<capability>#r<n> has no scenario: <why>`.
 Reword it with a construct the step grammar has. The simplest fix is usually to split a negated relative clause
 ("no dependency that another item has") into a While clause of its own.
 
@@ -354,10 +353,11 @@ Plugin 0.33 and later read only `codified-2`. Type "Upgrade this repository to t
 pending steps and applies them once you type yes. [Upgrading](upgrading.md) walks through the lines it asks you to
 reword.
 
-A capability that the 1.0.0 upgrade left with no `language:` line, its groups `### [g<n>] r<n>@0.29` with a
+A capability that the 1.0.0 upgrade left with no `language:` line, its headings `### [g<n>] r<n>@0.29` with a
 `Restates:` line and no requirement, has no step pending. Recodify it in an item, `shop work line <item> --recodify
-notes`, then draft each group's line with `shop work line <item> --retires notes#r<n>@0.29 "<line>"`: the line goes
-into the group that restates the id.
+notes`, then draft each old line as a requirement with its own title, `shop work line <item> --into notes --group
+"<title>" "<line>"`. Take the empty `[g<n>]` headings out of the file by hand, each 0.29 id listed under its
+`## Dropped` with why (`- r<n>@0.29: <why>`): while the capability holds one, the item is not readied.
 
 ## A line still says "runs" (0.38.0)
 
@@ -414,7 +414,7 @@ gets a new id and the old id goes under `retired:`. Tell the session which line 
 something: the person, a session, a service. "When an item is readied" leaves a test with no one to call.
 
 **Why aren't sample values in lines?** A line says what holds for every item, not one. The example data a scenario
-runs with goes in the group's given block, which the session writes beside the group's lines.
+runs with goes in the requirement's given block, which the session writes under its line.
 
 **Why one review per batch, not per task?** One reviewer reads the whole pull request, so it sees how the tasks fit
 together, and every task has already passed its tests at `shop work batch done`. It's also cheaper: in batch-32 the

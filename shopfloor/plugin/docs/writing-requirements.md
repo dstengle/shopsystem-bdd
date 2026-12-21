@@ -485,12 +485,12 @@ This parses, but `` `m2` `` is example data, a name only one scenario uses. `sho
 When the person views `m2`, the measurement service shall return every stage row of `m2`.
 ```
 
-The line names kinds; the group's given block holds the sample. Measurement g6, as its capability file has it:
+The line names kinds; the requirement's given block holds the sample. Measurement r6, as its capability file has it:
 
 ````markdown
-### [g6] A measurement viewed gives no round trip of a stage row that has none
+### [r6] A measurement viewed gives no round trip of a stage row that has none
+When the person views a measurement that has a stage row that has no round trip, the measurement service shall return every stage row of the measurement and not return a round trip.
 Restates: batch-measurement#r56@0.29.
-- [r6] When the person views a measurement that has a stage row that has no round trip, the measurement service shall return every stage row of the measurement and not return a round trip.
 
 ```given
 the measurement `m2` holds:
@@ -650,7 +650,7 @@ shall [x4: agent the person (constant), x5: backlog "the backlog of this bounded
     return(e3, subject: x6, object: x2)
 ```
 
-That is what its group's title says: it returns an item with its dependency on an item that is not delivered. If
+That is what its title says: it returns an item with its dependency on an item that is not delivered. If
 the form had bound to `x1`, the line would mean something else, and only the form would tell you.
 
 For a line already in a capability, `shop spec explain` adds what the line also means (through a universal condition, as
@@ -660,7 +660,7 @@ under §4) and which lines take precedence over it in some state:
 $ shop spec explain items#r1
 items#r1  While an item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 taking precedence over it, where its state holds:
-  items#r10  While an item is `shaped` and a requirement group in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the rule.
+  items#r178  While an item is `shaped` and a requirement in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the rule.
   items#r2  While an item is `shaped` and the item does not meet the readiness bar, if the person readies the item, then the backlog service shall refuse the request and name every bar check that the item does not meet.
   items#r3  While an item is not `shaped`, if the person readies the item, then the backlog service shall refuse the request and name the item.
   items#r30  While an item is `shaped` and a request line of the item is not `accepted`, `refused` or `withdrawn`, if a session readies the item, then the backlog service shall refuse the request and name the request line.
@@ -705,7 +705,7 @@ rest in the capability's `## Implementation, may change`, and tell whoever owns 
   and its reading.
 - The packs: [`base`](../grammar/packs/base.md), [`request`](../grammar/packs/request.md), [`spec`](../grammar/packs/spec.md), [`time`](../grammar/packs/time.md).
 - [The domain model](reference/domain-model.md): the model and its vocabulary, where every word comes from.
-- [The capability file](reference/capability-file.md): where groups, lines and given blocks go.
+- [The capability file](reference/capability-file.md): where requirements, their `serves:` lines and given blocks go.
 - [Troubleshooting](troubleshooting.md#a-line-is-refused): every refusal, what it means, what to do.
 
 ## Next

@@ -192,15 +192,15 @@ b250 "work show prints the status of an item": items#r31 retires items#r12
 ```
 
 **What happened.** The line went into the item's `## Requirements`, not into `spec/` yet. It was given the
-next free id of the capability, `r31`, in a new group `g31`, with `retired: [r12]` beside it. The spec itself only
+next free id of the capability, `r31`, under a heading with its own title, with `retired: [r12]` beside it. The spec itself only
 changes when a batch applies the line, in stop 5. [Writing requirements](writing-requirements.md) has the do's and
 don'ts this stop ran into.
 
 ### The job it serves
 
 This tour's clone keeps no product file, so the line serves no declared job. In a shop that has declared its product,
-Claude would also dedicate the new group to the job it does, on the same item, with `--serves`; the batch writes it as
-the group's `serves:` line, and `shop spec trace <job>` then lists every requirement that does the job.
+Claude would also dedicate the new requirement to the job it does, on the same item, with `--serves`; the batch writes
+it as the requirement's `serves:` line, and `shop spec trace <job>` then lists every requirement that does the job.
 [The product walk](#the-product-walk-from-what-you-type-to-each-jobs-trace) runs those commands on
 [the notes example](examples/notes-cli/README.md), which keeps its product and its jobs;
 [Working with the session](working-with-claude.md#your-product-and-its-jobs) has the conversation above them.
@@ -218,7 +218,7 @@ b250 "work show prints the status of an item" ready
 
 **What happened.** The rating gives the item its place in the backlog. `shop work ready` is the readiness bar: on a
 copy of `spec/` with b250's lines applied to it, it checked that each line parses, that `shop spec logic` finds no clash with
-the rest of the spec, and that `shop features generate` can write the group's scenario with no bracketed placeholder.
+the rest of the spec, and that `shop features generate` can write its scenario with no bracketed placeholder.
 All three held, so the item moved to `ready`. Had one failed, `shop work ready` would have refused and named the reason.
 
 Claude doesn't ask you to approve the line: the bar is the check. Whether it is built is yours: a ready item goes
@@ -262,11 +262,11 @@ driving instruction: graph-runner: run `... work batch run batch-34` in the back
 **What happened.** A *batch* is ready items built together on one branch and closed by one pull request.
 `shop work batch start` picked the ready items in rank order (here, one), moved b250 to `in-batch`, and made the branch
 `batch-34` in its own worktree. On that branch, one commit applied the item's lines to
-`spec/capabilities/items.md`: group g12 and line r12 out, g31 and r31 in, and `r31` added to the capability's
+`spec/capabilities/items.md`: r12 out, r31 in, and `r31` added to the capability's
 `unbuilt:` list. The same commit regenerated `features/items.feature`, where r12's scenario gave way to this one:
 
 ```gherkin
-  @g31 @r31
+  @r31
   Scenario: An item shown gives its title and its status
     Given an item i1
     When the person shows the item i1
@@ -276,7 +276,7 @@ driving instruction: graph-runner: run `... work batch run batch-34` in the back
 ```
 
 Nobody wrote this scenario. `shop features generate` read it off the line's form: a Given for the item the trigger
-names, the When from the request, a Then for each thing the service returns. The tags `@g31 @r31` tie it to its group and line.
+names, the When from the request, a Then for each thing the service returns. The tag `@r31` ties it to its requirement.
 It's the item's acceptance test.
 
 The last line of the output is the *batch brief*: one file holding the batch, its task, its worktree and branch, the
@@ -490,8 +490,8 @@ Here's where everything from the tour now lives:
 | what | where |
 |---|---|
 | your words | `.shop/quotes/24.md` |
-| the line, `items#r31`, in group g31 | `spec/capabilities/items.md`, with `r12` in its `retired:` |
-| its scenario, `@g31 @r31` | `features/items.feature` |
+| the line, `items#r31`, under its own title | `spec/capabilities/items.md`, with `r12` in its `retired:` |
+| its scenario, `@r31` | `features/items.feature` |
 | the item, now `delivered`, with its history in `git log` | `.shop/backlog/b250.md` |
 | the batch, its task table and its review | `.shop/batches/34/plan.md`, `.shop/batches/34/review-1.md` |
 | what it cost | `.shop/records/measurements/2026-11-10-batch-34.md` |
@@ -581,7 +581,7 @@ the earlier assignment.
 
 ### The check, with nothing serving a job
 
-With the product declared and no group dedicated to a job, every job is unserved:
+With the product declared and no requirement dedicated to a job, every job is unserved:
 
 ```console
 $ shop spec check
@@ -610,8 +610,7 @@ These are warnings, not errors: they say what is still to do.
 
 ### Each requirement dedicated to its job
 
-Claude dedicates each existing requirement to its job on an item, by its id (in a capability written in groups, by
-the group's). The behaviour you added gets a new line, and a job too:
+Claude dedicates each existing requirement to its job on an item, by its id. The behaviour you added gets a new line, and a job too:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console

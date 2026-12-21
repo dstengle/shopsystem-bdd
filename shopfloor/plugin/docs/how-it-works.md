@@ -16,7 +16,7 @@ reviews.
 
 ## One line, all the way through
 
-Here is a line from this repository's own spec, `spec/capabilities/items.md`, group g14:
+Here is a line from this repository's own spec, `spec/capabilities/items.md`, requirement r14:
 
 ```reading
 While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
@@ -32,7 +32,7 @@ shall [x2: agent the person (constant), x3: service the backlog service (constan
 And here is the scenario `shop features generate` wrote from it, in `features/items.feature`:
 
 ```gherkin
-  @g14 @r14
+  @r14
   Scenario: An idea shaped becomes shaped
     Given an item i1
     And the status of the item i1 is `idea`
@@ -229,7 +229,7 @@ An item becomes `ready` only by passing a mechanical check, so the questions com
 `shop work ready` copies `spec/` (and the construct catalogue `grammar/constructs.md`, when the context keeps one) to a
 temporary directory, applies the item's lines to the copy, and runs the pipeline above over it: every line parses
 (and uses no construct the catalogue has no entry of), the lexicon gains no problem, `shop spec logic` finds no L0 and
-no L1 naming the item's lines, and `shop features generate` writes a scenario for each group. Your real `spec/` is never
+no L1 naming the item's lines, and `shop features generate` writes a scenario for each requirement. Your real `spec/` is never
 written.
 
 Here is an item whose line contradicts a delivered one:
@@ -239,7 +239,6 @@ $ shop work line b250 --into items --group "An item shown keeps quiet about its 
 b250 "The backlog keeps quiet about an item's title": items#r31 When the person shows an item, the backlog service shall not return the title of the item.
 $ shop work ready b250
 work ready: b250 "The backlog keeps quiet about an item's title" is not passing:
-  items#g31: v15n two groups of a capability share features, condition and trigger: with items#g12
   L1 items#r12 and #r31 clash: on "the person shows an item", r12 obliges and r31 forbids the backlog service to return a title
 ```
 

@@ -84,9 +84,9 @@ b250 "Items carry labels" ready
 The first `shop work ready` after a new word takes longer than the ones after it, because the grammar is rebuilt with
 the word in it and the spec's lines are parsed again in it, several at once; after that the parses are kept, and it answers
 from them.
-The line has a precondition ("While an item has a label") because the items capability holds a group on the same
-trigger already ("When the person shows an item"); two groups of one capability with the same condition and trigger
-are refused (`v15n`), and the bar says which.
+The line has a precondition ("While an item has a label") because the items capability holds a requirement on
+the same trigger already ("When the person shows an item"). Two lines with the same condition and trigger are one
+behaviour cut in two: join them in one line, `shall A and B`.
 
 **A verb that names an operation** is how a line says a request. The operation goes into the model, under its
 service, with its parameters; the verb names it, with a thin frame of word order only:
@@ -241,8 +241,8 @@ Each has its own `shop work line` option, and each is checked for its shape befo
 Claude picks the option.
 
 ```console
-$ shop work line b251 --into backlog --given g37 'the label `l1` holds "docs"'
-b251 "work backlog shows labels": a given block of backlog#g37
+$ shop work line b251 --into backlog --given r37 'the label `l1` holds "docs"'
+b251 "work backlog shows labels": a given block of backlog#r37
 $ shop work line b251 --universal "A session shall not merge a proposed change."
 b251 "work backlog shows labels": universal#U17
 $ shop work line b251 --upstream "bounded-context/missingmass.io/shopsystem/labels: the labels every context shares, github: missingmass/labels"
@@ -257,13 +257,12 @@ b251 "work backlog shows labels": an upstream entry
   $ shop work line b250 --into items --relation "item: has label"
   work line: the relation item: has label is not `<object>: <phrase> → <object> (<cardinality>)`
   ```
-- **`--given <group> '<data>'`** puts example data under one of the item's own groups, or, given its `r<n>`, under a
-  requirement no group has. Sample values belong
+- **`--given r<n> '<data>'`** puts example data under one of the item's own requirements. Sample values belong
   here, never in a line. The data must look like data: `the <words> <name> holds` and a code span or a quoted
   string, or `the <words> <name> holds:` with a block under it. Anything else is refused:
 
   ```console
-  $ shop work line b251 --into backlog --given g38 'the item has a label'
+  $ shop work line b251 --into backlog --given r38 'the item has a label'
   work line: the given block the item has a label is malformed: the item has a label is not example data (`the <words> <name> holds:` with data under it, or `the <words> <name> holds` and one code span or quoted string)
   ```
 
@@ -549,7 +548,7 @@ kept on the items' branches.
 **You type:** "That's a bug in what b197 delivered: ..."
 
 ```console
-$ shop measure defect b197 --says "features generate writes no scenario for a line that says every K under a While clause. Reproduce: such a line, features generate: no scenario for its group."
+$ shop measure defect b197 --says "features generate writes no scenario for a line that says every K under a While clause. Reproduce: such a line, features generate: no scenario for the requirement."
 .shop/batches/32/defect-1.md
 ```
 

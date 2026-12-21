@@ -116,7 +116,7 @@ The session replies:
 ```text
 I've kept the product example.org/notes, for the writer, with three jobs: keep-notes, find-notes and clear-notes.
 Finding and clearing notes need keeping them first. All three are given to this context. Nothing serves the jobs
-yet: the requirement lines you ask for next will, each group of them serving one job. The writer is mapped to the
+yet: the requirement lines you ask for next will, each of them serving one job. The writer is mapped to the
 actor of this context once its first batch is merged.
 ```
 
@@ -156,7 +156,7 @@ note storage, that the notes are stored through: its lines retire r1 and r3 by l
 adapter spec of the file store that answers the port, its provider the file system.
 
 No line names a command, an option or an exit code: those belong to the program the first batch writes (step 6).
-Each line parses to exactly one meaning, no two lines clash, and each group can be written as a scenario; a line that
+Each line parses to exactly one meaning, no two lines clash, and each can be written as a scenario; a line that
 could be read two ways is refused before anyone builds it, and the session rewords it itself.
 
 ### Ask what a line means
