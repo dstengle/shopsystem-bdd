@@ -20,17 +20,17 @@ file, read whole and written whole.
 
 ## Behaviour
 
-### [g1] Storing a note reads the file and writes it whole
-- [r1] When the notes service stores a note, the note storage service shall read a file and write the file.
+### [r1] Storing a note reads the file and writes it whole
+When the notes service stores a note, the note storage service shall read a file and write the file.
 
-### [g2] A file written keeps every note
-- [r2] When the file system completes the request to write a file, the note storage service shall keep every note.
+### [r2] A file written keeps every note
+When the file system completes the request to write a file, the note storage service shall keep every note.
 
-### [g3] Fetching the notes reads the file
-- [r3] When the notes service fetches the notes, the note storage service shall read a file.
+### [r3] Fetching the notes reads the file
+When the notes service fetches the notes, the note storage service shall read a file.
 
-### [g4] A file read returns every note
-- [r4] When the file system returns the request to read a file, the note storage service shall return every note.
+### [r4] A file read returns every note
+When the file system returns the request to read a file, the note storage service shall return every note.
 
-### [g5] A file the file system does not hold is no note
-- [r5] If the file system refuses the request to read a file, then the note storage service shall return no note.
+### [r5] A file the file system does not hold is no note
+If the file system refuses the request to read a file, then the note storage service shall return no note.

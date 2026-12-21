@@ -5,7 +5,7 @@ readiness_world's codified spec at the When (applying_handlers' `applied`), so t
 i1 (`b1`) holding a universal condition, spec/universal.md taken out (g2); a capability new to the spec, `shelf`,
 its one group the PASSING line (g3), its block saying `module: tracking` (g52); the PASSING line's group serving the
 job `start-work` (g4); the PASSING line's group joining the graph of the operation `queue.start` (g73, i1260); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
-context's own pack `household` (g7), under ids `g1` and `r1` that work-queue holds already (g8); an import of the
+context's own pack `household` (g7), under the id `r1` that work-queue holds already (g8); an import of the
 plugin's pack `time` (g9); the capability `shelf` in the fixture's module `notes`, whose model declares the
 service `notes` (g60); the item's only piece an upstream entry, its `### index` block (g75, i1657). The Thens read the reply's changed paths and the specification's files."""
 import re
@@ -25,7 +25,7 @@ NOTED = "When the person adds a note, the notes service shall keep the note."   
 TERM = "- **pantry** (noun): a cupboard food is kept in."
 UPSTREAM = "bounded-context/ex.com/prod/up: the upstream, github: ex/up"     # the item's only piece (g75)
 NEW = ("### shelf\n\nnarrator: a person shelving things\ngroup: service\npurpose: Things kept on a shelf, each found "
-       "by its name.%s\n\n#### [g1] Shelving\n- [r1] %s")
+       "by its name.%s\n\n#### [r1] Shelving\n%s")
 PORT_BLOCK = """### stock-port
 
 narrator: the notes service
@@ -34,16 +34,16 @@ purpose: What the notes service needs of the stock it reaches.
 module: stock
 kind: port
 
-#### [g1] A note reserved is reserved
-- [r1] When the notes service reserves a note, the stock service shall not refuse the request.
+#### [r1] A note reserved is reserved
+When the notes service reserves a note, the stock service shall not refuse the request.
 
 ### notebook
 
-#### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+#### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 
-#### [g11] A reservation completed is kept
-- [r11] When the stock service completes a reservation, the notes service shall keep the reservation.
+#### [r11] A reservation completed is kept
+When the stock service completes a reservation, the notes service shall keep the reservation.
 
 ### stock model
 
@@ -96,17 +96,16 @@ def _specified(step):
 
 
 def _colliding(step):
-    """The pack's block under the ids `g1` and `r1`, which work-queue holds already."""
-    text = re.sub(r"(?m)^#### \[g\d+\]", "#### [g1]", _passing(step), count=1)
-    return re.sub(r"(?m)^- \[r\d+\]", "- [r1]", text, count=1) + "\n\n### %s pack\n\n%s" % (PACK, TERM)
+    """The pack's block under the id `r1`, which work-queue holds already."""
+    return re.sub(r"(?m)^#### \[r\d+\]", "#### [r1]", _passing(step), count=1) + "\n\n### %s pack\n\n%s" % (PACK, TERM)
 
 
 WORLDS.update({
     "r2": lambda step: ((step.repo / UNIVERSAL).unlink(missing_ok=True)
                          or R().give_universal(step, "i1", R().TRANSLATED_U)),
     "r3": _new,
-    "r4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [g4 %s]\n\n####" % JOB, 1),
-    "r73": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [g4 %s]\n\n####" % OPERATION, 1),
+    "r4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [r5 %s]\n\n####" % JOB, 1),
+    "r73": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [r5 %s]\n\n####" % OPERATION, 1),
     "r52": lambda step: _new(step, "\nmodule: %s" % MODULE),
     "r6": _ported,
     "r7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
@@ -148,7 +147,7 @@ def _imports(text):
 def _group(step):
     """The laid group of work-queue that holds the PASSING line."""
     text = kept(step, "spec/capabilities/%s.md" % R().CAPABILITY)
-    found = [g for g in re.split(r"(?m)^(?=### \[g)", text) if R().PASSING in g]
+    found = [g for g in re.split(r"(?m)^(?=### \[r)", text) if R().PASSING in g]
     assert len(found) == 1, text
     return found[0]
 
@@ -201,10 +200,10 @@ def then(step):
         assert not capability_form(kept(step, SHELF)), (capability_form(kept(step, SHELF)), kept(step, SHELF))
     elif term in ("serve", "serves"):
         lines = _group(step).split("\n")
-        assert lines[1].startswith("serves:") and JOB in [j.strip() for j in lines[1][7:].split(",")], lines
+        assert lines[2].startswith("serves:") and JOB in [j.strip() for j in lines[2][7:].split(",")], lines
     elif term in ("join", "joins"):
         lines = _group(step).split("\n")
-        assert lines[1].startswith("graph:") and OPERATION in [o.strip() for o in lines[1][6:].split(",")], lines
+        assert lines[2].startswith("graph:") and OPERATION in [o.strip() for o in lines[2][6:].split(",")], lines
     elif term == "has" and kinds == ["capability", "requirement group"]:
         _group(step)
     elif term == "holds" and kinds[-1] == "upstream entry":

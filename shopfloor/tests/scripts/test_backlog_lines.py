@@ -7,7 +7,7 @@ import backlog_items
 import backlog_lines
 import pytest
 import spec_read
-from backlog_lines import Block, Group
+from backlog_section import Block, Group
 from backlog_testing import git, state, work, write_item
 
 from conftest import GENERATE_SPEC
@@ -29,20 +29,21 @@ def test_line_writes_the_next_ids_and_commits_only_the_item(ready_repo):
     done = work(ready_repo, "line", "b1", "--into", "work-queue", ABANDON)
     assert done.returncode == 0, done.stderr
     assert done.stdout == 'b1 "Fix the parser": work-queue#r5 %s\n' % ABANDON
-    assert blocks(ready_repo) == [Block("work-queue", [], [Group("g4", "Fix the parser", [("r5", ABANDON)])])]
+    assert blocks(ready_repo) == [Block("work-queue", [], [Group("r5", "Fix the parser", [("r5", ABANDON)])])]
     assert git(ready_repo, "show", "--name-only", "--format=", "HEAD").split() == [".shop/backlog/b1.md"]
     assert git(ready_repo, "log", "-1", "--format=%s").strip() == 'work line: b1 "Fix the parser" work-queue#r5'
 
 
-def test_a_second_line_in_the_group_takes_the_next_requirement_id(ready_repo):
+def test_a_second_line_takes_the_next_requirement_id(ready_repo):
     write_item(ready_repo, "b1", status="idea")
     assert work(ready_repo, "line", "b1", "--into", "work-queue", ABANDON).returncode == 0
-    done = work(ready_repo, "line", "b1", "--into", "work-queue", "--in", "g4", DONE)
+    done = work(ready_repo, "line", "b1", "--into", "work-queue", DONE)
     assert done.returncode == 0 and done.stdout.endswith("work-queue#r6 %s\n" % DONE), done.stderr
     done = work(ready_repo, "line", "b1", "--into", "work-queue", "--group", "Another", FROBNICATE)
     assert done.returncode == 0 and done.stdout.endswith("work-queue#r7 %s\n" % FROBNICATE), done.stderr
     assert blocks(ready_repo) == [Block("work-queue", [], [
-        Group("g4", "Fix the parser", [("r5", ABANDON), ("r6", DONE)]), Group("g5", "Another", [("r7", FROBNICATE)])])]
+        Group("r5", "Fix the parser", [("r5", ABANDON)]), Group("r6", "Fix the parser (2)", [("r6", DONE)]),
+        Group("r7", "Another", [("r7", FROBNICATE)])])]
     assert backlog_lines.ids(blocks(ready_repo)) == ["work-queue#r5", "work-queue#r6", "work-queue#r7"]
 
 
@@ -108,14 +109,14 @@ def test_term_writes_a_term_bullet(ready_repo):
 
 
 def test_render_round_trips_and_malformed_blocks_are_refused():
-    b = [Block("work-queue", [TERM], [Group("g4", "One", [("r5", ABANDON), ("r6", DONE)]), Group("g5", "Two", [])]),
-         Block("supervision", [], [Group("g9", "Three", [("r20", FROBNICATE)])])]
+    b = [Block("work-queue", [TERM], [Group("r5", "One", [("r5", ABANDON)]), Group("r6", "Two", [("r6", DONE)])]),
+         Block("supervision", [], [Group("r20", "Three", [("r20", FROBNICATE)])])]
     text = backlog_lines.render(b)
-    assert text.startswith("### work-queue\n\n%s\n\n#### [g4] One\n- [r5] " % TERM)
+    assert text.startswith("### work-queue\n\n%s\n\n#### [r5] One\n" % TERM)
     item = backlog_items.Item("b1", "item/x/b1", "T", "shaped", "own", sections={"Requirements": text})
     assert backlog_lines.read(item, "b1.md") == b
     for bad in ("### work-queue\n- [r5] %s" % ABANDON,
-                "### work-queue\n#### [g4] One\n- [r5] %s\n- [r5] %s" % (ABANDON, DONE),
+                "### work-queue\n#### [r5] One\n%s\n- [r5] %s" % (ABANDON, DONE),
                 "a stray line"):
         item.sections["Requirements"] = bad
         with pytest.raises(backlog_items.Refused, match="b1.md: Requirements: "):
@@ -131,8 +132,8 @@ def test_lay_puts_the_block_into_a_copy_of_spec(ready_repo, tmp_path):
     assert backlog_lines.lay(ready_repo, backlog_items.find(ready_repo, "b1"), into) == ["work-queue"]
     cap = spec_read.capability(into / "spec" / "capabilities" / "work-queue.md")
     assert cap.problems == []
-    g4 = next(g for g in cap.groups if g.id == "g4")
-    assert [r.id for r in g4.requirements] == ["r5"]
+    r5 = next(g for g in cap.groups if g.id == "r5")
+    assert [r.id for r in r5.requirements] == ["r5"]
     copied = (into / "spec" / "capabilities" / "work-queue.md").read_text()
     assert TERM in copied.split("## Terms", 1)[1].split("## Behaviour", 1)[0]
     assert (ready_repo / "spec" / "capabilities" / "work-queue.md").read_bytes() == live
@@ -149,7 +150,7 @@ def test_a_line_after_a_double_dash_is_the_line(ready_repo):
 
 def ready_lines(repo, name, text, title="Fix the parser"):
     write_item(repo, name, title=title, status="ready",
-               body="\n## Requirements\n\n### work-queue\n\n#### [g4] %s\n- [r5] %s\n" % (title, text))
+               body="\n## Requirements\n\n### work-queue\n\n#### [r5] %s\n%s\n" % (title, text))
     return backlog_items.find(repo, name)
 
 
@@ -159,14 +160,13 @@ def test_renumber_moves_past_spec_and_taken(ready_repo):
     taken = {}
     assert backlog_lines.renumber(ready_repo, item, taken) == []
     assert backlog_lines.ids(backlog_lines.read(item, "b1")) == ["work-queue#r5"]
-    taken = {"work-queue": {"g4", "r5"}}
-    assert backlog_lines.renumber(ready_repo, item, taken) == [("work-queue#g4", "work-queue#g5"),
-                                                               ("work-queue#r5", "work-queue#r6")]
-    assert backlog_lines.read(item, "b1")[0].groups[0].id == "g5"
-    assert taken == {"work-queue": {"g4", "r5", "g5", "r6"}}
+    taken = {"work-queue": {"r5"}}
+    assert backlog_lines.renumber(ready_repo, item, taken) == [("work-queue#r5", "work-queue#r6")]
+    assert backlog_lines.read(item, "b1")[0].groups[0].id == "r6"
+    assert taken == {"work-queue": {"r5", "r6"}}
     path = ready_repo / "spec" / "capabilities" / "work-queue.md"
     text = path.read_text().replace("retired: []", "retired: [r7]").replace(
-        "\n## Not yet", "\n### [g9] more\n- [r6] %s\n\n## Not yet" % DONE)
+        "\n## Not yet", "\n### [r6] more\n%s\n\n## Not yet" % DONE)
     path.write_text(text)
     item = ready_lines(ready_repo, "b2", ABANDON)
     assert backlog_lines.renumber(ready_repo, item, {"work-queue": {"r5"}}) == [("work-queue#r5", "work-queue#r8")]
@@ -179,7 +179,7 @@ def test_lay_with_others_lays_both(ready_repo, tmp_path):
     live = (ready_repo / "spec" / "capabilities" / "work-queue.md").read_bytes()
     backlog_lines.lay(ready_repo, second, tmp_path / "copy", others=[first])
     cap = spec_read.capability(tmp_path / "copy" / "spec" / "capabilities" / "work-queue.md")
-    assert cap.problems == [] and {"g4", "g5"} <= {g.id for g in cap.groups}
+    assert cap.problems == [] and {"r5", "r6"} <= {g.id for g in cap.groups}
     assert (ready_repo / "spec" / "capabilities" / "work-queue.md").read_bytes() == live
 
 
@@ -188,7 +188,7 @@ def test_renumber_keeps_the_model_blocks(ready_repo, tmp_path):
     it."""
     term = "- **shelf** (noun) → object shelf. A place notes are kept."
     write_item(ready_repo, "b1", status="ready",
-               body="\n## Requirements\n\n### work-queue\n\n#### [g4] Fix the parser\n- [r5] %s\n\n"
+               body="\n## Requirements\n\n### work-queue\n\n#### [r5] Fix the parser\n%s\n\n"
                     "### notes model\n\n%s\n" % (ABANDON, term))
     item = backlog_items.find(ready_repo, "b1")
     before = backlog_lines.read(item, "b1").models

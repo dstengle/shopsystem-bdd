@@ -1,5 +1,5 @@
 """drafting's requirement group dedicated to a job (r71, b641): in readiness_world's codified spec, the requirement
-group r1 work-queue's live `g1` and the job j1 `start-work`; `work line <item> --serves work-queue#g1 start-work` run
+group r1 work-queue's live `r1` and the job j1 `start-work`; `work line <item> --serves work-queue#r1 start-work` run
 on the item, written at the When with no lines; and the Thens read the item as committed: its block of work-queue
 holding the pair under its `serves:` line. Each a `local` handler that takes a step of r71's scenario (`mine`) and
 returns False on any other."""
@@ -10,7 +10,7 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 R = sys.modules["shop_readiness_world"]
 local = W.local
-GROUP, JOB = "g%d" % 1, "start-work"     # the fixture's group id, which the groups upgrade leaves (i1776)
+GROUP, JOB = "r1", "start-work"
 PAIR = "serves: [%s %s]" % (GROUP, JOB)
 
 
@@ -29,7 +29,7 @@ def given_named(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def dedicate(step):
-    """`work line <item> --serves work-queue#g1 start-work` (the request re-keyed by the CLI contract)."""
+    """`work line <item> --serves work-queue#r1 start-work` (the request re-keyed by the CLI contract)."""
     if not mine(step):
         return False
     item = step.context["dedicated"] = re.search(r"\bthe item (i\d+)", " ".join(W.scenario_texts(step))).group(1)

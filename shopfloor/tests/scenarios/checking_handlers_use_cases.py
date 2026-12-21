@@ -54,7 +54,8 @@ CARRIES = "  relations: carries → tag (many)\n"
 REWRITTEN = {"r214": (ARCHIVE, ARCHIVE.replace("done", "done | refused: note outside the tag")),      # r1
              "r215": (CARRIES, CARRIES.replace("\n", "; follows → note (many, derived)\n"))}
 # a requirement of the same logical form as the derived `tag/presence/notes.archive`, in the notebook's last group
-RESTATING = """- [r10] If the person archives a note that no tag holds, then the notes service shall refuse the request and name the
+RESTATING = """### [r10] A note no tag holds is not archived
+If the person archives a note that no tag holds, then the notes service shall refuse the request and name the
   note.
 """
 RULES = {"r204": "v_aggregate_undeclared", "r205": "v_aggregate_shared", "r206": "v_use_case_no_operation",

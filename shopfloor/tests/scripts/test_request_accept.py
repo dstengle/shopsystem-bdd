@@ -55,12 +55,12 @@ def test_accept_writes_the_shaped_item_with_its_lines_and_posts(asked):
     assert done.returncode == 0, done.stderr
 
 
-def test_two_lines_of_one_capability_share_a_group(asked):
+def test_two_lines_of_one_capability_are_two_requirements(asked):
     repo, _, write = asked
     write(("accepted", "accepted"))
     assert work(repo, "accept", "q1").returncode == 0
     blocks = backlog_lines.read(backlog_items.find(repo, "i1"), "i1")
-    assert [(g.id, [r for r, _ in g.requirements]) for b in blocks for g in b.groups] == [("g4", ["r5", "r6"])]
+    assert [(g.id, [r for r, _ in g.requirements]) for b in blocks for g in b.groups] == [("r5", ["r5"]), ("r6", ["r6"])]
 
 
 @pytest.mark.parametrize("outcomes, into, said", [(("accepted", "question"), ("work-queue",), "line 2 of request q1"),

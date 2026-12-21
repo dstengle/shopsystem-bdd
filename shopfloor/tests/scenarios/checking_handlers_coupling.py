@@ -93,8 +93,8 @@ A person keeps notes in a binder.
 
 ## Behaviour
 
-### [g1] A note inserted is kept
-- [r1] When the person inserts a note, the binder service shall keep the note.
+### [r1] A note inserted is kept
+When the person inserts a note, the binder service shall keep the note.
 """
 
 

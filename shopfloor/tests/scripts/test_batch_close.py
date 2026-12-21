@@ -40,7 +40,7 @@ def test_merged_delivers_the_in_batch_items(reviewed, batch_outside):
     assert not list((reviewed / ".shop" / "worktrees").glob("batch-1*"))
     assert git(reviewed, "branch", "--list", "batch-1-b1") == ""
     cap = (reviewed / "spec/capabilities/work-queue.md").read_text()
-    assert "- [r5] " in cap and "- [r6] " in cap and "unbuilt: []" in cap
+    assert "### [r5] " in cap and "### [r6] " in cap and "unbuilt: []" in cap
     assert git(reviewed, "status", "--porcelain") == ""
 
 

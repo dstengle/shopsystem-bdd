@@ -4,17 +4,11 @@ capability, as spec_read_ungrouped reads it in a capability file, one heading le
     #### [r<n>] <title>
     <its line>
 
-and its given block, read and kept as a group of one whose id is the requirement's. `work line` writes a line so when
-no group has a requirement of the capability, in spec/ or in the item's block (`stands`), so no capability holds both
-forms: its `--group` is the requirement's title. A line that retires such a requirement keeps the title, when no
+and its given block, read and kept as a group of one whose id is the requirement's. `work line` writes every line so
+(i1769): its `--group` is the requirement's title. A line that retires such a requirement keeps the title, when no
 `--group` gives another, the jobs and the given block of the one it retires (`open_for`)."""
 import spec_read
 from spec_read_ungrouped import alone
-
-
-def stands(cap, block):
-    """Whether a line drafted into the capability `cap`, the item's block of it `block`, stands in no group."""
-    return all(alone(g) for g in list(cap.groups) + list(block.groups))
 
 
 def takes_line(blocks, line):

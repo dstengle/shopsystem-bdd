@@ -22,7 +22,7 @@ CAP = "spec/capabilities/work-queue.md"
 def all_pieces(repo):
     write_item(repo, "b1", status="shaped")
     for args in (("--into", "work-queue", ABANDON), ("--into", "work-queue", "--relation", ROW),
-                 ("--into", "work-queue", "--given", "g4", GIVEN), ("--universal", UNIVERSAL),
+                 ("--into", "work-queue", "--given", "r5", GIVEN), ("--universal", UNIVERSAL),
                  ("--upstream", UPSTREAM)):
         done = work(repo, "line", "b1", *args)
         assert done.returncode == 0, (args, done.stderr)
@@ -48,8 +48,8 @@ def test_each_piece_is_written_and_read_back(ready_repo):
     (("--into", "work-queue", "--relation", "| initiative | holds | work-item |"), "four cells"),
     (("--upstream", "the upstream"), "bounded-context id"),
     (("--upstream", "bounded-context/ex.com/prod/up: github: ex"), "github: ex"),
-    (("--into", "work-queue", "--given", "g4", "an initiative i1 that is `proposed`"), "is not example data"),
-    (("--into", "work-queue", "--given", "g4", "  The first line."), "under no line ending"),
+    (("--into", "work-queue", "--given", "r5", "an initiative i1 that is `proposed`"), "is not example data"),
+    (("--into", "work-queue", "--given", "r5", "  The first line."), "under no line ending"),
     (("--into", "work-queue", "--given", "g9", GIVEN), "has no group g9"),
     (("--universal", UNIVERSAL, "--into", "work-queue"), "takes no --into"),
     (("--relation", ROW), "takes --into"),
@@ -81,8 +81,8 @@ def test_lay_carries_every_piece(ready_repo, tmp_path):
     assert files == ["spec/universal.md", "spec/index.md"]
     cap = spec_read.capability(into / CAP)
     assert cap.problems == []
-    g4 = next(g for g in cap.groups if g.id == "g4")
-    assert [line for line, _ in g4.given] == ["the file `notes.md` holds:"]
+    r5 = next(g for g in cap.groups if g.id == "r5")
+    assert [line for line, _ in r5.given] == ["the file `notes.md` holds:"]
     assert ("initiative", "holds", "work-item", "many") in [r[:4] for r in spec_relations.rows((into / CAP).read_text(),
                                                                                                 CAP)]
     universal = spec_read.read_universal(into)

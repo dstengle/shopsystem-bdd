@@ -2,9 +2,9 @@
 capability c1", "the capability c1 has the requirement group r1" and "the requirement group r1 violates `v_s3`" are a
 commit on the first item's branch that adds the capability `ledger` (`CAPABILITY`), a service capability of one group
 whose one line is a line of "always" no step words, and no feature, so the batch's workspace, every branch merged,
-holds a group spec check fails as v_s3. The Thens: `work batch review` refused, naming the group `ledger#g1` and
+holds a group spec check fails as v_s3. The Thens: `work batch review` refused, naming `ledger#r1` and
 `v_s3`. Of a task's finish (batches r519, r520, i1761), the capability has the requirement r1: its one requirement is
-under its own heading, in no group (`ALONE`), and "the item i2 holds the requirement r1" writes it in the requirement lines of
+under its own heading, in no group, and "the item i2 holds the requirement r1" writes it in the requirement lines of
 that item, the task's own or another of the batch, once the batch is made."""
 import sys
 
@@ -16,12 +16,11 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
 NAME = "ledger"
-GROUP, REQUIREMENT = "%s#g1" % NAME, "%s#r1" % NAME
+REQUIREMENT = "%s#r1" % NAME
 KINDS = ("requirement group", "requirement")
 CAPABILITY = ("---\nid: capability/ex.com/prod/ctx/%s\nkind: capability\ntitle: Ledger\nnarrator: the person\n"
               "group: service\nlanguage: codified-2\nretired: []\n---\n\n# Ledger\n\n## Behaviour\n\n"
-              "### [g1] An initiative fulfils a request\n- [r1] An initiative always fulfils a request.\n" % NAME)
-ALONE = CAPABILITY.replace("### [g1]", "### [r1]").replace("- [r1] ", "")
+              "### [r1] An initiative fulfils a request\nAn initiative always fulfils a request.\n" % NAME)
 
 
 def first(template, term):
@@ -49,7 +48,7 @@ def holds_capability(step):
 
 @four("GivenDoes", "has", *BOTH)
 def has_unit(step):
-    """The capability has the requirement group, its one group `ledger#g1`, or the requirement, `ledger#r1` in no group."""
+    """The capability has the requirement group, or the requirement: `ledger#r1`, its one requirement."""
     (k1, _), (kind, name) = parts(step)
     if k1 != "capability" or kind not in KINDS or _world(step) is None:
         return False
@@ -75,17 +74,17 @@ def item_holds_unit(step):
 
 
 def holding(step, name):
-    """The requirement written in the lines of the item that holds it, in the group an item writes it in,
+    """The requirement written in the lines of the item that holds it, under its own heading,
     beside the lines the batch `name` gave it, committed on main: its own branch is made before, so only the first item's holds the capability."""
     holder = (_world(step) or {}).get("holder")
     if holder is None or step.context["given"]["item"][holder]["batch"] != name:
         return
     sections = dict(step.context["item_fields"][holder]["sections"])
     sections["Requirements"] += "\n\n### %s\n\n%s" % (NAME, CAPABILITY.split("## Behaviour\n\n")[1].replace(
-        "### [g1]", "#### [g1]").rstrip())
+        "### [r1]", "#### [r1]").rstrip())
     B.write_item(step, holder, sections=sections)
     W.init(step.repo)
-    assert "#### [g1]" in backlog_items.find(step.repo, B.ident(holder)).sections["Requirements"], holder
+    assert "#### [r1]" in backlog_items.find(step.repo, B.ident(holder)).sections["Requirements"], holder
 
 
 T.AFTER_BATCH.append(holding)
@@ -101,7 +100,7 @@ def add_capability(step, name):
     T.git(step, "worktree", "add", "-q", str(top), branch)
     tree = top / W.prefix(step.repo)
     path = layout.located(tree).capability(NAME)
-    path.write_text(ALONE if _world(step)["kind"] == "requirement" else CAPABILITY)
+    path.write_text(CAPABILITY)
     T.git(step, "add", "-A", cwd=tree)
     T.git(step, "commit", "-q", "-m", "add the ledger\n\nItem: %s" % B.ident(item), cwd=tree)
     T.git(step, "worktree", "remove", "--force", str(top))
@@ -112,10 +111,10 @@ T.AFTER_BATCH.append(add_capability)
 
 @four("ThenDoes", "name", *BOTH)
 def names(step):
-    """The refusal names the group `ledger#g1`, or the requirement `ledger#r1`, and `v_s3`."""
+    """The refusal names the requirement `ledger#r1` and `v_s3`."""
     k, name = parts(step)[1]
     if _world(step) is None or (k, name) not in ((_world(step).get("kind"), _world(step).get("unit")), ("`v_s3`", None)):
         return False
     done = step.context["result"]
-    said = "v_s3" if not name else GROUP if k == "requirement group" else REQUIREMENT
+    said = "v_s3" if not name else REQUIREMENT
     assert done.returncode == 1 and said in done.stderr, (step.text, said, done.stdout, done.stderr)

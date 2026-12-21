@@ -34,7 +34,7 @@ def test_start_writes_the_batch_the_branch_and_the_lines(two):
     done = work(two, "batch", "start")
     assert done.returncode == 0, done.stderr
     assert done.stdout.splitlines()[0] == 'batch-1 building: t1 b1 "Abandon", t2 b2 "Exit"'
-    assert 'b2 "Exit" renumbered: work-queue#g4 -> work-queue#g5, work-queue#r5 -> work-queue#r6' in done.stdout
+    assert 'b2 "Exit" renumbered: work-queue#r5 -> work-queue#r6' in done.stdout
     assert sorted(git(two, "show", "--name-only", "--format=", "HEAD").split()) == [
         ".shop/backlog/b1.md", ".shop/backlog/b2.md", ".shop/batches/1/plan.md"]
     assert git(two, "log", "-1", "--format=%s").strip() == 'work batch start: batch-1 b1 "Abandon", b2 "Exit"'
@@ -42,19 +42,19 @@ def test_start_writes_the_batch_the_branch_and_the_lines(two):
     plan = (two / ".shop/batches/1/plan.md").read_text()
     assert "| t1 | b1 | pending | batch-1-b1 |\n| t2 | b2 | pending | batch-1-b2 |" in plan
     assert git(two, "rev-parse", "batch-1").strip() == git(two, "rev-parse", "HEAD~1").strip()    # b874
-    for branch, mine, other, ids in (("batch-1-b1", "### [g4] Abandon\n- [r5] ", "### [g5] Exit", "unbuilt: [r5]"),
-                                     ("batch-1-b2", "### [g5] Exit\n- [r6] ", "### [g4] Abandon", "unbuilt: [r6]")):
+    for branch, mine, other, ids in (("batch-1-b1", "### [r5] Abandon\n", "### [r6] Exit", "unbuilt: [r5]"),
+                                     ("batch-1-b2", "### [r6] Exit\n", "### [r5] Abandon", "unbuilt: [r6]")):
         cap = git(two, "show", "%s:spec/capabilities/work-queue.md" % branch)
         assert mine in cap and other not in cap and ids in cap, cap
         assert git(two, "rev-parse", "%s~1" % branch).strip() == git(two, "rev-parse", "HEAD~1").strip()
         message = git(two, "log", "-1", "--format=%B", branch)
         assert message.startswith("batch-1: the requirement lines of b%s" % branch[-1]), message
         assert message.strip().splitlines()[-1] == "Item: b%s" % branch[-1]
-    assert "@g4 @r5" in git(two, "show", "batch-1-b1:features/work-queue.feature")
+    assert "  @r5\n" in git(two, "show", "batch-1-b1:features/work-queue.feature")
     assert (two / ".shop/worktrees/batch-1-t2").is_dir()
     notes = backlog_items.find(two, "b2").sections["Notes"]
     assert "work-queue#r5 -> work-queue#r6" in notes
-    assert "- [r6] " in backlog_items.find(two, "b2").sections["Requirements"]
+    assert "#### [r6] Exit" in backlog_items.find(two, "b2").sections["Requirements"]
 
 
 def test_start_leaves_the_checkout_and_spec_alone(two):
@@ -102,7 +102,7 @@ def test_start_beside_a_batch_awaiting_its_merge_takes_other_ids(batch_repo):
     assert done.stdout.startswith("batch-2 building: t1 b2 "), done.stdout
     ids = [re.findall(r"\[([gr]\d+)\]", backlog_items.find(batch_repo, n).sections["Requirements"])
            for n in ("b1", "b2", "b3")]
-    assert ids == [["g4", "r5"], ["g5", "r6"], ["g6", "r7"]], done.stdout
+    assert ids == [["r5"], ["r6"], ["r7"]], done.stdout
 
 
 def test_start_refuses_a_detached_head(two):
@@ -207,7 +207,7 @@ def test_the_lay_commit_holds_the_annotated_contract(batch_repo):
     git(batch_repo, "add", "-A")
     git(batch_repo, "commit", "-q", "-m", "the notes service")
     write_item(batch_repo, "b1", title="Archive", status="ready", value="high-value", urgency="high-urgency",
-               size="small", body="\n## Requirements\n\n### notebook\n\n#### [g10] Archive\n- [r10] %s\n" % ARCHIVE,
+               size="small", body="\n## Requirements\n\n### notebook\n\n#### [r10] Archive\n%s\n" % ARCHIVE,
                go_ahead="granted")
     done = work(batch_repo, "batch", "start")
     assert done.returncode == 0, done.stderr

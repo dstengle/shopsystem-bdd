@@ -16,11 +16,11 @@ from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
-CAPABILITY, HEADING, FENCE = "notebook", "### [g1] A note added is filed\n", "```model\n"
+CAPABILITY, HEADING, FENCE = "notebook", "### [r1] A note added is filed\n", "```model\n"
 DECLARED, UNDECLARED = "notes.add", "notes.shelve"
 DECLARATION = "g%d" % 1     # the step's graph declaration g1, a name the groups upgrade leaves (i1776)
 RULES = {"r197": "v_graph_undeclared", "r199": "v_graph_twice", "r200": "v_graph_no_operation"}
-NAMES = {"r197": {"r1": "%s#g1" % CAPABILITY, "o1": DECLARED},
+NAMES = {"r197": {"r1": "%s#r1" % CAPABILITY, "o1": DECLARED},
          "r199": {"o1": DECLARED},
          "r200": {DECLARATION: "graph %s" % UNDECLARED, "o1": UNDECLARED}}
 WORLDS = {"r197": ((), (DECLARED,)), "r199": ((DECLARED, DECLARED), ()), "r200": ((UNDECLARED,), ())}

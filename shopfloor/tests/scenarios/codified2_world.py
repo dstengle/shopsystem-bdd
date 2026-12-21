@@ -108,8 +108,8 @@ TIMED = {"timed", "clocked", "historical", "unitless"}
 
 
 def capability(name, lines, path):
-    """A codified-2 capability file: each line in a group [g<k>] of its own, under the id r<k>."""
-    body = "\n".join("### [g%d] line %d\n- [r%d] %s" % (k, k, k, line) for k, line in enumerate(lines, 1))
+    """A codified-2 capability file: each line a requirement r<k> under its own heading."""
+    body = "\n".join("### [r%d] line %d\n%s" % (k, k, line) for k, line in enumerate(lines, 1))
     return ("---\nid: capability/%s/%s\nkind: capability\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\n"
             "rests_on: []\nretired: []\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n\n"
             "## Not yet\n- None.\n" % (path, name, name, name, body))

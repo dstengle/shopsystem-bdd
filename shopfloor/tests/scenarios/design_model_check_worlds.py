@@ -182,8 +182,6 @@ TABLE = WITHIN.ROWS + INVARIANT.ROWS + PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY
     (("capability violate `v15a`",), capability("unnumbered"), {}),
     (("capability violate `v15b`",), capability("renumbered"), {}),
     (("capability violate `v15c`",), capability("reusing"), {}),
-    (("requirement group violate `v15l`",), old(C.group, "requirement group", "r1", "compound"), {}),
-    (("requirement group violate `v15n`",), old(C.group, "requirement group", "r1", "repeating"), {}),
     (("requirement group violate `v15m`",), old(C.group, "requirement group", "r1", "unexampled"), {}),
     (("requirement group violate `v_s3`",), old(C.requirement, "requirement group", "r1", "untested"), {}),
     (("scenario violate `v_s2`",), old(C.scenario, "scenario", "s1", "overtagged"), {}),

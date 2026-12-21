@@ -29,7 +29,7 @@ def test_a_docstring_keeps_its_blank_lines(ready_repo):
     assert backlog_forms.given_block("\n" + SPACED + "\n\n") == tuple(SPACED.split("\n"))
     write_item(ready_repo, "b1", status="shaped")
     assert work(ready_repo, "line", "b1", "--into", "work-queue", ABANDON).returncode == 0
-    done = work(ready_repo, "line", "b1", "--into", "work-queue", "--given", "g4", SPACED)
+    done = work(ready_repo, "line", "b1", "--into", "work-queue", "--given", "r5", SPACED)
     assert done.returncode == 0, done.stderr
     item = backlog_items.find(ready_repo, "b1")
     blocks = backlog_lines.read(item, "b1")
@@ -39,7 +39,7 @@ def test_a_docstring_keeps_its_blank_lines(ready_repo):
 
 @pytest.mark.parametrize("args", [
     ("--into", "work-queue", "--relation", ROW, "--group", "Rows"),
-    ("--into", "work-queue", "--given", "g4", SPACED, "--in", "g4"),
+    ("--into", "work-queue", "--given", "r5", SPACED, "--in", "g4"),
     ("--universal", UNIVERSAL, "--group", "Conditions"),
     ("--upstream", UPSTREAM, "--in", "g4"),
 ])

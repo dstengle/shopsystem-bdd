@@ -32,13 +32,13 @@ purpose: What the notes service needs of the stock it reaches.
 module: stock
 kind: port
 
-#### [g1] A note reserved is reserved
-- [r1] When the notes service reserves a note, the stock service shall not refuse the request.
+#### [r1] A note reserved is reserved
+When the notes service reserves a note, the stock service shall not refuse the request.
 
 ### notebook
 
-#### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+#### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 
 ### stock model
 

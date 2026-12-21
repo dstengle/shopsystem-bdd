@@ -37,7 +37,7 @@ a request's resolution names something that is not a requirement of the spec
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r219
 - Fails on:
 
   ```prolog
@@ -255,7 +255,7 @@ a record is about something that is not standing
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r222, checking#r223
 - Fails on:
 
   ```prolog
@@ -450,28 +450,6 @@ a requirement id outside its capability
   node("g","requirement-group").
   ```
 
-## v15g
-
-a group has no id, or shares one
-
-- Purpose: Each group has its own stable id, so its generated scenario and its citations point at one group.
-- Since: b123
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  node("g","requirement-group").
-  ```
-
-- Passes on:
-
-  ```prolog
-  node("g","requirement-group").
-  group_id("g","c",1).
-  ```
-
 ## v15h
 
 a universal condition has no id, or shares one
@@ -517,79 +495,6 @@ an id is used again: retired, or added though live
   retired_group("c",1).
   ```
 
-## v15j
-
-a group restates an id 0.29 did not have
-
-- Purpose: A group claims to restate only ids the old spec really had, so migration coverage is not overstated.
-- Since: b123
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  restates("g","c#r9@0.29").
-  ```
-
-- Passes on:
-
-  ```prolog
-  restates("g","c#r9@0.29").
-  restated_id("c#r9@0.29").
-  ```
-
-## v15k
-
-the statements of a group differ in trigger or condition
-
-- Purpose: A group's statements share one situation and trigger, so one scenario can test them all together.
-- Since: b123
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  member_of("q1","g").
-  member_of("q2","g").
-  pre("q1","a").
-  pre("q2","b").
-  ```
-
-- Passes on:
-
-  ```prolog
-  member_of("q1","g").
-  member_of("q2","g").
-  pre("q1","a").
-  pre("q2","a").
-  ```
-
-## v15l
-
-a group has more than one statement
-
-- Purpose: A group holds one statement, so each scenario tests exactly one requirement and a failure names it.
-- Since: b123
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  node("g","requirement-group").
-  member_of("q1","g").
-  member_of("q2","g").
-  ```
-
-- Passes on:
-
-  ```prolog
-  node("g","requirement-group").
-  member_of("q1","g").
-  ```
-
 ## v15m
 
 a given line is not example data
@@ -611,37 +516,6 @@ a given line is not example data
   group_id("g","c",1).
   ```
 
-## v15n
-
-two groups of a capability share features, condition and trigger
-
-- Purpose: No two groups describe the same situation and trigger, so behaviour is stated once and cannot drift apart.
-- Since: b123
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  group_id("g1","c",1).
-  group_id("g2","c",2).
-  member_of("q1","g1").
-  member_of("q2","g2").
-  pre("q1","k").
-  pre("q2","k").
-  ```
-
-- Passes on:
-
-  ```prolog
-  group_id("g1","c",1).
-  group_id("g2","c",2).
-  member_of("q1","g1").
-  member_of("q2","g2").
-  pre("q1","k").
-  pre("q2","k2").
-  ```
-
 ## v_s1
 
 a scenario names no group, no requirement without a group and no derived requirement
@@ -651,7 +525,7 @@ a scenario names no group, no requirement without a group and no derived require
 - Changed: i1607
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: no line
+- Cited by: checking#r234
 - Fails on:
 
   ```prolog
@@ -673,7 +547,7 @@ a scenario is generated from more than one group, or more than one requirement n
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: no line
+- Cited by: checking#r235
 - Fails on:
 
   ```prolog
@@ -695,7 +569,7 @@ a group has no scenario
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/batch_scenarioless.py`, `scripts/readiness_bar.py`
-- Cited by: no line
+- Cited by: batches#r519, batches#r520, checking#r153, checking#r236, items#r173, reviews#r35
 - Fails on:
 
   ```prolog
@@ -719,7 +593,7 @@ a requirement of a codified capability is in no group, or in two
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r237
 - Fails on:
 
   ```prolog
@@ -797,7 +671,7 @@ a check decision names no test
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: decisions#r2
 - Fails on:
 
   ```prolog
@@ -819,7 +693,7 @@ a requirement decision names no requirement
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: decisions#r3
 - Fails on:
 
   ```prolog
@@ -841,7 +715,7 @@ an accepted decision supersedes one still accepted
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: decisions#r6
 - Fails on:
 
   ```prolog
@@ -910,7 +784,7 @@ a request that is part of no job-thread, cites no origin and is raised for no re
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r218, checking#r220, checking#r221
 - Fails on:
 
   ```prolog
@@ -1038,7 +912,7 @@ a term of a typed glossary does not name its part of speech
 - Changed: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_term_rules.py`, `scripts/spec_frames.py`, `scripts/spec_lexicon_problems.py`, `scripts/spec_relations.py`
-- Cited by: no line
+- Cited by: drafting#r101, drafting#r102
 - Fails on:
 
   ```prolog
@@ -1089,7 +963,7 @@ a term is written as another term is, or as a word the grammar spells itself
 - Changed: b847
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_lines.py`, `scripts/spec_lexicon_problems.py`
-- Cited by: no line
+- Cited by: checking#r162, drafting#r94, drafting#r112
 - Fails on:
 
   ```prolog
@@ -1112,7 +986,7 @@ two relation rows give one (from, word, to)
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/domain_model_check.py`, `scripts/model_domain.py`, `scripts/spec_relations.py`
-- Cited by: no line
+- Cited by: checking#r231
 - Fails on:
 
   ```prolog
@@ -1134,7 +1008,7 @@ a verb's entry gives no frame: the kinds of its subject and object, or that it t
 - Changed: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_term_rules.py`, `scripts/spec_frames.py`, `scripts/upgrades/migrate_upgrade_frames.py`
-- Cited by: no line
+- Cited by: drafting#r101, drafting#r102, upgrades#r24
 - Fails on:
 
   ```prolog
@@ -1178,7 +1052,7 @@ a verb's Frame: does not read as its subject, the verb and the kinds it takes
 - Changed: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_term_rules.py`, `scripts/spec_frames.py`, `scripts/upgrades/migrate_upgrade_frames.py`, `scripts/upgrades/migrate_upgrade_stricter.py`
-- Cited by: no line
+- Cited by: checking#r151, drafting#r101, drafting#r102, upgrades#r48
 - Fails on:
 
   ```prolog
@@ -1199,7 +1073,7 @@ a verb's entry says neither state nor action
 - Since: b131
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_term_rules.py`, `scripts/spec_frames.py`
-- Cited by: no line
+- Cited by: drafting#r101, drafting#r102
 - Fails on:
 
   ```prolog
@@ -1221,7 +1095,7 @@ two senses of one verb, two entries or an entry and a pack's it redefines, take 
 - Changed: b847
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/spec_frames.py`, `scripts/spec_packs.py`
-- Cited by: no line
+- Cited by: checking#r162, checking#r163
 - Fails on:
 
   ```prolog
@@ -1264,7 +1138,7 @@ an attribute does not say whether its values are adjectives or nouns (Values (ad
 - Since: b257
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: upgrades#r26
 - Fails on:
 
   ```prolog
@@ -1327,7 +1201,7 @@ a vocabulary entry names an element the domain model does not declare
 - Since: 0.38.0
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_term_rules.py`, `scripts/model_domain.py`, `scripts/spec_vocabulary.py`
-- Cited by: no line
+- Cited by: drafting#r101, drafting#r102
 - Fails on:
 
   ```prolog
@@ -1390,7 +1264,7 @@ a vocabulary entry's part of speech does not fit the element it names
 - Since: b825
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_term_rules.py`, `scripts/model_domain.py`, `scripts/spec_vocabulary.py`, `scripts/upgrades/migrate_upgrade_stricter.py`
-- Cited by: no line
+- Cited by: upgrades#r48
 - Fails on:
 
   ```prolog
@@ -1643,7 +1517,7 @@ an operation of an adapter contract does not hold a requirement that governs it:
 - Since: b368
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r154
 - Fails on:
 
   ```prolog
@@ -1903,7 +1777,7 @@ a lifecycle transition an operation of another module performs
 - Since: b610
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bound.py`, `scripts/upgrades/migrate_upgrade_stricter.py`
-- Cited by: no line
+- Cited by: checking#r176, items#r76, upgrades#r48
 - Fails on:
 
   ```prolog
@@ -1954,7 +1828,7 @@ a requirement group, or a requirement no group has, joins an operation that has 
 - Since: i1260
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_graph.py`
-- Cited by: no line
+- Cited by: checking#r238
 - Fails on:
 
   ```prolog
@@ -2316,7 +2190,7 @@ an outcome of a driven port's operation that no core line handles and no port li
 - Since: b549
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bound.py`
-- Cited by: no line
+- Cited by: items#r72
 - Fails on:
 
   ```prolog
@@ -2525,7 +2399,7 @@ a capability serves no job
 - Remedy: expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r26, checking#r110, checking#r120, checking#r121, checking#r122
 - Fails on:
 
   ```prolog
@@ -2552,7 +2426,7 @@ a job nothing serves
 - Remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r152
 - Fails on:
 
   ```prolog
@@ -2910,7 +2784,7 @@ a decision in force gives no tier
 - Since: b123
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: decisions#r1
 - Fails on:
 
   ```prolog
@@ -2976,7 +2850,7 @@ a term's gloss is more than one sentence
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/backlog_term_rules.py`, `scripts/spec_lexicon_problems.py`
-- Cited by: no line
+- Cited by: drafting#r101, drafting#r102
 - Fails on:
 
   ```markdown

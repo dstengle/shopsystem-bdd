@@ -125,7 +125,7 @@ def test_a_generated_feature_with_its_handlers_passes_under_pytest_end_to_end(re
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=repo,
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-2000:]
-    assert "3 passed" in done.stdout
+    assert "4 passed" in done.stdout
 
 
 def load_vocab_module():
@@ -138,5 +138,5 @@ def load_vocab_module():
 def test_marks_come_from_the_spec():
     vocab = load_vocab_module()
     marks = vocab.marks(FIXTURES / "repo")
-    assert {"g1", "g2", "g3", "r1", "r4"} <= set(marks)
+    assert {"r1", "r2", "r3", "r4"} <= set(marks)
     assert "r5" not in marks

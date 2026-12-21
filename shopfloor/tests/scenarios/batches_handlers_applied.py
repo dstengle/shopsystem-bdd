@@ -119,8 +119,8 @@ def _lines(step):
         catalogue.parent.mkdir(parents=True, exist_ok=True)
         catalogue.write_text("# The rule catalogue\n")
     texts = [PASS if line == "pass" else BROKEN[line] for line in lines]
-    body = "### %s\n\n%s" % (CAP, "\n\n".join("#### [g%d] Title of i1, part %d\n- [r%d] %s" % (
-        4 + k, k + 1, 5 + k, text) for k, text in enumerate(texts)))
+    body = "### %s\n\n%s" % (CAP, "\n\n".join("#### [r%d] Title of i1, part %d\n%s" % (
+        5 + k, k + 1, text) for k, text in enumerate(texts)))
     B.write_item(step, "i1", sections={"Requirements": body})
 
 
@@ -199,7 +199,7 @@ def _holds_own(step, tree):
     feature = (tree / "features" / ("%s.feature" % CAP)).read_text()
     for block in backlog_lines.read(item, item.name):
         for rid, text in [r for g in block.groups for r in g.requirements]:
-            assert "[%s] %s" % (rid, text) in spec and rid in unbuilt, (step.text, rid, spec[-600:])
+            assert re.search(r"(?m)^### \[%s\] .*\n%s$" % (rid, re.escape(text)), spec) and rid in unbuilt, (step.text, rid, spec[-600:])
             assert "@%s" % rid in feature, (step.text, rid, feature[-600:])
     assert others, step.text
     for other in others:

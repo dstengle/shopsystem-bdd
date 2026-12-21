@@ -48,7 +48,7 @@ def test_pick_takes_ready_items_in_rank_order_up_to_the_size(repo):
     size(repo, 3)
     found = batch_pick.pick(repo)
     assert names(found.picked) == ["b3", "b1", "b5"], (found.returned, found.left_out)
-    ids = [i.sections["Requirements"].split("- [")[1].split("]")[0] for i in found.picked]
+    ids = [i.sections["Requirements"].split("#### [")[1].split("]")[0] for i in found.picked]
     assert len(set(ids)) == 3, ids
     note = found.picked[1].sections["Notes"]
     assert note.startswith("renumbered by work batch start: ") and "work-queue#r5 -> work-queue#r6" in note

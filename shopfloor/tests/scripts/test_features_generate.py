@@ -1,4 +1,4 @@
-"""`features generate` (design-r3 §5): one scenario a group read off its requirements' logical forms, no solver, the
+"""`features generate` (design-r3 §5): one scenario a requirement read off its logical form, no solver, the
 example data of its `given` block (any other given line left out with a line on stderr), and the exit codes of a
 codified-2, a codified-1, an uncodified and a broken capability."""
 import os
@@ -25,22 +25,28 @@ WORK_QUEUE = '''\
 Feature: Work queue
   Narrator: the person
 
-  @g1 @r1 @r2
+  @r1
   Scenario: `work start` starts a proposed initiative
     Given an initiative i1
     And the status of the initiative i1 is `proposed`
     When the person runs `work start` on the initiative i1
     Then `work` sets the status of the initiative i1 to `started`
-    And `work` exits successfully
 
-  @g2 @r3
+  @r2
+  Scenario: `work start` starts a proposed initiative (2)
+    Given an initiative i1
+    And the status of the initiative i1 is `proposed`
+    When the person runs `work start` on the initiative i1
+    Then `work` exits successfully
+
+  @r3
   Scenario: `work start` refuses an initiative that is not proposed
     Given an initiative i1
     And the status of the initiative i1 is not `proposed`
     When the person runs `work start` on the initiative i1
     Then `work` exits with an error naming the status of the initiative i1
 
-  @g3 @r4
+  @r4
   Scenario: `work list` prints the open work-items
     Given the file `spec/index.md` holds:
       | term | category |
@@ -60,7 +66,7 @@ Feature: Work queue
 '''
 
 G1 = [
-    "  @g1 @r1",
+    "  @r1",
     "  Scenario: `work run` with no initiative takes the open initiatives",
     "    Given an initiative i1",
     "    And the status of the initiative i1 is not `done`",
@@ -97,17 +103,17 @@ def test_a_codified_capability_generates_the_same_bytes_twice(repo):
     assert generated(repo, "work-queue") == text
 
 
-def test_editing_one_group_changes_only_that_scenarios_lines(repo):
+def test_editing_one_requirement_changes_only_that_scenarios_lines(repo):
     assert features(repo, "generate", "work-queue").returncode == 0
     before = generated(repo, "work-queue").splitlines()
     cap = repo / "spec" / "capabilities" / "work-queue.md"
     cap.write_text(cap.read_text().replace("naming the status of the initiative.", "naming the initiative."))
     assert features(repo, "generate", "work-queue").returncode == 0
     after = generated(repo, "work-queue").splitlines()
-    start, end = before.index("  @g2 @r3"), before.index("  @g3 @r4")
+    start, end = before.index("  @r3"), before.index("  @r4")
     assert before[:start] == after[:start]
-    assert before[end:] == after[after.index("  @g3 @r4"):]
-    changed = [line for line in after[start:after.index("  @g3 @r4")] if line not in before]
+    assert before[end:] == after[after.index("  @r4"):]
+    changed = [line for line in after[start:after.index("  @r4")] if line not in before]
     assert changed == ["    Then `work` exits with an error naming the initiative i1"]
 
 
@@ -157,25 +163,26 @@ def test_a_codified1_capability_is_refused_naming_migrate_upgrade(repo):
     assert preview.returncode == 1 and "run `shop migrate upgrade`" in preview.stderr
 
 
-def test_an_if_group_states_the_restriction_it_excludes(repo):
+def test_an_if_line_states_the_restriction_it_excludes(repo):
     assert features(repo, "generate", "work-queue").returncode == 0
-    block = generated(repo, "work-queue").split("  @g2 @r3")[1].split("  @g3")[0]
+    block = generated(repo, "work-queue").split("  @r3")[1].split("  @r4")[0]
     assert "    Given an initiative i1\n    And the status of the initiative i1 is not `proposed`\n" in block
 
 
-def test_a_given_line_that_is_not_example_data_is_left_out_with_one_line_on_stderr(repo):
+def test_a_given_line_that_is_not_example_data_is_left_out_with_a_line_on_stderr(repo):
     done = features(repo, "generate", "work-queue")
     assert done.returncode == 0, done.stderr
-    assert done.stderr.count("\n") == 1
-    assert "work-queue#g1" in done.stderr and "an initiative i1 that is `proposed`" in done.stderr
-    block = generated(repo, "work-queue").split("  @g1 @r1 @r2")[1].split("  @g2")[0]
+    said = done.stderr.splitlines()
+    assert len(said) == 2 and all("an initiative i1 that is `proposed`" in line for line in said), done.stderr
+    assert "work-queue#r1" in said[0] and "work-queue#r2" in said[1], done.stderr
+    block = generated(repo, "work-queue").split("  @r1\n")[1].split("  @r3")[0]
     assert "that is `proposed`" not in block
 
 
-def test_a_group_of_only_a_may_line_has_no_scenario(repo):
+def test_a_may_line_has_no_scenario(repo):
     assert features(repo, "generate", "supervision").returncode == 0
     text = generated(repo, "supervision")
-    assert "@g2" not in text
+    assert "@r3" not in text and "@r4" in text
     assert "    When `work` starts the stage s1\n" in text
 
 

@@ -58,24 +58,19 @@ def test_the_scaffold_group_is_one_an_item_s_group_may_fill(tmp_path):
     assert [g.restates for g in cap.groups if g.id == "g1"] == [[("queue", 1)]]
 
 
-SCAFFOLD = "### [g5] r1@0.29\nRestates: r1@0.29.\n<!-- r1@0.29: The old line. -->\n\n"
-
-
-def test_an_item_recodifies_a_capability_with_no_language_and_fills_its_scaffold_group(ready_repo):
+def test_an_item_recodifies_a_capability_with_no_language_and_lays_its_line(ready_repo):
     path = layout.located(ready_repo).capability("work-queue")
-    path.write_text(path.read_text().replace("language: codified-2\n", "").replace("## Not yet", SCAFFOLD + "## Not yet"))
+    path.write_text(path.read_text().replace("language: codified-2\n", ""))
     git(ready_repo, "commit", "-qam", "work-queue as the 1.0.0 upgrade left it")
     write_item(ready_repo, "b1", status="shaped")
-    for refused in (("--into", "work-queue", LINE), ("--retires", "work-queue#r1@0.29", LINE)):
+    for refused in (("--into", "work-queue", LINE), ("--retires", "work-queue#r1", LINE)):
         done = work(ready_repo, "line", "b1", *refused)
         assert done.returncode == 1 and "no codified capability work-queue" in done.stderr, done.stderr
     assert work(ready_repo, "line", "b1", "--recodify", "work-queue").returncode == 0
-    done = work(ready_repo, "line", "b1", "--retires", "work-queue#r1@0.29", LINE)
+    done = work(ready_repo, "line", "b1", "--into", "work-queue", LINE)
     assert done.returncode == 0 and "work-queue#r5 %s" % LINE in done.stdout, done.stderr
-    assert " retires " not in done.stdout, done.stdout
     held = backlog_items.find(ready_repo, "b1").sections["Requirements"]
-    assert "#### [g5] r1@0.29\n- [r5] %s" % LINE in held and "retired:" not in held, held
+    assert "#### [r5] Fix the parser\n%s" % LINE in held, held
     backlog_lines.lay_onto(ready_repo, backlog_items.find(ready_repo, "b1"))
     cap = spec_read.capability(path, ("codified-2",))
-    assert [(g.id, [r.id for r in g.requirements]) for g in cap.groups][-1] == ("g5", ["r5"]), cap.groups
-    assert path.read_text().count("### [g5]") == 1
+    assert [(g.id, [r.id for r in g.requirements]) for g in cap.groups][-1] == ("r5", ["r5"]), cap.groups

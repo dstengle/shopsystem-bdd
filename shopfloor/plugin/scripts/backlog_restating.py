@@ -1,8 +1,6 @@
-"""`work line --retires <cap>#r<n>@0.29 <line>` (i1665, drafting r148): a line drafted with the 0.29 id that a group of
-the capability restates, a group with no requirement yet (a scaffold group of the 1.0.0 upgrade, its `Restates:` the
-id and the old line an HTML comment), goes into that group. The item's block for the capability holds a group of the
-scaffold group's id and title with the line; no id goes under the block's `retired:`, the 0.29 id being no live
-requirement.
+"""A capability the 1.0.0 upgrade left with no `language:` read for an item that recodifies it, and the scaffold groups
+(each with no requirement, its `Restates:` the 0.29 id and the old line an HTML comment) an item's group may fill
+(i1665). `work line` writes no group (i1769), so only an item written before does.
 
 Laid over a spec (`fill`), such a group's lines go into the scaffold group where it stands, after its `Restates:` line
 and its comments, not at the end of `## Behaviour`; `filling` tells the group ids of an item that fill a scaffold
@@ -12,7 +10,6 @@ import re
 import spec_read
 from backlog_section import capability_file
 
-OLD = re.compile(r"^([a-z0-9]+(?:-[a-z0-9]+)*)#r([1-9]\d*)@0\.29$")
 GROUP = r"(?ms)^### \[%s\] [^\n]*\n.*?(?=^### |^## |\Z)"
 
 
@@ -27,18 +24,6 @@ def read(root, capability, blocks=()):
     bare = recodifies(blocks, capability)
     return spec_read.capability(capability_file(root, capability, bare), (*spec_read.MARKERS, "") if bare else
                                 spec_read.MARKERS)
-
-
-def restating(root, ident, blocks=()):
-    """(capability, its group with no requirement that restates the 0.29 id) of `<cap>#r<n>@0.29`, or None when
-    `ident` is no 0.29 id or no such group restates it."""
-    found = OLD.match(ident or "")
-    if not found:
-        return None
-    capability, n = found.group(1), int(found.group(2))
-    cap = read(root, capability, blocks)
-    group = next((g for g in cap.groups if not g.requirements and (capability, n) in g.restates), None)
-    return None if group is None else (capability, group)
 
 
 def filling(cap):

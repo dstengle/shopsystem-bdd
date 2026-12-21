@@ -16,7 +16,7 @@ W, world = A.W, A.world
 GROUPS = ("r80",)
 ATTRIBUTE, VALUES = "priority", ("low", "medium", "high")
 KEPT, ADDED = {"m6": "low", "m7": "high"}, "medium"
-NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
+NOTEBOOK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n### notes model\n\n```model\n"
             "object note\n  attributes: %s: %s\n```" % (ATTRIBUTE, " | ".join(VALUES)))
 

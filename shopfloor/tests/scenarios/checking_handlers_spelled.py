@@ -18,7 +18,7 @@ PACK = "---\nsource: ex.com/prod/up\n---\n# p1\n\n## Glossary\n\n- **binder** (n
 OBJECTS = "object binder\n  attributes: title (text)\n\nobject folder kind of binder\n"
 ENTRIES = ("- **folder** (noun) → object folder. A binder a person keeps notes in.\n"
            "- **title** (attribute) → attribute binder.title. What a binder is called.\n")
-GROUP = ("\n\n### [g10] A note filed while a folder is untitled is archived\n- [r10] While the title of a folder is "
+GROUP = ("\n\n### [r10] A note filed while a folder is untitled is archived\nWhile the title of a folder is "
          "`untitled`, when the person files a note, the notes service shall archive the note.\n")
 
 

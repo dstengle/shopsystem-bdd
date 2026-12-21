@@ -39,6 +39,6 @@ def capability(repo, path, word):
     world.context(repo, path, [LINE], NAME)
     target = repo / "spec" / "capabilities" / ("%s.md" % NAME)
     block = "\n```given\n%s\n```\n" % "\n".join(GIVEN[word])
-    text = target.read_text().replace("- [r1] %s\n" % LINE, "- [r1] %s\n%s" % (LINE, block))
+    text = target.read_text().replace("%s\n" % LINE, "%s\n%s" % (LINE, block))
     target.write_text(text.replace("## Behaviour\n", TERMS + "## Behaviour\n"))
     return NAME

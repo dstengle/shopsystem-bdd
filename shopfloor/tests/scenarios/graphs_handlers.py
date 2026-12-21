@@ -131,7 +131,7 @@ def build(step):
     outcomes(w)
     path = lay.capability(CAPABILITY)
     head = path.read_text().split("## Behaviour")[0]
-    path.write_text(head + "## Behaviour\n\n### [g1] The line of the scenario\n- [r1] %s\n" % text)
+    path.write_text(head + "## Behaviour\n\n### [r1] The line of the scenario\n%s\n" % text)
     w["line"] = text
 
 

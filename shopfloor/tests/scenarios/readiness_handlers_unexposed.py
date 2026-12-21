@@ -14,7 +14,7 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 OPERATION = "notes.pin"
-REQUIREMENTS = ("### notebook\n\n#### [g10] An active note pinned is kept\n- [r10] While a note is `active`, when the "
+REQUIREMENTS = ("### notebook\n\n#### [r10] An active note pinned is kept\nWhile a note is `active`, when the "
                 "person pins the note, the notes service shall keep the note.\n\n### notes model\n\n```model\nservice "
                 "notes\n  operation pin(note)  outcomes: done\n```\n\n- **pin** (verb, action) → operation notes.pin. "
                 "Forms: pins, pinned. Frame: <actor> pins <note>.")

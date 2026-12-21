@@ -22,7 +22,7 @@ parts = F.parts
 GROUPS = {"r506"}
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
 OBJECT = "object item\n  attributes: title (text)\n  lifecycle status: open → closed%s\n"
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.\n\n### notes model\n\n```model\n%s```"
          % (OBJECT % "; closed → open"))
 DRAWN = ('  state "closed" as s1', "  s1 --> s0")      # the item's transition `closed → open`, drawn

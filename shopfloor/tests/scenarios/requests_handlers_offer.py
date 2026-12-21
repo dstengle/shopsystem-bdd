@@ -37,10 +37,10 @@ def line(name, mentions=()):
 
 def capability(name, lines, given=False):
     """A codified-2 capability file of one group holding `lines`, with `## Terms` the term they mention."""
-    reqs = "".join("- [r%d] %s\n" % (k, text) for k, text in enumerate(lines, 1))
+    reqs = "".join("### [r%d] A %s is printed %d\n%s\n\n" % (k, TERM, k, text) for k, text in enumerate(lines, 1))
     block = "\n```given\n%s\n```\n" % GIVEN if given else ""
     return (HEAD % (name, name, name) + "## Terms\n- **%s** (noun): a thing the client keeps. Kind of: thing.\n\n"
-            "## Behaviour\n\n### [g1] A %s is printed\n%s%s\n## Dropped\n" % (TERM, TERM, reqs, block))
+            "## Behaviour\n\n%s%s\n## Dropped\n" % (TERM, reqs, block))
 
 
 @local("GivenK", "given block")

@@ -173,8 +173,8 @@ def then_does(step):
         assert lines and all(words in line for line in lines), (said, words, done.stdout)
     elif step.event == "has" and step.nps[0].startswith("the trigger"):     # b175: r1's line opens a trigger
         lines = [line for path in sorted((step.repo / "spec" / "capabilities").glob("*.md"))
-                 for line in path.read_text().splitlines() if line.startswith("- [r1] ")]
-        assert lines and re.match(r"- \[r1\] (When|If) ", lines[0]), lines
+                 for line in path.read_text().splitlines() if line.startswith(("When ", "If "))]
+        assert lines and re.match(r"(When|If) ", lines[0]), lines
     elif step.event == "write" and step.nps[0].startswith("the rule catalogue"):
         assert done.returncode == 0 and (step.repo / "grammar" / "rules.md").is_file(), (done.stdout, done.stderr)
     elif step.event in ("use", "read", "write"):

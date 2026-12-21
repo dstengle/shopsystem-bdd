@@ -158,7 +158,7 @@ def test_malformed_input_is_reported_with_line_numbers(tmp_path):
                                "- [r2]\n- r3 no brackets\n- [r4] fine.\n### [g1] again\n- [r4] a duplicate.\n")
     assert found == [
         f"{start + 1}: a requirement outside a group",
-        f"{start + 2}: a group heading is not '### [g<n>] <title>'",
+        f"{start + 2}: a requirement's heading is not '### [r<n>] <title>'",
         f"{start + 4}: Restates: 'r3' is not r<n>@0.29 or <capability>#r<n>@0.29",
         f"{start + 4}: Restates: 'x@0.29' is not r<n>@0.29 or <capability>#r<n>@0.29",
         f"{start + 5}: a requirement is not '- [r<n>] <statement>'",

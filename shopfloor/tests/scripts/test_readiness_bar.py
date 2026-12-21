@@ -126,7 +126,7 @@ def test_a_line_with_the_items_term_readies(shaped):
 def test_an_l1_elsewhere_does_not_refuse_on_the_solver(shaped):
     """plan-3 review M4: an L1 between lines of spec/ alone, unstubbed, does not refuse an unrelated item."""
     path = shaped / "spec" / "capabilities" / "work-queue.md"
-    path.write_text(path.read_text().replace("## Not yet", "### [g4] Done\n- [r5] %s\n\n## Not yet" % DONE, 1))
+    path.write_text(path.read_text().replace("## Not yet", "### [r5] Done\n%s\n\n## Not yet" % DONE, 1))
     git(shaped, "commit", "-qam", "an L1 in spec/")
     assert any(f.code == "L1" and "work-queue#r5" in f.ids for f in readiness_bar.spec_solve.run(shaped))
     line(shaped, ABANDON)
@@ -154,10 +154,10 @@ def test_a_group_generate_skips_is_the_reason(shaped, monkeypatch):
     monkeypatch.setattr(steps, "cases", lambda *_a: (_ for _ in ()).throw(steps.TraceError("no step")))
     skipped = {}
     fg.generate(shaped, shaped / "spec" / "capabilities" / "work-queue.md", skipped)
-    assert skipped == {"work-queue#g%d" % n: "no step" for n in (1, 2, 3)}
+    assert skipped == {"work-queue#r%d" % n: "no step" for n in (1, 2, 3, 4)}
     line(shaped, ABANDON)
     reasons, _ = readiness_bar.well_formed(shaped, backlog_items.find(shaped, "b1"))
-    assert reasons == ["work-queue#g4 has no scenario: no step"]
+    assert reasons == ["work-queue#r5 has no scenario: no step"]
 
 
 DOMAIN = pathlib.Path(__file__).resolve().parent / "fixtures" / "domain-model"

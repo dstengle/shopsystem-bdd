@@ -15,7 +15,7 @@ four = sys.modules["shop_world_four"].four
 local = W.local
 TAGS = {"r79", "r80", "r81", "r82", "r83", "r84"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
 NAMES = {"p1": "time", "m1": "object tag", "t1": "the person"}
 LINES = {"p1": "- pack `time`", "m1": "- model line `object tag` in notes",

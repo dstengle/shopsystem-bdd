@@ -66,8 +66,8 @@ The notes put away.
 
 ## Behaviour
 
-### [g1] A note put away is retired
-%s- [r1] %s
+### [r1] A note put away is retired
+%s%s
 """
 ARCHIVES = "When the person archives a note, the notes service shall set the status of the note to `retired`."
 LISTS = "When the person lists the notes, the notes service shall complete the request."
@@ -111,10 +111,10 @@ Notes listed.
 
 ### notebook
 
-serves: [g10 %s]
+serves: [r10 %s]
 
-#### [g10] The notes listed are kept for the job
-- [r10] %s
+#### [r10] The notes listed are kept for the job
+%s
 """
 
 LEDGER = "bounded-context/example.org/fixture/ledger"
@@ -165,9 +165,8 @@ def given_does(step):
 
 
 def serve(path, number, job):
-    """The fixture's group g<number> serves `job`: its number, not its id, so the groups upgrade, which writes this
-    context's group ids as requirement ids, leaves the fixture's (i1776)."""
-    head = next(line for line in path.read_text().splitlines() if line.startswith("### [g%d] " % number))
+    """The fixture's requirement r<number> serves `job`."""
+    head = next(line for line in path.read_text().splitlines() if line.startswith("### [r%d] " % number))
     path.write_text(path.read_text().replace(head + "\n", "%s\nserves: %s\n" % (head, job), 1))
 
 

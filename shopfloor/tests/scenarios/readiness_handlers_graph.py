@@ -15,7 +15,7 @@ from plumbing import layout, plugin_home
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
-CAPABILITY, MEMBER, FENCE = "notebook", "### [g1] A note added is filed\n", "```model\n"
+CAPABILITY, MEMBER, FENCE = "notebook", "### [r1] A note added is filed\n", "```model\n"
 # {requirement id: (the operation its graph is declared of, whether notebook's g1 joins it, the item's line)}
 WORLDS = {
     "r131": ("notes.add", True, ("If the notes service refuses the request to file a note, then the notes service "
@@ -23,7 +23,7 @@ WORLDS = {
     "r132": ("notes.archive", False, ("While a note is `active`, when the person archives the note, "
                                       "the notes service shall complete the request.")),
 }
-GROUP = "%s#g10" % CAPABILITY
+GROUP = "%s#r10" % CAPABILITY
 
 
 def mine(step):
@@ -82,6 +82,6 @@ def given_held(step):
         return False
     if step.subject.startswith("the item ") and step.term in ("holds", "hold"):
         _spec(step, rid)
-        text = "### %s\n\n#### [g10] A note acted on in a graph\n- [r10] %s" % (CAPABILITY, WORLDS[rid][2])
+        text = "### %s\n\n#### [r10] A note acted on in a graph\n%s" % (CAPABILITY, WORLDS[rid][2])
         B.write_item(step, step.names[0], sections={"Requirements": text})
     return None

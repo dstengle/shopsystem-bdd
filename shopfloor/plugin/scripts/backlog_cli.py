@@ -53,14 +53,13 @@ def add_parsers(sub):
     p.add_argument("name")
     p.add_argument("--into", help="the codified capability the line (term, relation row, given block) goes into")
     where = p.add_mutually_exclusive_group()
-    where.add_argument("--group", help="the title of the requirement, or of the group it opens in a capability of groups (default: the item's)")
-    where.add_argument("--in", dest="in_group", help="the item's group g<n> the line joins")
+    where.add_argument("--group", help="the title of the requirement (default: the item's)")
+    where.add_argument("--in", dest="in_group", help="the item's requirement r<n> --relied-on-by names, with no line")
     p.add_argument("text", nargs="?", help="the requirement line, or the line form (JSON) `spec compose` takes")
     p.add_argument("--retires", metavar="CAP#rN", help="the live requirement `<capability>#r<n>` the line replaces: "
                    "its id goes under the block's retired:, the line into that capability or the one --into names; with --universal, the "
                    "live universal condition `universal#U<n>` it replaces; each design-decision whose enforced_by names "
-                   "the requirement is named; `<capability>#r<n>@0.29`, a 0.29 id a group with no requirement "
-                   "restates, takes the line into that group")
+                   "the requirement is named")
     p.add_argument("--retirement-list", metavar="FILE", help="a file of pairs `<capability>#r<n> <line>`, each line "
                    "retiring its live requirement as --retires does, all in one commit; refused whole on an id no "
                    "requirement has")
@@ -231,8 +230,7 @@ def cmd_line(args):
         item, ident, retired = backlog_lines.retire(args.root, args.name, args.retires, args.text, args.into,
                                                     args.group, args.in_group)
         print(backlog_lines.added(item, ident, args.text, retired))
-        if retired is not None:     # a restated 0.29 id is no requirement retired (i1665)
-            _enforcing(args)
+        _enforcing(args)
         return 0
     if (args.into is None) != (piece in ("universal", "upstream")):
         raise backlog_items.Refused("work line: %s %s --into <capability>" % (

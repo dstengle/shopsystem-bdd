@@ -16,7 +16,7 @@ A = next(m for m in list(sys.modules.values())
 W, world = A.W, A.world
 GROUPS = ("r69",)
 MODULE, TARGET, CAPABILITY = "plots", "notes", "notebook"
-NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
+NOTEBOOK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n### imports\n\n"
             "- module `%s` into %s" % (MODULE, TARGET))
 MODEL = ("---\nid: module/example.org/fixture/plots\nkind: module\nimports: []\n---\n\n# Plots\n\n## Purpose\n\n"

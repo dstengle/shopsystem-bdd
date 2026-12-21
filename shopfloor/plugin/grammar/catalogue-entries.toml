@@ -103,11 +103,6 @@ purpose = "A requirement's id belongs to the capability holding it, so the id al
 since = "b123"
 changed = []
 
-[rules.v15g]
-purpose = "Each group has its own stable id, so its generated scenario and its citations point at one group."
-since = "b123"
-changed = []
-
 [rules.v15h]
 purpose = "Each universal condition has its own stable id, so decisions and checks can rest on it unambiguously."
 since = "b123"
@@ -118,28 +113,8 @@ purpose = "Ids are never recycled, so history and citations never confuse a reti
 since = "b123"
 changed = []
 
-[rules.v15j]
-purpose = "A group claims to restate only ids the old spec really had, so migration coverage is not overstated."
-since = "b123"
-changed = []
-
-[rules.v15k]
-purpose = "A group's statements share one situation and trigger, so one scenario can test them all together."
-since = "b123"
-changed = []
-
-[rules.v15l]
-purpose = "A group holds one statement, so each scenario tests exactly one requirement and a failure names it."
-since = "b123"
-changed = []
-
 [rules.v15m]
 purpose = "A group's given block holds only concrete example data; conditions belong in the requirement, where they are checked."
-since = "b123"
-changed = []
-
-[rules.v15n]
-purpose = "No two groups describe the same situation and trigger, so behaviour is stated once and cannot drift apart."
 since = "b123"
 changed = []
 

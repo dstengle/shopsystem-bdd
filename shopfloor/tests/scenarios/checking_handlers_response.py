@@ -60,18 +60,18 @@ module: stock
 """
 
 ASKING = """
-### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 """
 
 HANDLED = """
-### [g12] A reservation completed is kept
-- [r12] When the stock service completes a reservation, the notes service shall keep the reservation.
+### [r12] A reservation completed is kept
+When the stock service completes a reservation, the notes service shall keep the reservation.
 """
 
 REFUSED = """
-### [g11] A reservation refused is kept
-- [r11] If the stock service refuses a reservation, then the notes service shall keep the reservation.
+### [r11] A reservation refused is kept
+If the stock service refuses a reservation, then the notes service shall keep the reservation.
 """
 
 

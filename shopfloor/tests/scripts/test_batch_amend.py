@@ -26,12 +26,12 @@ def test_an_amended_item_is_laid_again_renumbered_and_its_built_lines_kept(start
     assert done.stdout.splitlines()[0] == 'batch-1 b1 "Abandon" amended: applied on batch-1-b1', done.stdout
     assert 'work-queue#r6 -> work-queue#r7' in done.stdout
     item = backlog_items.find(started, "b1")
-    assert "- [r7] %s" % THIRD in item.sections["Requirements"]
+    assert "[r7] Abandon again\n%s" % THIRD in item.sections["Requirements"]
     assert next(t.status for t in batch_plan.find(started, "batch-1").tasks) == "running"
     forked = batch_plan.find(started, "batch-1").forked_from
     assert git(started, "rev-parse", "batch-1").strip() == forked
     task = git(started, "show", "batch-1-b1:%s" % CAP)
-    assert "- [r7] %s" % THIRD in task and "- [r5] " in task and "- [r6] " not in task, task
+    assert "[r7] Abandon again\n%s" % THIRD in task and "### [r5] " in task and "### [r6] " not in task, task
     assert unbuilt(task) == ["r7"], task
     assert "Applied: %s" % forked in git(started, "log", "-1", "--format=%B", "batch-1-b1")
 
@@ -77,6 +77,6 @@ def test_an_amend_puts_back_what_its_task_started_from(started):  # noqa: F811
     assert done.returncode == 0, done.stderr
     task = git(started, "show", "batch-1-b1:%s" % CAP)
     item = backlog_items.find(started, "b1").sections["Requirements"]
-    rid = re.search(r"- \[(r\d+)\] %s" % re.escape(THIRD), item).group(1)
-    assert "- [%s] %s" % (rid, THIRD) in task and task.count("### [g") == git(
-        started, "show", "batch-1:%s" % CAP).count("### [g") + 1, task
+    rid = re.search(r"\[(r\d+)\] .*\n%s" % re.escape(THIRD), item).group(1)
+    assert re.search(r"### \[%s\] .*\n%s" % (rid, re.escape(THIRD)), task) and task.count("### [r") == git(
+        started, "show", "batch-1:%s" % CAP).count("### [r") + 1, task

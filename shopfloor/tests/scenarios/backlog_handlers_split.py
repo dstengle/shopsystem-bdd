@@ -20,9 +20,9 @@ def _ident(name):
 
 
 def _section(lines):
-    """An item's `## Requirements` holding the requirement lines `lines` (names `r<n>`), one group."""
-    return "### %s\n\n#### [g1] What the item asks\n%s" % (CAPABILITY, "\n".join(
-        "- [%s] The line of %s." % (r, r) for r in lines))
+    """An item's `## Requirements` holding the requirement lines `lines` (names `r<n>`)."""
+    return "### %s\n\n%s" % (CAPABILITY, "\n\n".join(
+        "#### [%s] What the item asks of %s\nThe line of %s." % (r, r, r) for r in lines))
 
 
 @four("WhenRuns", "`work retitle`", *BOTH)
@@ -115,4 +115,4 @@ def item_holds_then(step):
     rel = B.item_rel(step.context, item)
     assert rel, (step.text, "no file of the item")
     text = (step.repo / rel).read_text()
-    assert "### %s" % CAPABILITY in text and "- [%s] The line of %s." % (req, req) in text, (step.text, text)
+    assert "### %s" % CAPABILITY in text and "#### [%s] What the item asks of %s\nThe line of %s." % (req, req, req) in text, (step.text, text)

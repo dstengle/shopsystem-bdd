@@ -43,8 +43,8 @@ unbuilt: []
 
 ## Behaviour
 
-### [g1] %(title)s
-%(serves)s- [r1] %(line)s
+### [r1] %(title)s
+%(serves)s%(line)s
 """
 LINES = {"shelf": "When the person lists the notes, the notes service shall complete the request.",
          "drawer": "When the person labels a note with a tag, the notes service shall keep the tag."}
@@ -72,7 +72,7 @@ def build(step):
                                                        repr(str(plugin_home.SCRIPTS))))
     spec = repo / "spec"
     notebook = spec / "capabilities" / "notebook.md"
-    head = "### [g1] A note added is filed\n"
+    head = "### [r1] A note added is filed\n"
     assert head in notebook.read_text(), notebook.read_text()
     notebook.write_text(notebook.read_text().replace(head, head + "serves: %s\n" % JOB))
     for name, serves in (("shelf", "serves: %s\n" % JOB), ("drawer", "")):

@@ -1,8 +1,8 @@
 """drafting's graph line taken out of an item (r141, r142, r143, i1430): in readiness_world's codified spec, the item
 holds a block of work-queue with its own group g4 of one line (`work-queue#r5`), a second group g5 of another, and
-the graph line `graph: [g4 queue.start]` joining g4 to `queue.start`. Of r141, `work line <item> --remove
+the graph line `graph: [r5 queue.start]` joining r5 to `queue.start`. Of r141, `work line <item> --remove
 work-queue#r5` takes the line out, its group and the group's graph line with it; of r142, `work line <item>
---remove-graph work-queue#g4` takes the graph line out alone, the group kept; of r143, the item holds no graph line,
+--remove-graph work-queue#r5` takes the graph line out alone, the group kept; of r143, the item holds no graph line,
 the same command refused: the Thens of the refusal (an error exit, no usage error, the item as it was, nothing
 committed) and the graph line it names. Each a `local` handler that takes a step of those scenarios (`mine`) and
 returns False on any other."""
@@ -13,10 +13,10 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 R = sys.modules["shop_readiness_world"]
 local = W.local
-GRAPH_LINE = "%s#g4" % R.CAPABILITY
+GRAPH_LINE = "%s#r5" % R.CAPABILITY
 LINE = "%s#r5" % R.CAPABILITY
-PAIR = "graph: [g4 queue.start]"
-OTHER = ("\n\n#### [g5] Abandoning an initiative keeps it\n- [r6] When the person runs `work abandon` on an "
+PAIR = "graph: [r5 queue.start]"
+OTHER = ("\n\n#### [r6] Abandoning an initiative keeps it\nWhen the person runs `work abandon` on an "
          "initiative, `work` shall commit the initiative.")
 
 
@@ -31,7 +31,7 @@ def mine(step):
 
 
 def _block(held):
-    """The item's block of work-queue: the graph line when `held`, the group g4 of one line, the group g5."""
+    """The item's block of work-queue: the graph line when `held`, the requirement r5, the requirement r6."""
     text = R.block("Starting an initiative sets it started", R.PASSING) + OTHER
     return text.replace("\n\n", "\n\n%s\n\n" % PAIR, 1) if held else text
 
@@ -48,7 +48,7 @@ def given_named(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def remove(step):
-    """`work line <item> --remove work-queue#r5` (r141) or `--remove-graph work-queue#g4` (r142, r143), on the item
+    """`work line <item> --remove work-queue#r5` (r141) or `--remove-graph work-queue#r5` (r142, r143), on the item
     written with the graph line but of r143."""
     if not mine(step):
         return False
@@ -74,19 +74,19 @@ def _committed(step):
 @local("ThenDoesNot")
 def not_kept(step):
     """the item i1 does not hold the graph line g1, the drafting service does not keep it: the item as committed has
-    no graph line and its group g5 still; of r141 neither the line nor its group g4, of r142 both kept."""
+    no graph line and its requirement r6 still; of r141 not the requirement r5, of r142 it kept."""
     if not mine(step) or "graph line" not in step.text or "r143" in _tags(step):
         return False
     text = _committed(step)
-    assert "graph:" not in text and "[g5]" in text, (step.text, text)
-    assert ("[g4]" in text) == ("r142" in _tags(step)), (step.text, text)
+    assert "graph:" not in text and "[r6]" in text, (step.text, text)
+    assert ("[r5] " in text) == ("r142" in _tags(step)), (step.text, text)
     return None
 
 
 @local("ThenDoes")
 def refused(step):
     """r143: refuses this request (an error exit, no usage error, the item as it was, nothing committed); names the
-    graph line g1, `work-queue#g4`, in what `work` printed."""
+    graph line g1, `work-queue#r5`, in what `work` printed."""
     if not mine(step) or "r143" not in _tags(step):
         return False
     done = step.context["result"]

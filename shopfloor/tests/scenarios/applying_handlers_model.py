@@ -19,10 +19,10 @@ R, W, world, L = A.R, A.W, A.world, A
 OPERATION, CONTRACT = "notes.archive", "spec/adapters/cli.toml"
 MODEL, LABELS, NOTES, SHARED = ("spec/modules/notes.md", "spec/modules/labels.md", "spec/vocabulary/notes.md",
                                 "spec/vocabulary/shared.md")
-NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
+NOTEBOOK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n%s")
 MODELLED = "### notes model\n\n```model\n%s\n```"
-PIN = ("### notebook\n\n#### [g10] An active note pinned is kept\n- [r10] While a note is `active`, when the person pins "
+PIN = ("### notebook\n\n#### [r10] An active note pinned is kept\nWhile a note is `active`, when the person pins "
        "the note, the notes service shall keep the note.\n\n### notes model\n\n```model\nservice notes\n  operation "
        "pin(note)  outcomes: done\n```\n\n- **pin** (verb, action) → operation notes.pin. Forms: pins, pinned. "
        "Frame: <actor> pins <note>.")
@@ -79,9 +79,8 @@ def mine(step):
 
 
 def colliding(text):
-    """The item's block with its first group and requirement ids `g1` and `r1`, which its capability holds already."""
-    text = re.sub(r"(?m)^#### \[g\d+\]", "#### [g1]", text, count=1)
-    return re.sub(r"(?m)^- \[r\d+\]", "- [r1]", text, count=1)
+    """The item's block with its first requirement id `r1`, which its capability holds already."""
+    return re.sub(r"(?m)^#### \[r\d+\]", "#### [r1]", text, count=1)
 
 
 def _tabled(step):

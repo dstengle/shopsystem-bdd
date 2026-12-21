@@ -11,9 +11,8 @@ from pathlib import Path
 
 W = sys.modules["shop_work_queue_world"]
 GROUPS = {"r26"}
-# the fixture's group tag written `@g%d`, which the groups upgrade leaves (i1776)
 FEATURE = ("# generated from spec/capabilities/thing.md by features generate; do not edit\nFeature: thing\n"
-           "  Narrator: a client\n\n  @g%d @r2\n  Scenario: it answers 1\n    Given a thing\n    Then it is so\n" % 1)
+           "  Narrator: a client\n\n  @r2\n  Scenario: it answers 1\n    Given a thing\n    Then it is so\n")
 
 
 def _tiers():

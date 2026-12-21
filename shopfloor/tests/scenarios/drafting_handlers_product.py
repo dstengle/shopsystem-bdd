@@ -2,7 +2,7 @@
 its id (r96, r97, b803), in readiness_world's codified spec. Each a `local` handler that takes a step of r96's or r97's
 scenario (`mine`) and returns False on any other. r96: this product's file kept with its actors no list of texts, the
 job j1 `start-work`; r97: this product's file holding the job `start-work`, the job j1 given by its id
-`job/example.org/start-work`. `work line <item> --serves work-queue#g1 <job>` run, and the Thens of the item as
+`job/example.org/start-work`. `work line <item> --serves work-queue#r1 <job>` run, and the Thens of the item as
 committed, its block of work-queue holding the pair, and, of r96, what `work` printed naming the product file."""
 import re
 import sys
@@ -52,7 +52,7 @@ def _product(step, unformed):
 @local("WhenRuns")
 @local("WhenRequests")
 def dedicate(step):
-    """`work line <item> --serves work-queue#g1 <job>`, the job by its name (r96) or its id (r97)."""
+    """`work line <item> --serves work-queue#r1 <job>`, the job by its name (r96) or its id (r97)."""
     if not mine(step):
         return False
     world = _world(step)
@@ -61,7 +61,7 @@ def dedicate(step):
     _product(step, world.get("unformed", False))
     B.write_item(step, item, status="shaped")
     world["job"] = NAME if world.get("unformed") else IDENT
-    B.run_work(step, "line", B.ident(item), "--serves", "%s#g1" % R.CAPABILITY, world["job"], **R.NO_INPUT)
+    B.run_work(step, "line", B.ident(item), "--serves", "%s#r1" % R.CAPABILITY, world["job"], **R.NO_INPUT)
     return None
 
 
@@ -81,5 +81,5 @@ def then_does(step):
     text = W.git(step.repo, "show", "HEAD:%s" % rel)
     found = re.search(r"(?ms)^### %s\n(.*?)(?=^### |\Z)" % re.escape(R.CAPABILITY), text)
     assert found is not None, (step.text, text)
-    assert "serves: [g1 %s]" % world["job"] in found.group(1).split("\n"), (step.text, found.group(1))
+    assert "serves: [r1 %s]" % world["job"] in found.group(1).split("\n"), (step.text, found.group(1))
     return None

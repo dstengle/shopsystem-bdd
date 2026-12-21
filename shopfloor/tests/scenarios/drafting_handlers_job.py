@@ -1,7 +1,7 @@
 """drafting's requirement group dedicated to a job the product does not hold, and a line drafted for a job (r92,
 r93, b799), in readiness_world's codified spec. Each a `local` handler that takes a step of r92's or r93's scenario
 (`mine`) and returns False on any other. r92: this product kept in its product file holding the job `keep-notes`
-alone, the job j1 `no-such-job`, `work line <item> --serves work-queue#g1 no-such-job` run, and the Thens of the
+alone, the job j1 `no-such-job`, `work line <item> --serves work-queue#r1 no-such-job` run, and the Thens of the
 refusal (no usage error, the item left as it was, nothing committed) and the job it names. r93: no product file, the
 job j1 `start-work`, `work line <item> --into work-queue --serves start-work <line>` run (--serves before the line,
 b839), and the Thens of the item as committed holding the line and of what `work` printed: the requirement's id with
@@ -52,7 +52,7 @@ def _product(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def dedicate(step):
-    """`work line <item> --serves work-queue#g1 no-such-job` (r92), `work line <item> --into work-queue --serves
+    """`work line <item> --serves work-queue#r1 no-such-job` (r92), `work line <item> --into work-queue --serves
     start-work <line>` (r93, --serves before the line, b839); the request re-keyed by the CLI contract."""
     if not mine(step):
         return False
@@ -65,7 +65,7 @@ def dedicate(step):
     world["before"] = path.read_text()
     if world.get("product"):
         world["job"] = OUTSIDE
-        B.run_work(step, "line", B.ident(item), "--serves", "%s#g1" % R.CAPABILITY, OUTSIDE, **R.NO_INPUT)
+        B.run_work(step, "line", B.ident(item), "--serves", "%s#r1" % R.CAPABILITY, OUTSIDE, **R.NO_INPUT)
     else:
         world["job"] = SERVED
         B.run_work(step, "line", B.ident(item), "--into", R.CAPABILITY, "--serves", SERVED, R.PASSING, **R.NO_INPUT)
@@ -73,17 +73,11 @@ def dedicate(step):
 
 
 def _line(step, world):
-    """The item's line of `R.PASSING` as committed: its id and its group's id."""
+    """The item's line of `R.PASSING` as committed: its id, which its `serves:` pair names it by too."""
     text = W.git(step.repo, "show", "HEAD:%s" % step.context["items"][world["item"]])
-    group = rid = None
-    for line in text.split("\n"):
-        found = re.match(r"#### \[(g\d+)\] ", line)
-        group = found.group(1) if found else group
-        if line.startswith("- [r") and line.endswith(R.PASSING):
-            rid = line[3:line.index("]")]
-            break
-    assert rid is not None, (step.text, text)
-    return rid, group
+    found = re.search(r"(?m)^#### \[(r\d+)\] .*\n%s$" % re.escape(R.PASSING), text)
+    assert found is not None, (step.text, text)
+    return found.group(1), found.group(1)
 
 
 @local("ThenDoes")

@@ -48,8 +48,8 @@ def mine(step):
 
 def _groups(lines, names, level, first):
     """The groups of the lines `names`, each its own, its ids numbered from `first` by the line's own number."""
-    return "\n\n".join("%s [g%d] The line %s of the scenario\n- [r%d] %s" % (
-        level, first + int(n[1:]), n, first + int(n[1:]), lines[n]) for n in names)
+    return "\n\n".join("%s [r%d] The line %s of the scenario\n%s" % (
+        level, first + int(n[1:]), n, lines[n]) for n in names)
 
 
 def _world(step, rid):

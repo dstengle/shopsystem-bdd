@@ -3,6 +3,7 @@ g20's scenario (`mine`), first in its key's chain: over batches_world's batch, `
 batches_handlers_more's). The batch's workspace is its branch `batch-<n>`; the Thens read it: a commit on it since
 the batch's base citing the item whose change rebuilt the specification, and the capability file there holding each
 line of the item, as the base now holds it, with every other item's."""
+import re
 import sys
 from pathlib import Path
 
@@ -47,7 +48,7 @@ def has(step):
         for block in backlog_lines.read(item, item.name):
             spec = T.git(step, "show", "%s:spec/capabilities/%s.md" % (branch, block.capability))
             for rid, text in [r for g in block.groups for r in g.requirements]:
-                assert "[%s] %s" % (rid, text) in spec, (step.text, rid, spec[-600:])
+                assert re.search(r"(?m)^### \[%s\] .*\n%s$" % (rid, re.escape(text)), spec), (step.text, rid, spec[-600:])
     else:
         return False
 

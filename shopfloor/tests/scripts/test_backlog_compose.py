@@ -13,7 +13,7 @@ LIVE = "While the status of an item is `idea`, when the person rests, the epics 
 CAPABILITY = ("---\nid: capability/example.org/fixture/ticketing\nkind: capability\ntitle: Ticketing\n"
               "narrator: a person\ngroup: service\nmodule: tickets\nspecifies: service epics\nlanguage: codified-2\n"
               "retired: []\nunbuilt: []\n---\n\n# Ticketing\n\n## Purpose\nA person sees the roadmap.\n\n"
-              "## Behaviour\n\n### [g1] Rested\n- [r1] %s\n" % LIVE)
+              "## Behaviour\n\n### [r1] Rested\n%s\n" % LIVE)
 LINE = "W" + TAIL + "an item."
 
 
@@ -51,21 +51,21 @@ def test_the_item_s_own_model_lines_and_terms_count(repo):
     assert done.gave("done"), done.stderr
     line = "W" + TAIL + "a board."
     assert done.stdout.startswith('b1 "Fix the parser": ticketing#r2 %s\n' % line), done.stdout
-    assert "- [r2] %s\n" % line in item(repo) and "{" not in item(repo)
+    assert "\n%s\n" % line in item(repo) and "#### [r2] " in item(repo) and "{" not in item(repo)
     assert "object board" not in spec_modules.path(repo, "tickets").read_text()
 
 
 def test_a_form_that_retires_a_live_requirement(repo):
     done = work(repo, "line", "b1", "--retires", "ticketing#r1", form())
     assert done.gave("done"), done.stderr
-    assert "- [r2] %s\n" % LINE in item(repo) and "retires: [r2 r1]" in item(repo)
+    assert "\n%s\n" % LINE in item(repo) and "#### [r2] " in item(repo) and "retires: [r2 r1]" in item(repo)
 
 
 def test_a_form_among_the_serves_words(repo):
     """`--serves <job> <form>`: argparse gives the form to --serves, whose cmd takes it as the line."""
     done = work(repo, "line", "b1", "--into", "ticketing", "--serves", "see-the-roadmap", form())
     assert done.gave("done"), done.stderr
-    assert "- [r2] %s\n" % LINE in item(repo) and "{" not in item(repo)
+    assert "\n%s\n" % LINE in item(repo) and "#### [r2] " in item(repo) and "{" not in item(repo)
 
 
 @pytest.mark.parametrize("text, said", [

@@ -20,7 +20,6 @@ W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 GROUPS = {"r106", "r107", "r108", "r109"}
-FIXTURE_GROUP = "@g%d" % 1      # the fixture's own group tag, which the groups upgrade leaves (i1776)
 PARENT = "bounded-context/example.org/fixture/domain-model"
 NAME = "stock-inventory"
 PROVIDER = "bounded-context/example.org/fixture/inventory"
@@ -84,20 +83,20 @@ What the adapter does with inventory's products.
 
 ## Behaviour
 
-### [g1] A product is reserved
-- [r1] When the stock service reserves a %s, the stock service shall keep the %s.
+### [r1] A product is reserved
+When the stock service reserves a %s, the stock service shall keep the %s.
 """
 
 STOCK_FEATURE = """# generated from spec/capabilities/stock.md by features generate; do not edit
 Feature: Stock
   Narrator: the stock service
 
-  {group} @r1
+  @r1
   Scenario: A product is reserved
     Given a %s p1
     When the stock service reserves the %s p1
     Then the stock service keeps the %s p1
-""".replace("{group}", FIXTURE_GROUP)
+"""
 
 LEDGER = """---
 id: capability/example.org/fixture/domain-model/adapter/stock-inventory/ledger
@@ -126,20 +125,20 @@ What the adapter relies on of the stock ledger, in its words, assumed: no publis
 
 ## Behaviour
 
-### [g1] A line decremented is kept
-- [r1] When the stock service decrements a line, the ledger service shall keep the line.
+### [r1] A line decremented is kept
+When the stock service decrements a line, the ledger service shall keep the line.
 """
 
 LEDGER_FEATURE = """# generated from spec/capabilities/ledger.md by features generate; do not edit
 Feature: The stock ledger (assumed)
   Narrator: the ledger service
 
-  {group}%s
+  %s
   Scenario: A line decremented is kept
     Given a line l1
     When the stock service decrements the line l1
     Then the ledger service keeps the line l1
-""".replace("{group}", FIXTURE_GROUP)
+"""
 
 
 def mine(step):

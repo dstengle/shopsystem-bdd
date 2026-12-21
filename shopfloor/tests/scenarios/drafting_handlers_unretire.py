@@ -16,8 +16,8 @@ four = sys.modules["shop_world_four"].four
 local = W.local
 IDENT = "work-queue#r1"
 RETIRING = "### work-queue\n\nretired: [r1]"
-UNRETIRING = "### work-queue\n\n#### [g9] Kept\n- [r9] " + R.PASSING
-OWN = "### work-queue\n\nretired: [r1, r2]\nretires: [r9 r1]\n\n#### [g9] Kept\n- [r9] " + R.PASSING
+UNRETIRING = "### work-queue\n\n#### [r9] Kept\n" + R.PASSING
+OWN = "### work-queue\n\nretired: [r1, r2]\nretires: [r9 r1]\n\n#### [r9] Kept\n" + R.PASSING
 
 
 def mine(step):
@@ -109,7 +109,7 @@ def not_held(step):
     text = _committed(step)
     if re.search(r"\bthe requirement r\d+$", step.text):
         assert not re.search(r"^retires: \[.*\br\d+ r1\b", text, re.MULTILINE), (step.text, text)
-        assert "- [r9] " + R.PASSING in text.split("\n"), (step.text, text)
+        assert R.PASSING in text.split("\n"), (step.text, text)
         return None
     assert not re.search(r"^retired: \[.*\br1\b", text, re.MULTILINE), (step.text, text)
     return None

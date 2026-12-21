@@ -17,12 +17,11 @@ PASSING = ("While an initiative is `started`, when the person runs `work abandon
            "`abandoned`.")
 FAILING = ("While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall frobnicate the "
            "initiative.")
-# Two lines of one group that pass the bar but for the rule v15k (a group's statements differ in trigger or
-# condition, b333): PASSING and one of another While, both in the group `g4`, the id the item's block gives it.
-DIFFERING = PASSING + ("\n- [r6] While an initiative is `proposed`, when the person runs `work abandon` on the "
-                       "initiative, `work` shall set the status of the initiative to `abandoned`.")
-DIFFERING_GROUP = "work-queue#g4"
-DIFFERING_RULE = "v15k"
+# A line that passes the bar but for the rule v15m (b333): PASSING with a given block that states a condition, which is
+# no example data, under `r5`, the id the item's block gives it.
+RULED = PASSING + "\n\n```given\nan initiative i1 that is `proposed`\n```"
+RULED_UNIT = "work-queue#r5"
+RULED_RULE = "v15m"
 # A line that parses there but that `spec logic` has no translation of (a count of other than an object), which
 # the bar's `features generate` does not see: a line of the guarantees capability `review`, which has no scenarios
 # (r41).
@@ -51,8 +50,8 @@ def give_faults(step):
         blocks, first = [], 8 if item == OTHER else 5
         for kind, reqs in kinds.items():
             capability, texts = (CAPABILITY, NO_PARSE) if kind == "parse" else (UNREAD_CAPABILITY, NO_TRANSLATION)
-            lines = ["- [r%d] %s" % (first + k, texts[k]) for k in range(len(reqs))]
-            blocks.append("### %s\n\n#### [g4] Lines of %s\n%s" % (capability, kind, "\n".join(lines)))
+            lines = ["#### [r%d] Line %d of %s\n%s" % (first + k, k + 1, kind, texts[k]) for k in range(len(reqs))]
+            blocks.append("### %s\n\n%s" % (capability, "\n\n".join(lines)))
             for k, req in enumerate(reqs):
                 step.context.setdefault("says", {})[req] = "%s#r%d" % (capability, first + k)
         B().write_item(step, item, status="shaped", sections={"Requirements": "\n\n".join(blocks)})
@@ -76,7 +75,7 @@ PIECES = {
     "--given": ("given block", "the file `notes.md` holds:\n  The first line.\n  The second line.",
                 "an initiative i1 that is `proposed`"),
 }
-INTO = {"--relation": ["--into", "work-queue"], "--given": ["--into", "work-queue", "--given", "g4"]}
+INTO = {"--relation": ["--into", "work-queue"], "--given": ["--into", "work-queue", "--given", "r5"]}
 # `work line --retires`: a live requirement of the fixture's work-queue, an id it does not hold, and the new line.
 LIVE = "work-queue#r1"
 NONEXISTENT = "work-queue#r99"
@@ -126,7 +125,7 @@ def codify(step, old=False):
 
 
 def block(title, text, terms=(), capability=CAPABILITY):
-    return "### %s\n\n%s#### [g4] %s\n- [r5] %s" % (capability, "".join("%s\n\n" % t for t in terms), title, text)
+    return "### %s\n\n%s#### [r5] %s\n%s" % (capability, "".join("%s\n\n" % t for t in terms), title, text)
 
 
 # A universal condition of an item that `spec logic` reads a translation of, in the fixture's spec, and the id the
@@ -207,7 +206,7 @@ TRIGGERS = ("abandon", "sweep", "pause", "hold", "split", "sort")
 
 def batch_group(step, title, k, line):
     """(title, line) of the `k`-th item batches_world gives a line: `line` with the k-th of TRIGGERS for its command, so
-    no two items' lines share a trigger (v15n), and the title with `k` after it when an item before had it, so no two
+    no two items' lines share a trigger, and the title with `k` after it when an item before had it, so no two
     groups generate one scenario (v_s2): a batch's merged specification violates no rule (reviews r36, i1704)."""
     seen = step.context.setdefault("laid_titles", set())
     title = title if title not in seen else "%s %d" % (title, k)
@@ -215,10 +214,11 @@ def batch_group(step, title, k, line):
     return title, line.replace("`work abandon`", "`work %s`" % TRIGGERS[(k - 1) % len(TRIGGERS)])
 
 
-# What the fixture's work-queue#g1 holds that spec check fails, taken out for a batch's world: its second statement
-# (v15l) and its given block (v15m), so a batch's merged specification violates no rule (reviews r36, i1704).
-UNRULED = (("- [r2] While an initiative is `proposed`, when the person runs `work start` on the initiative, `work` shall "
-           "exit successfully.\n"), "\n```given\nan initiative i1 that is `proposed`\n```\n")
+# What the fixture's work-queue#g1 holds that spec check fails, taken out for a batch's world: its given block
+# (v15m), and the requirement r2 that shares it, so a batch's merged specification violates no rule (reviews r36, i1704).
+UNRULED = (("### [r2] `work start` starts a proposed initiative (2)\nWhile an initiative is `proposed`, when the person "
+            "runs `work start` on the initiative, `work` shall exit successfully.\n\n```given\nan initiative i1 that is "
+            "`proposed`\n```\n\n"), "\n```given\nan initiative i1 that is `proposed`\n```\n")
 
 
 def featured(step):

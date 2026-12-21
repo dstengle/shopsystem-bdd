@@ -68,7 +68,8 @@ def test_retires_writes_the_line_and_the_old_id_and_commits(ready_repo):
     assert done.returncode == 0, done.stderr
     assert done.stdout == 'b1 "Fix the parser": work-queue#r5 %s\nb1 "Fix the parser": work-queue#r5 retires ' \
         'work-queue#r1\n' % LINE
-    assert blocks(ready_repo) == [Block("work-queue", [], [Group("g4", "Fix the parser", [("r5", LINE)])], (),
+    assert blocks(ready_repo) == [Block("work-queue", [], [Group("r5", "`work start` starts a proposed initiative", [("r5", LINE)],
+                                                                 ("an initiative i1 that is `proposed`",))], (),
                                         ("r1",), retires=(("r5", "r1"),))]
     assert git(ready_repo, "show", "--name-only", "--format=", "HEAD").split() == [".shop/backlog/b1.md"]
 
@@ -106,15 +107,16 @@ def laid(repo, retired):
     return (repo / CAP).read_text()
 
 
-def test_a_line_laid_out_of_its_group(ready_repo):
+def test_a_line_laid_out_leaves_the_others(ready_repo):
     text = laid(ready_repo, ["work-queue#r1"])
-    assert "- [r1] " not in text and "- [r2] " in text and "retired: [r1]" in text
+    assert "### [r1] " not in text and "### [r2] " in text and "retired: [r1]" in text
 
 
-def test_a_group_s_last_line_takes_its_group_out(ready_repo):
+def test_a_line_laid_out_takes_its_title_and_given_block(ready_repo):
+    """r4's given block goes with it: the one left is that of the line which retires it."""
     text = laid(ready_repo, ["work-queue#r3", "work-queue#r4"])
-    assert "[g2]" not in text and "[g3]" not in text and "```given\nthe file" not in text
-    assert "retired: [g2, r3, g3, r4]" in text
+    assert "### [r3]" not in text and "### [r4]" not in text and text.count("```given\nthe file") == 1
+    assert "retired: [r3, r4]" in text
 
 
 def test_laid_over_a_copy_the_spec_reads_clean(ready_repo, tmp_path):
@@ -122,5 +124,5 @@ def test_laid_over_a_copy_the_spec_reads_clean(ready_repo, tmp_path):
     assert work(ready_repo, "line", "b1", "--retires", "work-queue#r3", LINE).returncode == 0
     backlog_lines.lay(ready_repo, item(ready_repo), tmp_path / "copy")
     cap = spec_read.capability(tmp_path / "copy" / CAP)
-    assert cap.problems == [] and "g2" not in {g.id for g in cap.groups}
-    assert {"g2", "r3"} <= set(cap.retired) and "r5" in {r.id for g in cap.groups for r in g.requirements}
+    assert cap.problems == [] and "r3" not in {g.id for g in cap.groups}
+    assert "r3" in cap.retired and "r5" in {r.id for g in cap.groups for r in g.requirements}

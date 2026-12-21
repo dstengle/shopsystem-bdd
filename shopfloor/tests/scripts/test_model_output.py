@@ -11,7 +11,7 @@ from unittest import mock
 
 import shop_run
 from test_model import HAVE_CLINGO, SCRIPT, ModelTest, cap, feature
-from test_model_spec import DRAFTED, START, CodifiedTest, codified
+from test_model_spec import DRAFTED, START, WQ_FILE, CodifiedTest, codified
 
 
 @unittest.skipUnless(HAVE_CLINGO, "clingo is needed to solve")
@@ -31,7 +31,7 @@ class CheckOutputTest(ModelTest):
                 lines = self.run_model("check", *args).stdout.splitlines()
                 at = lines.index(f"v_s3  a group has no scenario  ({rows})")
                 block = [line for line in lines[at + 1:at + 1 + shown + 1]]
-                self.assertEqual(len([line for line in block if "thing#g" in line]), shown, lines)
+                self.assertEqual(len([line for line in block if "thing#r" in line]), shown, lines)
                 self.assertEqual(block[-1], f"    ... and {more} more", lines)
 
     def test_exit_codes_of_check(self):
@@ -103,7 +103,7 @@ class LanguageCommandsTest(CodifiedTest):
         self.assertTrue(r.stdout.startswith("2: When NoPre (k_agent_Event"), r.stdout)
 
     def test_parse_a_codified_file_parses_its_statements_only(self):
-        path = self.write("spec/capabilities/wq.md", codified("wq", self.start_group()))
+        path = self.write(WQ_FILE, codified("wq", self.start_group()))
         r = self.run_model("parse", "--file", str(path))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         lines = path.read_text().splitlines()
@@ -111,14 +111,14 @@ class LanguageCommandsTest(CodifiedTest):
         self.assertEqual(len(out), 2, out)
         for row in out:
             n, tree = row.split(": ", 1)
-            self.assertTrue(lines[int(n) - 1].startswith("- [r"), (row, lines[int(n) - 1]))
+            self.assertTrue(lines[int(n) - 1].startswith("When "), (row, lines[int(n) - 1]))
             self.assertTrue(tree.startswith("When NoPre (k_agent_Event"), row)
 
     def test_parse_a_codified_file_names_the_line_of_a_refused_statement(self):
-        path = self.write("spec/capabilities/wq.md", codified("wq", self.start_group(f"- [r3] {DRAFTED}")))
+        path = self.write(WQ_FILE, codified("wq", self.start_group("### [r3] Drafted", DRAFTED)))
         r = self.run_model("parse", "--file", str(path))
         self.assertEqual(r.returncode, 1)
-        n = next(i for i, line in enumerate(path.read_text().splitlines(), 1) if line.startswith("- [r3]"))
+        n = next(i for i, line in enumerate(path.read_text().splitlines(), 1) if line == DRAFTED)
         self.assertTrue([line for line in r.stdout.splitlines() if line.startswith(f"{n}: ") and "`drafted`" in line],
                         r.stdout)
 

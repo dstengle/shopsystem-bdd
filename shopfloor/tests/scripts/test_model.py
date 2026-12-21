@@ -2,7 +2,7 @@
 tests/scenarios/test_design_model_check.py. A test here that shares a scenario's subject usually checks what its steps do
 not; test_r5 and test_r20 repeat their scenarios and stay until a later cleanup removes them. ModelTest and the file
 builders here serve test_model_reading.py and test_model_glossary.py too. Every fixture is codified (design model v5):
-the index carries the typed glossary of tests/scripts/fixtures/glossary/, and `cap()` writes one group a requirement."""
+the index carries the typed glossary of tests/scripts/fixtures/glossary/, and `cap()` writes each requirement under its own title."""
 
 import json
 import pathlib
@@ -124,7 +124,7 @@ class CheckTest(ModelTest):
         self.write("spec/capabilities/thing.md", cap("thing", ["- **When** asked, `thing` shall answer."], group="guarantees"))
         r = self.run_model("check")
         self.assertIn("v15a", r.stdout)
-        self.assertIn("a requirement is not '- [r<n>] <statement>'", r.stdout)
+        self.assertIn("a requirement's heading is not '### [r<n>] <title>'", r.stdout)
         self.assertEqual(r.returncode, 1)
 
     def test_r5(self):
@@ -239,12 +239,8 @@ V5 = [   # (facts, code, the rows it gives)
     (TESTED + 'node("g2","requirement-group"). in("g2","c"). generates("g2","s").', "v_s2", [["s"]]),
     (TESTED + 'node("g2","requirement-group"). in("g2","c"). member_of("q","g2").', "v_s4", [["q"]]),
     (TESTED + 'codified("c"). node("q2","requirement"). req_id("q2","c",2).', "v_s4", [["q2"]]),
-    (TESTED + 'node("g2","requirement-group"). in("g2","c").', "v15g", [["g2"]]),
-    (TESTED + 'node("g2","requirement-group"). in("g2","c"). group_id("g2","c",1).', "v15g", [["g"], ["g2"]]),
     (TESTED + 'node("u","universal-condition"). node("u2","universal-condition"). u_id("u2",1).', "v15h", [["u"]]),
     (TESTED + 'retired_group("c",1).', "v15i", [["g"]]),
-    (TESTED + 'restates("g","c#r9@0.29"). restates("g","c#r1@0.29"). restated_id("c#r1@0.29").', "v15j", [["g", "c#r9@0.29"]]),
-    (TESTED + 'node("q2","requirement"). member_of("q2","g"). pre("q","a"). pre("q2","b").', "v15k", [["g"]]),
     (TESTED + 'node("t","term"). term_of("t","x"). typed("x").', "v_t4", [["t"]]),
     (TESTED + 'node("t","term"). term_of("t","x").', "v_t4", []),
     (TESTED + 'value_of("v","k","a"). value_of("v","k","b").', "v_t5", [["v"]]),
@@ -276,7 +272,8 @@ class V5RulesTest(unittest.TestCase):
         r = shop_run.run(SCRIPT, "rules")
         codes = {line.split()[0] for line in r.stdout.splitlines()}
         self.assertFalse(codes & {"v1", "v7b", "v_k1", "v_k2", "v_b2", "v18"}, r.stdout)
-        self.assertTrue({"v18d", "v15g", "v15h", "v15i", "v15j", "v15k", "v_t4", "v_t5",
+        self.assertFalse(codes & {"v15g", "v15j", "v15k", "v15l", "v15n"}, r.stdout)     # a group's own (i1769)
+        self.assertTrue({"v18d", "v15h", "v15i", "v_t4", "v_t5",
                          "v_t6", "v_s4", "v_d4"} <= codes, r.stdout)
         self.assertNotIn("cross-context-request", LP.read_text())
 

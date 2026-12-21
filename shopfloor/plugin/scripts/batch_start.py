@@ -30,6 +30,7 @@ import batch_publishing
 import batch_timings
 import batch_warm
 import decision_successor
+import spec_grouped
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
 from batch_plan import Batch, Task, commit, next_name, refuse_beside
 from plumbing import layout, phases, shop_files
@@ -159,6 +160,7 @@ def _start(root, began):
         if not any(i.status == "ready" for i in backlog_items.items(root)):
             raise Refused("work batch start: no item is ready; shape one by telling the session what you want built "
                           "before opening a batch")
+        spec_grouped.refuse(root, "work batch start")
         batch_publishing.check(root, base)      # a shared store and the issue host's access, before anything (b394)
         with phases.phase(phases.PICK):
             pick = batch_pick.pick(root)

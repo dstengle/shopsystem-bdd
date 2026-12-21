@@ -24,11 +24,11 @@ REL = "spec/decisions/0001-%s.md" % SLUG
 DECISION = ("---\nid: %s\nsummary: \"The queue is worked in order.\"\ndate: 2026-11-20\nstatus: accepted\n"
             "tier: requirement\nenforced_by: [work-queue#r1]\n---\n\n# 0001. The queue is worked in order\n\n"
             "## Decision\n\nA proposed initiative is started by `work start`.\n" % IDENT)
-BLOCK = "### work-queue\n\nretired: [r1]\nretires: [r5 r1]\n\n#### [g4] %s\n- [r5] %s"
+BLOCK = "### work-queue\n\nretired: [r1]\nretires: [r5 r1]\n\n#### [r5] %s\n%s"
 SECOND = ("While an initiative is `proposed`, when the person runs `work abandon` on the initiative, `work` shall set "
           "the status of the initiative to `abandoned`.")      # passes beside R.PASSING (readiness_world's DIFFERING)
-OTHER = "### work-queue\n\nretired: [r3]\nretires: [r6 r3]\n\n#### [g5] %s\n- [r6] %s"     # r177's i2
-SAME = "### work-queue\n\nretired: [r1]\nretires: [r6 r1]\n\n#### [g5] %s\n- [r6] %s"      # reviews r19's i2
+OTHER = "### work-queue\n\nretired: [r3]\nretires: [r6 r3]\n\n#### [r6] %s\n%s"     # r177's i2
+SAME = "### work-queue\n\nretired: [r1]\nretires: [r6 r1]\n\n#### [r6] %s\n%s"      # reviews r19's i2
 TAGS = {"batches": ("r173", "r177"), "reviews": ("r18", "r19")}
 
 

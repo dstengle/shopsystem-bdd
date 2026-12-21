@@ -82,14 +82,12 @@
 #defined member_of/2.             % member_of(Q, G): requirement Q is a statement of group G
 #defined generates/2.             % generates(G, S): scenario S is generated from group G
 #defined restates/2.              % restates(G, Old): G replaces the 0.29 id Old, written <cap>#r<n>@0.29
-#defined restated_id/1.           % restated_id(Old): spec/restated.json has Old
 #defined group_id/3.              % group_id(G, C, N): G is [g<n>] of capability C
 #defined retired_group/2.         % retired_group(C, N): g<n> is in C's retired:
 #defined u_id/2.                  % u_id(U, N): universal condition U is [U<n>]
 #defined codified/1.              % codified(C): C's file is language: codified-1
 #defined uncodified/1.            % uncodified(F): spec file F has no language: codified-1 or codified-2
 #defined logic_only/1.            % logic_only(G): G has no Steps linearisation, so no scenario
-#defined pre/2.                   % pre(Q, Key): Q's trigger and condition trees, normalised (none when ubiquitous)
 #defined parsed/1.  #defined unparsed/2.  #defined ambiguous/1.
 #defined given_unparsed/2.        % given_unparsed(G, Line): a line of G's given block does not parse in Steps
 #defined given_condition/2.       % given_condition(G, Line): a line of G's given block that is not example data
@@ -134,7 +132,7 @@ generated(S)    :- generates(_, S).      has_scenario(G) :- generates(G, _).
 grouped(Q)      :- member_of(Q, _).
 has_any(X)      :- has_req(_, X).        has_any(G)     :- node(G, "requirement-group"), in(G, _).
 group_of(Q, G)  :- member_of(Q, G).      group_of(G, G) :- node(G, "requirement-group").
-has_group_id(G) :- group_id(G, _, _).    has_u_id(U)    :- u_id(U, _).
+has_u_id(U)    :- u_id(U, _).
 has_category(T) :- category(T, _).       has_value_of(V) :- value_of(V, _, _).
 pinned(X, Y)    :- pins(X, Y, _).        using_any(C, D) :- using(C, _, D).
 is_standing(X)  :- node(X, K), standing(K).
@@ -256,11 +254,6 @@ label("v15d", "a requirement id outside its capability").
 % fail v15d: req_id("q","c",1).
 % pass v15d: req_id("q","c",1). member_of("q","g"). in("g","c"). node("g","requirement-group").
 v15d(Q, C)  :- req_id(Q, C, _), not has_req(C, Q).
-label("v15g", "a group has no id, or shares one").
-% fail v15g: node("g","requirement-group").
-% pass v15g: node("g","requirement-group"). group_id("g","c",1).
-v15g(G)     :- node(G, "requirement-group"), not has_group_id(G).
-v15g(G)     :- group_id(G, C, N), group_id(G2, C, N), G != G2.
 label("v15h", "a universal condition has no id, or shares one").
 % fail v15h: node("u","universal-condition").
 % pass v15h: node("u","universal-condition"). u_id("u",1).
@@ -271,27 +264,10 @@ label("v15i", "an id is used again: retired, or added though live").
 % pass v15i: group_id("g","c",2). retired_group("c",1).
 v15i(G)     :- group_id(G, C, N), retired_group(C, N).
 v15i(X)     :- adds(P, X), status(P, S), S = ("drafted"; "awaiting-answer"), group_of(X, G), in(G, C), codified(C).
-label("v15j", "a group restates an id 0.29 did not have").
-% fail v15j: restates("g","c#r9@0.29").
-% pass v15j: restates("g","c#r9@0.29"). restated_id("c#r9@0.29").
-v15j(G, O)  :- restates(G, O), not restated_id(O).
-label("v15k", "the statements of a group differ in trigger or condition").
-% fail v15k: member_of("q1","g"). member_of("q2","g"). pre("q1","a"). pre("q2","b").
-% pass v15k: member_of("q1","g"). member_of("q2","g"). pre("q1","a"). pre("q2","a").
-v15k(G)     :- member_of(Q1, G), member_of(Q2, G), pre(Q1, K1), pre(Q2, K2), K1 != K2.
-label("v15l", "a group has more than one statement").
-% fail v15l: node("g","requirement-group"). member_of("q1","g"). member_of("q2","g").
-% pass v15l: node("g","requirement-group"). member_of("q1","g").
-v15l(G)     :- node(G, "requirement-group"), member_of(Q1, G), member_of(Q2, G), Q1 < Q2.
 label("v15m", "a given line is not example data").
 % fail v15m: given_condition("g","a work-item that is drafted").
 % pass v15m: group_id("g","c",1).
 v15m(G, L)  :- given_condition(G, L).
-label("v15n", "two groups of a capability share features, condition and trigger").
-% fail v15n: group_id("g1","c",1). group_id("g2","c",2). member_of("q1","g1"). member_of("q2","g2"). pre("q1","k"). pre("q2","k").
-% pass v15n: group_id("g1","c",1). group_id("g2","c",2). member_of("q1","g1"). member_of("q2","g2"). pre("q1","k"). pre("q2","k2").
-v15n(G1, G2) :- unit_of(G1, C), unit_of(G2, C), member_of(Q1, G1), member_of(Q2, G2), pre(Q1, K),
-                pre(Q2, K), G1 < G2.
 
 % scenarios: one per group, generated (C4, C6, C28)
 label("v_s1", "a scenario names no group, no requirement without a group and no derived requirement").
@@ -807,8 +783,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v2/2.  #show v3/2.  #show v4/2.  #show v5/2.  #show v6/2.  #show v6b/1. #show v7/1.  #show v7c/2.
 #show v10a/2. #show v10b/1. #show v10c/1. #show v11/1. #show v12a/1. #show v12b/1. #show v13/1.
 #show v15a/1. #show v15b/2. #show v15c/1. #show v15d/2.
-#show v15g/1. #show v15h/1. #show v15i/1. #show v15j/2. #show v15k/1.
-#show v15l/1. #show v15m/2. #show v15n/2.
+#show v15h/1. #show v15i/1. #show v15m/2.
 #show v_s1/1. #show v_s2/1. #show v_s3/1. #show v_s4/1.
 #show v_d2/1. #show v_d4/2.
 #show v_d6/1. #show v_d7/1. #show v_d8/2. #show v_d9/2. #show v_d10/2.

@@ -50,9 +50,9 @@ What the notes service needs of the stock it reaches.
 
 ## Behaviour
 """
-CORE = ("### notebook\n\n#### [g1] A person who starts has a note reserved\n- [r1] When the person starts, the notes "
+CORE = ("### notebook\n\n#### [r1] A person who starts has a note reserved\nWhen the person starts, the notes "
         "service shall reserve a note with the quantity `2`.")
-PORT = ("### stock-port\n\n#### [g1] A note reserved is reserved\n- [r1] When the notes service reserves a note, the "
+PORT = ("### stock-port\n\n#### [r1] A note reserved is reserved\nWhen the notes service reserves a note, the "
         "stock service shall complete the request.")
 RELIED = "Relied on by: notebook#r1"
 

@@ -74,7 +74,7 @@ def write(step, declared, members):
     model.write_text(text.replace(FENCE, FENCE + "".join("graph %s\n" % op for op in declared) + "\n", 1))
     if members:
         path = lay.capability(G.CAPABILITY)
-        heading = "### [g1] The line of the scenario\n"
+        heading = "### [r1] The line of the scenario\n"
         path.write_text(path.read_text().replace(heading, heading + "".join("graph: %s\n" % op for op in members)))
 
 
