@@ -3,7 +3,14 @@
 
 def faults(surface, model):
     """Each fault of the surface, a line each; none when it passes."""
-    return _absent(surface, model) + _unsaid(surface, model)
+    return _absent(surface, model) + _unsaid(surface, model) + _unreasoned(surface)
+
+
+def _unreasoned(surface):
+    """Each state said not to apply with no reason."""
+    return ["the surface state `%s`%s is said not to apply with no reason"
+            % (state.kind, " of the operation `%s`" % state.concerns if state.concerns else "")
+            for state in surface.states if not state.applies and not state.reason]
 
 
 def _unsaid(surface, model):
