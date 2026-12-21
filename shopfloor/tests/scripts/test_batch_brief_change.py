@@ -129,8 +129,8 @@ def test_a_merges_resolution_is_written_the_same_way(shop, tmp_path, monkeypatch
     git(ctx, "merge", "-q", "--no-ff", "--no-commit", "side")
     put(held["feature"], "settled feature\nkept\n")
     merge = commit(ctx, "the merge")
-    monkeypatch.setattr(batch_base_merge, "merges", lambda *a: [(merge, "the merge")])
-    monkeypatch.setattr(batch_base_merge.batch_findings, "open_findings", lambda *a: [])
+    monkeypatch.setattr(batch_base_merge, "merges", lambda *_: [(merge, "the merge")])
+    monkeypatch.setattr(batch_base_merge.batch_findings, "open_findings", lambda *_: [])
     batch = type("Batch", (), {"name": "batch-1", "base": "main", "branch": "batch-1"})
     batch_base_merge.section(ctx, ctx, batch, merge, tmp_path / "review")
     said = (tmp_path / "review" / "commits" / ("%s.merge.patch" % merge[:12])).read_text()
@@ -158,6 +158,6 @@ def test_the_briefs_runs_hold_the_check_of_a_changed_generated_file(shop, monkey
     put(held["page"], "new page\n")
     commit(ctx, "the page")
     monkeypatch.setattr(batch_brief, "base_runs", lambda root, batch, commands: dict.fromkeys(commands, 0))
-    monkeypatch.setattr(batch_brief, "_all", lambda commands, *a: {})
+    monkeypatch.setattr(batch_brief, "_all", lambda commands, *_: {})
     commands = batch_brief.runs(ctx, ctx, type("Batch", (), {"name": "batch-1", "forked_from": base}))[0]
     assert commands[-1].endswith("shop spec show work --check") and len(commands) == 5
