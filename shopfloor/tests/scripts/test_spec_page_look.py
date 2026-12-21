@@ -110,7 +110,7 @@ def test_a_list_left_plain_holds_no_link_in_running_text(served):
     menus = [held for page in pages for held in re.findall(r"<nav\b[^>]*>(.*?)</nav>", page, re.DOTALL)]
     assert menus
     writer = SimpleNamespace(link=lambda name, _: '<a href="/%s">%s</a>' % (name, name), shop=SimpleNamespace(
-        code=SimpleNamespace(changed=lambda _: ["scripts/a.py", "scripts/b.py"])))
+        code=SimpleNamespace(changed=lambda _: ["a.py", "b.py"])))
     files = spec_page_code.changed(writer, [SimpleNamespace(name="i1")], "its")
     entries = re.findall(r"<li>(.*?)</li>", files, re.DOTALL)
     assert '<section class="files">' in files and len(entries) == 2
