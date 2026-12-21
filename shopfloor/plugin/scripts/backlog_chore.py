@@ -177,10 +177,11 @@ def said(item, tree=None):
 
 
 def touched(root, since, branch, item_name):
-    """The paths each commit on `branch` after `since` that cites the item `item_name` touches, merges left out,
-    relative to the context folder `root` (one outside it with `..`, b1063)."""
+    """The paths each commit on `branch` after `since` that cites the item `item_name` touches, merges left out and the
+    features a finish wrote again (b893), relative to the context folder `root` (one outside it with `..`, b1063)."""
+    from batch_commits import NOT_REWRITTEN
     from plumbing import shop_files
-    out = shop_files.git(root, "log", "--no-merges", "--format=%x1e%(trailers:key=Item,valueonly,separator=%x2c)%x00",
+    out = shop_files.git(root, "log", "--no-merges", *NOT_REWRITTEN, "--format=%x1e%(trailers:key=Item,valueonly,separator=%x2c)%x00",
                          "--name-only", "%s..%s" % (since, branch))
     prefix = shop_files.git(root, "rev-parse", "--show-prefix").strip()     # git's paths are its top level's
     paths = []
