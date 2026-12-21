@@ -146,9 +146,11 @@ def _request(walk, part, atom, n):
 
 
 def _params(body, e):
-    """[(parameter, value or None)] of request e's `param` and `noparam` atoms in `body`, in name order."""
-    return sorted((a.args[1], a.args[2] if a.pred == "param" else None) for a in body
-                  if getattr(a, "pred", None) in ("param", "noparam") and a.args[0] == e)
+    """[(parameter, value or None)] of request e's `param` and `noparam` atoms in `body`, in name order; of one
+    parameter's, the listed values in their own order and the referents in the order the line gives them (i1793)."""
+    found = [(a.args[1], a.args[2] if a.pred == "param" else None) for a in body
+             if getattr(a, "pred", None) in ("param", "noparam") and a.args[0] == e]
+    return sorted(found, key=lambda pv: (pv[0], pv[1] if isinstance(pv[1], str) else ""))
 
 
 def keyed(walk, atom, params):

@@ -117,6 +117,12 @@ def test_no_implementer_prompt_resumes_the_batch_to_find_its_worktree():
         assert "`git worktree list`, run from /ctx, prints" in said, (operation, because)
 
 
+def test_a_correction_names_the_one_call_that_reads_its_finding_whole():
+    """i1792: the finding, its text and the lines at its place in one call, in place of a search of the record."""
+    said = filled("implementers.correct", {"review finding": "f3"})
+    assert "`python3 /s/shop work --root /ctx batch read-findings batch-7 --finding f3`" in said
+
+
 def test_a_correction_says_how_a_lost_worktree_is_made_again():
     """i1491: a correction whose worktree is not listed makes it again at its folder, on its item's branch."""
     said = filled("implementers.correct", {"review finding": "f3"})

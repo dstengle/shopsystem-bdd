@@ -3734,7 +3734,7 @@ shall [x10: service the batches service (constant)]
     of(x5, x3)
     in(x4, x5)
     touch(subject: x4, object: x6)
-    read#2(subject: x7, object: x6)
+    read#3(subject: x7, object: x6)
     of(x8, x1)
     succeed(subject: x8, in: x5)
   when [x9: session]
@@ -3761,7 +3761,7 @@ shall [x9: service the batches service (constant), x10: request "the request the
     of(x5, x3)
     in(x4, x5)
     touch(subject: x4, object: x6)
-    read#2(subject: x7, object: x6)
+    read#3(subject: x7, object: x6)
     break#2(subject: x7)
   if [x8: session]
     request(e1, batches.finish, subject: x8, object: x3)
@@ -3786,7 +3786,7 @@ shall [x8: service the batches service (constant), x10: agent the driver (consta
     of(x5, x1)
     in(x4, x5)
     touch(subject: x4, object: x6)
-    read#2(subject: x7, object: x6)
+    read#3(subject: x7, object: x6)
     break#2(subject: x7)
   if [x9: request]
     request(x9, batches.finish, object: x1)
@@ -4485,7 +4485,7 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     status(x3) = `running`
     of(x4, x2)
     touch(subject: x4, object: x5)
-    read#2(subject: x6, object: x5)
+    read#3(subject: x6, object: x5)
     break#2(subject: x6)
   if [x7: session]
     request(e1, batches.finish, subject: x7, object: x3)
@@ -4511,7 +4511,7 @@ shall [x9: service the batches service (constant), x10: request "the request the
     not
       in(x6, x3)
     touch(subject: x4, object: x6)
-    read#2(subject: x7, object: x6)
+    read#3(subject: x7, object: x6)
     break#2(subject: x7)
   if [x8: session]
     request(e1, batches.finish, subject: x8, object: x1)
@@ -4576,7 +4576,7 @@ shall [x14: service the batches service (constant), x15: request "the request th
     of(x9, x3)
     in(x11, x10)
     in(x10, x9)
-    read#2(subject: x12, object: x6)
+    read#3(subject: x12, object: x6)
     break#2(subject: x12)
   if [x13: session]
     request(e1, batches.finish, subject: x13, object: x3)

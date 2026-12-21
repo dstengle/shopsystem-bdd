@@ -25,6 +25,7 @@ object review finding kind of text
   lifecycle status: open → corrected; corrected → fixed; open → fixed
   relations: holds → title (many)
   relations: has → place (one, optional)
+  relations: has → finding text (one)
 
 object workspace
   relations: holds → file | repository | kept change | requirement (many); has → workspace name | shared workspace (many)
@@ -113,6 +114,7 @@ service reviews
   operation conclude(review, batch)  outcomes: done | refused: reply outside the findings form
   operation mend(review, slip) by the driver  outcomes: done → the review | failed
   operation read(reply)  outcomes: returned → every review finding | refused: reply outside the findings form
+  operation read findings(batch, review finding)  outcomes: returned → every review finding | refused: review finding outside the batch
 
 object capability form kind of artifact
 
@@ -341,6 +343,7 @@ object audit check kind of text
 object slip kind of text
 
 object place kind of text
+  relations: has → excerpt (one, optional)
 
 object merge date kind of text
 
@@ -353,4 +356,8 @@ object conversation handoff kind of text
 object conversation answer kind of text
 
 graph shop.converse
+
+object finding text kind of text
+
+object excerpt kind of text
 ```

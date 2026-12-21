@@ -344,6 +344,7 @@ stateDiagram-v2
 | error |  |
 | event | An element of the domain model that an operation raises, declared by a line that opens with `event`. |
 | examples row | One row of values of an Examples table of a scenario outline. |
+| excerpt | The line of a file a place names with a few lines on each side of it, as the branch of the batch holds the file. |
 | exit node | A graph node of a graph compiled for the operation of a graph declaration, for one operation outcome of that operation, where the graph ends with that outcome. |
 | external dependency | A library package or a third-party provider that a bounded context reaches through an adapter, so that it can be switched (decision 0220). |
 | externally-managed | An interpreter that pip refuses to install into, as PEP 668 marks it. |
@@ -356,6 +357,7 @@ stateDiagram-v2
 | field | One field of a comment, `<field> <n>: <text>`, of the part of one side: `line` or `answer` of the asker's, `question`, `outcome`, `counter`, `reason`, `into` or `resolution` of the upstream's. |
 | file form | One kind of file a bounded context keeps, with its path and the command that writes it. |
 | finding | What ruff, vulture or import-linter reports of the code, not a review finding, which a review raises of a batch's change. |
+| finding text | What a review finding says after its title, its item and its place. |
 | findings file | The file `findings.md` in a review folder where the reviewer's reply is saved, which `work batch reviewed` reads. |
 | finish task |  |
 | first mention | The place in a message where the id of an item stands for the first time in that message. |

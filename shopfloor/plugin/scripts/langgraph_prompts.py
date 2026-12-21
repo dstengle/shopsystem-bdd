@@ -110,8 +110,9 @@ PROMPTS = {
         "with `Item: {item}`."),
     "correct": (
         "A review of {batch}'s pull request left finding {finding} open on item {item}{about}. Its full text is in the "
-        "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). Fix only what the finding says, red "
-        "first where a test can show it, on item {item}'s task branch in its worktree (`git worktree list`, "
+        "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). One call reads it whole, "
+        "with the lines at its place on the batch's branch: `{shop} work --root {root} batch read-findings {batch} "
+        "--finding {finding}`. Fix only what the finding says, red first where a test can show it, on item {item}'s task branch in its worktree (`git worktree list`, "
         "run from {root}, prints it). When it is not listed, or is listed as prunable, its folder is lost and its "
         "branch {batch}-{item} still holds its commits: make it again from {root} with `git worktree prune`, then "
         "`git worktree add <its folder> {batch}-{item}`, its folder {batch}-t<k> beside the batch's other worktrees "

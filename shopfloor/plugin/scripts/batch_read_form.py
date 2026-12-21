@@ -206,6 +206,17 @@ def _reviews(root, batch, kept, things):
                 things.relate("review finding", f.fid, "cites", None, f.item)
 
 
+def review_findings(root, batch):
+    """Every review finding of the batch's reviews in the read object form, each with its place (`- where:`) and its
+    finding text beside, which `work batch status` leaves out (review-guarantees r25, r29, i1792)."""
+    things = Things()
+    things.add("batch", batch.name, status=batch.status)
+    _reviews(root, batch, {}, things)
+    held = {f.fid: f for review in batch_findings.reviews(root, batch.name) for f in review.findings}
+    return [dict(o, **{"place": held[o["id"]].where, "finding text": held[o["id"]].body})
+            for o in things.of("review finding")]
+
+
 def _spent(root, batch, things):
     """A building batch's spend so far (batch_spend, r462): each task's agent time, `t<k>-agent-time`, and the batch's
     cost, `batch-<n>-cost`."""

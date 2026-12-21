@@ -27,6 +27,7 @@ import batch_command
 import batch_findings
 import batch_fix
 import batch_plan
+import decision_read
 import delivery_settings
 import outcome_read
 from batch_git import (
@@ -41,7 +42,7 @@ from batch_git import (
     tree_for,
     tree_path,
 )
-from plumbing import layout, shop_files
+from plumbing import layout
 from plumbing.shop_files import Refused
 
 COMMAND = "work batch brief"
@@ -56,13 +57,9 @@ TAIL = 40
 
 def judgement(root):
     """(rel, summary) of each `spec/decisions/*.md` in force whose frontmatter has `tier: judgement` (D6): its
-    `status:` `accepted`, a superseded or rejected one left out (review-guarantees r11, r12, b597)."""
-    found = []
-    for path in sorted(layout.located(root).decisions.glob("*.md")):
-        data, _ = shop_files.frontmatter(shop_files.read(path, root))
-        if data.get("tier") == "judgement" and data.get("status") == "accepted":
-            found.append((path.relative_to(root).as_posix(), str(data.get("summary") or "").strip()))
-    return found
+    `status:` `accepted`, a superseded or rejected one left out (review-guarantees r11, r12, b597), as `shop spec
+    list decisions` reads them (decision_read, i1782)."""
+    return [(one.rel, one.summary) for one in decision_read.judgement(root)]
 
 
 def commits(root, rng, patches=None, first_parent=False):
