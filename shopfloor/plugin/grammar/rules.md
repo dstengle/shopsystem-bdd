@@ -1632,9 +1632,9 @@ a catalogue entry mentions no item and no release: no Since: or Changed: names a
 
 ## v_c4
 
-a catalogue entry mentions an item that is not delivered
+a catalogue entry mentions an item that is neither delivered nor in a batch
 
-- Purpose: A catalogue entry credits only delivered work, so the catalogue never describes behaviour that has not shipped.
+- Purpose: A catalogue entry credits only work that is delivered or in the batch that brings the entry, so the catalogue never describes behaviour that does not ship with it.
 - Since: b370
 - Severity: error
 - Implemented in: `scripts/model.lp`
@@ -1650,7 +1650,7 @@ a catalogue entry mentions an item that is not delivered
 
   ```prolog
   entry_item("grammar/rules.md#v2","item/x/b1").
-  item_status("item/x/b1","delivered").
+  item_status("item/x/b1","in-batch").
   ```
 
 ## v_m2

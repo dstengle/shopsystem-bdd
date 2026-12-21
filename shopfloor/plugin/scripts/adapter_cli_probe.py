@@ -33,8 +33,8 @@ def commands(parser, words=()):
 
 
 def options(parser):
-    """The option strings of a parser, -h and --help aside."""
-    return sorted({o for a in parser._actions for o in a.option_strings if o not in ("-h", "--help")})
+    """The option strings of a parser, -h and --help among them: a contract may name them (i1817)."""
+    return sorted({o for a in parser._actions for o in a.option_strings})
 
 
 def parser_of(path):

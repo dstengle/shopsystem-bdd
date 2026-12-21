@@ -86,6 +86,11 @@ been renamed or retired since.
 - `shop work batch start` takes no second item of an epic while a ready item of another epic, or of no epic, that
   passes and fits is left, so the tasks of a batch change different files more often; then it takes the items it passed
   over, in rank order, so a batch is never smaller for it.
+- `shop spec check` lets a catalogue entry name an item that is in a batch, not only a delivered one (`v_c4`), so the
+  item that adds a rule or a construct can be finished with its entry naming it (i1816).
+- `shop spec check` takes `--help` and `-h` as options an adapter contract may name for a command, and still asks for
+  them of no contract that does not (i1817).
+- `shop work batch start` opens sooner: it reads the check `shop work ready` already made of each item while neither the item nor the specification has changed, and checks the items it picks together once in place of one after another; a go-ahead given, or an item readied that has one, starts that check in the background (i1814).
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 

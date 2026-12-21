@@ -1,5 +1,7 @@
 """The commands that change an item of the backlog (capability backlog), each one commit of that item's file, with a
 message naming the item by its label (workflow simplification plan 2, D3, D5)."""
+from pathlib import Path
+
 from backlog_items import (
     PROVENANCES,
     RATINGS,
@@ -192,7 +194,11 @@ def ready(root, name):
     def again(fresh):
         if fresh.sections.get("Requirements") != checked:
             check(fresh)
-    return move(root, name, "work ready", again), warnings
+    item = move(root, name, "work ready", again)
+    if item.go_ahead == "granted":      # what the next pick checks, as a go-ahead given after it starts it (i1814)
+        import batch_warm
+        batch_warm.start(Path(root).resolve())      # detached, never waited on
+    return item, warnings
 
 
 CLOSED = ("delivered", "refused", "withdrawn")

@@ -4,7 +4,10 @@ state of `spec/` computes alike. Kept under `${XDG_CACHE_HOME:-~/.cache}/shopsys
 everything it reads (`key`): each file of the copy's `spec/` and `grammar/` (its construct catalogue, b444) by its path
 and bytes, the plugin's scripts, grammar and packs, the RGL's release and path, GF's binary, `$SHOPSYSTEM_GF_RGL_SRC`,
 and pgf's and clingo's versions. The copy's own path is written as a placeholder, so a result is the same for every
-copy of one `spec/`. A result that cannot be written or read is computed again, never an error."""
+copy of one `spec/`. A result that cannot be written or read is computed again, never an error. One process computes a
+result while any other that wants it waits, then reads it (`locked`, i1814), the lock's file taken away after it."""
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
@@ -96,11 +99,42 @@ def put(copy, digest, lexicon, violations):
             Path(tmp).unlink(missing_ok=True)
 
 
+def _taken(path):
+    """The lock file at `path` opened and held: opened again when the one that held it before took the file away."""
+    while True:
+        handle = open(path, "w")        # noqa: SIM115  held open for as long as the lock is
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        with contextlib.suppress(FileNotFoundError):
+            if os.path.samestat(os.fstat(handle.fileno()), os.stat(path)):
+                return handle
+        handle.close()
+
+
+@contextlib.contextmanager
+def locked(base, digest):
+    """The block run by one process at a time for the `digest` of the folder `base`, its lock file removed after it;
+    run unlocked where the file cannot be made."""
+    path, handle = base / (".lock-%s" % digest), None
+    with contextlib.suppress(OSError):
+        base.mkdir(parents=True, exist_ok=True)
+        handle = _taken(path)
+    try:
+        yield
+    finally:
+        if handle is not None:
+            with contextlib.suppress(OSError):
+                path.unlink()
+            handle.close()
+
+
 def before(copy, compute):
     """(lexicon problems, violations) of the copy as it stands: kept, else `compute()` and kept."""
     digest = key(copy)
     found = get(copy, digest)
     if found is None:
-        found = compute()
-        put(copy, digest, *found)
+        with locked(_base(), digest):
+            found = get(copy, digest)       # kept by the process waited for
+            if found is None:
+                found = compute()
+                put(copy, digest, *found)
     return found

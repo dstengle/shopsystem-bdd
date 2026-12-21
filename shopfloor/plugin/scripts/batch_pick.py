@@ -3,6 +3,10 @@ in rank order, up to `batch_size` of `.shop/delivery.toml` (default 4), each che
 alone and then laid over the items picked before it, its ids renumbered past its capability's, theirs and those of
 each batch `awaiting-merge` (i1737); the first item taken, laid over no item, checked once (b588).
 
+The items the limits allow are taken first and checked each alone, then all laid together once (i1814): when every check
+passes they are the pick. When one does not, the pick goes over the items one by one, as below, so what is left out or
+returned, and why, is what that walk finds. Both are one walk (`_walked`), which `planned` gives batch_ahead too.
+
 An item is blocked unless each item it depends on is `delivered` or picked earlier in this pick; the pick goes over
 the table again until a pass picks nothing more, so a dependency ranked lower is still picked first. An item that no
 longer passes alone goes back to `shaped`, its reasons under `## Notes`; one that passes alone but not laid with the
@@ -33,6 +37,7 @@ import epic
 import readiness_bar
 from batch_git import delivery
 from epic_roadmap import by_rank
+from plumbing.shop_refused import Refused
 
 SIZE = 4
 Pick = namedtuple("Pick", "picked returned left_out renumbered superseded unrun over", defaults=({}, (), (), ()))
@@ -105,25 +110,43 @@ def _waiting(root, items):
     return taken
 
 
-def _alone(root, item, waiting):
-    """(the bar's reasons for the item alone, the copy checked, its renumbered pairs, the ids taken with its own): its
+def _bar(root):
+    """The readiness bar's reasons of an item, over `others` or, `whole`, with them as one; an item alone checked once."""
+    alone = {}
+
+    def reasons(item, *laid):
+        if laid:
+            return readiness_bar.check(root, item, *laid)[0]
+        if item.name not in alone:
+            alone[item.name] = readiness_bar.check(root, item)[0]
+        return alone[item.name]
+    return reasons
+
+
+def _passing(*_):
+    """A bar that every item passes."""
+    return []
+
+
+def _alone(root, item, waiting, bar):
+    """(`bar`'s reasons for the item alone, the copy checked, its renumbered pairs, the ids taken with its own): its
     ids moved past the spec's and those `waiting` for a merge only (a copy is checked, so an item whose ids a
     delivered batch took is not returned for them). With nothing picked before it, this is the check laid over the
     picked too, and the pick takes the copy (b588)."""
     alone, taken = copy.deepcopy(item), copy.deepcopy(waiting)
     pairs = backlog_lines.renumber(root, alone, taken)
-    return readiness_bar.check(root, alone)[0], alone, pairs, taken
+    return bar(alone), alone, pairs, taken
 
 
 class _State:
     """What a pick has taken so far: the items picked (renumbered), the ids they and the batches awaiting their merge
-    (`waiting`, of `everything`, the backlog's items) took, their estimates' sum, and the items it returned, left out
-    and renumbered."""
+    (`waiting`, of `everything`, the backlog's items) took, their estimates' sum, the items it returned, left out
+    and renumbered, and each picked item as it was checked `alone`."""
 
     def __init__(self, root, everything, picked=()):
         self.waiting = _waiting(root, everything)
         self.picked, self.taken, self.spent = [], copy.deepcopy(self.waiting), 0
-        self.returned, self.left_out, self.renumbered, self.over = [], [], {}, []
+        self.returned, self.left_out, self.renumbered, self.over, self.alone = [], [], {}, [], []
         for item in picked:         # ids already apart: renumbered again, they keep them and fill `taken`
             backlog_lines.renumber(root, copy.deepcopy(item), self.taken)
             self.picked.append(item)
@@ -133,13 +156,14 @@ class _State:
         return Pick(picked, self.returned, self.left_out, self.renumbered, over=tuple(self.over))
 
 
-def _tried(root, item, state, review_limit, first):
-    """The item picked into `state`, left out or returned. `first`: whether the pick took nothing before it."""
+def _tried(root, item, state, review_limit, first, bar):
+    """The item picked into `state`, left out or returned, by the reasons `bar` gives. `first`: whether the pick took
+    nothing before it."""
     if batch_estimate.exceeds(state.spent, item, 0 if first else 1, review_limit):   # before the bar (b640)
         state.left_out.append((item, [batch_estimate.reason(state.spent, item, review_limit)]))
         state.over.append(item.name)
         return
-    reasons, alone, alone_pairs, alone_taken = _alone(root, item, state.waiting)
+    reasons, alone, alone_pairs, alone_taken = _alone(root, item, state.waiting, bar)
     if reasons:
         backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
         state.returned.append((item, reasons))
@@ -147,7 +171,7 @@ def _tried(root, item, state, review_limit, first):
     if not first:
         trial, trial_taken = copy.deepcopy(item), copy.deepcopy(state.taken)
         pairs = backlog_lines.renumber(root, trial, trial_taken)
-        reasons = readiness_bar.check(root, trial, state.picked)[0]
+        reasons = bar(trial, state.picked)
     else:           # laid over no item: the check alone, done once (b588)
         trial, trial_taken, pairs = alone, alone_taken, alone_pairs
     if reasons:
@@ -159,7 +183,46 @@ def _tried(root, item, state, review_limit, first):
             "%s -> %s" % pair for pair in pairs))
     state.taken = trial_taken
     state.picked.append(trial)
+    state.alone.append(alone)
     state.spent += batch_estimate.estimate(trial)
+
+
+def _table(root):
+    """(the backlog's items, the ready ones with a go-ahead in rank order, (item, reasons) of each held for want of
+    one, before the limit and the bar (i1632))."""
+    everything = backlog_items.items(root)
+    ready = by_epic(root, next((its for state, its in backlog_view.ordered(everything) if state == "ready"), []))
+    return (everything, *batch_go_ahead.split(root, ready))
+
+
+def _walked(root, table, size, bar):
+    """The `_State` once the pick went over the ready items of `table` up to `size`, each judged by `bar`."""
+    everything, ready, held = table
+    state, review_limit = _State(root, everything), batch_estimate.limit(root)
+    state.left_out.extend(held)
+    for item in taking(root, ready, {i.name: i for i in everything}, state.picked):
+        _tried(root, item, state, review_limit, not state.picked, bar)
+        if len(state.picked) >= size:
+            break
+    return state
+
+
+def planned(root):
+    """The `_State` of the next pick were the bar to pass every item: those `picked`, and each `alone`, numbered as the
+    pick checks them."""
+    size = batch_size(root)
+    return _walked(root, _table(root), size, _passing)
+
+
+def _together(state, bar):
+    """Whether each item taken passes alone and all of them pass laid together as one. A lay refused is no pass: the
+    walk one by one says it."""
+    if any(bar(item) for item in state.alone):
+        return False
+    try:
+        return len(state.picked) < 2 or not bar(state.picked[-1], state.picked[:-1], True)
+    except Refused:
+        return False
 
 
 def pick(root, size=None):
@@ -167,16 +230,10 @@ def pick(root, size=None):
     under its name in `renumbered`, plan 4 review M1); `returned` and `left_out` as (item, reasons), the returned set
     `shaped` with the note; `over` the names of the items left out for the review limit."""
     size = batch_size(root) if size is None else size
-    everything = backlog_items.items(root)
-    by_name = {i.name: i for i in everything}
-    ready = by_epic(root, next((its for state, its in backlog_view.ordered(everything) if state == "ready"), []))
-    ready, held = batch_go_ahead.split(root, ready)     # the person's go-ahead, before the limit and the bar (i1632)
-    state, review_limit = _State(root, everything), batch_estimate.limit(root)
-    state.left_out.extend(held)
-    for item in taking(root, ready, by_name, state.picked):
-        _tried(root, item, state, review_limit, not state.picked)
-        if len(state.picked) >= size:
-            break
+    table, bar = _table(root), _bar(root)
+    state = _walked(root, table, size, _passing)
+    if not _together(state, bar):
+        state = _walked(root, table, size, bar)
     return state.result(state.picked)
 
 
@@ -192,7 +249,7 @@ def again(root, kept, over, size=None):
     everything = backlog_items.items(root)
     state, review_limit = _State(root, everything, kept), batch_estimate.limit(root)
     by_name = {i.name: i for i in everything}
-    left, fresh = list(over), _fresh(root)
+    left, fresh, bar = list(over), _fresh(root), _bar(root)
     while left:
         item = next((i for i in left if fresh(i, state.picked)), left[0])
         left.remove(item)
@@ -202,6 +259,6 @@ def again(root, kept, over, size=None):
         if _blocked(item, by_name, []):
             state.left_out.append((item, ["it depends on an item not delivered, which this second pick does not lay"]))
             continue
-        _tried(root, item, state, review_limit, not state.picked)
+        _tried(root, item, state, review_limit, not state.picked, bar)
     return state.result(state.picked[len(kept):])
 

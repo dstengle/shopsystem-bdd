@@ -14,8 +14,8 @@ gets one commit: `plan.md` with a `pending` task for each kept item, the kept it
 back `shaped`. The base checkout's own `spec/` and `features/` are never written, and its branch never switched; a
 failure once the branch is made removes the worktrees and branches made before it is raised again. What it prints says
 how the batch is to be driven, by the graph runner (batch_instruction; r467, r468). Each kept task's worktree gets a
-detached warming of its laid state (batch_warm, i1732), never waited on. Before the pick, the grammar states it checks
-are prepared side by side (batch_ahead, i1797)."""
+detached warming of its laid state (batch_warm, i1732), never waited on. Before the pick, the states it checks
+whose result is not kept yet are checked side by side (batch_ahead, i1797, i1814)."""
 import time
 from pathlib import Path
 

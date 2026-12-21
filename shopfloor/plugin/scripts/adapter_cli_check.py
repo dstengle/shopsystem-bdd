@@ -23,6 +23,7 @@ from plumbing import plugin_home
 
 PROBE = plugin_home.script("adapter_cli_probe.py")
 TIMEOUT = 60
+HELP = {"-h", "--help"}     # a contract may name them and need not (i1817)
 
 
 def read_program(path):
@@ -105,7 +106,7 @@ def problems(root, model=None):
                 if command not in contract.cli_only_commands:
                     found.append(("v_a4", command, "no operation of %s names the command %r" % (contract.path, command)))
                 continue
-            for option in sorted(leaf - named[command] - set(contract.cli_only_options)):
+            for option in sorted(leaf - named[command] - set(contract.cli_only_options) - HELP):
                 found.append(("v_a4", "%s %s" % (command, option), "no parameter of %s names the option %s of %r"
                               % (contract.path, option, command)))
     return found
