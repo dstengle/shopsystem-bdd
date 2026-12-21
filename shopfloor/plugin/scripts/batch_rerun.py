@@ -43,19 +43,25 @@ def failed(output):
     return found
 
 
-def failure(output, test):
-    """The last lines `output` printed of the failed test `test`: its report section's, else its summary line."""
-    lines, name, found, inside = output.splitlines(), test.rpartition("::")[2], [], False
-    for line in lines:
+def sections(output, test):
+    """The lines, none blank, of each section of pytest's report in `output` headed by the name of the test `test`."""
+    name, found, inside = test.rpartition("::")[2], [], False
+    for line in output.splitlines():
         header = HEADER.match(line.rstrip())
         if header or line.startswith("==="):
             inside = bool(header) and header.group(1).split(" ")[-1].split(".")[-1] == name
-            continue
-        if inside and line.strip():
-            found.append(line.rstrip())
+            found += [[]] if inside else []
+        elif inside and line.strip():
+            found[-1].append(line.rstrip())
+    return found
+
+
+def failure(output, test):
+    """The last lines `output` printed of the failed test `test`: its report section's, else its summary line."""
+    found = [line for section in sections(output, test) for line in section]
     if found:
         return "\n".join(found[-LAST:])
-    return next((line.rstrip() for line in lines if SUMMARY.match(line.rstrip())
+    return next((line.rstrip() for line in output.splitlines() if SUMMARY.match(line.rstrip())
                  and collected(SUMMARY.match(line.rstrip()).group(1)) == test), "")
 
 

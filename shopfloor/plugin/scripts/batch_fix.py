@@ -8,13 +8,15 @@ finding's task its worktree back (`trees`) and prints where to fix it (`said`)."
 import backlog_items
 import batch_findings
 import batch_rerun
+from batch_commits import NOT_REWRITTEN
 from batch_git import git, is_tree, tree_for, tree_path
 from plumbing.shop_files import Refused
 
 
 def cited_findings(root, since, branch):
-    """(short sha, subject, finding ids) of each non-merge commit on `branch` after `since`, oldest first."""
-    out = git(root, "log", "--reverse", "--no-merges", "--format=%h%x00%s%x00"
+    """(short sha, subject, finding ids) of each non-merge commit on `branch` after `since`, oldest first, but the
+    features a finish wrote again, which fix no finding (b893)."""
+    out = git(root, "log", "--reverse", "--no-merges", *NOT_REWRITTEN, "--format=%h%x00%s%x00"
               "%(trailers:key=Finding,valueonly,separator=%x2c)%x1e", "%s..%s" % (since, branch)).stdout
     found = []
     for entry in filter(str.strip, out.split("\x1e")):

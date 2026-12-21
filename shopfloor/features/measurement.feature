@@ -487,3 +487,57 @@ Feature: Measurement
     Then the measurement service keeps the measurement m1
     And the batch b1 has the measurement m1
     And the batch driver of the measurement m1 is `graph runner`
+
+  @r27
+  Scenario: The failed tests listed give each one's batch, test, first error line, operation and commit
+    Given a test failure t1
+    And a batch b1
+    And the batch b1 has the test failure t1
+    And a test t2
+    And the test failure t1 has the test t2
+    And an error line e1
+    And the test failure t1 has the error line e1
+    And a kept change k1
+    And the test failure t1 has the kept change k1
+    When the person lists the failures
+    Then the measurement service returns the batch b1
+    And the measurement service returns the test t2
+    And the measurement service returns the error line e1
+    And the measurement service returns the batch operation of the test failure t1
+    And the measurement service returns the kept change k1
+
+  @r28
+  Scenario: A failed test that passed later on the same commit is listed as a failure that is no fault
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And a kept change k1
+    And the test failure t1 has the kept change k1
+    And the test t2 passes later on the kept change k1
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `same commit`
+    And the measurement service returns the test failure t1
+
+  @r29
+  Scenario: A failed test that passed later only on another commit is listed so
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And a kept change k1
+    And the test failure t1 has the kept change k1
+    And the test t2 does not pass later on the kept change k1
+    And a kept change k2
+    And the test t2 passes later on the kept change k2
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `another commit`
+    And the measurement service returns the test failure t1
+
+  @r30
+  Scenario: A failed test that has not passed since is listed so
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And the test t2 passes later on no kept change
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `no commit`
+    And the measurement service returns the test failure t1

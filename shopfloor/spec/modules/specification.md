@@ -139,6 +139,7 @@ object test
   relations: reads → file (many)
   relations: has → test error (one, optional)
   relations: breaks at → step (one, optional)
+  relations: passes later on → kept change (many)
 
 object violation
   relations: has → violation detail (one)
@@ -1124,6 +1125,7 @@ object model value kind of element
 object test argument kind of code
 
 object test error kind of text
+  relations: has → error line (one)
 
 object test output kind of file
 

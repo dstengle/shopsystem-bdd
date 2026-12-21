@@ -65,3 +65,13 @@ module: measurement
 - **batch driver** (attribute) → attribute measurement.batch driver. What ran the batch a measurement is of.
 - **graph runner** (noun) → value measurement.batch driver graph runner. The graph runner ran the graph of `batches.run` for the batch and kept its run log.
 - **workflow** (noun) → value measurement.batch driver workflow. The batch workflow ran the batch, or a session that takes the same steps by hand, with each agent a dispatch and no run log kept.
+- **test failure** (noun) → object test failure. A test that broke in a test run of a batch or of one of its tasks, kept with its error line, the batch operation that ran it and the kept change it ran on, whether or not a later test run passes. Plural: test failures.
+- **error line** (noun) → object error line. The first line of the test error of a test. Plural: error lines.
+- **batch operation** (attribute) → attribute test failure.batch operation. Whether the test broke in the test run of the finish of a task or of the submit of a batch.
+- **finish** (noun) → value test failure.batch operation finish. The test broke when a session finished a task.
+- **submit** (noun) → value test failure.batch operation submit. The test broke when the person submitted a batch.
+- **later pass** (attribute) → attribute test failure.later pass. Where the test of a test failure passed after it broke: on the kept change it broke on, only on another one, or on none.
+- **same commit** (noun) → value test failure.later pass same commit. The test passed later on the kept change it broke on, so the failure is no fault.
+- **another commit** (noun) → value test failure.later pass another commit. The test passed later only on another kept change than the one it broke on.
+- **no commit** (noun) → value test failure.later pass no commit. The test has not passed since it broke.
+- **list** (verb, action) → operation measurement.list test failures. The person asks for the test failures kept across the batches, each with where its test passed later. Forms: lists, listed. Frame: <actor> lists the failures.

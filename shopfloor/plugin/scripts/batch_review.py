@@ -9,7 +9,8 @@ branch is merged into `batch-<n>` with `--no-ff` in task order, each after the o
 kept as the rebuild holds them with what the task changed there after its last apply, a change that does not merge
 refused naming the path (batch_merge) (a parked item's branch never is, so its commits stay out; one that does not
 merge but that a later item's branch holds is merged through it: `_merge_all`, reviews r22, b72), the tasks'
-changelog entries written into the changelog and removed (batch_changelog, batches r295), a group of the merged
+changelog entries written into the changelog and removed (batch_changelog, batches r295), the features the merged
+generator writes otherwise written again in one commit (batch_features, batches r532, b893), a group of the merged
 specification with no scenario refused (batch_scenarioless, reviews r35, i1702), and one that violates any rule
 (batch_violations, reviews r36, i1704), the tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
 batch_broken, b696, with each task branch's head as submitted, so that a later commit reads as a fix, b713), the checks of
@@ -30,6 +31,7 @@ import batch_brief
 import batch_broken
 import batch_changelog
 import batch_check_runs
+import batch_features
 import batch_fix
 import batch_merge
 import batch_plan
@@ -159,7 +161,7 @@ def _tested(root, tree, batch):
     succeeded alone (batch_rerun's `breaking_alone`), else each scenario that broke (reviews r30, i1418)."""
     try:
         return tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name,
-                          alone=True)     # its failures kept (b696), or run alone and passed (b1188)
+                          alone=True, of=(batch.name, "submit"))     # its failures kept (b696), or passed alone (b1188)
     except Refused as refused:
         kept = batch_broken.failed(root, batch)
         if not kept:       # a run that names no failed test (its command did not run): no scenario broke
@@ -222,6 +224,11 @@ def _review(root, name):
             _merge_all(root, tree, batch, mine, owned)
             batch_changelog.gather(tree, batch.name, [t for t, _ in mine], [i.name for _, i in mine])  # b1185
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
+            try:
+                batch_features.keep(tree, batch.name, [i.name for _, i in mine], batch.name, COMMAND)      # r532, b893
+            except batch_features.Unwritten:       # a line that does not parse fails it: its rule is named first (r37)
+                batch_violations.check(tree, COMMAND, batch.name)
+                raise
             batch_scenarioless.check(tree, COMMAND, batch.name)     # no group left with no scenario (r35, i1702)
             batch_violations.check(tree, COMMAND, batch.name)       # no rule violated (r36, i1704)
             with batch_check_runs.beside(root, tree, batch, batch_brief.runs), batch_timings.timed(

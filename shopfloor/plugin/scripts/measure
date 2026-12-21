@@ -10,6 +10,7 @@ import measure_show
 import measure_write
 from adapter_cli_respond import prepare, respond
 from plumbing import layout
+from plumbing.domain_envelope import Response
 
 CONTRACT = """\
 contract:
@@ -35,6 +36,10 @@ contract:
     defects per item, each role's cost, the findings by grade and the sizes
     (items, changed lines, reviews). A batch's measurement is not compared
     with an initiative's, nor a batch's record lacking a figure compare reads.
+  - list failures prints each test that broke in the test run of a batch's
+    finish or submit, kept though a later run passed: its first error line,
+    the batch, the commit and where it passed later (same commit, a failure
+    that is no fault; another commit; no commit).
 
 exit status: 0 success, 1 refused, 2 bad usage.
 """
@@ -76,7 +81,14 @@ def review(args):
     print(os.path.relpath(path, root))
 
 
-COMMANDS = {"batch": batch, "defect": defect, "show": show, "compare": compare, "review": review}
+def failures(args):
+    import batch_failures
+    rows = batch_failures.listed(layout.context_folder())
+    print(batch_failures.said(rows))
+    return Response("returned", rows)
+
+
+COMMANDS = {"batch": batch, "defect": defect, "show": show, "compare": compare, "review": review, "list": failures}
 
 
 def parser():
@@ -97,6 +109,9 @@ def parser():
     trend = sub.add_parser("review", help="review the measured batches since a batch").add_subparsers(
         dest="what", required=True).add_parser("batches", help="the trend of each figure of the batches since a batch")
     trend.add_argument("--batch", required=True, help="the first batch reviewed, batch-<n>")
+    sub.add_parser("list", help="list what is kept across the batches").add_subparsers(
+        dest="what", required=True).add_parser("failures", help="each test that broke in a batch's test runs, with its "
+                                               "first error line, its commit and where it passed later")
     return top
 
 

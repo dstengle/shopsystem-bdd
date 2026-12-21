@@ -96,6 +96,10 @@ been renamed or retired since.
 - **spec logic and work ready warn of a line that relates a thing to itself or compares a value with itself** (i1810, consistency r70, r71, items r190, r191, report #22): `shop spec logic` gives an L9 naming the requirement and the words of each such clause, as `L9 <id> relates a thing to itself: "no task of the batch follows the task"`, where "the task" reads as the task that follows; `shop work ready` gives the same warning of the item's lines. It refuses nothing: such a line may be meant.
 - `shop work line` refuses an option that the piece it writes does not use, naming each such option, and leaves the item as it was: one check over every kind of piece, where `--group` beside `--pack`, `--retires` or `--term` beside `--serves`, `--module` beside a requirement line and a second piece beside `--remove-model`, `--capability` or `--expose` were dropped without a word (b510, drafting r176).
 - `shop spec check` warns of each requirement that uses an interface word, as `page`, `button` or `click`, naming the requirement and the word (`w_interface_word`), and gives those of the pages capability as one number (`w_pages_interface_words`); the words are listed in `grammar/interface-words.toml` (i1803).
+- An item that changes the feature generator can be delivered in a batch: before their tests, `shop work batch done` writes the features again with the generator of the task's workspace, and `shop work batch review` with the merged one, each keeping what differs in one commit of the batch's own, which `kept change touching a feature` does not refuse; a refused finish takes its commit back (b893).
+- **A test that broke is still known after a later run passes** (b1196): `shop work batch done` and `shop work batch
+  review` keep each failed test with its first error line and commit, and `shop measure list failures` lists them with
+  where each passed later: on the same commit (a flaky test), only on another, or on none.
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 
