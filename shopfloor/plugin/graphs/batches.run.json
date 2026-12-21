@@ -262,6 +262,27 @@
       },
       "role": "reviewer",
       "parameters": []
+    },
+    {
+      "operation": "settlers.settle",
+      "invokes": {
+        "plugin agent": "question-settler"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Bash(python3:*)",
+          "Bash(git:*)",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "settler",
+      "parameters": []
     }
   ],
   "route": {
@@ -288,6 +309,7 @@
       "--task",
       "--item",
       "--finding",
+      "--open-question",
       "--lines"
     ],
     "spells": {

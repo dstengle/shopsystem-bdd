@@ -32,7 +32,7 @@ def test_every_member_line_of_batches_run_has_a_routing_decision():
 def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     operations = batch_route._operations(plugin_home.PLACE)
     assert operations["implementers.repair"] == ["task", "file", "branch", "kept change", "scenario", "failure",
-                                                 "refused finish", "batch brief"]
+                                                 "refused finish", "batch brief", "answer"]
     assert operations["reviews.conclude"] == ["review", "batch"]
     b = batch("building", "b1", "b2", pr="https://x/pull/1")
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
@@ -47,7 +47,8 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     assert decide("batches#r285", run)[0]["change"] == "https://x/pull/1"
     assert decide("batches#r267", run) == [{"operation": "reviews.conclude", "batch": "batch-1", "review": "reply.md"}]
     assert decide("batches#r312", run) == [{"operation": "implementers.correct", "batch": "batch-1",
-                                            "review finding": "f1", "item": "b2", "branch": "batch-1-b2"}]
+                                            "review finding": "f1", "item": "b2", "branch": "batch-1-b2",
+                                            "answer": None}]
 
 
 def test_a_refused_submit_repairs_the_tasks_work_batch_next_names(monkeypatch, tmp_path):
@@ -102,7 +103,8 @@ def test_a_resumed_batch_corrects_its_findings_once_every_task_is_done(monkeypat
     monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [SimpleNamespace(fid="f1", item="b2")])
     run = batch_route_build.Run(tmp_path, batch("building", "b1", "b2"))
     assert decide("batches#r412", run) == [{"operation": "implementers.correct", "batch": "batch-1",
-                                            "review finding": "f1", "item": "b2", "branch": "batch-1-b2"}]
+                                            "review finding": "f1", "item": "b2", "branch": "batch-1-b2",
+                                            "answer": None}]
     assert decide("batches#r411", run) is None
     run.batch.tasks[0].status = "running"
     assert decide("batches#r412", run) is None and decide("batches#r411", run) is None

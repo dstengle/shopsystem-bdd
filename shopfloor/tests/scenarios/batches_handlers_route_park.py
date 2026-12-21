@@ -1,18 +1,18 @@
-"""Handlers of batches' lines of an implementer's request refused with an open question, its item parked with that
-question (r330-r332, i1373, decision 0193), first in their keys' chains. The When runs `work batch route <batch>
---from implementers.<build|repair|correct> --outcome refused --reply <file> --task <task> | --finding <finding>
---json` over batches_world's batch, the reply the implementer's (`{report, question}`) asking the scenario's open
-question; a correction's finding is the first `fix now` finding of a review recorded on the batch (`work batch
-review`, `brief`, the reviewer's reply citing the item, `reviewed`). The Then reads the next request: the park of the
-item with the implementer's own question, made by the scenario's own line."""
+"""Handlers of batches' line of an implementer's correction refused with an open question, its item parked with that
+question (r332, i1373, decision 0193; a build's or a repair's: batches_handlers_open_question), first in their keys'
+chains. The When runs `work batch route <batch> --from implementers.correct --outcome refused --reply <file> --finding
+<finding> --json` over batches_world's batch, the reply the implementer's (`{report, question}`) asking the scenario's
+open question; the finding is the first `fix now` finding of a review recorded on the batch (`work batch review`,
+`brief`, the reviewer's reply citing the item, `reviewed`). The Then reads the next request: the park of the item with
+the implementer's own question, made by the scenario's own line."""
 import json
 import sys
 from pathlib import Path
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-LINES = {"r330": "batches#r330", "r331": "batches#r331", "r332": "batches#r332"}
-NODES = {"build": "implementers.build", "repair": "implementers.repair", "correct": "implementers.correct"}
+LINES = {"r332": "batches#r332"}
+NODE = "implementers.correct"
 QUESTION = "Which of the two step forms does the line mean, %s?"
 
 
@@ -39,15 +39,11 @@ def first(template, term):
     return mark
 
 
-@first("GivenDoes", "build")
-@first("GivenDoes", "repair")
 @first("GivenDoes", "correct")
 def requesting(step):
-    """`the driver builds (repairs) the task t1`, `the driver corrects the review finding r2`: the request the When's
-    refusal is on, its graph node the implementer's operation."""
+    """`the driver corrects the review finding r2`: the request the When's refusal is on."""
     if not mine(step):
         return False
-    world(step)["node"] = NODES[step.term]
 
 
 @first("GivenK", "open question")
@@ -83,8 +79,8 @@ def _reviewed(step, batch, item):
 
 @first("WhenHappens", "refuse")
 def refuses(step):
-    """`the implementers service refuses the request to build the task t1 with an open question o1`: `work batch route`
-    of the refused request, the implementer's reply asking the question."""
+    """`the implementers service refuses the request to correct the review finding r2 with an open question o1`: `work
+    batch route` of the refused request, the implementer's reply asking the question."""
     if not mine(step):
         return False
     step.context.setdefault("given", {})
@@ -97,14 +93,9 @@ def refuses(step):
     asked = QUESTION % step.names[-1]
     reply = T.outside(step) / "implementer-reply.json"
     reply.write_text(json.dumps({"report": "", "question": asked}))
-    node = world(step)["node"]
-    if node == "implementers.correct":
-        _reviewed(step, batch, B.ident(world(step)["cited"]))
-        about = ["--finding", "f1"]
-    else:
-        about = ["--task", T.task_id(step, step.names[0])]
-    done = T.run_batch(step, "route", batch, "--from", node, "--outcome", "refused", "--reply", str(reply), *about,
-                       "--json")
+    _reviewed(step, batch, B.ident(world(step)["cited"]))
+    done = T.run_batch(step, "route", batch, "--from", NODE, "--outcome", "refused", "--reply", str(reply), "--finding",
+                       "f1", "--json")
     world(step).update(response=json.loads(done.stdout), batch=batch, asked=asked)
 
 

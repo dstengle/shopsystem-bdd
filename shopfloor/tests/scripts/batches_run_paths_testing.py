@@ -117,19 +117,22 @@ def left_at(world, source):
 class World(Stops, Stubs):
     """A building fixture batch of one running task an item (`items`), each on its branch `batch-1-<item>` after its
     lines commit, and the path's script: the refusals each task's finish gives first (`refusals`, {task: [(reason,
-    names)]}), the question each item's build asks (`asks`, {item: question}) and the fix-now findings each review
-    round leaves ([[item]]); a review round past the last is clean. Each item holds one requirement line, so its task
-    is built (batches r398), never finished with nothing to build (r370). `breaks` submits are refused for a scenario
-    of no item's that breaks (`broken`), the run stops at `stop`, the tasks start in `status`, with `shared` their
-    branches conflict, and the first `unformed` replies of the reviewer are outside the findings form."""
+    names)]}), the question each item's build asks (`asks`, {item: question}), the answer a settler gives it
+    (`answers`, {item: answer}; it fails to settle any other), asked again by the items of `again`, and the
+    fix-now findings each review round leaves ([[item]]); a review round past the last is clean. Each item holds one
+    requirement line, so its task is built (batches r398), never finished with nothing to build (r370). `breaks`
+    submits are refused for a scenario of no item's that breaks (`broken`), the run stops at `stop`, the tasks start
+    in `status`, with `shared` their branches conflict, and the first `unformed` replies of the reviewer are
+    outside the findings form."""
 
     def __init__(self, folder, items=("i1", "i2"), refusals=None, asks=None, rounds=(), breaks=0, stop=None,
-                 status="running", shared=False, unformed=0):
+                 status="running", shared=False, unformed=0, answers=None, again=()):
         self.lay = context(folder)
         self.root = self.lay.folder
         # its own lists, which its finishes empty: the cases of one node share the path they are given
         self.refusals = {task: list(queued) for task, queued in (refusals or {}).items()}
         self.asks, self.rounds = asks or {}, list(rounds)
+        self.answers, self.again = answers or {}, again
         self.lock, self.calls, self.reviews = threading.RLock(), [], 0
         self.breaks, self.unformed = breaks, unformed
         self.stop = stop and dataclasses.replace(stop)      # its count its own
@@ -225,7 +228,8 @@ class World(Stops, Stubs):
         return types.SimpleNamespace(communicate=lambda **_wait: (out, ""), terminate=lambda: None)
 
     def kind(self, agent, prompt):
-        return ("review" if agent == "pr-reviewer" else "correct" if re.search(r"\bfinding f\d+ open\b", prompt)
+        return ("review" if agent == "pr-reviewer" else "settle" if agent == "question-settler"
+                else "correct" if re.search(r"\bfinding f\d+ open\b", prompt)
                 else "build" if prompt.startswith("You build") else "repair")
 
     def agent(self, agent, prompt):
@@ -243,7 +247,12 @@ class World(Stops, Stubs):
         finding = re.search(r"\bfinding (f\d+) open\b", prompt)
         branch = "%s-%s" % (BATCH, item)
         self.calls[-1] = "%s %s" % (self.kind(agent, prompt), finding.group(1) if finding else tid.group(1))
-        if item in self.asks and not finding:
+        if agent == "question-settler":
+            assert self.asks[item] in prompt, prompt
+            return "I read the item.\n\n%s" % json.dumps({"outcome": "done", "answer": self.answers[item]}
+                                                          if item in self.answers else {"outcome": "failed"})
+        told = item in self.answers and "Answer: %s" % self.answers[item] in prompt
+        if item in self.asks and not finding and (not told or item in self.again):
             return "I cannot tell which reading is meant.\n\n%s" % json.dumps(
                 {"outcome": "refused", "reason": "open question", "question": self.asks[item]})
         if "merge %s-" % BATCH in prompt:

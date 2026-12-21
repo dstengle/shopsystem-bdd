@@ -501,8 +501,11 @@ object.
 
 **When:** a batch can't finish an item without a decision only you can make.
 
-The agent running the batch never stops to ask you. It parks the item with its question, and the rest of the batch
-carries on:
+The agent running the batch never stops to ask you. A question a task's agent stops on is first put to a fresh agent,
+the settler, which answers it from the item, the specification and the code, corrects the item where it was wrong, and
+has the same task carry on; the question and the answer stay in the item's notes. Only when the answer is yours to
+give, when something outside the item must change first, or when the task asks a second time, is the item parked with
+its question. The rest of the batch carries on either way:
 
 ```console
 $ shop work batch park batch-34 b250 --question "Should work show print the labels sorted, or in the order they were given?"
@@ -765,7 +768,7 @@ cache_read = 0.20
 | `[review] size` | the changed lines over which the reviewer's brief says "over the limit", and past which `shop work batch start` picks no more items by their estimates | 1000 |
 | `[review] checks` | the commands the reviewer's brief runs, with `{scripts}` and `{forked_from}` filled in, but for a `shop tools check`, which `shop work batch done` runs itself | `shop tools size --limit 300` (with the `size` code rule), `shop features generate --check`, `shop features bindings --unbound`, `shop spec decisions --check` |
 | `[prices."<model>"]` | dollars per million tokens: `input`, `output`, `cache_read`, all three | a dated table in `scripts/measure_cost.py` |
-| `[agents] <role>` | the model (`haiku`, `sonnet` or `opus`) each agent role runs on: `implementer` builds a task, `fixer` fixes a finding or a refused task, `reviewer` reviews the pull request, `shaper` shapes an item, `judge` settles a step that needs a judgement, `runner` runs the batch's commands; `shop measure batch` shows it among the knobs (`model.<role>`) and `shop work inspect` fails on a model it does not know. Or a table of any of `model`, `effort` (`low`, `medium`, `high`, `xhigh` or `max`) and `agent` (the name of one of the plugin's agents); a compiled graph's nodes take all three | `opus`, the runner `haiku`; no effort; the agent the node is bound to |
+| `[agents] <role>` | the model (`haiku`, `sonnet` or `opus`) each agent role runs on: `implementer` builds a task, `fixer` fixes a finding or a refused task, `reviewer` reviews the pull request, `shaper` shapes an item, `judge` settles a step that needs a judgement, `settler` settles a question a task stopped on, `runner` runs the batch's commands; `shop measure batch` shows it among the knobs (`model.<role>`) and `shop work inspect` fails on a model it does not know. Or a table of any of `model`, `effort` (`low`, `medium`, `high`, `xhigh` or `max`) and `agent` (the name of one of the plugin's agents); a compiled graph's nodes take all three | `opus`, the runner `haiku`; no effort; the agent the node is bound to |
 | `[nodes."<service>.<operation>"]` | a table of any of `model`, `effort` and `agent` for the one node of a compiled graph that runs that operation's agent, each in place of its role's. A running graph reads these settings again at each node, so a change needs no new compile, and each node run keeps the agent, model and effort it ran with; `shop work inspect` fails on an operation whose node runs no agent | what its role gives |
 
 `[review] checks` replaces the default list, so copy in the defaults you want to keep. A price is used by

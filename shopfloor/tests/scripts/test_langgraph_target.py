@@ -84,3 +84,11 @@ def test_a_node_binding_names_the_agent_role_its_agent_model_is_of(tmp_path):
     assert model({"agent": "a", "role": "reviewer"}) == "opus"
     assert model({"agent": "a"}) is None
     assert langgraph_target.agent_role({"command": "notes add", "role": "fixer"}) is None
+
+
+def test_an_agent_of_one_role_plays_it_where_its_node_binding_names_none():
+    """i1815: the settler's role is its agent's own, so its binding is read by a plugin that has no such role; a role
+    the binding names is taken first."""
+    assert langgraph_target.agent_role({"agent": "question-settler"}) == "settler"
+    assert langgraph_target.agent_role({"agent": "question-settler", "role": "judge"}) == "judge"
+    assert set(agent_models.AGENT_ROLES.values()) <= set(agent_models.DEFAULTS)

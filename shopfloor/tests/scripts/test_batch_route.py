@@ -8,6 +8,7 @@ import re
 import batch_queries
 import batch_route
 import batch_route_build
+import batch_route_settle
 import pytest
 from batch_plan import Batch, Task
 from plumbing import layout, plugin_home
@@ -32,7 +33,8 @@ def test_every_decision_is_a_line_of_batches_run():
 
 
 def test_decisions_taken_by_node_outcome_and_reason():
-    assert [d.line for d in batch_route.taken("implementers.build", "refused", ["open question"])] == ["batches#r330"]
+    assert [d.line for d in batch_route.taken("implementers.build", "refused", ["open question"])] == [
+        "batches#r548", "batches#r550"]
     assert batch_route.taken("implementers.build", "refused", ["something else"]) == []
     assert [d.line for d in batch_route.taken("batches.finish", "refused", [])] == ["batches#r290"]
     assert [d.line for d in batch_route.taken("batches.finish", "refused", ["chore breaking"])] == [
@@ -115,7 +117,7 @@ def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
     assert decide("batches#r362", run) == [{"operation": "implementers.repair", "batch": "batch-1", "task": "t1",
                                             "item": "b1", "file": ["src/a.py"], "branch": "batch-1-b1",
                                             "kept change": "abc1234", "scenario": [], "failure": [],
-                                            "refused finish": 2, "batch brief": brief}]
+                                            "refused finish": 2, "batch brief": brief, "answer": None}]
     broke = batch_route_build.Run(tmp_path, b, b.tasks[0], reasons=["breaking scenario"],
                                   names=["scenario:t.py::s", "failure:E  assert 1 == 2"])
     monkeypatch.setattr(broke, "kept_change", lambda branch=None: "abc1234")
@@ -160,10 +162,11 @@ def test_a_finish_or_park_submits_once_every_task_of_an_item_still_in_it_is_done
     assert decide("batches#r401", batch_route_build.Run(tmp_path, b, item="b2")) is None
 
 
-def test_a_refused_build_repair_or_correction_parks_with_the_implementers_question(tmp_path):
+def test_a_refused_build_repair_or_correction_parks_with_the_implementers_question(monkeypatch, tmp_path):
     b = batch("building", "running")
     asked = ["open question"], ["question:Which one?"]
-    for line in ("batches#r330", "batches#r331"):
+    monkeypatch.setattr(batch_route_settle, "answered", lambda run: True)
+    for line in ("batches#r550", "batches#r551"):
         run = batch_route_build.Run(tmp_path, b, b.tasks[0], reasons=asked[0], names=asked[1])
         assert decide(line, run) == [{"operation": "batches.park", "batch": "batch-1", "item": "b1",
                                       "question": "Which one?"}]

@@ -829,13 +829,14 @@ batch-34-graph-runner-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10 ended
 Routes a node run of the batch's own graph (`batches.run`): given the operation the node ran (`--from`), the outcome
 it ended with (`--outcome`: `done`, `returned` or `refused`) and the file holding its reply (`--reply`), it returns the
 next requests the routing decisions make, each naming every thing its operation takes, from the same queries `shop
-work batch next` reads. `--task`, `--item` and `--finding` name what the node run was about. Each correction of a review
+work batch next` reads. `--task`, `--item` and `--finding` name what the node run was about, and `--open-question` gives
+the question a settler was asked: one it settled is kept on the item, under its notes, with the answer. Each correction of a review
 finding it requests is kept as under way until the batch is resumed: after a task is finished or an item parked, an open
 finding to fix now is corrected before the batch is submitted, and one whose correction is under way is not asked for
 twice. Routing the run's entry (`--from batches.run`) holds the batch for the compiled graph that asked, and ends the
 run refused while another run holds it. With `--lines` it lists every routing decision with its requirement id instead.\
 Synopsis: `shop work batch route [--from NODE] [--outcome OUTCOME] [--reply REPLY] [--task TASK] [--item ITEM]
-[--finding FINDING] [--lines] [--json] [batch]`
+[--finding FINDING] [--open-question OPEN_QUESTION] [--lines] [--json] [batch]`
 
 #### `shop work batch resume`
 
@@ -1059,7 +1060,7 @@ batch-35 abandoned
 
 Sets one setting of `.shop/delivery.toml` in its own table, every comment and other key kept, and commits it. The
 settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`,
-`review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
+`review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge`, `settler` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
 Synopsis: `shop work settings set setting value`
 
 - `value`: a TOML value (`7`, `["a", "b"]`, `{ input = 3.0, output = 15.0, cache_read = 0.3 }`); a text setting's may

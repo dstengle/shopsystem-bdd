@@ -146,6 +146,7 @@ Claude picks these up from what you type. You never have to name one.
 | agent | what it does |
 |---|---|
 | `shopfloor:batch-implementer` | Builds one task of a batch, one item, in its own worktree; dispatched by a batch, not for general use. |
+| `shopfloor:question-settler` | Settles the question a batch's task stopped on, correcting the task's item where the answer changes it; dispatched by a batch's run, not for general use. |
 | `shopfloor:item-shaper` | Shapes one item of a wave, its lines and its readiness; dispatched by the shaping workflow, not for general use. |
 | `shopfloor:transaction-designer` | Makes the design call for a transaction a bounded context received and keeps it as a design-decision; dispatched by a context's run, not for general use. |
 | `shopfloor:transaction-shaper` | Writes, shapes and readies the items that serve a transaction a bounded context received; dispatched by a context's run, not for general use. |
