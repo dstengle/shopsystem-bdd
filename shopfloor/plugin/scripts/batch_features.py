@@ -5,7 +5,9 @@ every task's branch is merged; a base merge's resubmit alike, `keeping`) each se
 by the workspace's own generator (batch_generator's `written`). Those that differ from what the workspace holds are
 kept in one commit of the batch, its subject batch_commits' `REWRITTEN` after the batch's name, which is no task's
 change: the checks of a task's commits and the merge of its branch leave it out. Where nothing differs, or the workspace
-holds no generator of its own, nothing is written. A refused finish takes its commit back (U17)."""
+holds no generator of its own, nothing is written. A refused finish takes its commit back (U17). A generator that does
+not run to its end (`Unwritten`) is refused only once no check refuses: a line that does not parse fails it and violates
+a rule, and the refusal that names the rule is the one a repair goes by (batches r504, r526, reviews r37)."""
 import contextlib
 import subprocess
 
@@ -19,16 +21,21 @@ from plumbing import layout
 from plumbing.shop_files import Refused
 
 
+class Unwritten(Refused):
+    """The workspace's own generator does not run to its end, so its features are not written again."""
+
+
 def _rewritten(tree, command):
     """{path: its text, or None when the generator writes none} of each feature the workspace's own generator writes
-    otherwise than the workspace holds it; refused when that generator does not run to its end."""
+    otherwise than the workspace holds it; `Unwritten` when that generator does not run to its end."""
     lay = layout.located(tree)
     paths = [p for p in sorted(lay.capabilities.glob("*.md"))
              if spec_read.capability(p).frontmatter.get("group") == "service"]
     try:
         texts = batch_generator.written(tree, paths)
     except features_generate.GenerateError as err:
-        raise Refused("%s: the feature generator of %s does not write its features: %s" % (command, tree, err)) from None
+        raise Unwritten("%s: the feature generator of %s does not write its features: %s" % (
+            command, tree, err)) from None
     held = {lay.feature(path.stem): text for path, text in texts.items()}
     return {path: text for path, text in held.items() if text != (path.read_text() if path.is_file() else None)}
 
@@ -55,7 +62,13 @@ def keep(tree, batch, items, whose, command):
 @contextlib.contextmanager
 def keeping(tree, batch, items, whose, command):
     """`keep`, its commit taken back when the block is refused or fails, unless the branch has moved on since."""
-    made = keep(tree, batch, items, whose, command)
+    with _taken_back(tree, keep(tree, batch, items, whose, command)):
+        yield
+
+
+@contextlib.contextmanager
+def _taken_back(tree, made):
+    """The commit `made` (None: none) taken back when the block is refused or fails, unless the branch has moved on."""
     try:
         yield
     except BaseException:
@@ -67,13 +80,25 @@ def keeping(tree, batch, items, whose, command):
 @contextlib.contextmanager
 def finishing(root, name, tid, command="work batch done"):
     """`keeping` over the finish of the task `tid`, in its workspace; a task or a workspace the finish refuses before it
-    checks any change is left as it is."""
+    checks any change is left as it is. Gives the refusal of a generator that failed, else None, for the finish to raise
+    with `refuse` once its checks pass."""
     batch = batch_plan.find(root, name)
     task = batch_plan.task(batch, tid, command)
     tree = tree_path(root, "%s-%s" % (batch.name, task.task))
     if batch.status != "building" or task.status not in ("running", "done") or not is_tree(
             tree, task.branch) or uncommitted(tree):
-        yield
+        yield None
         return
-    with keeping(tree, batch.name, [task.item], task.task, command):
-        yield
+    made = unwritten = None
+    try:
+        made = keep(tree, batch.name, [task.item], task.task, command)
+    except Unwritten as why:
+        unwritten = why
+    with _taken_back(tree, made):
+        yield unwritten
+
+
+def refuse(unwritten):
+    """The refusal `finishing` gave raised, when it gave one."""
+    if unwritten:
+        raise unwritten
