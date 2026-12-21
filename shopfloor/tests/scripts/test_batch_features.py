@@ -9,7 +9,7 @@ import batch_fix
 import batch_merge
 import pytest
 from batch_git import git
-from plumbing import layout
+from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
 STAND_IN = '''import sys
@@ -30,13 +30,17 @@ def tree(tmp_path):
     lay.index.write_text("# Index\n")
     lay.capability("a").write_text("---\nid: capability/ex.com/prod/ctx/a\nkind: capability\ngroup: service\n---\n\n# A\n")
     lay.feature("a").write_text("as the base writes it\n")
-    (code / "features").write_text(STAND_IN)
+    _generator(tmp_path).write_text(STAND_IN)
     (code / "features_generate.py").write_text("")
     git(tmp_path, "init", "-q", "-b", "task")
     git(tmp_path, "config", "user.name", "t")
     git(tmp_path, "config", "user.email", "t@example.com")
     _commit(tmp_path, "the lines")
     return tmp_path
+
+
+def _generator(tree):
+    return layout.located(tree).code[0] / plugin_home.script("features").name
 
 
 def _commit(tree, subject):
@@ -60,15 +64,15 @@ def _refused_finish(tree, meanwhile=lambda: None):
 
 
 def test_the_rewritten_features_are_one_commit_and_none_the_second_time(tree):
-    before = _head(tree)
+    before, lay = _head(tree), layout.located(tree)
     made = _keep(tree)
     assert git(tree, "rev-list", "%s..HEAD" % before).stdout.split() == [made]
-    assert git(tree, "show", "--format=", "--name-only", made).stdout.split() == ["features/a.feature"]
+    assert git(tree, "show", "--format=", "--name-only", made).stdout.split() == [lay.relative(lay.feature("a"))]
     assert _keep(tree) is None and _head(tree) == made
 
 
 def test_a_feature_the_generator_writes_none_of_is_taken_out(tree):
-    (layout.located(tree).code[0] / "features").write_text("")
+    _generator(tree).write_text("")
     _commit(tree, "a generator that writes none")
     _keep(tree)
     assert not layout.located(tree).feature("a").exists() and git(tree, "status", "--porcelain").stdout == ""
@@ -86,7 +90,7 @@ def test_a_refused_finish_leaves_a_branch_that_moved_on(tree):
 
 
 def test_a_generator_that_fails_is_refused_changing_nothing(tree):
-    (layout.located(tree).code[0] / "features").write_text("raise SystemExit('no grammar')\n")
+    _generator(tree).write_text("raise SystemExit('no grammar')\n")
     _commit(tree, "a broken generator")
     before = _head(tree)
     with pytest.raises(Refused, match="(?s)feature generator.*no grammar"):
