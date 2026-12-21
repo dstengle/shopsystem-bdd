@@ -207,3 +207,4 @@ module: execution
 - **read** (verb, action) → operation reviews.read findings. A session or an agent that fixes a review finding reads the open review findings of a batch, or the one it gives, each whole with the excerpt of its place. Forms: reads, read. Frame: <actor> reads the findings of <batch>. Frame: <actor> reads <review finding> from <batch>.
 - **finding text** (noun) → object finding text. What a review finding says after its title, its item and its place. Plural: finding texts.
 - **excerpt** (noun) → object excerpt. The line of a file a place names with a few lines on each side of it, as the branch of the batch holds the file. Plural: excerpts.
+- **later item** (noun) → object later item. An item that stands after another item in the backlog's rank order. Plural: later items.

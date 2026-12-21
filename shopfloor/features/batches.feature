@@ -3822,3 +3822,106 @@ Feature: Batches
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
     And the batches service names `specification violating a rule`
+
+  @r527
+  Scenario: A second ready item of an epic is taken into a batch after a ready item in no epic that comes later in the backlog
+    Given a later item l1
+    And no epic holds the later item l1
+    And the status of the later item l1 is `ready`
+    And the later item l1 meets this readiness bar
+    And the later item l1 has no dependency
+    And the later item l1 does not exceed the review limit
+    And the go-ahead of the later item l1 is `granted`
+    And an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And the go-ahead of the item i1 is `granted`
+    And an item i2
+    And the item i2 follows the item i1
+    And the epic e1 holds the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And the go-ahead of the item i2 is `granted`
+    And the later item l1 follows the item i2
+    And a batch b1
+    When the person opens the batch b1
+    Then the later item l1 has the task t1
+    And the batches service keeps the task t2
+    And the item i2 has the task t2
+    And the task t2 follows the task t1
+
+  @r528
+  Scenario: A second ready item of an epic is taken into a batch after the first ready item of another epic
+    Given a later item l1
+    And an epic e1
+    And the epic e1 holds the later item l1
+    And the later item l1 follows no item in the epic e1
+    And the status of the later item l1 is `ready`
+    And the later item l1 meets this readiness bar
+    And the later item l1 has no dependency
+    And the later item l1 does not exceed the review limit
+    And the go-ahead of the later item l1 is `granted`
+    And an item i1
+    And an epic e2
+    And the epic e2 holds the item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And the go-ahead of the item i1 is `granted`
+    And an item i2
+    And the item i2 follows the item i1
+    And the epic e2 holds the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And the go-ahead of the item i2 is `granted`
+    And the later item l1 follows the item i2
+    And a batch b1
+    When the person opens the batch b1
+    Then the later item l1 has the task t1
+    And the batches service keeps the task t2
+    And the item i2 has the task t2
+    And the task t2 follows the task t1
+
+  @r529
+  Scenario: A ready item that depends on an item of its epic taken into a batch is taken after a ready item in no epic all the same
+    Given a later item l1
+    And no epic holds the later item l1
+    And the status of the later item l1 is `ready`
+    And the later item l1 meets this readiness bar
+    And the later item l1 has no dependency
+    And the later item l1 does not exceed the review limit
+    And the go-ahead of the later item l1 is `granted`
+    And a prerequisite p1
+    And an epic e1
+    And the epic e1 holds the prerequisite p1
+    And the status of the prerequisite p1 is `ready`
+    And the prerequisite p1 meets this readiness bar
+    And the prerequisite p1 has no dependency
+    And the prerequisite p1 does not exceed the review limit
+    And the go-ahead of the prerequisite p1 is `granted`
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the epic e1 holds the item i1
+    And the item i1 follows the prerequisite p1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 does not exceed the review limit
+    And the go-ahead of the item i1 is `granted`
+    And the later item l1 follows the item i1
+    And a batch b1
+    When the person opens the batch b1
+    Then the later item l1 has the task t1
+    And the batches service keeps the task t2
+    And the item i1 has the task t2
+    And the task t2 follows the task t1

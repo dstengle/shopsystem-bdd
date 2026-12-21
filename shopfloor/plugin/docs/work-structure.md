@@ -440,6 +440,7 @@ stateDiagram-v2
 | judge | The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. |
 | judgement |  |
 | kept change | One git commit on a branch, with its message and its change. |
+| later item | An item that stands after another item in the backlog's rank order. |
 | later slice | A slice that has an earlier slice, run in a goal run only once each of its earlier slices is closed. |
 | layout file | The file `context.toml` of a context folder, which says where the bounded context keeps its spec, features, tests, code and shop directory, each entry optional. |
 | layout path | A file path of the bounded context or of the plugin that a Python file under `scripts`, `hooks` or `tests` builds where it uses it: a layout folder name (`spec`, `features`, `tests`, `.shop`, `scripts` and the folders under them) joined onto a root, or a root taken from the current directory or from `__file__`, never a subcommand's name. |
