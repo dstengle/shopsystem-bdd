@@ -25,3 +25,15 @@ module: channels
 - **browser** (noun) → object browser. What draws a page, reached through a driven port.
 - **browser package** (noun) → object browser package. What installs a browser on a machine that has none.
 - **concern** (verb, state) → relation role.concerns. A role is the one by which an element is found. Forms: concerns, concerned. Frame: <role> concerns <element>.
+- **check** (verb, action) → operation channels.check rules. Run every standing rule a channel's registry holds on every page of the channel, each page drawn at its address, giving each fault and each uncertain finding. Forms: checks, checked. Redefines: request. Frame: <actor> checks the standing rules of <channel>.
+- **registry** (noun) → object registry. Where a channel keeps its standing rules and their waivers, naming each rule pack it takes rules from and the rules of it it holds.
+- **standing rule** (noun) → object standing rule. A rule of a channel that holds on every page of it, with its id, what it holds of a page, and where it came from.
+- **remark** (noun) → object remark. What the person said that a standing rule came from, kept as its quote.
+- **rule pack** (noun) → object rule pack. A set of rules from a checker, such as the accessibility rules of axe-core, from which a registry takes the rules it names.
+- **waiver** (noun) → object waiver. What lets one standing rule off one page, with its reason.
+- **waive** (verb, state) → relation waiver.waives. A waiver lets off a finding of its standing rule on its page. Forms: waives, waived. Frame: <waiver> waives <finding>.
+- **finding** (noun) → object finding. What a standing rule found on a page that does not hold of it.
+- **certainty** (attribute) → attribute finding.certainty. Whether the checker is sure of a finding.
+- **definite** (adjective) → value finding.certainty definite. Said of a finding the checker is sure of.
+- **uncertain** (adjective) → value finding.certainty uncertain. Said of a finding the checker marks as needing review.
+- **accessibility checker** (noun) → object accessibility checker. What runs the accessibility rules of a rule pack on a page as a browser draws it, reached through a driven port of its own.
