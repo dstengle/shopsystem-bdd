@@ -12,6 +12,7 @@ import backlog_items
 import pytest
 import readiness_bar
 import readiness_before
+import readiness_kept
 import spec_footprint
 import spec_grammar4
 import spec_held
@@ -46,6 +47,12 @@ def modelled(backlog_repo, tmp_path_factory, monkeypatch):
     before = tmp_path_factory.mktemp("before")
     monkeypatch.setattr(readiness_before, "_base", lambda: before)
     return backlog_repo
+
+
+@pytest.fixture
+def unkept(monkeypatch):
+    """No result of a laid state read (readiness_kept, i1814): the bar's stages run on every check."""
+    monkeypatch.setattr(readiness_kept, "get", lambda *_: None)
 
 
 def item(repo):
@@ -100,7 +107,7 @@ def test_the_bar_runs_no_annotate_and_no_entailment(modelled, monkeypatch):
     assert readiness_bar.check(modelled, item(modelled)) == ([], [])
 
 
-def test_the_before_lay_result_is_kept_on_disk_and_read_again(modelled, monkeypatch):
+def test_the_before_lay_result_is_kept_on_disk_and_read_again(modelled, unkept, monkeypatch):
     first = readiness_bar.check(modelled, item(modelled))
     reads, real = [], readiness_bar._violations
     monkeypatch.setattr(readiness_bar, "_violations", lambda copy: reads.append(copy) or real(copy))
@@ -112,7 +119,7 @@ def test_the_before_lay_result_is_kept_on_disk_and_read_again(modelled, monkeypa
     assert len(reads) == 3
 
 
-def test_the_reasons_are_the_same_on_a_cold_and_a_warm_run(modelled):
+def test_the_reasons_are_the_same_on_a_cold_and_a_warm_run(modelled, unkept):
     assert work(modelled, "line", "b1", "--into", "notebook", BROKEN).returncode == 0
     cold = readiness_bar.check(modelled, item(modelled))
     assert any("frobnicates" in r or "notebook#r" in r for r in cold[0]), cold

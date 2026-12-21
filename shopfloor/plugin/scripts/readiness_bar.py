@@ -10,9 +10,11 @@ that has a step, and none of them shares its requirement title with another of i
 whatever the stages before it found, so one run names every failing line (b305). The lines are checked on a copy of `spec/` under the temporary directory
 with the item's lines laid in, removed afterwards whatever happens; `spec/` itself is never written. The copy is held
 (spec_held) so its inputs are statted once a state and each line parsed once; the result before the lay is kept on
-disk (readiness_before); a lay's parse misses are parsed side by side (spec_prefetch); and the bar runs no `spec
-annotate`, compares no v_a5 or v_a6 and runs no entailment (decision 0112, b430). The `check` design-decisions that a
-capability of the item's lines rests on run their tests on the root checkout, each once a process (plan 6, D13)."""
+disk (readiness_before), the result of the laid state likewise (readiness_kept, i1814); a lay's parse misses are parsed
+side by side (spec_prefetch); and the bar runs no `spec annotate`, compares no v_a5 or v_a6 and runs no entailment
+(decision 0112, b430). The `check` design-decisions that a capability of the item's lines rests on run their tests on
+the root checkout, each once a process (plan 6, D13). `whole` checks a batch's items laid together as one (i1814): every
+line of them the item's, over the base's state."""
 import contextlib
 import io
 import shutil
@@ -27,6 +29,7 @@ import features_generate
 import model_decisions
 import readiness_before
 import readiness_graphs
+import readiness_kept
 import readiness_named
 import readiness_precedence
 import readiness_titles
@@ -44,6 +47,7 @@ import spec_read
 import spec_rgl_vocab
 import spec_solve
 from backlog_items import rel_of
+from backlog_section import Blocks
 from plumbing import layout
 from readiness_named import model_elements  # noqa: F401  spec_apply_check's
 
@@ -157,43 +161,79 @@ def _scenarios(copy, blocks, unparsed=()):
     return reasons
 
 
-def well_formed(root, item, others=()):
-    """(reasons, warnings) of the item's requirement lines, checked on a copy of `spec/` with them laid in (D6, D7, D9),
-    over the lines of `others` (a batch's items picked before it, plan 4 D7). An item with no line is not passing,
-    unless it retires a requirement (b271); its universal conditions are lines too (b516), its moves (b654), and its
-    imports and retirements (b688), its requirements' dedications to jobs (b845) and its upstream entries (i1657)."""
-    if backlog_chore.read(item) is not None:        # a chore in place of lines (b316): its check is done's to run
-        return backlog_chore.unlined(item), []
-    blocks = backlog_lines.read(item, rel_of(root, item.name))
-    mine = set(backlog_lines.ids(blocks))
-    if not mine and not blocks.universal and not any(b.retired or b.serves or b.graphs for b in blocks) and not blocks.adapters \
-            and not (blocks.moves or blocks.imports or blocks.retirements or blocks.upstreams):  # b355 b654 b688 b845 i1657
-        return ["it has no requirement line: give it one with `shop work line`"], []
+def _parts(root, items):
+    """[(item, its blocks)] of the `items` that lay anything: a line, a universal condition (b516), a retired id (b271),
+    a dedication to a job (b845), a graph, an adapter block, a move (b654), an import or a retirement (b355, b688), an
+    upstream entry (i1657); a chore's (b316) left out, its check is done's to run."""
+    found = [(i, backlog_lines.read(i, rel_of(root, i.name))) for i in items if backlog_chore.read(i) is None]
+    return [(i, b) for i, b in found if backlog_lines.ids(b) or b.universal or b.adapters or b.moves or b.imports
+            or b.retirements or b.upstreams or any(c.retired or c.serves or c.graphs for c in b)]
+
+
+def _joined(parts):
+    """The blocks of every part as one item's."""
+    if len(parts) == 1:
+        return parts[0][1]
+    lists = {k: [x for _, blocks in parts for x in getattr(blocks, k)] for k in (
+        "universal", "upstreams", "models", "adapters", "packs", "moves", "imports", "retirements")}
+    return Blocks([b for _, blocks in parts for b in blocks], **lists)
+
+
+@contextlib.contextmanager
+def _copied(root, others=()):
+    """A copy of `spec/` with `others` laid, its inputs statted once a state while it is held (b430), removed after."""
     copy = Path(tempfile.mkdtemp(prefix="readiness-"))
     try:
         layout.located(root).copy_spec(copy)      # backlog_lines.lay, the lexicon read before the item
         spec_catalogued.copy(root, copy)        # parsing#r6 refuses on the copy as in the context (b444)
         for other in others:
             spec_apply.lay(copy, other)
-        with spec_held.held(copy):          # the copy's inputs statted once a state, each line parsed once (b430)
-            return _laid(copy, item, blocks, mine)
+        with spec_held.held(copy):
+            yield copy
     finally:
         shutil.rmtree(copy, ignore_errors=True)
 
 
-def _laid(copy, item, blocks, mine):
-    """well_formed's stages on the copy: the state before the lay (readiness_before), the lay, then each stage."""
-    outer = spec_rgl_vocab.outer(copy)
+def well_formed(root, item, others=(), whole=False, processes=None):
+    """(reasons, warnings) of the item's requirement lines, checked on a copy of `spec/` with them laid in (D6, D7, D9),
+    over the lines of `others` (a batch's items picked before it, plan 4 D7), or, `whole`, with the lines of `others`
+    and its own as one item's; read when kept (readiness_kept). An item that lays nothing (`_parts`) is not passing.
+    `processes`: the pool of a check run beside others (batch_ahead), its grammars compiled side by side."""
+    if not whole and backlog_chore.read(item) is not None:
+        return backlog_chore.unlined(item), []
+    parts = _parts(root, [*others, item] if whole else [item])
+    if not parts:
+        return [] if whole else ["it has no requirement line: give it one with `shop work line`"], []
+    with _copied(root, () if whole else others) as copy:
+        return readiness_kept.result(copy, [i for i, _ in parts], lambda: _laid(copy, parts, processes))
+
+
+def kept(root, items):
+    """Whether the result of `items` checked as one is kept, or there is nothing of them to check."""
+    parts = _parts(root, items)
+    if not parts:
+        return True
+    with _copied(root) as copy:
+        return readiness_kept.get(copy, readiness_kept.key(copy, [i for i, _ in parts])) is not None
+
+
+def _laid(copy, parts, processes=None):
+    """well_formed's stages on the copy: the state before the lay (readiness_before), each part's lay, then each stage
+    over the blocks of them all."""
+    outer, blocks = spec_rgl_vocab.outer(copy), _joined(parts)
+    mine = set(backlog_lines.ids(blocks))
 
     def unlaid():
-        spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))
+        spec_prefetch.prefetch(copy, spec_prefetch.texts(copy), processes)
         problems = spec_lexicon_problems.counted(spec_lexicon.read(copy), outer)     # a multiset (b168)
         violations = _violations(copy)[0]
         _FACTS.pop(str(copy), None)         # the facts before the lay are no item's
         return problems, violations
     before, before_lay = readiness_before.before(copy, unlaid)
-    doubled = backlog_forms.laid_already(copy, blocks) + backlog_adapter_ops.reasons(copy, blocks)  # b476; i1431, i1700
-    spec_apply.lay(copy, item)       # the specification service's lay (b871)
+    doubled = []
+    for item, own in parts:         # each over those before it: what an earlier one laid is there already
+        doubled += backlog_forms.laid_already(copy, own) + backlog_adapter_ops.reasons(copy, own)  # b476; i1431, i1700
+        spec_apply.lay(copy, item)       # the specification service's lay (b871)
     reasons = ["%s.md: %s" % (b.capability, p) for b in blocks
                for p in spec_read.capability(backlog_lines.capability_file(copy, b.capability)).problems]
     reasons += ["universal.md: %s" % p for p in spec_read.read_universal(copy).problems] if blocks.universal else []
@@ -204,7 +244,8 @@ def _laid(copy, item, blocks, mine):
         before, spec_lexicon_problems.counted(spec_lexicon.read(copy), laid))]                     # r15, b168
     if reasons:                  # a broken lexicon breaks grammar 4's compile: no stage after it runs
         return doubled + reasons, []
-    spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))     # the lay's misses side by side, after the lexicon
+    fetch = spec_prefetch.prefetch if processes is None else spec_prefetch.beside
+    fetch(copy, spec_prefetch.texts(copy), processes)     # the lay's misses side by side, after the lexicon
     unparsed = _parses(copy, blocks)       # every stage after it runs whatever it finds, each line named once (b305)
     reasons, warnings = _logic(copy, mine, [uid for uid, _ in blocks.universal], unparsed)
     titled = readiness_titles.shared(copy, blocks)        # two requirements of one title collect one scenario (b581)
@@ -242,10 +283,10 @@ def decision_reasons(root, blocks):
     return reasons
 
 
-def check(root, item, others=()):
-    """(reasons, warnings): the request lines not settled, then the well-formed reasons (D8), laid over `others`, then
-    the `check` decisions the item's capabilities rest on that fail (D13); the item's own ids are the only ones whose
-    L1 refuses."""
-    reasons, warnings = well_formed(root, item, others)
+def check(root, item, others=(), whole=False):
+    """(reasons, warnings): the request lines not settled, then the well-formed reasons (D8), laid over `others` (or,
+    `whole`, with them as one item), then the `check` decisions the item's capabilities rest on that fail (D13); the
+    item's own ids (`whole`, those of `others` too) are the only ones whose L1 refuses."""
+    reasons, warnings = well_formed(root, item, others, whole)
     blocks = backlog_lines.read(item, rel_of(root, item.name))
     return unsettled(root, item) + reasons + decision_reasons(root, blocks), warnings

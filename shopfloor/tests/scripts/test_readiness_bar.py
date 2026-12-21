@@ -8,6 +8,7 @@ import sys
 import backlog_items
 import pytest
 import readiness_bar
+import readiness_kept
 from backlog_testing import git, state, work, write_item
 from spec_solve import Finding
 from test_backlog_lines import ABANDON, DONE, FROBNICATE, TERM
@@ -22,8 +23,9 @@ GUARANTEE = "An initiative always fulfils a request."
 
 
 @pytest.fixture
-def shaped(ready_repo):
-    toolchain.require()
+def shaped(ready_repo, monkeypatch, tmp_path):
+    toolchain.require()     # the results a test's stand-ins give are its own (readiness_kept, i1814)
+    monkeypatch.setattr(readiness_kept, "_base", lambda: tmp_path / "kept")
     write_item(ready_repo, "b1", status="shaped")
     return ready_repo
 

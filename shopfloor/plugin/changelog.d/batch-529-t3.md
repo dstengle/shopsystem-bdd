@@ -1,0 +1,1 @@
+- `shop work batch start` opens sooner: it reads the check `shop work ready` already made of each item while neither the item nor the specification has changed, and checks the items it picks together once in place of one after another; a go-ahead given, or an item readied that has one, starts that check in the background (i1814).

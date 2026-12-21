@@ -1,109 +1,72 @@
-"""The grammar states a pick checks, made ready side by side (i1797): each ready item that `work batch start` may pick
-laid alone on the base, and laid over those before it, is a state of the vocabulary of its own when its lines add to
-it, whose grammar 4 is compiled and whose lines are parsed before the readiness bar can judge it. One after another
-they were most of an opening. `prepared(root)` prepares each such state in a process of its own, on a copy of `spec/`:
-grammar 4 compiled while the lines' footprints are found, the misses parsed by a pool (spec_prefetch), the step
-grammar compiled; all of it kept in the caches the bar and the apply read. It decides nothing: a state that fails is
-left to the pick, which says why. A state is prepared under a lock of its own, so that the preparing a merge starts in
-the background (batch_warm) and the next opening's never do the same work twice: the second waits, then reads."""
+"""The states a pick checks, made ready side by side (i1797, i1814): each ready item that `work batch start` may pick laid
+alone on the base, and all of them laid together, each checked by the readiness bar itself in a process of its own, whose
+result is kept (readiness_kept) for the pick to read, so an opening after it computes none. The items and their numbers
+are those of the pick's own walk (batch_pick's `planned`). It decides nothing: a state that fails is left to the pick,
+which says why. A state kept already is not checked again, and one that another preparing checks (the one a merge or an
+item's go-ahead starts in the background, batch_warm) is waited for, then read."""
 import contextlib
-import copy
-import fcntl
 import json
 import subprocess
 import sys
-import threading
 
 import backlog_items
-import backlog_lines
-import backlog_view
-import batch_estimate
-import batch_go_ahead
 import batch_pick
+import readiness_bar
 import spec_prefetch
+from backlog_section import SECTION
 from plumbing import plugin_home
-
-
-def _adds(item):
-    """Whether the item's pieces can change the vocabulary: any but its lines, its serves and its adapters."""
-    blocks = backlog_lines.read(item, item.rel)
-    return bool(blocks.models or blocks.packs or blocks.imports or blocks.moves or blocks.retirements) or any(
-        b.new or b.terms or b.relations for b in blocks)
-
-
-def states(root):
-    """[[item name, ...]] the states the next pick checks that add to the vocabulary: each item alone, then each laid
-    over those before it, were the bar to pass every one."""
-    out, adding, before = [], False, []
-    for item in _likely(root):
-        adds = _adds(item)
-        before.append(item.name)
-        if adds:
-            out.append([item.name])
-        if adds and adding:
-            out.append(list(before))
-        adding = adding or adds
-    return out
+from plumbing.shop_refused import Refused
 
 
 def _likely(root):
-    """The items the next pick takes were the bar to pass every one, in batch_pick's order and by its limits."""
-    everything = backlog_items.items(root)
-    by_name = {i.name: i for i in everything}
-    ready = batch_pick.by_epic(root, next((its for s, its in backlog_view.ordered(everything) if s == "ready"), []))
-    ready, _ = batch_go_ahead.split(root, ready)
-    size, limit, spent, picked = batch_pick.batch_size(root), batch_estimate.limit(root), 0, []
-    for item in batch_pick.taking(root, ready, by_name, picked):
-        if not batch_estimate.exceeds(spent, item, len(picked), limit):
-            spent += batch_estimate.estimate(item)
-            picked.append(item)
-        if len(picked) >= size:
-            break
-    return picked
+    """The items the next pick takes were the bar to pass every one."""
+    return batch_pick.planned(root).picked
+
+
+def _states(root):
+    """[[item, ...]] each item of the next pick alone, numbered as the pick checks it, then all of them together."""
+    laid = batch_pick.planned(root)
+    return [[item] for item in laid.alone] + ([list(laid.picked)] if len(laid.picked) > 1 else [])
+
+
+def states(root):
+    """`_states`, each item by its name."""
+    return [[item.name for item in items] for items in _states(root)]
 
 
 def prepared(root):
-    """Each of `states` prepared side by side; waited for. One that fails, or cannot be started, is passed over."""
-    found, running = states(root), []
-    share = spec_prefetch.shared(len(found))
-    for names in found:
+    """Each of the states whose result is not kept checked side by side, the base's own state first; waited for. One
+    that fails, or cannot be started, is passed over."""
+    import batch_warm
+    try:
+        left = [items for items in _states(root) if not readiness_bar.kept(root, items)]
+    except Refused:         # an item's file that cannot be read: the pick says so
+        return
+    if not left:
+        return
+    batch_warm.before(root)
+    running, share = [], spec_prefetch.shared(len(left))
+    for items in left:
+        order = {"items": [[i.name, i.sections.get(SECTION, "")] for i in items], "processes": share}
         with contextlib.suppress(OSError):
-            running.append(subprocess.Popen(
-                [sys.executable, str(plugin_home.script("batch_ahead.py")), str(root), json.dumps(names), str(share)],
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            process = subprocess.Popen([sys.executable, str(plugin_home.script("batch_ahead.py")), str(root)], text=True,
+                                       stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            running.append(process)
+            with process.stdin:
+                process.stdin.write(json.dumps(order))
     for process in running:
         process.wait()
 
 
-def prepare(root, names, processes):
-    """The state of `root` with the items `names` laid in order prepared."""
-    import batch_warm
-    import spec_apply
-    import spec_gf
-    import spec_grammar4
-    import spec_held
-    import spec_rgl_steps
-    taken = {}
-    with batch_warm.copied(root) as tree:
-        for name in names:
-            item = copy.deepcopy(backlog_items.find(root, name))
-            backlog_lines.renumber(root, item, taken)
-            spec_apply.lay(tree, item)
-        with spec_held.held(tree):
-            _, srcs, sha = spec_grammar4._context(tree)
-            spec_gf.cache().mkdir(parents=True, exist_ok=True)
-            with open(spec_gf.cache() / (".ahead-" + sha), "w") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
-                steps = threading.Thread(target=spec_rgl_steps.load, args=(tree,))
-                compiling = threading.Thread(target=spec_gf.compiled, args=(srcs, sha, spec_grammar4.GRAMMAR))
-                compiling.start()
-                lines = spec_prefetch.texts(tree)
-                spec_prefetch.slotted(tree, lines, processes)
-                compiling.join()
-                steps.start()
-                spec_prefetch.prefetch(tree, lines, processes)
-                steps.join()
+def prepare(root, named, processes):
+    """The state of `root` with the items `named` ((name, requirement lines), as the pick numbers them) laid checked."""
+    items = []
+    for name, lines in named:
+        items.append(backlog_items.find(root, name))
+        items[-1].sections[SECTION] = lines
+    readiness_bar.well_formed(root, items[-1], items[:-1], len(items) > 1, processes)
 
 
 if __name__ == "__main__":
-    prepare(sys.argv[1], json.loads(sys.argv[2]), int(sys.argv[3]))
+    ordered = json.load(sys.stdin)
+    prepare(sys.argv[1], ordered["items"], ordered["processes"])
