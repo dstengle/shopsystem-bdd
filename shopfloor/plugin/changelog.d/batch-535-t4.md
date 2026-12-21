@@ -1,0 +1,1 @@
+- A link on the shop's pages is underlined, so it is told from the text beside it by more than its colour; the links of a menu and of a list of links alone stay as they were (i1828).
