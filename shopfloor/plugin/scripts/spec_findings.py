@@ -155,6 +155,17 @@ class Words:
         return "%s: possible clash, depends on the prose condition %s; define it in the controlled language to " \
                "decide: %s" % (ids, names, rest)
 
+    def beside(self, x, y, ends):
+        """(the end, the change in words, whether x is the side with the end): one of `ends` obliged by one side and a
+        change obliged by the other. Both sides may have the end and only one the change (i1794)."""
+        for a, b in ((x, y), (y, x)):
+            end = next((r[2].name for r in self.of(a, "resp") if r[1].name == "pos" and r[2].name in ends), None)
+            what = next((self.does(b, e, d, o) for _, p, e, d, o in self.of(b, "resp")
+                         if p.name == "pos" and e.name not in QUIET and e.name not in OUTCOME_QUIET), None)
+            if end and what:
+                return end, what, a == x
+        raise ValueError("no end of %s beside a change in %s and %s" % (", ".join(ends), x, y))
+
     def why(self, x, y, kind):
         lx, ly = local(split(x), split(y)), local(split(y), split(x))
         rx, ry = self.of(x, "resp"), self.of(y, "resp")
@@ -180,18 +191,12 @@ class Words:
             pair = next((a, b) for a in ends for b in other if a != b and "refused" in (a, b))
             return "%s %s and %s %s" % (lx, ENDS[pair[0]], ly, ENDS[pair[1]])
         if kind == "change":
-            quiet = any(r[2].name == "change_nothing" for r in rx if r[1].name == "pos")
-            rid, other = (y, ry) if quiet else (x, rx)
-            what = next(self.does(rid, e, d, o) for _, p, e, d, o in other
-                        if p.name == "pos" and e.name not in QUIET)
-            return ("%s changes nothing and %s obliges %s" % (lx, ly, what) if quiet else
+            _, what, first = self.beside(x, y, ("change_nothing",))
+            return ("%s changes nothing and %s obliges %s" % (lx, ly, what) if first else
                     "%s obliges %s and %s changes nothing" % (lx, what, ly))
         if kind == "halt":     # a refusal or failure of the request beside a change on its trigger (i1298)
-            ends = [r[2].name for r in rx if r[1].name == "pos" and r[2].name in HALTS]
-            rid, other, lh, lc = (y, ry, lx, ly) if ends else (x, rx, ly, lx)
-            end = ends[0] if ends else next(r[2].name for r in ry if r[1].name == "pos" and r[2].name in HALTS)
-            what = next(self.does(rid, e, d, o) for _, p, e, d, o in other
-                        if p.name == "pos" and e.name not in QUIET and e.name not in OUTCOME_QUIET)
+            end, what, first = self.beside(x, y, HALTS)
+            lh, lc = (lx, ly) if first else (ly, lx)
             return "%s %s and %s obliges %s, which cannot both happen" % (lh, HALTS[end], lc, what)
         if kind == "use":
             uses = self.of(x, "uses")
