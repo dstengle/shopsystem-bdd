@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
-retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197]
-unbuilt: []
+retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197, r57]
+unbuilt: [r253, r254]
 ---
 
 # Checking
@@ -126,9 +126,6 @@ While a requirement uses a rule that has no catalogue entry, if the person valid
 
 ### [r55] A catalogue entry with no purpose fails the check
 While a catalogue entry has no purpose, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry.
-
-### [r57] A catalogue entry that names an undelivered item fails the check
-While a catalogue entry mentions an item whose status is not `delivered`, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry and the item.
 
 ### [r58] A catalogue entry that names neither an item nor a release fails the check
 While a catalogue entry mentions no item and the catalogue entry mentions no release, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry.
@@ -687,6 +684,12 @@ While a capability has a requirement, when the person validates this specificati
 
 ### [r252] A requirement that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
 While a requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
+
+### [r253] A catalogue entry that names an item neither delivered nor in a batch fails the check
+While a catalogue entry mentions an item and the status of the item is not `delivered` and the status of the item is not `in-batch`, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry and the item.
+
+### [r254] A catalogue entry that names an item in a batch is not named by the check
+While a catalogue entry mentions an item whose status is `in-batch`, when the person validates this specification, the specification service shall not name the catalogue entry.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

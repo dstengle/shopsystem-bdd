@@ -529,24 +529,6 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
     name(e3, subject: x5, object: x1)
 ```
 
-## r57
-From: b370 r57.
-
-```reading
-While a catalogue entry mentions an item whose status is not `delivered`, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry and the item.
-shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
-  while [x1: catalogue entry, x2: item]
-    not
-      status(x2) = `delivered`
-    mention(subject: x1, object: x2)
-  if
-    request(e1, specification.check, subject: x3, object: x4)
-  response
-    fail(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x1)
-    name(e4, subject: x5, object: x2)
-```
-
 ## r58
 Retires: r56. From: b370 r58.
 
@@ -3434,4 +3416,40 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
     name(e3, subject: x6, object: x1)
     name(e4, subject: x6, object: x2)
     name(e5, subject: x6, object: x8)
+```
+
+## r253
+Retires: r57. From: i1816 r253.
+
+```reading
+While a catalogue entry mentions an item and the status of the item is not `delivered` and the status of the item is not `in-batch`, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry and the item.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: catalogue entry, x2: item]
+    mention(subject: x1, object: x2)
+    not
+      status(x2) = `delivered`
+    not
+      status(x2) = `in-batch`
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x2)
+```
+
+## r254
+From: i1816 r254.
+
+```reading
+While a catalogue entry mentions an item whose status is `in-batch`, when the person validates this specification, the specification service shall not name the catalogue entry.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant)]
+  while [x1: catalogue entry, x2: item]
+    status(x2) = `in-batch`
+    mention(subject: x1, object: x2)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    not
+      name(e2, subject: x5, object: x1)
 ```
