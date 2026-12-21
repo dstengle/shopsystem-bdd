@@ -257,7 +257,7 @@ class _Lister(spec_compose.Builder):
                     *self.refusal_slots(service, frames)]
         subjects = self.services if service is None else [service]
         acts = (_nothing(RESPONSE[1:]) if setting
-                else self.act_slots(RESPONSE[1:], subjects, self.responds, service=service)[0])
+                else self.act_slots(RESPONSE[1:], subjects, self.answers, service=service)[0])
         sets = self.setting_slots(service)
         second = self.act_slots(SECOND, subjects, self.responds, self.names(SECOND), service)[0]
         return [first, _slot(NEGATION, [NOT], False), *acts, *sets, *second, *self.refusal_slots(service, frames)]
