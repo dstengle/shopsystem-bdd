@@ -14,9 +14,9 @@ from plumbing import shop_files
 KEYS = ("enforced_by", "verified_by", "rests_on", "supersedes", "source")    # the lists' order in a decision's head
 
 
-def found(root, ref, parameter):
+def found(root, ref, parameter=None):
     """(path, its path relative to the root, its frontmatter) of the one decision `ref` names by its id, its path or
-    its number; none, or more than one, refused naming the parameter."""
+    its number; none, or more than one, refused naming the parameter, or with none given the design-decision itself."""
     hits = []
     for path in decision_files(root):
         data, _ = shop_files.frontmatter(shop_files.read(path, root))
@@ -24,9 +24,11 @@ def found(root, ref, parameter):
         if ref in (data.get("id"), rel, path.name, path.stem) or path.name.startswith(ref + "-"):
             hits.append((path, rel, data))
     if len(hits) != 1:
-        raise shop_files.Refused("{names} %s names %s design-decision" % (ref, "no" if not hits else "more than one"),
+        raise shop_files.Refused("%s names %s design-decision" % ("{names} " + ref if parameter else "{names}",
+                                                                  "no" if not hits else "more than one"),
                                  reason="names no design-decision" if not hits else "names more than one "
-                                 "design-decision", names=["parameter:%s" % parameter])
+                                 "design-decision", names=["parameter:%s" % parameter if parameter
+                                                           else "design-decision:%s" % ref])
     return hits[0]
 
 

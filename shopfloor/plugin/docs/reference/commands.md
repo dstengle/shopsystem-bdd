@@ -2468,6 +2468,32 @@ holds    spec/decisions/0018-measure-refuses-unknown-shapes.md (design-decision/
 9 check decisions: 6 hold, 3 failing
 ```
 
+### `shop spec list decisions`
+
+Prints each design-decision in force held by judgement (`tier: judgement`, `status: accepted`) as `<id>: <summary>`, in
+the order of their numbers, writing nothing. A superseded or rejected one is left out.\
+Synopsis: `shop spec list decisions`
+
+```console
+$ shop spec list decisions
+```
+
+Under `--json` the content is `{"decisions": [{"id", "summary"}]}`.
+
+### `shop spec read decision`
+
+Prints the whole text of each design-decision named, writing nothing. One that does not exist is refused, naming it, and
+none is printed.\
+Synopsis: `shop spec read decision <design-decision>...`
+
+- `<design-decision>`: its id, its path or its number.
+
+```console
+$ shop spec read decision design-decision/missingmass.io/shopsystem/shopsystem-bdd/measure-refuses-unknown-shapes
+```
+
+Under `--json` the content is `{"decisions": [{"id", "text"}]}`.
+
 ### `shop spec facts`
 
 Prints the facts `shop spec check` reads, one a line, in clingo's syntax. For debugging a rule.\
