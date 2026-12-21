@@ -74,7 +74,7 @@ def test_the_states_prepared_ahead_follow_the_order(repo):
 def test_the_second_pick_follows_the_order(repo, monkeypatch):
     _items(repo, "b1", "b2", "b3")
     _epic(repo, 1, "b1", "b2")
-    monkeypatch.setattr(batch_pick.readiness_bar, "check", lambda *a: ([], []))
+    monkeypatch.setattr(batch_pick.readiness_bar, "check", lambda *_: ([], []))
     kept, *over = [backlog_items.find(repo, n) for n in ("b1", "b2", "b3")]
     layout.located(repo).delivery.write_text("[review]\nsize = %d\n" % (3 * batch_estimate.estimate(kept)))
     assert [i.name for i in batch_pick.again(repo, [kept], over).picked] == ["b3", "b2"]
