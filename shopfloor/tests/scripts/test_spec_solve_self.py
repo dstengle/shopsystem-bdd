@@ -1,17 +1,16 @@
 """spec_solve_self, the L9 of `spec logic` (i1810; consistency r70, r71): the atoms that say one referent twice and those
 that do not, and, in the smallest codified-2 context, the words of the clause of a trigger, an act and an always line, a
 universal condition left alone, the L9 `of` the ids asked for, and an exit that stays 0."""
-import pathlib
 import sys
 
 import pytest
 import spec_solve
 import spec_solve_self
-from plumbing import layout
+from plumbing import layout, plugin_home
 from spec_lf_core import Atom, Ref
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
+sys.path.insert(0, str(layout.located(plugin_home.PLACE).tests))
+sys.path.insert(0, str(layout.located(plugin_home.PLACE).scenarios))
 import codified2_world
 import toolchain
 
