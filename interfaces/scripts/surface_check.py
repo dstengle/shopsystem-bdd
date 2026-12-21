@@ -1,0 +1,35 @@
+"""The surfaces service's check: a surface held to the domain model of its bounded context."""
+
+
+def faults(surface, model):
+    """Each fault of the surface, a line each; none when it passes."""
+    return _absent(surface, model) + _unsaid(surface, model) + _unreasoned(surface)
+
+
+def _unreasoned(surface):
+    """Each state said not to apply with no reason."""
+    return ["the surface state `%s`%s is said not to apply with no reason"
+            % (state.kind, " of the operation `%s`" % state.concerns if state.concerns else "")
+            for state in surface.states if not state.applies and not state.reason]
+
+
+def _unsaid(surface, model):
+    """Each kind of state left unsaid: filled, empty, and refused for each operation offered that can be refused. A
+    state said not to apply is said."""
+    said = {state.kind for state in surface.states}
+    out = ["the surface state `%s` is not said" % kind for kind in ("filled", "empty") if kind not in said]
+    concerned = {state.concerns for state in surface.states if state.kind == "refused"}
+    offered = dict.fromkeys(name for state in surface.states for name in state.offers)     # each once, in order
+    return out + ["the operation `%s` can be refused and no surface state `refused` concerns it" % name
+                  for name in offered if name in model.refusable and name not in concerned]
+
+
+def _absent(surface, model):
+    """Each object, attribute and operation a state names that the domain model does not hold."""
+    out = []
+    for state in surface.states:
+        named = [("attribute", n, model.attributes) if "." in n else ("object", n, model.objects) for n in state.shows]
+        named += [("operation", n, model.operations) for n in (*state.offers, *filter(None, [state.concerns]))]
+        out += ["the %s `%s` is not in the domain model of `%s` (surface state `%s`)"
+                % (what, name, surface.context, state.kind) for what, name, held in named if name not in held]
+    return out

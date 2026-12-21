@@ -1,0 +1,20 @@
+# shopfloor's part of its work page: the batch being built, the last merged batches and the items still to build
+# (its lines pages#r57 to r61 and r80 to r82).
+context = "shopfloor"
+purpose = "Shows the person the batch being built, the last merged batches and the items still to build."
+
+[[states]]
+kind = "filled"
+shows = ["batch", "batch.status", "epic", "item", "item.status", "title", "link"]
+offers = ["pages.open"]
+
+# No batch is being built and no item is still to build: the page says so.
+[[states]]
+kind = "empty"
+shows = ["page"]
+
+[[states]]
+kind = "refused"
+concerns = "pages.open"
+applies = false
+reason = "Each link is of a batch or an item the shop holds, so opening one is not refused."
