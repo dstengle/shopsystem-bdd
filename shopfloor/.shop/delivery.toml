@@ -22,3 +22,10 @@ rules = ["layout", "size"]
 
 [agents]
 implementer = "opus"
+
+# Claude Opus 5.6 at the prices Claude Code reports its cost by (checked on batches 528 to 533, 2026-12-21); the
+# plugin's table has no entry for it yet and priced it as claude-opus-5 (i1833).
+[prices."claude-opus-5-6"]
+input = 4.0
+output = 20.0
+cache_read = 0.20
