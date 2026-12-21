@@ -9,7 +9,7 @@ import re
 from collections import namedtuple
 from pathlib import Path
 
-from batch_git import SCRIPTS, git
+from batch_git import git
 from plumbing import layout, plugin_home
 
 LONG = 400      # a Markdown file is shown by words when a line of its plain diff is longer
@@ -23,21 +23,30 @@ MARKS = {"+": "{+%s+}", "-": "[-%s-]"}
 Kind = namedtuple("Kind", "holds known check")
 
 
+def _shop(tree):
+    """The `shop` that checks the context folder `tree`: its own, as a path from it, where it keeps the plugin, so a
+    generator the batch changes judges what it generates; else the one of the scripts running."""
+    own = plugin_home.in_tree(tree, plugin_home.script("shop"))
+    if plugin_home.plugin_folder(tree) is not None and own.is_file():
+        return own.relative_to(Path(tree)).as_posix()
+    return str(plugin_home.script("shop"))
+
+
 def kinds(tree):
     """The kinds of generated file the context folder `tree` keeps, each with its check."""
-    lay = layout.located(tree)
+    lay, shop = layout.located(tree), _shop(tree)
     corpus, page = (plugin_home.in_tree(tree, p) for p in (
         plugin_home.SPEC_CORPUS, plugin_home.DOCS / "work-structure.md"))
     found = [Kind(lambda p: p.parent == lay.features and p.suffix == ".feature",
                   re.compile(r"\bfeatures(\.py)? generate --check(?!\S)"),
-                  "python3 %s/shop features generate --check" % SCRIPTS)]
+                  "python3 %s features generate --check" % shop)]
     test = lay.script_tests / CORPUS_TEST
     if test.is_file():
         found.append(Kind(lambda p: p.parent == corpus and p.suffix == ".md" and p.name != "README.md",
                           re.compile(re.escape(CORPUS_TEST)),
                           "python3 -m pytest -q -n 0 %s" % lay.relative(test)))
     found.append(Kind(lambda p: p == page, re.compile(r"\bspec(\.py)? show work --check(?!\S)"),
-                      "python3 %s/shop spec show work --check" % SCRIPTS))
+                      "python3 %s spec show work --check" % shop))
     return found
 
 

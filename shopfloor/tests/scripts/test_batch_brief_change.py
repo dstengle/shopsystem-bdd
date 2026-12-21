@@ -153,6 +153,21 @@ def test_each_changed_kind_of_generated_file_has_its_check_once(shop):
     assert change.checks(ctx, base, ["python3 plugin/scripts/features generate --check"]) == found[1:]
 
 
+def test_a_tree_that_keeps_the_plugin_is_checked_by_its_own_scripts(shop):
+    """Finding f1 of batch-524: a generator the batch changes is the one that judges its generated file."""
+    ctx, held, base = shop
+    put(plugin_home.in_tree(ctx, plugin_home.script("shop")), "import sys\nprint('own', *sys.argv[1:])\n")
+    for name in ("feature", "page"):
+        put(held[name], "new %s\n" % name)
+    commit(ctx, "generated")
+    found = change.checks(ctx, base, [])
+    assert found == ["python3 plugin/scripts/shop features generate --check",
+                     "python3 plugin/scripts/shop spec show work --check"]
+    assert [batch_brief._run(c, ctx).stdout for c in found] == [
+        "own features generate --check\n", "own spec show work --check\n"]
+    assert change.checks(ctx, base, found) == []
+
+
 def test_the_briefs_runs_hold_the_check_of_a_changed_generated_file(shop, monkeypatch):
     ctx, held, base = shop
     put(held["page"], "new page\n")
