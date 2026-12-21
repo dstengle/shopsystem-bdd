@@ -2927,8 +2927,10 @@ digressions   | batch-246 | 6     | 0.50
 
 Lists each test that broke in the test run of a batch's `shop work batch done` (`finish`) or `shop work batch review`
 (`submit`), kept though a later run passed: its id, the batch and the commit it ran on, the first line of its error, and
-where it passed later: `same commit` (a failure that is no fault), `another commit` only, or `no commit`. They are kept
-in this clone's git directory, never committed.\
+where it passed later: `same commit` (a failure that is no fault; a commit of the same content counts as the same),
+`another commit` only, or `no commit`. A test passed later only where the run's own report says so: one skipped, one that
+failed as expected and a run that wrote no report (`[batch] tests` without `-p work_items`) count as no pass. They are
+kept in this clone's git directory, never committed.\
 Synopsis: `shop measure list failures`
 
 ```console

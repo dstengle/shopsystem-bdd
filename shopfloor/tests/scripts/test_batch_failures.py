@@ -1,7 +1,9 @@
 """The test failures a batch keeps (b1196, batch_failures): the first line of an error read of pytest's output, the
 later pass of each told by real runs of the pytest plugin, whole or in xdist workers, what a pass adds to the file, and
 each bounded context of a repository its own."""
+import json
 import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import batch_failures
@@ -20,7 +22,10 @@ def git(repo, *args):
 
 
 def commit(repo):
-    git(repo, "commit", "-q", "--allow-empty", "-m", "c")
+    """A commit of a content of its own."""
+    (repo / "content.txt").write_text(git(repo, "rev-list", "--all", "--count") + "\n")
+    git(repo, "add", "content.txt")
+    git(repo, "commit", "-q", "-m", "c")
     return git(repo, "rev-parse", "HEAD")
 
 
@@ -35,10 +40,13 @@ def broke(out="FAILED %s - boom\n" % TEST):
     return SimpleNamespace(returncode=1, stdout=out, stderr="")
 
 
-def passes(repo, args=(TEST,), out="1 passed\n", code=0):
-    """A run of `args` that holds, told by no plugin."""
-    batch_failures.watched(repo, repo, lambda args, env: ("pytest", SimpleNamespace(
-        returncode=code, stdout=out, stderr="")))(list(args))
+def passes(repo, args=(TEST,), out="1 passed\n", code=0, told=True):
+    """A run of `args` whose report, where `told`, names each passed."""
+    def run(args, env):
+        if told:
+            Path(env[batch_failures.ENV]).write_text("".join(a + "\n" for a in args))
+        return "pytest", SimpleNamespace(returncode=code, stdout=out, stderr="")
+    batch_failures.watched(repo, repo, run)(list(args))
 
 
 def later(repo):
@@ -75,6 +83,52 @@ def test_a_pass_on_another_commit_then_on_its_own_and_never_back(repo):
     commit(repo)
     passes(repo)
     assert later(repo) == ["same commit"] and batch_failures.path(repo).stat().st_size == size
+
+
+def test_a_commit_made_again_with_the_same_content_is_the_same_commit(repo):
+    commit(repo)
+    batch_failures.keep(repo, repo, OF, broke())
+    first = git(repo, "rev-parse", "HEAD")
+    git(repo, "commit", "-q", "--amend", "-m", "made again")
+    assert git(repo, "rev-parse", "HEAD") != first
+    passes(repo)
+    assert later(repo) == ["same commit"]
+
+
+@pytest.mark.parametrize("gone, said", [(False, "same commit"), (True, "another commit")])
+def test_a_failure_kept_without_its_tree_has_it_read_of_its_commit_while_that_is_there(repo, gone, said):
+    batch_failures.keep(repo, repo, OF, broke())
+    where = batch_failures.path(repo)
+    entry = json.loads(where.read_text())
+    del entry["tree"]
+    where.write_text(json.dumps({**entry, **({"commit": "0" * 40} if gone else {})}) + "\n")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "the same content")
+    passes(repo)
+    assert later(repo) == [said]
+
+
+def test_a_run_that_wrote_no_report_tells_no_pass(repo):
+    batch_failures.keep(repo, repo, OF, broke())
+    passes(repo, told=False)
+    assert later(repo) == ["no commit"]
+
+
+@pytest.mark.parametrize("how, said", [
+    ("pytest.skip('not here')", "no commit"), ("pytest.xfail('expected')", "no commit"), ("pass", "same commit")])
+def test_a_real_run_of_the_test_alone_that_holds_tells_a_pass_only_where_it_passed(repo, how, said, monkeypatch):
+    monkeypatch.delenv("PYTEST_XDIST_WORKER", raising=False)
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    lay = layout.default(repo)
+    lay.shop.mkdir()
+    lay.delivery.write_text(
+        "[batch]\ntests = 'python3 -m pytest -q -p work_items -p no:cacheprovider --confcutdir .'\n")
+    lay.tests.mkdir()
+    (lay.tests / "test_x.py").write_text("import pytest\n\n\ndef test_a():\n    %s\n" % how)
+    batch_failures.keep(repo, repo, OF, broke())
+    run = batch_failures.watched(repo, repo, lambda args, env: batch_tasks.run_tests(repo, repo, extra=env, args=args))
+    _, done = run([TEST])
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert later(repo) == [said]
 
 
 def test_a_failure_after_a_pass_has_no_later_pass(repo):
