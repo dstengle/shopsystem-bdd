@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173]
-unbuilt: []
+unbuilt: [r192, r193]
 ---
 
 # Items
@@ -471,4 +471,10 @@ While the status of an item is one of `shaped` or `ready` and the item meets the
 
 ### [r191] A readied item's line that compares a value with itself is named with the words
 While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item has a self-comparison, when the person readies the item, the backlog service shall name the requirement and every self-comparison of the requirement and complete the request.
+
+### [r192] An item split takes each list entry of the chosen requirement into the new item
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with the requirement, the backlog service shall not keep the list entry in the item and keep another item that holds the list entry.
+
+### [r193] An item split keeps each list entry of a requirement that stays, in the item alone
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with another requirement in the item, the backlog service shall keep the list entry in the item and keep another item that does not hold the list entry.
 

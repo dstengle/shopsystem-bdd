@@ -461,6 +461,7 @@ stateDiagram-v2
 | link | A part of a page that the person follows to open the artifact it stands for. |
 | link back | A part of the page of an artifact, apart from the links of the artifact's own text, that the person follows to open another artifact that names it. |
 | lint check | The check that lints the change of a task against the base revision of the batch, which finishing the task runs itself and no batch brief gives. |
+| list entry | What one list of an item's block of a capability holds about one requirement: its graph line, the job it serves, the requirement id it retires, in the retired and the retires lists, or its given block. |
 | live | The status of a capability whose behaviour is still the context's. |
 | location definition | A definition whose text names a file or a folder where a thing lives and nothing of what the thing is. |
 | log line | The one line `tools probe --log` prints for a researcher's notes, `Probe: tools -> ` and each analysis tool with its presence. |
