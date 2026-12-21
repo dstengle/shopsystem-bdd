@@ -1770,6 +1770,11 @@ a definition naming an id form, as `i<n>`, that no id of the context follows (`w
 design-decision lists under its `revises:` field whose entry was last committed before the design-decision was
 (`w_unrevised_term`): write the entry again to clear it.
 
+There it also warns of each requirement whose nouns or verbs use an interface word, as `page`, `button` or `click`,
+naming the requirement and the word (`w_interface_word`); those of a capability that specifies the pages service are
+given as one number (`w_pages_interface_words`). The words are listed in the plugin's `grammar/interface-words.toml`.
+With `--item`, only the item's own requirements are named.
+
 ```console
 $ shop spec check
 warning w_example  a requirement holds example data: a code or quoted string that names no declared constant  (41)

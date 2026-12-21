@@ -1,0 +1,1 @@
+- `shop spec check` warns of each requirement that uses an interface word, as `page`, `button` or `click`, naming the requirement and the word (`w_interface_word`), and gives those of the pages capability as one number (`w_pages_interface_words`); the words are listed in `grammar/interface-words.toml` (i1803).

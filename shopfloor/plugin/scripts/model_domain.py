@@ -5,7 +5,8 @@ In a context with a domain model (`spec/modules/`): `model_problem(S, Why)` of e
 vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unresolved(T, Why)` (v_t19),
 `named_twice(T, Why)` (v_t20), `misfit(T, Why)` (v_t22), `unnamed_relation(R, Why)` (w_unnamed_relation,
 spec_relation_phrases), `unnamed_object`, `location_definition`, `unseen_id_form` and `unrevised_term(T, Why)` (the
-w_ warnings of spec_term_drift, i1682) and `retired_import(C, P)` (v_t21), and
+w_ warnings of spec_term_drift, i1682) and `retired_import(C, P)` (v_t21), `interface_word(Q, W)` of each interface
+word a parsed requirement uses and `specifies_pages(C)` (spec_interface_words, i1803), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
 whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
 each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration and `node_binding(B, O)` of each node binding (model_graphs); the facts of the aggregates and the use cases (domain_model_aggregates) and
@@ -29,6 +30,7 @@ import domain_model_check
 import model_bound
 import model_domain_lines
 import model_graphs
+import spec_interface_words
 import spec_packs
 import spec_relation_phrases
 import spec_term_drift
@@ -141,7 +143,12 @@ class DomainReading:
             self.fact("says_derived", ident, d)
         for name, *args in self._lines.facts(ident, form):
             self.fact(name, *args)
-        module = module_of(frontmatter(path.read_text())[0])
+        data = frontmatter(path.read_text())[0]
+        for word in spec_interface_words.used(uses(form)):     # w_interface_word, w_pages_interface_words (i1803)
+            self.fact("interface_word", ident, word)
+        if data.get("specifies") == spec_interface_words.PAGES:
+            self.fact("specifies_pages", ident.partition("#")[0])
+        module = module_of(data)
         port = str(module) in model_bound.ported(domain_model.load(self.root)) if module else False
         for name, *args in model_bound.line_facts(self._lines, ident, form, port):     # v_pb1-v_pb4
             self.fact(name, *args)

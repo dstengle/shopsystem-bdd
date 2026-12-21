@@ -49,6 +49,7 @@
 #defined row_twice/2.             % row_twice(S, Why): an object of the domain model declares one relation row twice at S
 #defined elementless/2.  #defined unresolved/2.  #defined named_twice/2.  #defined retired_import/2.  #defined misfit/2.
 #defined unnamed_object/2.  #defined location_definition/2.  #defined unseen_id_form/2.  #defined unrevised_term/2.   % spec_term_drift (i1682)
+#defined interface_word/2.  #defined specifies_pages/1.   % interface_word(Q, W): Q uses the interface word W; specifies_pages(C): C specifies the pages service (spec_interface_words, i1803)
 #defined foreign_term/3.          % foreign_term(Q, W, Why): Q uses W, a word of no vocabulary layer its module reads
 #defined adapter_problem/3.       % adapter_problem(Code, S, Why): the CLI contract breaks Code at S (adapter_cli_check)
 #defined contract_op/2.  #defined op_holds/3.   % an adapter contract C holds the operation O, which holds the requirement Q (adapter_annotate)
@@ -450,6 +451,15 @@ label("w_unrevised_term", "a term a design-decision revises whose vocabulary ent
 % fail w_unrevised_term: unrevised_term("shelf","spec/vocabulary/notes.md: the entry of shelf predates the design-decision 0001-shelves, which revises it").
 % pass w_unrevised_term: category("shelf","kind").
 w_unrevised_term(T, Why) :- unrevised_term(T, Why).
+% the interface words of a requirement (spec_interface_words; checking r255-r257, i1803)
+label("w_interface_word", "a requirement uses an interface word, a word that names a part of an interface or an act on one").
+% fail w_interface_word: in("c#r1","c"). interface_word("c#r1","page").
+% pass w_interface_word: in("c#r1","c"). interface_word("c#r1","page"). specifies_pages("c").
+w_interface_word(Q, W) :- interface_word(Q, W), in(Q, C), not specifies_pages(C).
+label("w_pages_interface_words", "a capability that specifies the pages service has requirements that use an interface word, given as their number").
+% fail w_pages_interface_words: in("c#r1","c"). interface_word("c#r1","page"). specifies_pages("c").
+% pass w_pages_interface_words: in("c#r1","c"). interface_word("c#r1","page").
+w_pages_interface_words(C, N) :- specifies_pages(C), N = #count { Q : interface_word(Q, _), in(Q, C) }, N > 0.
 
 % ---------------------------------------------------------------- the domain model (the domain contract, §5.5)
 label("v_m1", "a requirement uses a word that names no element through the vocabulary its capability's module reads").
@@ -784,7 +794,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t10/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
-#show w_unnamed_object/2. #show w_location_definition/2. #show w_unseen_id_form/2. #show w_unrevised_term/2.
+#show w_unnamed_object/2. #show w_location_definition/2. #show w_unseen_id_form/2. #show w_unrevised_term/2. #show w_interface_word/2. #show w_pages_interface_words/2.
 #show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_aggregate_undeclared/2. #show v_aggregate_rootless/1. #show v_aggregate_shared/1. #show v_use_case_no_operation/2. #show v_use_case_twice/1. #show v_use_case_adds_unheld/2. #show v_use_case_removes_unheld/2. #show v_restates_derived/2. #show v_derived_unparsed/2. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.
