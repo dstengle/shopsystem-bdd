@@ -27,13 +27,14 @@ local = W.local
 TAGS = {"r%d" % n for n in range(53, 65)}
 KINDS = ("universal condition", "upstream entry", "given block")
 UP1, UP2 = "bounded-context/example/one", "bounded-context/example/three"
+G1, G2 = "g%d" % 1, "g%d" % 2      # the steps' given blocks g1 and g2, names the groups upgrade leaves (i1776)
 # (kind, name) -> the text the item holds it by; the other piece of each kind is kept beside it
 TEXTS = {("universal condition", "u1"): "The drafting service shall never keep a secret.",
          ("universal condition", "u2"): "The drafting service shall never keep a password.",
          ("upstream entry", "u1"): "%s: the parts read, github: ex/one" % UP1,
          ("upstream entry", "u2"): "%s: the parts read, github: ex/three" % UP2,
-         ("given block", "g1"): 'the feature file `a` holds "1.0.0"',
-         ("given block", "g2"): 'the feature file `a` holds "4.0.0"'}
+         ("given block", G1): 'the feature file `a` holds "1.0.0"',
+         ("given block", G2): 'the feature file `a` holds "4.0.0"'}
 OTHERS = {"universal condition": "The drafting service shall never keep a token.",
           "upstream entry": "bounded-context/example/two: the parts read, github: ex/two",
           "given block": 'the feature file `b` holds "2.0.0"'}
@@ -41,7 +42,7 @@ OTHERS = {"universal condition": "The drafting service shall never keep a token.
 REMOVE = {"universal condition": ("--remove-universal", "U1"), "upstream entry": ("--remove-upstream", UP1),
           "given block": ("--remove-given", "drafting#g1")}
 REPLACE = {k: (o.replace("remove", "replace"), a) for k, (o, a) in REMOVE.items()}
-NEW = {"universal condition": "u2", "upstream entry": "u2", "given block": "g2"}
+NEW = {"universal condition": "u2", "upstream entry": "u2", "given block": G2}
 
 
 def mine(step):
@@ -62,11 +63,11 @@ def _given(text, held=True):
 def _section(world):
     """The item's `## Requirements`: each kind's piece u1 (g1) unless it is absent, and the other beside it."""
     def held(kind):
-        return (kind, "u1" if kind != "given block" else "g1") not in world["absent"]
+        return (kind, "u1" if kind != "given block" else G1) not in world["absent"]
     return ("### drafting\n\n#### [g1] One\n- [r1] When the person runs `work line`, the drafting service shall keep "
             "the item.%s\n\n#### [g2] Two\n- [r2] When the person runs `work ready`, the drafting service shall keep "
             "the item.%s\n\n### universal\n\n%s- [U2] %s\n\n### index\n\n%s- %s" % (
-                _given(TEXTS["given block", "g1"], held("given block")), _given(OTHERS["given block"]),
+                _given(TEXTS["given block", G1], held("given block")), _given(OTHERS["given block"]),
                 "- [U1] %s\n" % TEXTS["universal condition", "u1"] if held("universal condition") else "",
                 OTHERS["universal condition"],
                 "- %s\n" % TEXTS["upstream entry", "u1"] if held("upstream entry") else "", OTHERS["upstream entry"]))
@@ -155,7 +156,7 @@ def kept(step):
         assert REMOVE[kind][1] in done.stdout + done.stderr, (done.stdout, done.stderr)
         return None
     text = _done(step) if step.term not in ("holds", "hold") else _item_text(step)
-    old = "g1" if kind == "given block" else "u1"
+    old = G1 if kind == "given block" else "u1"
     assert _held(text, kind, name) and not _held(text, kind, old), (step.text, text)
     return None
 

@@ -17,7 +17,8 @@ G, P = (sys.modules[next(n for n, m in list(sys.modules.items())
                          if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/" + name))]
         for name in ("graphs_handlers.py", "graphs_handlers_wrapped.py"))
 OPERATION, REQUESTED = "notes.add", "notes.file"
-MEMBER = [("_line", "request", "_requested", True), ("g1", "holds", "_line", True)]
+GRAPH = "g%d" % 1    # the graph g1 of graphs_handlers' world, a name the groups upgrade leaves (i1776)
+MEMBER = [("_line", "request", "_requested", True), (GRAPH, "holds", "_line", True)]
 OTHER = {"entry": REQUESTED, "nodes": [], "route": None, "takes": []}
 
 
@@ -40,7 +41,7 @@ def build(step):
     w = G.world(step)
     w["kinds"].update({"_line": "requirement", "_requested": "operation"})
     w["facts"] += MEMBER
-    w["bound"].update({"g1": OPERATION, "o1": OPERATION})
+    w["bound"].update({GRAPH: OPERATION, "o1": OPERATION})
     G.build(step)
     P.write(step, [OPERATION], [OPERATION])
     P.routes(step, w, langgraph=True)

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import shop_run
 import spec_unbuilt
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 REPO = Path(__file__).resolve().parents[2]
 SKILLS = plugin_home.SKILLS
@@ -70,7 +70,8 @@ def test_r3_the_skill_says_where_an_earlier_sessions_id_is():
 def test_each_built_brainstorming_line_has_its_test():
     """The strict xfail of a guarantees capability: each shaping-guarantees id (brainstorming's, moved in 0.38.0) out of
     `unbuilt:` has a `test_r<n>_` here, and each id in it has none."""
-    ids = set(re.findall(r"(?m)^- \[(r\d+)\] ", (REPO / "spec/capabilities/shaping-guarantees.md").read_text()))
+    # a requirement of a group, or under its own heading once the groups are upgraded (i1776)
+    ids = set(re.findall(r"(?m)^(?:- |### )\[(r\d+)\] ", layout.of(REPO).capability("shaping-guarantees").read_text()))
     unbuilt = spec_unbuilt.unbuilt(REPO).get("shaping-guarantees", set())
     tested = {m.group(1) for node in ast.parse(Path(__file__).read_text()).body if isinstance(node, ast.FunctionDef)
               for m in [re.match(r"test_(r\d+)_", node.name)] if m}

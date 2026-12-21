@@ -86,9 +86,10 @@ def run_g3(tmp_path, given):
     """feature-reading's g3, its Given `COUNTER` replaced by `given`, run through the scenarios' conftest; its
     `--confcutdir` the test's own folder, or pytest collects every folder above it, all of /tmp among them (i1735)."""
     text = (LAID.features / "feature-reading.feature").read_text()
-    block = re.search(r"(?ms)^  @g3 .*?(?=^  @g|\Z)", text).group(0)
+    # the scenario of r3, its tag line with or without its group's tag (i1776)
+    block = re.search(r"(?ms)^  [^\n]*@r3\b[^\n]*\n.*?(?=^  @|\Z)", text).group(0)
     assert COUNTER in block, block
-    head = text[:text.index("\n  @g")]
+    head = text[:text.index("\n  @")]
     feature = tmp_path / "g3.feature"
     feature.write_text(head + "\n" + block.replace(COUNTER, given))
     module = tmp_path / "test_g3.py"

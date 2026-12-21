@@ -17,6 +17,13 @@ from gherkin.parser import Parser
 SHORT = re.compile(r"_k_\w+_Is(?:Code|OneOf|NoneOf)?$")
 SOURCE = re.compile(r"#\s*generated from spec/capabilities/(\S+)\.md")
 STEP = re.compile(r"^(Given|When|Then|And|But)\s+(.*)$")
+GROUP_TAG = re.compile(r"(?<!\S)@g[1-9]\d*(?!\S) ?")
+
+
+def untagged(lines):
+    """A scenario's lines with no group tag: a page quotes its scenario as the file has it before or after the
+    requirement groups upgrade (i1776)."""
+    return [GROUP_TAG.sub("", line) if line.lstrip().startswith("@") else line for line in lines]
 
 
 def gherkin_problem(body):
@@ -114,7 +121,7 @@ def quote_problems(root, body):
         out += ["%r is not %s's" % (s.strip(), f.name) for s in body
                 if s.strip().startswith(("Feature:", "Narrator:")) and s.strip() not in heads]
     for title, lines in scenarios(body):
-        if title in known and known[title][1] != lines:
+        if title in known and untagged(known[title][1]) != untagged(lines):
             f, have = known[title]
             out.append("Scenario: %s is not as %s has it:\n    the page: %s\n    the file: %s"
                        % (title, f.name, " / ".join(lines), " / ".join(have)))
