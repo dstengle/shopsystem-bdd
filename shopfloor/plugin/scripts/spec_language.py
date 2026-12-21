@@ -38,6 +38,7 @@ def _parse(root, text):
     return spec_grammar4.Parse(refusal=why, trees=[parsed.tree]) if why else parsed
 
 
-def hint(root, text):
-    """The hint of a refused line: the prefix that parsed, the nearest words and the terms that may follow."""
-    return spec_grammar4.hint(root, text)
+def hint(root, text, follow=True):
+    """The hint of a refused line: the prefix that parsed, the nearest words and the terms that may follow, None unless
+    `follow` asks for them."""
+    return spec_grammar4.hint(root, text, follow)

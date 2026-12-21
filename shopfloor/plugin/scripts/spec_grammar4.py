@@ -282,17 +282,16 @@ def linearise(root, tree):
     return spec_gf.detokenise(text.split(" "))
 
 
-def hint(root, line):
+def hint(root, line, follow=True):
     """For a refused line: the longest prefix that parsed, the vocabulary's words nearest the token after it, and the
-    terms that may follow the prefix (GF's completion, spec_follow4)."""
+    terms that may follow the prefix (GF's completion, spec_follow4), None unless `follow` asks for them (i1780)."""
     (vocab, _, name), gram = _context(root), _Lazy(root)
     tokens, words = spec_gf.tokenise(line), _words_of(vocab)
     _, at = _trees(gram, words, tokens, name)
     if at is None:
-        return {"prefix": spec_gf.normalise(line), "near": [], "follow": []}
-    follow = spec_follow4.terms(gram.languages[GRAMMAR + "Eng"], vocab, tokens, at,
-                                lambda some: _trees(gram, words, some, name))
+        return {"prefix": spec_gf.normalise(line), "near": [], "follow": [] if follow else None}
+    after = spec_follow4.terms(gram, vocab, tokens, at, name) if follow else None
     if at >= len(tokens):
-        return {"prefix": spec_gf.normalise(line), "near": [], "follow": follow}
+        return {"prefix": spec_gf.normalise(line), "near": [], "follow": after}
     return {"prefix": spec_gf.detokenise(tokens[:at]) if at else "",
-            "near": difflib.get_close_matches(tokens[at], sorted(vocab.words), n=5), "follow": follow}
+            "near": difflib.get_close_matches(tokens[at], sorted(vocab.words), n=5), "follow": after}
