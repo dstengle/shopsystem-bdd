@@ -466,3 +466,9 @@ While a prerequisite is not `delivered` and an item has a dependency on the prer
 ### [r189] A shaped item whose requirement uses a term of an undelivered item it depends on is readied
 While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite and the item is `shaped` and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
+### [r190] A readied item's line that relates a thing to itself is named with the words
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item has a self-relation, when the person readies the item, the backlog service shall name the requirement and every self-relation of the requirement and complete the request.
+
+### [r191] A readied item's line that compares a value with itself is named with the words
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item has a self-comparison, when the person readies the item, the backlog service shall name the requirement and every self-comparison of the requirement and complete the request.
+

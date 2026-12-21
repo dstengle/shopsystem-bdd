@@ -44,6 +44,7 @@ ZERO = _sibling("design_model_check_worlds_zero.py", "shop_design_model_check_wo
 PRECEDENCE = _sibling("design_model_check_worlds_precedence.py", "shop_design_model_check_worlds_precedence")     # i1298
 INVARIANT = _sibling("design_model_check_worlds_invariant.py", "shop_design_model_check_worlds_invariant")     # b542
 WITHIN = _sibling("design_model_check_worlds_within.py", "shop_design_model_check_worlds_within")     # i1635
+SELF = _sibling("design_model_check_worlds_self.py", "shop_design_model_check_worlds_self")     # i1810
 UNREAD = _sibling("scenario_unread.py", "shop_scenario_unread")     # b880
 
 
@@ -174,7 +175,7 @@ AMBIGUOUS = "every session that follows a stage and the stage"     # the words r
 AT_MOST = "While at most one stage is `done`, when the person runs `work start`, `work` shall print a file."
 AT_LEAST = "While at least three stages are `done`, when the person runs `work start`, `work` shall not print a file."
 UNDONE = "While every stage is not `done`, when the person runs `work start`, `work` shall exit successfully."
-TABLE = WITHIN.ROWS + INVARIANT.ROWS + PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
+TABLE = SELF.ROWS + WITHIN.ROWS + INVARIANT.ROWS + PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
     # the base world: nothing violates a rule, and it has facts
     (("no thing violate rule",), nothing, {}),
     (("this bounded context has fact",), nothing, {}, ("this bounded context not has fact",)),

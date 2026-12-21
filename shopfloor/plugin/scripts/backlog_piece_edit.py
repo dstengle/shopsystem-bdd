@@ -102,19 +102,10 @@ def change(root, name, kind, piece, new=None):
 
 
 def cmd(args):
-    """`work line` with one of this module's options: one of them, the text only of a replace; what was done,
-    printed."""
-    flags = [k for k in FLAGS if getattr(args, k, None) is not None]
-    from backlog_cli import PIECES
-    others = [k for k in PIECES[1:] + ("into", "retires", "reword", "remove", "group", "in_group")
-              if getattr(args, k, None) is not None]
-    if len(flags) != 1 or others:
-        raise Refused("work line: --remove-universal, --replace-universal, --remove-upstream, --replace-upstream, "
-                      "--remove-given and --replace-given take one of them, and the text of a replace")
-    verb, kind = flags[0].split("_")
-    value = getattr(args, flags[0])
-    if verb == "remove" and args.text is not None:
-        raise Refused("work line: --remove-%s takes no text" % kind)
+    """`work line` with one of this module's options, and the text of a replace; what was done, printed."""
+    flag = next(k for k in FLAGS if getattr(args, k, None) is not None)
+    verb, kind = flag.split("_")
+    value = getattr(args, flag)
     if verb == "replace" and not args.text:
         raise Refused("work line: --replace-%s %s takes the %s that replaces it" % (kind, value, WORDS[kind]))
     item = change(args.root, args.name, kind, value, args.text if verb == "replace" else None)

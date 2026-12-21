@@ -1012,3 +1012,43 @@ Feature: Consistency
     And the requirement r1 has the translation t1
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
+
+  @r70
+  Scenario: spec logic warns of a requirement that relates a thing to itself, with the words
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a self-relation s1
+    And the requirement r1 has the self-relation s1
+    And a self-relation s2
+    And the requirement r1 has the self-relation s2
+    And a self-relation s3
+    And the requirement r1 has the self-relation s3
+    And a self-relation s4
+    And the requirement r1 does not have the self-relation s4
+    When the person examines this specification
+    Then the specification service returns the requirement r1
+    And the specification service returns the self-relation s2
+    And the specification service returns the self-relation s3
+    And the specification service does not return the self-relation s4
+    And the specification service completes this request
+
+  @r71
+  Scenario: spec logic warns of a requirement that compares a value with itself, with the words
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a self-comparison s1
+    And the requirement r1 has the self-comparison s1
+    And a self-comparison s2
+    And the requirement r1 has the self-comparison s2
+    And a self-comparison s3
+    And the requirement r1 has the self-comparison s3
+    And a self-comparison s4
+    And the requirement r1 does not have the self-comparison s4
+    When the person examines this specification
+    Then the specification service returns the requirement r1
+    And the specification service returns the self-comparison s2
+    And the specification service returns the self-comparison s3
+    And the specification service does not return the self-comparison s4
+    And the specification service completes this request

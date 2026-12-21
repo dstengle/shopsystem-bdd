@@ -426,6 +426,8 @@ stateDiagram-v2
 | installed plugin | The release of the plugin that Claude Code has installed, which a session started now would run. |
 | instance | A thing that a step names by its kind and a name, as "the item i1", one thing within its scenario. |
 | instructions file | A file of a repository that runs the programs of the plugin for a session or a person: the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml` or a page under `docs/`. |
+| interface word | A word that names a part of an interface or an act on one, as `page`, `button` or `click`, which a requirement leaves to the channel that owns the interface. |
+| interface word list | The one list of the interface words that the check of a specification looks for, which a person can change: page, screen, button, link, menu, tab, form field, dialog, panel, column, scroll, click and their like, each taken from the words of the domain model where it has one. |
 | interpreter | A `python3` that `model` runs under or tries. |
 | intervening change | A kept change that another request commits to an item after a request of the backlog service has read the item and before that request keeps the item. |
 | intransitive verb | A verb whose frame takes nothing after it and names no operation of the domain model, as start in 'when a session starts', which a trigger slot of a line form may hold for a thing that acts with no operation of its own. |
@@ -531,6 +533,8 @@ stateDiagram-v2
 | path module | One of the two Python files every other Python file gets its file paths from: `scripts/plumbing/layout.py`, the bounded context's layout, and `scripts/plumbing/plugin_home.py`, the plugin's home. |
 | peer |  |
 | perfect | "has" before the participle of an action verb, saying that an agent has done the action, as in "the batch has published a pull request". |
+| piece | One thing written into an item in one request: a requirement, a retirement, a model line, a relation row, a term, a given block, a universal condition, an upstream entry, a capability, an operation table or any other, a change or a removal of one of them among them. |
+| piece parameter | One thing the request that writes a piece into an item gives beside the piece and the item, as the title of a requirement or the capability that a term goes into. |
 | pip installation | How one analysis tool is installed with pip, as `tools install` runs it: `<interpreter> -m pip install <package>`. |
 | place | The file and line a review finding says it is at, held by a proposed change when the line is in a hunk of the change to that file, the context lines of the hunk among them. |
 | plain title | A few words of what an item is, no longer than the plain title limit, that the person or a session gives the item for the pages to show in place of its title. |
@@ -664,6 +668,8 @@ stateDiagram-v2
 | second condition slot | The form slot of a line form that gives a second condition of its requirement, joined to the first by and: its thing and its attribute and value or its state, named as the first condition's are. |
 | second object slot | The form slot of a line form that gives the thing the verb of its trigger or of its response takes after a fixed word of the verb's frame, the trigger second object or the response second object, offered only for a verb whose frame takes one. |
 | section | A part of a file under a `##` heading. |
+| self-comparison | The words of a requirement that its logical form reads as a comparison of a value of a thing with the same value of the same thing, as "the status of the thread is the same as the status of the same thread". |
+| self-relation | The words of a requirement that its logical form reads as a relation between a thing and the same thing, as "no task of the batch follows the task" where "the task" is read as the task that follows. |
 | sense | One entry of a term that has several entries, with its frames. |
 | service |  |
 | session | One Claude Code conversation with its own id and transcript: the person's, a stage or a dispatch. |

@@ -1387,6 +1387,54 @@ a term a design-decision revises whose vocabulary entry was last written before 
   category("shelf","kind").
   ```
 
+## w_interface_word
+
+a requirement uses an interface word, a word that names a part of an interface or an act on one
+
+- Purpose: A requirement line says what holds in the domain and leaves the parts of an interface to the channel that owns it, so a change of an interface changes no line.
+- Since: i1803
+- Severity: warning
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  in("c#r1","c").
+  interface_word("c#r1","page").
+  ```
+
+- Passes on:
+
+  ```prolog
+  in("c#r1","c").
+  interface_word("c#r1","page").
+  specifies_pages("c").
+  ```
+
+## w_pages_interface_words
+
+a capability that specifies the pages service has requirements that use an interface word, given as their number
+
+- Purpose: The requirements of the pages capability that use an interface word are given as one number until they are moved, so they hide no other line's warning.
+- Since: i1803
+- Severity: warning
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  in("c#r1","c").
+  interface_word("c#r1","page").
+  specifies_pages("c").
+  ```
+
+- Passes on:
+
+  ```prolog
+  in("c#r1","c").
+  interface_word("c#r1","page").
+  ```
+
 ## v_m1
 
 a requirement uses a word that names no element through the vocabulary its capability's module reads

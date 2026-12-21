@@ -1,7 +1,8 @@
 """A context's codified spec read once (design-r3 §3, §6): its lexicon's vocabulary, its codified capabilities (a drafted
 file in `extra` replacing the capability of its name), every requirement and universal condition parsed and
 translated into facts, each that says what always or never holds also as an invariant (spec_lf_invariant, b542), the
-requirements that do not parse with their refusals, and the lexicon's domain facts.
+requirements that do not parse with their refusals, those a clause of which says one thing twice (spec_solve_self,
+i1810), and the lexicon's domain facts.
 
 Only a capability file that says `language: codified-2` is read, through grammar 4 (CNL 4's call 15, I12a): each line
 parsed (spec_grammar4), its logical form (spec_lf) translated into facts (spec_lf_facts), a line a reading rule
@@ -26,11 +27,12 @@ import spec_lf_read
 import spec_logic_vocab
 import spec_read
 import spec_rgl_vocab
+import spec_solve_self
 from plumbing import layout, plugin_home
 
 GRAMMAR = plugin_home.GRAMMAR
 Statement = namedtuple("Statement", "id capability group tree")
-Context = namedtuple("Context", "vocab caps statements facts refused domain invariants")
+Context = namedtuple("Context", "vocab caps statements facts refused domain invariants selves")
 _CACHE = {}
 
 
@@ -70,6 +72,7 @@ class Four:
     def __init__(self, root):
         self.root, self.rgl, self.ids = root, None, None
         self.invariants = {}     # {id: spec_lf_invariant.Invariant} of the always and never lines translated
+        self.selves = {}         # {id: spec_solve_self.selves} of each line with any
         self.lex, kinds = spec_rgl_vocab.lexicon(root), spec_grammar4.sources(root)[0].kinds
         self.vocab = spec_logic_vocab.Vocab(self.lex, kinds)
 
@@ -83,7 +86,9 @@ class Four:
         if why:
             return None, why
         try:
-            form = spec_lf.form(self.rgl, parsed.tree)
+            form, state = spec_lf.translate(self.rgl, parsed.tree)
+            if found := spec_solve_self.selves(state):
+                self.selves[ident] = found
             if form.modality in ("always", "never"):
                 self.invariants[ident] = spec_lf_invariant.read(self.ids, form)
             return (parsed.tree, spec_lf_facts.translate(self.ids, ident, form)), None
@@ -99,6 +104,7 @@ def _read(root, extra):
              for name, cap in sorted(caps.items()) for g in cap.groups for r in g.requirements]
     if spec_language.four(root, universal=True):
         lines += [(None, None, u.id, u.text) for u in spec_read.universal(root)]
+    named = {ident for cap, _, ident, _ in lines if cap is not None}       # a capability's requirements
     for cap, group, ident, text in lines:
         found, why = four.facts(ident, text)
         if found:
@@ -107,7 +113,7 @@ def _read(root, extra):
         else:
             refused[ident] = why
     return Context(four.vocab, caps, statements, facts, refused, spec_logic_vocab.domain(four.vocab),
-                   four.invariants)
+                   four.invariants, {i: found for i, found in four.selves.items() if i in named})
 
 
 def load(root, extra=()):

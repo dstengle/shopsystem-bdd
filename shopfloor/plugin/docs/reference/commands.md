@@ -167,6 +167,9 @@ takes an item that is `idea`, `shaped` or `in-batch`; an in-batch item's changed
 [`shop work batch amend`](#shop-work-batch-amend).\
 Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given rN BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#r<n>] [--replace-given CAP#r<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#rN JOB [CAP#rN JOB ...]] [--graph CAP#rN SERVICE.OPERATION] [--relied-on-by CAP#rN[,...]] [--shared] [--upstream UPSTREAM] [--json] name [text]`
 
+A run writes one piece: a line, or the piece one of the options below names. An option that piece does not use is
+refused, naming it, and the item is left as it was.
+
 - `--into <capability>`: the codified capability the line goes into.
 - The line may be given as a line form, the JSON object [`shop spec compose`](#shop-spec-compose) takes, in place of
   the sentence, with `--into`, `--retires` or `--reword`. The item holds the sentence the form composes, which is the
@@ -1770,6 +1773,11 @@ a definition naming an id form, as `i<n>`, that no id of the context follows (`w
 design-decision lists under its `revises:` field whose entry was last committed before the design-decision was
 (`w_unrevised_term`): write the entry again to clear it.
 
+There it also warns of each requirement whose nouns or verbs use an interface word, as `page`, `button` or `click`,
+naming the requirement and the word (`w_interface_word`); those of a capability that specifies the pages service are
+given as one number (`w_pages_interface_words`). The words are listed in the plugin's `grammar/interface-words.toml`.
+With `--item`, only the item's own requirements are named.
+
 ```console
 $ shop spec check
 warning w_example  a requirement holds example data: a code or quoted string that names no declared constant  (41)
@@ -1782,7 +1790,8 @@ What each rule guards is in [the design model reference](design-model.md).
 
 ### `shop spec logic`
 
-The temporal and entailment check of the codified lines: clashes between requirements (L1 to L8). Give a capability,
+The temporal and entailment check of the codified lines: clashes between requirements (L1 to L8), and a warning of
+each requirement that relates a thing to itself or compares a value with itself, with the words (L9). Give a capability,
 or a requirement id for the findings that name it. A requirement it has no translation of is printed
 `unread <id>: <what it cannot read>`, and the count says how many are unread in place of `no findings`; the exit is
 the findings' alone.\

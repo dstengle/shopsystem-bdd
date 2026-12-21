@@ -122,18 +122,15 @@ def _kept(root, item, blocks, retirement):
 
 
 def cmd(args):
-    """`work line` with `--retire-model` (and `--into`) or `--retire-term`, alone; what was done, printed."""
-    from backlog_cli import PIECES
-    flags = [k for k in FLAGS if getattr(args, k, None) is not None]
-    others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group")
-              if getattr(args, k, None) is not None]
-    if len(flags) != 1 or others or (flags[0] == "retire_model") != (args.into is not None):
-        raise Refused("work line: --retire-model takes --into and --retire-term or --retire-module none, each alone")
-    if flags[0] == "retire_module":
+    """`work line` with `--retire-model` (and `--into`), `--retire-term` or `--retire-module`; what was done,
+    printed."""
+    if args.retire_module is not None:
         item, retirement = __import__("backlog_retire_module").retire_module(args.root, args.name, args.retire_module)
         print("%s: retires the module %s" % (label(item), retirement.what))
         return 0
-    if flags[0] == "retire_model":
+    if args.retire_model is not None:
+        if args.into is None:
+            raise Refused("work line: --retire-model takes --into <capability>")
         item, retirement = retire_model(args.root, args.name, args.retire_model, args.into)
     else:
         item, retirement = retire_term(args.root, args.name, args.retire_term)

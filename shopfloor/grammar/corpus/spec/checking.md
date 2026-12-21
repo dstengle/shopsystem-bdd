@@ -3453,3 +3453,68 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
     not
       name(e2, subject: x5, object: x1)
 ```
+
+## r255
+From: i1803 r255.
+
+```reading
+While a capability specifies the pages service and the interface word list holds an interface word and a requirement of the capability uses the interface word, when the person validates this specification, the specification service shall return the number of requirements of the capability that use an interface word, not name the requirement and complete the request.
+shall [x2: service the pages service (constant), x3: interface word list "the interface word list the check reads" (indexical), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x12: request "the request the trigger makes" (indexical)]
+  while [x1: capability, x4: interface word, x5: requirement]
+    specify(subject: x1, object: x2)
+    in(x4, x3)
+    of(x5, x1)
+    use(subject: x5, object: x4)
+  when
+    request(e1, specification.check, subject: x6, object: x7)
+  response [x9: number]
+    number x9 of [x10: requirement, x11: interface word]
+      of(x10, x1)
+      use(subject: x10, object: x11)
+    return(e2, subject: x8, object: x9)
+    not
+      name(e3, subject: x8, object: x5)
+    complete(e4, subject: x8, object: x12)
+```
+
+## r256
+From: i1803 r256.
+
+```reading
+While the interface word list holds an interface word and a requirement of a capability uses the interface word and the capability does not specify the pages service, when the person validates this specification, the specification service shall name the requirement and the interface word and complete the request.
+shall [x1: interface word list "the interface word list the check reads" (indexical), x5: service the pages service (constant), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x2: interface word, x3: requirement, x4: capability]
+    in(x2, x1)
+    of(x3, x4)
+    use(subject: x3, object: x2)
+    not
+      specify(subject: x4, object: x5)
+  when
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    name(e2, subject: x8, object: x3)
+    name(e3, subject: x8, object: x2)
+    complete(e4, subject: x8, object: x9)
+```
+
+## r257
+From: i1803 r257.
+
+```reading
+While the interface word list holds an interface word and an item holds a requirement that uses the interface word and no capability that specifies the pages service has the requirement, when the person validates this specification with the item, the specification service shall name the requirement and the interface word and complete the request.
+shall [x1: interface word list "the interface word list the check reads" (indexical), x6: service the pages service (constant), x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x2: interface word, x3: item, x4: requirement]
+    in(x2, x1)
+    use(subject: x4, object: x2)
+    in(x4, x3)
+    not [x5: capability]
+      specify(subject: x5, object: x6)
+      of(x4, x5)
+  when
+    request(e1, specification.check, subject: x7, object: x8)
+    param(e1, item, x3)
+  response
+    name(e2, subject: x9, object: x4)
+    name(e3, subject: x9, object: x2)
+    complete(e4, subject: x9, object: x10)
+```

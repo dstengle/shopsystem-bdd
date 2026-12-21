@@ -71,8 +71,6 @@ def _removed(args):
     m = backlog_serves.REQUIREMENT.match(args.remove_graph)
     if not m:
         raise Refused("work line: --remove-graph: %r is not a requirement <capability>#r<n>" % args.remove_graph)
-    if args.graph is not None or args.text is not None or args.into is not None:
-        raise Refused("work line: --remove-graph takes a requirement, with no other piece")
     item = find(args.root, args.name)
     capability, rid = m.group("cap"), m.group("r")
     unjoin(args.root, item, capability, rid)
@@ -91,8 +89,6 @@ def cmd(args):
         raise Refused("work line: --graph: %r is not a requirement <capability>#r<n>" % requirement)
     if not OPERATION.match(operation):
         raise Refused("work line: --graph: %r is not an operation <service>.<operation>" % operation)
-    if args.text is not None or args.into is not None:
-        raise Refused("work line: --graph takes a requirement and an operation, with no requirement line")
     item = find(args.root, args.name)
     capability, rid = m.group("cap"), m.group("r")
     join(args.root, item, capability, rid, operation)

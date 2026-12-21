@@ -148,14 +148,10 @@ def _kept(root, item, blocks, move):
 
 
 def cmd(args):
-    """`work line` with `--move-model` (and `--into`) or `--move-term`, alone; what was done, printed."""
-    from backlog_cli import PIECES
-    flags = [k for k in FLAGS if getattr(args, k, None) is not None]
-    others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group")
-              if getattr(args, k, None) is not None]
-    if len(flags) != 1 or others or (flags[0] == "move_model") != (args.into is not None):
-        raise Refused("work line: --move-model takes --into and --move-term none, each alone")
-    if flags[0] == "move_model":
+    """`work line` with `--move-model` (and `--into`) or `--move-term`; what was done, printed."""
+    if args.move_model is not None:
+        if args.into is None:
+            raise Refused("work line: --move-model takes --into <capability>")
         item, move = move_model(args.root, args.name, args.move_model, args.into)
     else:
         item, move = move_term(args.root, args.name, args.move_term)

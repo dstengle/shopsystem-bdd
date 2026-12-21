@@ -75,12 +75,7 @@ def write(root, name, pack):
 
 
 def cmd(args):
-    """`work line` with `--import`, alone; what was done, printed."""
-    from backlog_cli import PIECES
-    others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group", "into")
-              if getattr(args, k, None) is not None]
-    if others:
-        raise Refused("work line: --import takes no other piece and no --into")
+    """`work line` with `--import`; what was done, printed."""
     item, pack = write(args.root, args.name, args.import_pack)
     print("%s: imports the pack %s" % (label(item), pack))
     return 0

@@ -1,0 +1,14 @@
+# The interface word list (decision 0229): the words that name a part of an interface or an act on one, which `shop spec
+# check` looks for in each requirement line (scripts/spec_interface_words.py), as the warning w_interface_word, or in
+# a capability that specifies the pages service as the one count w_pages_interface_words. Change the list here: a word
+# in the singular, or the verb of an act as its vocabulary entry writes it. A word of several words is written whole.
+
+# Looked for in the nouns of a line, alone or in a longer noun: `page` is in `front page` and `link` in `link back`.
+# The verb `link` is no part of an interface, so "the person links an item" uses none.
+parts = [
+    "page", "screen", "button", "link", "menu", "tab", "form field", "dialog", "panel", "column",
+    "search box", "checkbox", "icon", "sidebar", "toolbar", "tooltip",
+]
+
+# Looked for in the verbs of a line.
+acts = ["click", "scroll", "hover", "tap"]

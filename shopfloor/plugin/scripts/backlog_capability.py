@@ -94,11 +94,9 @@ def add_arguments(p):
 def cmd(args):
     """`work line <item> --capability <name> --narrator <who> [--group service|guarantees] [--module <module>]
     <purpose>`."""
-    others = [k for k in ("into", "in_group", "retires", "reword", "remove", "term", "relation", "given", "universal",
-                          "upstream", "recodify") if getattr(args, k) is not None] + (["no_line"] if args.no_line else [])
-    if args.narrator is None or args.text is None or others:
+    if args.narrator is None or args.text is None:
         raise Refused("%s: takes --narrator and the capability's purpose, with --group service or guarantees "
-                      "(default service), and no other piece" % COMMAND)
+                      "(default service)" % COMMAND)
     item = add(args.root, args.name, args.capability, args.narrator, args.group or "service", args.text,
                getattr(args, "module", None), getattr(args, "port", False))
     print("%s: a new capability %s" % (label(item), args.capability))

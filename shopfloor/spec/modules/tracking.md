@@ -282,6 +282,7 @@ service drafting
   operation join graph(requirement group, operation, item, requirement)  outcomes: done | refused: requirement group of no capability and not in the item, requirement of no capability and not in the item
   operation remove graph line(graph line, item)  outcomes: done | refused: graph line not in the item
   operation remove operation(operation, item)  outcomes: done
+  operation write piece(piece, item, piece parameter)  outcomes: done | refused: piece parameter the piece does not use
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
@@ -398,4 +399,9 @@ object job-thread
 object go-ahead
 
 object intervening change kind of kept change
+
+object piece
+  relations: uses → piece parameter (many)
+
+object piece parameter
 ```

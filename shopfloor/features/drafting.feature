@@ -1712,3 +1712,13 @@ Feature: Drafting
     And the drafting service keeps the item i1
     And the requirement r5 has the requirement title r6
     And the item i1 holds the requirement r5
+
+  @r176
+  Scenario: A piece written into an item with a parameter the piece does not use is refused naming the parameter
+    Given a piece p1
+    And a piece parameter p2
+    And the piece p1 does not use the piece parameter p2
+    And an item i1
+    When the person writes the piece p1 into the item i1 with the piece parameter p2
+    Then the drafting service refuses this request
+    And the drafting service names the piece parameter p2

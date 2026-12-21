@@ -52,7 +52,7 @@ def remember(step, fact):
 # The kinds only this feature's Givens bring in: nothing is written of one, the world its facts pick writes it.
 KINDS = ("act", "catalogue entry", "code", "comparison", "compiled grammar", "consequence", "count", "fact", "file form",
          "frame", "index entry", "invariant", "joint precondition", "logical form", "option", "order", "pack", "parse", "parse cache", "precondition", "preposition",
-         "refusal", "relation", "sense", "trigger", "value order", "verb", "zero count")
+         "refusal", "relation", "self-comparison", "self-relation", "sense", "trigger", "value order", "verb", "zero count")
 SHARED = ("rule", "requirement id", "subject", "text", "universal condition", "word", "response", "response request")
 
 

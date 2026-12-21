@@ -2671,3 +2671,91 @@ Feature: Items
     And the item i1 meets this readiness bar
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
+
+  @r190
+  Scenario: A readied item's line that relates a thing to itself is named with the words (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a self-relation s1
+    And the requirement r1 has the self-relation s1
+    And a self-relation s2
+    And the requirement r1 has the self-relation s2
+    And a self-relation s3
+    And the requirement r1 has the self-relation s3
+    And a self-relation s4
+    And the requirement r1 does not have the self-relation s4
+    When the person readies the item i1
+    Then the backlog service names the requirement r1
+    And the backlog service names the self-relation s2
+    And the backlog service names the self-relation s3
+    And the backlog service does not name the self-relation s4
+    And the backlog service completes this request
+
+  @r190
+  Scenario: A readied item's line that relates a thing to itself is named with the words (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a self-relation s1
+    And the requirement r1 has the self-relation s1
+    And a self-relation s2
+    And the requirement r1 has the self-relation s2
+    And a self-relation s3
+    And the requirement r1 has the self-relation s3
+    And a self-relation s4
+    And the requirement r1 does not have the self-relation s4
+    When the person readies the item i1
+    Then the backlog service names the requirement r1
+    And the backlog service names the self-relation s2
+    And the backlog service names the self-relation s3
+    And the backlog service does not name the self-relation s4
+    And the backlog service completes this request
+
+  @r191
+  Scenario: A readied item's line that compares a value with itself is named with the words (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a self-comparison s1
+    And the requirement r1 has the self-comparison s1
+    And a self-comparison s2
+    And the requirement r1 has the self-comparison s2
+    And a self-comparison s3
+    And the requirement r1 has the self-comparison s3
+    And a self-comparison s4
+    And the requirement r1 does not have the self-comparison s4
+    When the person readies the item i1
+    Then the backlog service names the requirement r1
+    And the backlog service names the self-comparison s2
+    And the backlog service names the self-comparison s3
+    And the backlog service does not name the self-comparison s4
+    And the backlog service completes this request
+
+  @r191
+  Scenario: A readied item's line that compares a value with itself is named with the words (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a self-comparison s1
+    And the requirement r1 has the self-comparison s1
+    And a self-comparison s2
+    And the requirement r1 has the self-comparison s2
+    And a self-comparison s3
+    And the requirement r1 has the self-comparison s3
+    And a self-comparison s4
+    And the requirement r1 does not have the self-comparison s4
+    When the person readies the item i1
+    Then the backlog service names the requirement r1
+    And the backlog service names the self-comparison s2
+    And the backlog service names the self-comparison s3
+    And the backlog service does not name the self-comparison s4
+    And the backlog service completes this request

@@ -71,18 +71,13 @@ def remove_import(root, name, pack):
 
 
 def cmd(args):
-    """`work line` with `--reinstate-model`, `--reinstate-term` or `--remove-import`, alone; what was done, printed."""
-    from backlog_cli import PIECES
-    flags = [k for k in FLAGS if getattr(args, k, None) is not None]
-    others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group", "into")
-              if getattr(args, k, None) is not None]
-    if len(flags) != 1 or others:
-        raise Refused("work line: --reinstate-model, --reinstate-term and --remove-import each alone")
-    if flags[0] == "remove_import":
+    """`work line` with `--reinstate-model`, `--reinstate-term` or `--remove-import`; what was done, printed."""
+    flag = next(k for k in FLAGS if getattr(args, k, None) is not None)
+    if flag == "remove_import":
         item = remove_import(args.root, args.name, args.remove_import)
         print("%s: no longer imports the pack %s" % (label(item), args.remove_import))
         return 0
-    kind = "model line" if flags[0] == "reinstate_model" else "term"
-    item = reinstate(args.root, args.name, kind, getattr(args, flags[0]))
-    print("%s: no longer retires the %s %s" % (label(item), kind, getattr(args, flags[0])))
+    kind = "model line" if flag == "reinstate_model" else "term"
+    item = reinstate(args.root, args.name, kind, getattr(args, flag))
+    print("%s: no longer retires the %s %s" % (label(item), kind, getattr(args, flag)))
     return 0

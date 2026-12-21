@@ -691,6 +691,15 @@ While a catalogue entry mentions an item and the status of the item is not `deli
 ### [r254] A catalogue entry that names an item in a batch is not named by the check
 While a catalogue entry mentions an item whose status is `in-batch`, when the person validates this specification, the specification service shall not name the catalogue entry.
 
+### [r256] A requirement whose words name a part of an interface is a warning
+While the interface word list holds an interface word and a requirement of a capability uses the interface word and the capability does not specify the pages service, when the person validates this specification, the specification service shall name the requirement and the interface word and complete the request.
+
+### [r257] A check for an item names each requirement of the item whose words name a part of an interface
+While the interface word list holds an interface word and an item holds a requirement that uses the interface word and no capability that specifies the pages service has the requirement, when the person validates this specification with the item, the specification service shall name the requirement and the interface word and complete the request.
+
+### [r255] The requirements of the pages capability that name a part of an interface are given as one count
+While a capability specifies the pages service and the interface word list holds an interface word and a requirement of the capability uses the interface word, when the person validates this specification, the specification service shall return the number of requirements of the capability that use an interface word, not name the requirement and complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

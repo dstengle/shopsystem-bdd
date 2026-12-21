@@ -59,12 +59,9 @@ def write(root, name, terms):
 
 
 def cmd(args):
-    """`work line --shared`: with --term, and no --into, line, pack or other piece."""
-    from backlog_cli import PIECES
-    others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group", "into", "pack")
-              if k != "term" and getattr(args, k, None) is not None]
-    if not args.term or others:
-        raise Refused("work line: --shared takes --term, with no --into, line, pack or other piece")
+    """`work line --shared`, with --term."""
+    if not args.term:
+        raise Refused("work line: --shared takes --term")
     item, said = write(args.root, args.name, args.term)
     print("%s: %s" % (label(item), said))
     return 0
