@@ -3,14 +3,17 @@
 <name> --address <url> --kind <kind>` has the page served at the address drawn by a browser and checks the drawing
 against what the surface in each of its places shows and offers in its states of the kind; a surface with none that
 applies is a fault. It exits 0 when the page passes, 1 with each fault on stdout when it fails, and 2 with why on stderr
-when it is not checked."""
+when it is not checked. `channels check rules --channel <name>` runs the standing rules of the channel's registry on each
+of its pages, with the same exits (rules_command)."""
 import argparse
 import sys
 from pathlib import Path
 
 import channel_check
 import channel_file
+import rules_command
 import surface_file
+from axe_checker import AxeChecker
 from chromium_drawings import ChromiumDrawings
 from drawings import NoBrowser, NotReachable
 
@@ -54,18 +57,30 @@ def refuse(why):
     return 2
 
 
-def main(argv=None, drawings=None):
+def main(argv=None, drawings=None, checker=None):
     parser = argparse.ArgumentParser(prog="channels", description=__doc__)
     parser.add_argument("--root", default=ROOT,
-                        help="the context folder that keeps the channels and the surfaces (default: this one)")
+                        help="the context folder that keeps the channels, their registries and the surfaces (default: "
+                             "this one)")
     sub = parser.add_subparsers(dest="command", required=True)
-    checking = sub.add_parser("check", help="check a page as a browser draws it against the surfaces in its places")
-    checking.add_argument("--channel", required=True, metavar="NAME")
-    checking.add_argument("--page", required=True, metavar="NAME")
-    checking.add_argument("--address", required=True, metavar="URL", help="where the page is served")
-    checking.add_argument("--kind", required=True, choices=surface_file.KINDS,
-                          help="the kind of surface state the page is in")
+    checking = sub.add_parser("check", help="check a page as a browser draws it against the surfaces in its places, or, "
+                                            "with `rules`, every page against the channel's standing rules")
+    # Each of these is needed, and is held below: argparse would ask for them before `rules` too.
+    needed = [checking.add_argument("--channel", metavar="NAME"),
+              checking.add_argument("--page", metavar="NAME"),
+              checking.add_argument("--address", metavar="URL", help="where the page is served"),
+              checking.add_argument("--kind", choices=surface_file.KINDS,
+                                    help="the kind of surface state the page is in")]
+    of = checking.add_subparsers(dest="of", metavar="rules")
+    ruling = of.add_parser("rules", help="check each page of a channel, at the address the channel gives for it, against "
+                                         "the standing rules of its registry")
+    ruling.add_argument("--channel", required=True, metavar="NAME")
     args = parser.parse_args(argv)
+    if args.of == "rules":
+        return rules_command.check(args.root, args.channel, checker or AxeChecker())
+    missing = [action.option_strings[0] for action in needed if getattr(args, action.dest) is None]
+    if missing:
+        checking.error("the following arguments are required: " + ", ".join(missing))
     return check(args.root, args, drawings or ChromiumDrawings())
 
 

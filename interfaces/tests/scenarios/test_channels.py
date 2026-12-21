@@ -1,8 +1,10 @@
 """The steps of features/channels.feature: a When runs `channels check` with a fake browser, a Then reads its exit and its
-output."""
+output. The steps of the standing rules alone are in rules_steps.py."""
 import pytest
+import rules_world
 from channels_world import ADDRESS, BROWSER, CHANNEL, PACKAGE, PAGE, PLACE, SURFACE, World
 from pytest_bdd import given, parsers, scenarios, then, when
+from rules_steps import *  # noqa: F401,F403  the steps are fixtures pytest-bdd finds by their names here
 
 scenarios("channels.feature")
 
@@ -136,8 +138,12 @@ def check_kind(world, p, kind):
 
 
 @then("the channels service completes this request")
-def completes(world):
+def completes(world, rules):
     assert (world.run.returncode, world.run.stderr) == (0, "")
+    if rules.checker.asked:
+        assert world.run.stdout == "the standing rules of the channel `%s` hold on each of its pages\n" % CHANNEL
+        assert rules.checker.asked == [(ADDRESS, (rules_world.RULE, rules_world.OTHER))]
+        return
     assert "the page `%s` passes" % PAGE in world.run.stdout and world.faults() == []
     assert world.drawings.asked == [ADDRESS]
 
@@ -164,8 +170,8 @@ def names_the_kind(world):
 
 
 @then(parsers.re(r"the channels service names the (?P<kind>page|address|channel) (?P<n>[pac]\d+)"))
-def names_in_a_refusal(world, kind, n):
-    assert "the %s `%s`" % (kind, world.named[n]) in world.run.stderr
+def names_in_the_reason(world, kind, n):
+    assert "the %s `%s`" % (kind, world.named[n]) in world.why()
 
 
 @then(parsers.re(r"the channels service names the browser (?P<b>b\d+)"))

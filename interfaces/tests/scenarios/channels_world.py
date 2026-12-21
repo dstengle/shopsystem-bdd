@@ -65,7 +65,8 @@ class World:
         return "\n".join(out) + "\n"
 
     def channel_text(self):
-        out = ['purpose = "The notes, in a browser."', "[[pages]]", 'name = "%s"' % PAGE, "[[pages.places]]",
+        out = ['purpose = "The notes, in a browser."', "[[pages]]", 'name = "%s"' % PAGE,
+               'address = "%s"' % ADDRESS, "[[pages.places]]",
                'name = "%s"' % PLACE, 'surface = "%s"' % SURFACE, 'role = "main"']
         for name, said in self.said.items():
             out += ["[[pages.places.elements]]", 'element = "%s"' % name]
@@ -87,6 +88,10 @@ class World:
     def faults(self):
         """The lines of the faults a failed check gives."""
         return [line for line in self.run.stdout.splitlines() if line.startswith("- ")]
+
+    def why(self):
+        """What a check that did not pass gives as why: its first fault, or its refusal."""
+        return self.faults()[0] if self.run.returncode == 1 else self.run.stderr
 
 
 def run(root, drawings, channel=CHANNEL, page=PAGE, address=ADDRESS, kind="filled"):

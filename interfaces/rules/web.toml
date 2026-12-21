@@ -1,0 +1,29 @@
+# The standing rules of the web channel. The first are the accessibility rules of axe-core: each of its release 4.14.1 that
+# it neither deprecates nor calls experimental, those of WCAG's level AAA and `frame-tested`, a rule of its own running,
+# left out. A rule a later release adds is held once it is named here.
+[[packs]]
+name = "axe-core"
+rules = [
+  "accesskeys", "area-alt", "aria-allowed-attr", "aria-allowed-role", "aria-braille-equivalent", "aria-command-name",
+  "aria-conditional-attr", "aria-deprecated-role", "aria-dialog-name", "aria-hidden-body", "aria-hidden-focus",
+  "aria-input-field-name", "aria-meter-name", "aria-progressbar-name", "aria-prohibited-attr", "aria-required-attr",
+  "aria-required-children", "aria-required-parent", "aria-roles", "aria-tab-name", "aria-text",
+  "aria-toggle-field-name", "aria-tooltip-name", "aria-treeitem-name", "aria-valid-attr", "aria-valid-attr-value",
+  "autocomplete-valid", "avoid-inline-spacing", "blink", "button-name", "bypass", "color-contrast", "definition-list",
+  "dlitem", "document-title", "duplicate-id-aria", "empty-heading", "empty-table-header", "form-field-multiple-labels",
+  "frame-focusable-content", "frame-title", "frame-title-unique", "heading-order", "html-has-lang", "html-lang-valid",
+  "html-xml-lang-mismatch", "image-alt", "image-redundant-alt", "input-button-name", "input-image-alt", "label",
+  "label-content-name-mismatch", "label-title-only", "landmark-banner-is-top-level",
+  "landmark-contentinfo-is-top-level", "landmark-main-is-top-level", "landmark-no-duplicate-banner",
+  "landmark-no-duplicate-contentinfo", "landmark-no-duplicate-main", "landmark-one-main", "landmark-unique",
+  "link-in-text-block", "link-name", "list", "listitem", "marquee", "meta-refresh", "meta-viewport",
+  "meta-viewport-large", "nested-interactive", "no-autoplay-audio", "object-alt", "page-has-heading-one",
+  "presentation-role-conflict", "region", "role-img-alt", "scope-attr-valid", "scrollable-region-focusable",
+  "select-name", "server-side-image-map", "skip-link", "summary-name", "svg-img-alt", "tabindex",
+  "table-duplicate-name", "target-size", "td-headers-attr", "th-has-data-cells", "valid-lang", "video-caption",
+]
+
+[[waivers]]
+rule = "link-in-text-block"
+page = "work"
+reason = "The page tells a link from the text beside it by its colour alone; shopfloor, whose page it is, is to change it."

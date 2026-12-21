@@ -4,3 +4,5 @@
 #   apt-get install libasound2t64
 # (with no root: unpack that package into a folder and name its library folder in LD_LIBRARY_PATH).
 playwright==1.66.1
+# What `channels check rules` runs the accessibility rules with, in that browser: it holds axe-core 4.14.1.
+axe-playwright-python==0.1.10
