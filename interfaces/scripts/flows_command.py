@@ -4,6 +4,7 @@ stderr."""
 import sys
 
 import channel_file
+import surface_file
 
 
 class Refused(Exception):
@@ -13,19 +14,31 @@ class Refused(Exception):
 def check(root, name):
     try:
         channel = _kept(root, name)
+        offers = {page: _offers(root, page, places) for page, places in channel.pages.items()
+                  if any(step.leaves == page for flow in channel.flows for step in flow.steps)}
     except Refused as error:
         print("channels check flows: %s" % error, file=sys.stderr)
         return 2
-    found = [fault for flow in channel.flows for fault in faults(flow)]
+    found = [fault for flow in channel.flows for fault in faults(flow, channel.pages, offers)]
     print("the flows of the channel `%s` have %s" % (name, "faults:" if found else "no fault"))
     for fault in found:
         print("- " + fault)
     return 1 if found else 0
 
 
-def faults(flow):
-    """Each fault of the flow, a line each; none when it passes."""
-    return _of_pages(flow)
+def faults(flow, pages, offers):
+    """Each fault of the flow, a line each; none when it passes. `pages` are those the channel has, `offers` the
+    operations offered on each of them that a step leaves."""
+    return _of_pages(flow) + [fault for step in flow.steps for fault in _of_step(step, flow, pages, offers)]
+
+
+def _of_step(step, flow, pages, offers):
+    said = "the step `%s` of the flow `%s`, by the operation `%s`, " % (step.name, flow.name, step.operation)
+    out = [said + "%s the page `%s`, which the channel does not have" % (moves, page)
+           for moves, page in (("leaves", step.leaves), ("enters", step.enters)) if page not in pages]
+    if step.leaves in pages and step.operation not in offers[step.leaves]:
+        out.append(said + "leaves the page `%s`, where no surface offers that operation" % step.leaves)
+    return out
 
 
 def reached(flow):
@@ -63,3 +76,14 @@ def _kept(root, name):
     if not channel.flows:
         raise Refused("the channel `%s` has no flow" % name)
     return channel
+
+
+def _offers(root, page, places):
+    """The operations the surfaces in the places offer, each in a state that applies."""
+    try:
+        surfaces = [surface_file.read(root, place.surface) for place in places]
+    except surface_file.NoSurface as error:
+        raise Refused("the surface `%s` of the page `%s` does not exist" % (error, page)) from error
+    except surface_file.Malformed as error:
+        raise Refused("a surface of the page `%s` is not of the surface form: %s" % (page, error)) from error
+    return {name for surface in surfaces for state in surface.states if state.applies for name in state.offers}
