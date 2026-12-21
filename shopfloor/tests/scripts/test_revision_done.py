@@ -1,6 +1,5 @@
 """The revision's "Done means" (design-r2 §2, plan-r2 R14) measured on the live repository, and what R14 deletes."""
 import dataclasses
-import json
 import re
 import resource
 import time
@@ -22,10 +21,9 @@ def run(*args, **kw):
 
 
 @pytest.fixture(scope="module")
-def check():
-    """`model check` of the live repository, once: its tests are one xdist group, on one worker."""
-    done = run(SCRIPTS / "spec", "check", "--json")
-    return json.loads(done.stdout)["content"]
+def check(live_check):
+    """`spec check` of the live repository, the suite's one run of it (conftest's): one xdist group, on one worker."""
+    return live_check
 
 
 def rules(found, *codes):

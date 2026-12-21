@@ -3,9 +3,10 @@ D10, D17): the 300-line limit (0076), the features what `features generate` writ
 to their tiers by `model check`, what each tier implies, and the judgement decisions the pull request brief lists."""
 
 import collections
-import json
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -30,9 +31,9 @@ def test_the_features_are_what_features_generate_writes():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_the_live_decisions_keep_their_tiers():
-    toolchain.require()
-    found = json.loads(script("spec", "--root", str(ROOT), "check", "--json").stdout)["content"]
+@pytest.mark.xdist_group("model_check")
+def test_the_live_decisions_keep_their_tiers(live_check):
+    found = live_check
     rows = [row for row in found["violations"] + found["warnings"] if row[0] in ("w_untiered", "v_d6", "v_d7", "v_d8")]
     assert rows == [], rows
     named = [p for p in found["problems"] + found["unresolved"] if "spec/decisions/" in p]
