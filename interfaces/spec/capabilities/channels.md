@@ -8,7 +8,7 @@ module: channels
 specifies: service channels
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r15, r16, r17, r18, r19, r20, r21, r22, r23]
 ---
 
 # Channels
@@ -58,4 +58,31 @@ While a page has a place and the surface of the place has no surface state whose
 
 ### [r14] A place whose surface says its refused state does not apply is a fault when its page is checked as refused
 While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `refused` is `not applicable`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.
+
+### [r15] A channel whose standing rules all hold on every page passes their check
+When the person checks the standing rules of a channel, the channels service shall complete the request.
+
+### [r16] A definite finding of a standing rule on a page that no waiver lets off is a fault
+While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the standing rule of the finding, name the page and name the finding.
+
+### [r17] An uncertain finding is returned apart and is no fault
+While a page of a channel has a finding whose certainty is `uncertain`, when the person checks the standing rules of the channel, the channels service shall return the finding.
+
+### [r18] A waiver with no reason is a fault of the registry
+While an accessibility checker exists and a channel exists and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.
+
+### [r19] A waiver that lets off nothing is reported as unused
+While the registry of a channel holds a waiver that waives no finding, when the person checks the standing rules of the channel, the channels service shall name the waiver.
+
+### [r20] The standing rules of a channel that does not exist are not checked
+If the person checks the standing rules of a channel that does not exist, then the channels service shall refuse the request and name the channel.
+
+### [r21] The standing rules of a channel with no registry are not checked
+If the person checks the standing rules of a channel that has no registry, then the channels service shall refuse the request and name a registry.
+
+### [r22] The standing rules of a channel with a page that does not answer are not checked
+While a page of a channel has an address whose reachability is `not reachable`, if the person checks the standing rules of the channel, then the channels service shall refuse the request and name the address.
+
+### [r23] The standing rules of a channel are not checked where there is no accessibility checker
+While no accessibility checker exists, if the person checks the standing rules of a channel, then the channels service shall refuse the request and name an accessibility checker.
 

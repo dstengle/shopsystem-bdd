@@ -191,3 +191,105 @@ Feature: Channels
     Then the channels service fails this check
     And the channels service names the kind
     And the channels service names the place p1
+
+  @r15
+  Scenario: A channel whose standing rules all hold on every page passes their check
+    Given a channel c1
+    When the person checks the standing rules of the channel c1
+    Then the channels service completes this request
+
+  @r16
+  Scenario: A definite finding of a standing rule on a page that no waiver lets off is a fault
+    Given an accessibility checker a1
+    And the accessibility checker a1 exists
+    And a channel c1
+    And the channel c1 exists
+    And a registry r1
+    And the channel c1 has the registry r1
+    And no page of the channel c1 has an address whose reachability is `not reachable`
+    And a page p1
+    And the channel c1 has the page p1
+    And a finding f1
+    And the certainty of the finding f1 is `definite`
+    And the page p1 has the finding f1
+    And no waiver waives the finding f1
+    When the person checks the standing rules of the channel c1
+    Then the channels service fails this check
+    And the channels service names the standing rule s1
+    And the finding f1 has the standing rule s1
+    And the channels service names the page p1
+    And the channels service names the finding f1
+
+  @r17
+  Scenario: An uncertain finding is returned apart and is no fault
+    Given a page p1
+    And a channel c1
+    And the channel c1 has the page p1
+    And a finding f1
+    And the certainty of the finding f1 is `uncertain`
+    And the page p1 has the finding f1
+    When the person checks the standing rules of the channel c1
+    Then the channels service returns the finding f1
+
+  @r18
+  Scenario: A waiver with no reason is a fault of the registry
+    Given an accessibility checker a1
+    And the accessibility checker a1 exists
+    And a channel c1
+    And the channel c1 exists
+    And no page of the channel c1 has an address whose reachability is `not reachable`
+    And a registry r1
+    And the channel c1 has the registry r1
+    And a waiver w1
+    And the waiver w1 has no reason
+    And the registry r1 holds the waiver w1
+    When the person checks the standing rules of the channel c1
+    Then the channels service fails this check
+    And the channels service names the waiver w1
+
+  @r19
+  Scenario: A waiver that lets off nothing is reported as unused
+    Given a registry r1
+    And a channel c1
+    And the channel c1 has the registry r1
+    And a waiver w1
+    And the waiver w1 waives no finding
+    And the registry r1 holds the waiver w1
+    When the person checks the standing rules of the channel c1
+    Then the channels service names the waiver w1
+
+  @r20
+  Scenario: The standing rules of a channel that does not exist are not checked
+    Given a channel c1
+    And the channel c1 does not exist
+    When the person checks the standing rules of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the channel c1
+
+  @r21
+  Scenario: The standing rules of a channel with no registry are not checked
+    Given a channel c1
+    And the channel c1 has no registry
+    When the person checks the standing rules of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the registry r1
+
+  @r22
+  Scenario: The standing rules of a channel with a page that does not answer are not checked
+    Given a page p1
+    And a channel c1
+    And the channel c1 has the page p1
+    And an address a1
+    And the reachability of the address a1 is `not reachable`
+    And the page p1 has the address a1
+    When the person checks the standing rules of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the address a1
+
+  @r23
+  Scenario: The standing rules of a channel are not checked where there is no accessibility checker
+    Given no accessibility checker exists
+    And a channel c1
+    When the person checks the standing rules of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the accessibility checker a1
