@@ -107,7 +107,8 @@ def test_the_bar_runs_no_annotate_and_no_entailment(modelled, monkeypatch):
     assert readiness_bar.check(modelled, item(modelled)) == ([], [])
 
 
-def test_the_before_lay_result_is_kept_on_disk_and_read_again(modelled, unkept, monkeypatch):
+@pytest.mark.usefixtures("unkept")
+def test_the_before_lay_result_is_kept_on_disk_and_read_again(modelled, monkeypatch):
     first = readiness_bar.check(modelled, item(modelled))
     reads, real = [], readiness_bar._violations
     monkeypatch.setattr(readiness_bar, "_violations", lambda copy: reads.append(copy) or real(copy))
@@ -119,7 +120,8 @@ def test_the_before_lay_result_is_kept_on_disk_and_read_again(modelled, unkept, 
     assert len(reads) == 3
 
 
-def test_the_reasons_are_the_same_on_a_cold_and_a_warm_run(modelled, unkept):
+@pytest.mark.usefixtures("unkept")
+def test_the_reasons_are_the_same_on_a_cold_and_a_warm_run(modelled):
     assert work(modelled, "line", "b1", "--into", "notebook", BROKEN).returncode == 0
     cold = readiness_bar.check(modelled, item(modelled))
     assert any("frobnicates" in r or "notebook#r" in r for r in cold[0]), cold
