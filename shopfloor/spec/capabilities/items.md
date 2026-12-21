@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173]
 unbuilt: []
 ---
 
@@ -42,9 +42,6 @@ While an item is `shaped` and a requirement in the item has no parse and a diffe
 
 ### [r9] A shaped item that holds a chore and no requirement is readied
 While an item is `shaped` and the item holds a chore and the item holds no requirement, when the person readies the item, the backlog service shall set the status of the item to `ready`.
-
-### [r10] An item a requirement group of which violates a rule is not readied
-While an item is `shaped` and a requirement group in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the rule.
 
 ### [r11] A dependency linked to an item is kept
 When the person links an item, the backlog service shall keep a dependency on the item.
@@ -139,9 +136,6 @@ While an item is `shaped` and the item holds a universal condition and the item 
 ### [r54] An item whose only lines are universal conditions is checked, naming a universal condition that has no translation
 While an item is `shaped` and the item holds no requirement and a universal condition in the item has no translation, if the person readies the item, then the backlog service shall refuse the request and name the universal condition.
 
-### [r55] An item whose requirement group shares a group title with another of its capability is not readied
-While an item is `shaped` and a requirement group of a capability has a group title and the item holds another requirement group of the capability that has the group title, if the person readies the item, then the backlog service shall refuse the request and name the group title.
-
 ### [r59] An item allocated to a batch is in-batch
 While an item is `ready`, when a session allocates the item, the backlog service shall set the status of the item to `in-batch`.
 
@@ -189,9 +183,6 @@ While an item is `shaped` and the item holds a port line and the item holds a co
 
 ### [r72] An item whose port outcome no line handles is not readied
 While an item is `shaped` and the item holds a port line that governs an operation and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, if the person readies the item, then the backlog service shall refuse the request and name the operation outcome and `v_pb2`.
-
-### [r74] A shaped item whose only lines dedicate requirement groups to jobs is readied
-While an item is `shaped` and the item holds a requirement group that serves a job and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
 ### [r75] A shaped item whose only lines are model lines that move is readied
 While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
@@ -295,9 +286,6 @@ While a context request is not `delivered`, `refused` or `withdrawn`, when a ses
 ### [r116] A message a session displays gives the short title of each context request it mentions after its first mention only
 While a context request exists and a message holds a first mention of the context request, when a session displays the message, the backlog service shall return the message and one short title of the context request that follows the first mention.
 
-### [r113] A message a session displays gives the group title of each requirement it mentions
-While a requirement group has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the group title of the requirement group.
-
 ### [r117] No idea is noted while this repository has no git identity
 While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.
 
@@ -336,12 +324,6 @@ While an item has an item id that conforms to the item id form, when the person 
 
 ### [r130] After an item of the earlier id form, b<n>, a new item takes the item id form, i<n>, and the earlier item keeps its id
 While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.
-
-### [r131] A readied item's group that acts on a node of an operation's graph and joins no operation is refused, naming the group and the graph declaration
-While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group requests an operation and the requirement has a replied operation and a graph declaration holds a requirement that requests the replied operation, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
-
-### [r132] A readied item's group that reaches an outcome of an operation's graph and joins no operation is refused, naming the group and the graph declaration
-While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
 
 ### [r135] A readied item's line that an If line takes precedence over is named with every If line over it
 While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement overrides another requirement and the requirement is in the item, when the person readies the item, the backlog service shall name the requirement and every requirement that overrides the requirement and complete the request.
@@ -439,9 +421,6 @@ While an item is `shaped` and the item holds an operation table of an operation 
 ### [r172] An item that withholds an operation neither its model lines nor the domain model hold is not readied
 While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
 
-### [r173] An item a group of which has no scenario is not readied, naming the requirement and its construct
-While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
-
 ### [r174] The backlog gives each item not yet delivered under its epic
 While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
 
@@ -450,4 +429,25 @@ While an item is `shaped` and the specification of the item holds a violation of
 
 ### [r177] An item is not readied while a capability is still in requirement groups, naming the capability
 While an item is `shaped` and a requirement group has a requirement of a capability, if the person readies the item, then the backlog service shall refuse the request and name the capability.
+
+### [r178] An item a requirement of which violates a rule is not readied, naming the requirement and the rule
+While an item is `shaped` and a requirement in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the rule.
+
+### [r179] An item whose requirement shares a requirement title with another of its capability is not readied
+While an item is `shaped` and a requirement of a capability has a requirement title and the item holds another requirement of the capability that has the requirement title, if the person readies the item, then the backlog service shall refuse the request and name the requirement title.
+
+### [r180] A shaped item whose only lines dedicate requirements to jobs is readied
+While an item is `shaped` and a requirement serves a job and the item holds the requirement id of the requirement and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [r181] A message a session displays gives the requirement title of each requirement it mentions
+While a capability has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the requirement title of the requirement.
+
+### [r182] A readied item's requirement that acts on a node of an operation's graph and joins no operation is refused, naming the requirement and the graph declaration
+While an item is `shaped` and a requirement in the item joins no operation and the requirement requests an operation and the requirement has a replied operation and a graph declaration holds another requirement that requests the replied operation, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the graph declaration.
+
+### [r183] A readied item's requirement that reaches an outcome of an operation's graph and joins no operation is refused, naming the requirement and the graph declaration
+While an item is `shaped` and a requirement in the item joins no operation and the requirement reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the graph declaration.
+
+### [r184] An item a requirement of which has no scenario is not readied, naming the requirement and its construct
+While an item is `shaped` and a requirement in the item has no scenario and the requirement uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
 

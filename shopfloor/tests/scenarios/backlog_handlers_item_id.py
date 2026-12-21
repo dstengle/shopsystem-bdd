@@ -11,7 +11,7 @@ from pathlib import Path
 
 W, B, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g128", "g129", "g130"}
+GROUPS = {"r128", "r129", "r130"}
 FORMS = {"the item id form": "i", "the earlier item id form": "b"}
 NUMBER = 7      # the number of i1's id
 OWN = "i90"     # the world's own item, its id of the item id form below i1's

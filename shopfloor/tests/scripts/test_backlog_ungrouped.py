@@ -132,7 +132,7 @@ def test_what_reads_a_file_by_its_lines_finds_it(repo):
     path.write_text(path.read_text().replace("\nlanguage:", "\nmodule: queues\nlanguage:", 1))
     assert model_retired.live(path) == [CAP + "#r1", CAP + "#r2"]
     assert CAP in [name for name, _ in spec_composition.held(repo)]
-    assert conversation_requests.group_title(repo, CAP, "r2") == "Stopped"
+    assert conversation_requests.requirement_title(repo, CAP, "r2") == "Stopped"
     line(repo, "--into", CAP, LINE)
     assert context_ports.ids(item(repo)) == [CAP + "#r3"]
 

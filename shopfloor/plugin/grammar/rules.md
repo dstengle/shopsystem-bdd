@@ -445,9 +445,8 @@ a requirement id outside its capability
 
   ```prolog
   req_id("q","c",1).
-  member_of("q","g").
-  in("g","c").
-  node("g","requirement-group").
+  member_of("q","q").
+  in("q","c").
   ```
 
 ## v15h
@@ -484,22 +483,28 @@ an id is used again: retired, or added though live
 - Fails on:
 
   ```prolog
-  group_id("g","c",1).
-  retired_group("c",1).
+  adds("p","q").
+  status("p","drafted").
+  member_of("q","q").
+  in("q","c").
+  codified("c").
   ```
 
 - Passes on:
 
   ```prolog
-  group_id("g","c",2).
-  retired_group("c",1).
+  adds("p","q").
+  status("p","formulated").
+  member_of("q","q").
+  in("q","c").
+  codified("c").
   ```
 
 ## v15m
 
 a given line is not example data
 
-- Purpose: A group's given block holds only concrete example data; conditions belong in the requirement, where they are checked.
+- Purpose: A requirement's given block holds only concrete example data; conditions belong in the requirement, where they are checked.
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
@@ -507,25 +512,25 @@ a given line is not example data
 - Fails on:
 
   ```prolog
-  given_condition("g","a work-item that is drafted").
+  given_condition("q","a work-item that is drafted").
   ```
 
 - Passes on:
 
   ```prolog
-  group_id("g","c",1).
+  req_id("q","c",1).
   ```
 
 ## v_s1
 
-a scenario names no group, no requirement without a group and no derived requirement
+a scenario names no requirement and no derived requirement
 
-- Purpose: Every scenario is generated from a group or from a requirement an aggregate's structure gives, so no test exists that the specification does not ask for.
+- Purpose: Every scenario is generated from a requirement of a capability or from one an aggregate's structure gives, so no test exists that the specification does not ask for.
 - Since: b123
 - Changed: i1607
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: checking#r234
+- Cited by: checking#r248
 - Fails on:
 
   ```prolog
@@ -536,64 +541,64 @@ a scenario names no group, no requirement without a group and no derived require
 
   ```prolog
   node("s","scenario").
-  generates("g","s").
+  generates("q","s").
   ```
 
 ## v_s2
 
-a scenario is generated from more than one group, or more than one requirement no group has
+a scenario is generated from more than one requirement
 
-- Purpose: A scenario tests one group, so a failing scenario points at one requirement.
+- Purpose: A scenario tests one requirement, so a failing scenario points at it alone.
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: checking#r235
+- Cited by: checking#r249
 - Fails on:
 
   ```prolog
-  generates("g1","s").
-  generates("g2","s").
+  generates("q1","s").
+  generates("q2","s").
   ```
 
 - Passes on:
 
   ```prolog
-  generates("g1","s").
+  generates("q1","s").
   ```
 
 ## v_s3
 
-a group has no scenario
+a requirement has no scenario
 
-- Purpose: Every group that a scenario can test has one, so no behaviour in the spec goes untested.
+- Purpose: Every requirement that a scenario can test has one, so no behaviour in the spec goes untested.
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/batch_scenarioless.py`, `scripts/readiness_bar.py`
-- Cited by: batches#r519, batches#r520, checking#r153, checking#r236, items#r173, reviews#r35
+- Cited by: batches#r519, batches#r520, checking#r245, checking#r250, items#r184, reviews#r39
 - Fails on:
 
   ```prolog
-  node("g","requirement-group").
-  in("g","c").
+  member_of("q","q").
+  in("q","c").
   ```
 
 - Passes on:
 
   ```prolog
-  node("g","requirement-group").
-  in("g","c").
-  generates("g","s").
+  member_of("q","q").
+  in("q","c").
+  generates("q","s").
   ```
 
 ## v_s4
 
-a requirement of a codified capability is in no group, or in two
+a requirement of a codified capability stands under no heading of its own, or under two
 
-- Purpose: Every requirement of a codified capability belongs to exactly one group, so each is tested exactly once.
+- Purpose: Every requirement of a codified capability stands under exactly one heading, so each is tested exactly once.
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r237
+- Cited by: checking#r251
 - Fails on:
 
   ```prolog
@@ -606,7 +611,7 @@ a requirement of a codified capability is in no group, or in two
   ```prolog
   req_id("q","c",1).
   codified("c").
-  member_of("q","g").
+  member_of("q","q").
   ```
 
 ## v_d2
@@ -1822,23 +1827,23 @@ an operation no line requests
 
 ## v_graph_undeclared
 
-a requirement group, or a requirement no group has, joins an operation that has no graph declaration
+a requirement joins an operation that has no graph declaration
 
-- Purpose: Every requirement group's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it.
+- Purpose: Every requirement's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it.
 - Since: i1260
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_graph.py`
-- Cited by: checking#r238
+- Cited by: checking#r252
 - Fails on:
 
   ```prolog
-  joins("c#g1","queue.start").
+  joins("c#r1","queue.start").
   ```
 
 - Passes on:
 
   ```prolog
-  joins("c#g1","queue.start").
+  joins("c#r1","queue.start").
   graph_decl("m.md:3: graph queue.start","queue.start").
   ```
 
@@ -1899,8 +1904,8 @@ an operation a graph declaration's requirement requests has no graph declaration
 
   ```prolog
   graph_decl("m.md:3: graph queue.start","queue.start").
-  joins("c#g1","queue.start").
-  member_of("c#r1","c#g1").
+  joins("c#r1","queue.start").
+  member_of("c#r1","c#r1").
   asks("c#r1","queue.claim","the queue service").
   ```
 
@@ -1908,8 +1913,8 @@ an operation a graph declaration's requirement requests has no graph declaration
 
   ```prolog
   graph_decl("m.md:3: graph queue.start","queue.start").
-  joins("c#g1","queue.start").
-  member_of("c#r1","c#g1").
+  joins("c#r1","queue.start").
+  member_of("c#r1","c#r1").
   asks("c#r1","queue.claim","the queue service").
   node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
   ```
@@ -1956,8 +1961,8 @@ a node binding of the graph adapter contract is for an operation no graph declar
   ```prolog
   node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
   graph_decl("m.md:3: graph queue.start","queue.start").
-  joins("c#g1","queue.start").
-  member_of("c#r1","c#g1").
+  joins("c#r1","queue.start").
+  member_of("c#r1","c#r1").
   asks("c#r1","queue.claim","the queue service").
   ```
 
@@ -2370,7 +2375,7 @@ a requirement parses to more than one tree
 
 ## v_p3
 
-a line of a group's given block does not parse in the step grammar
+a line of a requirement's given block does not parse in the step grammar
 
 - Purpose: Example data in a given block reads as steps, so generated scenarios can set it up.
 - Since: b123
@@ -2380,13 +2385,13 @@ a line of a group's given block does not parse in the step grammar
 - Fails on:
 
   ```prolog
-  given_unparsed("g","a thing w1").
+  given_unparsed("q","a thing w1").
   ```
 
 - Passes on:
 
   ```prolog
-  group_id("g","c",1).
+  req_id("q","c",1).
   ```
 
 ## w_unserved_cap
@@ -2396,10 +2401,10 @@ a capability serves no job
 - Purpose: Every capability serves some job, so the system holds no behaviour without a reason.
 - Since: b123
 - Changed: b643
-- Remedy: expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)
+- Remedy: expected in a new bounded context until a requirement of the capability serves a job of the product (`shop work line <item> --serves <cap>#r<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r26, checking#r110, checking#r120, checking#r121, checking#r122
+- Cited by: checking#r26, checking#r120, checking#r121, checking#r240, checking#r243
 - Fails on:
 
   ```prolog
@@ -2412,8 +2417,9 @@ a capability serves no job
   ```prolog
   node("c","capability").
   node("j","job").
-  group_id("g","c",1).
-  serves("g","j").
+  member_of("q","q").
+  in("q","c").
+  serves("q","j").
   ```
 
 ## w_unserved_job
@@ -2423,10 +2429,10 @@ a job nothing serves
 - Purpose: Every job someone needs done is served by some capability, so no need is left unmet.
 - Since: b123
 - Changed: b643
-- Remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
+- Remedy: expected in a new bounded context until a requirement serves the job (`shop work line <item> --serves <cap>#r<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r152
+- Cited by: checking#r244
 - Fails on:
 
   ```prolog
@@ -2442,7 +2448,7 @@ a job nothing serves
 
 ## v_job_elsewhere
 
-a job a requirement group serves here is assigned to another bounded context
+a job a requirement serves here is assigned to another bounded context
 
 - Purpose: A job is served only in the bounded context the product assigns it to, so two contexts never both answer for it.
 - Since: b643
@@ -2825,7 +2831,7 @@ a universal condition no decision routes
 
 a requirement holds example data: a code or quoted string that names no declared constant
 
-- Purpose: Requirements state general rules; concrete example values belong in a group's given block.
+- Purpose: Requirements state general rules; concrete example values belong in a requirement's given block.
 - Since: b149
 - Severity: warning
 - Implemented in: `scripts/model.lp`

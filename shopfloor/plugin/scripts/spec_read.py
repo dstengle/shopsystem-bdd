@@ -133,7 +133,6 @@ class Reader(GivenLines, UngroupedLines):
         if self.fence is not None:
             self.problem(self.fence, "a given block is not closed")
         self.close_group()
-        self.mixed()
 
     def heading(self, n, line):
         self.close_group()

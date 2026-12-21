@@ -1,6 +1,6 @@
-"""Handlers of checking's requirement group that serves a job (r110, b641), each a `work_queue_world.local` that takes
+"""Handlers of checking's requirement that serves a job (r240, b641), each a `work_queue_world.local` that takes
 only a step of a scenario of its group (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/
-domain-model/) written at the When: the capability c1 its notebook, whose group g1 (the requirement group r1) says
+domain-model/) written at the When: the capability c1 its notebook, whose group g1 (the requirement r1) says
 `serves: keep-notes` (the job j1); the capability c2 `shelf`, of the same module, whose one group serves the job too;
 and, so that the rule is seen live, `drawer`, a capability whose group serves no job, which `spec check` names under
 `w_unserved_cap`. The When runs `spec check`; the Then reads its output: no line of `w_unserved_cap` names c2.
@@ -18,7 +18,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"r110", "r184"}
+GROUPS = {"r240", "r184"}
 RULE = "w_unserved_cap"
 JOB = "keep-notes"
 NAMES = {"c1": "notebook", "c2": "shelf"}
@@ -56,7 +56,7 @@ def mine(step):
 
 
 def given(step):
-    """The job, the requirement group, the capabilities and what the Givens say of them: the world written at the
+    """The job, the requirement, the capabilities and what the Givens say of them: the world written at the
     When."""
     if not mine(step):
         return False

@@ -5,7 +5,7 @@ in one place: a request becomes the command the contract names with each paramet
 `work decision`, `without` the `--tier` option), a session that starts the hook its capability answers with, and
 each act of the request pack the CLI's spelling of it (refuse, print, exit, commit), its subject the program the
 scenario requested last, a parameter it names as its option (the tier as the `--tier` option). `origin` gives the
-capability a scenario's group moved from (spec/moves.json), or the one `ADDED` names for a group added since (b309),
+capability a scenario's requirement moved from (spec/moves.json), or the one `ADDED` names for a requirement added since (b309),
 which the handlers of that capability's world know it by. Not a handler module: vocab4 and vocab import it."""
 import json
 import re
@@ -66,48 +66,48 @@ def capability(node):
     return Path(found.feature.filename).stem if found is not None else None
 
 
-# groups added since the move whose scenarios an old capability's handlers take, as its moved groups' (b309); a
-# group whose own capability has handlers of its own is not listed
-ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-model-check",     # b418
-         **{"consistency#g%d" % n: "design-model-check" for n in (36, 50, *range(53, 70))},  # b543 b233 b192 i1229 i1298 i1344 b542 i1635 i1636
-         **{"consistency#g%d" % n: "design-model-check" for n in (37, 38, 39)},  # b545: a request followed
-         "consistency#g40": "design-model-check",                                # b571: a request with none
-         **{"consistency#g%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187
-         "drafting#g25": "readiness", "reviews#g6": "batches",   # b354: a term of a new capability; b449
-         "reviews#g7": "batches", "reviews#g26": "batches",     # b491: task branches merged in task order; i1270
-         **{"drafting#g%d" % n: "readiness" for n in (28, 130, 139, 147, 148)},  # b458: a retired one's decisions; b1165; i1328; i1665
-         "measurement#g10": "telemetry", "measurement#g11": "batch-measurement",    # b420: compare's frames of two
-         **{"measurement#g%d" % n: "telemetry" for n in (13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26)},    # b73, b876, b1003, b1156: timings, sessions; b1157: a review; i1224: agent models; i1474: a run log
-         "items#g31": "backlog", "items#g32": "backlog",                         # b431: work reopen
-         **{"parsing#g%d" % n: "design-model-check" for n in (19, 20, 22)},     # b452: spec parse --item
-         **{"items#g%d" % n: "backlog" for n in (33, 34, 38, 39, 42, 43, 44, 45, 46, 47)},   # b281: work merge, work annotate; b465, b484; b480
-         "items#g35": "readiness", "items#g36": "readiness",                     # b281: a ready item checked again
-         **{"items#g%d" % n: "backlog" for n in range(48, 53)},                 # b459: work retitle, work split
-         "items#g40": "readiness",                                               # b444: a construct uncatalogued
-         "items#g41": "readiness", "items#g109": "readiness",                    # b477: a model line breaks a rule; b398
-         "items#g53": "readiness", "items#g54": "readiness",                     # b516: universal conditions only
-         **{"items#g%d" % n: "readiness" for n in (55, 131, 132, 167, 168, 169, 170)},   # b581: two groups of one title; i1426; i1668; i1685
-         **{"items#g%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 74, 78, 166)},   # b654 (b790), b648, b688, b694, b705, b845, b1061; i1657
-         **{"items#g%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127), 139, 140, 141, 147, 148, 149, *range(153, 166))},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214; i1611; i1621; i1631
-         **{"checking#g%d" % n: "design-model-check" for n in range(52, 58)},
-         "checking#g63": "design-model-check", "consistency#g52": "design-model-check",    # b538: senses; b319
-         **{"reviews#g%d" % n: "batches" for n in (9, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37)},  # b492: a base merge resubmitted; i1270, i1372; i1367, i1418; i1421; i1434; i1702; i1704; i1706
-         "reviews#g11": "batches", "reviews#g12": "batches",    # b69: a batch reopened with the person's finding
-         **{"reviews#g%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22, 23)},  # b600, b703; b874, b983: a rebuild; b72
-         **{"context-requests#g%d" % n: "requests" for n in (51, 52, 54, 55, 56)},    # b68: a thread out of step; b71
-         **{"context-requests#g%d" % n: "requests" for n in (53, 57, 58, 59)}, "context-requests#g60": "intake"}    # b42: a term proposal; b38
+# requirements added since the move whose scenarios an old capability's handlers take, as its moved ones' (b309);
+# one whose own capability has handlers of its own is not listed
+ADDED = {"consistency#r33": "design-model-check", "consistency#r34": "design-model-check",     # b418
+         **{"consistency#r%d" % n: "design-model-check" for n in (36, 50, *range(53, 70))},  # b543 b233 b192 i1229 i1298 i1344 b542 i1635 i1636
+         **{"consistency#r%d" % n: "design-model-check" for n in (37, 38, 39)},  # b545: a request followed
+         "consistency#r40": "design-model-check",                                # b571: a request with none
+         **{"consistency#r%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187
+         "drafting#r25": "readiness", "reviews#r6": "batches",   # b354: a term of a new capability; b449
+         "reviews#r7": "batches", "reviews#r26": "batches",     # b491: task branches merged in task order; i1270
+         **{"drafting#r%d" % n: "readiness" for n in (28, 130, 139, 147, 148)},  # b458: a retired one's decisions; b1165; i1328; i1665
+         "measurement#r10": "telemetry", "measurement#r11": "batch-measurement",    # b420: compare's frames of two
+         **{"measurement#r%d" % n: "telemetry" for n in (13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26)},    # b73, b876, b1003, b1156: timings, sessions; b1157: a review; i1224: agent models; i1474: a run log
+         "items#r31": "backlog", "items#r32": "backlog",                         # b431: work reopen
+         **{"parsing#r%d" % n: "design-model-check" for n in (19, 20, 22)},     # b452: spec parse --item
+         **{"items#r%d" % n: "backlog" for n in (33, 34, 38, 39, 42, 43, 44, 45, 46, 47)},   # b281: work merge, work annotate; b465, b484; b480
+         "items#r35": "readiness", "items#r36": "readiness",                     # b281: a ready item checked again
+         **{"items#r%d" % n: "backlog" for n in range(48, 53)},                 # b459: work retitle, work split
+         "items#r40": "readiness",                                               # b444: a construct uncatalogued
+         "items#r41": "readiness", "items#r109": "readiness",                    # b477: a model line breaks a rule; b398
+         "items#r53": "readiness", "items#r54": "readiness",                     # b516: universal conditions only
+         **{"items#r%d" % n: "readiness" for n in (178, 179, 180, 182, 183, 167, 168, 169, 170)},   # i1777: b333, b581, b845, i1426; i1668; i1685
+         **{"items#r%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 78, 166)},   # b654 (b790), b648, b688, b694, b705, b845, b1061; i1657
+         **{"items#r%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127), 139, 140, 141, 147, 148, 149, *range(153, 166))},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214; i1611; i1621; i1631
+         **{"checking#r%d" % n: "design-model-check" for n in range(52, 58)},
+         "checking#r63": "design-model-check", "consistency#r52": "design-model-check",    # b538: senses; b319
+         **{"reviews#r%d" % n: "batches" for n in (9, 24, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 39)},  # b492: a base merge resubmitted; i1270, i1372; i1367, i1418; i1421; i1434; i1702; i1704; i1706
+         "reviews#r11": "batches", "reviews#r12": "batches",    # b69: a batch reopened with the person's finding
+         **{"reviews#r%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22, 23)},  # b600, b703; b874, b983: a rebuild; b72
+         **{"context-requests#r%d" % n: "requests" for n in (51, 52, 54, 55, 56)},    # b68: a thread out of step; b71
+         **{"context-requests#r%d" % n: "requests" for n in (57, 58, 59, 60)}, "context-requests#r61": "intake"}    # b42: a term proposal; b38
 
 
 def origin(node):
-    """The capability the scenario's group moved from (`decision-tiers`), else the one `ADDED` names for a group added
+    """The capability the scenario's requirement moved from (`decision-tiers`), else the one `ADDED` names for one added
     since the move (b309), else its own capability."""
     cap, found = capability(node), scenario(node)
     if found is None:
         return None
     for tag in sorted(found.tags):
-        if re.fullmatch(r"g\d+", tag) and "%s#%s" % (cap, tag) in _moved():
+        if re.fullmatch(r"r\d+", tag) and "%s#%s" % (cap, tag) in _moved():
             return _moved()["%s#%s" % (cap, tag)].split("#")[0]
-        if re.fullmatch(r"g\d+", tag) and "%s#%s" % (cap, tag) in ADDED:
+        if re.fullmatch(r"r\d+", tag) and "%s#%s" % (cap, tag) in ADDED:
             return ADDED["%s#%s" % (cap, tag)]
     return cap
 

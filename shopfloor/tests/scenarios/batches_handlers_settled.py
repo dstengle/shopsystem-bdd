@@ -23,7 +23,7 @@ SHARED = "src/shared.txt"
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "reviews" and "g22" in found.tags
+    return found is not None and Path(found.feature.filename).stem == "reviews" and "r22" in found.tags
 
 
 def first(template, term):

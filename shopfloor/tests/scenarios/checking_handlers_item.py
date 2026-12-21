@@ -1,10 +1,10 @@
-"""Handlers of checking's check for an item (r152, b797; r153-r155, b808), each a `work_queue_world.local` that takes only a step of a
+"""Handlers of checking's check for an item (r244, b797; r245, r154, r155, b808), each a `work_queue_world.local` that takes only a step of a
 scenario of its group (`mine`). The Givens are taken as said; the world is written at the When over the
 domain-model fixture (tests/scripts/fixtures/domain-model/): the product file holding the job `keep-notes` (j1, and
 j2, the job that violates `w_unserved_job` with no item laid), held by this bounded context, and the item b1 (i1)
-holding a group of notebook of its own (the requirement group r1) that serves the job, which no live group serves.
+holding a group of notebook of its own (the requirement r1) that serves the job, which no live group serves.
 The When runs `spec check --item b1`; the Then reads the rows under `w_unserved_job`: none names the job, while
-`spec check` without the item names it (so the Then could fail). Of r153 and r154 the same item, whose group g10 has no
+`spec check` without the item names it (so the Then could fail). Of r245 and r154 the same item, whose group g10 has no
 scenario and whose r10 governs `notes.list`, which the context's contract does not hold, so the lay alone would bring
 v_s3 and v_a5: the Thens read that no v_s3 row names the group and no v_a5 row the requirement. Of r155 the item's r10
 sets a retired note's status to `active`, a transition the lifecycle does not allow (v_m6, of severity error): the
@@ -20,7 +20,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"r152", "r153", "r154", "r155", "r160"}
+GROUPS = {"r244", "r245", "r154", "r155", "r160"}
 CONTEXT, JOB, RULE = "example.org/fixture/domain-model", "keep-notes", "w_unserved_job"
 PRODUCT = """id = "example.org/fixture"
 purpose = "Notes kept."
@@ -63,7 +63,7 @@ When the person lists the notes, the notes service shall complete the request.
 """
 VIOLATING = ("#### [r10] A retired note archived becomes active\nWhile a note is `retired`, when the person "
              "archives the note, the notes service shall set the status of the note to `active`.\n")
-GROUP, REQUIREMENT = "notebook#g10", "notebook#r10"
+REQUIREMENT = "notebook#r10"
 TERM, LEXICAL = "the note", "v_t6"
 TERMED = "\n### notes model\n\n- **%s** (proper noun) → actor the person. The person who keeps notes.\n" % TERM
 
@@ -89,7 +89,7 @@ def item(step):
 
 
 def given(step):
-    """The job, the requirement group, the item and what the Givens say of them: the world written at the When."""
+    """The job, the requirement, the item and what the Givens say of them: the world written at the When."""
     if not mine(step):
         return False
     step.context["item check"] = True
@@ -133,7 +133,7 @@ def then_not_returned(step):
     laid, while one names it without."""
     if not mine(step) or "result" not in step.context:
         return False
-    if "r152" not in tags(step):
+    if "r244" not in tags(step):
         return then_lay_only(step)
     without, done = step.context["without item"], step.context["result"]
     assert any(JOB in row for row in rows(without.stdout, RULE)), without.stdout + without.stderr
@@ -142,10 +142,10 @@ def then_not_returned(step):
 
 
 def then_lay_only(step):
-    """`... does not return the requirement group r2` (r153): no v_s3 row names the item's group; `... the operation
+    """`... does not return the requirement r2` (r245): no v_s3 row names the item's requirement; `... the operation
     o2` (r154): no v_a5 row names the item's requirement."""
     done = step.context["result"]
-    code, said = ("v_s3", GROUP) if "r153" in tags(step) else ("v_a5", REQUIREMENT)
+    code, said = ("v_s3" if "r245" in tags(step) else "v_a5"), REQUIREMENT
     assert "Traceback" not in done.stderr and "usage:" not in done.stderr, done.stdout + done.stderr
     assert not any(said in row for row in rows(done.stdout, code)), done.stdout + done.stderr
 

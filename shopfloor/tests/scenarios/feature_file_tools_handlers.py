@@ -36,10 +36,10 @@ INDEX = ("---\nid: bounded-context/ex.com/prod/ctx\nlanguage: codified-2\nimport
          "- **write** (verb, action): a tool keeps a thing. Forms: writes, written. Frame: tool writes thing.\n")
 KINDS = ("feature file", "scenario", "scenario title", "tag", "requirement tag", "docstring", "scenario line",
          "scenario outline", "examples row", "rule block", "subdirectory", "replacement", "search text", "binding",
-         "scenarios call", "test module", "step", "feature", "requirement", "requirement group", "universal condition",
+         "scenarios call", "test module", "step", "feature", "requirement", "universal condition",
          "capability", "handler", "act", "referent", "description", "precondition", "count", "restriction",
          "upper bound", "instance", "counter-example", "boundary", "given step", "order", "verb", "workspace", VOC.KIND,
-         GEN.DERIVED.KIND, GEN.UNGROUPED.KIND) + GEN.REQ.KINDS
+         GEN.DERIVED.KIND) + GEN.REQ.KINDS
 FILES = ("`features count`", "`features list`", "`features deprecated`", "`features bindings`")
 
 
@@ -216,8 +216,8 @@ def then_does(step):
     done, w = result(step), W.world(step)
     if GEN.REQ.mine(w):     # a request's feature (b418)
         return GEN.REQ.then(step, w)
-    if GEN.UNGROUPED.mine(w):     # a requirement no group has (i1759)
-        return GEN.UNGROUPED.then(step, w, GEN.NAME)
+    if GEN.TITLED.mine(w):     # its tag and its title (i1759)
+        return GEN.TITLED.then(step, w, GEN.NAME)
     if ORDER.mine(w, step):     # the order of a scenario's Thens (r111)
         getattr(ORDER, {"has": "has", "follow": "follows"}.get(step.term, "writes"))(step, w)
     elif step.term == "use" and step.subject.startswith("the step"):     # the step s2 uses `nothing` (b274)
@@ -248,8 +248,6 @@ def then_does_not(step):
     w = W.world(step)
     if GEN.REQ.mine(w):     # a request's feature (b418)
         return GEN.REQ.then(step, w, False)
-    if GEN.UNGROUPED.mine(w):     # the scenario of a group tag (i1542)
-        return GEN.UNGROUPED.then_not(step, w, GEN.NAME)
     (ORDER.writes_not if ORDER.mine(w, step) else GEN.writes_not)(step, w)
 
 

@@ -14,7 +14,7 @@ Say you add a scenario to `features/items.feature` by hand, with no `@g<n>` tag,
 
 ```console
 $ shop spec check --limit 1
-v_s1  a scenario names no group, no requirement without a group and no derived requirement  (1)
+v_s1  a scenario names no requirement and no derived requirement  (1)
     features/items.feature:An empty backlog listed returns nothing
 warning w_example  a requirement holds example data: a code or quoted string that names no declared constant  (41)
     capability/missingmass.io/shopsystem/shopsystem-bdd/analysis-tools#r37, .venv/bin/python
@@ -140,10 +140,10 @@ A group is one requirement line and the one scenario generated from it.
 | `v15l` | a group has more than one statement | Join them into one line, `shall A and B`, or split the group. |
 | `v15m` | a given line is not example data | Write it as `the <words> <name> holds` with one code span, or `holds:` with a table or docstring under it. |
 | `v15n` | two groups of a capability share features, condition and trigger | Join the two lines into one: `shall A and B`. |
-| `v_s1` | a scenario names no group, no requirement without a group and no derived requirement | Delete a hand-written scenario, and write a line for it. One tagged with a derived requirement the model no longer gives goes when you run `shop features generate`. |
-| `v_s2` | a scenario is generated from more than one group, or more than one requirement no group has | Run `shop features generate` to write the feature again. |
-| `v_s3` | a group has no scenario | Run `shop features generate`. It names a requirement no group has by its own id. If it still has none, its line holds a construct the step words cannot say yet; reword it. |
-| `v_s4` | a requirement of a codified capability is in no group, or in two | Put each `- [r<n>]` under exactly one `### [g<n>]`. |
+| `v_s1` | a scenario names no requirement and no derived requirement | Delete a hand-written scenario, and write a line for it. One tagged with a derived requirement the model no longer gives goes when you run `shop features generate`. |
+| `v_s2` | a scenario is generated from more than one requirement | Run `shop features generate` to write the feature again. |
+| `v_s3` | a requirement has no scenario | Run `shop features generate`. If it still has none, its line holds a construct the step words cannot say yet; reword it. |
+| `v_s4` | a requirement of a codified capability stands under no heading of its own, or under two | Give each requirement one heading, `### [r<n>] <title>`, with its line below it. |
 
 ### The parse
 
@@ -263,7 +263,7 @@ In a shop that keeps the product layer (`.shop/product/product.toml`, written by
 
 | code | `shop spec rules` says | when it fires |
 |---|---|---|
-| `v_job_elsewhere` | a job a requirement group serves here is assigned to another bounded context | A group's `serves:` names a job the product assigns elsewhere. Serve it there, or assign it here. |
+| `v_job_elsewhere` | a job a requirement serves here is assigned to another bounded context | A requirement's `serves:` names a job the product assigns elsewhere. Serve it there, or assign it here. |
 | `v_need_cycle` | a job's needs close a cycle | The product file was edited by hand; `shop spec job` refuses such needs. |
 | `w_unheld_job` | a job of the product that no bounded context holds | Assign it with `shop spec assign`. |
 | `w_unserved_job` | a job nothing serves | A job assigned here that no group's `serves:` names. |

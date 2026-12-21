@@ -4,6 +4,7 @@ capability, the sections beside Behaviour, and each result read back by the read
 import backlog_items
 import backlog_section
 import pytest
+import spec_grouped
 import spec_read
 from plumbing import layout
 from upgrades import migrate_upgrade_groups as step
@@ -165,8 +166,9 @@ def test_a_capability_that_cannot_be_rewritten_is_left_whole_with_the_items_bloc
 
 def test_a_group_beside_a_requirement_of_none_is_written_in_its_form(context):
     path = _capability(context, "notes", "### [r1] Alone\nA line.\n\n### [g2] In a group\n- [r2] A line.\n")
-    assert spec_read.capability(path).problems
+    assert spec_grouped.found(context) == ["notes"]
     _plan(context)
+    assert spec_grouped.found(context) == []
     assert spec_read.capability(path).problems == []
     assert [g.id for g in spec_read.capability(path).groups] == ["r1", "r2"]
 

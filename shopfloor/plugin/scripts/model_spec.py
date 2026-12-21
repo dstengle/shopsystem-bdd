@@ -1,14 +1,14 @@
 """The codified reading of scripts/spec (design model v5; the GF conversion's design §7, §8, §10, §13.4; CNL 4's
 I19): a part of Model (model_facts).
 
-A capability file with `language: codified-2` is read by spec_read into groups `<cap>#g<n>`, each requirement
-`<cap>#r<n>` a member of one, and every requirement parsed in grammar 4 (spec_language): parsed(Q), unparsed(Q, Why)
+A capability file with `language: codified-2` is read by spec_read into its requirements `<cap>#r<n>`, each a
+member of itself, and every requirement parsed in grammar 4 (spec_language): parsed(Q), unparsed(Q, Why)
 or ambiguous(Q); exemplified(Q, Literal) for a code or
-quoted string naming no declared constant (spec_example, w_example); given_condition(G, Line) for a given line that
+quoted string naming no declared constant (spec_example, w_example); given_condition(Q, Line) for a given line that
 is not example data (spec_read_given, v15m). `spec/universal.md` in `codified-2` gives the universal conditions (in
-any other language it is v_p0), `spec/restated.json` the 0.29 ids a group may restate, and a typed glossary
-(spec_lexicon) the terms with their categories. A scenario of a codified capability names its group by `@g<n>`:
-generates(G, S); a requirement no group has is a member of itself, its scenario naming it by `@r<n>` (i1759); one of a derived requirement names it by its tag: derives(D, S) (spec_derive_scenarios, i1607)."""
+any other language it is v_p0), `spec/restated.json` the 0.29 ids a requirement may restate, and a typed glossary
+(spec_lexicon) the terms with their categories. A scenario of a codified capability names its requirement by `@r<n>`:
+generates(Q, S) (i1759); one of a derived requirement names it by its tag: derives(D, S) (spec_derive_scenarios, i1607)."""
 
 import re
 from collections import Counter
@@ -19,7 +19,6 @@ import spec_lexicon
 import spec_packs
 import spec_read
 import spec_read_given
-import spec_read_ungrouped
 import spec_rgl_vocab
 import spec_value_kinds
 from plumbing import layout
@@ -153,58 +152,14 @@ class SpecReading:
             m = re.fullmatch(r"([rg])(\d+)", str(r))
             if not m:
                 self.problems.append(f"{where}: retired {r!r} is not r<n> or g<n>")
-            elif m.group(1) == "g":
-                self.fact("retired_group", cap, int(m.group(2)))
-            else:
+            elif m.group(1) == "r":     # a g<n> is history: the id of a group the upgrade wrote as its requirement
                 self.retired.add((cap, int(m.group(2))))
                 self.fact("retired_id", cap, int(m.group(2)))
-        for g in doc.groups:
-            gid = f"{cap}#{g.id}"
-            if not spec_read_ungrouped.alone(g):     # else the requirement itself, a member of itself (i1759)
-                self.node(gid, "requirement-group")
-                self.fact("group_id", gid, cap, int(g.id[1:]))
-            self.fact("in", gid, cap)
-            self.groups[gid] = g
-            for job in g.serves:    # decision 0140 (b641): a job a group serves is one this context has
-                job = self.qualify(job, "job")
-                self.node(job, "job")
-                self.fact("serves", gid, job)
-            for operation in g.graphs:      # its `graph:` line: the operation whose graph it joins (i1260)
-                self.fact("joins", gid, operation)
-            for name, n in g.restates:
-                old = f"{name}#r{n}@0.29"
-                self.fact("restates", gid, old)
-                self.restated_by.setdefault(old, []).append(gid)
+        for g in doc.groups:        # each its requirement, under its own title (i1777)
             for q in g.requirements:
-                n = int(q.id[1:])
-                qid = f"{cap}#{q.id}"
-                self.node(qid, "requirement")
-                self.fact("req_id", qid, cap, n)
-                self.fact("member_of", qid, gid)
-                entry["reqs"][n] = qid
-                self.req_text[qid] = q.text
-                self.group_of[qid] = gid
-                self.parsed(qid, q.text)
-                self.domain_line(path, qid, q.text)     # v_m1 (model_domain)
-                for ref in q.supports:      # a port line's `Relied on by:`: each a requirement there is (b548)
-                    found = self.resolve_req(ref, where)
-                    if found:
-                        self.fact("supports", qid, found)
-                        self.want(found, "requirement", where)
-                for word in spec_example.parameters(q.text, self.example_constants()):     # w_example (I18)
-                    self.fact("exemplified", qid, word)
-            for n, rid, text in g.odd:      # v15a with no id, v15b with an id used before
-                qid = f"{cap}#line{n}" if rid is None else f"{cap}#{rid}~{n}"
-                self.node(qid, "requirement")
-                self.fact("member_of", qid, gid)
-                if rid is not None:
-                    self.fact("req_id", qid, cap, int(rid[1:]))
-                self.req_text[qid] = text
-            for line, block in g.given:     # v15m: a condition the statement has, not example data
-                if not spec_read_given.example(line, block):
-                    self.fact("given_condition", gid, line)
+                self.requirement(cap, path, entry, g, q)
 
-        for n, rid, text in doc.odd:      # a heading of no id (v15a), or of an id used before (v15b): no group's
+        for n, rid, text in doc.odd:      # a heading of no id (v15a), or of an id used before (v15b)
             qid = f"{cap}#line{n}" if rid is None else f"{cap}#{rid}~{n}"
             self.node(qid, "requirement")
             self.fact("member_of", qid, qid)
@@ -212,6 +167,37 @@ class SpecReading:
                 self.fact("in", qid, cap)
                 self.fact("req_id", qid, cap, int(rid[1:]))
             self.req_text[qid] = text
+
+    def requirement(self, cap, path, entry, g, q):
+        """A requirement `q` read, the lines and the given block under its title `g`: a member of itself (i1759)."""
+        where, n, qid = self.rel(path), int(q.id[1:]), f"{cap}#{q.id}"
+        self.node(qid, "requirement")
+        self.fact("in", qid, cap)
+        self.fact("req_id", qid, cap, n)
+        self.fact("member_of", qid, qid)
+        entry["reqs"][n] = qid
+        self.req_text[qid] = q.text
+        self.served[qid] = g.serves
+        for job in g.serves:    # decision 0140 (b641): a job a requirement serves is one this context has
+            job = self.qualify(job, "job")
+            self.node(job, "job")
+            self.fact("serves", qid, job)
+        for operation in g.graphs:      # its `graph:` line: the operation whose graph it joins (i1260)
+            self.fact("joins", qid, operation)
+        for name, old in g.restates:
+            self.fact("restates", qid, f"{name}#r{old}@0.29")
+        self.parsed(qid, q.text)
+        self.domain_line(path, qid, q.text)     # v_m1 (model_domain)
+        for ref in q.supports:      # a port line's `Relied on by:`: each a requirement there is (b548)
+            found = self.resolve_req(ref, where)
+            if found:
+                self.fact("supports", qid, found)
+                self.want(found, "requirement", where)
+        for word in spec_example.parameters(q.text, self.example_constants()):     # w_example (I18)
+            self.fact("exemplified", qid, word)
+        for line, block in g.given:     # v15m: a condition the statement has, not example data
+            if not spec_read_given.example(line, block):
+                self.fact("given_condition", qid, line)
 
     def example_constants(self):
         """The declared constants a literal of a line may name (spec_example), read once."""
@@ -246,21 +232,13 @@ class SpecReading:
         return entry["derived"]
 
     def codified_scenario(self, cap, key, title, tags, s):
-        """generates(G, S) for each @g<n> tag naming a group of the capability and each @r<n> tag naming a requirement
-        no group has (i1759), derives(D, S) for each tag that is the name of a derived requirement D whose scenario the
+        """generates(Q, S) for each @r<n> tag naming a requirement of the capability (i1759), derives(D, S) for each tag that is the name of a derived requirement D whose scenario the
         capability's feature holds."""
         self.unmentioned.add(s)
         for tag in tags:
-            if f"{cap}#{tag[1:]}" in self.groups and tag.startswith("@r"):
+            if f"{cap}#{tag[1:]}" in self.served:
                 self.fact("generates", f"{cap}#{tag[1:]}", s)
-                continue
-            m = re.fullmatch(r"@(g\d+)", tag)
-            if not m:
-                if "/" in tag and tag[1:] in self.derived_names(cap):
-                    self.fact("derives", tag[1:], s)
-                continue
-            gid = f"{cap}#{m.group(1)}"
-            if self.nodes.get(gid) == "requirement-group":
-                self.fact("generates", gid, s)
-            else:
-                self.dangling.append(f"{key}: scenario {title!r} names {gid}, which {cap} does not have")
+            elif re.fullmatch(r"@g\d+", tag):     # a tag a feature written before the upgrade has: no id of the capability
+                self.dangling.append(f"{key}: scenario {title!r} names {cap}#{tag[1:]}, which {cap} does not have")
+            elif "/" in tag and tag[1:] in self.derived_names(cap):
+                self.fact("derives", tag[1:], s)

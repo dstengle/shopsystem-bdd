@@ -157,8 +157,8 @@ def prepare(step, w, write, name, path):
         line = ORDERED_IN
     assert fact is None or line in (ORDERED_RETURN, ORDERED_GIVE), "no b298 world reads the fact %r" % (fact,)
     cap = ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\n"
-           "rests_on: []\nretired: []\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n### [g1] %s\n"
-           "- [r1] %s\n\n## Not yet\n" % (path, name, name, name, code, line))
+           "rests_on: []\nretired: []\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n### [r1] %s\n"
+           "%s\n\n## Not yet\n" % (path, name, name, name, code, line))
     write(step.repo / "spec" / "index.md", index)
     write(step.repo / "spec" / "capabilities" / ("%s.md" % name), cap)
     return True

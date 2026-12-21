@@ -1,5 +1,5 @@
-"""items#r173's Givens (i1702), `local` handlers loaded after readiness_handlers_uncatalogued.py and so tried before it:
-a requirement group of the item that has no scenario, its one requirement a line of "always" no step words, in the
+"""items#r184's Givens (i1702), `local` handlers loaded after readiness_handlers_uncatalogued.py and so tried before it:
+a requirement of the item that has no scenario, a line of "always" no step words, in the
 fixture's work-queue (`ALWAYS`), so `features generate` writes no scenario of it and spec check would fail it as v_s3;
 what `work ready` names each by (the requirement `<capability>#r5`, the construct `always-never`)."""
 import importlib.util
@@ -29,10 +29,10 @@ def _says(step, name, text):
 
 
 def mine(step):
-    """True when the step is of items' scenario of r173."""
+    """True when the step is of items' scenario of r184."""
     requested = sys.modules["vocab"].vocab4.requested
     found = requested.scenario(step.request.node)
-    return requested.capability(step.request.node) == "items" and found is not None and "r173" in found.tags
+    return requested.capability(step.request.node) == "items" and found is not None and "r184" in found.tags
 
 
 def _mine(step):
@@ -41,7 +41,7 @@ def _mine(step):
 
 @W.local("GivenK")
 def given_construct(step):
-    """`a construct c1` of a group with no scenario: what `work ready` names it by."""
+    """`a construct c1` of a requirement with no scenario: what `work ready` names it by."""
     if not _mine(step) or step.kind != "construct":
         return False
     _says(step, step.names[0], CONSTRUCT)
@@ -49,18 +49,18 @@ def given_construct(step):
 
 
 @W.local("GivenDoes")
-def given_group(step):
-    """`the item i1 holds the requirement group r1`, `the requirement group r1 has no scenario`, `the requirement group
+def given_scenarioless(step):
+    """`the item i1 holds the requirement r1`, `the requirement r1 has no scenario`, `the requirement
     r1 has the requirement r2` and `the requirement r2 uses the construct c1`: the item given ALWAYS as its one line."""
     if not mine(step):
         return False
     if step.term in ("hold", "holds") and step.subject.startswith("the item ") and \
-            step.nps[0].startswith("the requirement group "):
+            step.nps[0].startswith("the requirement "):
         step.context["unworded"] = step.names[0]
         return None
     if not _mine(step):
         return False
-    if step.subject.startswith("the requirement group ") and step.term in ("has", "have"):
+    if step.subject.startswith("the requirement ") and step.term in ("has", "have"):
         return None     # no scenario: ALWAYS's; its requirement: the one ALWAYS is laid as
     if step.term in ("use", "uses") and step.nps[0].startswith("the construct "):
         R.give_lines(step, step.context["unworded"], ALWAYS)

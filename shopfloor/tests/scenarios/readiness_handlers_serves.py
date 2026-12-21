@@ -1,5 +1,5 @@
-"""items#r74's Givens (b845), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in
-readiness_world's codified spec: the requirement group r1 work-queue's live `r1` and the job j1 `start-work`; the
+"""items#r180's Givens (b845), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in
+readiness_world's codified spec: the requirement r1 work-queue's live `r1` and the job j1 `start-work`; the
 item's only line its block of work-queue's `serves: [r1 start-work]`, as `work line <item> --serves` writes it; it
 holds no requirement and meets the bar."""
 import importlib.util
@@ -19,20 +19,20 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 R = shared("shop_readiness_world", "readiness_world.py")
-GROUP, JOB = "r1", "start-work"
+SERVING, JOB = "r1", "start-work"
 
 
 def mine(step):
-    """True when the step is of items' scenario of r74."""
+    """True when the step is of items' scenario of r180."""
     requested = sys.modules["vocab"].vocab4.requested
     found = requested.scenario(step.request.node)
-    return requested.capability(step.request.node) == "items" and found is not None and "r74" in found.tags
+    return requested.capability(step.request.node) == "items" and found is not None and "r180" in found.tags
 
 
 @W.local("GivenK")
 def given_named(step):
-    """`a requirement group r1`, `a job j1`: the codified spec laid; the item's block names them."""
-    if not mine(step) or step.kind not in ("requirement group", "job"):
+    """`a requirement r1`, `a job j1`: the codified spec laid; the item's block names them."""
+    if not mine(step) or step.kind not in ("requirement", "job"):
         return False
     R.codify(step)
     return None
@@ -40,15 +40,15 @@ def given_named(step):
 
 @W.local("GivenDoes")
 def given_does(step):
-    """the requirement group r1 serves the job j1: noted; the item i1 holds the requirement group r1: its block of
+    """the requirement r1 serves the job j1: noted; the item i1 holds the requirement r1: its block of
     work-queue dedicating r1 to start-work, and nothing else; the item i1 holds no requirement, and meets this
     readiness bar: so the item as written does."""
     if not mine(step):
         return False
-    if step.term in ("holds", "hold") and step.nps and step.nps[0].startswith("the requirement group "):
+    if step.term in ("holds", "hold") and step.nps and step.nps[0].startswith("the requirement "):
         R.codify(step)
         B.write_item(step, step.names[0],
-                     sections={"Requirements": "### %s\n\nserves: [%s %s]" % (R.CAPABILITY, GROUP, JOB)})
+                     sections={"Requirements": "### %s\n\nserves: [%s %s]" % (R.CAPABILITY, SERVING, JOB)})
     elif step.term not in ("serves", "serve", "holds", "hold", "meet", "meets", "pass"):
         return False
     return None

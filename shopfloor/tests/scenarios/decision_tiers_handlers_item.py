@@ -10,7 +10,7 @@ W = sys.modules["shop_work_queue_world"]
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "decisions" and "g33" in found.tags
+    return found is not None and Path(found.feature.filename).stem == "decisions" and "r33" in found.tags
 
 
 def git(step, *args):

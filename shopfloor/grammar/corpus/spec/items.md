@@ -155,24 +155,6 @@ shall [x4: agent the person (constant), x5: service the backlog service (constan
     initiates(e2, subject: x5, status(x1) = `ready`)
 ```
 
-## r10
-From: readiness#r58, reworded in request words (0.38.0).
-
-```reading
-While an item is `shaped` and a requirement group in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the rule.
-shall [x4: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: requirement group, x3: rule]
-    status(x1) = `shaped`
-    in(x2, x1)
-    violate(subject: x2, object: x3)
-  if
-    request(e1, backlog.ready, subject: x4, object: x1)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x2)
-    name(e4, subject: x5, object: x3)
-```
-
 ## r11
 From: backlog#r5, reworded in request words (0.38.0).
 
@@ -753,27 +735,6 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
     name(e3, subject: x6, object: x3)
 ```
 
-## r55
-From: b581 r55.
-
-```reading
-While an item is `shaped` and a requirement group of a capability has a group title and the item holds another requirement group of the capability that has the group title, if the person readies the item, then the backlog service shall refuse the request and name the group title.
-shall [x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: requirement group, x3: capability, x4: group title, x5: requirement group]
-    status(x1) = `shaped`
-    of(x2, x3)
-    of(x4, x2)
-    distinct(x5, x2)
-    of(x5, x3)
-    of(x4, x5)
-    in(x5, x1)
-  if
-    request(e1, backlog.ready, subject: x6, object: x1)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-```
-
 ## r56
 From: b578 r56.
 
@@ -1053,25 +1014,6 @@ shall [x7: agent the person (constant), x8: service the backlog service (constan
     refuse(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x4)
     name(e4, subject: x8, object: x10)
-```
-
-## r74
-From: b845 r74.
-
-```reading
-While an item is `shaped` and the item holds a requirement group that serves a job and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
-shall [x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x7: service the backlog service (constant)]
-  while [x1: item, x2: requirement group, x3: job]
-    status(x1) = `shaped`
-    serve(subject: x2, object: x3)
-    in(x2, x1)
-    not [x4: requirement]
-      in(x4, x1)
-    meet(subject: x1, object: x5)
-  when
-    request(e1, backlog.ready, subject: x6, object: x1)
-  response
-    initiates(e2, subject: x7, status(x1) = `ready`)
 ```
 
 ## r75
@@ -1698,23 +1640,6 @@ shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded
     return(e2, subject: x5, object: x2)
 ```
 
-## r113
-From: b17 r113.
-
-```reading
-While a requirement group has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the group title of the requirement group.
-shall [x5: service the backlog service (constant)]
-  while [x1: requirement group, x2: requirement]
-    of(x2, x1)
-  when [x3: session, x4: message]
-    mention#5(subject: x4, object: x2)
-    request(e1, backlog.display, subject: x3, object: x4)
-  response [x6: group title]
-    return(e2, subject: x5, object: x4)
-    of(x6, x1)
-    return(e3, subject: x5, object: x6)
-```
-
 ## r114
 From: b17 r114.
 
@@ -1991,53 +1916,6 @@ shall [x3: artifact the earlier item id form (constant), x4: agent the person (c
     keep(e2, subject: x6, object: x7)
     not
       change(e3, subject: x6, object: x8)
-```
-
-## r131
-From: i1426 r131.
-
-```reading
-While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group requests an operation and the requirement has a replied operation and a graph declaration holds a requirement that requests the replied operation, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
-shall [x9: agent the person (constant), x10: service the backlog service (constant), x11: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: requirement group, x4: requirement, x5: operation, x6: replied operation, x7: graph declaration, x8: requirement]
-    status(x1) = `shaped`
-    in(x2, x1)
-    not [x3: operation]
-      join#2(subject: x2, object: x3)
-    of(x4, x2)
-    request(subject: x4, object: x5)
-    of(x6, x4)
-    request(subject: x8, object: x6)
-    in(x8, x7)
-  if
-    request(e1, backlog.ready, subject: x9, object: x1)
-  response
-    refuse(e2, subject: x10, object: x11)
-    name(e3, subject: x10, object: x2)
-    name(e4, subject: x10, object: x7)
-```
-
-## r132
-From: i1426 r132.
-
-```reading
-While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
-shall [x8: agent the person (constant), x9: service the backlog service (constant), x10: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: requirement group, x4: requirement, x5: operation outcome, x6: operation, x7: graph declaration]
-    status(x1) = `shaped`
-    in(x2, x1)
-    not [x3: operation]
-      join#2(subject: x2, object: x3)
-    of(x4, x2)
-    of(x7, x6)
-    of(x5, x6)
-    reach#3(subject: x4, object: x5)
-  if
-    request(e1, backlog.ready, subject: x8, object: x1)
-  response
-    refuse(e2, subject: x9, object: x10)
-    name(e3, subject: x9, object: x2)
-    name(e4, subject: x9, object: x7)
 ```
 
 ## r135
@@ -2700,28 +2578,6 @@ shall [x3: domain model "the domain model of this bounded context" (indexical), 
     name(e3, subject: x6, object: x2)
 ```
 
-## r173
-From: i1702 r173.
-
-```reading
-While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
-shall [x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical), x9: thing `v_s3` (parameter)]
-  while [x1: item, x2: requirement group, x4: requirement, x5: construct]
-    status(x1) = `shaped`
-    in(x2, x1)
-    not [x3: scenario]
-      of(x3, x2)
-    of(x4, x2)
-    use(subject: x4, object: x5)
-  if
-    request(e1, backlog.ready, subject: x6, object: x1)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x5)
-    name(e5, subject: x7, object: x9)
-```
-
 ## r174
 Retires: r143. From: i1687 r174.
 
@@ -2777,4 +2633,147 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
   response
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x4)
+```
+
+## r178
+Retires: r10. From: i1777 r178.
+
+```reading
+While an item is `shaped` and a requirement in the item violates a rule, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the rule.
+shall [x4: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x3: rule]
+    status(x1) = `shaped`
+    in(x2, x1)
+    violate(subject: x2, object: x3)
+  if
+    request(e1, backlog.ready, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+    name(e4, subject: x5, object: x3)
+```
+
+## r179
+Retires: r55. From: i1777 r179.
+
+```reading
+While an item is `shaped` and a requirement of a capability has a requirement title and the item holds another requirement of the capability that has the requirement title, if the person readies the item, then the backlog service shall refuse the request and name the requirement title.
+shall [x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x3: capability, x4: requirement title, x5: requirement]
+    status(x1) = `shaped`
+    of(x2, x3)
+    of(x4, x2)
+    distinct(x5, x2)
+    of(x5, x3)
+    of(x4, x5)
+    in(x5, x1)
+  if
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+```
+
+## r180
+Retires: r74. From: i1777 r180.
+
+```reading
+While an item is `shaped` and a requirement serves a job and the item holds the requirement id of the requirement and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x6: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x7: agent the person (constant), x8: service the backlog service (constant)]
+  while [x1: item, x2: requirement, x3: job, x4: requirement id]
+    status(x1) = `shaped`
+    serve#4(subject: x2, object: x3)
+    of(x4, x2)
+    in(x4, x1)
+    not [x5: requirement]
+      in(x5, x1)
+    meet(subject: x1, object: x6)
+  when
+    request(e1, backlog.ready, subject: x7, object: x1)
+  response
+    initiates(e2, subject: x8, status(x1) = `ready`)
+```
+
+## r181
+Retires: r113. From: i1777 r181.
+
+```reading
+While a capability has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the requirement title of the requirement.
+shall [x5: service the backlog service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+  when [x3: session, x4: message]
+    mention#5(subject: x4, object: x2)
+    request(e1, backlog.display, subject: x3, object: x4)
+  response [x6: requirement title]
+    return(e2, subject: x5, object: x4)
+    of(x6, x2)
+    return(e3, subject: x5, object: x6)
+```
+
+## r182
+Retires: r131. From: i1777 r182.
+
+```reading
+While an item is `shaped` and a requirement in the item joins no operation and the requirement requests an operation and the requirement has a replied operation and a graph declaration holds another requirement that requests the replied operation, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the graph declaration.
+shall [x8: agent the person (constant), x9: service the backlog service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x4: operation, x5: replied operation, x6: graph declaration, x7: requirement]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not [x3: operation]
+      join#3(subject: x2, object: x3)
+    request(subject: x2, object: x4)
+    of(x5, x2)
+    distinct(x7, x2)
+    request(subject: x7, object: x5)
+    in(x7, x6)
+  if
+    request(e1, backlog.ready, subject: x8, object: x1)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x7)
+    name(e4, subject: x9, object: x6)
+```
+
+## r183
+Retires: r132. From: i1777 r183.
+
+```reading
+While an item is `shaped` and a requirement in the item joins no operation and the requirement reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the graph declaration.
+shall [x7: agent the person (constant), x8: service the backlog service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x4: operation outcome, x5: operation, x6: graph declaration]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not [x3: operation]
+      join#3(subject: x2, object: x3)
+    of(x6, x5)
+    of(x4, x5)
+    reach#3(subject: x2, object: x4)
+  if
+    request(e1, backlog.ready, subject: x7, object: x1)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+    name(e4, subject: x8, object: x6)
+```
+
+## r184
+Retires: r173. From: i1777 r184.
+
+```reading
+While an item is `shaped` and a requirement in the item has no scenario and the requirement uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
+shall [x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical), x8: thing `v_s3` (parameter)]
+  while [x1: item, x2: requirement, x4: construct]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not [x3: scenario]
+      of(x3, x2)
+    use(subject: x2, object: x4)
+  if
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x4)
+    name(e5, subject: x6, object: x8)
 ```

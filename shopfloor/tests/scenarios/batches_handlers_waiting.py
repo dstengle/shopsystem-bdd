@@ -10,8 +10,8 @@ from pathlib import Path
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 parts = F.parts
-OPENED = {("batches", "g513"), ("batches", "g514"), ("batches", "g515")}
-REOPENED = {("reviews", "g38")}
+OPENED = {("batches", "r513"), ("batches", "r514"), ("batches", "r515")}
+REOPENED = {("reviews", "r38")}
 
 
 def mine(step, groups=OPENED | REOPENED):

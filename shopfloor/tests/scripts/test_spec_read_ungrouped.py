@@ -2,7 +2,9 @@
 forms reported by line, and `spec check`'s rules of a group held to it (i1759)."""
 import json
 
+import pytest
 import shop_run
+import spec_grouped
 import spec_read
 import toolchain
 from plumbing import layout, plugin_home
@@ -34,11 +36,13 @@ def test_its_malformed_forms_are_reported_by_line(tmp_path):
     ]
 
 
-def test_a_capability_of_both_forms_is_one_problem(tmp_path):
-    cap = read(tmp_path, body="\n### [g1] A group\n- [r1] A line.\n### [r2] Alone\nA line.\n### [r3] Alone too\nA line.\n")
-    problem = (f"{FIRST + 3}: the capability work-queue has requirements in groups and requirements in no "
-               "group (r2, r3); write them all in one form")
-    assert cap.problems == [problem]
+def test_a_capability_of_both_forms_is_still_in_groups(tmp_path):
+    path = layout.located(tmp_path).capability("work-queue")
+    path.parent.mkdir(parents=True)
+    path.write_text(codified("work-queue", ["### [g1] A group", "- [r1] " + START, "", "### [r2] Alone", COMMIT]))
+    assert spec_grouped.found(tmp_path) == ["work-queue"]
+    with pytest.raises(spec_grouped.Grouped, match="work-queue"):
+        spec_grouped.refuse(tmp_path, "spec check")
 
 
 def test_the_rules_of_a_group_hold_of_it(tmp_path):

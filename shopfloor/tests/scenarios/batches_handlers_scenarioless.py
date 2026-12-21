@@ -1,10 +1,9 @@
-"""A submit whose merged specification has a group with no scenario (reviews r35, i1702): "the workspace w1 holds the
-capability c1", "the capability c1 has the requirement group r1" and "the requirement group r1 violates `v_s3`" are a
-commit on the first item's branch that adds the capability `ledger` (`CAPABILITY`), a service capability of one group
-whose one line is a line of "always" no step words, and no feature, so the batch's workspace, every branch merged,
-holds a group spec check fails as v_s3. The Thens: `work batch review` refused, naming `ledger#r1` and
-`v_s3`. Of a task's finish (batches r519, r520, i1761), the capability has the requirement r1: its one requirement is
-under its own heading, in no group, and "the item i2 holds the requirement r1" writes it in the requirement lines of
+"""A submit whose merged specification has a requirement with no scenario (reviews r39, i1702): "the workspace w1 holds the
+capability c1", "the capability c1 has the requirement r1" and "the requirement r1 violates `v_s3`" are a
+commit on the first item's branch that adds the capability `ledger` (`CAPABILITY`), a service capability whose
+one requirement is a line of "always" no step words, and no feature, so the batch's workspace, every branch merged,
+holds a requirement spec check fails as v_s3. The Thens: `work batch review` refused, naming `ledger#r1` and
+`v_s3`. Of a task's finish (batches r519, r520, i1761), the capability has the requirement r1: and "the item i2 holds the requirement r1" writes it in the requirement lines of
 that item, the task's own or another of the batch, once the batch is made."""
 import sys
 
@@ -17,7 +16,6 @@ four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
 NAME = "ledger"
 REQUIREMENT = "%s#r1" % NAME
-KINDS = ("requirement group", "requirement")
 CAPABILITY = ("---\nid: capability/ex.com/prod/ctx/%s\nkind: capability\ntitle: Ledger\nnarrator: the person\n"
               "group: service\nlanguage: codified-2\nretired: []\n---\n\n# Ledger\n\n## Behaviour\n\n"
               "### [r1] An initiative fulfils a request\nAn initiative always fulfils a request.\n" % NAME)
@@ -48,16 +46,16 @@ def holds_capability(step):
 
 @four("GivenDoes", "has", *BOTH)
 def has_unit(step):
-    """The capability has the requirement group, or the requirement: `ledger#r1`, its one requirement."""
+    """The capability has the requirement, or the requirement: `ledger#r1`, its one requirement."""
     (k1, _), (kind, name) = parts(step)
-    if k1 != "capability" or kind not in KINDS or _world(step) is None:
+    if k1 != "capability" or kind != "requirement" or _world(step) is None:
         return False
     _world(step).update(kind=kind, unit=name)
 
 
 @four("GivenDoes", "violate", *BOTH)
 def violates(step):
-    """The requirement group, or the requirement, violates `v_s3`: its line one no step words, and no feature of the
+    """The requirement, or the requirement, violates `v_s3`: its line one no step words, and no feature of the
     capability."""
     w = _world(step)
     if w is None or parts(step)[0] != (w.get("kind"), w.get("unit")) or step.nps != ["`v_s3`"]:

@@ -1,12 +1,12 @@
 """The readiness bar (capability readiness; workflow simplification plan 3, D6-D9, D11): an item is passing when every
 request line of the item is settled and its requirement lines are well-formed: they parse in grammar 4
 (spec_language), they bring no problem of the lexicon (v_t4 to v_t13) that the lexicon without them does not have
-(readiness r15), they bring no violation of a `model.lp` rule of `model check` that names a group or a requirement of
+(readiness r15), they bring no violation of a `model.lp` rule of `model check` that names a requirement of
 theirs (v15m, v_s3 alike: b77, b333) or an element of its model lines (v_m4, b477), nor any other, named by its
 rule and violation detail (readiness_named, items r176) but v_graph_unbound, left to the batch, no operation its model lines
 add that it neither exposes nor withholds (backlog_adapter_ops' `unoffered`, items r133), `model logic` finds no L0
-and no L1 naming them and reads each of them (r41), and `features generate` writes a scenario for each of their groups
-that has a step, and no group of theirs shares its group title with another of its capability (readiness_titles, b581); every stage after the lexicon's runs
+and no L1 naming them and reads each of them (r41), and `features generate` writes a scenario for each of them
+that has a step, and none of them shares its requirement title with another of its capability (readiness_titles, b581); every stage after the lexicon's runs
 whatever the stages before it found, so one run names every failing line (b305). The lines are checked on a copy of `spec/` under the temporary directory
 with the item's lines laid in, removed afterwards whatever happens; `spec/` itself is never written. The copy is held
 (spec_held) so its inputs are statted once a state and each line parsed once; the result before the lay is kept on
@@ -34,6 +34,7 @@ import request_moves
 import request_text
 import spec_apply
 import spec_catalogued
+import spec_grouped
 import spec_held
 import spec_language
 import spec_lexicon
@@ -84,7 +85,7 @@ def _parses(copy, blocks):
 # by `_parses`, a scenario (v_s1-v_s3) by `_scenarios` (b333).
 # Nor v_a5 and v_a6, the adapter contract's annotations, which the bar does not write (decision 0112); nor v_a3 and
 # v_a4, the contract against its program, which the copy does not hold and an item's change has not yet built (b445):
-# none names an item's group or requirement, and `spec check` checks them on the built tree. Skipped, so that the rule
+# none names an item's requirement, and `spec check` checks them on the built tree. Skipped, so that the rule
 # catalogue does not take the bar for where they are implemented (model_rules.skipped, b467).
 # Nor v_graph_unbound, an operation a graph member line requests with no node binding: the binding is the graph
 # adapter contract's, which only the batch writes, so the batch's finish check refuses it (items r176, batches r518).
@@ -133,7 +134,7 @@ def _logic(copy, mine, conditions=(), unparsed=()):
 
 
 def _scenarios(copy, blocks, unparsed=()):
-    """A reason for each group of a service capability that `features generate` writes no scenario for, unless it is
+    """A reason for each requirement of a service capability that `features generate` writes no scenario for, unless it is
     logic-only (D9); a guarantees capability has no scenarios, and a capability a line of which is in `unparsed`
     (`<capability>#r<n>`) none checked, its parse named already (b305)."""
     reasons = []
@@ -150,10 +151,9 @@ def _scenarios(copy, blocks, unparsed=()):
         except features_generate.GenerateError as err:
             reasons.append("%s: %s" % (block.capability, err))
             continue
-        for group in block.groups:
-            gid = "%s#%s" % (block.capability, group.id)
-            if gid in skipped:
-                reasons.append("%s has no scenario: %s" % (gid, skipped[gid]))
+        for ident in ("%s#%s" % (block.capability, g.id) for g in block.groups):
+            if ident in skipped:
+                reasons.append("%s has no scenario: %s" % (ident, skipped[ident]))
     return reasons
 
 
@@ -161,7 +161,7 @@ def well_formed(root, item, others=()):
     """(reasons, warnings) of the item's requirement lines, checked on a copy of `spec/` with them laid in (D6, D7, D9),
     over the lines of `others` (a batch's items picked before it, plan 4 D7). An item with no line is not passing,
     unless it retires a requirement (b271); its universal conditions are lines too (b516), its moves (b654), and its
-    imports and retirements (b688), its groups' dedications to jobs (b845) and its upstream entries (i1657)."""
+    imports and retirements (b688), its requirements' dedications to jobs (b845) and its upstream entries (i1657)."""
     if backlog_chore.read(item) is not None:        # a chore in place of lines (b316): its check is done's to run
         return backlog_chore.unlined(item), []
     blocks = backlog_lines.read(item, rel_of(root, item.name))
@@ -197,6 +197,8 @@ def _laid(copy, item, blocks, mine):
     reasons = ["%s.md: %s" % (b.capability, p) for b in blocks
                for p in spec_read.capability(backlog_lines.capability_file(copy, b.capability)).problems]
     reasons += ["universal.md: %s" % p for p in spec_read.read_universal(copy).problems] if blocks.universal else []
+    reasons += ["%s.md: a line of the item is in a requirement group: write it under its own `#### [r<n>] <title>`" % name
+                for name in spec_grouped.found(copy) if name in {b.capability for b in blocks}]      # i1769, i1777
     laid = spec_rgl_vocab.outer(copy)          # the kinds of a pack the item imports (b694)
     reasons += ["the lexicon: %s %s: %s" % found for found in spec_lexicon_problems.added(
         before, spec_lexicon_problems.counted(spec_lexicon.read(copy), laid))]                     # r15, b168
@@ -205,8 +207,8 @@ def _laid(copy, item, blocks, mine):
     spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))     # the lay's misses side by side, after the lexicon
     unparsed = _parses(copy, blocks)       # every stage after it runs whatever it finds, each line named once (b305)
     reasons, warnings = _logic(copy, mine, [uid for uid, _ in blocks.universal], unparsed)
-    titled = readiness_titles.shared(copy, blocks)        # two groups of one title collect one scenario (b581)
-    titled += readiness_graphs.unjoined(copy, blocks)      # a group acting in a graph it joins not (i1426)
+    titled = readiness_titles.shared(copy, blocks)        # two requirements of one title collect one scenario (b581)
+    titled += readiness_graphs.unjoined(copy, blocks)      # a requirement acting in a graph it joins not (i1426)
     return (doubled + titled + list(unparsed.values()) + _broken(copy, blocks, before_lay) + reasons
             + _scenarios(copy, blocks, unparsed), warnings)
 

@@ -17,8 +17,8 @@ W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 LINE = "When the person adds a note, the notes service shall file the note."
-GROUPS = {("checking", "g183"): ("`spec check`", ["check"]),
-          ("parsing", "g32"): ("`spec parse`", ["parse", LINE])}
+GROUPS = {("checking", "r183"): ("`spec check`", ["check"]),
+          ("parsing", "r32"): ("`spec parse`", ["parse", LINE])}
 REFUSE = ("refuse", "refuses")
 OLD, UPGRADE = "spec/model/", "run shop migrate upgrade"
 OUTCOMES = {"`spec check`": "failed", "`spec parse`": "refused"}

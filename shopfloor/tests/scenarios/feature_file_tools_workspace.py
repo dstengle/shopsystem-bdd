@@ -11,7 +11,7 @@ CAPABILITY = ("---\nid: capability/ex.com/prod/ctx/shelf\ntitle: shelf\nnarrator
               "- **book** (noun): a thing.\n## Behaviour\n## Not yet\n## Dropped\n")
 STEP = "a book b1"
 FEATURE = ("# generated from spec/capabilities/shelf.md by features generate; do not edit\nFeature: shelf\n"
-           "  Narrator: a client\n  @g1 @r1\n  Scenario: Lending\n    Given %s\n" % STEP)
+           "  Narrator: a client\n  @r1\n  Scenario: Lending\n    Given %s\n" % STEP)
 HANDLER = ('import sys\n\n\n@sys.modules["vocab"].handler("GivenK", "book")\ndef given_book(step):\n'
            '    """The step `Given a book b1`."""\n')
 

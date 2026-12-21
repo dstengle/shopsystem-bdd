@@ -5,8 +5,7 @@
     serves: <job>, ...
 
 and its given block, where it has them, as a group has them. It is kept as a group of one whose id is the requirement's
-own, `r<n>`, so what reads a capability's groups reads it too; `alone(group)` tells it from a group `g<n>`. A capability
-holds one form: one with requirements in groups and requirements in none is a problem (`mixed`). `WRITES` matches the
+own, `r<n>`, so what reads a capability's groups reads it too; `alone(group)` tells it from a group `g<n>`. `WRITES` matches the
 line of a capability file that gives a live requirement its id, in either form."""
 import re
 
@@ -39,10 +38,3 @@ class UngroupedLines:
             self.paragraph_end = n
         else:
             self.problem(n, f"{self.group.id} has text after its line")
-
-    def mixed(self):
-        """The problem of a capability of both forms, at its first requirement that no group has."""
-        bare = [g for g in self.groups if alone(g)]
-        if bare and len(bare) < len(self.groups):
-            self.problem(bare[0].line_no, f"the capability {self.name} has requirements in groups and requirements in "
-                                          f"no group ({', '.join(g.id for g in bare)}); write them all in one form")

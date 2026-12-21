@@ -115,15 +115,14 @@ class CodifiedTest(unittest.TestCase):
 
 
 class FactsTest(CodifiedTest):
-    def test_a_group_and_its_requirements_are_read(self):
-        self.write(WQ_FILE, codified("wq", [
-            "### [g1] Start", "Restates: r3@0.29, other#r1@0.29.", f"- [r1] {START}", f"- [r2] {COMMIT}"]))
+    def test_each_requirement_and_what_its_title_holds_are_read(self):
+        self.write(WQ_FILE, codified("wq", self.start_group()))
         f = self.facts()
-        g, q1 = f"{WQ}#g1", f"{WQ}#r1"
-        for fact in (f'node("{g}", "requirement-group").', f'group_id("{g}", "{WQ}", 1).', f'in("{g}", "{WQ}").',
-                     f'node("{q1}", "requirement").', f'req_id("{q1}", "{WQ}", 1).', f'member_of("{q1}", "{g}").',
-                     f'member_of("{WQ}#r2", "{g}").', f'codified("{WQ}").', f'parsed("{q1}").',
-                     f'restates("{g}", "wq#r3@0.29").', f'restates("{g}", "other#r1@0.29").'):
+        q1, q2 = f"{WQ}#r1", f"{WQ}#r2"
+        for fact in (f'node("{q1}", "requirement").', f'in("{q1}", "{WQ}").', f'req_id("{q1}", "{WQ}", 1).',
+                     f'member_of("{q1}", "{q1}").', f'node("{q2}", "requirement").', f'member_of("{q2}", "{q2}").',
+                     f'codified("{WQ}").', f'parsed("{q1}").',
+                     f'restates("{q1}", "wq#r3@0.29").', f'restates("{q1}", "other#r1@0.29").'):
             self.assertIn(fact, f)
         self.assertFalse([x for x in f if x.startswith("has_req(")], "has_req is derived from member_of")
 
@@ -190,7 +189,7 @@ class FactsTest(CodifiedTest):
         self.write(WQ_FILE, codified("wq", self.start_group()))
         self.assertFalse([x for x in self.facts() if x.startswith("mentions(")])
 
-    def test_a_generated_scenario_is_generated_from_its_group(self):
+    def test_a_generated_scenario_is_generated_from_its_requirement(self):
         self.write(WQ_FILE, codified("wq", self.start_group()))
         self.write(WQ_FEATURE, generated("wq", ("r1", []), ("r2", [])))
         f = self.facts()
@@ -198,11 +197,12 @@ class FactsTest(CodifiedTest):
         self.assertIn('node("features/wq.feature:r1 holds", "scenario").', f)
         self.assertFalse([x for x in f if x.startswith("has_sc(")])
 
-    def test_a_retired_group_id(self):
+    def test_a_retired_group_id_is_history_beside_a_retired_requirement_id(self):
         self.write(WQ_FILE, codified("wq", self.start_group(), retired="[r9, g4]"))
         f = self.facts()
-        self.assertIn(f'retired_group("{WQ}", 4).', f)
         self.assertIn(f'retired_id("{WQ}", 9).', f)
+        self.assertFalse([x for x in f if x.startswith("retired_id(") and ", 4)" in x], f)
+        self.assertFalse([p for p in self.check()[0]["problems"] if "retired" in p])
 
 
 class CheckTest(CodifiedTest):

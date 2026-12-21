@@ -11,7 +11,7 @@ import pytest
 import shop_run
 from plumbing import plugin_home
 
-from . import group_ids, project_folder, vocab
+from . import project_folder, vocab
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = plugin_home.SCRIPTS
@@ -46,15 +46,9 @@ def run(repo, request):
 
 
 def pytest_configure(config):
-    """The scenarios' tags (@g1, @r1 ...) are marks: register every one the spec's capability files name, and every
-    group id a requirement had (group_ids)."""
-    for mark in dict.fromkeys([*vocab.marks(ROOT), *group_ids.marks(ROOT)]):
+    """The scenarios' tags (@g1, @r1 ...) are marks: register every one the spec's capability files name."""
+    for mark in vocab.marks(ROOT):
         config.addinivalue_line("markers", "%s: scenario of %s" % (mark, mark))
-
-
-def pytest_collection_modifyitems(items):
-    """Each scenario given back the group id its requirement had, after the requirement groups upgrade (i1775)."""
-    group_ids.tag(items, ROOT)
 
 
 # --- the repositories design-model-check's scenarios build ---------------------------------------------------
