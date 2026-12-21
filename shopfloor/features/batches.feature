@@ -2005,41 +2005,6 @@ Feature: Batches
     Then the batches service refuses the request to run the batch b1
     And the batches service names the scenario s1
 
-  @r375
-  Scenario: A task whose kept change joins a requirement group to an operation is not finished
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a kept change k1
-    And the task t1 has the kept change k1
-    And a requirement group r1
-    And the kept change k1 joins the requirement group r1
-    And a session s1
-    When the session s1 finishes the task t1 with the batch b1
-    Then the batches service refuses this request
-    And the batches service names the kept change k1
-    And the batches service names `kept change joining a requirement group`
-
-  @r377
-  Scenario: An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 does not meet this readiness bar
-    And an operation o1
-    And the operation o1 has no graph declaration
-    And a requirement group r1
-    And the requirement group r1 joins the operation o1
-    And the item i1 holds the requirement group r1
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service reopens the item i1
-    And the batches service names the requirement group r1
-    And the batches service names the operation o1
-
   @r378
   Scenario: A task finishes while its workspace holds another task's merged kept change that touches a feature
     Given an item i1
@@ -3705,29 +3670,6 @@ Feature: Batches
     And the status of the batch b3 is `in-review`
     And the batches service names `batch in review`
 
-  @r518
-  Scenario: A finish whose workspace specification holds a violation other than v_s3 of a group another item of the batch holds is refused, naming the rule, the violation detail and the specification violating a rule reason
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a specification s1
-    And the workspace w1 has the specification s1
-    And a violation v1
-    And a rule r1
-    And the rule r1 has the violation v1
-    And the specification s1 holds the violation v1
-    And the cause of the violation v1 is not `group of another item`
-    And a session s2
-    When the session s2 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the rule r1
-    And the batches service names the violation detail v2
-    And the violation v1 has the violation detail v2
-    And the batches service names `specification violating a rule`
-
   @r519
   Scenario: A task finishes while its workspace holds another item's requirement of its batch with no scenario
     Given an item i1
@@ -3822,3 +3764,61 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service refuses this request
     And the batches service names the capability c1
+
+  @r524
+  Scenario: A task whose kept change joins a requirement to an operation is not finished
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And a requirement r1
+    And the kept change k1 joins the requirement r1
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change joining a requirement`
+
+  @r525
+  Scenario: An item holding a requirement that joins an operation with no graph declaration is reopened at batch opening, naming the requirement and the operation
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 does not meet this readiness bar
+    And an operation o1
+    And the operation o1 has no graph declaration
+    And a requirement r1
+    And the requirement r1 joins the operation o1
+    And the item i1 holds the requirement r1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service reopens the item i1
+    And the batches service names the requirement r1
+    And the batches service names the operation o1
+
+  @r526
+  Scenario: A finish whose workspace specification holds a violation other than v_s3 of a requirement another item of the batch holds is refused, naming the rule, the violation detail and the specification violating a rule reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a specification s1
+    And the workspace w1 has the specification s1
+    And a violation v1
+    And a rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
+    And the cause of the violation v1 is not `requirement of another item`
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the rule r1
+    And the batches service names the violation detail v2
+    And the violation v1 has the violation detail v2
+    And the batches service names `specification violating a rule`
