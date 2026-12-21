@@ -1,1 +1,0 @@
-- `shop work ready` and `shop spec logic` no longer break on a line whose request takes two things of one parameter, as "with a tag and another tag" does (i1793).

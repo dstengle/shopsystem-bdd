@@ -1,1 +1,0 @@
-- `shop spec list decisions` prints the id and the summary of each design-decision in force held by judgement, in the order of their numbers, and `shop spec read decision <id>...` the whole text of each one named; the batch implementer's definition and the batch brief name them in place of `grep`.

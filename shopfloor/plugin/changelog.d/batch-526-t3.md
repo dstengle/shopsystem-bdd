@@ -1,1 +1,0 @@
-- `shop work ready` and `shop spec logic` no longer break on two clashing lines that both fail the request, or both change nothing, when only the first of them also keeps a thing: the clash names both lines and says which one keeps it (i1794).
