@@ -134,16 +134,7 @@ def cmd_depend(args):
     return 0
 
 
-PIECES = ("text", "term", "relation", "given", "universal", "upstream", "recodify", "model")
 EDITS = ("backlog_module_move", "backlog_import", "backlog_module_import", "backlog_model_edit", "backlog_piece_edit", "backlog_reinstate", "backlog_retire", "backlog_serves", "backlog_graph", "backlog_relied", "backlog_shared")  # their own `work line`s
-
-
-def _change_shape(args):
-    """The options of `work line --reword` or `--remove` refused before the item is read: one of them, alone."""
-    others = [k for k in PIECES[1:] + ("into", "retires", "group", "in_group") if getattr(args, k) is not None]
-    if (args.reword is not None) == (args.remove is not None) or others:
-        raise backlog_items.Refused("work line: --reword takes a requirement line and --remove none, one of them, "
-                                    "with no other option")
 
 
 def _changed(args):
@@ -155,8 +146,6 @@ def _changed(args):
         item, changed = backlog_reword.reword(args.root, args.name, args.reword, args.text)
         print(__import__("backlog_said").reworded(item, args.reword, args.text, changed))
     else:
-        if args.text is not None:
-            raise backlog_items.Refused("work line: --remove %s takes no requirement line" % args.remove)
         item = backlog_reword.remove(args.root, args.name, args.remove)
         print("%s: %s removed" % (backlog_items.label(item), args.remove))
     return 0
@@ -165,10 +154,8 @@ def _changed(args):
 def _unreplaced(args):
     """`work line --no-line --retires <cap>#r<n>` (b271): the live requirement retired with no line replacing it."""
     import backlog_lines
-    others = [k for k in PIECES + ("reword", "remove", "group", "in_group") if getattr(args, k) is not None]
-    if args.retires is None or others:
-        raise backlog_items.Refused("work line: --no-line takes --retires <capability>#r<n> (and --into), with no "
-                                    "requirement line or other piece")
+    if args.retires is None:
+        raise backlog_items.Refused("work line: --no-line takes --retires <capability>#r<n> (and --into)")
     item = backlog_lines.retire(args.root, args.name, args.retires, None, args.into)[0]
     print("%s: retires %s" % (backlog_items.label(item), args.retires))
     _enforcing(args)
@@ -183,14 +170,14 @@ def _enforcing(args):
 
 
 def cmd_line(args):
-    """`work line`: it parses nothing; `work ready` is the check (D5). One piece a run: a line, or one flag's piece.
+    """`work line`: it parses nothing; `work ready` is the check (D5). One piece a run: a line, or one flag's piece,
+    with the options that piece uses and no other (backlog_uses, drafting r176).
     A context whose model files are in the old modules folder is refused, whatever the piece (b927)."""
     import backlog_chore
     import backlog_forms
     import backlog_lines
     modelled = __import__("spec_modules").exists(args.root)
-    if args.reword is not None or args.remove is not None:
-        _change_shape(args)
+    piece = __import__("backlog_uses").refuse_unused(args)
     backlog_chore.refuse_line(args.root, args.name)
     __import__("backlog_compose").fill(args)     # a line form's requirement in its place (i1744)
     if args.capability is not None:
@@ -210,12 +197,9 @@ def cmd_line(args):
         return _unreplaced(args)
     if args.reword is not None or args.remove is not None:
         return _changed(args)
-    given = [k for k in PIECES if getattr(args, k) is not None]
-    if len(given) != 1:
+    if piece is None:
         raise backlog_items.Refused("work line: give one of a requirement line, --term, --relation, --model, "
                                     "--given, --universal, --upstream or --recodify")
-    piece = given[0]
-    backlog_forms.refuse_beside(args, piece)
     if piece == "recodify":
         item = backlog_lines.recodify(args.root, args.name, args.recodify)
         print("%s: %s recodified" % (backlog_items.label(item), args.recodify))
@@ -225,16 +209,14 @@ def cmd_line(args):
         print("%s: universal#%s retires %s" % (backlog_items.label(item), ident, args.retires))
         return 0
     if args.retires is not None:
-        if piece != "text":
-            raise backlog_items.Refused("work line: --retires takes a requirement line, not --%s" % piece)
         item, ident, retired = backlog_lines.retire(args.root, args.name, args.retires, args.text, args.into,
                                                     args.group, args.in_group)
         print(backlog_lines.added(item, ident, args.text, retired))
         _enforcing(args)
         return 0
-    if (args.into is None) != (piece in ("universal", "upstream")):
-        raise backlog_items.Refused("work line: %s %s --into <capability>" % (
-            "--" + piece if piece != "text" else "a requirement line", "takes no" if args.into else "takes"))
+    if args.into is None and piece not in ("universal", "upstream"):
+        raise backlog_items.Refused("work line: %s takes --into <capability>" % (
+            "--" + piece if piece != "text" else "a requirement line"))
     if piece == "text":
         item, ident = backlog_lines.add_line(args.root, args.name, args.into, args.text, args.group, args.in_group)
         print(backlog_lines.added(item, ident, args.text))

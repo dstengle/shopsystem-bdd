@@ -167,6 +167,9 @@ takes an item that is `idea`, `shaped` or `in-batch`; an in-batch item's changed
 [`shop work batch amend`](#shop-work-batch-amend).\
 Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given rN BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#r<n>] [--replace-given CAP#r<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#rN JOB [CAP#rN JOB ...]] [--graph CAP#rN SERVICE.OPERATION] [--relied-on-by CAP#rN[,...]] [--shared] [--upstream UPSTREAM] [--json] name [text]`
 
+A run writes one piece: a line, or the piece one of the options below names. An option that piece does not use is
+refused, naming it, and the item is left as it was.
+
 - `--into <capability>`: the codified capability the line goes into.
 - The line may be given as a line form, the JSON object [`shop spec compose`](#shop-spec-compose) takes, in place of
   the sentence, with `--into`, `--retires` or `--reword`. The item holds the sentence the form composes, which is the
