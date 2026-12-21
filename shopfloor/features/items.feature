@@ -113,19 +113,6 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
 
-  @r10
-  Scenario: An item a requirement group of which violates a rule is not readied
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement group r1
-    And the item i1 holds the requirement group r1
-    And a rule r2
-    And the requirement group r1 violates the rule r2
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the requirement group r1
-    And the backlog service names the rule r2
-
   @r11
   Scenario: A dependency linked to an item is kept
     Given an item i1
@@ -642,23 +629,6 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the universal condition u1
 
-  @r55
-  Scenario: An item whose requirement group shares a group title with another of its capability is not readied
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    And a group title g1
-    And the requirement group r1 has the group title g1
-    And a requirement group r2
-    And the capability c1 has the requirement group r2
-    And the requirement group r2 has the group title g1
-    And the item i1 holds the requirement group r2
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the group title g1
-
   @r56
   Scenario: An item delivered is delivered
     Given an item i1
@@ -842,19 +812,6 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the operation outcome o2
     And the backlog service names `v_pb2`
-
-  @r74
-  Scenario: A shaped item whose only lines dedicate requirement groups to jobs is readied
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And the item i1 holds the requirement group r1
-    And the item i1 holds no requirement
-    And the item i1 meets this readiness bar
-    When the person readies the item i1
-    Then the backlog service sets the status of the item i1 to `ready`
 
   @r75
   Scenario: A shaped item whose only lines are model lines that move is readied
@@ -1464,20 +1421,6 @@ Feature: Items
     And the item i5 does not follow the item i1
     And the backlog service returns the item i1
 
-  @r113
-  Scenario: A message a session displays gives the group title of each requirement it mentions
-    Given a requirement r2
-    And a requirement group r1
-    And the requirement group r1 has the requirement r2
-    And a message m1
-    And the message m1 mentions the requirement r2
-    And a session s1
-    And a group title g1
-    And the requirement group r1 has the group title g1
-    When the session s1 displays the message m1
-    Then the backlog service returns the message m1
-    And the backlog service returns the group title g1
-
   @r114
   Scenario: A session that starts is told every context request not delivered, refused or withdrawn with its title
     Given a context request c1
@@ -1715,48 +1658,6 @@ Feature: Items
     And the backlog service does not change the item id i5
     And the item i4 has the item id i5
     And the item id i5 conforms to the item id form
-
-  @r131
-  Scenario: A readied item's group that acts on a node of an operation's graph and joins no operation is refused, naming the group and the graph declaration
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement group r1
-    And the item i1 holds the requirement group r1
-    And the requirement group r1 joins no operation
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 requests the operation o1
-    And a replied operation r3
-    And the requirement r2 has the replied operation r3
-    And a requirement r4
-    And the requirement r4 requests the replied operation r3
-    And a graph declaration g1
-    And the graph declaration g1 holds the requirement r4
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the requirement group r1
-    And the backlog service names the graph declaration g1
-
-  @r132
-  Scenario: A readied item's group that reaches an outcome of an operation's graph and joins no operation is refused, naming the group and the graph declaration
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement group r1
-    And the item i1 holds the requirement group r1
-    And the requirement group r1 joins no operation
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And an operation outcome o1
-    And the operation o2 has the operation outcome o1
-    And the requirement r2 reaches the operation outcome o1
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the requirement group r1
-    And the backlog service names the graph declaration g1
 
   @r135
   Scenario: A readied item's line that an If line takes precedence over is named with every If line over it (case 1)
@@ -2488,23 +2389,6 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the operation o1
 
-  @r173
-  Scenario: An item a group of which has no scenario is not readied, naming the requirement and its construct
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a requirement group r1
-    And the item i1 holds the requirement group r1
-    And the requirement group r1 has no scenario
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And a construct c1
-    And the requirement r2 uses the construct c1
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the requirement r2
-    And the backlog service names the construct c1
-    And the backlog service names `v_s3`
-
   @r174
   Scenario: The backlog gives each item not yet delivered under its epic
     Given an item i1
@@ -2545,3 +2429,115 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service refuses this request
     And the backlog service names the capability c1
+
+  @r178
+  Scenario: An item a requirement of which violates a rule is not readied, naming the requirement and the rule
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r1
+    And the backlog service names the rule r2
+
+  @r179
+  Scenario: An item whose requirement shares a requirement title with another of its capability is not readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a requirement title r2
+    And the requirement r1 has the requirement title r2
+    And a requirement r3
+    And the capability c1 has the requirement r3
+    And the requirement r3 has the requirement title r2
+    And the item i1 holds the requirement r3
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement title r2
+
+  @r180
+  Scenario: A shaped item whose only lines dedicate requirements to jobs is readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the item i1 holds the requirement id r2
+    And the item i1 holds no requirement
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`
+
+  @r181
+  Scenario: A message a session displays gives the requirement title of each requirement it mentions
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a message m1
+    And the message m1 mentions the requirement r1
+    And a session s1
+    And a requirement title r2
+    And the requirement r1 has the requirement title r2
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns the requirement title r2
+
+  @r182
+  Scenario: A readied item's requirement that acts on a node of an operation's graph and joins no operation is refused, naming the requirement and the graph declaration
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 joins no operation
+    And an operation o1
+    And the requirement r1 requests the operation o1
+    And a replied operation r2
+    And the requirement r1 has the replied operation r2
+    And a requirement r3
+    And the requirement r3 requests the replied operation r2
+    And a graph declaration g1
+    And the graph declaration g1 holds the requirement r3
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r3
+    And the backlog service names the graph declaration g1
+
+  @r183
+  Scenario: A readied item's requirement that reaches an outcome of an operation's graph and joins no operation is refused, naming the requirement and the graph declaration
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 joins no operation
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And an operation outcome o1
+    And the operation o2 has the operation outcome o1
+    And the requirement r1 reaches the operation outcome o1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r1
+    And the backlog service names the graph declaration g1
+
+  @r184
+  Scenario: An item a requirement of which has no scenario is not readied, naming the requirement and its construct
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 has no scenario
+    And a construct c1
+    And the requirement r1 uses the construct c1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r1
+    And the backlog service names the construct c1
+    And the backlog service names `v_s3`

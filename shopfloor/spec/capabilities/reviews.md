@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
-retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36]
+retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36, r35]
 unbuilt: []
 ---
 
@@ -93,11 +93,12 @@ While a batch is `building` and every task of the batch is `done` and a scenario
 ### [r34] A batch submitted while its workspace holds an uncommitted change is put up for review with no uncommitted change in its proposed change
 While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds an uncommitted change, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the uncommitted change and set the status of the batch to `in-review`.
 
-### [r35] A submit whose merged specification has a group with no scenario is refused, naming the group and v_s3
-While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement group of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement group and `v_s3`.
-
 ### [r37] A submit whose merged specification holds a violation is refused, naming the rule and the violation detail
 While a batch is `building` and every task of the batch is `done` and the specification of the workspace of the batch holds a violation of a rule, if the person submits the batch, then the batches service shall refuse the request and name the rule and the violation detail of the violation.
 
 ### [r38] A batch awaiting its merge is not reopened while another batch is being built
 While a batch is `building` and another batch is `awaiting-merge`, if the person reopens the batch with a review finding, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.
+
+### [r39] A submit whose merged specification has a requirement with no scenario is refused, naming the requirement and v_s3
+While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement and `v_s3`.
+

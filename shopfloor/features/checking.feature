@@ -827,19 +827,6 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement id r1
 
-  @r110
-  Scenario: A capability whose requirement group serves a job is not unserved
-    Given a job j1
-    And this bounded context has the job j1
-    And a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    And the requirement group r1 serves the job j1
-    And a capability c2
-    And the capability c2 violates `w_unserved_cap`
-    When the person validates this specification
-    Then the specification service does not return the capability c2
-
   @r111
   Scenario: An operation requested only by a response's request with no parameter is requested
     Given a response r2
@@ -886,15 +873,6 @@ Feature: Checking
     Given a job j1
     And this product holds the job j1
     And no bounded context holds the job j1
-    When the person validates this specification
-    Then the specification service names the job j1
-    And the specification service completes this request
-
-  @r115
-  Scenario: A job assigned here that no requirement group serves is named
-    Given a job j1
-    And this bounded context holds the job j1
-    And no requirement group serves the job j1
     When the person validates this specification
     Then the specification service names the job j1
     And the specification service completes this request
@@ -965,31 +943,6 @@ Feature: Checking
     And the capability c2 violates `w_unserved_cap`
     When the person validates this specification
     Then the specification service does not return the capability c2
-
-  @r122
-  Scenario: A guarantees capability contributes to the jobs whose lines it constrains
-    Given a job j1
-    And this bounded context has the job j1
-    And a requirement group r1
-    And the requirement group r1 serves the job j1
-    And a capability c1
-    And the group of the capability c1 is `guarantees`
-    And a capability c2
-    And the capability c2 violates `w_unserved_cap`
-    When the person validates this specification
-    Then the specification service does not return the capability c2
-
-  @r123
-  Scenario: A job served here that the product assigns to another bounded context fails the check
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And this bounded context has the job j1
-    And a bounded context b1
-    And the bounded context b1 holds the job j1
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names the job j1
 
   @r124
   Scenario: A product not of the product form is named by the check, which completes
@@ -1210,29 +1163,6 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the frame f1
-
-  @r152
-  Scenario: A job an item's requirement group serves is not unserved in a check for the item
-    Given a job j1
-    And this bounded context holds the job j1
-    And a requirement group r1
-    And the requirement group r1 serves the job j1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And a job j2
-    And the job j2 violates `w_unserved_job`
-    When the person validates this specification with the item i1
-    Then the specification service does not return the job j2
-
-  @r153
-  Scenario: A check for an item reports no group of the item without a scenario
-    Given a requirement group r1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And a requirement group r2
-    And the requirement group r2 violates `v_s3`
-    When the person validates this specification with the item i1
-    Then the specification service does not return the requirement group r2
 
   @r154
   Scenario: A check for an item reports no operation the item's requirements govern unannotated
@@ -1755,17 +1685,6 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @r197
-  Scenario: A requirement group whose graph line names an operation with no graph declaration fails the check
-    Given an operation o1
-    And the operation o1 has no graph declaration
-    And a requirement group r1
-    And the requirement group r1 joins the operation o1
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names the requirement group r1
-    And the specification service names the operation o1
-
   @r199
   Scenario: Two graph declarations of one operation fail the check
     Given a graph declaration g1
@@ -1965,17 +1884,6 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @r217
-  Scenario: A scenario of neither a requirement group nor a derived requirement fails the check
-    Given a scenario s1
-    And no requirement group has the scenario s1
-    And a feature f1
-    And the feature f1 has the scenario s1
-    And no derived requirement has the scenario s1
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names the scenario s1
-
   @r218
   Scenario: A context request asked of this bounded context on its thread cites its thread as its origin
     Given the context request `.shop/requests/q1.md` holds:
@@ -2159,23 +2067,111 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the relation row r1
 
-  @r232
-  Scenario: A capability whose requirements no group has passes the check
+  @r239
+  Scenario: the check refuses a capability still in requirement groups, naming `migrate upgrade`
+    Given a requirement group r1
+    And a capability c1
+    And the capability c1 has the requirement group r1
+    When the person validates this specification with the capability c1
+    Then the specification service refuses this request
+    And the specification service names the capability c1
+
+  @r240
+  Scenario: A capability whose requirement serves a job is not unserved
+    Given a job j1
+    And this bounded context has the job j1
+    And a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 serves the job j1
+    And a capability c2
+    And the capability c2 violates `w_unserved_cap`
+    When the person validates this specification
+    Then the specification service does not return the capability c2
+
+  @r241
+  Scenario: A job a requirement here serves that the product assigns to another bounded context fails the check
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And this bounded context has the job j1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the job j1
+
+  @r242
+  Scenario: A job assigned here that no requirement serves is named
+    Given a job j1
+    And this bounded context holds the job j1
+    And no requirement serves the job j1
+    When the person validates this specification
+    Then the specification service names the job j1
+    And the specification service completes this request
+
+  @r243
+  Scenario: A guarantees capability contributes to the jobs a requirement serves
+    Given a job j1
+    And this bounded context has the job j1
+    And a requirement r1
+    And the requirement r1 serves the job j1
+    And a capability c1
+    And the group of the capability c1 is `guarantees`
+    And a capability c2
+    And the capability c2 violates `w_unserved_cap`
+    When the person validates this specification
+    Then the specification service does not return the capability c2
+
+  @r244
+  Scenario: A job an item's requirement serves is not unserved in a check for the item
+    Given a job j1
+    And this bounded context holds the job j1
+    And a requirement r1
+    And the requirement r1 serves the job j1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a job j2
+    And the job j2 violates `w_unserved_job`
+    When the person validates this specification with the item i1
+    Then the specification service does not return the job j2
+
+  @r245
+  Scenario: A check for an item reports no requirement of the item without a scenario
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a requirement r2
+    And the requirement r2 violates `v_s3`
+    When the person validates this specification with the item i1
+    Then the specification service does not return the requirement r2
+
+  @r246
+  Scenario: A scenario of neither a requirement nor a derived requirement fails the check
+    Given a scenario s1
+    And no requirement has the scenario s1
+    And a feature f1
+    And the feature f1 has the scenario s1
+    And no derived requirement has the scenario s1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the scenario s1
+
+  @r247
+  Scenario: A capability of requirements that break no rule passes the check
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
     And no thing violates a rule
     When the person validates this specification
     Then the specification service returns `0 violations`
     And the specification service completes this request
 
-  @r234
-  Scenario: A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
+  @r248
+  Scenario: A scenario that names no requirement fails the check, naming the scenario and v_s1
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
     And a feature f1
     And the capability c1 has the feature f1
     And a scenario s1
@@ -2186,12 +2182,11 @@ Feature: Checking
     And the specification service names the scenario s1
     And the specification service names `v_s1`
 
-  @r235
-  Scenario: A scenario of a capability written without groups that is generated from more than one requirement fails the check, naming the scenario and v_s2
+  @r249
+  Scenario: A scenario generated from more than one requirement fails the check, naming the scenario and v_s2
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
     And a feature f1
     And the capability c1 has the feature f1
     And a scenario s1
@@ -2205,49 +2200,35 @@ Feature: Checking
     And the specification service names the scenario s1
     And the specification service names `v_s2`
 
-  @r236
-  Scenario: A requirement no group has with no scenario fails the check, naming the requirement and v_s3
+  @r250
+  Scenario: A requirement with no scenario fails the check, naming the requirement and v_s3
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
     And no scenario refers to a requirement id of the requirement r1
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the requirement r1
     And the specification service names `v_s3`
 
-  @r237
-  Scenario: A requirement no group has is not held against v_s4
+  @r251
+  Scenario: A requirement is not held against v_s4
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
     And a requirement r2
     And the requirement r2 violates `v_s4`
     When the person validates this specification
     Then the specification service does not return the requirement r2
 
-  @r238
-  Scenario: A requirement no group has that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
-    Given a requirement r1
-    And a capability c1
-    And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
-    And an operation o1
+  @r252
+  Scenario: A requirement that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
+    Given an operation o1
     And the operation o1 has no graph declaration
+    And a requirement r1
     And the requirement r1 joins the operation o1
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the requirement r1
     And the specification service names the operation o1
     And the specification service names `v_graph_undeclared`
-
-  @r239
-  Scenario: the check refuses a capability still in requirement groups, naming `migrate upgrade`
-    Given a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    When the person validates this specification with the capability c1
-    Then the specification service refuses this request
-    And the specification service names the capability c1

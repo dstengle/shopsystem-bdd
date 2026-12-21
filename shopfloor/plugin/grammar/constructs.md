@@ -75,7 +75,7 @@ a line that holds at every moment
 - Since: b240
 - Form: <subject> always|never <verb> <object>.
 - Functions: `Necessary|MAlways|MNever|k_\w+_Nec`
-- Cited by: consistency#r61, consistency#r62, scenarios#r58
+- Cited by: consistency#r61, consistency#r62, scenarios#r94
 - Example and its reading:
 
 ```construct
@@ -93,7 +93,7 @@ a condition that holds while the trigger happens
 - Since: b240
 - Form: While <condition>, ...
 - Functions: `While`
-- Cited by: scenarios#r43
+- Cited by: scenarios#r85
 - Example and its reading:
 
 ```construct
@@ -139,7 +139,7 @@ two conditions that both hold
 - Since: b240
 - Form: <condition> and <condition>
 - Functions: `AndCond`
-- Cited by: composition#r26, scenarios#r49
+- Cited by: composition#r26, scenarios#r91
 - Example and its reading:
 
 ```construct
@@ -309,7 +309,7 @@ a condition that does not hold
 - Since: b240
 - Form: <subject> does not <verb> ...; ... is not <value>
 - Functions: `PNeg`
-- Cited by: composition#r27, consistency#r26, scenarios#r15, scenarios#r20, scenarios#r24, scenarios#r30, scenarios#r31, scenarios#r32, scenarios#r57
+- Cited by: composition#r27, consistency#r26, scenarios#r15, scenarios#r20, scenarios#r30, scenarios#r31, scenarios#r32, scenarios#r57, scenarios#r74
 - Example and its reading:
 
 ```construct
@@ -457,7 +457,7 @@ a relative clause whose subject is the noun
 - Since: b240
 - Form: <noun> that <verb> ...
 - Functions: `k_\w+_Rel`
-- Cited by: consistency#r25, consistency#r27, consistency#r29, consistency#r33, scenarios#r21, scenarios#r32, scenarios#r39
+- Cited by: consistency#r25, consistency#r27, consistency#r29, consistency#r33, scenarios#r21, scenarios#r32, scenarios#r81
 - Example and its reading:
 
 ```construct
@@ -480,7 +480,7 @@ a relative clause whose object is the noun
 - Since: b240
 - Form: <noun> that <subject> <verb>
 - Functions: `k_\w+_Gapped_k_\w+|g_\w+|r\d+_\w+_Gap`
-- Cited by: consistency#r24, consistency#r69, scenarios#r20, scenarios#r48, scenarios#r50, scenarios#r57
+- Cited by: consistency#r24, consistency#r69, scenarios#r20, scenarios#r57, scenarios#r89, scenarios#r92
 - Example and its reading:
 
 ```construct
@@ -638,7 +638,7 @@ each one
 - Since: b240
 - Form: every <noun>
 - Functions: `DetEvery`
-- Cited by: consistency#r4, consistency#r26, consistency#r52, consistency#r67, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51, scenarios#r58
+- Cited by: consistency#r4, consistency#r26, consistency#r52, consistency#r67, scenarios#r64, scenarios#r67, scenarios#r74, scenarios#r90, scenarios#r91, scenarios#r93, scenarios#r94
 - Example and its reading:
 
 ```construct
@@ -700,7 +700,7 @@ there is none
 - Since: b240
 - Form: no <noun>
 - Functions: `DetNo`
-- Cited by: consistency#r28, scenarios#r23, scenarios#r45, scenarios#r48, scenarios#r47, scenarios#r49, scenarios#r50
+- Cited by: consistency#r28, scenarios#r73, scenarios#r87, scenarios#r89, scenarios#r90, scenarios#r91, scenarios#r92
 - Example and its reading:
 
 ```construct
@@ -723,7 +723,7 @@ a number of them, bounded
 - Since: b240
 - Form: at least|at most|exactly|more than|fewer than <number> <nouns>
 - Functions: `DetCount|AtLeast|AtMost|Exactly|MoreThan|FewerThan`
-- Cited by: consistency#r16, consistency#r41, consistency#r54, parsing#r45, scenarios#r8, scenarios#r29
+- Cited by: consistency#r16, consistency#r41, consistency#r54, parsing#r45, scenarios#r8, scenarios#r77
 - Example and its reading:
 
 ```construct
@@ -833,7 +833,7 @@ two distinct ones
 - Since: b240
 - Form: two <nouns>
 - Functions: `DetTwo`
-- Cited by: scenarios#r38
+- Cited by: scenarios#r80
 - Example and its reading:
 
 ```construct
@@ -902,7 +902,7 @@ nothing but these
 - Since: b240
 - Form: only <np>
 - Functions: `k_\w+_Only`
-- Cited by: consistency#r3, consistency#r15, consistency#r42, scenarios#r7, scenarios#r10
+- Cited by: consistency#r3, consistency#r15, consistency#r42, scenarios#r7, scenarios#r65
 - Example and its reading:
 
 ```construct
@@ -946,7 +946,7 @@ the run's own thing
 - Since: b240
 - Form: this <noun>
 - Functions: `k_\w+_This`
-- Cited by: scenarios#r42
+- Cited by: scenarios#r84
 - Example and its reading:
 
 ```construct
@@ -1009,7 +1009,7 @@ a noun named by a code
 - Since: b240
 - Form: the <noun> `<code>`
 - Functions: `k_\w+_Named`
-- Cited by: scenarios#r48, scenarios#r50
+- Cited by: scenarios#r89, scenarios#r92
 - Example and its reading:
 
 ```construct
@@ -1118,7 +1118,7 @@ a request parameter's value that is another thing's value of the attribute the p
 - Since: b418
 - Form: <actor> <operation verb> <np> with the <parameter> of <np>
 - Functions: `o_\w+_Of_t_\w+`
-- Cited by: consistency#r34, parsing#r17, parsing#r18, scenarios#r36
+- Cited by: consistency#r34, parsing#r17, parsing#r18, scenarios#r78
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1191,7 +1191,7 @@ a trigger on a service's reply to a request of an operation, said with the reque
 - Since: b626
 - Form: <service> completes|returns|refuses the request to <operation verb> <np>
 - Functions: `rq_\w+`
-- Cited by: checking#r125, consistency#r44, parsing#r25, parsing#r26, parsing#r27, scenarios#r44, scenarios#r46
+- Cited by: checking#r125, consistency#r44, parsing#r25, parsing#r26, parsing#r27, scenarios#r86, scenarios#r88
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1282,7 +1282,7 @@ a noun of another by a relation row
 - Since: b240
 - Form: <noun> of|in <np>
 - Functions: `r\d+_\w+_Mod`
-- Cited by: composition#r8, consistency#r30, parsing#r58, scenarios#r28, scenarios#r30, scenarios#r41, scenarios#r42, scenarios#r43, scenarios#r45
+- Cited by: composition#r8, consistency#r30, parsing#r58, scenarios#r30, scenarios#r76, scenarios#r83, scenarios#r84, scenarios#r85, scenarios#r87
 - Example and its reading:
 
 ```construct
@@ -1370,7 +1370,7 @@ a state: the other noun of a relation row "in"
 - Changed: b274
 - Form: <np> holds <np>
 - Functions: `r\d+_\w+_Holds`
-- Cited by: composition#r28, composition#r40, composition#r36, consistency#r15, consistency#r16, consistency#r19, consistency#r27, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r23, scenarios#r29, scenarios#r39
+- Cited by: composition#r28, composition#r40, composition#r36, consistency#r15, consistency#r16, consistency#r19, consistency#r27, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r73, scenarios#r77, scenarios#r81
 - Example and its reading:
 
 ```construct
@@ -1578,7 +1578,7 @@ an attribute with no value
 - Since: b240
 - Form: <np> has no <attribute>
 - Functions: `t_[a-z0-9_]+_\d+_k_\w+_HasNo`
-- Cited by: scenarios#r49
+- Cited by: scenarios#r91
 - Example and its reading:
 
 ```construct
@@ -1623,7 +1623,7 @@ one thing's value compared with another's, of one attribute word with one value 
 - Changed: b287
 - Form: the <attribute> of <np> is after|before the <attribute> of <np>
 - Functions: `t_[a-z0-9_]+_\d+_CmpT(?:_t_[a-z0-9_]+_\d+)?`
-- Cited by: consistency#r20, consistency#r52, parsing#r55, scenarios#r51
+- Cited by: consistency#r20, consistency#r52, parsing#r55, scenarios#r93
 - Example and its reading:
 
 ```construct
@@ -1669,7 +1669,7 @@ a collection's members ordered by their attribute (b275)
 - Changed: b301
 - Form: <np>, ordered by <attribute>, in ascending|descending order[,]
 - Functions: `r\d+_\w+_By_t_[a-z0-9_]+_\d+|Ascending|Descending`
-- Cited by: parsing#r12, scenarios#r22, scenarios#r40
+- Cited by: parsing#r12, scenarios#r72, scenarios#r82
 - Example and its reading:
 
 ```construct
@@ -1695,7 +1695,7 @@ a printed every ordered by its attribute (b275)
 - Changed: b301
 - Form: every <noun>, ordered by <attribute>, in ascending|descending order[,]
 - Functions: `t_[a-z0-9_]+_\d+_k_\w+_Every`
-- Cited by: scenarios#r25, scenarios#r28
+- Cited by: scenarios#r75, scenarios#r76
 - Example and its reading:
 
 ```construct
