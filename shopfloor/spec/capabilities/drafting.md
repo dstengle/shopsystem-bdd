@@ -460,3 +460,6 @@ While an item holds a requirement, when the person drafts the item with a given 
 ### [r175] A line that retires a requirement is kept as a requirement with its own title
 While a capability has a requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
 
+### [r176] A piece written into an item with a parameter the piece does not use is refused naming the parameter
+If the person writes a piece into an item with a piece parameter that the piece does not use, then the drafting service shall refuse the request and name the piece parameter.
+

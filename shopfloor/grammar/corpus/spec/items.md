@@ -2911,3 +2911,55 @@ shall [x6: readiness bar "the readiness bar of the plugin that runs the command"
   response
     initiates(e2, subject: x8, status(x3) = `ready`)
 ```
+
+## r190
+From: i1810 r190.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item has a self-relation, when the person readies the item, the backlog service shall name the requirement and every self-relation of the requirement and complete the request.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x3: requirement, x4: self-relation]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    in(x3, x1)
+    of(x4, x3)
+  when
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    name(e2, subject: x6, object: x3)
+    every [x7: self-relation]
+      of(x7, x3)
+      scope
+        name(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```
+
+## r191
+From: i1810 r191.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item has a self-comparison, when the person readies the item, the backlog service shall name the requirement and every self-comparison of the requirement and complete the request.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x3: requirement, x4: self-comparison]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    in(x3, x1)
+    of(x4, x3)
+  when
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    name(e2, subject: x6, object: x3)
+    every [x7: self-comparison]
+      of(x7, x3)
+      scope
+        name(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```
