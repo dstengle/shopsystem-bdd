@@ -93,6 +93,11 @@ def _kept(grammar, footprint):
     return base.with_name(base.name + "-footprint") / grammar / ("%s.json" % footprint)
 
 
+def slotted(sha, grammar, text, words, limit):
+    """Whether the cache holds the footprint of `text` in the sources named `sha`."""
+    return _path(sha, grammar, key(sha, grammar, text, words, limit)).is_file()
+
+
 def lookup(sha, srcs, grammar, text, words, limit):
     """(the slot of `text` in the sources `srcs` named `sha`: its footprint, the names of its functions and its
     key, (trees, error index or None) of its parse kept, or None); `srcs` None when the caller has not the sources,

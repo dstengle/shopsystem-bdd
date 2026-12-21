@@ -7,6 +7,7 @@ import shutil
 import sys
 
 import pytest
+import spec_footprint
 import spec_gf
 import spec_grammar4
 import spec_parse_cache
@@ -113,6 +114,44 @@ def fresh(root, lines, cache, monkeypatch, tmp_path, k):
         return [spec_grammar4.parse(root, line) for line in lines]
     finally:
         monkeypatch.setattr(spec_parse_cache, "_base", lambda: cache)
+
+
+AISLE = "```model\nobject aisle\n  relations: has → shelf (one)\n\nobject shelf\n\n"
+AISLES = "- **aisle** (noun) → object aisle. A row of shelves.\n" + SHELF
+ALIKE = ["While sessions follow a stage, when the person opens the board, the work service shall end the stage.",
+         "When a session ends a stage, the work service shall not change the stage."]
+
+
+def _names(root, line):
+    """({canonical name: name} of the line's functions, how many of those names others read alike but for their
+    numbers)."""
+    vocab, srcs, sha = spec_grammar4._context(root)
+    names = spec_footprint.of(spec_footprint.index(srcs, sha), sha, spec_gf.gf_text(spec_gf.tokenise(line)),
+                              spec_grammar4._words_of(vocab), spec_grammar4.LIMIT)[1]
+    stripped = [spec_footprint.DIGITS.sub("#", n) for n in names.values()]
+    return names, len(stripped) - len(set(stripped))
+
+
+def test_functions_that_read_alike_keep_a_lines_parse_when_a_relation_is_added_before_them(tmp_path, cache,
+                                                                                           monkeypatch):
+    root = tmp_path / "ctx"
+    shutil.copytree(FIXTURES / "request-4", root)
+    before = {}
+    for line in ALIKE:
+        assert spec_grammar4.parse(root, line).tree
+        before[line], alike = _names(root, line)
+        assert alike > 0, line
+    for path, after, text in ((WORK, "```model\n", AISLE), (TERMS, "## Terms\n\n", "## Terms\n\n" + AISLES)):
+        target = root.joinpath(*path)
+        assert after in target.read_text()
+        target.write_text(target.read_text().replace(after, text, 1))
+    for line in ALIKE:
+        after = _names(root, line)[0]
+        assert after != before[line] and set(after) == set(before[line]), line      # other numbers, the same names
+    with monkeypatch.context() as patched:
+        no_grammar(patched)
+        kept_parses = [spec_grammar4.parse(root, line) for line in ALIKE]
+    assert kept_parses == fresh(root, ALIKE, cache, monkeypatch, tmp_path, 0)
 
 
 def test_every_parse_read_by_its_footprint_over_a_history_is_a_fresh_parse(tmp_path, cache, monkeypatch):
