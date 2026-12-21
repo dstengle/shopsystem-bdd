@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tools_check
+import tools_code_map
 import tools_env
 import tools_map
 import tools_refs
@@ -116,6 +117,13 @@ contract:
     the working tree has them, tests included, of the context folder --root
     names, relative to it. Exit 1 when any is printed. It needs no
     interpreter and no tools, only git.
+  - code-map <text>... prints each row of the code map of the context folder
+    --root names (docs/reference/code-map.md) that contains any of the texts,
+    as written: a file name, part of one, or words of a concern; each row
+    whole, in the map's order. Then, for each Python file whose path or file
+    name is one of the texts and that no row describes, '<path>: no row'.
+    When there is neither it prints 'no row'. It is refused, naming the map,
+    where the context keeps none. It changes nothing.
 
 exit status: 0 success, 1 something is missing, refused or reported, 2 bad usage.
 """
@@ -136,8 +144,8 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--python")
     parser.add_argument("--root", default=layout.root_option(),
-                        help="the context folder check and size read (default: the nearest at or above the current "
-                             "directory that holds context.toml or spec/index.md)")
+                        help="the context folder check, size and code-map read (default: the nearest at or above "
+                             "the current directory that holds context.toml or spec/index.md)")
     sub = parser.add_subparsers(dest="command", required=True)
     given = argparse.ArgumentParser(add_help=False)   # --python after the command too: `tools probe --python <p>`
     given.add_argument("--python", default=argparse.SUPPRESS)
@@ -173,6 +181,9 @@ def main():
     size = sub.add_parser("size", parents=[given])
     size.add_argument("--limit", type=int, default=tools_size.DEFAULT_LIMIT)
     size.set_defaults(run=tools_size.cmd_size)
+    code_map = sub.add_parser("code-map", parents=[given])
+    code_map.add_argument("lookup", nargs="+", help="a text a row holds: a file name, part of one, words of a concern")
+    code_map.set_defaults(run=tools_code_map.cmd_code_map)
     args = prepare(parser).parse_args()
 
     def handler(args):
