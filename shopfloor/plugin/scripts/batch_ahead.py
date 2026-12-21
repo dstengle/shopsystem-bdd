@@ -52,19 +52,12 @@ def _likely(root):
     by_name = {i.name: i for i in everything}
     ready = batch_pick.by_epic(root, next((its for s, its in backlog_view.ordered(everything) if s == "ready"), []))
     ready, _ = batch_go_ahead.split(root, ready)
-    size, limit, spent, picked, done = batch_pick.batch_size(root), batch_estimate.limit(root), 0, [], set()
-    while len(picked) < size:
-        before = len(done)
-        for item in ready:
-            if len(picked) >= size:
-                break
-            if item.name in done or batch_pick._blocked(item, by_name, picked):
-                continue
-            done.add(item.name)
-            if not batch_estimate.exceeds(spent, item, len(picked), limit):
-                spent += batch_estimate.estimate(item)
-                picked.append(item)
-        if len(done) == before:
+    size, limit, spent, picked = batch_pick.batch_size(root), batch_estimate.limit(root), 0, []
+    for item in batch_pick.taking(root, ready, by_name, picked):
+        if not batch_estimate.exceeds(spent, item, len(picked), limit):
+            spent += batch_estimate.estimate(item)
+            picked.append(item)
+        if len(picked) >= size:
             break
     return picked
 
