@@ -41,7 +41,7 @@ def related(cardinality):
         _replaced(model, ATTRIBUTES, COLOUR)
         vocabulary = target.vocabulary / "notes.md"
         vocabulary.write_text(vocabulary.read_text() + TERM)
-        body = "\n\n".join("### [g%d] line %d\n- [r%d] %s" % (k, k, k, line)
+        body = "\n\n".join("### [r%d] line %d\n%s" % (k, k, line)
                            for k, line in enumerate((OBLIGING, FORBIDDING), 1))
         target.capabilities.mkdir(parents=True, exist_ok=True)
         (target.capabilities / "thing.md").write_text(

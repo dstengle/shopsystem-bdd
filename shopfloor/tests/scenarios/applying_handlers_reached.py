@@ -21,7 +21,7 @@ R, W, world, group, kept, form = P.R, P.W, P.world, P.group, P.kept, P.form
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 NOTEBOOK, FEATURE = "spec/capabilities/notebook.md", "features/notebook.feature"
 BLOCK = ("### shelf\n\nnarrator: a person keeping notes\ngroup: service\npurpose: Notes kept on a shelf.\nmodule: notes\n\n"
-         "#### [g1] An active note archived is shelved\n- [r1] While a note is `active`, when the person archives the "
+         "#### [r1] An active note archived is shelved\nWhile a note is `active`, when the person archives the "
          "note, the notes service shall keep the note.\n\n"
          "### notes model\n\n```model\nobject note\n  relations: has → request (one)\n\nservice notes\n"
          "  operation add(note, text, priority, reminder (flag))  outcomes: done → the note | refused: no text\n```")
@@ -35,7 +35,7 @@ NEWER = "- **take** (verb, action): an agent takes a brief in. Forms: takes, tak
 
 def _lines(root):
     """{id: line} of notebook's requirements at `root`."""
-    return dict(re.findall(r"(?m)^- \[(r\d+)\] (.*)$", (root / NOTEBOOK).read_text().replace("\n  ", " ")))
+    return dict(re.findall(r"(?m)^### \[(r\d+)\] .*\n(\S.*)$", (root / NOTEBOOK).read_text()))
 
 
 def _corpus(step, name, blocks):
@@ -68,7 +68,7 @@ def sensed(step):
     R().codify(step)
     path = step.repo / "spec" / "capabilities" / "supervision.md"
     text = path.read_text().replace("## Behaviour\n", OLDER + "## Behaviour\n", 1)
-    group = "### [g4] a stage started is taken\n- [%s] %s\n\n" % (USING, LINE)
+    group = "### [%s] a stage started is taken\n%s\n\n" % (USING, LINE)
     path.write_text(text.replace("## Not yet", group + "## Not yet", 1))
     _corpus(step, "supervision", "\n## %s\nKept.\n\n```reading\n%s\n%s\n```\n" % (USING, LINE, form(step.repo, LINE)))
     return "### review\n\n%s\n\n%s" % (NEWER, R().block("Title", R().PASSING))

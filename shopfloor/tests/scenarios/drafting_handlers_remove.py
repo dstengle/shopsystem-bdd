@@ -70,7 +70,7 @@ def given_holds(step):
         step.context["declared"] = step.names[0]
         B.write_item(step, step.names[0], status="shaped", sections={"Requirements": _declared()})
         return None
-    block = _declared() + "\n\n#### [g1] Ticking a checklist keeps it\n- [r1] %s" % LINE
+    block = _declared() + "\n\n#### [r1] Ticking a checklist keeps it\n%s" % LINE
     B.write_item(step, step.context["declared"], status="shaped", sections={"Requirements": block})
     return None
 

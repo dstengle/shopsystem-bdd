@@ -51,23 +51,23 @@ def write(repo, rel, text):
 
 
 def cap(name, reqs, retired="[]", ident=None):
-    """A codified capability file: each line of `reqs` in a group [g<k>] of its own, k its place; a line written as
+    """A codified capability file: each line `- [r<n>] <statement>` of `reqs` a requirement under its own heading; a line written as
     `**When** asked, ...` is STATEMENT under its id (or under none), any other line is kept as written."""
     body = []
     for k, line in enumerate(reqs, 1):
-        m = re.match(r"- (\[r\d+\] )?\*\*When\*\*", line)
-        body += ["### [g%d] line %d" % (k, k), "- %s%s" % (m.group(1) or "", STATEMENT) if m else line]
+        rid, statement = re.match(r"- (?:\[(r\d+)\] )?(.*)", line, re.DOTALL).groups()
+        body += ["### %sline %d" % ("[%s] " % rid if rid else "", k),
+                 STATEMENT if statement.startswith("**When**") else statement]
     return ("---\nid: %s\nkind: capability\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\nrests_on: []\n"
             "retired: %s\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n\n## Not yet\n- None.\n"
             % (ident or full("capability", name), name, retired, name, "\n".join(body)))
 
 
 def feature(name, *tags):
-    """A feature file of the capability `name`, one scenario for each tag line; a tag @r<n> names group g<n> too."""
+    """A feature file of the capability `name`, one scenario for each tag line."""
     out = ["# generated from spec/capabilities/%s.md by features generate; do not edit" % name, "Feature: %s" % name,
            "  Narrator: a client", ""]
     for n, tag in enumerate(tags, 1):
-        tag = re.sub(r"@r(\d+)", r"@g\1 @r\1", tag)
         out += ["  " + tag, "  Scenario: it answers %d" % n, "    Given a thing", "    Then it is so", ""]
     return "\n".join(out)
 

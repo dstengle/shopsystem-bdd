@@ -11,6 +11,12 @@ line of a capability file that gives a live requirement its id, in either form."
 import re
 
 WRITES = re.compile(r"^(?:- |### )\[(r[1-9]\d*)\] \S")
+LINE = re.compile(r"^### \[(r[1-9]\d*)\] \S.*\n\n*((?:(?!serves:|graph:|Relied on by:|#|```|- ).+(?:\n|\Z))+)", re.MULTILINE)
+
+
+def lines(text):
+    """[(r<n>, its line)] of the requirements of a capability file's text, each under its own heading."""
+    return [(rid, " ".join(line.split())) for rid, line in LINE.findall(text)]
 
 
 def alone(group):

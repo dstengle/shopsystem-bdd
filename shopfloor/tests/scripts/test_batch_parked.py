@@ -18,7 +18,7 @@ def test_a_parked_item_is_published_without_its_lines_and_laid_again(started, ba
     done = work(started, "batch", "review", "batch-1")
     assert done.returncode == 0, done.stderr
     cap = git(started, "show", "origin/batch-1:%s" % CAP)
-    assert "### [g4] Abandon" in cap and "Exit" not in cap and "[r6]" not in cap and "unbuilt: []" in cap, cap
+    assert "### [r5] Abandon" in cap and "Exit" not in cap and "[r6]" not in cap and "unbuilt: []" in cap, cap
     feature = git(started, "show", "origin/batch-1:%s" % FEATURE)
     assert "@r5" in feature and "@r6" not in feature
     rebuilt = git(started, "log", "-1", "--format=%B", "--grep", "rebuilt", "batch-1")      # b874: b2 applied nowhere
@@ -33,7 +33,7 @@ def test_a_parked_item_is_published_without_its_lines_and_laid_again(started, ba
     again = work(started, "batch", "start")
     assert again.returncode == 0, again.stderr
     assert again.stdout.splitlines()[0] == 'batch-2 building: t1 b2 "Exit"'
-    assert "### [g5] Exit\n- [r6] " in git(started, "show", "batch-2-b2:%s" % CAP)
+    assert "### [r6] Exit\n" in git(started, "show", "batch-2-b2:%s" % CAP)
 
 
 def test_park_refuses_uncommitted_work(started):  # noqa: F811

@@ -40,8 +40,8 @@ def test_renumber_carries_the_item_s_own_ids(ready_repo):
     item = backlog_items.find(ready_repo, "b1")
     taken = {CAP: {rid, "r%d" % (int(rid[1:]) + 1), "g%d" % (int(rid[1:]) + 9)}}
     pairs = dict(backlog_lines.renumber(ready_repo, item, taken))
-    group = read(item, "b1")[0].groups[0]
-    second = group.requirements[1][0]
+    group = read(item, "b1")[0].groups[1]
+    second = group.requirements[0][0]
     assert dict(group.relied) == {second: (pairs["%s#%s" % (CAP, rid)],)}, (group, pairs)
 
 

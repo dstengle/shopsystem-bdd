@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 import model_catalogue_entries
+import spec_read_ungrouped
 from model_check import LP, solve
 from plumbing import layout, plugin_home
 
@@ -110,9 +111,9 @@ def citing(root):
     backticks or quotes."""
     out = {}
     for path in sorted(layout.located(root).capabilities.glob("*.md")):
-        for n, line in re.findall(r"^- \[r(\d+)\] (.*)$", path.read_text(), re.MULTILINE):
+        for rid, line in spec_read_ungrouped.lines(path.read_text()):
             for code in dict.fromkeys(re.findall(r"[`\"](v\w+|w_\w+)[`\"]", line)):    # a code named twice, cited once
-                out.setdefault(code, []).append("%s#r%s" % (path.stem, n))
+                out.setdefault(code, []).append("%s#%s" % (path.stem, rid))
     return out
 
 

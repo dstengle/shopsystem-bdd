@@ -70,13 +70,13 @@ module: stock
 """
 
 ASKING = """
-### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 """
 
 HANDLING = """
-### [g11] A reservation completed is kept
-- [r11] When the stock service completes a reservation, the notes service shall keep the reservation.
+### [r11] A reservation completed is kept
+When the stock service completes a reservation, the notes service shall keep the reservation.
 """
 
 PORT = """---
@@ -99,8 +99,8 @@ What the notes service needs of the stock it reaches.
 
 ## Behaviour
 
-### [g1] A note reserved is answered
-- [r1] When the notes service reserves a note, the stock service shall %s the request.
+### [r1] A note reserved is answered
+When the notes service reserves a note, the stock service shall %s the request.
 %s"""
 
 

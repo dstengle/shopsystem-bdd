@@ -96,10 +96,10 @@ def then_does(step):
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
     assert not W.git(step.repo, "status", "--porcelain", "--", rel).strip(), step.text
     lines = W.git(step.repo, "show", "HEAD:%s" % rel).split("\n")
-    at = next((k for k, line in enumerate(lines) if line.startswith("- [r") and line.endswith(R.PASSING)), None)
+    at = next((k for k, line in enumerate(lines) if line == R.PASSING and lines[k - 1].startswith("#### [r")), None)
     assert at is not None, (step.text, lines)
     assert lines[at + 1] == "Relied on by: %s" % world["id"], (step.text, lines)
     if step.names[-1:] == ["r3"]:
-        new, old = lines[at][3:lines[at].index("]")], world["retires"].split("#")[1]
+        new, old = lines[at - 1][6:lines[at - 1].index("]")], world["retires"].split("#")[1]
         assert "retired: [%s]" % old in lines and "retires: [%s %s]" % (new, old) in lines, (step.text, lines)
     return None

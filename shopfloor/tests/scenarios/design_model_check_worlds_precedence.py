@@ -30,7 +30,7 @@ def lines(texts):
         shutil.copyfile(source.index, target.index)
         for folder in (source.spec / spec_modules.NAME, source.vocabulary):
             shutil.copytree(folder, target.spec / folder.name, dirs_exist_ok=True)
-        body = "\n\n".join("### [g%d] line %d\n- [r%d] %s" % (k, k, k, line) for k, line in enumerate(texts, 1))
+        body = "\n\n".join("### [r%d] line %d\n%s" % (k, k, line) for k, line in enumerate(texts, 1))
         target.capabilities.mkdir(parents=True, exist_ok=True)
         (target.capabilities / "thing.md").write_text(
             "---\nid: capability/example.org/fixture/domain-model/thing\nkind: capability\ntitle: thing\n"

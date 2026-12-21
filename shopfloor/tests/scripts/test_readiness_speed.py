@@ -69,8 +69,8 @@ def _stats(repo, monkeypatch):
 def test_the_copys_spec_is_statted_once_a_state_whatever_its_number_of_lines(modelled, monkeypatch):
     few = _stats(modelled, monkeypatch)
     path = modelled / "spec" / "capabilities" / "notebook.md"
-    more = "".join("\n### [g%d] A note of text t%d is kept\n- [r%d] When the person adds a note with the text "
-                   "`t%d`, the notes service shall keep the note.\n" % (100 + k, k, 100 + k, k) for k in range(12))
+    more = "".join("\n### [r%d] A note of text t%d is kept\nWhen the person adds a note with the text "
+                   "`t%d`, the notes service shall keep the note.\n" % (100 + k, k, k) for k in range(12))
     path.write_text(path.read_text().replace("\n## ", more + "\n## ", 1) if "\n## Not" in path.read_text()
                     else path.read_text() + more)
     git(modelled, "commit", "-qam", "twelve lines more")

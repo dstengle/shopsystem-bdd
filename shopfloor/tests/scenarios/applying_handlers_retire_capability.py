@@ -14,7 +14,7 @@ A = next(m for m in list(sys.modules.values())
 W, world = A.W, A.world
 GROUPS = ("r71",)
 NAME, SLUG = "shelves", "shelves-retired"
-NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
+NOTEBOOK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n### retirements\n\n"
             "- capability `%s` by design-decision/%s" % (NAME, SLUG))
 CAPABILITY = ("---\nid: capability/example.org/fixture/shelves\nkind: capability\ntitle: Shelves\nnarrator: the person\n"

@@ -50,9 +50,11 @@ def _retiring(step, held):
     capability, old = line["retiring"].split("#")
     block = _block(held, capability)
     assert re.search(r"(?m)^retired: \[%s\]$" % old, block), block
-    found = re.search(r"(?m)^- \[([rU][1-9]\d*)\] %s$" % re.escape(line["written"]), block)
-    assert found and found.group(1) != old, block
-    assert "%s#%s" % (capability, found.group(1)) in step.context["result"].stdout, step.context["result"].stdout
+    found = re.search(r"(?m)^(?:#### \[(?P<r>r[1-9]\d*)\] .*\n|- \[(?P<u>U[1-9]\d*)\] )%s$"
+                      % re.escape(line["written"]), block)
+    new = found and (found.group("r") or found.group("u"))
+    assert new and new != old, block
+    assert "%s#%s" % (capability, new) in step.context["result"].stdout, step.context["result"].stdout
 
 
 def _bare(step, held):
@@ -65,7 +67,7 @@ def _bare(step, held):
 def _unwritten(step):
     """`work` does not write the requirement r2 (b271): the item's lines are the one it held, no line added."""
     held = _requirements(step)
-    assert re.findall(r"(?m)^- \[r[1-9]\d*\] (.*)$", held) == [R.PASSING], held
+    assert re.findall(r"(?m)^#### \[r[1-9]\d*\] .*\n(.*)$", held) == [R.PASSING], held
 
 
 def written(step):
@@ -126,12 +128,12 @@ def sets(step):
 
 def removed(step):
     """`work` removes the requirement r1: the item file the run wrote no longer holds its line; with `--remove`, nor
-    the requirement's id, nor its group, whose last line it was."""
+    the requirement's id."""
     held, line = _requirements(step), step.context["line"]
     assert line["old"] not in held, held
     if line["changed"] == "--remove":
         rid = line["ident"].split("#")[1]
-        assert "[%s]" % rid not in held and "[g4]" not in held, held
+        assert "[%s]" % rid not in held, held
     if line.get("kept", ()) is None:       # b323: the id the line retired, out of `retired:` with it
         assert "retired:" not in held, held
 

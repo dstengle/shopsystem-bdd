@@ -10,7 +10,7 @@ import sys
 B, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-BLOCK = "### work-queue\n\n#### [g4] %s\n- [r5] %s\n\n### review\n\nretired: [r1]\nretires: [work-queue#r5 r1]"
+BLOCK = "### work-queue\n\n#### [r5] %s\n%s\n\n### review\n\nretired: [r1]\nretires: [work-queue#r5 r1]"
 
 
 def first(template, term):

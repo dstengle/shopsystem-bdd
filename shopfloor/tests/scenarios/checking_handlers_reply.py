@@ -63,20 +63,20 @@ module: stock
 """
 
 LINES = """
-### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 
-### [g11] A note whose reservation is completed is kept
-- [r11] When the stock service completes the request to reserve a note, the notes service shall keep the note.
+### [r11] A note whose reservation is completed is kept
+When the stock service completes the request to reserve a note, the notes service shall keep the note.
 
-### [g12] A note whose reservation is refused is kept
-- [r12] If the stock service refuses the request to reserve a note, then the notes service shall keep the note.
+### [r12] A note whose reservation is refused is kept
+If the stock service refuses the request to reserve a note, then the notes service shall keep the note.
 """
-STOCK = ("- [r12] If the stock service refuses the request to reserve a note with the `no stock` reason, then the notes "
+STOCK = ("### [r12] A note whose reservation is refused is kept\nIf the stock service refuses the request to reserve a note with the `no stock` reason, then the notes "
          "service shall keep the note.\n")
 QUANTITY = """
-### [g13] A note whose reservation is refused for no quantity is kept
-- [r13] If the stock service refuses the request to reserve a note with the `no quantity` reason, then the notes service \
+### [r13] A note whose reservation is refused for no quantity is kept
+If the stock service refuses the request to reserve a note with the `no quantity` reason, then the notes service \
 shall keep the note.
 """
 
@@ -105,7 +105,7 @@ def lines(step):
     """The notebook's lines of the group's world: g125's on the refusal, a reply-reason group's on its reasons."""
     if group(step) == "r125":
         return LINES
-    said = LINES.replace(LINES[LINES.index("- [r12]"):], STOCK)
+    said = LINES.replace(LINES[LINES.index("### [r12]"):], STOCK)
     return said + (QUANTITY if group(step) == "r193" else "")
 
 

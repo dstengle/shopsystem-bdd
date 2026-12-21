@@ -16,7 +16,7 @@ B = sys.modules["shop_backlog_world"]
 local = W.local
 TAGS = {"r133", "r134", "r135"}
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
 NAME, SLUG = "shelves", "shelves-retired"
 NAMES = {"capability": NAME, "requirement": "%s#r1" % NAME}
@@ -25,7 +25,7 @@ KINDS = ("capability", "item", "design-decision", "requirement")
 CAPABILITY = ("---\nid: capability/example.org/fixture/domain-model/shelves\nkind: capability\ntitle: Shelves\n"
               "narrator: the person\ngroup: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\n"
               "retired: [%s]\nunbuilt: []\n---\n\n# Shelves\n\n## Purpose\n\nShelves.\n\n## Behaviour\n%s")
-LINE = "\n### [g1] A note added is kept\n- [r1] When the person adds a note, the notes service shall keep the note.\n"
+LINE = "\n### [r1] A note added is kept\nWhen the person adds a note, the notes service shall keep the note.\n"
 DECISION = ("---\nid: design-decision/example.org/fixture/domain-model/%s\nkind: design-decision\n"
             "summary: \"Shelves are no longer kept.\"\ndate: 2026-12-06\nstatus: accepted\ntier: judgement\n---\n\n"
             "# Shelves retired\n\n## Decision\n\nShelves are no longer kept.\n" % SLUG)

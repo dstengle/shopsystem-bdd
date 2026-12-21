@@ -17,10 +17,10 @@ TAGS = {"r151", "r152", "r153", "r154"}
 REWORDS, REFUSED = {"r152", "r154"}, {"r153", "r154"}
 CAPABILITY, RID = "ticketing", "r1"
 OLD = "When the person shows a board, the epics service shall return the board."
-OWN = "### %s\n\n#### [g1] Shown\n- [%s] %s" % (CAPABILITY, RID, OLD)
+OWN = "### %s\n\n#### [%s] Shown\n%s" % (CAPABILITY, RID, OLD)
 TEXT = ("---\nid: capability/example.org/fixture/%s\nkind: capability\ntitle: Ticketing\nnarrator: a person\n"
         "group: service\nmodule: %s\nspecifies: service epics\nlanguage: codified-2\nretired: []\nunbuilt: []\n---\n\n"
-        "# Ticketing\n\n## Purpose\nA person sees the roadmap.\n\n## Behaviour\n\n### [g1] Shown\n")     # of groups (i1760)
+        "# Ticketing\n\n## Purpose\nA person sees the roadmap.\n\n## Behaviour\n")
 # composition_handlers, which vocab.load_handlers loads before this file (by their names' order)
 C = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", None)).endswith("composition_handlers.py"))
@@ -78,7 +78,7 @@ def _committed(step):
 
 def _kept(step):
     """The one requirement the item holds, under its id, the reword's in place of the line it had."""
-    held = re.findall(r"(?m)^- \[(r\d+)\] (.*)$", _committed(step))
+    held = re.findall(r"(?m)^#### \[(r\d+)\] .*\n(.*)$", _committed(step))
     assert len(held) == 1 and held[0][0] == RID, held
     return held[0][1]
 

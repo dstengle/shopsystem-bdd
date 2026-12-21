@@ -1,6 +1,6 @@
 """items#r74's Givens (b845), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in
-readiness_world's codified spec: the requirement group r1 work-queue's live `g1` and the job j1 `start-work`; the
-item's only line its block of work-queue's `serves: [g1 start-work]`, as `work line <item> --serves` writes it; it
+readiness_world's codified spec: the requirement group r1 work-queue's live `r1` and the job j1 `start-work`; the
+item's only line its block of work-queue's `serves: [r1 start-work]`, as `work line <item> --serves` writes it; it
 holds no requirement and meets the bar."""
 import importlib.util
 import sys
@@ -19,7 +19,7 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 R = shared("shop_readiness_world", "readiness_world.py")
-GROUP, JOB = "g1", "start-work"
+GROUP, JOB = "r1", "start-work"
 
 
 def mine(step):
@@ -41,7 +41,7 @@ def given_named(step):
 @W.local("GivenDoes")
 def given_does(step):
     """the requirement group r1 serves the job j1: noted; the item i1 holds the requirement group r1: its block of
-    work-queue dedicating g1 to start-work, and nothing else; the item i1 holds no requirement, and meets this
+    work-queue dedicating r1 to start-work, and nothing else; the item i1 holds no requirement, and meets this
     readiness bar: so the item as written does."""
     if not mine(step):
         return False

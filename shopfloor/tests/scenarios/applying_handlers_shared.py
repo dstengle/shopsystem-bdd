@@ -14,7 +14,7 @@ A = next(m for m in list(sys.modules.values())
 W, world = A.W, A.world
 GROUPS = ("r70",)
 ENTRY = "- **the keeper** (proper noun) → actor the person. The human who keeps the notes."
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the "
          "person archives the note, the notes service shall keep the note.\n\n### shared model\n\n" + ENTRY)
 
 

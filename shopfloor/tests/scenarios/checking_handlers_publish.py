@@ -24,7 +24,7 @@ FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 GROUPS = {"g%d" % n for n in range(73, 81)} | {"r83"}
 KEPT = Path(".shop") / "contracts"
 SAYS = {"requirement": ["notebook#r1", "notebook#r2"], "term": ["note", "tag", "parameter"]}
-NONCONFORMING = "- [r10] When the person adds a note, the notes service shall banana the note.\n"
+NONCONFORMING = "When the person adds a note, the notes service shall banana the note.\n"
 MALFORMED = "../1.2.0"    # a version not in the version form: it would name a folder outside .shop/contracts/
 requested = sys.modules["vocab"].vocab4.requested     # KEEPS: the spellings of keep
 
@@ -89,7 +89,7 @@ def build(step, fetching, version):
         path = repo / "spec" / "capabilities" / "notebook.md"
         text = path.read_text()
         assert "## Behaviour\n" in text, text
-        path.write_text(text.rstrip("\n") + "\n\n### [g10] A line out of the language\n" + NONCONFORMING)
+        path.write_text(text.rstrip("\n") + "\n\n### [r10] A line out of the language\n" + NONCONFORMING)
         for name, kind in w["kinds"].items():
             if kind == "requirement":
                 step.context.setdefault("says", {})[name] = "notebook#r10"

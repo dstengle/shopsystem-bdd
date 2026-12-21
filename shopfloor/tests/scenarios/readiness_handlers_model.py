@@ -24,7 +24,7 @@ FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain
 MODEL = "service notes\n  operation archive(note)  outcomes: done | refused: retired note"
 ELEMENT, RULE = "notes.archive", "v_m4"
 LINE = "While a note is `active`, when the person archives the note, the notes service shall keep the note."
-REQUIREMENTS = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] %s\n\n### notes model\n\n```model\n%s\n```"
+REQUIREMENTS = ("### notebook\n\n#### [r10] An active note archived is kept\n%s\n\n### notes model\n\n```model\n%s\n```"
                 % (LINE, MODEL))
 
 

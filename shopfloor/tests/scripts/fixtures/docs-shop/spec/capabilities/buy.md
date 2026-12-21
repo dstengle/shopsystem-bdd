@@ -12,8 +12,10 @@ unbuilt: []
 
 ## Behaviour
 
-### [g2] Reword buy for grammar 4
-- [r9] While a shopper owns no cart, when the shopper picks a cart, the shopper shall watch a till.
-- [r10] When a shopper picks a cart, the shopper shall watch a till for the shopper.
+### [r9] Reword buy for grammar 4
+While a shopper owns no cart, when the shopper picks a cart, the shopper shall watch a till.
+
+### [r10] Reword buy for grammar 4 (2)
+When a shopper picks a cart, the shopper shall watch a till for the shopper.
 
 ## Dropped

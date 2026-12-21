@@ -10,7 +10,7 @@ from plumbing import layout, plugin_home
 W, B = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world"))
 WORDS = ("holds", "hold", "has", "have", "uses", "use", "meets", "meet", "passes", "pass")
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
-BLOCK = ("### notebook\n\n#### [g10] An active note archived by the gardener is kept\n- [r10] While a note is `active`, "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived by the gardener is kept\nWhile a note is `active`, "
          "when the gardener archives the note, the notes service shall keep the note.\n\n### notes model\n\n```model\n"
          "actor the gardener kind of agent\n```\n\n### shared model\n\n"
          "- **the gardener** (proper noun) → actor the gardener. The human who tends the notes.")

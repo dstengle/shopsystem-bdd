@@ -173,7 +173,7 @@ def give_batch_lines(step, items):
         k = step.context["laid_count"] = step.context.get("laid_count", 0) + 1
         fields = step.context["item_fields"][item]
         title, line = R().batch_group(step, fields["title"], k, SECOND)     # no rule violated (reviews r36)
-        lines = "### work-queue\n\n#### [g%d] %s\n- [r%d] %s" % (3 + k, title, 4 + k, line)
+        lines = "### work-queue\n\n#### [r%d] %s\n%s" % (4 + k, title, line)
         recorded = {"request_lines": ["work-queue#r%d=1" % (4 + k)]} if fields.get("request") else {}
         B().write_item(step, item, sections=dict(fields.get("sections", {}), Requirements=lines), **recorded)
 

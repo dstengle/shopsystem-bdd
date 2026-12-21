@@ -65,7 +65,7 @@ def returns(step):
     out = _printed(step)
     rel = step.context["items"][step.context["drafted"]]
     text = W.git(step.repo, "show", "HEAD:%s" % rel)
-    rid = re.search(r"(?m)^- \[(r\d+)\] " + re.escape(R.LINE), text).group(1)
+    rid = re.search(r"(?m)^#### \[(r\d+)\] .*\n" + re.escape(R.LINE), text).group(1)
     said = "%s#%s" % (R.CAPABILITY, rid)
     if "requirement id" in step.text:
         assert said in out, out

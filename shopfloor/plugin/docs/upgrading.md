@@ -1116,19 +1116,17 @@ given block (see [the given block](reference/capability-file.md)). L8 says r1 is
 by r10 and r11 together, so retire r1 or narrow the new lines.
 
 Regenerating the features rewrites each one from grammar 4's reading, so expect new step wording. The reworded r4 is
-now a Given of its own. Here is the scenario of the item's group `g2` with r9 and r10 in it:
+now a Given of its own. Here is the scenario of r9:
 
 <!-- docs: context tests/scripts/fixtures/docs-shop -->
 ```gherkin
-  @g2 @r9 @r10
+  @r9
   Scenario: Reword buy for grammar 4
     Given a shopper s1
     And the shopper s1 owns no cart
     And a cart c1
     When the shopper s1 picks the cart c1
     Then the shopper s1 watches the till t1
-    And the shopper s1 watches the till t2
-    And the till t2 is for the shopper s1
 ```
 
 If your handlers are registered with the plugin's `handler` (`from vocab import handler`, in `world_*.py` and

@@ -2,7 +2,7 @@
 request line of the item is settled and its requirement lines are well-formed: they parse in grammar 4
 (spec_language), they bring no problem of the lexicon (v_t4 to v_t13) that the lexicon without them does not have
 (readiness r15), they bring no violation of a `model.lp` rule of `model check` that names a group or a requirement of
-theirs (v15k, v15l, v15n alike: b77, b333) or an element of its model lines (v_m4, b477), nor any other, named by its
+theirs (v15m, v_s3 alike: b77, b333) or an element of its model lines (v_m4, b477), nor any other, named by its
 rule and violation detail (readiness_named, items r176) but v_graph_unbound, left to the batch, no operation its model lines
 add that it neither exposes nor withholds (backlog_adapter_ops' `unoffered`, items r133), `model logic` finds no L0
 and no L1 naming them and reads each of them (r41), and `features generate` writes a scenario for each of their groups

@@ -107,11 +107,11 @@ def _branch(step, rel):
 def renumbered(step, tag):
     """The item's line laid once on the batch's branch under an id other than `r1`, which the capability keeps."""
     R = sys.modules["shop_readiness_world"]
-    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0]) if tag != "r190"
+    capability, line = (("notebook", _model().NOTEBOOK.split("[r10] ")[1].split("\n")[1]) if tag != "r190"
                         else (R.CAPABILITY, R.PASSING))
     text = _branch(step, "spec/capabilities/%s.md" % capability)
-    ids = re.findall(r"(?m)^- \[(r\d+)\] %s$" % re.escape(line), text)
-    assert len(ids) == 1 and ids != ["r1"] and re.search(r"(?m)^- \[r1\] ", text), (ids, text)
+    ids = re.findall(r"(?m)^### \[(r\d+)\] .*\n%s$" % re.escape(line), text)
+    assert len(ids) == 1 and ids != ["r1"] and re.search(r"(?m)^### \[r1\] ", text), (ids, text)
 
 
 def _pack(step):

@@ -25,7 +25,7 @@ def test_a_rule_whose_example_does_not_fire_is_named():
 def test_the_lines_citing_a_rule_are_listed(tmp_path):
     (tmp_path / "spec" / "capabilities").mkdir(parents=True)
     (tmp_path / "spec" / "capabilities" / "thing.md").write_text(
-        "- [r4] If ..., then `model` shall exit with an error naming `v15a`.\n- [r5] ... print \"v_t11\".\n")
+        "### [r4] One\nIf ..., then `model` shall exit with an error naming `v15a`.\n\n### [r5] Two\n... print \"v_t11\".\n")
     assert model_rules.citing(tmp_path) == {"v15a": ["thing#r4"], "v_t11": ["thing#r5"]}
 
 

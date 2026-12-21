@@ -34,16 +34,16 @@ FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 GROUPS = {"r31", "r32", "r33"}
 
 SERVED = """
-### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 """
 SAGA = """
-### [g10] A person who starts has a note reserved and allocated
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2` and allocate a note.
+### [r10] A person who starts has a note reserved and allocated
+When the person starts, the notes service shall reserve a note with the quantity `2` and allocate a note.
 """
 HANDLED = """
-### [g11] A reservation completed archives a note
-- [r11] When the stock service completes a reservation, the notes service shall archive a note.
+### [r11] A reservation completed archives a note
+When the stock service completes a reservation, the notes service shall archive a note.
 """
 COMPENSATED = """  operation reserve(note, quantity)  compensated by release; outcomes: done → the reservation
   operation allocate(note)  compensated by release; outcomes: done

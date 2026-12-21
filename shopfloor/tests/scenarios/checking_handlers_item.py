@@ -56,12 +56,12 @@ Notes kept.
 
 ### notebook
 
-serves: [g10 %(job)s]
+serves: [r10 %(job)s]
 
-#### [g10] A note listed is kept for the job
-- [r10] When the person lists the notes, the notes service shall complete the request.
+#### [r10] A note listed is kept for the job
+When the person lists the notes, the notes service shall complete the request.
 """
-VIOLATING = ("#### [g10] A retired note archived becomes active\n- [r10] While a note is `retired`, when the person "
+VIOLATING = ("#### [r10] A retired note archived becomes active\nWhile a note is `retired`, when the person "
              "archives the note, the notes service shall set the status of the note to `active`.\n")
 GROUP, REQUIREMENT = "notebook#g10", "notebook#r10"
 TERM, LEXICAL = "the note", "v_t6"

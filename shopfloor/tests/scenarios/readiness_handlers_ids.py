@@ -20,7 +20,7 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 R = shared("shop_readiness_world", "readiness_world.py")
 # The capability's own group g4 and line r5, which a merged batch laid: of another While than the item's line.
-HELD = ("### [g4] `work abandon` abandons a proposed initiative\n- [r5] While an initiative is `proposed`, when the "
+HELD = ("### [r5] `work abandon` abandons a proposed initiative\nWhile an initiative is `proposed`, when the "
         "person runs `work abandon` on the initiative, `work` shall set the status of the initiative to "
         "`abandoned`.\n\n")
 
@@ -34,11 +34,11 @@ def mine(step):
 
 
 def _held(step):
-    """The fixture's work-queue holding the group `g4` and the requirement `r5`, once."""
+    """The fixture's work-queue holding the requirement `r5`, once."""
     R.codify(step)
     path = step.repo / "spec" / "capabilities" / ("%s.md" % R.CAPABILITY)
     text = path.read_text()
-    if "[g4]" not in text:
+    if "[r5]" not in text:
         path.write_text(text.replace("## Not yet\n", HELD + "## Not yet\n", 1))
 
 

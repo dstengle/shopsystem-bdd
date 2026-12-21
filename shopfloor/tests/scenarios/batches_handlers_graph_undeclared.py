@@ -1,7 +1,7 @@
 """A ready item holding a group that joins an operation with no graph declaration, reopened at opening naming the group
 and the operation (batches r377, i1263): beside readiness_world's codified spec, the item i1 holds the passing line in
 its own group and the pair of work-queue's live group `g1` (the requirement group r1) and `queue.start` (the operation
-o1, which the fixture declares no graph of) under its block's `graph:` line, as `work line --graph work-queue#g1
+o1, which the fixture declares no graph of) under its block's `graph:` line, as `work line --graph work-queue#r5
 queue.start` writes it; that pair alone keeps it from meeting the bar. `work batch start`, and the Thens that the
 line of its reopening names the group and the operation. The handlers are put first in their keys' chains and take
 only the steps of r377's scenario."""
@@ -9,7 +9,7 @@ import sys
 
 B, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_world_four"))
 four, parts = F.four, F.parts
-GROUP, OPERATION = "work-queue#g1", "queue.start"
+GROUP, OPERATION = "work-queue#r5", "queue.start"
 NAMED = {"requirement group": GROUP, "operation": OPERATION}
 
 
@@ -51,7 +51,7 @@ def holds(step):
     R = sys.modules["shop_readiness_world"]
     R.codify(step)
     title = step.context.get("item_fields", {}).get(item, {}).get("title", "Title of %s" % item)
-    block = R.block(title, R.PASSING).replace("\n\n####", "\n\ngraph: [g1 %s]\n\n####" % OPERATION, 1)
+    block = R.block(title, R.PASSING).replace("\n\n####", "\n\ngraph: [r5 %s]\n\n####" % OPERATION, 1)
     B.write_item(step, item, sections={"Requirements": block})
 
 

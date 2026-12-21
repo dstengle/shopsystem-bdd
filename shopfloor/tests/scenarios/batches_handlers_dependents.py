@@ -143,7 +143,7 @@ def then_has_own(step):
     for block in backlog_lines.read(item, item.name):
         spec = T.git(step, "show", "%s:spec/capabilities/%s.md" % (branch, block.capability))
         for rid, text in [r for g in block.groups for r in g.requirements]:
-            assert "[%s] %s" % (rid, text) in spec, (step.text, "the dependent's own line", rid, spec[-800:])
+            assert re.search(r"(?m)^### \[%s\] .*\n%s$" % (rid, re.escape(text)), spec), (step.text, "the dependent's own line", rid, spec[-800:])
     return False
 
 

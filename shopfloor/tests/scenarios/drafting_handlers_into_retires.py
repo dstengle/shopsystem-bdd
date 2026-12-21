@@ -16,7 +16,7 @@ local = W.local
 IDENT = "work-queue#r1"
 INTO = "review"
 LINE = "When the person runs `work start` on an initiative, `work` shall give a brief to every stage."
-OWN = "### work-queue\n\n#### [g9] Kept\n- [r9] " + R.PASSING
+OWN = "### work-queue\n\n#### [r9] Kept\n" + R.PASSING
 
 
 def mine(step):
@@ -73,7 +73,7 @@ def _block(text, capability):
 
 def _new_id(text):
     """The id of the item's line LINE in its block of review."""
-    found = re.search(r"(?m)^- \[(r[1-9]\d*)\] %s$" % re.escape(LINE), _block(text, INTO))
+    found = re.search(r"(?m)^#### \[(r[1-9]\d*)\] .*\n%s$" % re.escape(LINE), _block(text, INTO))
     assert found, text
     return found.group(1)
 
@@ -90,7 +90,7 @@ def then_does(step):
         block = _block(text, "work-queue")
         assert re.search(r"(?m)^retired: \[(?:.*, )?r1(?:, .*)?\]$", block), block
         assert re.search(r"(?m)^retires: \[(?:.*, )?%s#%s r1(?:, .*)?\]$" % (INTO, _new_id(text)), block), block
-        assert "- [r9] " + R.PASSING in block.split("\n"), block
+        assert R.PASSING in block.split("\n"), block
         return None
     if step.term in ("has", "have", "hold", "holds"):
         _new_id(text)

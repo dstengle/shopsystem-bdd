@@ -65,8 +65,8 @@ def joins(step):
 
 
 def _joined(text):
-    """The capability's text with a `graph:` line under its first requirement group's heading."""
-    found = re.search(r"(?m)^### \[g\d+\][^\n]*\n", text)
+    """The capability's text with a `graph:` line under its first requirement's heading."""
+    found = re.search(r"(?m)^### \[r\d+\][^\n]*\n", text)
     assert found, text
     return text[:found.end()] + "graph: work-queue.run\n" + text[found.end():]
 

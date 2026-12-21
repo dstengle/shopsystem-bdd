@@ -17,8 +17,8 @@ narrator: a gardener
 group: service
 purpose: The plots of a garden, each kept by its name.
 
-#### [g1] A plot added is kept
-- [r1] When the person adds a note, the notes service shall keep the note.
+#### [r1] A plot added is kept
+When the person adds a note, the notes service shall keep the note.
 
 ### watering
 
@@ -26,8 +26,8 @@ narrator: a gardener
 group: service
 purpose: The watering of a garden's plots.
 
-#### [g1] A plot watered is kept
-- [r1] When the person adds a note, the notes service shall keep a plot.
+#### [r1] A plot watered is kept
+When the person adds a note, the notes service shall keep a plot.
 
 ### plots model
 

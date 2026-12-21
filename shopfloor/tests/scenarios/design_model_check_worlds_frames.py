@@ -7,6 +7,7 @@ codified2_world's glossary with a verb of no operation, list, whose frames "agen
 stages" both read r1, the third frame "agent lists file" read by neither (r16). The Then that the requirement has the
 ambiguous text: its words are in r1's line."""
 import importlib.util
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -56,7 +57,7 @@ def notes(text):
         model.write_text(text_.replace("  operation list()", OPERATIONS + "  operation list()", 1))
         vocabulary = step.repo / "spec" / "vocabulary" / "notes.md"
         vocabulary.write_text(vocabulary.read_text() + TERMS)
-        body = "### [g1] line 1\n- [r1] %s" % text
+        body = "### [r1] line 1\n%s" % text
         H.write(step.repo, "spec/capabilities/thing.md", (
             "---\nid: capability/example.org/fixture/domain-model/thing\nkind: capability\ntitle: thing\nnarrator: the person\n"
             "group: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\nretired: []\n---\n\n"
@@ -86,7 +87,7 @@ def has_ambiguous_text(step):
     if not step.nps or not step.nps[0].startswith("the ambiguous text") or step.event != "has":
         return False
     said = step.context.get("says", {}).get(step.names[-1])
-    line = next(line for path in sorted((step.repo / "spec" / "capabilities").glob("*.md"))
-                for line in path.read_text().splitlines() if line.startswith("- [r1] "))
+    line = next(found.group(1) for path in sorted((step.repo / "spec" / "capabilities").glob("*.md"))
+                if (found := re.search(r"(?m)^### \[r1\] .*\n(\S.*)$", path.read_text())))
     assert said and said.lower() in line.lower(), (said, line)
     assert said in step.context["result"].stdout, (said, step.context["result"].stdout)

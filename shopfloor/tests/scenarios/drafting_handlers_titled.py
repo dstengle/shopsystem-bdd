@@ -1,5 +1,5 @@
 """drafting's requirements with their own title, in no group (r155-r164, i1760): in readiness_world's codified spec,
-work-queue written with no groups (`TITLED`; r157 leaves it in groups), the item written at the When with the block the
+work-queue written with one requirement (`LIVE`), the item written at the When with the block the
 scenario's Givens say it holds, one `work line` run on it, and the Thens read the item's whole block of the capability
 as committed (`AFTER`). "Not keep the requirement group" is that block holding no `#### [g<n>]` heading. Each a
 `local` handler that takes a step of one of those scenarios (`mine`) and returns False on any other."""
@@ -34,8 +34,6 @@ CASES = {
              ["--into", NEW_CAPABILITY, "--group", TITLE, R.PASSING],
              "### %s\n\nnarrator: %s\ngroup: service\npurpose: %s\n\n#### [r1] %s\n%s" % (
                  NEW_CAPABILITY, NARRATOR, PURPOSE, TITLE, R.PASSING)),
-    "r157": (None, ["--into", CAP, "--group", TITLE, R.PASSING],
-             "### %s\n\n#### [g4] %s\n- [r5] %s" % (CAP, TITLE, R.PASSING)),
     "r158": (HELD, ["--into", CAP, "--given", "r5", DATA], own("r5", TITLE, R.PASSING, given=FENCED)),
     "r159": (HELD, ["--serves", "%s#r5" % CAP, JOB], own("r5", TITLE, R.PASSING, SERVES)),
     "r160": (own("r5", TITLE, R.PASSING, SERVES), ["--reword", "%s#r5" % CAP, R.LINE],
@@ -66,8 +64,8 @@ def given(step):
     return None if mine(step) else False
 
 
-def ungroup(step):
-    """The fixture's work-queue with its one live requirement r1 in no group."""
+def titled(step):
+    """The fixture's work-queue with one live requirement, r1."""
     path = layout.located(step.repo).capability(CAP)
     path.write_text(re.sub(r"(?ms)^## Behaviour\n.*?(?=^## )", lambda _: "## Behaviour\n\n%s\n" % LIVE,
                            path.read_text()))
@@ -82,8 +80,7 @@ def drafted(step):
         return False
     before, args, _ = CASES[case]
     R.codify(step)
-    if case != "r157":
-        ungroup(step)
+    titled(step)
     B.write_item(step, ITEM, status="shaped", **({"sections": {"Requirements": before}} if before else {}))
     B.run_work(step, "line", B.ident(ITEM), *args, **R.NO_INPUT)
     return None
