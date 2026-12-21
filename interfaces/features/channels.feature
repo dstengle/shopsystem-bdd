@@ -293,3 +293,119 @@ Feature: Channels
     When the person checks the standing rules of the channel c1
     Then the channels service refuses this request
     And the channels service names the accessibility checker a1
+
+  @r24
+  Scenario: A channel whose flows have no fault passes their check
+    Given a channel c1
+    When the person checks the flows of the channel c1
+    Then the channels service completes this request
+
+  @r25
+  Scenario: A page of a flow that cannot be reached from its entry page is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 does not reach the page p1
+    And the flow f1 has the page p1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the flow f1
+    And the channels service names the page p1
+
+  @r26
+  Scenario: A page of a flow other than a done page with no step out is a dead end and a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 does not end at the page p1
+    And the flow f1 has the page p1
+    And no step of the flow f1 leaves the page p1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the flow f1
+    And the channels service names the page p1
+
+  @r27
+  Scenario: A done page that cannot be reached from the entry page is a task that cannot be finished and a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 does not reach the page p1
+    And the flow f1 ends at the page p1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the task t1
+    And the flow f1 has the task t1
+    And the channels service names the page p1
+
+  @r28
+  Scenario: A step whose operation the page it leaves does not offer is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a step s1
+    And the flow f1 has the step s1
+    And a page p1
+    And the step s1 leaves the page p1
+    And an operation o1
+    And no surface state of a surface of a place of the page p1 offers the operation o1
+    And the step s1 has the operation o1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the step s1
+    And the channels service names the operation o1
+
+  @r29
+  Scenario: A step from a page the channel does not have is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a step s1
+    And the flow f1 has the step s1
+    And a page p1
+    And the channel c1 does not have the page p1
+    And the step s1 leaves the page p1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the step s1
+    And the channels service names the page p1
+
+  @r30
+  Scenario: A step to a page the channel does not have is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a step s1
+    And the flow f1 has the step s1
+    And a page p1
+    And the channel c1 does not have the page p1
+    And the step s1 enters the page p1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the step s1
+    And the channels service names the page p1
+
+  @r31
+  Scenario: The flows of a channel that does not exist are not checked
+    Given a channel c1
+    And the channel c1 does not exist
+    When the person checks the flows of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the channel c1
+
+  @r32
+  Scenario: The flows of a channel with no flow are not checked
+    Given a channel c1
+    And the channel c1 has no flow
+    When the person checks the flows of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the channel c1
