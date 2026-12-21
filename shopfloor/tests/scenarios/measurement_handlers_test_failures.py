@@ -69,7 +69,7 @@ def _commit(step, name):
 @local("WhenRuns")
 def lists(step):
     """`the person lists the failures`: `shop measure list failures`, over the failure and the later passes kept."""
-    import batch_failures     # imported when run, so an audit by an earlier plugin loads this file
+    import batch_failures  # imported when run, so an audit by an earlier plugin loads this file
     assert step.command == "`measure list failures`", (step.text, step.command)
     W.init(step.repo)
     world(step)["commit"] = _commit(step, world(step)["fails on"] or "its own")
