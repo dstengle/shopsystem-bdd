@@ -2494,7 +2494,8 @@ Writes `spec/decisions/index.md` from the decision files. Not committed.\
 Synopsis: `shop spec decisions [--check]`
 
 - `--check`: write nothing; say whether the index is current, then run the tests of each `check`-tier decision and
-  print `holds` or `failing` for each.
+  print `holds` or `failing` for each. A test that the whole test run of `shop work batch review` passed at this commit
+  is not run again while no change is uncommitted: its decision `holds ... (passed at commit <commit>)`.
 
 ```console
 $ shop spec decisions --check
@@ -2607,7 +2608,8 @@ requirement, tagged `@r<n>`, then one for each requirement the structure of an a
 capability specifies, tagged with its name ([the domain model](domain-model.md#the-syntax)). Feature files are never edited by hand.\
 Synopsis: `shop features generate [--check] [--preview FILE] [--root ROOT] [CAPABILITY ...]`
 
-- `--check`: write nothing; fail naming each file that differs from what it would write.
+- `--check`: write nothing; fail naming each file that differs from what it would write. A feature that held at this
+  commit is not generated again while no change is uncommitted: `held at commit <commit> when audited before: items`.
 - `--preview <file>`: print the feature of a draft capability file.
 
 ```console

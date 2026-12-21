@@ -52,6 +52,7 @@ CHECKS = ("python3 {scripts}/shop tools size --limit 300",
           "python3 {scripts}/shop spec decisions --check")
 RULED = {CHECKS[0]: "size"}    # a default check run only where the settings hold its code rule (r240)
 LINT = re.compile(r"\btools(\.py)? check(?!\S)")    # `shop tools check`, which work batch done ran on the same head (r512)
+TESTED = re.compile(r"\bspec(\.py)? decisions --check(?!\S)")    # takes the verdicts of the submit's tests (b1198)
 TAIL = 40
 
 
@@ -115,12 +116,18 @@ def _run(command, *places):
     return batch_command.run(ran, places[0], env)
 
 
-def _all(commands, *places):
-    """{command: its completed run in the first of `places`}, every command started at once (b457)."""
+def _all(commands, *places, after=None):
+    """{command: its completed run in the first of `places`}, every command started at once (b457), but a `TESTED`
+    one, run once `after`, the wait for the test run beside them, returns (b1198)."""
     if not commands:
         return {}
+
+    def ran(command):
+        if after and TESTED.search(command):
+            after()
+        return _run(command, *places)
     with ThreadPoolExecutor(max_workers=len(commands)) as pool:
-        return dict(zip(commands, pool.map(lambda c: _run(c, *places), commands)))
+        return dict(zip(commands, pool.map(ran, commands)))
 
 
 def base_runs(root, batch, commands):
@@ -161,15 +168,16 @@ def checks(root, tree, forked_from):
             for c in given if not LINT.search(c)]
 
 
-def runs(root, tree, batch, kept=None):
+def runs(root, tree, batch, kept=None, after=None):
     """(the checks' commands, {command: [its outcome or exit code, the end of its output]} at the head, {command: its
     outcome or exit code} at the base); a check `kept` has from beside the submit's tests (batch_check_runs) not run again.
-    The check of each kind of generated file the batch changed is among them (batch_brief_change, i1781)."""
+    The check of each kind of generated file the batch changed is among them (batch_brief_change, i1781). `after` is
+    `_all`'s wait, for the checks at the head alone."""
     commands, kept = checks(root, tree, batch.forked_from), kept or {}
     commands += batch_brief_change.checks(tree, batch.forked_from, commands)
     with ThreadPoolExecutor(max_workers=1) as pool:     # the base's runs beside the head's
         later = pool.submit(base_runs, root, batch, commands)
-        ran = _all([c for c in commands if c not in kept], tree, None, root)
+        ran = _all([c for c in commands if c not in kept], tree, None, root, after=after)
         base = later.result()
     here = {c: [_result(done), "\n".join((done.stdout + done.stderr).splitlines()[-TAIL:])] for c, done in ran.items()}
     return commands, dict(kept, **here), base

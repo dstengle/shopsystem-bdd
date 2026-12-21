@@ -27,6 +27,9 @@ Under `work batch start` (batch_laid, b488), `$SHOPSYSTEM_LAID` names the laid l
 Under a batch's test run (batch_failures, b1196), each test that passed is written, when the session ends, to the file
 `$SHOPSYSTEM_PASSED_REPORT` names, one id a line as pytest's short summary would name it, by the controller; the
 variable is taken out of the environment at once, so that a pytest a test starts writes nothing there.
+Each test selected or left out that did not pass is written likewise to the file `$SHOPSYSTEM_UNPASSED_REPORT` names
+(b1198), an xdist worker telling its controller the ones it left out; a run stopped before its end, or whose worker told
+nothing, writes no such file.
 """
 import os
 import pathlib
@@ -37,8 +40,11 @@ import pytest
 UNREACHED = "SHOPSYSTEM_UNREACHED"      # batch_reach.ENV
 LAID, LAID_REPORT = "SHOPSYSTEM_LAID", "SHOPSYSTEM_LAID_REPORT"     # batch_laid's
 PASSED_REPORT = "SHOPSYSTEM_PASSED_REPORT"      # batch_failures.ENV
+UNPASSED_REPORT = "SHOPSYSTEM_UNPASSED_REPORT"      # batch_failures.UNPASSED
+TOLD = "shopsystem_unpassed"      # the key of a worker's output that holds what it left out
 _WORKER = False
 _REPORT, _PASSED = None, []     # the file the passed tests are written to, and those that passed
+_UNREPORT, _UNPASSED = None, set()     # and the ones that did not pass
 _UNREACHED_SET = pytest.StashKey()     # the unreached set, kept on a session's config
 
 TAG = re.compile(r"(?<![\w@])@([rg][1-9]\d*)(?![\w-])")
@@ -85,9 +91,10 @@ def tags(root):
 
 
 def pytest_configure(config):
-    global _WORKER, _REPORT
+    global _WORKER, _REPORT, _UNREPORT
     _WORKER = hasattr(config, "workerinput")        # an xdist worker (its environment may be inherited by a child)
     _REPORT = os.environ.pop(PASSED_REPORT, _REPORT)      # kept over a session a test runs in this process
+    _UNREPORT = os.environ.pop(UNPASSED_REPORT, _UNREPORT)
     for mark in tags(spec_root(config)):     # a scenario's tags are marks (b419)
         config.addinivalue_line("markers", "%s: scenario of %s" % (mark, mark))
 
@@ -128,6 +135,8 @@ def _keep_laid(config, items):
 def pytest_runtest_logreport(report):
     if _REPORT and not _WORKER and report.when == "call" and report.passed:
         _PASSED.append(report.nodeid)
+    if not report.passed or hasattr(report, "wasxfail"):
+        _UNPASSED.add(report.nodeid)
     path = os.environ.get(LAID_REPORT)
     reason = getattr(report, "wasxfail", None)
     if not path or _WORKER or report.when != "call" or not report.passed or not reason:
@@ -135,6 +144,21 @@ def pytest_runtest_logreport(report):
     title = dict(report.user_properties).get("scenario", report.nodeid)
     with open(path, "a", encoding="utf-8") as out:
         out.write("%s\t%s\n" % (str(reason).removeprefix("unbuilt: "), title))
+
+
+def pytest_deselected(items):
+    _UNPASSED.update(item.nodeid for item in items)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_testnodedown(node):
+    """The tests an xdist worker left out, told as it ends; one that tells nothing (it crashed) leaves no report."""
+    global _UNREPORT
+    told = getattr(node, "workeroutput", {}).get(TOLD)
+    if told is None:
+        _UNREPORT = None
+    else:
+        _UNPASSED.update(told)
 
 
 def _unreached(config):
@@ -158,5 +182,10 @@ def pytest_sessionfinish(session, exitstatus):
     if _REPORT and not _WORKER:
         with open(_REPORT, "w", encoding="utf-8") as out:
             out.write("".join(session.config.cwd_relative_nodeid(test) + "\n" for test in _PASSED))
-    if os.environ.get(UNREACHED) and exitstatus == 5:      # every test left out: nothing the change reaches failed
+    if hasattr(session.config, "workeroutput"):
+        session.config.workeroutput[TOLD] = sorted(_UNPASSED)
+    elif _UNREPORT and not session.shouldstop and not session.shouldfail:
+        with open(_UNREPORT, "w", encoding="utf-8") as out:
+            out.write("".join(session.config.cwd_relative_nodeid(test) + "\n" for test in sorted(_UNPASSED)))
+    if os.environ.get(UNREACHED) and exitstatus == 5:     # every test left out: nothing the change reaches failed
         session.exitstatus = 0

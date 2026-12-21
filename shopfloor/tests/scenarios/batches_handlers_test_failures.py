@@ -5,7 +5,10 @@ while the run collects another test file too (`FLAKY`), so that it passes run ag
 
 The When runs `shop work batch done` of the task or `shop work batch review` of the batch. A test failure a Given names
 is kept by such a run, refused, before it; the file is then made, so the When's run passes. The Thens read what
-batch_failures keeps, and that its commit is the one the run was on."""
+batch_failures keeps, and that its commit is the one the run was on.
+
+And of the check results a submit keeps (reviews r43, b1198): the When, `shop work batch review` of the batch whose
+one-test run passes, and the Thens, the test's verdict kept (check_results) for the head the batch's branch has."""
 import sys
 
 import batch_git
@@ -15,7 +18,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 requested = sys.modules["vocab"].vocab4.requested
 parts = F.parts
-GROUPS = {"batches": {"r534", "r535"}, "reviews": {"r40", "r41", "r42"}}
+GROUPS = {"batches": {"r534", "r535"}, "reviews": {"r40", "r41", "r42", "r43"}}
 ERROR = "AssertionError: broke here"
 BREAKS = "def test_selected():\n    assert __import__('pathlib').Path(%r).exists(), 'broke here\\nand more'\n"
 FLAKY = ("def test_selected(request):\n    assert not any('test_review' in i.nodeid for i in request.session.items), "
@@ -145,6 +148,35 @@ def replies(step):
     world(step).setdefault("commit", commit)
 
 
+@first("GivenK_A", "test")
+def verdict(step):
+    """`the verdict of the test t2 is `passed``: the run's one test does not break."""
+    assert step.values == ["`passed`"], step.text
+
+
+@first("WhenRuns", "`work batch review`")
+def submits(step):
+    """`the person submits the batch b1` (r43): its worktree's run passes, no check result kept before it."""
+    world(step)["operation"] = "submit"
+    mended = _tests(step, flaky=False)
+    mended.write_text("")
+    T.prepare(step)
+    T.ensure_batch(step)
+    done, world(step)["commit"] = _run(step)
+    assert done.returncode == 0, (step.text, done.stdout, done.stderr)
+    step.context["result"] = done
+
+
+def _check_result(step):
+    """The run's test has a check result for the head of the batch's branch, and a test the run did not select none."""
+    import check_results  # when a step runs, as `listed` imports
+    lay, head = layout.located(step.repo), world(step)["commit"]
+    batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
+    assert T.git(step, "rev-parse", batch).strip() == head, step.text
+    test = "%s::test_selected" % lay.relative(lay.scenario_test("work-queue"))
+    assert check_results.passed(step.repo, head, [test, "%s_too" % test]) == [test], (step.text, head)
+
+
 def _kept(step):
     """The one test failure kept, still the one kept before a run that passed."""
     found = listed(step)
@@ -156,7 +188,9 @@ def _kept(step):
 
 
 def _holds(step, kind):
-    """The kept failure's part named by `kind` is the run's own."""
+    """The kept failure's part named by `kind` is the run's own; a check result, or its head, as `_check_result`."""
+    if kind in ("check result", "head"):
+        return _check_result(step)
     found, lay = _kept(step), layout.located(step.repo)
     want = {"test failure": None, "error line": ("error line", ERROR), "commit": ("commit", world(step)["commit"]),
             "test": ("test", "%s::test_selected" % lay.relative(lay.scenario_test("work-queue")))}
@@ -173,11 +207,13 @@ for _verb in requested.KEEPS:
         _holds(step, parts(step)[-1][0])
 
 
+@first("ThenDoes", "for")
 @first("ThenDoes", "has")
 def has_then(step):
-    """`the batch b1 has the test failure t3`: kept under the batch; `the test failure t3 has the test t2`, ... ."""
+    """`the batch b1 has the test failure t3`: kept under the batch; `the test failure t3 has the test t2`, ... ; `the
+    batch b1 has the head h1`, `the check result c1 is for the head h1`, `the test t2 has the check result c1`."""
     (k1, n1), (k2, _) = parts(step)
-    if k1 == "batch":
+    if k1 == "batch" and k2 != "head":
         assert _kept(step)["batch"] == T.batch_name(step, n1), (step.text, _kept(step))
     _holds(step, k2)
 

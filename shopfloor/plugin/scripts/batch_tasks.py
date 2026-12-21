@@ -100,7 +100,7 @@ def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=
     operation), each failed test is kept, and where it passes later (batch_failures, r534)."""
     def run(args, env=None):
         return run_tests(root, tree, strict, workspace, unreached, extra={**(extra or {}), **(env or {})}, args=args)
-    run = batch_failures.watched(root, tree, run) if of else run
+    run = batch_failures.watched(root, tree, run, of[1] == "submit") if of else run
     command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
     batch_failures.keep(root, tree, of, done)
     passed, again = batch_rerun.tried_alone(root, key, run, done) if alone and key and whole else ([], None)
