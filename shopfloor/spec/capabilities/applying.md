@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65, g12, r12]
-unbuilt: []
+retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51, g65, r65, g12, r12, r4, r73]
+unbuilt: [r81, r82]
 ---
 
 # Applying
@@ -22,9 +22,6 @@ While `universal` does not exist and a universal condition is in an item, when t
 
 ### [r3] An item applied that holds a capability keeps the capability of the capability form
 While an item holds a capability, when the batches service applies the item to a specification, the specification service shall keep the capability that conforms to the capability form.
-
-### [r4] An item applied that holds a requirement group serving a job keeps the group serving the job
-While an item holds a requirement group that serves a job, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that serves the job.
 
 ### [r6] An item applied that holds a capability in a driven port keeps the capability in the driven port
 While an item holds a capability and the item holds a driven port that holds the capability, when the batches service applies the item to a specification, the specification service shall keep the driven port that holds the capability.
@@ -149,9 +146,6 @@ While an item retires a capability, when the batches service applies the item to
 ### [r72] An item applied that retires a term meaning no element keeps a module without it
 While an item retires a term that means no element, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
 
-### [r73] A requirement group's graph line on an item is applied with the group
-While an item holds a requirement group that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that joins the operation.
-
 ### [r74] An item applied that retires one operation keeps neither the operation nor its operation table
 While an item retires a model line that specifies an operation, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the operation and keep an adapter contract that does not hold the operation.
 
@@ -172,3 +166,10 @@ While an item retires a model line that restates an element and an aggregate hol
 
 ### [r80] An item applied whose model line adds a value to a model attribute keeps one member line of the attribute with every value
 While the domain model holds a model attribute and an item holds a model line that holds a member line that has the model attribute and the member line holds a model value, when the batches service applies the item to a specification, the specification service shall keep only one member line that has the model attribute in the domain model, keep every model value of the model attribute and keep the model attribute that has the model value.
+
+### [r81] An item applied that holds a requirement serving a job keeps the requirement serving the job
+While an item holds a requirement that serves a job, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement that serves the job.
+
+### [r82] A requirement's graph line on an item is applied with the requirement
+While an item holds a requirement that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement that joins the operation.
+

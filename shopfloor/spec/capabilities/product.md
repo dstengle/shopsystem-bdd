@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129, g135, r135, g143, r143, g125, r125, g151, r151, g153, r153, g26, r26]
-unbuilt: []
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101, g105, r105, g106, r106, g107, r107, g108, r108, g109, r109, g110, r110, g111, r111, g112, r112, g113, r113, g114, r114, g122, r122, g118, r118, g129, r129, g135, r135, g143, r143, g125, r125, g151, r151, g153, r153, g26, r26, r27, r28, r29, r30, r31, r32, r33, r35, r36, r58, r68, r91]
+unbuilt: [r168, r169, r170, r171, r172, r173, r174, r175, r176, r177, r178, r179]
 ---
 
 # Product
@@ -65,35 +65,8 @@ When the person maps a product actor with a bounded context and an actor, the pr
 ### [r25] A product actor the product does not hold is not mapped
 If the person maps a product actor that is not in the product, then the product service shall refuse the request and name the product actor.
 
-### [r27] A job's trace holds the requirements that govern the operations its requirements use
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a different requirement governs the operation, when the person traces the job, the product service shall return the requirement.
-
-### [r28] A job's trace holds the adapter specs that realise the port lines it reaches
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line, when the person traces the job, the product service shall return the adapter spec.
-
-### [r29] A job's trace holds the traces of the jobs it needs
-While a requirement group serves a need and the requirement group has a requirement, when the person traces a job that needs the need, the product service shall return the requirement.
-
-### [r30] A job that no requirement group serves is not traced
-If the person traces a job that no requirement group serves, then the product service shall refuse the request and name the job.
-
-### [r31] A job whose trace makes a port request no line awaits is coordinated by a port request
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and the operation has no property that refers to an operation and no requirement handles an operation outcome of the operation, when the person traces the job, the product service shall return the job whose coordination is `port request`.
-
-### [r32] A job whose trace awaits a port's reply in a lifecycle is coordinated by a long-running process
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and a requirement that handles an operation outcome of the operation uses an operation that performs a transition, when the person traces the job, the product service shall return the job whose coordination is `long-running process`.
-
-### [r33] A job whose trace makes compensated requests of two ports is coordinated by a saga
-While a requirement group serves a job and a requirement of the requirement group uses two operations in a driven port that have a property that refers to an operation, when the person traces the job, the product service shall return the job whose coordination is `saga`.
-
 ### [r34] A bounded context a shop keeps is declared in the product the shop has
 While a shop has a product, when the person declares a bounded context with an id and a subdomain and the shop, the product service shall keep the bounded context in the product and complete the request.
-
-### [r35] A trace follows each provider operation an adapter spec uses
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a requirement that governs the operation, when the person traces the job, the product service shall return the requirement.
-
-### [r36] A trace keeps a provider's requirement whose id is a local requirement's
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a different requirement that governs the operation and the requirement has the requirement id, when the person traces the job, the product service shall return the requirement.
 
 ### [r38] A job is not assigned to a bounded context whose id is out of the context id form
 If the person assigns a job to a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.
@@ -132,9 +105,6 @@ When the person drops a subdomain, the product service shall not keep the subdom
 ### [r48] A bounded context is dropped from the product
 When the person drops a bounded context, the product service shall not keep the bounded context in the product and complete the request.
 
-### [r58] A job's trace for an item holds the requirements of the item's groups that serve it
-While an item holds a requirement group and the requirement group serves a job and the requirement group has a requirement, when the person traces the job with the item, the product service shall return the requirement.
-
 ### [r59] A job the product does not hold is not assigned
 If the person assigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.
 
@@ -146,9 +116,6 @@ If the person maps a product actor that is in the product with this bounded cont
 
 ### [r63] A bounded context whose id is out of the context id form is not dropped
 If the person drops a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.
-
-### [r68] A job only an item's groups serve is traced with the item
-While an item holds a requirement group that serves a job and no capability has a requirement group that serves the job, if the person traces the job without an item, then the product service shall refuse the request and name the item.
 
 ### [r69] A product actor is not mapped in a bounded context the product does not hold
 If the person maps a product actor that is in the product with a bounded context that is not in the product and an actor, then the product service shall refuse the request and name the bounded context.
@@ -211,9 +178,6 @@ While this product has no id, if the person declares a subdomain, then the produ
 
 ### [r89] A job whose id is out of the job id form is refused
 If the person declares a job with an id that does not conform to the job id form, then the product service shall refuse the request and name the id.
-
-### [r91] A job outside the product that no requirement group serves is not traced
-While a job is not in the product and no requirement group serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
 
 ### [r92] A job not dropped names everything that refers to it
 While a job needs a need and a bounded context holds the need and a subdomain serves the need, if the person drops the need, then the product service shall refuse the request, name every job that needs the need, name the bounded context and name every subdomain that serves the need.
@@ -394,3 +358,40 @@ graph: product.pursue
 
 ### [r167] A job's trace holds the requirements that serve it, by their own serves line or their group's
 While a requirement serves a job, when the person traces the job, the product service shall return the requirement.
+
+### [r168] A job's trace holds the requirements that govern the operations its requirements use
+While a requirement serves a job and the requirement uses an operation and a different requirement governs the operation, when the person traces the job, the product service shall return the requirement.
+
+### [r169] A job's trace holds the adapter specs that realise the port lines its requirements reach
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line, when the person traces the job, the product service shall return the adapter spec.
+
+### [r170] A job's trace holds the requirements that serve the jobs it needs
+While a requirement serves a need, when the person traces a job that needs the need, the product service shall return the requirement.
+
+### [r171] A job that no requirement serves is not traced
+If the person traces a job that no requirement serves, then the product service shall refuse the request and name the job.
+
+### [r172] A job whose requirements make a port request no line awaits is coordinated by a port request
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and the operation has no property that refers to an operation and no requirement handles an operation outcome of the operation, when the person traces the job, the product service shall return the job whose coordination is `port request`.
+
+### [r173] A job whose requirements await a port's reply in a lifecycle is coordinated by a long-running process
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and a different requirement that handles an operation outcome of the operation uses an operation that performs a transition, when the person traces the job, the product service shall return the job whose coordination is `long-running process`.
+
+### [r174] A job whose requirement makes compensated requests of two ports is coordinated by a saga
+While a requirement serves a job and the requirement uses two operations in a driven port that have a property that refers to an operation, when the person traces the job, the product service shall return the job whose coordination is `saga`.
+
+### [r175] A trace of a job's requirements follows each provider operation an adapter spec uses
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a requirement that governs the operation, when the person traces the job, the product service shall return the requirement.
+
+### [r176] A trace of a job's requirements keeps a provider's requirement whose id is a local requirement's
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a different requirement that governs the operation and the requirement has the requirement id, when the person traces the job, the product service shall return the requirement.
+
+### [r177] A job's trace for an item holds the item's requirements that serve it
+While an item holds a requirement and the requirement serves a job, when the person traces the job with the item, the product service shall return the requirement.
+
+### [r178] A job only an item's requirements serve is traced with the item
+While an item holds a requirement that serves a job and no capability has a requirement that serves the job, if the person traces the job without an item, then the product service shall refuse the request and name the item.
+
+### [r179] A job outside the product that no requirement serves is not traced
+While a job is not in the product and no requirement serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+

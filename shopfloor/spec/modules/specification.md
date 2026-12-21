@@ -565,7 +565,7 @@ service product
   operation declare context(bounded context, id, subdomain, shop)  outcomes: done → the bounded context | refused: id outside the product, subdomain outside the product, id not in the context id form, bounded context with no subdomain, product with no id
   operation assign(job, bounded context)  outcomes: done → the job | refused: job assigned already, id not in the context id form, bounded context outside the product, job outside the product
   operation map(product actor, bounded context, actor)  outcomes: done → the product actor | refused: product actor outside the product, id not in the context id form, actor outside the domain model, bounded context outside the product
-  operation trace(job, item)  outcomes: returned | refused: job that no requirement group serves, job outside the product
+  operation trace(job, item)  outcomes: returned | refused: job that no requirement serves, job outside the product
   operation unassign(job, bounded context)  outcomes: done → the job | refused: job not assigned to the bounded context, job outside the product
   operation drop job(job)  outcomes: done → the job | refused: job a job needs, job a bounded context holds, job a subdomain serves, job outside the product
   operation drop actor(product actor)  outcomes: done → the product actor | refused: product actor of a job, product actor a bounded context holds, product actor outside the product

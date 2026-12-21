@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85]
-unbuilt: []
+retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48]
+unbuilt: [r91, r92, r93]
 ---
 
 # Pages
@@ -59,17 +59,11 @@ While a capability has a requirement and the requirement is `built`, when the pe
 ### [r16] The page of a capability says how many requirements it has and how many are built
 When the person opens an artifact name that identifies a capability, the pages service shall return the number of requirements of the capability and the number of requirements of the capability whose progress is `built`.
 
-### [r17] The page of a capability says the statement of each job it serves
-While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
-
 ### [r21] The front page says what the product is for and who it is for
 While the shop has a product, when the person opens the front page, the pages service shall return a page that holds the product, the purpose of the product and every product actor in the product.
 
 ### [r22] The front page says each job of the product in its own statement
 While a job is in the product of the shop, when the person opens the front page, the pages service shall return a page that holds the job statement of the job.
-
-### [r23] The front page links, beside each job, each capability that serves it
-While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
 
 ### [r25] The front page of a shop with no product links its capabilities
 While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.
@@ -139,9 +133,6 @@ While a batch is `merged` and the batch precedes fewer than five batches and the
 
 ### [r47] The front page of a shop with no product says that no product is described
 While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.
-
-### [r48] The page of a requirement says the statement of each job its group serves
-While a requirement group has a requirement and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
 
 ### [r49] The page of a requirement links each quote its item cites, with the first words of the quote
 While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
@@ -226,3 +217,13 @@ While a batch is `merged` and the batch precedes fewer than five batches and the
 
 ### [r90] The page of an item shows each note under its Notes as an entry of its own, in the order the notes were written
 While an item has a shaping note, when the person opens an artifact name that identifies the item, the pages service shall return a page that has a note entry for the shaping note that precedes every note entry for a shaping note of the item that the shaping note precedes.
+
+### [r91] The page of a capability says the statement of each job a requirement of it serves
+While a capability has a requirement and the requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
+
+### [r92] The front page links, beside each job, each capability a requirement of which serves it
+While a job is in the product of the shop and a requirement of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
+
+### [r93] The page of a requirement says the statement of each job it serves
+While a requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
+
