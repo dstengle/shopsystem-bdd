@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: service drafting
 language: codified-2
-retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118, r157, r65, r148, r71]
-unbuilt: []
+retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118, r157, r65, r148, r71, r92, r93, r96, r97, r138, r140, r141, r155, r156, r158, r164]
+unbuilt: [r165, r166, r167, r168, r169, r170, r171, r172, r173, r174, r175]
 ---
 
 # Drafting
@@ -271,23 +271,11 @@ If the person reinstates a requirement id in an item that does not hold the requ
 ### [r91] Reinstating a requirement id takes the retirement of the item's own requirement out
 When the person reinstates a requirement id in an item that holds a requirement that retires the requirement id, the drafting service shall keep an item that holds no requirement that retires the requirement id.
 
-### [r92] Dedicating a requirement group to a job the product does not hold is refused
-While the product exists, if the person dedicates a requirement group to a job that the product does not hold with an item, then the drafting service shall refuse the request and name the job.
-
-### [r93] A requirement drafted for a job is named with the job
-When the person dedicates a requirement group to a job with an item and a requirement, the drafting service shall keep the requirement in the item and name the requirement, the requirement group and the job.
-
 ### [r94] A term that violates v_t6 is kept and the rule named
 While a term violates `v_t6`, when the person writes the term into an item, the drafting service shall keep the term in the item, name `v_t6` and complete the request.
 
 ### [r95] Rewording a term of an item in a capability keeps the new term
 When the person rewords a term in an item with a capability, the drafting service shall keep a different term in the item.
-
-### [r96] A requirement group dedicated to a job of a product not of the product form is kept and the product named
-While this product does not conform to the product form, when the person dedicates a requirement group to a job with an item, the drafting service shall keep the item that holds the requirement group that serves the job and name this product.
-
-### [r97] A requirement group dedicated to a job the product holds, given by the job's id, is kept
-While this product holds a job and the job has an id, when the person dedicates a requirement group to the job with an item, the drafting service shall keep the item that holds the requirement group that serves the job.
 
 ### [r98] A requirement drafted into an item is returned with its id
 When the person drafts an item with a requirement, the drafting service shall return the requirement id of the requirement and the requirement.
@@ -385,17 +373,8 @@ When the person rewords a term that means no element in an item with a capabilit
 ### [r137] A term meaning no element retired in an item is kept
 When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.
 
-### [r138] A requirement group joined to an operation's graph on an item is kept with its graph line
-When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.
-
 ### [r139] A chore assigned to a ready item that holds a chore is kept in place of it
 While an item is `ready` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
-
-### [r140] A requirement group in no capability and not in the item is refused when joined to an operation's graph, naming the group
-If the person joins a requirement group that no capability has to an operation with an item that does not hold the requirement group, then the drafting service shall refuse the request and name the requirement group.
-
-### [r141] Removing the last requirement of a group takes the group's graph line out of the item
-While an item holds a requirement of a requirement group and the requirement group has one requirement and the item holds a graph line for the requirement group, when the person removes the requirement, the drafting service shall not keep the graph line in the item.
 
 ### [r142] A graph line removed from an item is no longer kept
 When the person removes a graph line from an item, the drafting service shall not keep the graph line in the item.
@@ -433,15 +412,6 @@ While a form slot of a line form holds no element that the form slot accepts, if
 ### [r154] A requirement reworded from a line form with a slot that holds nothing the slot accepts is refused as its composition is
 While a form slot of a line form holds no element that the form slot accepts, if the person rewords a requirement in an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.
 
-### [r155] A line drafted into a capability whose requirements no group has is kept as a requirement with its own title, in no group
-While a capability has a requirement and no requirement group has a requirement of the capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
-
-### [r156] A line drafted into a new capability is kept as a requirement with its own title, in no group
-When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
-
-### [r158] A given block drafted for a requirement no group has, named by its id, is kept as the requirement's
-While an item holds a requirement that no requirement group has, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.
-
 ### [r159] A requirement dedicated to a job serves the job in the item
 When the person dedicates a requirement to a job with an item, the drafting service shall keep the item that holds the requirement that serves the job.
 
@@ -457,5 +427,36 @@ While an item holds a requirement that has a given block, when the person reword
 ### [r163] A removed requirement takes its given block out of the item
 While an item holds a requirement that has a given block, when the person removes the requirement, the drafting service shall not keep the given block in the item.
 
-### [r164] A line that retires a requirement no group has is kept as a requirement with its own title
-While a capability has a requirement and no requirement group has the requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
+### [r165] Dedicating a requirement to a job the product does not hold is refused
+While the product exists, if the person dedicates a requirement to a job that the product does not hold with an item, then the drafting service shall refuse the request and name the job.
+
+### [r166] A requirement drafted for a job is named with the job
+When the person dedicates a requirement to a job with an item, the drafting service shall keep the requirement in the item and name the requirement and the job.
+
+### [r167] A requirement dedicated to a job of a product not of the product form is kept and the product named
+While this product does not conform to the product form, when the person dedicates a requirement to a job with an item, the drafting service shall keep the item that holds the requirement that serves the job and name this product.
+
+### [r168] A requirement dedicated to a job the product holds, given by the job's id, is kept
+While this product holds a job and the job has an id, when the person dedicates a requirement to the job with an item, the drafting service shall keep the item that holds the requirement that serves the job.
+
+### [r169] A requirement joined to an operation's graph on an item is kept with its graph line
+When the person joins a requirement to an operation with an item, the drafting service shall keep the item that holds the requirement that joins the operation.
+
+### [r170] A requirement in no capability and not in the item is refused when joined to an operation's graph, naming the requirement
+If the person joins a requirement that no capability has to an operation with an item that does not hold the requirement, then the drafting service shall refuse the request and name the requirement.
+
+### [r171] Removing a requirement takes its graph line out of the item
+While an item holds a requirement and the item holds a graph line for the requirement, when the person removes the requirement, the drafting service shall not keep the graph line in the item.
+
+### [r172] A line drafted into a capability is kept as a requirement with its own title
+While a capability has a requirement, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title.
+
+### [r173] A line drafted into a new capability is kept as a requirement with its own title
+When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title.
+
+### [r174] A given block drafted for a requirement, named by its id, is kept as the requirement's
+While an item holds a requirement, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.
+
+### [r175] A line that retires a requirement is kept as a requirement with its own title
+While a capability has a requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
+

@@ -1293,42 +1293,6 @@ shall [x1: agent the person (constant), x5: service the drafting service (consta
     keep(e2, subject: x5, object: x6)
 ```
 
-## r92
-From: b799 r92.
-
-```reading
-While the product exists, if the person dedicates a requirement group to a job that the product does not hold with an item, then the drafting service shall refuse the request and name the job.
-shall [x1: product "the product this bounded context belongs to" (indexical), x2: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
-  while
-    exists(x1)
-  if [x3: requirement group, x4: job, x5: item]
-    not
-      in(x4, x1)
-    request(e1, drafting.dedicate, subject: x2, object: x3, to: x4)
-    param(e1, item, x5)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x4)
-```
-
-## r93
-From: b799 r93.
-
-```reading
-When the person dedicates a requirement group to a job with an item and a requirement, the drafting service shall keep the requirement in the item and name the requirement, the requirement group and the job.
-shall [x1: agent the person (constant), x6: service the drafting service (constant)]
-  when [x2: requirement group, x3: job, x4: item, x5: requirement]
-    request(e1, drafting.dedicate, subject: x1, object: x2, to: x3)
-    param(e1, item, x4)
-    param(e1, requirement, x5)
-  response
-    in(x5, x4)
-    keep(e2, subject: x6, object: x5)
-    name(e3, subject: x6, object: x5)
-    name(e4, subject: x6, object: x2)
-    name(e5, subject: x6, object: x3)
-```
-
 ## r94
 From: b801 r94.
 
@@ -1359,43 +1323,6 @@ shall [x1: agent the person (constant), x5: service the drafting service (consta
     distinct(x6, x2)
     in(x6, x3)
     keep(e2, subject: x5, object: x6)
-```
-
-## r96
-From: b803 r96.
-
-```reading
-While this product does not conform to the product form, when the person dedicates a requirement group to a job with an item, the drafting service shall keep the item that holds the requirement group that serves the job and name this product.
-shall [x1: product "the product this bounded context belongs to" (indexical), x2: artifact the product form (constant), x3: agent the person (constant), x7: service the drafting service (constant)]
-  while
-    not
-      conforms(x1, x2)
-  when [x4: requirement group, x5: job, x6: item]
-    request(e1, drafting.dedicate, subject: x3, object: x4, to: x5)
-    param(e1, item, x6)
-  response
-    serve(subject: x4, object: x5)
-    in(x4, x6)
-    keep(e2, subject: x7, object: x6)
-    name(e3, subject: x7, object: x1)
-```
-
-## r97
-From: b803 r97.
-
-```reading
-While this product holds a job and the job has an id, when the person dedicates a requirement group to the job with an item, the drafting service shall keep the item that holds the requirement group that serves the job.
-shall [x1: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x7: service the drafting service (constant)]
-  while [x2: job, x3: id]
-    in(x2, x1)
-    of(x3, x2)
-  when [x5: requirement group, x6: item]
-    request(e1, drafting.dedicate, subject: x4, object: x5, to: x2)
-    param(e1, item, x6)
-  response
-    serve(subject: x5, object: x2)
-    in(x5, x6)
-    keep(e2, subject: x7, object: x6)
 ```
 
 ## r98
@@ -1935,21 +1862,6 @@ shall [x1: agent the person (constant), x5: service the drafting service (consta
     keep(e2, subject: x5, object: x2)
 ```
 
-## r138
-From: i1260 r138.
-
-```reading
-When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.
-shall [x1: agent the person (constant), x5: service the drafting service (constant)]
-  when [x2: requirement group, x3: operation, x4: item]
-    request(e1, drafting.join graph, subject: x1, object: x2, to: x3)
-    param(e1, item, x4)
-  response
-    join#2(subject: x2, object: x3)
-    in(x2, x4)
-    keep(e2, subject: x5, object: x4)
-```
-
 ## r139
 From: i1328 r139.
 
@@ -1964,46 +1876,6 @@ shall [x3: agent the person (constant), x5: service the drafting service (consta
   response
     in(x4, x1)
     keep(e2, subject: x5, object: x4)
-```
-
-## r140
-From: i1263 r140.
-
-```reading
-If the person joins a requirement group that no capability has to an operation with an item that does not hold the requirement group, then the drafting service shall refuse the request and name the requirement group.
-shall [x1: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
-  if [x2: requirement group, x4: operation, x5: item]
-    not [x3: capability]
-      of(x2, x3)
-    not
-      in(x2, x5)
-    request(e1, drafting.join graph, subject: x1, object: x2, to: x4)
-    param(e1, item, x5)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x2)
-```
-
-## r141
-From: i1430 r141.
-
-```reading
-While an item holds a requirement of a requirement group and the requirement group has one requirement and the item holds a graph line for the requirement group, when the person removes the requirement, the drafting service shall not keep the graph line in the item.
-shall [x6: agent the person (constant), x7: service the drafting service (constant)]
-  while [x1: item, x2: requirement, x3: requirement group, x5: graph line]
-    of(x2, x3)
-    in(x2, x1)
-    count exactly 1 [x4: requirement]
-      scope
-        of(x4, x3)
-    for(x5, x3)
-    in(x5, x1)
-  when
-    request(e1, drafting.remove, subject: x6, object: x2)
-  response
-    not
-      in(x5, x1)
-      keep(e2, subject: x7, object: x5)
 ```
 
 ## r142
@@ -2219,70 +2091,6 @@ shall [x4: agent the person (constant), x7: service the drafting service (consta
         name(e4, subject: x7, object: x9)
 ```
 
-## r155
-From: i1760 r155.
-
-```reading
-While a capability has a requirement and no requirement group has a requirement of the capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
-shall [x5: agent the person (constant), x8: service the drafting service (constant)]
-  while [x1: capability, x2: requirement]
-    of(x2, x1)
-    not [x3: requirement group, x4: requirement]
-      of(x4, x1)
-      of(x4, x3)
-  when [x6: item, x7: requirement]
-    of(x7, x1)
-    request(e1, drafting.draft, subject: x5, object: x6)
-    param(e1, requirement, x7)
-  response [x9: requirement, x10: requirement title]
-    of(x10, x9)
-    in(x9, x6)
-    keep(e2, subject: x8, object: x6)
-    not [x11: requirement group]
-      in(x11, x6)
-      keep(e3, subject: x8, object: x11)
-```
-
-## r156
-From: i1760 r156.
-
-```reading
-When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
-shall [x1: agent the person (constant), x5: service the drafting service (constant)]
-  when [x2: item, x3: capability, x4: requirement]
-    request(e1, drafting.draft, subject: x1, object: x2)
-    param(e1, capability, x3)
-    param(e1, requirement, x4)
-  response [x6: requirement, x7: requirement title]
-    of(x7, x6)
-    in(x6, x2)
-    keep(e2, subject: x5, object: x2)
-    not [x8: requirement group]
-      in(x8, x2)
-      keep(e3, subject: x5, object: x8)
-```
-
-## r158
-From: i1760 r158.
-
-```reading
-While an item holds a requirement that no requirement group has, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.
-shall [x4: agent the person (constant), x7: service the drafting service (constant)]
-  while [x1: item, x2: requirement]
-    not [x3: requirement group]
-      of(x2, x3)
-    in(x2, x1)
-  when [x5: given block, x6: requirement id]
-    of(x6, x2)
-    request(e1, drafting.draft, subject: x4, object: x1)
-    param(e1, given block, x5)
-    param(e1, requirement id, x6)
-  response
-    of(x5, x2)
-    in(x2, x1)
-    keep(e2, subject: x7, object: x1)
-```
-
 ## r159
 From: i1760 r159.
 
@@ -2372,26 +2180,199 @@ shall [x4: agent the person (constant), x5: service the drafting service (consta
       keep(e2, subject: x5, object: x3)
 ```
 
-## r164
-From: i1760 r164.
+## r165
+Retires: r92. From: i1779 r165.
 
 ```reading
-While a capability has a requirement and no requirement group has the requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
-shall [x4: agent the person (constant), x8: service the drafting service (constant)]
+While the product exists, if the person dedicates a requirement to a job that the product does not hold with an item, then the drafting service shall refuse the request and name the job.
+shall [x1: product "the product this bounded context belongs to" (indexical), x2: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
+  while
+    exists(x1)
+  if [x3: requirement, x4: job, x5: item]
+    not
+      in(x4, x1)
+    request(e1, drafting.dedicate, subject: x2, object: x3, to: x4)
+    param(e1, item, x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```
+
+## r166
+Retires: r93. From: i1779 r166.
+
+```reading
+When the person dedicates a requirement to a job with an item, the drafting service shall keep the requirement in the item and name the requirement and the job.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: requirement, x3: job, x4: item]
+    request(e1, drafting.dedicate, subject: x1, object: x2, to: x3)
+    param(e1, item, x4)
+  response
+    in(x2, x4)
+    keep(e2, subject: x5, object: x2)
+    name(e3, subject: x5, object: x2)
+    name(e4, subject: x5, object: x3)
+```
+
+## r167
+Retires: r96. From: i1779 r167.
+
+```reading
+While this product does not conform to the product form, when the person dedicates a requirement to a job with an item, the drafting service shall keep the item that holds the requirement that serves the job and name this product.
+shall [x1: product "the product this bounded context belongs to" (indexical), x2: artifact the product form (constant), x3: agent the person (constant), x7: service the drafting service (constant)]
+  while
+    not
+      conforms(x1, x2)
+  when [x4: requirement, x5: job, x6: item]
+    request(e1, drafting.dedicate, subject: x3, object: x4, to: x5)
+    param(e1, item, x6)
+  response
+    serve#4(subject: x4, object: x5)
+    in(x4, x6)
+    keep(e2, subject: x7, object: x6)
+    name(e3, subject: x7, object: x1)
+```
+
+## r168
+Retires: r97. From: i1779 r168.
+
+```reading
+While this product holds a job and the job has an id, when the person dedicates a requirement to the job with an item, the drafting service shall keep the item that holds the requirement that serves the job.
+shall [x1: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x7: service the drafting service (constant)]
+  while [x2: job, x3: id]
+    in(x2, x1)
+    of(x3, x2)
+  when [x5: requirement, x6: item]
+    request(e1, drafting.dedicate, subject: x4, object: x5, to: x2)
+    param(e1, item, x6)
+  response
+    serve#4(subject: x5, object: x2)
+    in(x5, x6)
+    keep(e2, subject: x7, object: x6)
+```
+
+## r169
+Retires: r138. From: i1779 r169.
+
+```reading
+When the person joins a requirement to an operation with an item, the drafting service shall keep the item that holds the requirement that joins the operation.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: requirement, x3: operation, x4: item]
+    request(e1, drafting.join graph, subject: x1, object: x2, to: x3)
+    param(e1, item, x4)
+  response
+    join#3(subject: x2, object: x3)
+    in(x2, x4)
+    keep(e2, subject: x5, object: x4)
+```
+
+## r170
+Retires: r140. From: i1779 r170.
+
+```reading
+If the person joins a requirement that no capability has to an operation with an item that does not hold the requirement, then the drafting service shall refuse the request and name the requirement.
+shall [x1: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: requirement, x4: operation, x5: item]
+    not [x3: capability]
+      of(x2, x3)
+    not
+      in(x2, x5)
+    request(e1, drafting.join graph, subject: x1, object: x2, to: x4)
+    param(e1, item, x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```
+
+## r171
+Retires: r141. From: i1779 r171.
+
+```reading
+While an item holds a requirement and the item holds a graph line for the requirement, when the person removes the requirement, the drafting service shall not keep the graph line in the item.
+shall [x4: agent the person (constant), x5: service the drafting service (constant)]
+  while [x1: item, x2: requirement, x3: graph line]
+    in(x2, x1)
+    for(x3, x2)
+    in(x3, x1)
+  when
+    request(e1, drafting.remove, subject: x4, object: x2)
+  response
+    not
+      in(x3, x1)
+      keep(e2, subject: x5, object: x3)
+```
+
+## r172
+Retires: r155. From: i1779 r172.
+
+```reading
+While a capability has a requirement, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title.
+shall [x3: agent the person (constant), x6: service the drafting service (constant)]
   while [x1: capability, x2: requirement]
     of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-  when [x5: item, x6: requirement id, x7: requirement]
-    of(x6, x2)
-    request(e1, drafting.draft, subject: x4, object: x5)
-    param(e1, requirement id, x6)
-    param(e1, requirement, x7)
-  response [x9: requirement, x10: requirement, x11: requirement title]
-    retire(subject: x9, object: x6)
-    in(x9, x5)
-    keep(e2, subject: x8, object: x5)
-    of(x11, x10)
-    in(x10, x5)
-    keep(e3, subject: x8, object: x5)
+  when [x4: item, x5: requirement]
+    of(x5, x1)
+    request(e1, drafting.draft, subject: x3, object: x4)
+    param(e1, requirement, x5)
+  response [x7: requirement, x8: requirement title]
+    of(x8, x7)
+    in(x7, x4)
+    keep(e2, subject: x6, object: x4)
+```
+
+## r173
+Retires: r156. From: i1779 r173.
+
+```reading
+When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: item, x3: capability, x4: requirement]
+    request(e1, drafting.draft, subject: x1, object: x2)
+    param(e1, capability, x3)
+    param(e1, requirement, x4)
+  response [x6: requirement, x7: requirement title]
+    of(x7, x6)
+    in(x6, x2)
+    keep(e2, subject: x5, object: x2)
+```
+
+## r174
+Retires: r158. From: i1779 r174.
+
+```reading
+While an item holds a requirement, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.
+shall [x3: agent the person (constant), x6: service the drafting service (constant)]
+  while [x1: item, x2: requirement]
+    in(x2, x1)
+  when [x4: given block, x5: requirement id]
+    of(x5, x2)
+    request(e1, drafting.draft, subject: x3, object: x1)
+    param(e1, given block, x4)
+    param(e1, requirement id, x5)
+  response
+    of(x4, x2)
+    in(x2, x1)
+    keep(e2, subject: x6, object: x1)
+```
+
+## r175
+Retires: r164. From: i1779 r175.
+
+```reading
+While a capability has a requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
+shall [x3: agent the person (constant), x7: service the drafting service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+  when [x4: item, x5: requirement id, x6: requirement]
+    of(x5, x2)
+    request(e1, drafting.draft, subject: x3, object: x4)
+    param(e1, requirement id, x5)
+    param(e1, requirement, x6)
+  response [x8: requirement, x9: requirement, x10: requirement title]
+    retire(subject: x8, object: x5)
+    in(x8, x4)
+    keep(e2, subject: x7, object: x4)
+    of(x10, x9)
+    in(x9, x4)
+    keep(e3, subject: x7, object: x4)
 ```

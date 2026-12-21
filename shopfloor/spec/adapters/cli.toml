@@ -638,10 +638,10 @@ requirements = [
   "drafting#r120: When the person drafts an item with a capability and a module, the drafting service shall keep the capability in the item and keep the module that holds the capability in the item.",
   "drafting#r151: When the person drafts an item with a line form, the drafting service shall keep a requirement in the item that has the tree of the line form and not keep the line form.",
   "drafting#r153: While a form slot of a line form holds no element that the form slot accepts, if the person drafts an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.",
-  "drafting#r155: While a capability has a requirement and no requirement group has a requirement of the capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.",
-  "drafting#r156: When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.",
-  "drafting#r158: While an item holds a requirement that no requirement group has, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.",
-  "drafting#r164: While a capability has a requirement and no requirement group has the requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.",
+  "drafting#r172: While a capability has a requirement, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title.",
+  "drafting#r173: When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title.",
+  "drafting#r174: While an item holds a requirement, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.",
+  "drafting#r175: While a capability has a requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.",
 ]
 [operations."drafting.draft".parameters]
 item = { positional = 1 }
@@ -702,8 +702,8 @@ requirements = [
   "drafting#r24: When the person removes a requirement in an item, the drafting service shall keep every requirement id in the item that the requirement does not retire.",
   "drafting#r27: While an item holds a capability that does not exist, when the person removes a requirement of the capability, the drafting service shall keep the capability in the item.",
   "drafting#r40: While an item is `in-batch`, when the person removes a requirement in the item, the drafting service shall not keep the requirement in the item.",
-  "drafting#r141: While an item holds a requirement of a requirement group and the requirement group has one requirement and the item holds a graph line for the requirement group, when the person removes the requirement, the drafting service shall not keep the graph line in the item.",
   "drafting#r163: While an item holds a requirement that has a given block, when the person removes the requirement, the drafting service shall not keep the given block in the item.",
+  "drafting#r171: While an item holds a requirement and the item holds a graph line for the requirement, when the person removes the requirement, the drafting service shall not keep the graph line in the item.",
 ]
 [operations."drafting.remove".parameters]
 requirement = { option = "--remove" }
@@ -1028,7 +1028,6 @@ requirements = [
   "batches#r235: While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.",
   "batches#r237: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.",
   "batches#r245: While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.",
-  "batches#r377: While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.",
   "batches#r393: While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.",
   "batches#r434: While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds no variable and keep a test invocation in the batch brief that holds the workspace of a task of the batch.",
   "batches#r436: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds the virtual environment.",
@@ -1056,6 +1055,7 @@ requirements = [
   "batches#r514: While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.",
   "batches#r515: While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.",
   "batches#r523: While an item is `ready` and a requirement group has a requirement of a capability, if the person opens a batch, then the batches service shall refuse the request and name the capability.",
+  "batches#r525: While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement and the operation.",
 ]
 
 [operations."batches.resume"]
@@ -1905,11 +1905,11 @@ item = { positional = 1 }
 command = "work line"
 cli-only = { options = ["--into", "--group", "--in"] }
 requirements = [
-  "drafting#r92: While the product exists, if the person dedicates a requirement group to a job that the product does not hold with an item, then the drafting service shall refuse the request and name the job.",
-  "drafting#r93: When the person dedicates a requirement group to a job with an item and a requirement, the drafting service shall keep the requirement in the item and name the requirement, the requirement group and the job.",
-  "drafting#r96: While this product does not conform to the product form, when the person dedicates a requirement group to a job with an item, the drafting service shall keep the item that holds the requirement group that serves the job and name this product.",
-  "drafting#r97: While this product holds a job and the job has an id, when the person dedicates a requirement group to the job with an item, the drafting service shall keep the item that holds the requirement group that serves the job.",
   "drafting#r159: When the person dedicates a requirement to a job with an item, the drafting service shall keep the item that holds the requirement that serves the job.",
+  "drafting#r165: While the product exists, if the person dedicates a requirement to a job that the product does not hold with an item, then the drafting service shall refuse the request and name the job.",
+  "drafting#r166: When the person dedicates a requirement to a job with an item, the drafting service shall keep the requirement in the item and name the requirement and the job.",
+  "drafting#r167: While this product does not conform to the product form, when the person dedicates a requirement to a job with an item, the drafting service shall keep the item that holds the requirement that serves the job and name this product.",
+  "drafting#r168: While this product holds a job and the job has an id, when the person dedicates a requirement to the job with an item, the drafting service shall keep the item that holds the requirement that serves the job.",
 ]
 [operations."drafting.dedicate".parameters]
 item = { positional = 1 }
@@ -2621,8 +2621,8 @@ operation = { option = "--operation", example = "batches.start" }
 [operations."drafting.join graph"]
 command = "work line"
 requirements = [
-  "drafting#r138: When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.",
-  "drafting#r140: If the person joins a requirement group that no capability has to an operation with an item that does not hold the requirement group, then the drafting service shall refuse the request and name the requirement group.",
+  "drafting#r169: When the person joins a requirement to an operation with an item, the drafting service shall keep the item that holds the requirement that joins the operation.",
+  "drafting#r170: If the person joins a requirement that no capability has to an operation with an item that does not hold the requirement, then the drafting service shall refuse the request and name the requirement.",
 ]
 [operations."drafting.join graph".parameters]
 item = { positional = 1 }
@@ -2661,7 +2661,6 @@ requirements = [
   "batches#r346: While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r347: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.",
   "batches#r367: While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.",
-  "batches#r375: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.",
   "batches#r378: While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change touches a feature, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r379: While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.",
   "batches#r427: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.",
@@ -2677,10 +2676,11 @@ requirements = [
   "batches#r508: While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore and a test reads the file and the test breaks, if a session finishes the task, then the batches service shall refuse the request, name the file and the `file outside the chore` reason and keep no test run of the task.",
   "batches#r509: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request, name the Python file and the `Python file exceeding the size limit` reason and keep no test run of the task.",
   "batches#r510: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch and the kept change touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule and a test reads the Python file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request, name the kept change, the `kept change citing no item` reason, the finding, the Python file and the `Python file adding a finding` reason and keep no test run of the task.",
-  "batches#r518: While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `group of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.",
   "batches#r519: While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and another item in the batch holds the requirement, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r520: While an item in a batch is `in-batch` and a task of the item is `running` and the workspace of the task holds a capability and a requirement of the capability violates `v_s3` and the item holds the requirement, if a session finishes the task, then the batches service shall refuse the request and name the requirement, `v_s3` and the `specification violating a rule` reason.",
   "batches#r521: While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.",
+  "batches#r524: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement` reason.",
+  "batches#r526: While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `requirement of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }

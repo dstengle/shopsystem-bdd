@@ -585,7 +585,6 @@ module: specification
 - **status** (attribute) → attribute context run.status. Whether a context run still runs its transaction or has ended.
 - **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, a requirement group of another item of the batch with no scenario, or the lines, model or vocabulary of the specification.
 - **unbound graph node** (noun) → value violation.cause unbound graph node. The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract.
-- **group of another item** (noun) → value violation.cause group of another item. The violation is one of `v_s3`: a requirement group that another item of the batch holds, and the item of the task does not, has no scenario in the workspace of the task.
 - **specification content** (noun) → value violation.cause specification content. The violation is neither an unbound graph node nor a group of another item: the lines, model or vocabulary of the specification break it.
 - **mode** (attribute) → attribute job.mode. Whether the goal run of a job and each slice run it starts is involved or delegated, delegated unless the person chooses involved.
 - **involved** (adjective) → value job.mode involved. A job whose goal run has each call that is the person's wait for them.
@@ -643,3 +642,4 @@ module: specification
 - **group tag** (noun) → object group tag. A tag `@g<n>` of a scenario, which names the requirement group the scenario is generated from.
 - **model attribute** (noun) → object model attribute. An attribute that an object of the domain model declares on an `attributes:` member line, with its type or its values. Plural: model attributes.
 - **model value** (noun) → object model value. One of the values that an `attributes:` member line of the domain model gives a model attribute, as `0.85.0` of the release of an upgrade step. Plural: model values.
+- **requirement of another item** (noun) → value violation.cause requirement of another item. The violation is one of `v_s3`: a requirement that another item of the batch holds, and the item of the task does not, has no scenario in the workspace of the task.

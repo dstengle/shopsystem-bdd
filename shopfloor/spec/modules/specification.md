@@ -136,7 +136,7 @@ object test
 
 object violation
   relations: has → violation detail (one)
-  attributes: cause: unbound graph node | group of another item | specification content
+  attributes: cause: unbound graph node | requirement of another item | specification content
 
 object route kind of text
   attributes: kind: scenario | check | judgement | monitor
