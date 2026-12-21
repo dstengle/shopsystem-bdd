@@ -13,16 +13,20 @@ What a channel says fills each place of its pages, checked on a page as a browse
 ```model
 service channels
   operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, no browser
+  operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, no accessibility checker
 
 object channel
   relations: has → page (many)
   relations: has → channel name (one)
+  relations: has → registry (one, optional)
 
 object channel name kind of text
 
 object page
   relations: has → place (many)
   relations: has → drawing (one, optional)
+  relations: has → finding (many)
+  relations: has → address (one)
 
 object place
   relations: has → surface (one)
@@ -48,4 +52,29 @@ object browser
   relations: has → browser package (one)
 
 object browser package
+
+object registry
+  relations: holds → standing rule (many)
+  relations: holds → waiver (many)
+  relations: has → rule pack (many)
+
+object standing rule
+  relations: from → remark | rule pack (one)
+
+object remark kind of text
+
+object rule pack
+  relations: holds → standing rule (many)
+
+object waiver
+  relations: has → standing rule (one)
+  relations: has → page (one)
+  relations: has → reason (one, optional)
+  relations: waives → finding (many)
+
+object finding
+  attributes: certainty: definite | uncertain
+  relations: has → standing rule (one)
+
+object accessibility checker
 ```
