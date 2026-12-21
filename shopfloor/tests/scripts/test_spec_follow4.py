@@ -93,21 +93,24 @@ def test_the_workers_are_bounded_by_the_cores_and_by_the_candidates():
     assert spec_follow4.workers(10 ** 6) <= os.cpu_count()
 
 
-def test_a_hint_without_the_terms_has_the_same_prefix_and_nearest_words(no_terms):
+@pytest.mark.usefixtures("no_terms")
+def test_a_hint_without_the_terms_has_the_same_prefix_and_nearest_words():
     hint = spec_language.hint(FIXTURE, "When a session writs a file, `work` shall print the file.", follow=False)
     assert hint["prefix"] == "When a session" and "writes" in hint["near"]
     assert hint["follow"] is None
 
 
-def test_the_readiness_bar_never_looks_for_the_terms_that_may_follow(no_terms):
+@pytest.mark.usefixtures("no_terms")
+def test_the_readiness_bar_never_looks_for_the_terms_that_may_follow():
     class Blocks(list):
-        universal = [("U1", MANY)]
+        universal = (("U1", MANY),)
     group = SimpleNamespace(requirements=[("r1", MANY)])
     reasons = readiness_bar._parses(FIXTURE, Blocks([SimpleNamespace(capability="thing", groups=[group])]))
     assert list(reasons) == ["thing#r1", "universal#U1"]
     assert "; parsed up to: When a session; nearest words: " in reasons["thing#r1"]
 
 
-def test_the_check_of_a_request_s_lines_never_looks_for_the_terms_that_may_follow(no_terms):
+@pytest.mark.usefixtures("no_terms")
+def test_the_check_of_a_request_s_lines_never_looks_for_the_terms_that_may_follow():
     with pytest.raises(request_lines.Refused, match="parsed up to: When a session\n  nearest words: "):
         request_lines.check(FIXTURE, [MANY])
