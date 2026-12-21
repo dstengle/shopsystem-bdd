@@ -50,6 +50,7 @@ class World:
         self.channel = CHANNEL
         self.page = PAGE
         self.named = {}     # what a scenario's names (p1, e1, c1) stand for
+        self.kind = None    # the kind the page was last checked with
         self.run = None
 
     def write(self, folder, name, text):
@@ -76,6 +77,7 @@ class World:
         return Node("document", "Notes", (Node("navigation", "", tuple(self.outside)), *place))
 
     def check(self, kind="filled"):
+        self.kind = kind
         self.write("surfaces", SURFACE, self.surface())
         self.write("channels", CHANNEL, self.channel_text())
         self.drawings.page = self.drawing()
