@@ -48,6 +48,8 @@ def cond(r, box):
         cn = spec_rgl_rel.whose_value(r.vocab, k.kind, T, ("PPos",), cn, ("%s_v_%s" % (T, spec_rgl.slug(c.args[2])),))
     if box.op == "only":
         det = ("DetPl",)
+    elif box.count == ("exactly", 1):     # as spec_steps4_counter's `upper` says it (i1807)
+        det = ("DetOne",)
     elif box.count[0] in BOUNDS and isinstance(box.count[1], int) and 1 <= box.count[1] <= 10:
         det = ("DetCount", (BOUNDS[box.count[0]],), ("Many%d" % box.count[1],))
     else:

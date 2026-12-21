@@ -142,8 +142,9 @@ def bring(r, box):
         r.brought += restrictor(r, c)
 
 
-def acts(r, box, pos):
-    """[(act number or None, Then tree)] of an `only`, a `count` or a negated restriction in a response."""
+def acts(r, box, pos, beside=()):
+    """[(act number or None, Then tree)] of an `only`, a `count` or a negated restriction in a response, `beside` the
+    items it is one of."""
     if box.op == "number" and pos:      # a printed number (b240): two Ks it counts
         spec_lf_number.bring(r, box)
         return []
@@ -157,7 +158,7 @@ def acts(r, box, pos):
         return spec_steps4_held.then(r, box)
     import spec_steps4_counter as counter  # here: it imports this module
     if box.op == "only" and pos:     # its counter-example (b273)
-        return counter.only(r, box)
+        return counter.only(r, box, beside)
     if box.op == "count" and pos:
         found = counter.upper(r, box)     # an upper bound's counter-example (b273)
         if found is not None:

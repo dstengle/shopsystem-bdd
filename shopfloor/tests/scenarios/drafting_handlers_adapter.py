@@ -174,7 +174,7 @@ def _held(world, item, kind, name):
 @local("ThenDoes")
 def kept(step):
     """the item i1 holds the operation table o1 (or the operation o1); the drafting service keeps it: `work` exited 0
-    and committed the item holding it; refuses this request: an error exit, the item not changed; names the operation
+    and committed the item holding it; keeps one operation table of the operation o2: the item holds one; refuses this request: an error exit, the item not changed; names the operation
     table o2: the output names its operation."""
     if not mine(step):
         return False
@@ -189,6 +189,10 @@ def kept(step):
         return None
     if step.term in ("conform", "conforms"):
         assert world.get("form") and world["form"] in _done(step), (world.get("form"), _item_text(step))
+        return None
+    one = re.search(r"\bone operation table of the operation (o\d+)", step.text)     # counted (i1807)
+    if one:
+        assert _done(step).count('[operations."%s"]' % world["operations"][one.group(1)]) == 1, _item_text(step)
         return None
     kind = "operation table" if "operation table" in step.text else "operation"
     name = re.search(r"\bthe %s (o\d+)" % kind, step.text).group(1)
