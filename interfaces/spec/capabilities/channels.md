@@ -8,7 +8,7 @@ module: channels
 specifies: service channels
 language: codified-2
 retired: []
-unbuilt: [r1, r2, r3, r4, r5, r6, r7, r8]
+unbuilt: [r2, r3, r4]
 ---
 
 # Channels
