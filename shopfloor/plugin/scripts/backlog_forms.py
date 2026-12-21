@@ -141,8 +141,9 @@ def add_given(root, name, capability, rid, text):
     block = next((b for b in blocks if b.capability == capability), None)
     at = next((i for i, g in enumerate(block.groups) if g.id == rid), None) if block else None
     if at is None:
-        raise Refused("work line: %s has no requirement %s in %s: a given block goes under one of the item's own "
-                      "requirements" % (label(item), rid, capability))
+        what = "group" if rid.startswith("g") else "requirement"     # a group id is refused as the group it names
+        raise Refused("work line: %s has no %s %s in %s: a given block goes under one of the item's own "
+                      "requirements, named by its id r<n>" % (label(item), what, rid, capability))
     if block.groups[at].given:
         raise Refused("work line: %s: the requirement %s of %s has a given block already" % (
             label(item), rid, capability))
