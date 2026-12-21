@@ -91,6 +91,7 @@ requirements = [
   "parsing#r56: If the person parses a requirement that uses `ordered` and a code that the value order of a term does not hold, then the language service shall refuse the request and name the code and a noun phrase whose indefinite article agrees with the word of the noun phrase.",
   "parsing#r57: If the person parses a requirement that uses `adjective-value`, a noun phrase and a term whose part of speech is `noun`, then the language service shall refuse the request and name a noun phrase that has the determiner of the noun phrase.",
   "parsing#r58: While a model object inherits a relation, when the person parses a requirement that uses `of-relation`, the model object and the relation, the language service shall return one logical form of the requirement and complete the request.",
+  "parsing#r59: When the person parses a requirement that uses `only` and `one` with the logical form, the language service shall return a logical form that uses `only` and return a count in the logical form.",
   "toolchain#r34: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the installation of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -355,6 +356,7 @@ requirements = [
   "scenarios#r93: While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that satisfies the precondition.",
   "scenarios#r94: While a requirement of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement.",
   "scenarios#r95: While a capability has a requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.",
+  "scenarios#r100: While a requirement of a capability uses `only` and `one`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example and keep a step that uses `one`.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }

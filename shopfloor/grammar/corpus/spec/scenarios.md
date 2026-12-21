@@ -1127,3 +1127,24 @@ shall [x2: agent the person (constant), x3: service the scenarios service (const
     not
       name(e4, subject: x3, object: x6)
 ```
+
+## r100
+From: i1807 r100.
+
+```reading
+While a requirement of a capability uses `only` and `one`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example and keep a step that uses `one`.
+shall [x3: thing `only` (constant), x4: thing `one` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario, x9: counter-example, x10: step]
+    of(x8, x1)
+    of(x9, x8)
+    keep(e2, subject: x7, object: x8)
+    use(subject: x10, object: x4)
+    keep(e3, subject: x7, object: x10)
+```

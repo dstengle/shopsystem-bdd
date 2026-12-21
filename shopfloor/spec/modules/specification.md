@@ -177,6 +177,7 @@ object logical form kind of text
   relations: holds → fan-out (many)
   relations: holds → replied reason (many)
   relations: holds → response request (many)
+  relations: holds → count (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)

@@ -745,7 +745,7 @@ exactly one
 - Since: b240
 - Form: one <noun>
 - Functions: `DetOne`
-- Cited by: consistency#r55
+- Cited by: consistency#r55, parsing#r59, scenarios#r100
 - Example and its reading:
 
 ```construct
@@ -902,7 +902,7 @@ nothing but these
 - Since: b240
 - Form: only <np>
 - Functions: `k_\w+_Only`
-- Cited by: consistency#r3, consistency#r15, consistency#r42, scenarios#r7, scenarios#r65
+- Cited by: consistency#r3, consistency#r15, consistency#r42, parsing#r59, scenarios#r7, scenarios#r65, scenarios#r100
 - Example and its reading:
 
 ```construct

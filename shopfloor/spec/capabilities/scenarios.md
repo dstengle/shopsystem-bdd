@@ -8,7 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2, g59, r59, r1, r3, r9, r10, r11, r12, r13, r17, r18, r19, r22, r23, r24, r25, r28, r29, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45, r46, r48, r47, r49, r50, r51, r58, r61, r60]
-unbuilt: []
+unbuilt: [r100]
 ---
 
 # Scenarios
@@ -313,4 +313,7 @@ While a test breaks and an earlier test output exists, if the person runs the sc
 
 ### [r99] Scenarios run with no breaking test give how many passed alone
 While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.
+
+### [r100] generation checks the only and the count of exactly 1 of a requirement that says only one K, in the scenario of its requirement
+While a requirement of a capability uses `only` and `one`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example and keep a step that uses `one`.
 

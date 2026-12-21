@@ -982,3 +982,19 @@ Feature: Scenarios
     Then the scenarios service returns the number of tests whose verdict is `passed`
     And the scenarios service keeps the test output t3
     And the scenarios service does not name the test output t3
+
+  @r100
+  Scenario: generation checks the only and the count of exactly 1 of a requirement that says only one K, in the scenario of its requirement
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `only`
+    And the requirement r1 uses `one`
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service keeps the scenario s1
+    And the requirement r1 has the scenario s1
+    And the scenario s1 has the counter-example c2
+    And the scenarios service keeps the step s2
+    And the step s2 uses `one`

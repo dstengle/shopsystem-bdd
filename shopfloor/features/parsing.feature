@@ -650,6 +650,18 @@ Feature: Parsing
     Then the language service returns one logical form of the requirement r2
     And the language service completes this request
 
+  @r59
+  Scenario: The logical form of a requirement that says only one K keeps the count of exactly 1 beside the only
+    Given the requirement `r1` holds "While an item holds an operation table of an operation, when the person exposes another operation table of the operation in the item, the drafting service shall keep only one operation table of the operation in the item."
+    And a requirement r1
+    And the requirement r1 uses `only`
+    And the requirement r1 uses `one`
+    When the person parses the requirement r1 with the logical form
+    Then the language service returns the logical form l1
+    And the logical form l1 uses `only`
+    And the language service returns the count c1
+    And the logical form l1 holds the count c1
+
   @r60
   Scenario: The logical form of a requirement that uses a term of an undelivered item its item depends on is returned for its item
     Given a prerequisite p1
