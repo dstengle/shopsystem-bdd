@@ -111,6 +111,20 @@ def test_a_root_given_first_is_the_folder_pytest_runs_in(tmp_path):
     assert "1 passed" in done.stdout, done.stdout
 
 
+def test_a_layout_file_out_of_its_form_is_refused_by_name(tmp_path):
+    """The scratch folder is the layout's: one that cannot be read refuses the run, no crash (decisions 0156, 0178)."""
+    (tmp_path / "test_probe.py").write_text("def test_here():\n    pass\n", encoding="utf-8")
+    for name in ("context.toml", "shop.toml"):
+        malformed = tmp_path / name
+        malformed.write_text("not toml [\n", encoding="utf-8")
+        done = _run(tmp_path, "-q", "-p", "no:cacheprovider", "test_probe.py")
+        assert done.returncode == 0, (name, done.stdout, done.stderr)
+        assert done.stderr.splitlines()[-1] == "outcome: refused", (name, done.stderr)
+        assert name in done.stderr and "Traceback" not in done.stderr, (name, done.stderr)
+        assert done.stdout == "", (name, done.stdout)
+        malformed.unlink()
+
+
 def test_a_root_that_names_no_folder_is_broken(tmp_path):
     done = _run(tmp_path, "--root", str(tmp_path / "none"), "-q")
     assert done.returncode == 1, (done.stdout, done.stderr)

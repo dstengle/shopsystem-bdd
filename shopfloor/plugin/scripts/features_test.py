@@ -19,6 +19,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import adapter_cli_respond
 import features_breaks
 from adapter_cli_respond import say
 from batch_git import scripts_env
@@ -90,7 +91,7 @@ def answer(said, found, path, none_collected=False):
 
 def run(args):
     """Run pytest with the plugin's pytest plugins and the given arguments, print its answer, say its outcome, and give
-    the exit: 1 only when pytest broke."""
+    the exit: 1 only when pytest broke. A context whose layout cannot be read is refused, its file named."""
     folder = None
     if args[:1] == ["--root"] or args[:1] and args[0].startswith("--root="):
         folder = args[1] if args[0] == "--root" and len(args) > 1 else args[0].partition("=")[2]
@@ -99,7 +100,12 @@ def run(args):
             sys.stderr.write("features test: --root names no folder: %s\n" % (folder or "(none)"))
             say("broken")
             return 1
-    path = kept(folder)
+    try:
+        path = kept(folder)
+    except Refused as why:     # a layout or shop file out of its form: pytest is not run
+        sys.stderr.write(adapter_cli_respond.said("features", str(why)))
+        say("refused")
+        return 0
     code, found = pytest_run(args, folder, path)
     said = outcome(code)
     print(answer(said, found, path, code == 5), flush=True)
