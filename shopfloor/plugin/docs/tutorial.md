@@ -1610,7 +1610,7 @@ module: file-system
 - **read** (verb, action) → operation file-system.read. Forms: reads, read. Frame: <actor> reads <file>.
 ```
 
-The realisation lines, one group for each operation of the port and one for each outcome of the file system's that the
+The realisation lines, one for each operation of the port and one for each outcome of the file system's that the
 file store handles, at `adapters/file-store/spec/capabilities/file-store.md`:
 
 <!-- tutorial: file adapters/file-store/spec/capabilities/file-store.md -->

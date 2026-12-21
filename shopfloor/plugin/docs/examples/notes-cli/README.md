@@ -632,7 +632,7 @@ requirements = [
 
 The realisation lines, [`spec/capabilities/file-store.md`](adapters/file-store/spec/capabilities/file-store.md),
 say how each port line is met with the file system's operations, in the port's words and the file system's together:
-one group for each operation of the port (storing a note, the note storage service reads a file and writes the file;
+one line for each operation of the port (storing a note, the note storage service reads a file and writes the file;
 fetching the notes, it reads a file) and one for each outcome of the file system's the file store handles (a file
 written keeps every note, a file read returns every note, a read the file system refuses returns no note). The
 [tutorial](../../tutorial.md#13-the-file-stores-adapter-spec) shows each file whole.

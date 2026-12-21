@@ -172,9 +172,9 @@ A few things to know about the product file:
 > of them.
 
 **What changes:** nothing; Claude only looked. The warnings aren't errors: they say what is still to do, and they all
-go once each job has the groups of requirements that do it.
+go once each job has the requirements that do it.
 
-### Each group to the job it does
+### Each requirement to the job it does
 
 **You type:**
 
@@ -183,10 +183,10 @@ go once each job has the groups of requirements that do it.
 **Claude replies:**
 
 > I've made one item of it, b1 "The notes serve the writer's jobs". Adding a note and refusing one without a title
-> both do `keep-notes`, listing does `find-notes`, removing does `clear-notes`. Your new rule is a fifth group, which
-> does `clear-notes` too.
+> both do `keep-notes`, listing does `find-notes`, removing does `clear-notes`. Your new rule is a fifth requirement,
+> which does `clear-notes` too.
 
-**What changes:** the item, `.shop/backlog/b1.md`. It holds the job of each group (g1 to g5) and the new line, r5:
+**What changes:** the item, `.shop/backlog/b1.md`. It holds the job of each requirement (r1 to r5) and the new line, r5:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```requirement
@@ -194,7 +194,7 @@ If the person removes a note whose status is `removed`, then the notes service s
 ```
 
 A job the product doesn't hold is refused, so a typo in a job's id can't slip through. Adding behaviour isn't
-required: an item that only says which job each group does, with no new line, is ready to build too.
+required: an item that only says which job each requirement does, with no new line, is ready to build too.
 
 ### The trace, before anything is built
 
@@ -208,12 +208,12 @@ required: an item that only says which job each group does, with no new line, is
 > can't be removed again (r5, the new one). Two come with `keep-notes`, which it needs: adding a note keeps it under
 > its tag (r1), and a note without a title is refused (r2). With b1 applied, the check has no warnings left.
 
-**What changes:** nothing yet. The jobs of the groups are on the item and not in `spec/`, so until b1 is built nothing
+**What changes:** nothing yet. The jobs of the requirements are on the item and not in `spec/`, so until b1 is built nothing
 in the spec itself serves the job. Claude reads the trace and runs the check on a copy with the item applied. Ten
 warnings went down to none: every job is served, every actor's job is triggered by a line, and the capability does a
 job.
 
-A job's **trace** holds the lines of the groups that serve it, then those of each job it needs, each with why it's
+A job's **trace** holds the lines of the requirements that serve it, then those of each job it needs, each with why it's
 there.
 
 ### The outcome: each job traced to its requirements
@@ -225,18 +225,18 @@ there.
 
 **You do:** read the pull request and merge it, as for any other item.
 
-**What changes:** the capability file, in the pull request. The batch writes each group's job as its `serves:` line,
-and r5 in a group of its own, with its scenario in `features/notes.feature`:
+**What changes:** the capability file, in the pull request. The batch writes each requirement's job as its `serves:`
+line, and r5 under a heading of its own, with its scenario in `features/notes.feature`:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
-### [g4] Removing a note sets its status to removed
+### [r4] Removing a note sets its status to removed
+When the person removes a note, the notes service shall set the status of the note to `removed`.
 serves: clear-notes
-- [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
 
-### [g5] A removed note is not removed again
+### [r5] A removed note is not removed again
+If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 serves: clear-notes
-- [r5] If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
 ```
 
 Once it's merged, the answers come from the spec as it stands:
@@ -251,7 +251,7 @@ Once it's merged, the answers come from the spec as it stands:
 > which it needs.
 
 The trace is never written down: it is derived from the `serves:` lines and the jobs' needs each time, so it can't
-drift from the spec. When a line changes or a group's job does, the next trace says so.
+drift from the spec. When a line changes or a requirement's job does, the next trace says so.
 [Concepts](concepts.md#product-job-and-trace) has the product's words, and
 [the commands](reference/commands.md#shop-spec-product) every option Claude has.
 
