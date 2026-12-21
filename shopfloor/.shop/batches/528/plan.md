@@ -14,11 +14,11 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1578 | pending | shopfloor/batch-528-i1578 |
-| t2 | i1803 | pending | shopfloor/batch-528-i1803 |
-| t3 | i1766 | pending | shopfloor/batch-528-i1766 |
-| t4 | i1462 | pending | shopfloor/batch-528-i1462 |
-| t5 | i1800 | pending | shopfloor/batch-528-i1800 |
+| t1 | i1578 | running | shopfloor/batch-528-i1578 |
+| t2 | i1803 | running | shopfloor/batch-528-i1803 |
+| t3 | i1766 | running | shopfloor/batch-528-i1766 |
+| t4 | i1462 | running | shopfloor/batch-528-i1462 |
+| t5 | i1800 | running | shopfloor/batch-528-i1800 |
 
 ## Plan
 
