@@ -81,19 +81,28 @@ def generate(tree, path):
     return done.stdout or None
 
 
+def written(tree, paths):
+    """{path: its feature, or None when the generator writes none} of each capability file of `paths`, by one run of the
+    tree's own generator; {} when the tree holds none, GenerateError when the run does not hold (b893)."""
+    program = _program(tree)
+    if program is None or not paths:
+        return {}
+    with tempfile.TemporaryDirectory() as out:
+        done = _run(program, "--dir", out, "generate", "--root", str(tree), *[Path(p).stem for p in paths])
+        if not outcome_read.holds(done):
+            raise features_generate.GenerateError(outcome_read.why(done) + "".join(
+                "\n" + line for line in done.stderr.splitlines()[-5:]))
+        return {p: _read(Path(out) / ("%s.feature" % Path(p).stem)) for p in paths}
+
+
 def generate_all(tree, paths):
     """{path: its feature, or None when the generator refuses it or writes none} of each capability file of `paths`:
     one run of the tree's own generator for them all, each by itself when that run fails (b749: times out or cannot
     start among them)."""
-    program = _program(tree)
-    if program is not None and paths:
-        with tempfile.TemporaryDirectory() as out:
-            try:
-                done = _run(program, "--dir", out, "generate", "--root", str(tree), *[Path(p).stem for p in paths])
-            except features_generate.GenerateError:
-                done = None
-            if done is not None and outcome_read.holds(done):
-                return {p: _read(Path(out) / ("%s.feature" % Path(p).stem)) for p in paths}
+    with contextlib.suppress(features_generate.GenerateError):
+        found = written(tree, paths)
+        if found:
+            return found
     found = {}
     for path in paths:
         try:

@@ -27,6 +27,7 @@ import batch_audit
 import batch_changelog
 import batch_command
 import batch_corrections
+import batch_features
 import batch_finish
 import batch_fix
 import batch_git
@@ -237,10 +238,10 @@ def reached_pass(root, batch, task, tree, since, head, ids, said):
 
 
 def done(root, name, tid):
-    """The task `done` (D16's `done`): checked and tested outside the lock, then, under it, committed if the task is
-    still running at the head that was tested. A refusal is kept as a refused finish of the task, a finish done
-    forgets them (batch_refusals, r291, r292)."""
-    with batch_refusals.finishing(root, "%s-%s" % (batch_plan.find(root, name).name, tid)):
+    """The task `done` (D16's `done`): the features its own generator rewrites kept (r530), checked and tested outside
+    the lock, then, under it, committed if still running at the head tested; a refusal kept (batch_refusals, r291)."""
+    key = "%s-%s" % (batch_plan.find(root, name).name, tid)
+    with batch_refusals.finishing(root, key), batch_features.finishing(root, name, tid):
         return _done(root, name, tid)
 
 
