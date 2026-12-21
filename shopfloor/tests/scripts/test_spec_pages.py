@@ -222,9 +222,26 @@ def test_the_mentions_of_a_text(shop):
     assert said("kitchen#r2 -> kitchen#r3") == [("kitchen#r2", "kitchen#r2"), ("kitchen#r3", "kitchen#r3")]
 
 
+def test_a_number_a_later_note_renumbers_again_is_no_link_and_no_link_back(shop):
+    item = layout.located(shop).backlog / "b3.md"
+
+    def named(notes):
+        item.write_text(item.read_text().replace("Noted early.", notes))
+        links = [link["for"] for link in spec_page_html.opened(shop, "b3").links]
+        back = [name for name in ("kitchen#r2", "kitchen#r3", "kitchen#r4")
+                if "b3" in [a.name for a in spec_page_html.opened(shop, name).back]]
+        item.write_text(item.read_text().replace(notes, "Noted early."))
+        return [name for name in links if name.startswith("kitchen")], back
+    first, again = "renumbered by a: kitchen#r2 -> kitchen#r3", "renumbered by a: kitchen#r3 -> kitchen#r4"
+    for between in ("\n", "\n\n", "\nReturned once.\n"):
+        assert named(first + between + again) == (["kitchen#r4"], ["kitchen#r4"])
+    assert named(again + "\n" + first) == (["kitchen#r4", "kitchen#r3"], ["kitchen#r3", "kitchen#r4"])   # none later
+    assert named("Beside kitchen#r3.\n" + again) == (["kitchen#r3", "kitchen#r4"], ["kitchen#r3", "kitchen#r4"])
+
+
 def test_the_markdown_the_files_use_is_rendered():
     class Nothing:
-        def mentions(self, text, alone=False):
+        def mentions(self, text, alone=False, later=""):
             return []
     write = spec_page_html.Writer(Nothing(), None).blocks
     assert write(["| a | b |", "|---|---|", "| 1 \\| 2 | `x` |"]) == (

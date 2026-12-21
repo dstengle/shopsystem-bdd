@@ -1,0 +1,1 @@
+- On the shop's pages, a number that an item renumbered more than once no longer has is no link on the item's page and gives no link back on the page of the requirement that has the number now.

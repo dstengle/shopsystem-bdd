@@ -48,7 +48,9 @@ def blocks(writer, body, holds):
     notes = entries(body[start + 1:end])
     writer.page.told["notes"] = [{"text": "\n".join(lines)} for lines in notes]
     shown = [writer.blocks(body[:start + 1], {k: v for k, v in holds.items() if k < start})]
-    shown += ['<p class="note">%s</p>' % writer.inline(lines[0]) if H.starts(lines, 0) is None else
-              '<div class="note">\n%s\n</div>' % writer.blocks(lines) for lines in notes]
+    for n, lines in enumerate(notes):
+        writer.later = "\n".join(line for note in notes[n + 1:] for line in note)     # what makes a number of it old
+        shown.append('<p class="note">%s</p>' % writer.inline(lines[0]) if H.starts(lines, 0) is None else
+                     '<div class="note">\n%s\n</div>' % writer.blocks(lines))
     shown.append(writer.blocks(body[end:], {k - end: v for k, v in holds.items() if k >= end}))
     return "\n".join(part for part in shown if part)
