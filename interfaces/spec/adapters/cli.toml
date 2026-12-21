@@ -42,6 +42,12 @@ requirements = [
   "channels#r6: If the person checks a page with an address whose reachability is `not reachable`, then the channels service shall refuse the request and name the address.",
   "channels#r7: While no browser exists, if the person checks a page, then the channels service shall refuse the request, name a browser and name the browser package of the browser.",
   "channels#r8: If the person checks a page with a channel that does not exist, then the channels service shall refuse the request and name the channel.",
+  "channels#r9: While a page has a place and the surface of the place has no surface state whose kind is `filled`, if the person checks the page with the kind `filled`, then the channels service shall fail the check, name the kind and name the place.",
+  "channels#r10: While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `filled` is `not applicable`, if the person checks the page with the kind `filled`, then the channels service shall fail the check, name the kind and name the place.",
+  "channels#r11: While a page has a place and the surface of the place has no surface state whose kind is `empty`, if the person checks the page with the kind `empty`, then the channels service shall fail the check, name the kind and name the place.",
+  "channels#r12: While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `empty` is `not applicable`, if the person checks the page with the kind `empty`, then the channels service shall fail the check, name the kind and name the place.",
+  "channels#r13: While a page has a place and the surface of the place has no surface state whose kind is `refused`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.",
+  "channels#r14: While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `refused` is `not applicable`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.",
 ]
 [operations."channels.check".parameters]
 page = { option = "--page", example = "page-1" }

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """channels: the CLI adapter of the channels service (spec/adapters/cli.toml). `channels check --channel <name> --page
 <name> --address <url> --kind <kind>` has the page served at the address drawn by a browser and checks the drawing
-against what the surface in each of its places shows and offers in its states of the kind. It exits 0 when the page
-passes, 1 with each fault on stdout when it fails, and 2 with why on stderr when it is not checked."""
+against what the surface in each of its places shows and offers in its states of the kind; a surface with none that
+applies is a fault. It exits 0 when the page passes, 1 with each fault on stdout when it fails, and 2 with why on stderr
+when it is not checked."""
 import argparse
 import sys
 from pathlib import Path

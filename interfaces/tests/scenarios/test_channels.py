@@ -60,7 +60,8 @@ def place_has_surface(world, p, s):
 
 @given(parsers.re(r"a surface state (?P<s>s\d+)"))
 def a_surface_state(world, s):
-    world.named[s] = world.states[0]
+    named = [state for state in world.named.values() if isinstance(state, dict) and "kind" in state]
+    world.named[s] = world.states[len(named)]     # each name another state
 
 
 @given(parsers.re(r"the surface (?P<s>s\d+) has the surface state (?P<t>s\d+)"))
@@ -70,7 +71,22 @@ def surface_has_state(world, s, t):
 
 @given(parsers.re(r"the kind of the surface state (?P<s>s\d+) is `(?P<kind>\w+)`"))
 def kind_of_state(world, s, kind):
-    assert world.named[s]["kind"] == kind
+    """The state is the surface's only one of the kind: one that was of it takes the kind this one had."""
+    had = world.named[s]["kind"]
+    for state in world.states:
+        if state["kind"] == kind:
+            state["kind"] = had
+    world.named[s]["kind"] = kind
+
+
+@given(parsers.re(r"the applicability of the surface state (?P<s>s\d+) is `not applicable`"))
+def state_does_not_apply(world, s):
+    world.named[s].update(applies=False, reason="The person always keeps a note.")
+
+
+@given(parsers.re(r"no surface state of the surface (?P<s>s\d+) whose kind is `(?P<kind>\w+)` exists"))
+def no_state_of_the_kind(world, s, kind):
+    world.states = [state for state in world.states if state["kind"] != kind]
 
 
 @given(parsers.re(r"an element (?P<e>e\d+)"))
@@ -140,6 +156,11 @@ def refuses(world):
 @then(parsers.re(r"the channels service names the (?P<kind>element|place) (?P<n>[ep]\d+)"))
 def names_in_a_fault(world, kind, n):
     assert "the %s `%s`" % (kind, world.named[n]) in world.faults()[0]
+
+
+@then("the channels service names the kind")
+def names_the_kind(world):
+    assert "the kind `%s`" % world.kind in world.faults()[0]
 
 
 @then(parsers.re(r"the channels service names the (?P<kind>page|address|channel) (?P<n>[pac]\d+)"))
