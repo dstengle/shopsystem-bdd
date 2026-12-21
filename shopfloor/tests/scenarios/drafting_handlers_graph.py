@@ -1,10 +1,10 @@
-"""drafting's requirement group joined to an operation's graph (r138, i1260): in readiness_world's codified spec, the
-requirement group r1 work-queue's live `g1` and the operation o1 `queue.start`; `work line <item> --graph
-work-queue#r1 queue.start` run on the item, written at the When with no lines; and the Thens read the item as
-committed: its block of work-queue holding the pair under its `graph:` line. Of r140 (i1263), the requirement group
-r1 `work-queue#r9`, which neither work-queue nor the item holds, the same command refused: the Thens of the refusal
-(an error exit, no usage error, the item as it was, nothing committed) and the group it names. Each a `local`
-handler that takes a step of r138's or r140's scenario (`mine`) and returns False on any other."""
+"""drafting's requirement joined to an operation's graph (r169, i1260, i1779): in readiness_world's codified spec, the
+requirement r1 work-queue's live `r1` and the operation o1 `queue.start`; `work line <item> --graph work-queue#r1
+queue.start` run on the item, written at the When with no lines; and the Thens read the item as committed: its block
+of work-queue holding the pair under its `graph:` line. Of r170 (i1263), the requirement r1 `work-queue#r9`, which
+neither work-queue nor the item holds, the same command refused: the Thens of the refusal (an error exit, no usage
+error, the item as it was, nothing committed) and the requirement it names. Each a `local` handler that takes a step
+of r169's or r170's scenario (`mine`) and returns False on any other."""
 import re
 import sys
 
@@ -12,9 +12,9 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 R = sys.modules["shop_readiness_world"]
 local = W.local
-GROUP, OPERATION = "r1", "queue.start"
-ABSENT = "r9"      # a requirement neither the capability nor the item holds (r140)
-PAIR = "graph: [%s %s]" % (GROUP, OPERATION)
+HELD, OPERATION = "r1", "queue.start"
+ABSENT = "r9"      # a requirement neither the capability nor the item holds (r170)
+PAIR = "graph: [%s %s]" % (HELD, OPERATION)
 
 
 def _tags(step):
@@ -23,20 +23,20 @@ def _tags(step):
 
 
 def mine(step):
-    """True when the step is of drafting's scenario of r138 or r140."""
-    return bool({"r138", "r140"} & _tags(step))
+    """True when the step is of drafting's scenario of r169 or r170."""
+    return bool({"r169", "r170"} & _tags(step))
 
 
 def refused(step):
-    """True when the step is of drafting's scenario of r140."""
-    return "r140" in _tags(step)
+    """True when the step is of drafting's scenario of r170."""
+    return "r170" in _tags(step)
 
 
 @local("GivenK")
 @local("GivenDoesNot")
 @local("GivenDoes")
 def given_named(step):
-    """a requirement group, an operation, an item, and of r140 that no capability nor the item holds the group: what
+    """a requirement, an operation, an item, and of r170 that no capability nor the item holds the requirement: what
     the When writes."""
     return None if mine(step) else False
 
@@ -44,22 +44,22 @@ def given_named(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def join(step):
-    """`work line <item> --graph work-queue#r1 queue.start` (of r140 `work-queue#r9`; the request re-keyed by the
+    """`work line <item> --graph work-queue#r1 queue.start` (of r170 `work-queue#r9`; the request re-keyed by the
     CLI contract)."""
     if not mine(step):
         return False
     item = step.context["joined"] = re.search(r"\bthe item (i\d+)", " ".join(W.scenario_texts(step))).group(1)
     R.codify(step)
     step.context["before"] = B.write_item(step, item, status="shaped").read_text()
-    group = ABSENT if refused(step) else GROUP
-    B.run_work(step, "line", B.ident(item), "--graph", "%s#%s" % (R.CAPABILITY, group), OPERATION, **R.NO_INPUT)
+    rid = ABSENT if refused(step) else HELD
+    B.run_work(step, "line", B.ident(item), "--graph", "%s#%s" % (R.CAPABILITY, rid), OPERATION, **R.NO_INPUT)
     return None
 
 
 @local("ThenDoes")
 def kept(step):
-    """the requirement group r1 joins the operation o1, the item i1 holds the requirement group r1, the drafting
-    service keeps the item i1: the item's block of work-queue, as committed, says the pair."""
+    """the requirement r1 joins the operation o1, the item i1 holds the requirement r1, the drafting service keeps the
+    item i1: the item's block of work-queue, as committed, says the pair."""
     if not mine(step):
         return False
     if refused(step):
@@ -75,8 +75,8 @@ def kept(step):
 
 
 def _refused(step):
-    """r140: refuses this request (an error exit, no usage error, the item as it was, nothing committed); names the
-    requirement group r1, `work-queue#r9`, in what `work` printed."""
+    """r170: refuses this request (an error exit, no usage error, the item as it was, nothing committed); names the
+    requirement r1, `requirement work-queue#r9`, in what `work` printed."""
     done = step.context["result"]
     if step.term in ("refuses", "refuse"):
         rel = step.context["items"][step.context["joined"]]
@@ -84,8 +84,8 @@ def _refused(step):
         assert (step.repo / rel).read_text() == step.context["before"], step.text
         assert W.git(step.repo, "rev-parse", "HEAD").strip() == step.context["head"], step.text
         return None
-    if step.term in ("names", "name") and "requirement group" in step.text:
+    if step.term in ("names", "name") and "requirement" in step.text:
         said = done.stdout + done.stderr
-        assert "%s#%s" % (R.CAPABILITY, ABSENT) in said, (step.text, said)
+        assert "no requirement %s#%s" % (R.CAPABILITY, ABSENT) in said, (step.text, said)
         return None
     return False

@@ -46,8 +46,8 @@ every requirement that does the job.
   file.
 - **Written by:** `shop spec product`, `shop spec actor`, `shop spec job`, `shop spec subdomain`, `shop spec context`,
   `shop spec assign`, `shop spec reassign` and `shop spec plays` the product file, one commit each, and `shop spec unassign` and
-  `shop spec drop` take a declaration back; `shop work line <b> --serves <cap>#g<n> <job>` a group's job, on an item,
-  which a batch applies as the group's `serves:` line. The trace is never written: `shop spec trace <job>` derives it.
+  `shop spec drop` take a declaration back; `shop work line <b> --serves <cap>#r<n> <job>` a requirement's job, on an item,
+  which a batch applies as the requirement's `serves:` line. The trace is never written: `shop spec trace <job>` derives it.
 
 A **job** has an id, its actors and a job statement of one form, `When <situation>, <actor> wants <motivation>, so
 they can <outcome>.`, and may need other jobs first. A **subdomain** is a part of the product's domain (`core`,

@@ -1,15 +1,14 @@
-"""`work batch done`'s refusals of a task's kept changes by what they write in the specification (batches r379, r375):
-a kept change that touches a feature (batch_commits' `touching_feature`, b889) and one that joins a requirement group
-to an operation (`joining`, i1362), each naming the kept change and its reason. A capability's `graph:` lines, like
-its features, are written only by the specification service's apply of an item, from the graph pair the item's
-groups hold: a pair written by hand into a capability is lost the next time the item's groups are laid. The task's
-own apply commits, at opening and at an amend (`<batch>: the requirement lines of ...`), are its apply's."""
+"""`work batch done`'s refusals of a task's kept changes by what they write in the specification (batches r379, r524):
+a kept change that touches a feature (batch_commits' `touching_feature`, b889) and one that joins a requirement to an
+operation (`joining`, i1362), each naming the kept change and its reason. A capability's `graph:` lines, like its
+features, are written only by the specification service's apply of an item, from the graph pairs of the item's block:
+a pair written by hand into a capability is lost the next time the item is laid. The task's own apply commits, at opening and at an amend (`<batch>: the requirement lines of ...`), are its apply's."""
 from batch_commits import touching_feature
 from batch_git import git
 from plumbing import layout
 from plumbing.shop_files import Refused
 
-TOUCHING, JOINING = "kept change touching a feature", "kept change joining a requirement group"     # r379, r375
+TOUCHING, JOINING = "kept change touching a feature", "kept change joining a requirement"     # r379, r524
 
 
 def joining(root, since, branch, batch):
@@ -32,7 +31,7 @@ def joining(root, since, branch, batch):
 
 def refuse(root, since, branch, batch, said):
     """Refused, `said` the command and the task's label, when a kept change on `branch` after `since` touches a
-    feature or joins a requirement group, naming the first such and the reason."""
+    feature or joins a requirement, naming the first such and the reason."""
     touching = touching_feature(root, since, branch, batch)
     if touching:
         raise Refused("%s: %s: a kept change on %s touches a feature, which only the specification service's apply "
@@ -41,8 +40,8 @@ def refuse(root, since, branch, batch, said):
                       reason=TOUCHING, names=["kept change:%s" % touching[0].split()[0]])
     joined = joining(root, since, branch, batch)
     if joined:
-        raise Refused("%s: %s: a kept change on %s writes a `graph:` line under a requirement group of a capability, "
-                      "which only the specification service's apply writes from the item's groups; write the graph "
+        raise Refused("%s: %s: a kept change on %s writes a `graph:` line under a requirement of a capability, which "
+                      "only the specification service's apply writes from the item's graph pairs; write the graph "
                       "pair on the item with shop work line --graph: %s" % (
                           said, JOINING, branch, "; ".join(joined)),
                       reason=JOINING, names=["kept change:%s" % joined[0].split()[0]])
