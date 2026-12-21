@@ -112,6 +112,15 @@ allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Ba
                  "Bash(sed -n:*)", "Bash(head:*)"]
 role = "fixer"
 
+# batches.run: the settler of an open question on a task (i1815), which corrects and amends the task's item through
+# `shop work` alone: no Edit and no Write, so that it writes no file of the specification nor of the workspace by hand
+[nodes."settlers.settle"]
+agent = "question-settler"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)", "Bash(sed -n:*)",
+                 "Bash(head:*)"]
+role = "settler"
+
 # context.run: the agents of a transaction's run (context_ports), each run headless in the context folder; a designer
 # keeps its design call as a design-decision, a shaper writes, shapes and readies the items that serve the transaction
 # (the run then writes each serving it)

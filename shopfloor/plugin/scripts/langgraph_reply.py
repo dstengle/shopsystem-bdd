@@ -13,15 +13,20 @@ EVENTS = ["--output-format", "stream-json", "--verbose"]     # every event a lin
 STRUCTURED = "StructuredOutput"     # the tool the schema is held by: an agent whose tools leave it out is held to none
 OUTCOMES = {"implementers.build": ["done", "refused"], "implementers.repair": ["done", "refused"],
             "implementers.correct": ["done", "refused"]}
+TEXT = {"type": "string"}
+PARTS = {"settlers.settle": {     # what an operation's reply holds in place of a reason of any text and a question
+    "reason": {"type": "string", "enum": ["prior change", "answer for the person to give"]},
+    "answer": TEXT, "prior_change": TEXT}}
 ANY_OUTCOME = ["done", "refused", "failed"]     # of an operation with no template, as langgraph_nodes' `prompt` asks
 UNSTRUCTURED = "no structured_output in the final result"
 
 
 def schema_of(operation):
-    """The reply schema of `operation`: an outcome its prompt offers, a reason and a question, and nothing else."""
+    """The reply schema of `operation`: an outcome its prompt offers, a reason and a question, or the parts the
+    operation has of its own (`PARTS`: a settler's reason, answer and prior change, i1815), and nothing else."""
     return {"type": "object", "required": ["outcome"], "additionalProperties": False,
             "properties": {"outcome": {"type": "string", "enum": OUTCOMES.get(operation, ANY_OUTCOME)},
-                           "reason": {"type": "string"}, "question": {"type": "string"}}}
+                           **PARTS.get(operation, {"reason": TEXT, "question": TEXT})}}
 
 
 def held_to(operation):

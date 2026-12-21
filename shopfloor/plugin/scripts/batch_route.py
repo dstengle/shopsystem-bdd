@@ -7,15 +7,18 @@ node (r333). A node run whose outcome (and refusal reason) no transition leaving
 graph node, the outcome, each reason the node run replied (`replied reason:<reason>`) and the `graph node outcome no
 graph transition takes` reason (r338, r355), so the run's refusal carries the node's own; one that replied a reason
 and that the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with
-no next request` reason (r349). The batch is read, never written: the one thing routing keeps is each correction
-it requests, as under way, beside the batch brief (r404, batch_corrections), and, at the run's entry, the driving run that
-holds the batch (r414, r415, batch_driving); a batch that another run holds ends the run refused there (r413).
+no next request` reason (r349). The batch is read, never written: routing keeps each correction
+it requests, as under way, beside the batch brief (r404, batch_corrections), at the run's entry the driving run that
+holds the batch (r414, r415, batch_driving), and a settled open question on its item with its answer (r544,
+batch_route_settle); a batch that another run holds ends the run refused there (r413).
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
 (`{report, question}`), whose question refuses its request with the `open question` reason; an agent's reply
-(`{outcome, reason}`), whose reason is the node run's own, as of its failed outcome (r355); or plain text, the
-question an open question asks. A node run of a correction (`--finding`) is about the item the review finding cites.
+(`{outcome, reason}`), whose reason is the node run's own, as of its failed outcome (r355), a settler's naming its
+answer or the prior change beside it (`answer:<text>`, `prior change:<text>`); or plain text, the question an open
+question asks. A node run of a settler is about the question `--open-question` gives, one of a correction (`--finding`)
+about the item the review finding cites.
 `--lines` lists every routing decision with its line, node, outcome, reason and the operation it reaches, so a
 compile names a line with no decision or a decision with no line."""
 import json
@@ -29,13 +32,15 @@ import batch_route_conclude  # noqa: F401  registers the refused concludes' and 
 import batch_route_failures  # noqa: F401  registers the kept test failures' decisions (r534, r535, reviews r40-r42)
 import batch_route_resume  # noqa: F401  registers the resumed batch's running tasks' decisions (r370, r396-r398)
 import batch_route_review  # noqa: F401  registers the submit, brief, review, conclude and correct lines' decisions
+import batch_route_settle  # noqa: F401  registers the open question lines' decisions (r536-r544, r548-r551)
 import domain_model
 from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
 
 UNTAKEN = "graph node outcome no graph transition takes"
 NOWHERE = "graph node refused with no next request"
-TASKED = ("implementers.build", "implementers.repair", "batches.finish")
+TASKED = ("implementers.build", "implementers.repair", "settlers.settle", "batches.finish")
+SETTLED = {"answer": "answer", "prior_change": "prior change"}     # a settler's reply: what each part of it names
 ENTRY = "batches.run"
 FOUND = ("implementers.correct",)       # a node run about a review finding, whose item it cites
 
@@ -50,6 +55,7 @@ def add_parser(cmds):
     s.add_argument("--task", help="the task the node run was about, as t<k>")
     s.add_argument("--item", help="the item the node run was about")
     s.add_argument("--finding", help="the review finding the node run was about, as f<m>")
+    s.add_argument("--open-question", help="the open question the node run of a settler was about")
     s.add_argument("--lines", action="store_true", help="list every routing decision with its requirement id")
 
 
@@ -70,10 +76,11 @@ def reply(path):
         return [], [], text
     if str(found.get("question") or "").strip():
         return ["open question"], ["question:%s" % found["question"].strip()], text
+    given = ["%s:%s" % (name, str(found[k]).strip()) for k, name in SETTLED.items() if str(found.get(k) or "").strip()]
     errors = [e for e in found.get("errors") or [] if isinstance(e, dict)]
     if not errors and str(found.get("reason") or "").strip():     # an agent's reply, its own reason (r355)
-        return [str(found["reason"]).strip()], [], text
-    return [str(e.get("reason")) for e in errors], [str(n) for e in errors for n in e.get("names") or []], text
+        return [str(found["reason"]).strip()], given, text
+    return [str(e.get("reason")) for e in errors], given + [str(n) for e in errors for n in e.get("names") or []], text
 
 
 def taken(node, outcome, reasons):
@@ -113,7 +120,7 @@ def _run(root, batch, node, args, reasons, names, text):
         raise Refused("work batch route: a node run of %s names its task (--task)" % node, reason="task not named",
                       names=["graph node:%s" % node])
     return batch_route_build.Run(root, batch, task, _cited(root, batch, node, args), args.finding, reasons, names,
-                                 text, args.reply)
+                                 text, args.reply, asked=args.open_question)
 
 
 def _cited(root, batch, node, args):

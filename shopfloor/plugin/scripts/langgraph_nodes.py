@@ -247,7 +247,8 @@ def prompt(node, request, because):
     the slice rule (`prompt_slices`, r29)."""
     work = PROGRAMS.get("work")
     shop = "python3 %s" % os.path.join(os.path.dirname(work), "shop") if work else "shop"
-    if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", *REVIEWS):
+    if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct",
+                             "settlers.settle", *REVIEWS):
         said = prompt_of(node["operation"], request, because, os.path.abspath(CONTEXT), shop,
                          "" if node["operation"] in REVIEWS else directives(), briefed(because, request),
                          node.get("grants"), node.get("role"))

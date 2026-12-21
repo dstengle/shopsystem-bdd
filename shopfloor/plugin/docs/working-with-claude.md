@@ -341,6 +341,8 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
 
 - [`batch-implementer`](../agents/batch-implementer.md) builds one task of a batch, one item, in its own worktree;
   a batch's driver dispatches it, and you don't start it yourself.
+- [`question-settler`](../agents/question-settler.md) settles a question a task of a batch stopped on, correcting the
+  task's item where the answer changes it; a batch's run dispatches it, and you don't start it yourself.
 - [`item-shaper`](../agents/item-shaper.md) shapes one item of a wave, its lines and its readiness, while others
   shape the wave's other items; the shaping workflow dispatches it, and you don't start it yourself.
 - [`transaction-designer`](../agents/transaction-designer.md) makes the design call for a transaction your bounded
@@ -363,8 +365,10 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
 ## Redirecting, or telling it to stop
 
 You can redirect Claude any time: type it in plain words. Inside a batch there's a better channel too. When a task can't
-go on without an answer, its item is parked with the question and leaves the batch as `needs-input`; the rest of the
-batch carries on. Parked items have a heading of their own in the backlog, each with its question.
+go on without an answer, another agent tries to settle the question first, and the task carries on with its answer.
+When the answer is yours to give, or something outside the item must change first, the item is parked with the question
+and leaves the batch as `needs-input`; the rest of the batch carries on. Parked items have a heading of their own in
+the backlog, each with its question.
 
 **Claude tells you:**
 

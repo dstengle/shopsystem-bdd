@@ -21,7 +21,7 @@ from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 
 DEFAULTS = {"implementer": "opus", "fixer": "opus", "reviewer": "opus", "shaper": "opus", "judge": "opus",
-            "runner": "haiku"}
+            "settler": "opus", "runner": "haiku"}
 ROLE_OF = {"build task": "implementer", "fix finding": "fixer", "finish task": "fixer", "review change": "reviewer",
            "park item": "judge", "fix task": "implementer", "look at failure": "judge", "abandon batch": "judge",
            "prepare task": "judge", "submit batch": "judge"}

@@ -2734,7 +2734,7 @@ question = { option = "--question", example = "Which reading is meant?" }
 
 [operations."batches.route"]
 command = "work batch route"
-cli-only = { options = ["--outcome", "--reply", "--task", "--item", "--finding", "--lines"] }
+cli-only = { options = ["--outcome", "--reply", "--task", "--item", "--finding", "--open-question", "--lines"] }
 requirements = [
   "batches#r318: While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches another graph node for an operation and the operation takes a referent, when the driver routes the node run with a batch, the batches service shall return a next request for the operation that holds the referent.",
   "batches#r333: While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches an exit node, when the driver routes the node run with a batch, the batches service shall return the exit node.",

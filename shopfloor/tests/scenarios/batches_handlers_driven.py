@@ -5,7 +5,7 @@ service's finish, an implementer's build or repair) and the driver's next reques
 <batch> --from <node> --outcome <outcome> --task <task> --json`), and the Thens read the requests the route returned.
 A build or repair completed: the task running, its workspace holding a kept change that cites its item. A finish
 refused: the batch's tests fail, and `work batch done` is refused once for each refused finish in a row, the last of
-them the When's, whose envelope is the reply. A build or repair refused with an open question: batches_handlers_route_park."""
+them the When's, whose envelope is the reply. A build or repair refused with an open question: batches_handlers_open_question."""
 import json
 import subprocess
 import sys
