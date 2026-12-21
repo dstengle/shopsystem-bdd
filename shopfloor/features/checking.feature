@@ -312,17 +312,6 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the catalogue entry c1
 
-  @r57
-  Scenario: A catalogue entry that names an undelivered item fails the check
-    Given an item i1
-    And the status of the item i1 is not `delivered`
-    And a catalogue entry c1
-    And the catalogue entry c1 mentions the item i1
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names the catalogue entry c1
-    And the specification service names the item i1
-
   @r58
   Scenario: A catalogue entry that names neither an item nor a release fails the check
     Given a catalogue entry c1
@@ -2232,3 +2221,24 @@ Feature: Checking
     And the specification service names the requirement r1
     And the specification service names the operation o1
     And the specification service names `v_graph_undeclared`
+
+  @r253
+  Scenario: A catalogue entry that names an item neither delivered nor in a batch fails the check
+    Given a catalogue entry c1
+    And an item i1
+    And the catalogue entry c1 mentions the item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `in-batch`
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the catalogue entry c1
+    And the specification service names the item i1
+
+  @r254
+  Scenario: A catalogue entry that names an item in a batch is not named by the check
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And a catalogue entry c1
+    And the catalogue entry c1 mentions the item i1
+    When the person validates this specification
+    Then the specification service does not name the catalogue entry c1
