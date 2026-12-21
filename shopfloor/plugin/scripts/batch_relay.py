@@ -103,7 +103,7 @@ def bar(root, tree, item):
     item and the bar's reasons."""
     blocks = backlog_lines.read(item, backlog_items.rel_of(root, item.name))
     lined = backlog_lines.ids(blocks) or any(b.retired for b in blocks) or blocks.adapters
-    reasons = (readiness_bar.unsettled(root, item) + (readiness_bar.well_formed(tree, item)[0] if lined else [])
+    reasons = (readiness_bar.unsettled(root, item) + (readiness_bar.well_formed(tree, item, ())[0] if lined else [])
                + readiness_bar.decision_reasons(root, blocks))
     if reasons:
         raise Refused("%s: %s does not meet the readiness bar:\n%s" % (

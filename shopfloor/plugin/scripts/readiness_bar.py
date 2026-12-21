@@ -32,6 +32,7 @@ import readiness_graphs
 import readiness_kept
 import readiness_named
 import readiness_precedence
+import readiness_prerequisites
 import readiness_titles
 import request_moves
 import request_text
@@ -194,13 +195,16 @@ def _copied(root, others=()):
         shutil.rmtree(copy, ignore_errors=True)
 
 
-def well_formed(root, item, others=(), whole=False, processes=None):
+def well_formed(root, item, others=None, whole=False, processes=None):
     """(reasons, warnings) of the item's requirement lines, checked on a copy of `spec/` with them laid in (D6, D7, D9),
-    over the lines of `others` (a batch's items picked before it, plan 4 D7), or, `whole`, with the lines of `others`
-    and its own as one item's; read when kept (readiness_kept). An item that lays nothing (`_parts`) is not passing.
+    over the lines of `others` (a batch's items picked before it, plan 4 D7; None: the undelivered items it depends on,
+    readiness_prerequisites, b1099), or, `whole`, with the lines of `others` and its own as one item's; read when kept
+    (readiness_kept). An item that lays nothing (`_parts`) is not passing.
     `processes`: the pool of a check run beside others (batch_ahead), its grammars compiled side by side."""
     if not whole and backlog_chore.read(item) is not None:
         return backlog_chore.unlined(item), []
+    if others is None:
+        others, item = readiness_prerequisites.laid(root, item)
     parts = _parts(root, [*others, item] if whole else [item])
     if not parts:
         return [] if whole else ["it has no requirement line: give it one with `shop work line`"], []
@@ -210,10 +214,11 @@ def well_formed(root, item, others=(), whole=False, processes=None):
 
 def kept(root, items):
     """Whether the result of `items` checked as one is kept, or there is nothing of them to check."""
+    others, items = ((), items) if len(items) > 1 else readiness_prerequisites.alone(root, items)
     parts = _parts(root, items)
     if not parts:
         return True
-    with _copied(root) as copy:
+    with _copied(root, others) as copy:
         return readiness_kept.get(copy, readiness_kept.key(copy, [i for i, _ in parts])) is not None
 
 
@@ -283,10 +288,13 @@ def decision_reasons(root, blocks):
     return reasons
 
 
-def check(root, item, others=(), whole=False):
+def check(root, item, others=None, whole=False):
     """(reasons, warnings): the request lines not settled, then the well-formed reasons (D8), laid over `others` (or,
     `whole`, with them as one item), then the `check` decisions the item's capabilities rest on that fail (D13); the
-    item's own ids (`whole`, those of `others` too) are the only ones whose L1 refuses."""
+    item's own ids (`whole`, those of `others` too) are the only ones whose L1 refuses. With no `others`, over the
+    undelivered items it depends on; one that does not pass is the item's reason (items r187)."""
+    if others is None and (unmet := readiness_prerequisites.unmet(root, item, check)):
+        return unsettled(root, item) + unmet, []
     reasons, warnings = well_formed(root, item, others, whole)
     blocks = backlog_lines.read(item, rel_of(root, item.name))
     return unsettled(root, item) + reasons + decision_reasons(root, blocks), warnings

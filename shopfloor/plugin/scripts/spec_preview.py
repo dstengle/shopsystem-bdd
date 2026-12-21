@@ -21,6 +21,7 @@ from pathlib import Path
 
 import backlog_items
 import backlog_section
+import readiness_prerequisites
 import spec_apply
 import spec_catalogued
 from plumbing import layout, plugin_home
@@ -34,7 +35,9 @@ SKIPPED_RULES = {"v_s3": 0, "v_a5": 1}
 @contextmanager
 def laid(root, name, whole=False):
     """The root of a copy of `root`'s spec with the item `name` laid on it; an item with no file refused, naming it.
-    With `whole`, `grammar/` copied too and every other entry of `root`'s top folder linked beside them."""
+    The undelivered items it depends on are laid before it (readiness_prerequisites, parsing r60-r62); not with `whole`,
+    whose findings are compared with the context's own. With `whole`, `grammar/` copied too and every other entry of
+    `root`'s top folder linked beside them."""
     item = backlog_items.find(root, name)
     lay, copy = layout.located(root), Path(tempfile.mkdtemp(prefix="preview-"))
     try:
@@ -44,6 +47,9 @@ def laid(root, name, whole=False):
         elif (lay.folder / layout.FILE).is_file():
             shutil.copy2(lay.folder / layout.FILE, copy / layout.FILE)
         spec_catalogued.copy(root, copy)
+        before, item = ((), item) if whole else readiness_prerequisites.laid(root, item)
+        for other in before:
+            spec_apply.lay(copy, other)
         spec_apply.lay(copy, item)       # the specification service's lay (b871)
         yield copy
     finally:
