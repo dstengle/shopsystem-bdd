@@ -158,7 +158,7 @@ service backlog
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done
   operation ready(item)
-    outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled, requirement group joining no graph, requirement covering another requirement
+    outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled, requirement group joining no graph, requirement covering another requirement, prerequisite not meeting the readiness bar
   operation decline(item)  outcomes: done
   operation withdraw(item, reason)  outcomes: done
   operation answer(item, answer)  outcomes: done
