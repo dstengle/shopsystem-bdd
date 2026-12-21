@@ -34,7 +34,7 @@ import request_moves
 import spec_batch_merges
 from batch_git import locked, remove_tree, trees_path
 from batch_tasks import refuse_loose
-from plumbing import batch_gh, shop_files
+from plumbing import batch_gh, repo_lock, shop_files
 from plumbing.shop_files import Refused
 
 
@@ -122,7 +122,8 @@ def merged(root, name):
         _remove_trees(root, batch)
         for task in batch.tasks:
             if task.item in {i.name for i in items}:
-                subprocess.run(["git", "branch", "-q", "-d", task.branch], cwd=root, capture_output=True)
+                with repo_lock.shared(root):
+                    subprocess.run(["git", "branch", "-q", "-d", task.branch], cwd=root, capture_output=True)
     batch_warm.start(root)       # the base's state warmed for the next batch, never waited on (b588)
     return batch, _resolve(root, items, oid)
 
