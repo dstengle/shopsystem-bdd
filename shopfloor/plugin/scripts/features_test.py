@@ -49,7 +49,7 @@ def outcome(code):
 def kept(folder):
     """The file that keeps the output of a run in `folder`, its folder made: the scratch folder of its context, or the
     default layout's in a shop folder that lists contexts and holds none."""
-    start = Path(folder or os.getcwd()).resolve()
+    start = Path(folder or layout.start_folder()).resolve()
     try:
         lay = layout.of(start)
     except Refused as why:
