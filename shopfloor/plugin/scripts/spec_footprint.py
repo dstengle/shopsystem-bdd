@@ -13,8 +13,9 @@ plural's, a genitive's), or, of a literal given to a paradigm alone (`mkN "numbe
 letters; a function of no literal, or whose linearisation picks among forms (a table, a case, variants, a `pre`, a
 glued or empty token), is read as taking part in every line. Sources of another shape than spec_rgl writes give no
 index (`index` None) and a line's footprint is then the sources' sha. A function is named in the footprint by its
-name less its numbers where no other function or category of it reads so (`_canon`), and a parse is
-kept with those names (`rename`), so a term that moves another's number moves no parse.
+name less its numbers, and, where another function or category of it reads so too, by what it says as well, then by
+its place among those that say the same (`_canon`, i1797); a parse is kept with those names (`rename`), so a term that
+moves another's number moves no parse.
 """
 import hashlib
 import re
@@ -52,6 +53,7 @@ class Index:
         self.idents = {}                     # a text: the functions and categories of Context it names
         self.zero = []                       # the functions of `always` of no argument
         self.strip = {}                      # a function's or a category's name with its numbers `#`
+        self.labels = {}                     # a function or category: what it says, digested (`_label`)
 
 
 def _prepared(out):
@@ -216,14 +218,34 @@ def _used(idx, extra, have):
     return used
 
 
-def _canon(names, strip):
-    """{name: its canonical name}: its numbers written `#` where no other of `names` reads so, else itself; spec_rgl
-    numbers an actor's, an attribute's, a verb's and a row's functions by their place, which a new term moves."""
-    stripped = {n: strip[n] for n in names}
-    counts = defaultdict(int)
-    for each in stripped.values():
-        counts[each] += 1
-    return {n: (c if counts[c] == 1 else n) for n, c in stripped.items()}
+def _canon(names, idx):
+    """{name: its canonical name}, no two alike: its numbers written `#`; where others of `names` read so too, with
+    what it says after it (`_label`), and where they say the same too, with its place among those alone. spec_rgl
+    numbers an actor's, an attribute's, a verb's and a row's functions by their place, which a new term moves: so no
+    canonical name holds a function's number (i1797)."""
+    alike, out = defaultdict(list), {}
+    for n in names:
+        alike[idx.strip[n]].append(n)
+    for c, group in alike.items():
+        if len(group) == 1:
+            out[group[0]] = c
+            continue
+        said = defaultdict(list)
+        for n in group:
+            said[_label(idx, n)].append(n)
+        for label, same in said.items():
+            same.sort(key=lambda n: ([int(d) for d in DIGITS.findall(n)], n))
+            for k, n in enumerate(same):
+                out[n] = "%s'%s" % (c, label) + ("'%d" % k if len(same) > 1 else "")
+    return out
+
+
+def _label(idx, name):
+    """What the function or category `name` says, every name in its text with its numbers `#`, as a short digest."""
+    if name not in idx.labels:
+        text = rename(idx.text.get(name) or idx.lincat[name], {n: idx.strip[n] for n in idx.idents[name]})
+        idx.labels[name] = hashlib.sha256(text.encode()).hexdigest()[:16]
+    return idx.labels[name]
 
 
 def rename(text, names):
@@ -244,11 +266,11 @@ def of(idx, sha, text, words, limit):
     enabled = _enabled(idx, tokens)
     own = [n for n in _used(idx, enabled, _derived(idx, enabled, coded)) if n in idx.text]
     cats = {c for n in own for c in idx.sig[n][0] + (idx.sig[n][1],) if c in idx.lincat}
-    canon = _canon(set(own) | cats, idx.strip)
-    raw = {n for n, c in canon.items() if c == n and DIGITS.search(n)}     # numbered, and kept so: two read alike
+    canon = _canon(set(own) | cats, idx)
+    told = {n for n, c in canon.items() if c != idx.strip[n]}     # told apart from others that read alike
 
     def said(key, text):
-        if key in idx.stripped and not idx.idents[key] & raw:
+        if key in idx.stripped and not idx.idents[key] & told:
             return idx.stripped[key]
         return rename(text, {n: canon.get(n, n) for n in idx.idents[key]})
     digest = hashlib.sha256()

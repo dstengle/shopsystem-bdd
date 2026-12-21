@@ -22,6 +22,7 @@ import batch_branches
 import batch_laid
 import spec_apply
 import spec_apply_check
+import spec_prefetch
 from batch_git import add_tree, git, has_branch, remove_tree, top_of, tree_path
 from plumbing import phases
 from plumbing.shop_files import Refused
@@ -43,14 +44,14 @@ def refused(reply, command=COMMAND):
     return reply.content
 
 
-def _work(root, tree, before_items, item, batch=None):
+def _work(root, tree, before_items, item, batch=None, jobs=1):
     """In the task's worktree: the item applied, validated and its scenarios run; (the apply's content, the reasons
     it is given back, a refusal's text or None, the phases timed), so that it can run in a process of its own."""
     phases.started()
     try:
         spec_apply_check.keep(tree)
         with phases.phase(phases.LAY):
-            content = refused(spec_apply.apply(tree, before_items + [item]))
+            content = refused(spec_apply.apply(tree, before_items + [item], processes=spec_prefetch.shared(jobs)))
         with phases.phase(phases.CHECK):
             found = spec_apply_check.violating(tree, [item], spec_apply_check.before(tree))
         reasons = found[0][1] if found else []
@@ -85,7 +86,7 @@ def _wave(root, jobs):
     else:
         context = multiprocessing.get_context("fork")
         with concurrent.futures.ProcessPoolExecutor(min(len(jobs), os.cpu_count() or 1), mp_context=context) as pool:
-            out = list(pool.map(_worked, jobs))
+            out = list(pool.map(_worked, [job + (len(jobs),) for job in jobs]))
     for _, _, _, timed in out:
         phases.added(timed, 1.0 / len(jobs))
     return out
