@@ -45,5 +45,12 @@ def test_a_planted_fault_is_found(surface, model, kind, change, fault):
     assert len(found) == 1 and found[0].startswith(fault), found
 
 
+def test_an_absent_operation_only_concerned_is_no_fault(surface, model):
+    """No requirement line makes a fault of it: only an operation offered is held to the model."""
+    refused = surface_file.State("refused", (), (), "pages.shut")
+    assert "pages.shut" not in model.operations
+    assert surface_check.faults(dataclasses.replace(surface, states=(*surface.states, refused)), model) == []
+
+
 def test_a_filled_state_left_out_is_found(surface, model):
     assert surface_check.faults(planted(surface, "filled"), model) == ["the surface state `filled` is not said"]
