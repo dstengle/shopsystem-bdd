@@ -1,8 +1,9 @@
 """The steps of features/channels.feature: a When runs `channels check` with a fake browser, a Then reads its exit and its
-output. The steps of the standing rules alone are in rules_steps.py."""
+output. The steps of the standing rules alone are in rules_steps.py, those of the flows alone in flows_steps.py."""
 import pytest
 import rules_world
 from channels_world import ADDRESS, BROWSER, CHANNEL, PACKAGE, PAGE, PLACE, SURFACE, World
+from flows_steps import *  # noqa: F401,F403  the steps are fixtures pytest-bdd finds by their names here
 from pytest_bdd import given, parsers, scenarios, then, when
 from rules_steps import *  # noqa: F401,F403  the steps are fixtures pytest-bdd finds by their names here
 
@@ -138,8 +139,11 @@ def check_kind(world, p, kind):
 
 
 @then("the channels service completes this request")
-def completes(world, rules):
+def completes(world, rules, flows):
     assert (world.run.returncode, world.run.stderr) == (0, "")
+    if flows.checked:
+        assert world.run.stdout == "the flows of the channel `%s` have no fault\n" % CHANNEL
+        return
     if rules.checker.asked:
         assert world.run.stdout == "the standing rules of the channel `%s` hold on each of its pages\n" % CHANNEL
         assert rules.checker.asked == [(ADDRESS, (rules_world.RULE, rules_world.OTHER))]
