@@ -3155,3 +3155,15 @@ requirements = [
 ]
 [operations."specification.list form slots".parameters]
 "line form" = { positional = 1 }
+
+[operations."scenarios.run"]
+command = "features test"
+requirements = [
+  "scenarios#r96: While a test breaks, if the person runs the scenarios, then the scenarios service shall fail the check, name the test and the test error of the test, return the number of tests whose verdict is `passed`, keep a test output, name the test output and not return the test output.",
+  "scenarios#r97: While a test breaks at a step, if the person runs the scenarios, then the scenarios service shall name the test and the step.",
+  "scenarios#r98: While a test breaks and an earlier test output exists, if the person runs the scenarios, then the scenarios service shall not keep the earlier test output.",
+  "scenarios#r99: While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.",
+]
+[operations."scenarios.run".parameters]
+"context folder" = { option = "--root", example = "." }
+"test argument" = { positional = 1, repeat = true, example = "-q" }

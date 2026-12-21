@@ -332,6 +332,7 @@ stateDiagram-v2
 | earlier assignment | A bounded context that held a job before the job was reassigned, kept with the job as its history. |
 | earlier handoff | A handoff kept before the one a session hands off. |
 | earlier slice | A slice of the same job that a slice depends on: in the goal run of the job the slice runs only once each earlier slice it has is closed. |
+| earlier test output | The test output that a run of the scenarios before this one kept in the scratch folder of the same working tree. |
 | element | One thing the domain model declares, an object, an attribute, a value, a relation, a service, an operation, an event or an actor, which a vocabulary entry names after its arrow. |
 | element form | The form that the model line of an element says its text conforms to. |
 | enforcer | A test or a requirement id that a design-decision names under its `enforced_by` as what holds it. |
@@ -717,9 +718,12 @@ stateDiagram-v2
 | term table | The table of a work structure that gives each term of the vocabulary whose part of speech is noun, with the sentence that says what it means. |
 | Terms |  |
 | test | One test of the repository's suite, a scenario's or a script's, by its pytest id. |
+| test argument | An argument of a run of the scenarios that the scenarios service hands on to the test runner unchanged, every one given after the context folder. |
 | test double | What stands in for an upstream context's port in a bounded context's build, drawn from the contract of the transaction the upstream accepted, until the upstream delivers it (decision 0219). |
+| test error | The error a test broke with, its message alone, without the traceback and the rest of what the test printed. |
 | test invocation | What runs the tests of a task or of a batch, a program with its arguments: the setting `[batch] tests` of a settings file, or what the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. |
 | test module | A Python file under the directory `--tests` names (default `tests`), with its bindings. |
+| test output | The file in the scratch folder of a working tree that holds the whole of what the last run of the scenarios printed there, in place of the one the run before it kept. |
 | test run | One run of the tests of a batch when `work` finishes a task of the batch or submits the batch. |
 | thing slot | A form slot of a line form that names a thing: the condition thing, the second condition thing, the trigger object, the response object, the refusal object, the setting thing or the owner of one of them, beside which the line form takes a determiner slot and a relative clause slot. |
 | third-party provider | A bounded context of the domain map that no shop hosts (decision 0143). |
