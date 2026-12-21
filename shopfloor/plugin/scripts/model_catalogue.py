@@ -5,12 +5,14 @@ entry, each entry named `<catalogue>#<code>`.
 Facts: `node(E, "catalogue-entry")`, `purpose(E)` of an entry with a `- Purpose:` line, `entry_item(E, I)` of each
 item its `- Since:` and `- Changed:` lines name (`b<n>`, an item of the context the catalogue's header names, else of
 this one), `entry_release(E, V)` of each release they name that is a `## <version>` section of CHANGELOG.md (an
-entry from before items were tracked), `item_status(I, S)` of each item of `.shop/backlog/`, `rule_catalogue(P)` and `catalogued_rule(C)` of the
-rule catalogue's codes, and `cites_rule(Q, C)` of each rule code a live requirement names in backticks or quotes:
-model.lp's v_c1 (a requirement names a rule the rule catalogue has no entry of), v_c2 (an entry with no purpose), v_c3
-(an entry that mentions no item and no release) and v_c4 (an entry that mentions an item that is not delivered). A context that keeps
-no catalogue has no fact of it. The plugin's own context reads its catalogues and CHANGELOG.md in the plugin's home,
-which may be a folder of it (decision 0170, b1062); any other context in its context folder."""
+entry from before items were tracked), `item_status(I, S)` of each item of `.shop/backlog/` (of one an entry
+mentions, `in-batch` where the base checkout of this worktree has it so), `rule_catalogue(P)` and
+`catalogued_rule(C)` of the rule catalogue's codes, and `cites_rule(Q, C)` of each rule code a live requirement names in
+backticks or quotes: model.lp's v_c1 (a requirement names a rule the rule catalogue has no entry of), v_c2 (an entry
+with no purpose), v_c3 (an entry that mentions no item and no release) and v_c4 (an entry that mentions an item neither
+delivered nor in a batch). A context that keeps no catalogue has no fact of it. The plugin's own context reads its
+catalogues and CHANGELOG.md in the plugin's home, which may be a folder of it (decision 0170, b1062); any other context
+in its context folder."""
 import re
 from pathlib import Path
 
@@ -26,6 +28,8 @@ OWNER = re.compile(r"name items of `([^`]+)`")
 VERSION = re.compile(r"\b(\d+\.\d+\.\d+)\b")
 RELEASE = re.compile(r"^## (\d+\.\d+\.\d+)\b", re.MULTILINE)
 ITEMS = re.compile(r"^- (?:Since|Changed): (.*)$", re.MULTILINE)
+IN_BATCH = "in-batch"
+SETTLED = ("delivered", IN_BATCH)       # the statuses of an item an entry may mention (v_c4)
 
 
 def entries(text):
@@ -66,6 +70,16 @@ def cited(text):
     return list(dict.fromkeys(c for pair in CITED.findall(text) for c in pair if c and CODE.fullmatch(c)))
 
 
+def in_batch(root, name):
+    """Whether the base checkout of the linked worktree `root` is in has the item `in-batch` (i1816): the batch commands
+    write an item's status there only, so a task's or a batch's worktree keeps the status from before its opening.
+    False in the base checkout itself and outside git."""
+    from tools_env import main_checkout
+    base = main_checkout(root)
+    path = layout.located(base).backlog / ("%s.md" % name) if base else None
+    return bool(path and path.is_file()) and frontmatter(path.read_text())[0].get("status") == IN_BATCH
+
+
 class CatalogueReading:
     """The part of Model that reads the catalogues and the items their entries mention."""
 
@@ -73,12 +87,16 @@ class CatalogueReading:
         kept = [rel for rel in CATALOGUES if (home(self.root) / rel).is_file()]
         if not kept:
             return
+        mentioned = {n for rel in kept for n in items((home(self.root) / rel).read_text())}
         for path in sorted(layout.located(self.root).backlog.glob("*.md")):
             if not re.fullmatch(r"[ib][1-9]\d*", path.stem):
                 continue
             data, _ = frontmatter(path.read_text())
             if data.get("id") and data.get("status"):
-                self.fact("item_status", str(data["id"]), str(data["status"]))
+                status = str(data["status"])
+                if status not in SETTLED and path.stem in mentioned and in_batch(self.root, path.stem):
+                    status = IN_BATCH
+                self.fact("item_status", str(data["id"]), status)
         shipped = releases(self.root)
         for rel in kept:
             text = (home(self.root) / rel).read_text()

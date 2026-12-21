@@ -2,10 +2,13 @@
 takes first: a capability that violates a rule whose severity is `error` (v15a) or only one whose severity is
 `warning` (a line of example data, w_example), and the rule catalogue a context keeps (`CATALOGUE`, one entry of
 v15a with its purpose and the item it came by): a requirement that names a rule it has no entry of; that entry with
-no purpose, with no item and no release (a Since: of a version CHANGELOG.md has no section of), or with the item b1 of the context's backlog, whose status is `ready`."""
+no purpose, with no item and no release (a Since: of a version CHANGELOG.md has no section of), or with
+the item b1 of the context's backlog, whose status is `ready` or `in-batch` (i1816)."""
 import importlib.util
 import sys
 from pathlib import Path
+
+from plumbing import layout
 
 
 def _sibling(name, module):
@@ -89,11 +92,15 @@ def unreleased(step):
     H.write(step.repo, "CHANGELOG.md", "# Changelog\n\n## 0.31.0: the workflow simplified\n\nThings.\n")
 
 
-def undelivered(step):
-    """The entry v15a came by the item b1, whose status in the context's backlog is `ready`."""
-    entry()(step)
-    H.write(step.repo, ".shop/backlog/b1.md", "---\nid: %s\nkind: item\nstatus: ready\nprovenance: own\n---\n\n# One"
-            " item\n" % ITEM)
+def mentioned(status):
+    """A builder: the entry v15a came by the item b1, whose status in the context's backlog is `status`."""
+    def build(step):
+        entry()(step)
+        backlog = layout.located(step.repo).backlog
+        backlog.mkdir(parents=True, exist_ok=True)
+        (backlog / "b1.md").write_text("---\nid: %s\nkind: item\nstatus: %s\nprovenance: own\n---\n\n# One item\n"
+                                       % (ITEM, status))
+    return build
 
 
 ROWS = [
@@ -101,6 +108,8 @@ ROWS = [
     (("rule has no catalogue entry", "requirement use rule"), uncatalogued, {"r2": UNCATALOGUED}),
     (("catalogue entry has no purpose",), entry(purpose=False), {"c1": ENTRY}),
     (("catalogue entry mention no item", "catalogue entry mention no release"), unreleased, {"c1": ENTRY}),
-    (("item is not `delivered`", "catalogue entry mention item"), undelivered, {"c1": ENTRY, "i1": ITEM}),
+    (("item is not `delivered`", "item is not `in-batch`", "catalogue entry mention item"), mentioned("ready"),
+     {"c1": ENTRY, "i1": ITEM}),
+    (("item is `in-batch`", "catalogue entry mention item"), mentioned("in-batch"), {"c1": ENTRY, "i1": ITEM}),
     (("rule is `warning`", "capability violate rule", "no rule is `error`"), warned, {"r1": "w_example"}),
 ]

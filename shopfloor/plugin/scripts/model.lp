@@ -503,10 +503,10 @@ label("v_c3", "a catalogue entry mentions no item and no release: no Since: or C
 % fail v_c3: node("grammar/rules.md#v2","catalogue-entry").
 % pass v_c3: node("grammar/rules.md#v2","catalogue-entry"). entry_release("grammar/rules.md#v2","0.31.0").
 v_c3(E)       :- node(E, "catalogue-entry"), not entry_item(E, _), not entry_release(E, _).
-label("v_c4", "a catalogue entry mentions an item that is not delivered").
+label("v_c4", "a catalogue entry mentions an item that is neither delivered nor in a batch").
 % fail v_c4: entry_item("grammar/rules.md#v2","item/x/b1"). item_status("item/x/b1","ready").
-% pass v_c4: entry_item("grammar/rules.md#v2","item/x/b1"). item_status("item/x/b1","delivered").
-v_c4(E, I)    :- entry_item(E, I), item_status(I, S), S != "delivered".
+% pass v_c4: entry_item("grammar/rules.md#v2","item/x/b1"). item_status("item/x/b1","in-batch").
+v_c4(E, I)    :- entry_item(E, I), item_status(I, S), S != "delivered", S != "in-batch".
 % the lines against the model (scripts/model_domain_lines.py): a request's operation O, parameters and requester, a
 % refusal's stated reasons, a set of a lifecycle's attribute
 label("v_m2", "a request names a parameter its operation does not declare, or a value outside the parameter's values").

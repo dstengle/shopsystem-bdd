@@ -343,8 +343,8 @@ parsed to one tree that uses it and read back word for word, a rule's fact sets 
 on. The example is the entry's test. A line that uses a construct the construct catalogue has no entry of is refused
 naming the construct, so the language a context writes in is exactly the catalogue's; `shop spec check` fails a line
 that names a rule the rule catalogue has no entry of (`v_c1`), and an entry with no purpose (`v_c2`), naming neither
-an item nor a release (`v_c3`), or naming an item not delivered (`v_c4`). A line names a construct or a
-rule by its code, as in "a requirement that uses `order-by`".
+an item nor a release (`v_c3`), or naming an item neither delivered nor in a batch (`v_c4`). A line names a
+construct or a rule by its code, as in "a requirement that uses `order-by`".
 Read more: [The catalogues](reference/design-model.md#the-catalogues-are-specification).
 
 ### A requirement's title, jobs and scenario
