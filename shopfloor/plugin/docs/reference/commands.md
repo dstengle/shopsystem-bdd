@@ -582,7 +582,7 @@ b250 "work show prints the status and the batch of an item" is described
 #### `shop work split`
 
 Moves requirement lines of an item that is `idea` or `shaped` to a new item, numbered next, that derives from it
-(`derives_from:`): each line with its group's id, title and given block, the id it retires with it, and its status,
+(`derives_from:`): each line with its id, title and given block, the id it retires with it, and its status,
 provenance, ratings, dependencies and request copied; both items in one commit. An item in another state is refused,
 named, and so is a line the item does not hold. The new item is titled after the old one; `shop work retitle` names it.\
 Synopsis: `shop work split name --requirement CAPABILITY#rN [--requirement ...]`
@@ -673,8 +673,8 @@ The person wants to see where an item stands at a glance.
 
 ### items
 
-#### [g31] An item shown gives its status
-- [r31] While an item is `shaped`, when the person shows the item, the backlog service shall return the status of the item.
+#### [r31] An item shown gives its status
+While an item is `shaped`, when the person shows the item, the backlog service shall return the status of the item.
 ```
 
 #### `shop work names`
@@ -912,7 +912,7 @@ batch-35 b253 "work names prints every item" -> needs-input: Should work names p
 Merges the in-batch items' branches into `batch-<n>`, writes each task's changelog entry
 (`changelog.d/batch-<n>-t<k>.md` beside the changelog, `plugin/changelog.d/` in shopfloor) at the end of the
 changelog's `## Unreleased` heading and removes the entries, runs the tests, pushes, and opens the batch's draft pull
-request. The batch goes `in-review`. A merged specification that has a group, or a requirement no group has, with no scenario (`shop spec check`'s
+request. The batch goes `in-review`. A merged specification that has a requirement with no scenario (`shop spec check`'s
 `v_s3`) is refused before the tests run, naming each one and `v_s3`.\
 Synopsis: `shop work batch review batch`
 
@@ -1148,7 +1148,7 @@ title; the item that brought a requirement is there on the requirement's page. S
 its batch, its item and the words it came from, or from a requirement to the item that says why it exists, without
 leaving the pages. The page of a capability starts with its purpose, then says how many of its requirements are built
 and holds its other details folded; each requirement's id is a link to its page, one that is not built is marked so, and
-a job a group of requirements serves is said with its job statement where the product holds it. The page of an epic says below its goal how many of its items are
+a job a requirement serves is said with its job statement where the product holds it. The page of an epic says below its goal how many of its items are
 delivered of how many, and links each item with its title and its status: those still to deliver first, then the
 delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted. The page of a requirement says below its line which
 requirement it replaced and which one is in its place, then, under "Why it is here", the job statement of each job it
@@ -1217,8 +1217,8 @@ q48 https://github.com/ex/ctx/issues/1
 
 #### `shop work offer`
 
-The upstream's offer, under `## Offer`: each capability that may serve the request quoted by its groups and
-requirements, with only the terms they mention, so the asker can write lines in the upstream's words. With no
+The upstream's offer, under `## Offer`: each capability that may serve the request quoted by its requirements,
+each under its title, with only the terms they mention, so the asker can write lines in the upstream's words. With no
 `--capability` the offer is the note alone, no vocabulary. It passes the turn to the asker and prints the request, its
 status and its turn.\
 Synopsis: `shop work offer [--capability CAPABILITY] [--note NOTE] request`
@@ -1305,7 +1305,7 @@ The upstream's outcome of one line: `accepted`, `rewritten`, `refused`, `questio
 is parsed in this context's grammar first.\
 Synopsis: `shop work outcome [--into INTO] [--group GROUP] [--reason REASON] [--line TEXT] request line outcome`
 
-- `--into <capability>` (and `--group`): where an accepted line goes.
+- `--into <capability>`: where an accepted line goes; `--group "<title>"`: the title its requirement takes.
 - `--reason`: why, under the request's `## Reasons` (needed for `refused`).
 - `--line`: the counter-proposal of a `rewritten` line.
 
@@ -1733,8 +1733,8 @@ Synopsis: `shop spec check [--json] [--limit LIMIT] [--item b<n>]`
 - `--limit`: rows shown for each rule (the rest are counted).
 - `--item b<n>`: check the specification as it reads once the item's lines, terms, model lines and `serves:` pairs
   are applied to it, on a copy, as `shop spec parse --item` reads a line; nothing in `spec/` changes. A job the item's
-  groups serve is then no `w_unserved_job`, before any batch applies them. What only a batch's apply writes is not
-  reported: no `v_s3` of a group the item applies (its scenarios), no `v_a5` of a requirement it applies (the adapter
+  requirements serve is then no `w_unserved_job`, before any batch applies them. What only a batch's apply writes is not
+  reported: no `v_s3` of a requirement it applies (its scenario), no `v_a5` of one (the adapter
   contract's annotations); every other violation of its lines is, and fails the check.
 
 In a context with a domain model it warns of a vocabulary drifting from the rest of the spec: an object of the model
@@ -2246,7 +2246,7 @@ an operation with no node binding is refused, naming every operation the line th
 printing `{"outcome": "refused", "errors": [{"reason": "shared referent the request does not name", "names": [...]}]}`.
 
 `--operation <service>.<operation>` compiles the graph that operation's graph declaration (`graph <service>.<operation>`
-in a module's model block) puts behind its port: its lines are the requirements of the groups whose `graph:` line
+in a module's model block) puts behind its port: its lines are the requirements whose `graph:` line
 names the operation, no other, and its entry (`entry` in the content, the `entry` class in the flowchart) is the
 operation's node, whose outcomes are the graph's exits. An operation a member line requests is one node, also when
 a graph is declared behind it. An operation with no graph declaration is refused, naming it and every declared graph.
@@ -2272,8 +2272,8 @@ product file. The bounded context it leaves is kept as an earlier assignment of 
 `earlier` list of the job's table; it is history only, which no check reads, and a bounded context it names is dropped
 as any other. A job no bounded context holds is refused naming the job (`shop spec assign` assigns it), and the bounded
 context that holds the job already naming it. An id not in the context id form is refused naming the id, a bounded
-context the product does not hold naming it, and a job the product does not hold naming it. The requirement groups that
-serve the job are not moved: `shop spec check` reports a group here that serves a job assigned elsewhere
+context the product does not hold naming it, and a job the product does not hold naming it. The requirements that
+serve the job are not moved: `shop spec check` reports a requirement here that serves a job assigned elsewhere
 (`v_job_elsewhere`).\
 Synopsis: `shop spec reassign <job> --to <bounded context>`
 
@@ -2525,7 +2525,7 @@ wrote grammar/rules.md
 
 ### `shop spec restates`
 
-For a repository that came from plugin 0.29: whether every old id is restated by a group, dropped or moved.\
+For a repository that came from plugin 0.29: whether every old id is restated by a requirement, dropped or moved.\
 Synopsis: `shop spec restates [--json] [capability]`
 
 ```console
@@ -2541,7 +2541,7 @@ reads `features/` (or `--dir`).
 ### `shop features generate`
 
 Writes `features/<capability>.feature` from each codified capability (all of them when none is named): one scenario a
-group, tagged `@g<n> @r<n>`, then one for each requirement the structure of an aggregate gives for an operation the
+requirement, tagged `@r<n>`, then one for each requirement the structure of an aggregate gives for an operation the
 capability specifies, tagged with its name ([the domain model](domain-model.md#the-syntax)). Feature files are never edited by hand.\
 Synopsis: `shop features generate [--check] [--preview FILE] [--root ROOT] [CAPABILITY ...]`
 
@@ -2605,8 +2605,8 @@ Synopsis: `shop features count --by-tag`
 
 ```console
 $ shop features count --by-tag
-g1 1
-g4 1
+r1 24
+r2 27
 ...
 ```
 

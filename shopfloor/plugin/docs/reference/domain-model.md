@@ -170,14 +170,14 @@ graph      = "graph" service "." operation ;
   holder`), the relation's cardinality is wrong, and is `one, optional`.
 
   `shop features generate` writes a scenario of each into the feature of the capability that specifies the operation's
-  service (its `specifies:`, one that names the operation first), after its groups', tagged with the derived
+  service (its `specifies:`, one that names the operation first), after its requirements', tagged with the derived
   requirement's name (`@product/presence/product.drop-job`). The steps are those a requirement of the same words has, so
   the same handlers run them. A refusal reason that only a derived requirement states is stated (`v_m4`), and
   `shop spec annotate` lists each in the adapter contract under its operation.
 - **An event** is something that happened, raised by an operation; **an actor** is someone who makes requests.
 - **A graph declaration** (`graph batches.start`) puts a graph behind a port: its entry is the operation it names
-  and its exits are that operation's outcomes. It holds the requirements of each group whose `graph:` line, under
-  the group's heading, names the operation (`graph: batches.start`), and names no executor. `shop spec compile
+  and its exits are that operation's outcomes. It holds each requirement whose `graph:` line, under
+  its own line, names the operation (`graph: batches.start`), and names no executor. `shop spec compile
   --operation batches.start` compiles its graph; an operation a member line requests is one node of it, whatever is
   behind that operation, another graph among them.
 

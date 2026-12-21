@@ -10,7 +10,7 @@ one it passes, is [`grammar/rules.md`](../../grammar/rules.md), which `shop spec
 
 ## A first look
 
-Say you add a scenario to `features/items.feature` by hand, with no `@g<n>` tag, and run the check:
+Say you add a scenario to `features/items.feature` by hand, with no `@r<n>` tag, and run the check:
 
 ```console
 $ shop spec check --limit 1
@@ -26,7 +26,7 @@ warning w_uncited_obs  an observation no initiative cites  (16)
 ```
 
 Each block is one rule: its code, its label, how many things break it, then those things by id. `v_s1` says every
-scenario must come from a group of requirement lines, from a requirement no group has (tagged `@r<n>`), or from a requirement an aggregate's structure gives. The fix is to write the line (with Claude, as an item) and let
+scenario must come from a requirement (tagged `@r<n>`), or from one an aggregate's structure gives. The fix is to write the line (with Claude, as an item) and let
 `shop features generate` write its scenario. A hand-written scenario has no line behind it, so nothing would keep it
 true.
 
@@ -46,29 +46,27 @@ A few things to know about the output:
 ## What a context keeps
 
 `spec` reads your files into a graph, and the rules are statements about that graph. `shop spec facts` prints it, one
-fact a line. Here is one group of `spec/capabilities/items.md`, as it prints it (cut to the lines that matter):
+fact a line. Here is one requirement of `spec/capabilities/items.md`, as it prints it (cut to the lines that matter):
 
 ```console
 $ shop spec facts
 ...
-node("capability/missingmass.io/shopsystem/shopsystem-bdd/items#g12", "requirement-group").
-in("capability/missingmass.io/shopsystem/shopsystem-bdd/items#g12", "capability/missingmass.io/shopsystem/shopsystem-bdd/items").
 node("capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12", "requirement").
-member_of("capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12", "capability/missingmass.io/shopsystem/shopsystem-bdd/items#g12").
+in("capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12", "capability/missingmass.io/shopsystem/shopsystem-bdd/items").
+member_of("capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12", "capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12").
 parsed("capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12").
-generates("capability/missingmass.io/shopsystem/shopsystem-bdd/items#g12", "features/items.feature:An item shown gives its title").
+generates("capability/missingmass.io/shopsystem/shopsystem-bdd/items#r12", "features/items.feature:An item shown gives its title").
 ...
 ```
 
-Read it as: group g12 is in the items capability, requirement r12 is a member of it, r12 parses, and g12 generates
-one scenario. The kinds of node `shop spec facts` gives, and where each lives:
+Read it as: requirement r12 is in the items capability and stands under a heading of its own (it is a member of
+itself), it parses, and it generates one scenario. The kinds of node `shop spec facts` gives, and where each lives:
 
 | kind | where it lives |
 |---|---|
 | `bounded-context` | `spec/index.md`, one per repository |
 | `capability` | `spec/capabilities/<name>.md` |
-| `requirement-group` | a `### [g<n>]` heading in a capability's `## Behaviour` |
-| `requirement` | a `- [r<n>]` line under a group |
+| `requirement` | a `### [r<n>] <title>` heading in a capability's `## Behaviour`, its line below it |
 | `scenario` | a `Scenario:` in `features/<capability>.feature` |
 | `term` | an entry of `spec/vocabulary/<module>.md` (in a context with no domain model, a bullet of `spec/index.md`'s `## Glossary` or a capability's `## Terms`) |
 | `universal-condition` | a `- [U<n>]` line of `spec/universal.md` |
@@ -76,7 +74,7 @@ one scenario. The kinds of node `shop spec facts` gives, and where each lives:
 | `request` | `.shop/requests/q<n>.md` |
 | a record: `analysis`, `design`, `measurement`, `review-finding`, `decision-argument`, `observation`, `initiative-archive` | `.shop/records/` (its frontmatter's `kind:` names which) |
 
-The first eight are **standing**: they are what the context is. A record is not standing; it is written about
+The first seven are **standing**: they are what the context is. A record is not standing; it is written about
 something standing, and its `about:` must name one.
 
 Items, batches and quotes (`.shop/backlog/`, `.shop/batches/`, `.shop/quotes/`) are not in the graph. `shop work` checks
@@ -88,9 +86,8 @@ The edges, as `shop spec facts` gives them:
 flowchart BT
   CAP[capability] -->|in| BC[bounded context]
   T[term] -->|term_of| BC
-  G[group] -->|in| CAP
-  R[requirement] -->|member_of| G
-  G -->|generates| S[scenario]
+  R[requirement] -->|in| CAP
+  R -->|generates| S[scenario]
   CAP -->|rests_on| D[decision]
   D -->|supersedes| D
   D -->|enforced_by| R
@@ -100,8 +97,8 @@ flowchart BT
   Q[request] -->|upstream| BC
 ```
 
-In words: a capability is in the bounded context, and so is each term. A group is in a capability; each requirement
-is a member of one group, and each group generates one scenario. A capability rests on decisions. A decision may
+In words: a capability is in the bounded context, and so is each term. Each requirement
+is in a capability and generates one scenario. A capability rests on decisions. A decision may
 supersede another, be enforced by requirements, and rest on universal conditions. A record is about the context, a
 capability or a decision. A request names the context it is asked of as its upstream. (`shop spec facts` names the
 decision edges `enforced_req` and `decision_rests_on`.)
@@ -121,25 +118,20 @@ a line by hand.
 | `v15a` | a requirement has no id | Give the line its `[r<n>]`. A line added through `shop work line` gets one. |
 | `v15b` | two requirements share an id | Give one of them the next free id with `shop work line`. |
 | `v15c` | a retired id is used again | The id is in the capability's `retired:`. Take a new one. |
-| `v15d` | a requirement id outside its capability | Move the line into a group of the capability its id names. |
-| `v15g` | a group has no id, or shares one | Give the group its own `[g<n>]`. |
+| `v15d` | a requirement id outside its capability | Move the requirement into the capability its id names. |
 | `v15h` | a universal condition has no id, or shares one | Give the `[U<n>]` a number no other condition has. |
-| `v15i` | an id is used again: retired, or added though live | A retired `g<n>` is back; take a new group id. |
-| `v15j` | a group restates an id 0.29 did not have | Fix its `Restates:`; the 0.29 ids are in `spec/restated.json`. |
+| `v15i` | an id is used again: retired, or added though live | An item adds an id a live requirement has; take a new one. |
 
 To change a delivered line, retire it: `shop work line <item> --retires backlog#r38 "<new line>"` gives the new line a
 new id and puts the old one under `retired:`.
 
-### Groups and scenarios
+### Requirements and scenarios
 
-A group is one requirement line and the one scenario generated from it.
+A requirement is one line under its own title, and one scenario is generated from it.
 
 | code | `shop spec rules` says | when it fires |
 |---|---|---|
-| `v15k` | the statements of a group differ in trigger or condition | Split the group: one trigger and condition a group. |
-| `v15l` | a group has more than one statement | Join them into one line, `shall A and B`, or split the group. |
 | `v15m` | a given line is not example data | Write it as `the <words> <name> holds` with one code span, or `holds:` with a table or docstring under it. |
-| `v15n` | two groups of a capability share features, condition and trigger | Join the two lines into one: `shall A and B`. |
 | `v_s1` | a scenario names no requirement and no derived requirement | Delete a hand-written scenario, and write a line for it. One tagged with a derived requirement the model no longer gives goes when you run `shop features generate`. |
 | `v_s2` | a scenario is generated from more than one requirement | Run `shop features generate` to write the feature again. |
 | `v_s3` | a requirement has no scenario | Run `shop features generate`. If it still has none, its line holds a construct the step words cannot say yet; reword it. |
@@ -151,10 +143,10 @@ Every line of the spec is parsed in the context's grammar. A line that does not 
 
 | code | `shop spec rules` says | when it fires |
 |---|---|---|
-| `v_p0` | a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade` | A capability with no `language:` line (as the 1.0.0 upgrade leaves one) or in `codified-1`: recodify it in an item with `shop work line <item> --recodify <capability>`, then draft each scaffold group's line with `--retires <capability>#r<n>@0.29`, which goes into the group that restates the id. Any other file: run `shop migrate upgrade`. See [upgrading](../upgrading.md). |
+| `v_p0` | a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): recodify a capability in an item (`work line <item> --recodify <capability>`), else run `migrate upgrade` | A capability with no `language:` line (as the 1.0.0 upgrade leaves one) or in `codified-1`: recodify it in an item with `shop work line <item> --recodify <capability>`, then draft each old line with `--into <capability> --group "<title>"` and take the empty `[g<n>]` headings out of the file ([how](../troubleshooting.md#a-file-says-codified-1)). Any other file: run `shop migrate upgrade`. See [upgrading](../upgrading.md). |
 | `v_p1` | a requirement does not parse | Run `shop spec parse "<line>"`: it shows where the parse stopped and the words that may follow. Reword the line under a new id. |
 | `v_p2` | a requirement parses to more than one tree | The line can be read two ways. Reword it until `shop spec parse` prints one tree. |
-| `v_p3` | a line of a group's given block does not parse in the step grammar | Reword the given line in the vocabulary's words. |
+| `v_p3` | a line of a requirement's given block does not parse in the step grammar | Reword the given line in the vocabulary's words. |
 
 [Writing requirements](../writing-requirements.md) has the common refusals and their fixes.
 
@@ -251,7 +243,7 @@ See [adapter contracts](adapters.md).
 
 | code | `shop spec rules` says | when it fires |
 |---|---|---|
-| `w_example` | a requirement holds example data: a code or quoted string that names no declared constant | Move the sample value into the group's given block (`shop work line --given`), or make it a term if it is a real constant. |
+| `w_example` | a requirement holds example data: a code or quoted string that names no declared constant | Move the sample value into the requirement's given block (`shop work line --given`), or make it a term if it is a real constant. |
 
 A line says what is true for every value; the given block holds the value a scenario runs with.
 
@@ -266,14 +258,14 @@ In a shop that keeps the product layer (`.shop/product/product.toml`, written by
 | `v_job_elsewhere` | a job a requirement serves here is assigned to another bounded context | A requirement's `serves:` names a job the product assigns elsewhere. Serve it there, or assign it here. |
 | `v_need_cycle` | a job's needs close a cycle | The product file was edited by hand; `shop spec job` refuses such needs. |
 | `w_unheld_job` | a job of the product that no bounded context holds | Assign it with `shop spec assign`. |
-| `w_unserved_job` | a job nothing serves | A job assigned here that no group's `serves:` names. |
+| `w_unserved_job` | a job nothing serves | A job assigned here that no requirement's `serves:` names. |
 | `w_untriggered_actor` | a product actor of a job held here whose actor here triggers no line of the job's trace | The actor that plays it here starts no line of the trace. |
 | `w_unplayed_actor` | a product actor of a job held here that no actor of this bounded context plays | Map it to an actor here with `shop spec plays`. |
 | `w_unaddressed_sub` | a subdomain that no bounded context addresses | Declare the bounded context that addresses it with `shop spec context`. |
 | `w_unaddressing_ctx` | a bounded context of the domain map that addresses no subdomain | Declare it again with a subdomain (`shop spec context <id> --addresses <subdomain>`), or drop it. |
 | `w_core_provider` | a third-party provider, a bounded context of the domain map that no shop hosts, addresses a core subdomain (one it addresses is generic as a rule) | Its rows name the provider and the subdomain. Declare the shop that keeps the context with `shop spec context --shop`, or the subdomain's type with `shop spec subdomain --type`. |
 | `w_unreached_sub` | a subdomain of a job held here whose trace reaches no bounded context that addresses it | The job's trace stops short of the subdomain's solution. |
-| `w_unserved_cap` | a capability serves no job | An orphan: no group of it serves a job, no job's trace reaches it, it has no port line and it is no guarantees capability. |
+| `w_unserved_cap` | a capability serves no job | An orphan: no requirement of it serves a job, no job's trace reaches it, it has no port line and it is no guarantees capability. |
 
 ### Kept from the 0.30 graph
 

@@ -25,7 +25,7 @@ lifecycle and every term's meaning on one page, generated from the requirements 
 [domain model](#domain-model) · [service and operation](#service-and-operation) ·
 [vocabulary and packs](#vocabulary-and-packs) · [adapter contract](#adapter-contract) · [capability](#capability) ·
 [requirement line](#requirement-line) · [construct catalogue and rule catalogue](#construct-catalogue-and-rule-catalogue) ·
-[group](#group) · [given block](#given-block) · [universal condition](#universal-condition) ·
+[title, jobs and scenario](#a-requirements-title-jobs-and-scenario) · [given block](#given-block) · [universal condition](#universal-condition) ·
 [scenario and feature file](#scenario-and-feature-file) · [item](#item) · [backlog](#backlog) ·
 [readiness bar](#readiness-bar) · [batch](#batch) · [pull request review and finding](#pull-request-review-and-finding) ·
 [request](#request) · [record](#record) · [decision](#decision) · [quote](#quote) ·
@@ -42,8 +42,8 @@ A product is what a shop's bounded contexts are built for: who it serves (its ac
 done, and which bounded context does each job. A requirement says which jobs it serves, and a job's trace is
 every requirement that does the job.
 
-- **Lives in:** `.shop/product/product.toml`, the product file of the shop; a group's `serves:` line in its capability
-  file.
+- **Lives in:** `.shop/product/product.toml`, the product file of the shop; a requirement's `serves:` line in its
+  capability file.
 - **Written by:** `shop spec product`, `shop spec actor`, `shop spec job`, `shop spec subdomain`, `shop spec context`,
   `shop spec assign`, `shop spec reassign` and `shop spec plays` the product file, one commit each, and `shop spec unassign` and
   `shop spec drop` take a declaration back; `shop work line <b> --serves <cap>#r<n> <job>` a requirement's job, on an item,
@@ -54,7 +54,7 @@ they can <outcome>.`, and may need other jobs first. A **subdomain** is a part o
 `supporting` or `generic`) that serves jobs; a **bounded context** of the product's domain map addresses subdomains,
 is named by its id in the one context id form, `bounded-context/<domain>/<path>`, and holds the jobs assigned to it.
 A product actor **plays** an actor of a bounded context's model ("the writer" is "the person" in the notes example).
-The notes example keeps its product (its product file, and each group's job in its capability), so its trace runs as
+The notes example keeps its product (its product file, and each requirement's job in its capability), so its trace runs as
 it is:
 
 <!-- docs: context docs/examples/notes-cli -->
@@ -79,10 +79,10 @@ in [the example's adapter spec](examples/notes-cli/README.md#adaptersfile-store-
 A job's requirements are dedicated to it on an item; until a batch applies the item, `shop spec trace <job> --item b<n>` reads
 the trace with the item's pairs applied, as `shop spec check --item b<n>` checks it. The trace follows the requests its lines make to
 the lines they reach, the adapter specs that realise its port lines and the jobs it needs, and says the job's
-coordination when it requests a driven port's operations. `shop spec check` warns of a job no group serves, a
+coordination when it requests a driven port's operations. `shop spec check` warns of a job no requirement serves, a
 capability that serves no job and a product actor that triggers no line of its job's trace.
 Read more: [the product commands](reference/commands.md#shop-spec-product),
-[the `serves:` line](reference/capability-file.md#behaviour-groups-of-lines) and
+[the `serves:` line](reference/capability-file.md#behaviour-the-requirements) and
 [Working with the session](working-with-claude.md#your-product-and-its-jobs), which walks the conversation, and
 [the product walk](internals-tour.md#the-product-walk-from-what-you-type-to-each-jobs-trace), which has its commands.
 
@@ -347,34 +347,37 @@ an item nor a release (`v_c3`), or naming an item not delivered (`v_c4`). A line
 rule by its code, as in "a requirement that uses `order-by`".
 Read more: [The catalogues](reference/design-model.md#the-catalogues-are-specification).
 
-### Group
+### A requirement's title, jobs and scenario
 
-A group is one line and the scenario it makes, under a title a person can read.
+A requirement is one line under a title a person can read, with the jobs it serves, its example data and the scenario
+it makes.
 
-- **Lives in:** a capability's `## Behaviour`, as a `### [g<n>] <title>` heading.
-- **Written by:** `shop work line --group "<title>"` opens one in an item, with its line.
+- **Lives in:** a capability's `## Behaviour`, under its own heading `### [r<n>] <title>`: its line, its `serves:`
+  line, then its given block.
+- **Written by:** `shop work line --group "<title>" --serves <job> "<line>"`, on an item.
 
 ```markdown
-### [g14] An idea shaped becomes shaped
-- [r14] While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
+### [r14] An idea shaped becomes shaped
+While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
+serves: shape-work
 ```
 
 Two responses to one trigger are one line, `shall A and B`. The title is what you'll see as the scenario's name.
-Read more: [Behaviour: groups of lines](reference/capability-file.md#behaviour-groups-of-lines).
+Read more: [Behaviour: the requirements](reference/capability-file.md#behaviour-the-requirements).
 
 ### Given block
 
-A given block is a group's example data: the sample values its scenario starts from, kept out of the line itself.
+A given block is a requirement's example data: the sample values its scenario starts from, kept out of the line itself.
 
-- **Lives in:** under its group, in a fenced `given` block.
-- **Written by:** `shop work line --given g<n> "<block>"`.
+- **Lives in:** under its requirement's line, in a fenced `given` block.
+- **Written by:** `shop work line --given r<n> "<block>"`.
 
-From [`spec/capabilities/measurement.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/measurement.md), group g6:
+From [`spec/capabilities/measurement.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/measurement.md), requirement r6:
 
 ````markdown
-### [g6] A measurement viewed gives no round trip of a stage row that has none
+### [r6] A measurement viewed gives no round trip of a stage row that has none
+When the person views a measurement that has a stage row that has no round trip, the measurement service shall return every stage row of the measurement and not return a round trip.
 Restates: batch-measurement#r56@0.29.
-- [r6] When the person views a measurement that has a stage row that has no round trip, the measurement service shall return every stage row of the measurement and not return a round trip.
 
 ```given
 the measurement `m2` holds:
@@ -383,7 +386,7 @@ the measurement `m2` holds:
 ````
 
 The line says what's true of *any* such measurement; the block gives the scenario one to test.
-Read more: [A given block](reference/capability-file.md#a-given-block-example-data-for-a-group).
+Read more: [A given block](reference/capability-file.md#a-given-block-example-data-for-a-requirement).
 
 ### Universal condition
 
@@ -402,15 +405,15 @@ check it runs. Read more: [`spec/universal.md`: true everywhere](reference/capab
 
 ### Scenario and feature file
 
-A scenario is a group turned into Gherkin; a feature file holds a capability's scenarios.
+A scenario is a requirement turned into Gherkin; a feature file holds a capability's scenarios.
 
-- **Lives in:** `features/<capability>.feature`, one scenario a group, tagged with its group and line ids.
+- **Lives in:** `features/<capability>.feature`, one scenario a requirement, tagged with its id.
 - **Written by:** `shop features generate`. The first line of the file says "do not edit", and it means it.
 
-Here's g14 from above, as [`features/items.feature`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/features/items.feature) has it:
+Here's r14 from above, as [`features/items.feature`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/features/items.feature) has it:
 
 ```gherkin
-@g14 @r14
+@r14
 Scenario: An idea shaped becomes shaped
   Given an item i1
   And the status of the item i1 is `idea`
@@ -456,8 +459,8 @@ Batches 3 to 6 were each orchestrated by one long main session ...
 
 ### batches
 
-#### [g14] `work batch start` writes the batch brief for a fresh agent
-- [r14] When the person opens a batch, the batches service shall keep a batch brief and return the batch brief.
+#### [r14] `work batch start` writes the batch brief for a fresh agent
+When the person opens a batch, the batches service shall keep a batch brief and return the batch brief.
 ```
 
 An item moves through eight states. Each arrow is labelled with the command that makes the move:
@@ -525,7 +528,7 @@ The readiness bar is the check an item must pass before it can be built.
 - **Lives in:** nowhere; it runs when you call `shop work ready`, on a temporary copy of `spec/` with the item's lines
   applied to it.
 - **Checks:** every line parses; `shop spec logic` finds no clash with the rest of the spec; `shop features generate`
-  writes each group's scenario with no unworded step; every request line behind the item is settled.
+  writes each requirement's scenario with no unworded step; every request line behind the item is settled.
 
 Here it catches a new line that contradicts one already in the example context (`notes#r4` says `notes remove`
 deletes the note):

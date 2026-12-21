@@ -75,6 +75,7 @@ been renamed or retired since.
 - `shop spec check`, `shop work ready`, `shop work batch review` and `shop features generate` name requirements, `<capability>#r<n>`, where they named requirement groups, and a requirement shown in a session's message has its own title (i1777).
 - `shop spec trace` speaks of the requirements that serve a job, where it spoke of requirement groups: a job nothing serves is refused as served by no requirement, and a capability's page draws each requirement under its own title (i1778).
 - `shop work line` speaks of requirements, where it spoke of requirement groups: `--serves`, `--graph`, `--remove-graph`, `--given`, `--remove-given` and `--replace-given` take a requirement (`<cap>#r<n>`, or `r<n>` for `--given`); `--serves`, `--graph` and `--remove-graph` no longer take a group id `<cap>#g<n>`. `shop work batch done` refuses a hand-written `graph:` line with the reason `kept change joining a requirement` (i1779).
+- The docs and the skills show each requirement under its own heading, `### [r<n>] <title>`, with its line, its `serves:` line and its given block, where they spoke of requirement groups (i1762).
 
 ## 0.86.1: the requirement groups upgrade step keyed 0.86.0
 

@@ -4,7 +4,7 @@ This is the home of the plugin's documentation. Start here when you want to know
 
 With the plugin, you tell Claude what your product is for first: who it serves and the jobs they want done, each job
 given to the bounded context that does it. Then you tell it what you want of a context, and it is kept as plain-English
-lines that a tool can parse, each group of them serving a job. Here is one:
+lines that a tool can parse, each saying the jobs it serves. Here is one:
 
 ```requirement
 While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
@@ -13,7 +13,7 @@ While the status of an item is `idea`, when the person shapes the item, the back
 That line becomes a scenario in a feature file, and the scenario is the acceptance test the work must pass:
 
 ```gherkin
-@g14 @r14
+@r14
 Scenario: An idea shaped becomes shaped
   Given an item i1
   And the status of the item i1 is `idea`
