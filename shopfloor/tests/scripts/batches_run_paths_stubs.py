@@ -31,7 +31,7 @@ STOPPED = "stopped by the test"      # the reason of a node run stopped refused:
 NODES = {"batch resume": "batches.resume", "batch done": "batches.finish", "batch review": "batches.submit",
          "batch brief": "batches.brief", "batch reviewed": "reviews.conclude", "batch park": "batches.park",
          "batch abandon": "batches.abandon", "build": "implementers.build", "repair": "implementers.repair",
-         "correct": "implementers.correct", "review": "reviews.review",
+         "correct": "implementers.correct", "settle": "settlers.settle", "review": "reviews.review",
          "mend": "reviews.mend"}
 
 

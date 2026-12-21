@@ -1,7 +1,7 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
-batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r330-r332, r337, r348,
+batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r332, r337, r348,
 r354, r356-r358, r361-r366, r400, r401, r411, r413, r432, r441, r445, r465, r472, r504, r522; a resumed batch's running tasks are
-batch_route_resume's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
+batch_route_resume's, a task's open question batch_route_settle's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
 `request` naming every thing its operation takes, or None where its line's precondition does not hold; an exit line
@@ -50,6 +50,7 @@ class Run:
     text: str = ""
     reply: str = None   # the file holding the node's reply
     held: dict = None   # of the run's entry: the driving run of another run that holds the batch (batch_driving)
+    asked: str = None   # the open question a node run of settlers.settle was about (batch_route_settle)
 
     def kept_change(self, branch=None):
         """The kept change the reply names (`kept change:<sha>`), else the short sha of `branch`'s head, the change
@@ -85,9 +86,10 @@ def ends(outcome, reason=None, names=()):
 
 def repair(run, task, **things):
     """A request of implementers.repair of `task` holding `things`, and of what they leave out the things its operation
-    takes (r361-r366): no scenario and no failure, the task's refused finishes in a row (the count `work batch done`
-    keeps) and the batch brief, where `work batch start` writes it."""
-    held = {"scenario": [], "failure": [], "batch_brief": str(batch_driver.path(run.root, run.batch.name)),
+    takes (r361-r366): no scenario, no failure and no answer, the task's refused finishes in a row (the count `work
+    batch done` keeps) and the batch brief, where `work batch start` writes it."""
+    held = {"scenario": [], "failure": [], "answer": None,
+            "batch_brief": str(batch_driver.path(run.root, run.batch.name)),
             "refused_finish": batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, task.task))["count"]}
     return request("implementers.repair", batch=run.batch.name, task=task.task, item=task.item, **dict(held, **things))
 
@@ -153,22 +155,10 @@ def finish_built(run):
     return [request("batches.finish", batch=run.batch.name, **_task(run))]
 
 
-@decides("implementers.build", "refused", "batches#r330", "batches.park", reason="open question")
-def park_unbuilt(run):
-    """r330: the item of a task whose build is refused with an open question is parked with the question."""
-    return _park(run, question(run))
-
-
 @decides("implementers.repair", "done", "batches#r261", "batches.finish")
 def finish_repaired(run):
     """r261: a task repaired is finished again."""
     return [request("batches.finish", batch=run.batch.name, **_task(run))]
-
-
-@decides("implementers.repair", "refused", "batches#r331", "batches.park", reason="open question")
-def park_unrepaired(run):
-    """r331: the item of a task whose repair is refused with an open question is parked with the question."""
-    return _park(run, question(run))
 
 
 @decides("implementers.correct", "refused", "batches#r332", "batches.park", reason="open question")

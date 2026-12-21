@@ -8,7 +8,9 @@ finish and as its `settle` after a refused submit (a branch to merge and its fil
 through a merge of another task's branch to merge again, or failed tests, by the refusal's reason), failed tests of no
 item with each one's failure and the batch brief (batches r460), those the tasks break together in words of its own
 (`PROMPT_TOGETHER`, r461, i1560); implementers.correct as its `fix` of the finding, which says how a lost worktree is
-made again; each finding its worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
+made again; settlers.settle as its `question` and the repair that follows it as its `answered`, with the question and
+its answer (batches r536, r548, r549, i1815), the settler's own ending `PROMPT_SETTLER`; each finding its
+worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
 brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
 graph-runner r29), where a reviewer is asked again, with the brief its next request names; reviews.mend with the slips
 of the reply it mends alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
@@ -121,7 +123,28 @@ PROMPTS = {
         "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}\n\n{rules}\n\n"
         "Reply with what you fixed and your commits, or with one question."),
     "review": "{brief}",
+    "question": (     # settlers.settle's (batches r548, r549, i1815)
+        "The implementer of task {task} of {batch} (item {item}, branch {branch}) cannot go on without an answer to "
+        "this open question:\n\n{asked}\n\nSettle it as your agent definition says. The item is "
+        "`{shop} work --root {root} show {item}`, the batch brief {brief}, and the task's workspace the worktree of "
+        "{branch} (`git worktree list`, run from {root}, prints it). You touch item {item} alone, through `{shop} "
+        "work --root {root} ...`, and amend it once you changed it: `{shop} work --root {root} batch amend {item}`. "
+        "You have neither Edit nor Write: change no other item, no specification and no file of the workspace."
+        "\n\n{rules}"),
+    "answered": (     # a repair's that follows a question settled (batches r536, i1815)
+        "Task {task} of {batch} (item {item}, branch {branch}) stopped on an open question, which is settled now:\n\n"
+        "Question: {asked}\n\nAnswer: {answer}\n\nCarry the task on with that answer, in its worktree (`git worktree "
+        "list`, run from {root}, prints it), whose work so far is kept: look at its commits and its uncommitted "
+        "changes first. The answer may have changed the item and its requirement ids: read it again with `{shop} work "
+        "--root {root} show {item}`, which is right where the batch brief differs. Commits end with `Item: {item}`."
+        "{brief} A second open question parks the item.\n\n{rules}\n\n"
+        "Reply with what you built and your commits, or with one question."),
 }
+PROMPT_SETTLER = (     # how a settler's reply ends (langgraph_reply's PARTS)
+    "\n\nWrite what you settled and why as text, for the person to read, then give your outcome: `done` with your "
+    "answer, whole in itself, for the implementer who has read nothing of yours; `refused` with the reason `prior "
+    "change` and as prior_change the change outside the item that must be made first; `refused` with the reason "
+    "`answer for the person to give` when only they can answer; or `failed` when you could not settle it.")
 PROMPT_MEND = (     # the slips alone, in the session that gave the reply (review-guarantees r22, i1494)
     "Your reply was refused: it slips from the findings form or from the change it reviews. Each slip in it:\n\n"
     "{slips}\n\nReply once more with the whole findings file, starting at `## Verdict` and nothing before or after it: "
@@ -183,7 +206,9 @@ def prompt_kind(operation, because):
     if operation == "implementers.build":
         return "build"
     if operation == "implementers.repair":
-        return "settle" if (because or {}).get("node") == "batches.submit" else "repair"
+        return {"batches.submit": "settle", "settlers.settle": "answered"}.get((because or {}).get("node"), "repair")
+    if operation == "settlers.settle":
+        return "question"
     if operation == "implementers.correct":
         return "correct"
     if operation in ("reviews.review", "reviews.mend"):
@@ -230,15 +255,15 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
               "times": prompt_times(request),
               "lint": PROMPT_LINT.format(root=root, shop=shop, n=str(batch).replace("batch-", "")),
-              "features": PROMPT_FEATURES,
+              "features": PROMPT_FEATURES, "asked": request.get("open question", ""), "answer": request.get("answer", ""),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS
               + prompt_lookups(grants)}
-    if kind == "repair":
+    if kind in ("repair", "answered"):
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":
         things["branch"], things["what"] = prompt_settled(things, request, (because or {}).get("reason"))
     said = PROMPTS[kind].format(**things)
     if kind == "review":     # the brief's path, the read-only tools its node grants (r27, f1), the slice rule (r29)
         return said + prompt_lookups(grants) + prompt_slices(role)
-    return said + PROMPT_REPLY
+    return said + (PROMPT_SETTLER if kind == "question" else PROMPT_REPLY)

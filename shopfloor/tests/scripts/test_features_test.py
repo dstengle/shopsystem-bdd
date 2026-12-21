@@ -16,9 +16,9 @@ def test_loaded():
 '''
 
 
-def _run(tmp_path, *args):
+def _run(tmp_path, *args, before=()):
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTEST_ADDOPTS")}
-    return subprocess.run([sys.executable, str(plugin_home.script("shop")), "features", "test", *args],
+    return subprocess.run([sys.executable, str(plugin_home.script("shop")), "features", *before, "test", *args],
                           cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120)
 
 
@@ -123,6 +123,21 @@ def test_a_layout_file_out_of_its_form_is_refused_by_name(tmp_path):
         assert name in done.stderr and "Traceback" not in done.stderr, (name, done.stderr)
         assert done.stdout == "", (name, done.stdout)
         malformed.unlink()
+
+
+def test_help_is_the_commands_own_guide_and_pytests_only_after_a_double_dash(tmp_path):
+    """The guide wherever `--help` stands before `--`, an option of `features` before `test` too (r105, i1462)."""
+    guide = _run(tmp_path, "--help")
+    assert guide.returncode == 0 and guide.stderr.splitlines()[-1] == "outcome: returned", guide.stderr
+    assert guide.stdout.startswith("usage: shop features test ") and len(guide.stdout.splitlines()) <= 10, guide.stdout
+    assert "--maxfail" not in guide.stdout and not list(tmp_path.iterdir()), guide.stdout     # pytest is not run
+    for args in (("-h",), ("--root", str(tmp_path), "-q", "--help"), ("--help", "--", "--help")):
+        assert _run(tmp_path, *args).stdout == guide.stdout, args
+    assert _run(tmp_path, "--help", before=("--root", str(tmp_path))).stdout == guide.stdout
+    for args in (("--", "--help"), ("--root", str(tmp_path), "--", "-h")):
+        done = _run(tmp_path, *args)
+        assert done.returncode == 0, (args, done.stderr)
+        assert "[file_or_dir]" in done.stdout and "--maxfail" in done.stdout, (args, done.stdout[:300])
 
 
 def test_a_root_that_names_no_folder_is_broken(tmp_path):

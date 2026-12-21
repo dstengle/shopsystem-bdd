@@ -85,7 +85,7 @@ def _corrections(run, again=True):
         return None
     new = batch_corrections.claim(run.root, run.batch.name, [f.fid for f in found])
     return [request("implementers.correct", batch=run.batch.name, review_finding=f.fid, item=f.item,
-                    branch=next((t.branch for t in run.batch.tasks if t.item == f.item), None))
+                    branch=next((t.branch for t in run.batch.tasks if t.item == f.item), None), answer=None)
             for f in found if again or f.fid in new] or None
 
 

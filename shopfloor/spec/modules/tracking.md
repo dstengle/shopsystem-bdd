@@ -28,6 +28,7 @@ object question kind of text
   relations: holds → replied reason (one, optional)
 
 object answer kind of text
+  relations: on → item (many)
 
 object session kind of agent
   relations: has → workspace | transcript (many)

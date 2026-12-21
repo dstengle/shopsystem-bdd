@@ -3,9 +3,10 @@
 and `work batch route` real (batches_run_paths_testing). Each path ends at its exit with the run's outcome, the batch
 submitted once a round: built to awaiting-merge; a finish refused three times, then its item parked; a submit refused
 for two conflicting tasks, the later repaired; two review rounds with fix-now findings, then a clean one; an item
-parked on its implementer's question; every item parked, the batch abandoned; and two tasks holding one kept change
-citing no item, merged into the later, only its own task repaired (its finish refused for it, as the shop's is, so
-the batch is submitted once). The finish stub alone refuses a commit citing no item as `work batch done` does."""
+parked on its implementer's question, or its task carrying on with the settler's answer (i1815); every item
+parked, the batch abandoned; and two tasks holding one kept change citing no item, merged into the later, only
+its own task repaired (its finish refused for it, as the shop's is, so the batch is submitted once). The
+finish stub alone refuses a commit citing no item as `work batch done` does."""
 import pytest
 from backlog_chore import BREAKING
 from backlog_items import find
@@ -74,6 +75,26 @@ def test_an_item_parked_on_its_implementer_s_question(source, tmp_path):
     outcome(run(source, world), "done")
     assert "batch park %s i2 --question Which reading is meant?" % BATCH in world.calls
     assert status(world, "i2") == "needs-input" and len(submits(world)) == 1
+
+
+def test_a_question_settled_has_the_same_task_carry_on(source, tmp_path):
+    """i1815: the only item's question settled, its task repaired with the answer and the batch never abandoned; the
+    question and its answer are kept on the item."""
+    world = World(tmp_path, ["i1"], asks={"i1": "Which reading is meant?"}, answers={"i1": "The first."})
+    outcome(run(source, world), "done")
+    assert ran(world, "build", "settle", "repair", "batch park") == ["build t1", "settle t1", "repair t1"]
+    assert status(world, "i1") == "in-batch" and world.batch().status == "awaiting-merge"
+    assert 'settled on %s t1: asked "Which reading is meant?"; answered "The first."' % BATCH in find(
+        world.root, "i1").sections["Notes"]
+
+
+def test_a_second_question_on_a_task_parks_its_item(source, tmp_path):
+    """i1815: the task that asks again once it has an answer is not settled again, so none goes round without end."""
+    world = World(tmp_path, ["i1", "i2"], asks={"i2": "Which reading is meant?"}, answers={"i2": "The first."},
+                  again=("i2",))
+    outcome(run(source, world), "done")
+    assert ran(world, "settle", "repair") == ["settle t2", "repair t2"]
+    assert status(world, "i2") == "needs-input" and world.batch().status == "awaiting-merge"
 
 
 def test_every_item_parked_abandons_the_batch(source, tmp_path):

@@ -103,6 +103,14 @@ been renamed or retired since.
 - A requirement line that says "only one K" is read with its count: `shop spec parse --form` prints a `count exactly 1` box beside the `only` box, and `shop features generate` writes a Then of the one K beside the counter-example of the "only", so returning two breaks the line (i1807).
 - The warming `shop work batch merged` starts reaches the base when it is run from the context folder, so the next `shop work batch start` no longer prepares every state itself; a warming that stops says why in a line of `~/.cache/shopsystem-bdd/warming.log` (i1827).
 - **A check that held at a commit is not made again there** (b1198, scenarios r101-r104, reviews r43, decisions r39-r41): `shop features generate --check` keeps each feature that holds for the commit and answers it from there (`held at commit <commit> when audited before: <capability>`), and `shop spec decisions --check` gives the verdict of a decision's test that the whole test run of `shop work batch review` passed at that commit (`(passed at commit <commit>)`) in place of running it. Both make the check again while a change is uncommitted or at another commit, and a check that failed is never kept.
+- **A question a batch's task stops on is settled before its item is parked** (i1815). When the agent building or
+  repairing a task asks an open question, the batch's run now gives it to a fresh agent, `question-settler`, which
+  answers it from the item, the specification and the code, corrects and amends the item where it was wrong, and has
+  the same task carry on in its worktree with the answer. The question and its answer are kept in the item's notes. The
+  item is parked only when the answer is yours to give, when a change outside the item must come first (the question
+  names it), when the settler fails, or when the task asks a second time. `[agents] settler` sets the model it runs on.
+- `shop features test --help` prints the command's own guide, a few lines, in place of pytest's whole help, which is
+  printed only when asked for after `--`: `shop features test -- --help` (i1462).
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 

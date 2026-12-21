@@ -8,7 +8,6 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2, g59, r59, r1, r3, r9, r10, r11, r12, r13, r17, r18, r19, r22, r23, r24, r25, r28, r29, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45, r46, r48, r47, r49, r50, r51, r58, r61, r60]
-unbuilt: []
 ---
 
 # Scenarios
@@ -328,4 +327,7 @@ While the feature of a capability has a check result and this repository holds a
 
 ### [r103] A feature is audited anew at a commit no audit of it is kept for
 While the feature of a capability has no check result for the head of this repository, when the person generates the feature of the capability with the audit, the scenarios service shall not return a check result.
+
+### [r105] Scenarios run with the guide return the scenario guide, not the pytest guide
+When the person runs the scenarios with the guide, the scenarios service shall return a scenario guide that conforms to the scenario guide form and not return a pytest guide.
 

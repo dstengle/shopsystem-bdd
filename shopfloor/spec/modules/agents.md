@@ -13,8 +13,8 @@ The agents a batch dispatches, reached through a driven port: an implementer tha
 ```model
 service implementers
   operation build(task, batch brief) by the driver  outcomes: done → the kept change | failed | refused: open question
-  operation repair(task, file, branch, kept change, scenario, failure, refused finish, batch brief) by the driver  outcomes: done → the fix | failed | refused: open question
-  operation correct(review finding) by the driver  outcomes: done → the fix | failed | refused: open question
+  operation repair(task, file, branch, kept change, scenario, failure, refused finish, batch brief, answer) by the driver  outcomes: done → the fix | failed | refused: open question
+  operation correct(review finding, answer) by the driver  outcomes: done → the fix | failed | refused: open question
 
 service designers
   operation design(transaction)  outcomes: done → the design-decision | failed
@@ -26,4 +26,7 @@ service shapers
 
 service shop agent
   operation answer(conversation message, conversation handoff)  outcomes: done → the conversation answer | failed
+
+service settlers
+  operation settle(open question) by the driver  outcomes: done → the answer | failed | refused: prior change, answer for the person to give
 ```
