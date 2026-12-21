@@ -1,0 +1,1 @@
+- `shop measure list failures` counts a later pass on a commit of the same content as `same commit`, and counts a test as passed later only where the run's own report says it passed, never one skipped or failed as expected (i1829).

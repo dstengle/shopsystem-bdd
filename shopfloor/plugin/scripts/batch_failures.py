@@ -1,15 +1,18 @@
 """The tests that broke in a batch's test runs, kept whether or not a later run passes (b1196, batches r534, r535, reviews
-r40-r42, measurement r27-r30), so that a flaky test can be told by its name across batches.
+r40-r42, measurement r27-r34), so that a flaky test can be told by its name across batches.
 
 A test run of `work batch done` (operation `finish`) or `work batch review` (`submit`) that fails naming tests has each
-kept (`keep`): the batch, the operation, the test's id, the first line of its error and the commit it ran on, one JSON
-line each in `<git common dir>/shopsystem-bdd/test-failures.jsonl`, shared by the worktrees and never committed. No run
-removes one, and the ids batch_rerun keeps to run first, which a passing run forgets, are not these.
+kept (`keep`): the batch, the operation, the test's id, the first line of its error and the commit it ran on with that
+commit's tree, one JSON line each in `<git common dir>/shopsystem-bdd/test-failures.jsonl`, shared by the worktrees and
+never committed. No run removes one, and the ids batch_rerun keeps to run first, which a passing run forgets, are not
+these.
 
 Where such a test passed later is kept in the same file (`watched`): each run of a batch's tests is told by the pytest
-plugin (work_items, the file `$SHOPSYSTEM_PASSED_REPORT` names) which tests passed, and a run of named tests alone that
-holds passed each, so `[batch] tests` without the plugin has its runs alone read too. Only a pass that changes what a
-kept failure says is written: the first on the commit it broke on, else the first on another.
+plugin (work_items, the file `$SHOPSYSTEM_PASSED_REPORT` names) which tests passed, and only a test it names passed: one
+skipped, failed as expected or not listed did not, and a run that wrote no report, as `[batch] tests` without the plugin,
+tells no pass (i1829). Only a pass that changes what a kept failure says is written: the first on the commit it broke on
+or on one of the same content, told by their trees as a finish's commit is made again with another id, else the first on
+another.
 
 The whole run of a submit is told the tests that did not pass too (`$SHOPSYSTEM_UNPASSED_REPORT`), and its verdicts are
 kept for the commit it ran on (check_results, reviews r43, b1198) where the worktree had no uncommitted change.
@@ -24,7 +27,7 @@ from pathlib import Path
 import batch_rerun
 import check_results
 import outcome_read
-from batch_git import common_dir, git, offset
+from batch_git import GitFailed, common_dir, git, offset
 
 FILE = "shopsystem-bdd/test-failures.jsonl"
 ENV = "SHOPSYSTEM_PASSED_REPORT"      # work_items' PASSED_REPORT
@@ -64,7 +67,28 @@ def _entries(root):
 
 
 def _head(tree):
-    return git(tree, "rev-parse", "HEAD").stdout.strip()
+    """The commit `tree` is on and that commit's own tree, as an entry keeps them."""
+    commit, content = git(tree, "rev-parse", "HEAD", "HEAD^{tree}").stdout.split()
+    return {"commit": commit, "tree": content}
+
+
+def _content(root, entry):
+    """The git tree of an entry's commit; of one kept before trees were (i1829), read of the commit, None once it is
+    gone."""
+    if entry.get("tree"):
+        return entry["tree"]
+    try:
+        return git(root, "rev-parse", "--verify", "--quiet", "%s^{tree}" % entry.get("commit")).stdout.strip()
+    except GitFailed:
+        return None
+
+
+def _same(root, one, other):
+    """Whether two entries' commits are one, or have the same content."""
+    if one.get("commit") == other.get("commit"):
+        return True
+    content = _content(root, one)
+    return content is not None and content == _content(root, other)
 
 
 def error_line(output, test):
@@ -89,9 +113,9 @@ def keep(root, tree, of, done):
     output = done.stdout + done.stderr
     broke = batch_rerun.failed(output) if of and not outcome_read.holds(done) else []
     if broke:
-        commit = _head(tree)
+        head = _head(tree)
         _append(root, [{"kept": "failure", "batch": of[0], "operation": of[1], "test": test,
-                        "error": error_line(output, test), "commit": commit} for test in broke])
+                        "error": error_line(output, test), **head} for test in broke])
 
 
 def watched(root, tree, run, submit=False):
@@ -105,8 +129,6 @@ def watched(root, tree, run, submit=False):
             said = report.read_text(encoding="utf-8").splitlines() if report.is_file() else []
             if commit and report.is_file() and others.is_file() and check_results.head(tree) == commit:
                 _verdicts(tree, commit, said, others.read_text(encoding="utf-8").splitlines(), done)
-        if outcome_read.holds(done):
-            said += list(args)
         _passed(root, tree, {batch_rerun.collected(t) for t in said} - set(
             batch_rerun.failed(done.stdout + done.stderr)))
         return command, done
@@ -122,27 +144,33 @@ def _verdicts(tree, commit, passed, unpassed, done):
 
 def _passed(root, tree, tests):
     """The tests of `tests` whose pass on `tree`'s commit changes the later pass of a kept failure, kept."""
-    open_ = [row for row in listed(root) if row["test"] in tests and row["later pass"] != SAME]
+    open_ = [(entry, later) for entry, later in _failures(root) if entry.get("test") in tests and later != SAME]
     if open_:
-        commit = _head(tree)
-        _append(root, [{"kept": "pass", "test": test, "commit": commit} for test in sorted({
-            row["test"] for row in open_ if row["later pass"] == NONE or row["commit"] == commit})])
+        head = _head(tree)
+        _append(root, [{"kept": "pass", "test": test, **head} for test in sorted({
+            entry["test"] for entry, later in open_ if later == NONE or _same(root, entry, head)})])
+
+
+def _failures(root):
+    """Each kept failure's entry of the context `root` with its later pass, in the order kept."""
+    found = []
+    for entry in _entries(root):
+        if entry.get("kept") == "failure":
+            found.append([entry, NONE])
+        elif entry.get("kept") == "pass":
+            for pair in found:
+                if pair[0].get("test") == entry.get("test") and pair[1] != SAME:
+                    pair[1] = SAME if _same(root, pair[0], entry) else ANOTHER
+    return found
 
 
 def listed(root):
     """Every test failure kept of the context `root`, in the order kept: {batch, batch operation, test, error line,
-    commit, later pass}, its later pass where the test passed after it: on its own commit, only on another, or on none."""
-    rows = []
-    for entry in _entries(root):
-        if entry.get("kept") == "failure":
-            rows.append({"batch": entry.get("batch"), "batch operation": entry.get("operation"),
-                         "test": entry.get("test"), "error line": entry.get("error"), "commit": entry.get("commit"),
-                         "later pass": NONE})
-        elif entry.get("kept") == "pass":
-            for row in rows:
-                if row["test"] == entry.get("test") and row["later pass"] != SAME:
-                    row["later pass"] = SAME if row["commit"] == entry.get("commit") else ANOTHER
-    return rows
+    commit, later pass}, its later pass where the test passed after it: on its own commit or one of the same content, only
+    on another, or on none."""
+    return [{"batch": entry.get("batch"), "batch operation": entry.get("operation"), "test": entry.get("test"),
+             "error line": entry.get("error"), "commit": entry.get("commit"), "later pass": later}
+            for entry, later in _failures(root)]
 
 
 def said(rows):
