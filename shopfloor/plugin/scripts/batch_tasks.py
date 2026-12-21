@@ -241,14 +241,14 @@ def done(root, name, tid):
     """The task `done` (D16's `done`): the features its own generator rewrites kept (r530), checked and tested outside
     the lock, then, under it, committed if still running at the head tested; a refusal kept (batch_refusals, r291)."""
     key = "%s-%s" % (batch_plan.find(root, name).name, tid)
-    with batch_refusals.finishing(root, key), batch_features.finishing(root, name, tid):
-        return _done(root, name, tid)
+    with batch_refusals.finishing(root, key), batch_features.finishing(root, name, tid) as unwritten:
+        return _done(root, name, tid, unwritten)
 
 
-def _done(root, name, tid):
-    command = "work batch done"
+def _done(root, name, tid, unwritten, command="work batch done"):
     batch = building(root, name, command)
     head = checked(root, batch, batch_plan.task(batch, tid, command))
+    batch_features.refuse(unwritten)        # its generator's failure, once no check refused
     with locked(root):
         batch = building(root, name, command)
         task = batch_plan.task(batch, tid, command)

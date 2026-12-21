@@ -223,8 +223,12 @@ def _review(root, name):
                                           [(t.branch, item_ids(root, i)) for t, i in mine], COMMAND)   # r17-r20
             _merge_all(root, tree, batch, mine, owned)
             batch_changelog.gather(tree, batch.name, [t for t, _ in mine], [i.name for _, i in mine])  # b1185
-            batch_features.keep(tree, batch.name, [i.name for _, i in mine], batch.name, COMMAND)      # r532, b893
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
+            try:
+                batch_features.keep(tree, batch.name, [i.name for _, i in mine], batch.name, COMMAND)      # r532, b893
+            except batch_features.Unwritten:       # a line that does not parse fails it: its rule is named first (r37)
+                batch_violations.check(tree, COMMAND, batch.name)
+                raise
             batch_scenarioless.check(tree, COMMAND, batch.name)     # no group left with no scenario (r35, i1702)
             batch_violations.check(tree, COMMAND, batch.name)       # no rule violated (r36, i1704)
             with batch_check_runs.beside(root, tree, batch, batch_brief.runs), batch_timings.timed(

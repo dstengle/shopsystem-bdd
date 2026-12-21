@@ -1,6 +1,6 @@
 """batch_features over a repository that holds a generator of its own (b893): the features it writes otherwise kept in one
 commit, taken back when the finish is refused unless the branch has moved on, a generator that fails refused with nothing
-changed, and that commit left out of what the task's own commits touch (batch_commits' `touching_feature`, a chore's
+changed and only once no check refuses (batch-532 f1), and that commit left out of what the task's own commits touch (batch_commits' `touching_feature`, a chore's
 paths, the merge's own paths, the fix loop's commits)."""
 import backlog_chore
 import batch_commits
@@ -8,9 +8,13 @@ import batch_features
 import batch_fix
 import batch_merge
 import pytest
+from backlog_testing import work
 from batch_git import git
+from batch_testing import commit_on
 from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
+from test_batch_review import both_done  # noqa: F401  (the fixture)
+from test_batch_tasks import build, resumed, started, tasks  # noqa: F401  (the fixture)
 
 STAND_IN = '''import sys
 args = sys.argv[1:]
@@ -106,3 +110,71 @@ def test_the_commit_is_no_change_of_the_tasks_own(tree):
     assert backlog_chore.touched(tree, before, "task", "b1") == []
     assert batch_merge.own_paths(tree, before, "task") == []
     assert batch_fix.cited_findings(tree, before, "task") == []
+
+
+OWN = """import runpy
+import sys
+sys.path.insert(0, %r)
+runpy.run_path(%r, run_name="__main__")
+""" % (str(plugin_home.SCRIPTS), str(plugin_home.script("features")))
+UNPARSED = """---
+id: capability/ex.com/prod/ctx/ledger
+kind: capability
+title: Ledger
+narrator: the person
+group: service
+language: codified-2
+retired: []
+---
+
+# Ledger
+
+## Behaviour
+
+### [r1] A line outside the grammar
+Sideways the purple of never requests.
+"""
+
+
+def _holding(repo, generator, ledger=None):
+    """b1's branch given a feature generator of its own, `generator` its text, and the capability `ledger`."""
+    lay = layout.located(repo)
+    program = _generator(repo)
+    files = {program: generator, program.parent / "features_generate.py": ""}
+    if ledger:
+        files[lay.capability("ledger")] = ledger
+    for path, text in files.items():
+        commit_on(repo, "batch-1-b1", lay.relative(path), text, "%s\n\nItem: b1" % path.name)
+
+
+def test_a_finish_names_the_rule_a_line_the_generator_cannot_parse_violates(started):  # noqa: F811
+    """batch-532 f1, r526: the generator's failure does not come before the checks."""
+    resumed(started)
+    build(started, "t1", "b1", ["r5"])
+    _holding(started, OWN, UNPARSED)
+    done = work(started, "batch", "done", "batch-1", "t1")
+    assert done.returncode == 1 and "specification violating a rule" in done.stderr, done.stderr
+    assert "v_p1" in done.stderr and "does not write its features" not in done.stderr, done.stderr
+
+
+def test_a_finish_whose_checks_pass_is_refused_for_its_failed_generator(started):  # noqa: F811
+    resumed(started)
+    build(started, "t1", "b1", ["r5"])
+    _holding(started, "raise SystemExit('no grammar')\n")
+    done = work(started, "batch", "done", "batch-1", "t1")
+    assert done.returncode == 1 and "does not write its features" in done.stderr, done.stderr
+    assert "no grammar" in done.stderr and tasks(started)["t1"] == "running"
+
+
+def test_a_submit_names_the_rule_a_line_the_generator_cannot_parse_violates(both_done):  # noqa: F811
+    """batch-532 f1, reviews r37."""
+    _holding(both_done, OWN, UNPARSED)
+    done = work(both_done, "batch", "review", "batch-1")
+    assert done.returncode == 1 and "the merged specification violates" in done.stderr, done.stderr
+    assert "v_p1" in done.stderr, done.stderr
+
+
+def test_a_submit_that_violates_no_rule_is_refused_for_its_failed_generator(both_done):  # noqa: F811
+    _holding(both_done, "raise SystemExit('no grammar')\n")
+    done = work(both_done, "batch", "review", "batch-1")
+    assert done.returncode == 1 and "does not write its features" in done.stderr, done.stderr
