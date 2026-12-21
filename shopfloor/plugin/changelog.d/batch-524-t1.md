@@ -1,0 +1,1 @@
+- A refused line is answered sooner: `shop work ready` and the check of a request's lines no longer look for the words that may follow, which they never show, and `shop spec parse` checks them side by side on the machine's cores, printing the same words in the same order (i1780).
