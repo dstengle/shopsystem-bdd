@@ -100,6 +100,9 @@ been renamed or retired since.
 - **A test that broke is still known after a later run passes** (b1196): `shop work batch done` and `shop work batch
   review` keep each failed test with its first error line and commit, and `shop measure list failures` lists them with
   where each passed later: on the same commit (a flaky test), only on another, or on none.
+- A requirement line that says "only one K" is read with its count: `shop spec parse --form` prints a `count exactly 1` box beside the `only` box, and `shop features generate` writes a Then of the one K beside the counter-example of the "only", so returning two breaks the line (i1807).
+- The warming `shop work batch merged` starts reaches the base when it is run from the context folder, so the next `shop work batch start` no longer prepares every state itself; a warming that stops says why in a line of `~/.cache/shopsystem-bdd/warming.log` (i1827).
+- **A check that held at a commit is not made again there** (b1198, scenarios r101-r104, reviews r43, decisions r39-r41): `shop features generate --check` keeps each feature that holds for the commit and answers it from there (`held at commit <commit> when audited before: <capability>`), and `shop spec decisions --check` gives the verdict of a decision's test that the whole test run of `shop work batch review` passed at that commit (`(passed at commit <commit>)`) in place of running it. Both make the check again while a change is uncommitted or at another commit, and a check that failed is never kept.
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 

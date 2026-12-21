@@ -1,1 +1,0 @@
-- The warming `shop work batch merged` starts reaches the base when it is run from the context folder, so the next `shop work batch start` no longer prepares every state itself; a warming that stops says why in a line of `~/.cache/shopsystem-bdd/warming.log` (i1827).
