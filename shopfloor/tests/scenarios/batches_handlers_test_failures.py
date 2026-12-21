@@ -169,7 +169,7 @@ def submits(step):
 
 def _check_result(step):
     """The run's test has a check result for the head of the batch's branch, and a test the run did not select none."""
-    import check_results      # when a step runs, as `listed` imports
+    import check_results  # when a step runs, as `listed` imports
     lay, head = layout.located(step.repo), world(step)["commit"]
     batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
     assert T.git(step, "rev-parse", batch).strip() == head, step.text

@@ -124,7 +124,7 @@ def _ran(step):
 @first("WhenRuns", "`spec decisions`", "`spec decisions --check`")
 def rebuilds(step):
     """`spec decisions --check`, the decisions index rebuilt and committed before it."""
-    import check_results      # when a step runs, so an audit by an earlier plugin loads this file
+    import check_results  # when a step runs, so an audit by an earlier plugin loads this file
     H.base(step.repo, step.context)
     assert step.run("spec", "decisions").returncode == 0, step.text
 

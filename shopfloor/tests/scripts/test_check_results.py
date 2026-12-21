@@ -101,7 +101,7 @@ def beside(tmp_path, monkeypatch, holds):
     monkeypatch.setattr(batch_check_runs, "git", lambda *args: SimpleNamespace(stdout="c\n"))
     monkeypatch.setattr(batch_brief.batch_command, "read_check", lambda words, *places: (words, {}))
 
-    def ran(words, place, env):
+    def ran(words, *_):
         order.append(" ".join(words))
         started.set()
         return SimpleNamespace(returncode=0, stdout="", stderr="")

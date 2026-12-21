@@ -151,7 +151,7 @@ def pytest_deselected(items):
 
 
 @pytest.hookimpl(optionalhook=True)
-def pytest_testnodedown(node, error):
+def pytest_testnodedown(node):
     """The tests an xdist worker left out, told as it ends; one that tells nothing (it crashed) leaves no report."""
     global _UNREPORT
     told = getattr(node, "workeroutput", {}).get(TOLD)
