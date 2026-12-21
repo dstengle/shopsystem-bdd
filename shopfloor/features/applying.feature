@@ -23,19 +23,6 @@ Feature: Applying
     Then the capability c1 conforms to the capability form
     And the specification service keeps the capability c1
 
-  @r4
-  Scenario: An item applied that holds a requirement group serving a job keeps the group serving the job
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the requirement group r2 serves the job j1
-    And the specification service keeps the capability c1
-    And the capability c1 has the requirement group r2
-
   @r6
   Scenario: An item applied that holds a capability in a driven port keeps the capability in the driven port
     Given a capability c1
@@ -577,19 +564,6 @@ Feature: Applying
     Then the specification service keeps the module m1
     And the module m1 does not hold the term t1
 
-  @r73
-  Scenario: A requirement group's graph line on an item is applied with the group
-    Given a requirement group r1
-    And an operation o1
-    And the requirement group r1 joins the operation o1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the requirement group r2 joins the operation o1
-    And the specification service keeps the capability c1
-    And the capability c1 has the requirement group r2
-
   @r74
   Scenario: An item applied that retires one operation keeps neither the operation nor its operation table
     Given a model line m1
@@ -704,3 +678,29 @@ Feature: Applying
     And the specification service does not keep the model value m8
     And the model attribute m1 has the model value m4
     And the specification service keeps the model attribute m1
+
+  @r81
+  Scenario: An item applied that holds a requirement serving a job keeps the requirement serving the job
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the requirement r2 serves the job j1
+    And the specification service keeps the capability c1
+    And the capability c1 has the requirement r2
+
+  @r82
+  Scenario: A requirement's graph line on an item is applied with the requirement
+    Given a requirement r1
+    And an operation o1
+    And the requirement r1 joins the operation o1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the requirement r2 joins the operation o1
+    And the specification service keeps the capability c1
+    And the capability c1 has the requirement r2

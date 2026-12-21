@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-adapter-spec-rec
 kind: design-decision
 summary: "For each port operation an adapter spec names, in its uses:, the set of provider operations used to realise it, of one provider or several; spec check holds them to the held contracts and a job's trace follows each into its provider's requirements."
 date: 2026-11-26
-status: accepted
+status: superseded
 tier: requirement
 enforced_by: [checking#r135, checking#r136, product#r35]
 verified_by: [scenario]

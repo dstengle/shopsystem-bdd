@@ -182,21 +182,6 @@ Feature: Pages
     Then the pages service returns the number of requirements of the capability c1
     And the pages service returns the number of requirements of the capability c1 whose progress is `built`
 
-  @r17
-  Scenario: The page of a capability says the statement of each job it serves
-    Given a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a job statement j2
-    And the job j1 has the job statement j2
-    And an artifact name a1
-    And the artifact name a1 identifies the capability c1
-    When the person opens the artifact name a1
-    Then the pages service returns the page p1
-    And the page p1 holds the job statement j2
-
   @r18
   Scenario: The front page links each started epic
     Given an epic e1
@@ -254,22 +239,6 @@ Feature: Pages
     Then the job j1 has the job statement j2
     And the pages service returns the page p2
     And the page p2 holds the job statement j2
-
-  @r23
-  Scenario: The front page links, beside each job, each capability that serves it
-    Given a product p1
-    And this shop has the product p1
-    And a job j1
-    And the product p1 holds the job j1
-    And a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    And the requirement group r1 serves the job j1
-    When the person opens this front page
-    Then the job j1 has the job statement j2
-    And the pages service returns the link l1
-    And the link l1 is for the capability c1
-    And the link l1 marks the job statement j2
 
   @r25
   Scenario: The front page of a shop with no product links its capabilities
@@ -618,21 +587,6 @@ Feature: Pages
     When the person opens this front page
     Then the pages service returns the page p1
     And the page p1 holds `no product`
-
-  @r48
-  Scenario: The page of a requirement says the statement of each job its group serves
-    Given a requirement r2
-    And a requirement group r1
-    And the requirement group r1 has the requirement r2
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a job statement j2
-    And the job j1 has the job statement j2
-    And an artifact name a1
-    And the artifact name a1 identifies the requirement r2
-    When the person opens the artifact name a1
-    Then the pages service returns the page p1
-    And the page p1 holds the job statement j2
 
   @r49
   Scenario: The page of a requirement links each quote its item cites, with the first words of the quote
@@ -1098,3 +1052,47 @@ Feature: Pages
     And the note entry n1 does not precede the note entry n4
     And the pages service returns the page p1
     And the page p1 has the note entry n1
+
+  @r91
+  Scenario: The page of a capability says the statement of each job a requirement of it serves
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And a job statement j2
+    And the job j1 has the job statement j2
+    And an artifact name a1
+    And the artifact name a1 identifies the capability c1
+    When the person opens the artifact name a1
+    Then the pages service returns the page p1
+    And the page p1 holds the job statement j2
+
+  @r92
+  Scenario: The front page links, beside each job, each capability a requirement of which serves it
+    Given a product p1
+    And this shop has the product p1
+    And a job j1
+    And the product p1 holds the job j1
+    And a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 serves the job j1
+    When the person opens this front page
+    Then the job j1 has the job statement j2
+    And the pages service returns the link l1
+    And the link l1 is for the capability c1
+    And the link l1 marks the job statement j2
+
+  @r93
+  Scenario: The page of a requirement says the statement of each job it serves
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And a job statement j2
+    And the job j1 has the job statement j2
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the page p1
+    And the page p1 holds the job statement j2
