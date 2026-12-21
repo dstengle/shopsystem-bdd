@@ -70,3 +70,19 @@ requirements = [
 ]
 [operations."channels.check rules".parameters]
 channel = { option = "--channel", example = "channel-1" }
+
+[operations."channels.check flows"]
+command = "channels check flows"
+requirements = [
+  "channels#r24: When the person checks the flows of a channel, the channels service shall complete the request.",
+  "channels#r25: While a channel exists and a flow of the channel has a page that the flow does not reach, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.",
+  "channels#r26: While a channel exists and a flow of the channel has a page that the flow does not end at and no step of the flow leaves the page, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.",
+  "channels#r27: While a channel exists and a flow of the channel ends at a page that the flow does not reach, if the person checks the flows of the channel, then the channels service shall fail the check, name the task of the flow and name the page.",
+  "channels#r28: While a channel exists and a step of a flow of the channel leaves a page and the step has an operation that no surface state of the surface of a place of the page offers, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the operation.",
+  "channels#r29: While a channel exists and a step of a flow of the channel leaves a page that the channel does not have, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the page.",
+  "channels#r30: While a channel exists and a step of a flow of the channel enters a page that the channel does not have, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the page.",
+  "channels#r31: If the person checks the flows of a channel that does not exist, then the channels service shall refuse the request and name the channel.",
+  "channels#r32: If the person checks the flows of a channel that has no flow, then the channels service shall refuse the request and name the channel.",
+]
+[operations."channels.check flows".parameters]
+channel = { option = "--channel", example = "channel-1" }

@@ -1,0 +1,89 @@
+"""`channels check flows`: the graph of the pages and steps of each flow of a channel searched from its entry page, with no
+browser. On stdout, the result and `- ` each fault. It gives the exit: 0 passed, 1 failed, 2 refused, with why on
+stderr."""
+import sys
+
+import channel_file
+import surface_file
+
+
+class Refused(Exception):
+    """The flows are not checked: why."""
+
+
+def check(root, name):
+    try:
+        channel = _kept(root, name)
+        offers = {page: _offers(root, page, places) for page, places in channel.pages.items()
+                  if any(step.leaves == page for flow in channel.flows for step in flow.steps)}
+    except Refused as error:
+        print("channels check flows: %s" % error, file=sys.stderr)
+        return 2
+    found = [fault for flow in channel.flows for fault in faults(flow, channel.pages, offers)]
+    print("the flows of the channel `%s` have %s" % (name, "faults:" if found else "no fault"))
+    for fault in found:
+        print("- " + fault)
+    return 1 if found else 0
+
+
+def faults(flow, pages, offers):
+    """Each fault of the flow, a line each; none when it passes. `pages` are those the channel has, `offers` the
+    operations offered on each of them that a step leaves."""
+    return _of_pages(flow) + [fault for step in flow.steps for fault in _of_step(step, flow, pages, offers)]
+
+
+def _of_step(step, flow, pages, offers):
+    said = "the step `%s` of the flow `%s`, by the operation `%s`, " % (step.name, flow.name, step.operation)
+    out = [said + "%s the page `%s`, which the channel does not have" % (moves, page)
+           for moves, page in (("leaves", step.leaves), ("enters", step.enters)) if page not in pages]
+    if step.leaves in pages and step.operation not in offers[step.leaves]:
+        out.append(said + "leaves the page `%s`, where no surface offers that operation" % step.leaves)
+    return out
+
+
+def reached(flow):
+    """The pages got to from the entry page by the steps, the entry page among them, whatever the guard of a step."""
+    found, ahead = {flow.entry}, [flow.entry]
+    while ahead:
+        page = ahead.pop()
+        after = {step.enters for step in flow.steps if step.leaves == page} - found
+        found |= after
+        ahead += after
+    return found
+
+
+def _of_pages(flow):
+    """Each page not reached, a done page among them with the task it leaves unfinished, and each dead end."""
+    out, got_to, left = [], reached(flow), {step.leaves for step in flow.steps}
+    for page in flow.pages():
+        if page not in got_to:
+            out.append("the page `%s` of the flow `%s` is not reached from its entry page `%s`%s" % (
+                page, flow.name, flow.entry,
+                ": it is a done page, so the task `%s` cannot be finished there" % flow.task if page in flow.done else ""))
+        if page not in flow.done and page not in left:
+            out.append("the page `%s` of the flow `%s` is a dead end: no step leaves it, and it is no done page"
+                       % (page, flow.name))
+    return out
+
+
+def _kept(root, name):
+    try:
+        channel = channel_file.read(root, name)
+    except channel_file.NoChannel as error:
+        raise Refused("the channel `%s` does not exist" % name) from error
+    except channel_file.Malformed as error:
+        raise Refused("the channel `%s` is not of the channel form: %s" % (name, error)) from error
+    if not channel.flows:
+        raise Refused("the channel `%s` has no flow" % name)
+    return channel
+
+
+def _offers(root, page, places):
+    """The operations the surfaces in the places offer, each in a state that applies."""
+    try:
+        surfaces = [surface_file.read(root, place.surface) for place in places]
+    except surface_file.NoSurface as error:
+        raise Refused("the surface `%s` of the page `%s` does not exist" % (error, page)) from error
+    except surface_file.Malformed as error:
+        raise Refused("a surface of the page `%s` is not of the surface form: %s" % (page, error)) from error
+    return {name for surface in surfaces for state in surface.states if state.applies for name in state.offers}
