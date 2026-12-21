@@ -5,8 +5,8 @@ only the item.
 `work line <item> --remove-universal U<n>` takes the item's universal condition `U<n>` (or `universal#U<n>`) out;
 `--replace-universal U<n> "<statement>"` gives it a new statement under its id. `--remove-upstream
 <bounded-context id>` takes the item's upstream entry of that id out; `--replace-upstream <id> "<entry>"` puts the
-new entry, checked as `--upstream`'s, in its place. `--remove-given <capability>#g<n>` takes the given block of the
-item's group out; `--replace-given <capability>#g<n> "<block>"` puts the new block, checked as `--given`'s, in its
+new entry, checked as `--upstream`'s, in its place. `--remove-given <capability>#r<n>` takes the given block of the
+item's requirement out; `--replace-given <capability>#r<n> "<block>"` puts the new block, checked as `--given`'s, in its
 place. A piece the item does not hold is refused, naming it. A universal condition taken out leaves the block's
 `retired:` as it is (the block keeps no pairs of a condition and the id it retires)."""
 import re
@@ -26,7 +26,7 @@ def add_arguments(p):
     replace it."""
     for kind, metavar, named in (("universal", "U<n>", "the item's universal condition `U<n>`"),
                                  ("upstream", "ID", "the item's upstream entry of the bounded-context id"),
-                                 ("given", "CAP#g<n>", "the given block of the item's group `<capability>#g<n>`")):
+                                 ("given", "CAP#r<n>", "the given block of the item's requirement `<capability>#r<n>`")):
         p.add_argument("--remove-%s" % kind, metavar=metavar, help="%s, taken out" % named)
         p.add_argument("--replace-%s" % kind, metavar=metavar, help="%s, replaced by the %s given as the text" % (
             named, WORDS[kind]))
@@ -74,9 +74,9 @@ def _upstream(root, blocks, name, new):
 
 
 def _given(blocks, name, new):
-    capability, _, group = name.partition("#")
+    capability, _, rid = name.partition("#")
     block = next((b for b in blocks if b.capability == capability), None)
-    at = next((i for i, g in enumerate(block.groups) if g.id == group), None) if block else None
+    at = next((i for i, g in enumerate(block.groups) if g.id == rid), None) if block else None
     if at is None or not block.groups[at].given:
         _missing("given", name)
     block.groups[at] = block.groups[at]._replace(given=() if new is None else backlog_forms.given_block(new))

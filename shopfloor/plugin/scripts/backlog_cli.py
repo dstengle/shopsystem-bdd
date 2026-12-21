@@ -76,8 +76,8 @@ def add_parsers(sub):
     p.add_argument("--relation", help="a row `| from | word | to | cardinality |` for the capability's ## Relations; "
                    "with a domain model, `<object>: <phrase> → <object> (<cardinality>)` for its module's model")
     p.add_argument("--model", help="with a domain model: model lines for the module of the capability --into names")
-    p.add_argument("--given", nargs=2, metavar=("GROUP", "BLOCK"),
-                   help="the given block of the item's requirement r<n> or group g<n>: example data, one line a row")
+    p.add_argument("--given", nargs=2, metavar=("rN", "BLOCK"),
+                   help="the given block of the item's requirement r<n>: example data, one line a row")
     p.add_argument("--universal", help="a universal condition for spec/universal.md, with no --into")
     p.add_argument("--capability", help="a capability new to the context, written as a block of the item with "
                    "--narrator, --group (service or guarantees, default service) and its purpose as the text")

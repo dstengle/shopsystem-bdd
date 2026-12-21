@@ -1,6 +1,6 @@
 """`work line --reword` and `work line --remove` (capability readiness, b14): one of an item's own requirement lines
-given a new text, keeping its id and group, or taken out of the item's `## Requirements`, its group with it when it
-was the group's last line (its given block too), and, for a line `work line --retires` wrote, the id it retires out
+given a new text, keeping its id and title, or taken out of the item's `## Requirements`, its title and its given
+block with it, and, for a line `work line --retires` wrote, the id it retires out
 of its block's `retired:`, read off the block's `retires:` pairs (b323), never git history; an id no pair names (as
 `--no-line` retires one) is kept. Each commits only the item. A live requirement of a capability is no line of an item:
 `--reword` refuses it, naming its id, as it does any id the item holds no line of (requirements-retired-never-edited);
@@ -52,8 +52,8 @@ def reword(root, name, ident, text):
 
 
 def remove(root, name, ident):
-    """`work line --remove <cap>#r<n>`: the item's line of that id taken out, its group too when it was the last line,
-    with the group's graph line (drafting r141, i1430) and the jobs it serves, and the id the line retires (its pair under `retires:`) out of the block's `retired:`; a block left empty goes too,
+    """`work line --remove <cap>#r<n>`: the item's requirement of that id taken out, with its graph line (drafting
+    r171, i1430) and the jobs it serves, and the id the line retires (its pair under `retires:`) out of the block's `retired:`; a block left empty goes too,
     but never a new capability's declaration (its narrator, group and purpose: b448); committed. A bare `<cap>` takes
     the item's whole block of the capability out with its model lines (backlog_retract, b450). An id that is no line
     of the item but one its block retires is reinstated (`_unretiring`, b760)."""
@@ -71,7 +71,7 @@ def remove(root, name, ident):
     group.requirements[:] = [(r, t) for r, t in group.requirements if r != rid]
     if not group.requirements:
         del block.groups[g]
-        blocks[b] = block = block._replace(graphs=tuple(p for p in block.graphs if p[0] != group.id),   # r141
+        blocks[b] = block = block._replace(graphs=tuple(p for p in block.graphs if p[0] != group.id),   # r171
                                            serves=tuple(p for p in block.serves if p[0] != group.id))
     retiring = {old for line, old in block.retires if line == rid}
     if retiring:

@@ -1,11 +1,11 @@
-"""drafting's requirement group dedicated to a job the product does not hold, and a line drafted for a job (r92,
-r93, b799), in readiness_world's codified spec. Each a `local` handler that takes a step of r92's or r93's scenario
-(`mine`) and returns False on any other. r92: this product kept in its product file holding the job `keep-notes`
-alone, the job j1 `no-such-job`, `work line <item> --serves work-queue#r1 no-such-job` run, and the Thens of the
-refusal (no usage error, the item left as it was, nothing committed) and the job it names. r93: no product file, the
-job j1 `start-work`, `work line <item> --into work-queue --serves start-work <line>` run (--serves before the line,
-b839), and the Thens of the item as committed holding the line and of what `work` printed: the requirement's id with
-its line, the group and the job."""
+"""drafting's requirement dedicated to a job the product does not hold, and a requirement drafted for a job (r165,
+r166, b799, i1779), in readiness_world's codified spec. Each a `local` handler that takes a step of r165's or r166's
+scenario (`mine`) and returns False on any other. r165: this product kept in its product file holding the job
+`keep-notes` alone, the job j1 `no-such-job`, `work line <item> --serves work-queue#r1 no-such-job` run, and the Thens
+of the refusal (no usage error, the item left as it was, nothing committed) and the job it names. r166: no product
+file, the job j1 `start-work`, `work line <item> --into work-queue --serves start-work <line>` run (--serves before
+the line, b839), and the Thens of the item as committed holding the line and of what `work` printed: the
+requirement's id with its line, and the job it serves."""
 import re
 import sys
 
@@ -18,10 +18,10 @@ PRODUCT = ".shop/product/product.toml"
 
 
 def mine(step):
-    """True when the step is of drafting's scenario of r92 or r93."""
+    """True when the step is of drafting's scenario of r165 or r166."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return (sys.modules["vocab"].origin(step.request.node) == "drafting" and found is not None
-            and bool({"r92", "r93"} & set(found.tags)))
+            and bool({"r165", "r166"} & set(found.tags)))
 
 
 def _world(step):
@@ -32,8 +32,8 @@ def _world(step):
 @local("GivenDoes")
 @local("GivenDoesNot")
 def given(step):
-    """this product, a job, a requirement group, an item, a requirement, and that this product does not hold the
-    job: what the When writes."""
+    """this product, a job, a requirement, an item, and that this product does not hold the job: what the When
+    writes."""
     if not mine(step):
         return False
     if "product" in step.text:
@@ -52,8 +52,8 @@ def _product(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def dedicate(step):
-    """`work line <item> --serves work-queue#r1 no-such-job` (r92), `work line <item> --into work-queue --serves
-    start-work <line>` (r93, --serves before the line, b839); the request re-keyed by the CLI contract."""
+    """`work line <item> --serves work-queue#r1 no-such-job` (r165), `work line <item> --into work-queue --serves
+    start-work <line>` (r166, --serves before the line, b839); the request re-keyed by the CLI contract."""
     if not mine(step):
         return False
     world = _world(step)
@@ -73,18 +73,19 @@ def dedicate(step):
 
 
 def _line(step, world):
-    """The item's line of `R.PASSING` as committed: its id, which its `serves:` pair names it by too."""
+    """The id of the item's line of `R.PASSING` as committed, which its `serves:` pair names."""
     text = W.git(step.repo, "show", "HEAD:%s" % step.context["items"][world["item"]])
     found = re.search(r"(?m)^#### \[(r\d+)\] .*\n%s$" % re.escape(R.PASSING), text)
     assert found is not None, (step.text, text)
-    return found.group(1), found.group(1)
+    assert "serves: [%s %s]" % (found.group(1), world["job"]) in text.split("\n"), (step.text, text)
+    return found.group(1)
 
 
 @local("ThenDoes")
 def then_does(step):
-    """r92: refuses this request (an error exit, no usage error, the item as it was, nothing committed), names the job
-    j1. r93: the item i1 holds the requirement r2 and the drafting service keeps it (the item's line as committed,
-    clean); names the requirement r2 (its id and its line), the requirement group r1 (its id), the job j1."""
+    """r165: refuses this request (an error exit, no usage error, the item as it was, nothing committed), names the
+    job j1. r166: the item i1 holds the requirement r1 and the drafting service keeps it (the item's line and its pair
+    as committed, clean); names the requirement r1 (its id and its line), the job j1."""
     if not mine(step):
         return False
     done, world = step.context["result"], _world(step)
@@ -100,9 +101,7 @@ def then_does(step):
         return None
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
     assert not W.git(step.repo, "status", "--porcelain", "--", rel).strip(), step.text
-    rid, group = _line(step, world)
-    if step.term in ("names", "name") and "requirement group" in step.text:
-        assert "%s#%s" % (R.CAPABILITY, group) in done.stdout, (step.text, done.stdout)
-    elif step.term in ("names", "name"):
-        assert "%s#%s" % (R.CAPABILITY, rid) in done.stdout and R.PASSING in done.stdout, (step.text, done.stdout)
+    rid = _line(step, world)
+    if step.term in ("names", "name"):
+        assert "%s#%s %s" % (R.CAPABILITY, rid, R.PASSING) in done.stdout, (step.text, done.stdout)
     return None

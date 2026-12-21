@@ -2626,6 +2626,7 @@ requirements = [
 ]
 [operations."drafting.join graph".parameters]
 item = { positional = 1 }
+requirement = { option = "--graph" }
 "requirement group" = { option = "--graph" }
 operation = { option = "--graph" }
 

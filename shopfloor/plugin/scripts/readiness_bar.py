@@ -88,7 +88,7 @@ def _parses(copy, blocks):
 # none names an item's requirement, and `spec check` checks them on the built tree. Skipped, so that the rule
 # catalogue does not take the bar for where they are implemented (model_rules.skipped, b467).
 # Nor v_graph_unbound, an operation a graph member line requests with no node binding: the binding is the graph
-# adapter contract's, which only the batch writes, so the batch's finish check refuses it (items r176, batches r518).
+# adapter contract's, which only the batch writes, so the batch's finish check refuses it (items r176, batches r526).
 SKIPPED_RULES = {"v_a3", "v_a4", "v_a5", "v_a6", "v_graph_unbound"}
 OWN_STAGE = {"v_p1", "v_p2", "v_s1", "v_s2", "v_s3"} | SKIPPED_RULES
 

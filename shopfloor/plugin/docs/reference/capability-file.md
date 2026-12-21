@@ -121,8 +121,7 @@ serves: shape-work
 ```
 
 **`serves: <job>, ...`** names each job by its id, as `shop spec job` declared it in the product file
-(`.shop/product/product.toml`). It is never written by hand: `shop work line <b> --serves <cap>#g<n> <job>` (`<cap>#r<n>`
-for a requirement no group has) puts the pair on an item, and the batch that applies the item writes the line. A job's trace (`shop spec trace <job>`) starts from
+(`.shop/product/product.toml`). It is never written by hand: `shop work line <b> --serves <cap>#r<n> <job>` puts the pair on an item, and the batch that applies the item writes the line. A job's trace (`shop spec trace <job>`) starts from
 the groups that serve it, and `shop spec check` warns of a job no group serves (`w_unserved_job`) and of a capability
 none of whose groups serves a job (`w_unserved_cap`). Before the batch applies the item, `shop spec trace <job> --item b<n>`
 and `shop spec check --item b<n>` read it with the item's pairs applied. [Concepts](../concepts.md#product-job-and-trace)

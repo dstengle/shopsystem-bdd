@@ -4,7 +4,7 @@ committed, checked for its shape when written (its parse waits for `work ready`,
 `spec/` with the item's lines by backlog_lines (`lay_onto`, `renumber`), never straight onto the base.
 
 A relation row goes onto the end of its capability's `## Relations` table (the table made when it has none), a given
-block under its group's lines, a universal condition as the next `[U<n>]` of `spec/universal.md` (past its
+block under its requirement's line, a universal condition as the next `[U<n>]` of `spec/universal.md` (past its
 `retired:`), an upstream entry under `## Upstreams` of `spec/index.md`."""
 import re
 
@@ -129,25 +129,26 @@ def add_relation(root, name, capability, row):
     return item
 
 
-def add_given(root, name, capability, group, text):
-    """`work line --given`: the given block of one of the item's own groups in `capability`, or of its requirement
-    `r<n>` that no group has (drafting r158), written and committed."""
+def add_given(root, name, capability, rid, text):
+    """`work line --given`: the given block of one of the item's own requirements `r<n>` in `capability` (drafting
+    r174), written and committed."""
     item = find(root, name)
     takes(item)
     capability_file(root, capability)
-    group = group.removeprefix(capability + "#")     # `<capability>#r<n>`, as --serves takes it (i1760)
+    rid = rid.removeprefix(capability + "#")     # `<capability>#r<n>`, as --serves takes it (i1760)
     blocks = _blocks(item)
     lines = given_block(text)
     block = next((b for b in blocks if b.capability == capability), None)
-    at = next((i for i, g in enumerate(block.groups) if g.id == group), None) if block else None
+    at = next((i for i, g in enumerate(block.groups) if g.id == rid), None) if block else None
     if at is None:
-        raise Refused("work line: %s has no group %s in %s: a given block goes under one of the item's own groups, or "
-                      "a requirement of it that no group has" % (label(item), group, capability))
+        raise Refused("work line: %s has no requirement %s in %s: a given block goes under one of the item's own "
+                      "requirements" % (label(item), rid, capability))
     if block.groups[at].given:
-        raise Refused("work line: %s: the group %s of %s has a given block already" % (label(item), group, capability))
+        raise Refused("work line: %s: the requirement %s of %s has a given block already" % (
+            label(item), rid, capability))
     block.groups[at] = block.groups[at]._replace(given=lines)
     item.sections[SECTION] = render(blocks)
-    commit(root, item, "work line: %s a given block of %s#%s" % (label(item), capability, group))
+    commit(root, item, "work line: %s a given block of %s#%s" % (label(item), capability, rid))
     return item
 
 
