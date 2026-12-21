@@ -1,5 +1,5 @@
 """Steps from the logical form (the CNL 4 design, I14a): `features generate` on a codified-2 capability writes each
-group's steps off its requirements' forms in the step grammar 4, byte-stable; every step it writes reads back through
+requirement's steps off its form in the step grammar 4, byte-stable; every step it writes reads back through
 that grammar into the one tree it was written from and the template a handler is keyed by; a Then a universal
 condition entails is left out with a comment naming it; the steps of b197's constructs read back as the others do."""
 import pathlib
@@ -65,28 +65,28 @@ def test_generate_is_byte_stable_and_writes_no_scenario_of_a_permission(world):
     text = (world / "features" / "c1.feature").read_text()
     again = generate(world)
     assert again.returncode == 0 and (world / "features" / "c1.feature").read_text() == text
-    assert sorted(scenarios(world)) == ["g%d @r%d" % (k, k) for k in range(1, 8)]
+    assert sorted(scenarios(world)) == ["r%d" % k for k in range(1, 8)]
 
 
 def test_the_steps_of_each_form(world):
     generate(world)
     found = {k: steps(v) for k, v in scenarios(world).items()}
-    assert found["g1 @r1"] == [("when", "the person runs `work backlog` with the `--json` option"),
-                               ("then", "`work` exits successfully")]
-    assert found["g2 @r2"] == [("given", "a session s1"), ("given", "a stage s2"),
-                               ("given", "the session s1 follows the stage s2"),
-                               ("when", "the person runs `work start`"),
-                               ("then", "`work` exits with an error naming the stage s2")]
-    assert found["g4 @r4"] == [("when", "the person runs this command"), ("then", "`work` prints this command")]
-    assert found["g6 @r6"][-1] == ("then", "the session s1 does not write a file")
+    assert found["r1"] == [("when", "the person runs `work backlog` with the `--json` option"),
+                           ("then", "`work` exits successfully")]
+    assert found["r2"] == [("given", "a session s1"), ("given", "a stage s2"),
+                           ("given", "the session s1 follows the stage s2"),
+                           ("when", "the person runs `work start`"),
+                           ("then", "`work` exits with an error naming the stage s2")]
+    assert found["r4"] == [("when", "the person runs this command"), ("then", "`work` prints this command")]
+    assert found["r6"][-1] == ("then", "the session s1 does not write a file")
 
 
 def test_an_entailed_then_is_left_out_with_its_premise(world):
     generate(world)
-    g5 = scenarios(world)["g5 @r5"]
-    assert steps(g5) == [("when", "the person runs `work start`"),
+    r5 = scenarios(world)["r5"]
+    assert steps(r5) == [("when", "the person runs `work start`"),
                          ("then", "`work` exits with an error naming `work start`")]
-    assert g5.rstrip().endswith("    # entailed: U1 through the definition of refuse")
+    assert r5.rstrip().endswith("    # entailed: U1 through the definition of refuse")
 
 
 def test_every_step_reads_back_into_its_tree_and_template(world):
@@ -172,12 +172,12 @@ def test_what_parses_is_stepped(tmp_path):
             call = features_vocab4.step(tmp_path, keyword, text)
             assert spec_rgl_steps.text(spec_rgl_steps.load(tmp_path)[1], call.tree) == text
             read[text] = call.template
-    assert ("given", "the stage s1 covers the line l1") in found["g1 @r1"]
-    assert ("given", "no stage covers the line l1") in found["g2 @r2"]
-    assert found["g3 @r3"][-1] == ("then", "`work` does not print the line l1")
-    assert found["g4 @r4"][-1] == ("then", "`work` does not end the stage s1")
-    assert ("given", "the stage s1 has no line") in found["g5 @r5"]
-    assert ("given", "no line whose outcome is `accepted` exists") in found["g6 @r6"]
-    assert ("given", "no file covers the line l2") in found["g7 @r7"]
+    assert ("given", "the stage s1 covers the line l1") in found["r1"]
+    assert ("given", "no stage covers the line l1") in found["r2"]
+    assert found["r3"][-1] == ("then", "`work` does not print the line l1")
+    assert found["r4"][-1] == ("then", "`work` does not end the stage s1")
+    assert ("given", "the stage s1 has no line") in found["r5"]
+    assert ("given", "no line whose outcome is `accepted` exists") in found["r6"]
+    assert ("given", "no file covers the line l2") in found["r7"]
     assert (read["`work` does not print the line l1"], read["`work` does not end the stage s1"]) == ("ThenPrintsNot",
                                                                                           "ThenDoesNot")
