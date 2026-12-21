@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -3203,18 +3203,6 @@ requirements = [
 [operations."code analysis.search".parameters]
 "lookup" = { positional = 1, repeat = true, example = "tools_size.py" }
 
-[operations."scenarios.run"]
-command = "features test"
-requirements = [
-  "scenarios#r96: While a test breaks, if the person runs the scenarios, then the scenarios service shall fail the check, name the test and the test error of the test, return the number of tests whose verdict is `passed`, keep a test output, name the test output and not return the test output.",
-  "scenarios#r97: While a test breaks at a step, if the person runs the scenarios, then the scenarios service shall name the test and the step.",
-  "scenarios#r98: While a test breaks and an earlier test output exists, if the person runs the scenarios, then the scenarios service shall not keep the earlier test output.",
-  "scenarios#r99: While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.",
-]
-[operations."scenarios.run".parameters]
-"context folder" = { option = "--root", example = "." }
-"test argument" = { positional = 1, repeat = true, example = "-q" }
-
 [operations."decisions.list judgement decisions"]
 command = "spec list decisions"
 requirements = [
@@ -3263,3 +3251,17 @@ requirements = [
   "measurement#r29: While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.",
   "measurement#r30: While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.",
 ]
+
+[operations."scenarios.run"]
+command = "features test"
+requirements = [
+  "scenarios#r96: While a test breaks, if the person runs the scenarios, then the scenarios service shall fail the check, name the test and the test error of the test, return the number of tests whose verdict is `passed`, keep a test output, name the test output and not return the test output.",
+  "scenarios#r97: While a test breaks at a step, if the person runs the scenarios, then the scenarios service shall name the test and the step.",
+  "scenarios#r98: While a test breaks and an earlier test output exists, if the person runs the scenarios, then the scenarios service shall not keep the earlier test output.",
+  "scenarios#r99: While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.",
+  "scenarios#r105: When the person runs the scenarios with the guide, the scenarios service shall return a scenario guide that conforms to the scenario guide form and not return a pytest guide.",
+]
+[operations."scenarios.run".parameters]
+"context folder" = { option = "--root", example = "." }
+"test argument" = { positional = 1, repeat = true, example = "-q" }
+guide = { option = "--help", flag = true }

@@ -78,6 +78,7 @@ object task
   relations: has → kept change (many)
   relations: follows → task (many)
   relations: has → agent time (one)
+  relations: has → answer (many)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
@@ -275,6 +276,7 @@ object next request
   relations: holds → referent (many)
 
 object open question kind of question
+  relations: on → task | review finding (one)
 
 object refused submit
   relations: has → reason (one)
@@ -364,4 +366,8 @@ object finding text kind of text
 object excerpt kind of text
 
 object later item kind of item
+
+object settler kind of agent role
+
+object prior change kind of text
 ```

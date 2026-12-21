@@ -1045,3 +1045,10 @@ Feature: Scenarios
     And the scenarios service keeps the check result c2
     And the check result c2 is for the head h1
     And the feature f1 has the check result c2
+
+  @r105
+  Scenario: Scenarios run with the guide return the scenario guide, not the pytest guide
+    When the person runs the scenarios with the guide
+    Then the scenarios service returns the scenario guide s1
+    And the scenario guide s1 conforms to the scenario guide form
+    And the scenarios service does not return a pytest guide

@@ -329,3 +329,6 @@ While the feature of a capability has a check result and this repository holds a
 ### [r103] A feature is audited anew at a commit no audit of it is kept for
 While the feature of a capability has no check result for the head of this repository, when the person generates the feature of the capability with the audit, the scenarios service shall not return a check result.
 
+### [r105] Scenarios run with the guide return the scenario guide, not the pytest guide
+When the person runs the scenarios with the guide, the scenarios service shall return a scenario guide that conforms to the scenario guide form and not return a pytest guide.
+

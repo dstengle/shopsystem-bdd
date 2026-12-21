@@ -1760,38 +1760,6 @@ shall [x2: agent the person (constant), x3: agent the driver (constant)]
     request(e2, batches.brief, subject: x3, object: x1)
 ```
 
-## r330
-Retires: r259. From: i1373 r330.
-
-```reading
-If the implementers service refuses the request to build a task of an item with an open question, then the driver shall park the item with the open question.
-shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
-  if [x2: request, x3: task, x4: item, x5: open question]
-    of(x3, x4)
-    request(x2, implementers.build, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    result(x2, x5)
-  response
-    request(e2, batches.park, subject: x6, object: x4)
-    param(e2, question, x5)
-```
-
-## r331
-Retires: r262. From: i1373 r331.
-
-```reading
-If the implementers service refuses the request to repair a task of an item with an open question, then the driver shall park the item with the open question.
-shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
-  if [x2: request, x3: task, x4: item, x5: open question]
-    of(x3, x4)
-    request(x2, implementers.repair, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    result(x2, x5)
-  response
-    request(e2, batches.park, subject: x6, object: x4)
-    param(e2, question, x5)
-```
-
 ## r332
 Retires: r270. From: i1373 r332.
 
@@ -5146,4 +5114,201 @@ shall [x3: service the batches service (constant)]
     complete(e1, subject: x3, object: x4)
   response
     keep(e2, subject: x3, object: x2)
+```
+
+## r536
+From: i1815 r536.
+
+```reading
+When the settlers service completes the request to settle an open question on a task and returns an answer, the driver shall repair the task with the answer.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
+  when [x2: request, x3: open question, x4: task, x5: answer]
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x5)
+  response
+    request(e2, implementers.repair, subject: x6, object: x4)
+    param(e2, answer, x5)
+```
+
+## r538
+From: i1815 r538.
+
+```reading
+If the settlers service refuses the request to settle an open question on a task of an item with a prior change, then the driver shall park the item with the open question and name the prior change.
+shall [x1: service the settlers service (constant), x7: agent the driver (constant)]
+  if [x2: request, x3: open question, x4: task, x5: item, x6: prior change]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x6)
+  response
+    request(e2, batches.park, subject: x7, object: x5)
+    param(e2, question, x3)
+    name(e3, subject: x7, object: x6)
+```
+
+## r540
+From: i1815 r540.
+
+```reading
+If the settlers service refuses the request to settle an open question on a task of an item with the `answer for the person to give` reason, then the driver shall park the item with the open question and name the `answer for the person to give` reason.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant), x7: reason `answer for the person to give` (parameter)]
+  if [x2: request, x3: open question, x4: task, x5: item]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "answer for the person to give")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+    name(e3, subject: x6, object: x7)
+```
+
+## r542
+From: i1815 r542.
+
+```reading
+If the settlers service fails the request to settle an open question on a task of an item, then the driver shall park the item with the open question.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: open question, x4: task, x5: item]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+```
+
+## r544
+From: i1815 r544.
+
+```reading
+When the settlers service completes the request to settle an open question on a task of an item and returns an answer, the batches service shall keep the open question on the item, keep the answer on the item and keep the task that has the answer.
+shall [x1: service the settlers service (constant), x7: service the batches service (constant)]
+  when [x2: request, x3: open question, x4: task, x5: item, x6: answer]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x6)
+  response
+    on(x3, x5)
+    keep(e2, subject: x7, object: x3)
+    on(x6, x5)
+    keep(e3, subject: x7, object: x6)
+    of(x6, x4)
+    keep(e4, subject: x7, object: x4)
+```
+
+## r546
+From: i1815 r546.
+
+```reading
+When the settlers service changes an item in a batch, the settlers service shall amend the item.
+shall [x1: service the settlers service (constant)]
+  when [x2: item, x3: batch]
+    in(x2, x3)
+    change(e1, subject: x1, object: x2)
+  response
+    request(e2, batches.amend, subject: x1, object: x2)
+```
+
+## r547
+From: i1815 r547.
+
+```reading
+When the driver settles an open question on a task of an item, the settlers service shall change no item that does not have the task and change no specification and no file in the workspace of the task.
+shall [x1: agent the driver (constant), x5: service the settlers service (constant)]
+  when [x2: open question, x3: task, x4: item]
+    of(x3, x4)
+    on(x2, x3)
+    request(e1, settlers.settle, subject: x1, object: x2)
+  response
+    not [x6: item]
+      not
+        of(x3, x6)
+      change(e2, subject: x5, object: x6)
+    not [x7: specification]
+      change(e3, subject: x5, object: x7)
+    not [x8: file, x9: workspace]
+      of(x9, x3)
+      in(x8, x9)
+      change(e4, subject: x5, object: x8)
+```
+
+## r548
+Retires: r330. From: i1815 r548.
+
+```reading
+While a task of an item has no answer, if the implementers service refuses the request to build the task with an open question, then the driver shall settle the open question.
+shall [x4: service the implementers service (constant), x7: agent the driver (constant)]
+  while [x1: task, x2: item]
+    of(x1, x2)
+    not [x3: answer]
+      of(x3, x1)
+  if [x5: request, x6: open question]
+    request(x5, implementers.build, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    result(x5, x6)
+  response
+    request(e2, settlers.settle, subject: x7, object: x6)
+```
+
+## r549
+Retires: r331. From: i1815 r549.
+
+```reading
+While a task of an item has no answer, if the implementers service refuses the request to repair the task with an open question, then the driver shall settle the open question.
+shall [x4: service the implementers service (constant), x7: agent the driver (constant)]
+  while [x1: task, x2: item]
+    of(x1, x2)
+    not [x3: answer]
+      of(x3, x1)
+  if [x5: request, x6: open question]
+    request(x5, implementers.repair, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    result(x5, x6)
+  response
+    request(e2, settlers.settle, subject: x7, object: x6)
+```
+
+## r550
+From: i1815 r550.
+
+```reading
+While a task of an item has an answer, if the implementers service refuses the request to build the task with an open question, then the driver shall park the item with the open question.
+shall [x4: service the implementers service (constant), x7: agent the driver (constant)]
+  while [x1: task, x2: item, x3: answer]
+    of(x1, x2)
+    of(x3, x1)
+  if [x5: request, x6: open question]
+    request(x5, implementers.build, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    result(x5, x6)
+  response
+    request(e2, batches.park, subject: x7, object: x2)
+    param(e2, question, x6)
+```
+
+## r551
+From: i1815 r551.
+
+```reading
+While a task of an item has an answer, if the implementers service refuses the request to repair the task with an open question, then the driver shall park the item with the open question.
+shall [x4: service the implementers service (constant), x7: agent the driver (constant)]
+  while [x1: task, x2: item, x3: answer]
+    of(x1, x2)
+    of(x3, x1)
+  if [x5: request, x6: open question]
+    request(x5, implementers.repair, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    result(x5, x6)
+  response
+    request(e2, batches.park, subject: x7, object: x2)
+    param(e2, question, x6)
 ```

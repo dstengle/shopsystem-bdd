@@ -1226,3 +1226,19 @@ shall [x1: repository "the repository the request is made in" (indexical), x3: a
     of(x7, x5)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r105
+From: i1462 r105.
+
+```reading
+When the person runs the scenarios with the guide, the scenarios service shall return a scenario guide that conforms to the scenario guide form and not return a pytest guide.
+shall [x1: agent the person (constant), x2: service the scenarios service (constant), x4: artifact the scenario guide form (constant)]
+  when
+    request(e1, scenarios.run, subject: x1, the scenarios)
+    param(e1, guide, on)
+  response [x3: scenario guide]
+    conforms(x3, x4)
+    return(e2, subject: x2, object: x3)
+    not [x5: pytest guide]
+      return(e3, subject: x2, object: x5)
+```
