@@ -26,6 +26,7 @@ import features_generate
 import spec_composition
 import spec_corpus_write
 import spec_held
+import spec_prefetch
 import spec_read
 import spec_unbuilt
 import spec_work_structure
@@ -86,7 +87,7 @@ def prepare(tree, items, unwritten=None, command=COMMAND, superseded=None):
     return list(dict.fromkeys(changed + catalogues))
 
 
-def apply(tree, items, command=COMMAND):
+def apply(tree, items, command=COMMAND, processes=None):
     """The specification service's reply to the apply of `items` to the tree's specification: each laid, then the
     specification prepared once; done {"changed", "unwritten", "superseded"}, or refused naming the feature generator
     when it is unresponsive, the files it changed put back."""
@@ -95,6 +96,7 @@ def apply(tree, items, command=COMMAND):
     try:
         for item in items:
             lay(tree, item, files)
+        spec_prefetch.prefetch(tree, spec_prefetch.texts(tree), processes)     # side by side, not line by line (i1797)
         changed = prepare(tree, items, unwritten, command, superseded)
     except batch_generator.Unresponsive as err:
         _put_back(tree, dirty)

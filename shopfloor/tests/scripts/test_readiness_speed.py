@@ -12,6 +12,7 @@ import backlog_items
 import pytest
 import readiness_bar
 import readiness_before
+import spec_footprint
 import spec_grammar4
 import spec_held
 import spec_prefetch
@@ -169,8 +170,24 @@ def test_a_held_state_is_statted_once_until_it_is_invalidated(modelled, monkeypa
     assert len(calls) == 4                                    # outside a held scope, every call stats
 
 
-def test_the_pool_is_at_most_eight_and_a_quarter_of_the_cpus():
-    assert [spec_prefetch.workers(n) for n in (1, 4, 8, 16, 32, 64)] == [1, 1, 2, 4, 8, 8]
+def test_the_pool_is_at_most_sixteen_and_half_of_the_cpus():
+    assert [spec_prefetch.workers(n) for n in (1, 4, 8, 16, 32, 64)] == [1, 2, 4, 8, 16, 16]
+
+
+def test_prefetches_side_by_side_share_the_cpus(monkeypatch):
+    monkeypatch.setattr(os, "cpu_count", lambda: 32)
+    assert [spec_prefetch.shared(n) for n in (0, 1, 2, 4, 7, 64)] == [16, 16, 16, 8, 4, 1]
+
+
+def test_the_footprints_of_many_lines_are_found_by_a_pool(modelled, monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setattr(spec_prefetch, "FEW", 2)
+    spec_prefetch.slotted(modelled, [ADDS, BROKEN], 2)
+
+    def found_here(*_args):
+        raise AssertionError("a footprint found in this process")
+    monkeypatch.setattr(spec_footprint, "of", found_here)
+    assert spec_prefetch.misses(modelled, [ADDS, BROKEN]) == [ADDS, BROKEN]      # their footprints read, no parse yet
 
 
 def test_the_misses_of_a_lay_are_parsed_by_the_pool_into_the_cache(modelled, monkeypatch, tmp_path):

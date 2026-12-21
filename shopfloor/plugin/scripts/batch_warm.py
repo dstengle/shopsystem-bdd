@@ -5,7 +5,8 @@ start that fails or a warming that fails nothing more than a batch opened cold, 
 `$SHOPSYSTEM_NO_WARM` is set (b592: the tests set it, so a test that merges leaves no warming loading the others). The warming (`warm`) is the readiness
 bar's before state of a copy of the base (readiness_before, as readiness_bar's `well_formed` copies `spec/` and the
 construct catalogue for the first item it checks), whose computing compiles grammar 4 and parses every line of the
-base into spec_parse_cache side by side (spec_prefetch); a state already kept is read, not computed again.
+base into spec_parse_cache side by side (spec_prefetch); a state already kept is read, not computed again. Then the
+states the next pick checks, each ready item's lines laid, are prepared (batch_ahead, i1797).
 
 `work batch start` starts the warming of each task's worktree likewise (`start(tree, task=True)`, i1732): its laid
 state, as the task's first `work batch done` reads it, warmed while the implementer works (`warm_task`: every live line
@@ -37,6 +38,7 @@ def copied(root):
 
 def warm(root):
     """The base at `root` warmed: its before state kept (grammar 4 compiled, its lines parsed on the way)."""
+    import batch_ahead
     import readiness_bar
     import readiness_before
     import spec_held
@@ -51,6 +53,7 @@ def warm(root):
             spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))
             return spec_lexicon_problems.counted(spec_lexicon.read(copy), outer), readiness_bar._violations(copy)[0]
         readiness_before.before(copy, unlaid)
+    batch_ahead.prepared(root)       # and the states the next pick checks, so its opening waits on none (i1797)
 
 
 def warm_task(tree):

@@ -14,13 +14,15 @@ gets one commit: `plan.md` with a `pending` task for each kept item, the kept it
 back `shaped`. The base checkout's own `spec/` and `features/` are never written, and its branch never switched; a
 failure once the branch is made removes the worktrees and branches made before it is raised again. What it prints says
 how the batch is to be driven, by the graph runner (batch_instruction; r467, r468). Each kept task's worktree gets a
-detached warming of its laid state (batch_warm, i1732), never waited on."""
+detached warming of its laid state (batch_warm, i1732), never waited on. Before the pick, the grammar states it checks
+are prepared side by side (batch_ahead, i1797)."""
 import time
 from pathlib import Path
 
 import backlog_items
 import backlog_lifecycle
 import backlog_report_news
+import batch_ahead
 import batch_applied
 import batch_branches
 import batch_driver
@@ -162,6 +164,8 @@ def _start(root, began):
                           "before opening a batch")
         spec_grouped.refuse(root, "work batch start")
         batch_publishing.check(root, base)      # a shared store and the issue host's access, before anything (b394)
+        with phases.phase(phases.AHEAD):
+            batch_ahead.prepared(root)
         with phases.phase(phases.PICK):
             pick = batch_pick.pick(root)
         batch = None
