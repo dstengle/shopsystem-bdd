@@ -1,0 +1,1 @@
+- `shop features test` answers in short: how many tests passed, alone, and when tests break each one's name, the step it broke at and its error, with the file in the context's scratch folder that keeps all pytest printed, the last run's in place of the one before (i1791, scenarios r96-r99).

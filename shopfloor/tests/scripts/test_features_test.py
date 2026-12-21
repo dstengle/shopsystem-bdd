@@ -1,11 +1,12 @@
 """`shop features test` (i1341, batches r297): pytest run by the interpreter that runs `shop`, with the plugin's pytest
 plugin loaded and the plugin's scripts on PYTHONPATH, every argument after `test` pytest's; its outcome is said by
-pytest's exit and its own exit is 0 unless pytest itself broke (decision 0156)."""
+pytest's exit and its own exit is 0 unless pytest itself broke (decision 0156). Its answer is how many tests passed,
+each that broke with its error, and the file that keeps the output (i1791)."""
 import os
 import subprocess
 import sys
 
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 PROBE = '''import os, sys
 
@@ -41,6 +42,63 @@ def test_a_run_pytest_cannot_make_is_broken(tmp_path):
     done = _run(tmp_path, "-q", "-p", "no:cacheprovider", "--no-such-option")
     assert done.returncode == 1, (done.stdout, done.stderr)
     assert done.stderr.splitlines()[-1] == "outcome: broken", done.stderr
+
+
+BREAKS = '''import pytest
+
+def test_a():
+    print("noise")
+    raise ValueError("no a")
+
+@pytest.fixture
+def undone():
+    yield
+    raise ValueError("no undoing")
+
+def test_b(undone):
+    pass
+
+def test_c():
+    pass
+
+@pytest.mark.xfail
+def test_d():
+    assert False
+'''
+
+
+def _answer(tmp_path, *args):
+    done = _run(tmp_path, "-p", "no:cacheprovider", *args)
+    return done, done.stdout.splitlines()
+
+
+def test_each_test_that_breaks_is_named_once_with_its_error_and_the_output_kept(tmp_path):
+    """One that breaks after it passed is no test that passed, nor is an expected failure (r96, i1791); alike under
+    xdist, whose workers report to the controller."""
+    (tmp_path / "test_probe.py").write_text(BREAKS, encoding="utf-8")
+    kept = layout.located(tmp_path).scratch / "features-test" / "output.txt"
+    for more in ((), ("-n", "2")):
+        done, lines = _answer(tmp_path, *more, "test_probe.py")
+        assert sorted(lines[:4]) == ["  error: ValueError: no a", "  error: ValueError: no undoing",
+                                     "test_probe.py::test_a", "test_probe.py::test_b"], done.stdout
+        assert lines[4:] == ["2 failed, 1 passed", "output: %s" % kept], done.stdout
+        assert "noise" in kept.read_text(encoding="utf-8")
+        assert sorted(p.name for p in kept.parent.iterdir()) == [".gitignore", "output.txt"]
+
+
+def test_a_file_that_cannot_be_collected_is_named_with_its_error(tmp_path):
+    (tmp_path / "test_probe.py").write_text("import no_such_module\n", encoding="utf-8")
+    done, lines = _answer(tmp_path)
+    assert lines[0] == "test_probe.py" and "No module named 'no_such_module'" in done.stdout, done.stdout
+    assert "Traceback" not in done.stdout and lines[-2] == "1 failed, 0 passed", done.stdout
+
+
+def test_a_run_that_reads_no_test_answers_with_what_pytest_printed(tmp_path):
+    (tmp_path / "test_probe.py").write_text("def test_here():\n    pass\n", encoding="utf-8")
+    done, _ = _answer(tmp_path, "--no-such-option")
+    assert "unrecognized arguments: --no-such-option" in done.stdout, done.stdout
+    done, _ = _answer(tmp_path, "-q", "--collect-only")
+    assert "test_probe.py::test_here" in done.stdout, done.stdout
 
 
 def test_a_root_given_first_is_the_folder_pytest_runs_in(tmp_path):

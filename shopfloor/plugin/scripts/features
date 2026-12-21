@@ -244,8 +244,11 @@ def main():
     voc.add_argument("--tests", default="tests/scenarios")
     voc.add_argument("--root", help="the context folder (default: --root before the subcommand, else the nearest at or above the current directory that holds context.toml or spec/index.md)")
     voc.set_defaults(run=cmd_vocab, raw=True)
-    sub.add_parser("test", usage=features_test.USAGE, help=features_test.HELP)
+    features_test.declare(sub)
     args = prepare(parser).parse_args()
+    if args.command == "test":     # an option of features before it
+        root = args.root or args.root_before
+        return features_test.run((["--root", root] if root else []) + args.arguments)
     if hasattr(args, "root"):     # generate's and vocab's: after the subcommand, else before it, else the nearest
         args.root = args.root or args.root_before or layout.root_option()
     if getattr(args, "raw", False):
