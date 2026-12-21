@@ -21,7 +21,7 @@ GROUPS = {"r189", "r190"}
 KIND = "agent"
 RELATION = "  relations: carries → tag (many)\n"
 OBJECT = "object %s\n  attributes: badge (text)\n\n" % KIND
-GROUP = ("\n\n### [g10] A note filed while the person is badged is archived\n- [r10] While the badge of the person is "
+GROUP = ("\n\n### [r10] A note filed while the person is badged is archived\nWhile the badge of the person is "
          "`x`, when the person files a note, the notes service shall archive the note.\n")
 ENTRY = "- **badge** (attribute) → attribute %s.badge. What an agent is known by.\n" % KIND
 

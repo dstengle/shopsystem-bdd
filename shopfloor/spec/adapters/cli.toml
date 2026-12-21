@@ -514,6 +514,7 @@ requirements = [
   "items#r172: While an item is `shaped` and the item holds an operation and the domain model does not hold the operation and the item holds no model line that specifies the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.",
   "items#r173: While an item is `shaped` and a requirement group in the item has no scenario and a requirement of the requirement group uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.",
   "items#r176: While an item is `shaped` and the specification of the item holds a violation of a rule and the cause of the violation is not `unbound graph node`, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.",
+  "items#r177: While an item is `shaped` and a requirement group has a requirement of a capability, if the person readies the item, then the backlog service shall refuse the request and name the capability.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -629,7 +630,6 @@ requirements = [
   "drafting#r36: While an item holds a capability that does not exist, if the person drafts another item with the capability, then the drafting service shall refuse the request and name another item that holds the capability.",
   "drafting#r37: While a batch holds an item and the item holds a capability that does not exist, if the person drafts another item with a requirement of the capability, then the drafting service shall refuse the request and name the batch and another item that holds the capability.",
   "drafting#r39: While an item is `in-batch`, when the person drafts the item with a requirement, the drafting service shall keep the requirement in the item.",
-  "drafting#r65: While an item holds a requirement group of a capability and the requirement group has a group title, when the person drafts the item with a requirement of the capability, the drafting service shall keep only one requirement group that has the group title.",
   "drafting#r85: When the person drafts an item with a capability and a driven port, the drafting service shall keep the capability in the item and keep the driven port that holds the capability in the item.",
   "drafting#r86: When the person drafts an item with a requirement that supports a requirement id, the drafting service shall keep the requirement in the item.",
   "drafting#r87: If the person drafts an item with a requirement that supports a requirement id that no requirement has, then the drafting service shall refuse the request and name the requirement id.",
@@ -637,12 +637,10 @@ requirements = [
   "drafting#r98: When the person drafts an item with a requirement, the drafting service shall return the requirement id of the requirement and the requirement.",
   "drafting#r113: When the person drafts an item with the requirement id of a requirement of a capability and another capability, the drafting service shall keep an item that holds a requirement of the capability that retires the requirement id.",
   "drafting#r120: When the person drafts an item with a capability and a module, the drafting service shall keep the capability in the item and keep the module that holds the capability in the item.",
-  "drafting#r148: While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.",
   "drafting#r151: When the person drafts an item with a line form, the drafting service shall keep a requirement in the item that has the tree of the line form and not keep the line form.",
   "drafting#r153: While a form slot of a line form holds no element that the form slot accepts, if the person drafts an item with the line form, then the drafting service shall refuse the request and name the form slot and every element that the form slot accepts.",
   "drafting#r155: While a capability has a requirement and no requirement group has a requirement of the capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.",
   "drafting#r156: When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.",
-  "drafting#r157: While a requirement group has a requirement of a capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep a requirement group that has the requirement in the item.",
   "drafting#r158: While an item holds a requirement that no requirement group has, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.",
   "drafting#r164: While a capability has a requirement and no requirement group has the requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.",
 ]
@@ -1058,6 +1056,7 @@ requirements = [
   "batches#r513: While a batch is `awaiting-merge` and no batch is `building` and no batch is `in-review`, when the person opens another batch, the batches service shall set the status of the batch to `building`.",
   "batches#r514: While a batch is `building`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `building` and the `batch being built` reason.",
   "batches#r515: While a batch is `in-review`, if the person opens another batch, then the batches service shall refuse the request and name a batch whose status is `in-review` and the `batch in review` reason.",
+  "batches#r523: While an item is `ready` and a requirement group has a requirement of a capability, if the person opens a batch, then the batches service shall refuse the request and name the capability.",
 ]
 
 [operations."batches.resume"]
@@ -2122,12 +2121,12 @@ requirements = [
   "checking#r230: While the domain model holds a model object and no term whose part of speech is `noun` means the model object and no term whose part of speech is `proper noun` means the model object and no term of a pack that this bounded context imports means the model object, when the person validates this specification, the specification service shall name the model object and complete the request.",
   "checking#r231: While a relation row violates `v_t10`, if the person validates this specification, then the specification service shall fail the check and name the relation row.",
   "checking#r232: While a capability has a requirement and no requirement group has the requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.",
-  "checking#r233: While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.",
   "checking#r234: While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.",
   "checking#r235: While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.",
   "checking#r236: While a capability has a requirement and no requirement group has the requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.",
   "checking#r237: While a capability has a requirement and no requirement group has the requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.",
   "checking#r238: While a capability has a requirement and no requirement group has the requirement and the requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.",
+  "checking#r239: If the person validates this specification with a capability that has a requirement group, then the specification service shall refuse the request and name the capability.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

@@ -4,7 +4,6 @@ request, asked by its asker, its provenance read off the asker (`own`, `product`
 its `## Requirements` under the capability (and group) its `work outcome accepted` named; the request is `accepted`,
 in the upstream's turn. The request and the item are one commit, and the acceptance is posted on its issue after it
 (b36)."""
-import re
 from pathlib import Path
 
 import backlog_lines
@@ -16,7 +15,6 @@ from backlog_items import Item, label, next_name, one_line, rel_of, render
 from plumbing import shop_files
 from plumbing.shop_files import Refused
 from request_text import SETTLED, countered, entries, field, with_field
-from spec_read_ungrouped import alone
 
 TAKES = ("open", "awaiting-upstream")      # the upstream's turn
 
@@ -52,24 +50,15 @@ def _refusals(root, ident, text):
 
 
 def _write_lines(root, item, accepted):
-    """Each accepted line into the item, under its capability; the lines of one capability with no group named share
-    one new group, titled by the item; the item records the request's line each came from (`request_lines`, b6)."""
-    shared = {}
+    """Each accepted line into the item, under its capability, a requirement titled by its `work outcome`'s group, else
+    by the item; the item records the request's line each came from (`request_lines`, b6)."""
     for number, line, into in accepted:
         capability, _, group = into.partition(" ")
         if request_terms.is_proposal(line):     # its terms into the item, no requirement (b42)
             request_terms.into_item(root, item, capability, line)
             continue
-        in_group = group if re.fullmatch(r"g[1-9]\d*", group) else None
-        if not group and capability in shared:
-            in_group = shared[capability]
-        title = None if in_group is not None else (group or None)
-        ident = backlog_lines.add_line_to(root, item, capability, line, title, in_group, command="work accept")
+        ident = backlog_lines.add_line_to(root, item, capability, line, group or None, command="work accept")
         item.request_lines[ident] = number
-        if not group and capability not in shared:
-            block = next(b for b in backlog_lines.read(item, rel_of(root, item.name)) if b.capability == capability)
-            if not alone(block.groups[-1]):     # a requirement with its own title takes no second line (i1760)
-                shared[capability] = block.groups[-1].id
 
 
 def accept(root, ident):

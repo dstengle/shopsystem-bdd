@@ -36,7 +36,7 @@ def aliased(step):
             shutil.copyfile(source, target)
     vocabulary = step.repo / "spec" / "vocabulary" / "notes.md"
     vocabulary.write_text(vocabulary.read_text() + OWNER)
-    body = "\n\n".join("### [g%d] line %d\n- [r%d] %s" % (k, k, k, line)
+    body = "\n\n".join("### [r%d] line %d\n%s" % (k, k, line)
                        for k, line in enumerate((OBLIGING, FORBIDDING), 1))
     H.write(step.repo, "spec/capabilities/thing.md", (
         "---\nid: capability/example.org/fixture/domain-model/thing\nkind: capability\ntitle: thing\nnarrator: the person\n"

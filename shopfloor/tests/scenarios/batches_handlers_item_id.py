@@ -38,9 +38,11 @@ def _of(step):
 
 @first("GivenK", "item id")
 def given_id(step):
-    """`an item id i2`: made by what the Givens say of it."""
+    """`an item id i2`: made by what the Givens say of it; the world's own item is given back at the opening, its line
+    one that does not parse, so the plan has the scenario's one task."""
     if not mine(step):
         return False
+    step.context["own_line"] = sys.modules["shop_readiness_world"].FAILING
 
 
 @first("GivenDoes", "has")

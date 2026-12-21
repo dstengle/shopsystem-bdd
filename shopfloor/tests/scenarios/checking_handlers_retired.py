@@ -20,7 +20,7 @@ NAMES = {"r185": NAME, "r186": "%s#r1" % NAME, "r187": NAME}
 CAPABILITY = ("---\nid: capability/example.org/fixture/domain-model/shelves\nkind: capability\ntitle: Shelves\n"
               "narrator: the person\ngroup: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\n"
               "%sretired: [%s]\nunbuilt: []\n---\n\n# Shelves\n\n## Purpose\n\nShelves.\n\n## Behaviour\n%s")
-LINE = "\n### [g1] A note added is kept\n- [r1] When the person adds a note, the notes service shall keep the note.\n"
+LINE = "\n### [r1] A note added is kept\nWhen the person adds a note, the notes service shall keep the note.\n"
 DECISION = ("---\nid: design-decision/example.org/fixture/domain-model/%s\nkind: design-decision\n"
             "summary: \"Shelves are no longer kept.\"\ndate: 2026-12-06\nstatus: accepted\ntier: judgement\n---\n\n"
             "# Shelves retired\n\n## Decision\n\nShelves are no longer kept.\n" % SLUG)

@@ -19,8 +19,8 @@ FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain
 OUTCOME = "stock.reserve done"
 SECOND = """### stock-port
 
-#### [g2] A note reserved with a quantity is reserved
-- [r2] When the notes service reserves a note with the quantity `3`, the stock service shall not refuse the request."""
+#### [r2] A note reserved with a quantity is reserved
+When the notes service reserves a note with the quantity `3`, the stock service shall not refuse the request."""
 TERMS = ("holds", "hold", "governs", "govern", "has", "have", "handles", "handle", "excludes", "exclude")
 SECONDS = {"r166", "r492"}      # the item holds only SECOND, BLOCK on the base spec (r492 retires r479, i1687)
 PORTED = {"r160"} | SECONDS

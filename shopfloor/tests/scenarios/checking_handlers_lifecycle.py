@@ -76,8 +76,8 @@ A person publishes notes from the desk.
 
 ## Behaviour
 
-### [g1] A draft note published becomes active
-- [r1] While a note is `draft`, when the person publishes the note, the desk service shall set the status of the note
+### [r1] A draft note published becomes active
+While a note is `draft`, when the person publishes the note, the desk service shall set the status of the note
   to `active`.
 """
 

@@ -18,7 +18,7 @@ B = sys.modules["shop_backlog_world"]
 local = W.local
 TAGS = {"r73", "r74", "r75", "r76", "r77", "r121", "r137", "r144", "r145", "r146"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
 HELD = {"p1": "time", "m1": "object tag", "t1": "the person"}
 ABSENT = {"p1": "calendar", "m1": "object folder", "t1": "shelf"}

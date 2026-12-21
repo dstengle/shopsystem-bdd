@@ -28,12 +28,12 @@ def gh_calls(where):
     return [json.loads(line)["argv"] for line in path.read_text().splitlines()] if path.is_file() else []
 
 
-def block(title, text, group="g4", req="r5"):
-    return "### work-queue\n\n#### [%s] %s\n- [%s] %s" % (group, title, req, text)
+def block(title, text, req="r5"):
+    return "### work-queue\n\n#### [%s] %s\n%s" % (req, title, text)
 
 
 def ready_item(repo, name, title, text, **fields):
-    """A `ready` item `name` with the one line `text` as work-queue g4/r5, committed; given the go-ahead unless
+    """A `ready` item `name` with the one line `text` as work-queue r5, committed; given the go-ahead unless
     `go_ahead` says otherwise, so that `work batch start` may build it (i1632)."""
     body = "\n## Requirements\n\n%s\n" % block(title, text)
     return write_item(repo, name, title=title, status="ready", body=body, **{"go_ahead": "granted", **fields})

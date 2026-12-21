@@ -3,7 +3,7 @@ I19): a part of Model (model_facts).
 
 A capability file with `language: codified-2` is read by spec_read into groups `<cap>#g<n>`, each requirement
 `<cap>#r<n>` a member of one, and every requirement parsed in grammar 4 (spec_language): parsed(Q), unparsed(Q, Why)
-or ambiguous(Q), its preconditions and trigger as pre(Q, Key) (v15k, v15n); exemplified(Q, Literal) for a code or
+or ambiguous(Q); exemplified(Q, Literal) for a code or
 quoted string naming no declared constant (spec_example, w_example); given_condition(G, Line) for a given line that
 is not example data (spec_read_given, v15m). `spec/universal.md` in `codified-2` gives the universal conditions (in
 any other language it is v_p0), `spec/restated.json` the 0.29 ids a group may restate, and a typed glossary
@@ -16,7 +16,6 @@ from collections import Counter
 import spec_example
 import spec_frames
 import spec_lexicon
-import spec_meaning
 import spec_packs
 import spec_read
 import spec_read_given
@@ -117,12 +116,9 @@ class SpecReading:
 
     def read_restated(self):
         self.restated = spec_read.restated(self.root)
-        for key in self.restated:
-            self.fact("restated_id", f"{key}@0.29")
 
-    def parsed(self, ident, text, universal=False):
-        """parsed, unparsed or ambiguous for one statement, in grammar 4 (spec_language), and its pre (v15k, v15n)
-        unless it is a universal condition."""
+    def parsed(self, ident, text):
+        """parsed, unparsed or ambiguous for one statement, in grammar 4 (spec_language)."""
         if self._grammar is GRAMMAR_MISSING:
             return
         import spec_gf
@@ -135,8 +131,6 @@ class SpecReading:
             self.problems.append(f"the codified statements are not parsed: {err}"
                                  f"; run `{spec_gf.tools_grammar.install_command()}`")
             return
-        if p.tree is not None and not universal:
-            self.pre4(ident, p.tree)
         self.parsed4(ident, p)
 
     def parsed4(self, ident, p):
@@ -148,16 +142,6 @@ class SpecReading:
             self.fact("ambiguous", ident)
         else:
             self.fact("unparsed", ident, p.refusal)
-
-    def pre4(self, ident, tree):
-        """pre(Q, Key) of a grammar 4 line (v15k, v15n): its preconditions (While, Where) and its trigger, as their
-        trees' text; a line with no trigger and no precondition has none."""
-        t = spec_meaning.read(tree)
-        if not isinstance(t, list) or t[0] not in ("Ubiq", "When", "If", "Necessary"):
-            return
-        pre, trig = t[1], t[2] if t[0] in ("When", "If") else None
-        if pre != "NoPre" or trig is not None:
-            self.fact("pre", ident, " | ".join("-" if x is None else spec_meaning.write(x) for x in (pre, trig)))
 
     def read_codified(self, cap, path, entry):
         doc = spec_read.capability(path)
@@ -220,6 +204,15 @@ class SpecReading:
                 if not spec_read_given.example(line, block):
                     self.fact("given_condition", gid, line)
 
+        for n, rid, text in doc.odd:      # a heading of no id (v15a), or of an id used before (v15b): no group's
+            qid = f"{cap}#line{n}" if rid is None else f"{cap}#{rid}~{n}"
+            self.node(qid, "requirement")
+            self.fact("member_of", qid, qid)
+            if rid is not None:
+                self.fact("in", qid, cap)
+                self.fact("req_id", qid, cap, int(rid[1:]))
+            self.req_text[qid] = text
+
     def example_constants(self):
         """The declared constants a literal of a line may name (spec_example), read once."""
         if getattr(self, "_constants", None) is None:
@@ -242,7 +235,7 @@ class SpecReading:
             self.fact("u_id", uid, int(u.id[1:]))
             self.req_text[uid] = u.text
             self.unmentioned.add(uid)
-            self.parsed(uid, u.text, universal=True)
+            self.parsed(uid, u.text)
 
     def derived_names(self, cap):
         """The names of the derived requirements whose scenarios the capability's feature holds, read once."""

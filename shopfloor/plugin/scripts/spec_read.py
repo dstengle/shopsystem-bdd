@@ -27,7 +27,8 @@ MARKER = "codified-1"
 MARKER4 = "codified-2"      # a file in the new language, read through grammar 4 (CNL 4's call 15, I19)
 MARKERS = (MARKER, MARKER4)
 
-Capability = namedtuple("Capability", "path name frontmatter groups dropped retired problems")
+Capability = namedtuple("Capability", "path name frontmatter groups dropped retired problems odd", defaults=((),))
+# odd: (line, r<n> or None, title) of a requirement's heading with no id, or with an id used before
 Group = namedtuple("Group", "id title restates given requirements line_no odd serves graphs", defaults=((), ()))
 # odd: (line, r<n> or None, text); serves: the jobs a `serves:` line names (b641); graphs: a `graph:` line's (i1256)
 Requirement = namedtuple("Requirement", "id text line_no supports", defaults=((),))   # supports: `<cap>#r<n>` ids
@@ -86,7 +87,7 @@ class Reader(GivenLines, UngroupedLines):
 
     def __init__(self, name, retired):
         self.name, self.retired = name, set(retired)
-        self.groups, self.problems, self.seen = [], [], set()
+        self.groups, self.problems, self.seen, self.odd = [], [], set(), []
         self.group = self.fence = self.data_under = None
 
     def problem(self, n, what):
@@ -138,11 +139,15 @@ class Reader(GivenLines, UngroupedLines):
         self.close_group()
         m = GROUP.match(line) or ALONE.match(line)
         if not m:
-            self.problem(n, "a group heading is not '### [g<n>] <title>'")
+            self.problem(n, "a requirement's heading is not '### [r<n>] <title>'")
+            if not line.startswith("### ["):
+                self.odd.append((n, None, line[4:].strip()))
         else:
             self.group = Group(m.group(1), m.group(2).strip(), [], [], [], n, [], [], [])
             if self.fresh(m.group(1), n):           # a second g<n> is read for its problems, and kept out
                 self.groups.append(self.group)
+            elif alone(self.group):
+                self.odd.append((n, self.group.id, self.group.title))
 
     def restates(self, n, line):
         if self.group is None:
@@ -231,7 +236,7 @@ def capability(path, markers=MARKERS):
     reader.read(numbered(text, "Behaviour"))
     gone, problems = dropped(name, numbered(text, "Dropped"))
     found = sorted(reader.problems + problems, key=lambda p: p[0])
-    return Capability(path, name, data, reader.groups, gone, retired, [p for _, p in found])
+    return Capability(path, name, data, reader.groups, gone, retired, [p for _, p in found], tuple(reader.odd))
 
 
 def read_universal(root):

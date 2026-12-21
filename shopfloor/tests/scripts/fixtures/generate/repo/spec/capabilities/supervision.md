@@ -15,15 +15,15 @@ The spike's cluster (supervision r66), as codified groups, for the generation te
 
 ## Behaviour
 
-### [g1] `work run` with no initiative takes the open initiatives
+### [r1] `work run` with no initiative takes the open initiatives
+When the person runs `work run`, `work` shall take every initiative whose status is not `done`.
 Restates: r66@0.29.
-- [r1] When the person runs `work run`, `work` shall take every initiative whose status is not `done`.
 
-### [g2] a session may start a stage
-- [r3] `work` may start a stage.
+### [r3] a session may start a stage
+`work` may start a stage.
 
-### [g3] a stage is given only a brief
-- [r4] When `work` starts a stage, `work` shall give only a brief to the stage.
+### [r4] a stage is given only a brief
+When `work` starts a stage, `work` shall give only a brief to the stage.
 
 ## Not yet
 ## Dropped

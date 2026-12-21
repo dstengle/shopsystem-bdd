@@ -60,7 +60,7 @@ def test_the_lay_retires_the_id_in_its_capability_and_the_trace_names_it(ready_r
     tmp_path = tmp_path_factory.mktemp("laid")
     backlog_lines.lay(ready_repo, item(ready_repo), tmp_path)
     queue = (tmp_path / "spec" / "capabilities" / "work-queue.md").read_text()
-    assert "- [r1] " not in queue and "r1" in queue.split("retired: [", 1)[1].split("]")[0]
+    assert "### [r1] " not in queue and "r1" in queue.split("retired: [", 1)[1].split("]")[0]
     review = (tmp_path / "spec" / "capabilities" / "review.md").read_text()
     assert LINE in review
     laid = spec_corpus_write._edits(item(ready_repo))["review"][0]

@@ -97,7 +97,7 @@ def workspace_holds(step):
     branch = T.task_row(step, task)[1] if task else batch
     for capability, rid, text in step.context["amended"]:
         spec = T.git(step, "show", "%s:spec/capabilities/%s.md" % (branch, capability))
-        assert "[%s] %s" % (rid, text) in spec, (step.text, branch, rid, spec)
+        assert re.search(r"(?m)^### \[%s\] .*\n%s$" % (rid, re.escape(text)), spec), (step.text, branch, rid, spec)
         unbuilt = re.search(r"(?m)^unbuilt: \[(.*)\]$", spec).group(1)
         assert rid in [i.strip() for i in unbuilt.split(",")], (step.text, branch, unbuilt)
 
@@ -124,6 +124,6 @@ def workspace_has_specification(step):
     for capability, rid, text in step.context["amended"]:
         spec = T.git(step, "show", "%s:spec/capabilities/%s.md" % (branch, capability))
         unbuilt = re.search(r"(?m)^unbuilt: \[(.*)\]$", spec).group(1)
-        assert "[%s] %s" % (rid, text) in spec and rid in [i.strip() for i in unbuilt.split(",")], (step.text, spec)
+        assert re.search(r"(?m)^### \[%s\] .*\n%s$" % (rid, re.escape(text)), spec) and rid in [i.strip() for i in unbuilt.split(",")], (step.text, spec)
     assert T.git(step, "log", "--format=%s", "%s..%s" % (T.plan_field(step, "b1", "forked_from"), batch)) == "", \
         (step.text, "the batch's branch changed")

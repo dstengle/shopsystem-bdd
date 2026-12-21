@@ -121,6 +121,6 @@ def then(step):
         return None
     text = _committed(step)
     rid = IDENT.split("#")[1]
-    assert re.search(r"(?m)^- \[%s\] %s$" % (rid, re.escape(world["text"])), text), (step.text, text)
+    assert re.search(r"(?m)^#### \[%s\] .*\n%s$" % (rid, re.escape(world["text"])), text), (step.text, text)
     assert world["text"] == R.PASSING or R.PASSING not in text, text
     return None

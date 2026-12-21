@@ -22,11 +22,11 @@ word, side by side in both lexicons: this file's is `c_open_2` in each. Its `ful
 
 ## Behaviour
 
-### [g1] A stocked shelf is counted
-- [r1] When a clerk stocks a shelf, the clerk shall count the shelf.
+### [r1] A stocked shelf is counted
+When a clerk stocks a shelf, the clerk shall count the shelf.
 
-### [g2] An open shelf stocked is counted
-- [r2] While a shelf is open, when a clerk stocks the shelf, the clerk shall count the shelf.
+### [r2] An open shelf stocked is counted
+While a shelf is open, when a clerk stocks the shelf, the clerk shall count the shelf.
 
-### [g3] A full shelf stocked is counted
-- [r3] While a shelf is full, when a clerk stocks the shelf, the clerk shall count the shelf.
+### [r3] A full shelf stocked is counted
+While a shelf is full, when a clerk stocks the shelf, the clerk shall count the shelf.

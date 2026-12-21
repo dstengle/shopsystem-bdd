@@ -34,7 +34,9 @@ def opened(batch_repo):
 
 def _lines(repo, name):
     item = backlog_items.find(repo, name)
-    return re.findall(r"(?m)^- \[r\d+\] (.*)$", item.sections["Requirements"])
+    found = re.findall(r"(?m)^#### \[r\d+\] .*\n(.+)$", item.sections["Requirements"])
+    assert found, item.sections["Requirements"]
+    return found
 
 
 def test_blockers_and_dependents_are_the_batch_items_depended_on_directly_or_not(opened):
@@ -56,7 +58,7 @@ def test_a_dependent_keeps_every_blockers_lines_through_amends(opened):
     assert ABANDON not in task, task
     body = git(opened, "log", "-1", "--format=%B", "batch-1-b3")
     assert "Item: b3" in body and "Item: b1" in body, body
-    rid = re.search(r"(?m)^- \[(r\d+)\] ", backlog_items.find(opened, "b3").sections["Requirements"]).group(1)
+    rid = re.search(r"(?m)^#### \[(r\d+)\] ", backlog_items.find(opened, "b3").sections["Requirements"]).group(1)
     reworded = work(opened, "line", "b3", "--reword", "work-queue#%s" % rid, TIDY)
     assert reworded.returncode == 0, reworded.stderr
     done = work(opened, "batch", "amend", "b3")

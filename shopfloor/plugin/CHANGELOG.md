@@ -71,6 +71,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A capability still in requirement groups (`### [g<n>] <title>`) is no longer checked, readied or built: `shop spec check`, `shop work ready` and `shop work batch start` are refused, naming the capability and `shop migrate upgrade`, which writes each group as its requirements. `shop work line` writes every line as a requirement under its own title, never in a group; `--in g<n>` is refused, and so is `--retires <capability>#r<n>@0.29`. The rules `v15g`, `v15j`, `v15k`, `v15l` and `v15n` are gone, so two requirements of one capability may share their condition and trigger. The rule and construct catalogues list the lines citing each code again: a requirement in no group was left out. (i1769)
+
 ## 0.86.1: the requirement groups upgrade step keyed 0.86.0
 
 - The requirement groups upgrade step is keyed 0.86.0, not 0.85.0: `shop migrate status` and `shop migrate upgrade` offer and run it on a plugin of 0.86.0 or later in a repository that recorded 0.85.0, 0.85.1 or 0.85.2, and no 0.85.x plugin offers or runs it; the window that withheld it on 0.85.x is gone (i1774).

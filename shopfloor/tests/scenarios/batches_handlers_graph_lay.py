@@ -23,7 +23,7 @@ TAGS = ("r501", "r502")
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
 OPERATION, CAPABILITY = "notes.archive", "notebook"
 TITLE = "An active note archived is kept"
-BLOCK = ("### %s\n\ngraph: [g10 %s]\n\n#### [g10] %s\n- [r10] While a note is `active`, when the person archives the "
+BLOCK = ("### %s\n\ngraph: [r10 %s]\n\n#### [r10] %s\nWhile a note is `active`, when the person archives the "
          "note, the notes service shall keep the note." % (CAPABILITY, OPERATION, TITLE))
 
 

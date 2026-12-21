@@ -89,7 +89,7 @@ def test_a_refused_example_and_a_code_of_two_constructs_are_named(grammar, monke
 def test_a_line_naming_a_code_cites_it(tmp_path):
     (tmp_path / "spec" / "capabilities").mkdir(parents=True)
     (tmp_path / "spec" / "capabilities" / "c.md").write_text(
-        "- [r4] When the person runs `model parse` on a requirement that uses `rc-object`, `model` shall exit "
+        "### [r4] One\nWhen the person runs `model parse` on a requirement that uses `rc-object`, `model` shall exit "
         "successfully.\n")
     assert model_constructs.citing(tmp_path) == {"rc-object": ["c#r4"]}
 
@@ -99,7 +99,7 @@ def test_a_value_that_spells_a_code_cites_no_construct(tmp_path):
     uses are (b390)."""
     (tmp_path / "spec" / "capabilities").mkdir(parents=True)
     (tmp_path / "spec" / "capabilities" / "c.md").write_text(
-        "- [r5] When the person checks an item, `work` shall set the status of the item to `done`.\n"
-        "- [r6] While a requirement uses `every`, `two` and `not-condition`, when the person parses the requirement, "
+        "### [r5] One\nWhen the person checks an item, `work` shall set the status of the item to `done`.\n\n"
+        "### [r6] Two\nWhile a requirement uses `every`, `two` and `not-condition`, when the person parses the requirement, "
         "`work` shall print `only`.\n")
     assert model_constructs.citing(tmp_path) == {"every": ["c#r6"], "two": ["c#r6"], "not-condition": ["c#r6"]}

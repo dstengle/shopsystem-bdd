@@ -169,6 +169,7 @@ def ready(root, name):
 
     import backlog_lines
     import readiness_bar
+    import spec_grouped
     warnings = []
 
     def check(item):
@@ -182,6 +183,7 @@ def ready(root, name):
     if item.status not in ("shaped", "ready"):
         raise Refused("work ready: %s is %s; work ready takes an item that is shaped or ready" % (
             label(item), item.status))
+    spec_grouped.refuse(root, "work ready")
     check(item)
     if item.status == "ready":
         return item, warnings

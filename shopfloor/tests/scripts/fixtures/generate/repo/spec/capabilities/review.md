@@ -15,8 +15,8 @@ A guarantees capability: checked on real batches, with no scenarios.
 
 ## Behaviour
 
-### [g1] an initiative fulfils a request
-- [r1] An initiative always fulfils a request.
+### [r1] an initiative fulfils a request
+An initiative always fulfils a request.
 
 ## Not yet
 ## Dropped

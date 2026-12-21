@@ -16,9 +16,9 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 GROUPS = {"r164", "r165", "r176", "r167"}
 PAST = "notebook#r20"
-KEPT = ("#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person archives the "
+KEPT = ("#### [r10] An active note archived is kept\nWhile a note is `active`, when the person archives the "
         "note, the notes service shall keep the note.\n")
-LINE = ("\n### [g20] A retired note archived becomes active\n- [r20] While a note is `retired`, when the person "
+LINE = ("\n### [r20] A retired note archived becomes active\nWhile a note is `retired`, when the person "
         "archives the note, the notes service shall set the status of the note to `active`.\n")
 
 

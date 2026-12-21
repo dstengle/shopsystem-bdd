@@ -40,7 +40,7 @@ OTHERS = {"universal condition": "The drafting service shall never keep a token.
           "given block": 'the feature file `b` holds "2.0.0"'}
 # the option of each kind and the argument that names the old piece
 REMOVE = {"universal condition": ("--remove-universal", "U1"), "upstream entry": ("--remove-upstream", UP1),
-          "given block": ("--remove-given", "drafting#g1")}
+          "given block": ("--remove-given", "drafting#r1")}
 REPLACE = {k: (o.replace("remove", "replace"), a) for k, (o, a) in REMOVE.items()}
 NEW = {"universal condition": "u2", "upstream entry": "u2", "given block": G2}
 
@@ -64,8 +64,8 @@ def _section(world):
     """The item's `## Requirements`: each kind's piece u1 (g1) unless it is absent, and the other beside it."""
     def held(kind):
         return (kind, "u1" if kind != "given block" else G1) not in world["absent"]
-    return ("### drafting\n\n#### [g1] One\n- [r1] When the person runs `work line`, the drafting service shall keep "
-            "the item.%s\n\n#### [g2] Two\n- [r2] When the person runs `work ready`, the drafting service shall keep "
+    return ("### drafting\n\n#### [r1] One\nWhen the person runs `work line`, the drafting service shall keep "
+            "the item.%s\n\n#### [r2] Two\nWhen the person runs `work ready`, the drafting service shall keep "
             "the item.%s\n\n### universal\n\n%s- [U2] %s\n\n### index\n\n%s- %s" % (
                 _given(TEXTS["given block", G1], held("given block")), _given(OTHERS["given block"]),
                 "- [U1] %s\n" % TEXTS["universal condition", "u1"] if held("universal condition") else "",

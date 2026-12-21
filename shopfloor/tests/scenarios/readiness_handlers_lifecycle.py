@@ -25,8 +25,8 @@ FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain
 LINE = "notebook#r10"
 BLOCK = """### notebook
 
-#### [g10] A note stamped is active
-- [r10] When the person stamps a note, the desk service shall set the status of the note to `active`."""
+#### [r10] A note stamped is active
+When the person stamps a note, the desk service shall set the status of the note to `active`."""
 DESK = {"modules/desk.md": """---
 id: module/example.org/fixture/desk
 kind: module

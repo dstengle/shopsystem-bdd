@@ -17,7 +17,7 @@ B = sys.modules["shop_backlog_world"]
 local = W.local
 TAGS = {"r127", "r128", "r129"}
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
 MODULE, TARGET, CAPABILITY = "plots", "watering", "beds"
 KEPT = "- module `%s` into %s" % (MODULE, TARGET)

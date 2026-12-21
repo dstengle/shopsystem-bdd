@@ -4,7 +4,7 @@ taking only a step of a scenario of one of their groups (`mine`). A scenario's w
 module's for g38-g45, applying_handlers_reached's for g46, g47), built on readiness_world's codified spec at the When
 (applying_handlers' `applied`), so the Givens record nothing: the item i1 (`b1`) holding readiness_world's PASSING
 line as `work-queue#r5` (g43-g45) beside a corpus (`grammar/corpus/spec/`, g38), retiring `work-queue#r4` whose block
-the corpus holds (g39), with a line citing a rule's code (`v15k`, g40) or using a construct (`order-by`, the spec pack
+the corpus holds (g39), with a line citing a rule's code (`v15m`, g40) or using a construct (`order-by`, the spec pack
 imported, g41), or one of a value that spells a construct's code and uses none, no construct catalogue in the
 repository (g42); the index given a Composition naming `work-queue` and `shelved`, a capability every line of which is
 retired (g44, g45), each capability in a module of its own name (`_modular`). The When applies the item to the specification s1 and keeps the specification service's reply.
@@ -21,8 +21,8 @@ R, W, world, kept = A.R, A.W, A.world, A.kept
 OWN = {"r38", "r39", "r40", "r41", "r42", "r43", "r44", "r45"}
 CORPUS = "grammar/corpus/spec/work-queue.md"
 RULES, CONSTRUCTS, INDEX = "grammar/rules.md", "grammar/constructs.md", "spec/index.md"
-RETIRED = "r4"         # the fixture's work-queue#r4, whose group g3 holds no other line
-CITING = "When the person runs `work check`, `work` shall print `v15k`."
+RETIRED = "r4"         # the fixture's work-queue#r4
+CITING = "When the person runs `work check`, `work` shall print `v15m`."
 USING = "When the person runs `work check` on a requirement that uses `order-by`, `work` shall exit successfully."
 VALUED = ("While an initiative is `done`, when the person runs `work abandon` on the initiative, `work` shall exit "
           "successfully.")      # `done` spells a construct's code, cited by no "uses"
@@ -85,7 +85,7 @@ def _world(step, text, corpus=None, composed=False, imports=None, block=None, mo
 WORLDS.update({
     "r38": lambda step: _world(step, R().PASSING, corpus=""),
     "r39": lambda step: _world(step, None, corpus="\n## %s\nKept.\n\n```reading\nthe retired line\nshall []\n```\n"
-                                % RETIRED, block="### work-queue\n\nretired: [%s]\n\n#### [g4] Retiring\n- [r5] %s"
+                                % RETIRED, block="### work-queue\n\nretired: [%s]\n\n#### [r5] Retiring\n%s"
                                 % (RETIRED, R().PASSING)),
     "r40": lambda step: _world(step, CITING),
     "r41": lambda step: _world(step, USING, imports="cli, spec"),
@@ -157,7 +157,7 @@ def index_problems(tree, text):
 
 def then(step):
     """The Thens of g38-g45: the corpus holding the line's block with its form (kept: the corpus changed) or no longer
-    the retired id's; the rule catalogue's entry of `v15k` citing the line; the construct catalogue kept, or none; the
+    the retired id's; the rule catalogue's entry of `v15m` citing the line; the construct catalogue kept, or none; the
     index file kept, of the index form, holding `work-queue` and not `shelved` (g44) or naming `supervision` (g45)."""
     tag = group(step)
     if tag not in OWN or "response" not in world(step):
@@ -172,7 +172,7 @@ def then(step):
         elif tag == "r39" and "does not hold" in text:
             assert "## %s\n" % RETIRED not in corpus, corpus
     elif tag == "r40":
-        entry = kept(step, RULES).split("\n## v15k\n", 1)[1].split("\n## ", 1)[0]
+        entry = kept(step, RULES).split("\n## v15m\n", 1)[1].split("\n## ", 1)[0]
         assert "work-queue#%s" % _line(step)[0] in entry, entry
     elif tag == "r41":
         kept(step, CONSTRUCTS)

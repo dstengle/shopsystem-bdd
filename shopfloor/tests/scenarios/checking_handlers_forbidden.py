@@ -24,8 +24,8 @@ LIFECYCLE = "draft → retired"
 VALUE = "- **retired** (adjective) → value note.status retired.\n"
 
 FORBIDDING = """
-### [g10] A draft note archived is never abandoned
-- [r10] While a note is `draft`, when the person archives the note, the notes service shall not set the status of the
+### [r10] A draft note archived is never abandoned
+While a note is `draft`, when the person archives the note, the notes service shall not set the status of the
   note to `abandoned`.
 """
 

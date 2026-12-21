@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+from plumbing import layout
 from vocab import handler
 
 
@@ -186,7 +187,7 @@ def scenario(step):
                                                                  "- [r2] **When** told, `thing` shall nod."]))
     tags = ("@r1 @r2", "@r2") if word == "overtagged" else ("@r1", "@r2", "@r9")
     H.write(repo, "features/thing.feature", H.feature("thing", *tags))
-    H.says(step, name, "g9" if word == "misreferring" else "@r1")
+    H.says(step, name, "it answers 3" if word == "misreferring" else "@r1")
 
 
 @handler("GivenK_C", "feature")
@@ -287,12 +288,9 @@ def given_group(step):
 
 @handler("GivenK_C", "requirement group")
 def group(step):
-    word, line = condition(step), "- [r%d] " + H.STATEMENT
-    groups = {"compound": ["### [g1] two\n%s\n%s" % (line % 1, line % 2)],
-              "repeating": ["### [g1] one\n%s" % (line % 1), "### [g2] two\n%s" % (line % 2)],
-              "unexampled": ["### [g1] one\n%s\n\n```given\na work-item w1\n```" % (line % 1)]}[word]
+    assert condition(step) == "unexampled", step.text
     text = H.cap("thing", ["- [r1] **When** asked, `thing` shall answer."])
-    text = text.replace("### [g1] line 1\n- [r1] %s" % H.STATEMENT, "\n\n".join(groups))
-    H.write(step.repo, "spec/capabilities/thing.md", text)
-    tags = ("@r1 @r2",) if word == "compound" else ("@r1", "@r2") if word == "repeating" else ("@r1",)
-    H.write(step.repo, "features/thing.feature", H.feature("thing", *tags))
+    paths = layout.located(step.repo)
+    H.write(step.repo, paths.capability("thing"), text.replace(
+        H.STATEMENT, "%s\n\n```given\na work-item w1\n```" % H.STATEMENT))
+    H.write(step.repo, paths.feature("thing"), H.feature("thing", "@r1"))

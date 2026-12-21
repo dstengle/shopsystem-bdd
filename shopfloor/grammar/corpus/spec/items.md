@@ -2761,3 +2761,20 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
     of(x8, x3)
     name(e4, subject: x6, object: x8)
 ```
+
+## r177
+From: i1769 r177.
+
+```reading
+While an item is `shaped` and a requirement group has a requirement of a capability, if the person readies the item, then the backlog service shall refuse the request and name the capability.
+shall [x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement group, x3: requirement, x4: capability]
+    status(x1) = `shaped`
+    of(x3, x4)
+    of(x3, x2)
+  if
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```

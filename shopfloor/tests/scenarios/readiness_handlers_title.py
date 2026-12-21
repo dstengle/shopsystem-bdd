@@ -20,7 +20,7 @@ W = shared("shop_work_queue_world", "work_queue_world.py")
 R = shared("shop_readiness_world", "readiness_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 
-TITLE = "`work start` starts a proposed initiative"      # the title of the fixture's work-queue#g1
+TITLE = "`work start` starts a proposed initiative"      # the title of the fixture's work-queue#r1
 
 
 def mine(step):
@@ -50,7 +50,7 @@ def given_named(step):
 @W.local("GivenDoes")
 def given_group(step):
     """`the capability c1 has the requirement group r1` and `the requirement group r1 has the group title g1`: so the
-    fixture's work-queue#g1 does; the item's group is given it where the item holds it. `the item i1 holds the
+    fixture's work-queue#r1 does; the item's group is given it where the item holds it. `the item i1 holds the
     requirement group r2`: the item's block of work-queue, one group titled TITLE holding PASSING."""
     if not mine(step) or not step.subject.startswith(("the capability ", "the requirement group ", "the item ")):
         return False

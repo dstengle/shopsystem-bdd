@@ -79,16 +79,16 @@ What the notes service needs of the stock it reaches.
 
 ## Behaviour
 
-### [g1] A note reserved is reserved
-- [r1] When the notes service reserves a note, the stock service shall complete the request.
+### [r1] A note reserved is reserved
+When the notes service reserves a note, the stock service shall complete the request.
 %s"""
 
 CORE = """
-### [g10] A person who starts has a note reserved
-- [r10] When the person starts, the notes service shall reserve a note with the quantity `2`.
+### [r10] A person who starts has a note reserved
+When the person starts, the notes service shall reserve a note with the quantity `2`.
 
-### [g11] A reservation completed is kept
-- [r11] When the stock service completes a reservation, the notes service shall keep the reservation.
+### [r11] A reservation completed is kept
+When the stock service completes a reservation, the notes service shall keep the reservation.
 """
 
 

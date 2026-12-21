@@ -13,7 +13,7 @@ B = sys.modules["shop_backlog_world"]
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 OPERATION = "notes.frobnicate"
-LINE = ("### notebook\n\n#### [g10] An active note archived is retired\n- [r10] While a note is `active`, when the "
+LINE = ("### notebook\n\n#### [r10] An active note archived is retired\nWhile a note is `active`, when the "
         "person archives the note, the notes service shall set the status of the note to `retired`.")
 TABLE = ('```toml\n[operations."%s"]\ncommand = "notes frobnicate"\n[operations."%s".parameters]\nnote = { '
          'positional = 1 }\n```' % (OPERATION, OPERATION))

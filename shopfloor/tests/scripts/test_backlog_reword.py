@@ -16,13 +16,13 @@ def blocks(repo, name="b1"):
     return backlog_lines.read(backlog_items.find(repo, name), backlog_items.rel_of(repo, name))
 
 
-def test_reword_keeps_the_id_and_group_and_commits_the_item(ready_repo):
+def test_reword_keeps_the_id_and_title_and_commits_the_item(ready_repo):
     write_item(ready_repo, "b1", status="shaped")
     assert work(ready_repo, "line", "b1", "--into", "work-queue", LINE).returncode == 0
     done = work(ready_repo, "line", "b1", "--reword", "work-queue#r5", OTHER)
     assert done.returncode == 0, done.stderr
     assert done.stdout == 'b1 "Fix the parser": work-queue#r5 reworded: %s\n' % OTHER     # drafting r106
-    assert blocks(ready_repo) == [Block("work-queue", [], [Group("g4", "Fix the parser", [("r5", OTHER)])])]
+    assert blocks(ready_repo) == [Block("work-queue", [], [Group("r5", "Fix the parser", [("r5", OTHER)])])]
     assert git(ready_repo, "show", "--name-only", "--format=", "HEAD").split() == [".shop/backlog/b1.md"]
 
 
@@ -37,19 +37,20 @@ def test_a_reword_to_the_text_the_item_holds_changes_nothing(ready_repo):
     assert git(ready_repo, "rev-parse", "HEAD") == head
 
 
-def test_remove_takes_the_line_its_group_and_the_id_it_retires(ready_repo):
+def test_remove_takes_the_line_its_title_and_the_id_it_retires(ready_repo):
     write_item(ready_repo, "b1", status="shaped")
     assert work(ready_repo, "line", "b1", "--into", "work-queue", LINE).returncode == 0
-    assert work(ready_repo, "line", "b1", "--in", "g4", "--into", "work-queue", OTHER).returncode == 0
+    assert work(ready_repo, "line", "b1", "--into", "work-queue", OTHER).returncode == 0
     assert work(ready_repo, "line", "b1", "--retires", "work-queue#r1", "--group", "Retire the start",
-                LINE).returncode == 0     # a group of its own: a plain line would join g4 (drafting#r65)
+                LINE).returncode == 0
     assert work(ready_repo, "line", "b1", "--remove", "work-queue#r5").returncode == 0
-    assert blocks(ready_repo) == [Block("work-queue", [], [Group("g4", "Fix the parser", [("r6", OTHER)]),
-                                                           Group("g5", "Retire the start", [("r7", LINE)])], (),
+    assert blocks(ready_repo) == [Block("work-queue", [], [Group("r6", "Fix the parser (2)", [("r6", OTHER)]),
+                                                           Group("r7", "Retire the start", [("r7", LINE)],
+                                                                 ("an initiative i1 that is `proposed`",))], (),
                                         ("r1",), retires=(("r7", "r1"),))]
     done = work(ready_repo, "line", "b1", "--remove", "work-queue#r7")
     assert done.returncode == 0 and done.stdout == 'b1 "Fix the parser": work-queue#r7 removed\n', done.stderr
-    assert blocks(ready_repo) == [Block("work-queue", [], [Group("g4", "Fix the parser", [("r6", OTHER)])])]
+    assert blocks(ready_repo) == [Block("work-queue", [], [Group("r6", "Fix the parser (2)", [("r6", OTHER)])])]
     assert work(ready_repo, "line", "b1", "--remove", "work-queue#r6").returncode == 0
     assert blocks(ready_repo) == []
 

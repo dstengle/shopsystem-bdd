@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import model_catalogue_entries
+import spec_read_ungrouped
 from model_constructs_table import CONSTRUCTS, GLUE, WORDS
 from plumbing import layout, plugin_home
 
@@ -139,11 +140,11 @@ def citing(root):
     codes = {e["code"] for e in CONSTRUCTS}
     out = {}
     for path in sorted(layout.located(root).capabilities.glob("*.md")):
-        for n, line in re.findall(r"^- \[r(\d+)\] (.*)$", path.read_text(), re.MULTILINE):
+        for rid, line in spec_read_ungrouped.lines(path.read_text()):
             named = [c for listed in USES.findall(line) for c in re.findall(r"`([a-z-]+)`", listed)]
             for code in dict.fromkeys(named):
                 if code in codes:
-                    out.setdefault(code, []).append("%s#r%s" % (path.stem, n))
+                    out.setdefault(code, []).append("%s#%s" % (path.stem, rid))
     return out
 
 

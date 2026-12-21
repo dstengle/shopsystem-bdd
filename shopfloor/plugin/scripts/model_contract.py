@@ -104,12 +104,10 @@ contract:
     history, never read against the live spec.
   - Every statement of a codified file and of spec/universal.md is parsed in
     grammar 4 (spec_language): parsed, unparsed (v_p1) or ambiguous (v_p2);
-    a group's statements share their preconditions and trigger (v15k), and a
-    group has one statement (v15l); a given line is example data, `the
-    <words> <name> holds:` with a docstring or table under it or `the
-    <words> <name> holds` and one code span or quoted string (v15m); no two
-    groups of a capability share preconditions and trigger (v15n). A scenario of a codified capability names
-    its group by a tag @g<n> (generates). A scenario tagged @deprecated is no
+    a given line is example data, `the <words> <name> holds:` with a docstring
+    or table under it or `the <words> <name> holds` and one code span or
+    quoted string (v15m). A scenario of a codified capability names its
+    requirement by a tag @r<n> (generates). A scenario tagged @deprecated is no
     scenario; one tagged @holding is a file problem.
   - facts prints the facts it read, one a line, in clingo's syntax, under
     model.lp's relation names. A term gives node(T, "term"),

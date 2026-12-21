@@ -745,3 +745,7 @@ While a task of an item is `running` and an audit check breaks in the workspace 
 ### [r522] A task whose finish is refused for an audit check breaking, at most twice in a row, is repaired with its refused finishes and the batch brief
 While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `audit check breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
 graph: batches.run
+
+### [r523] A batch is not opened while a capability is still in requirement groups, naming the capability
+While an item is `ready` and a requirement group has a requirement of a capability, if the person opens a batch, then the batches service shall refuse the request and name the capability.
+

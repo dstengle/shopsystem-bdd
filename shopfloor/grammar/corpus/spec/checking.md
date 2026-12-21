@@ -3346,26 +3346,6 @@ shall [x6: agent the person (constant), x7: specification "the specification of 
     complete(e3, subject: x8, object: x10)
 ```
 
-## r233
-From: i1759 r233.
-
-```reading
-While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person validates this specification, then the specification service shall fail the check and name the capability.
-shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical)]
-  while [x1: requirement group, x2: requirement, x3: capability, x4: requirement]
-    of(x2, x3)
-    of(x2, x1)
-    distinct(x4, x2)
-    not [x5: requirement group]
-      of(x4, x5)
-    of(x4, x3)
-  if
-    request(e1, specification.check, subject: x6, object: x7)
-  response
-    fail(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x3)
-```
-
 ## r234
 From: i1761 r234.
 
@@ -3470,4 +3450,19 @@ shall [x6: agent the person (constant), x7: specification "the specification of 
     name(e3, subject: x8, object: x2)
     name(e4, subject: x8, object: x4)
     name(e5, subject: x8, object: x10)
+```
+
+## r239
+Retires: r233. From: i1769 r239.
+
+```reading
+If the person validates this specification with a capability that has a requirement group, then the specification service shall refuse the request and name the capability.
+shall [x1: agent the person (constant), x2: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x3: capability, x4: requirement group]
+    of(x4, x3)
+    request(e1, specification.check, subject: x1, object: x2)
+    param(e1, capability, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
 ```

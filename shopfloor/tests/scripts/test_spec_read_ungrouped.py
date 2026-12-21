@@ -51,6 +51,6 @@ def test_the_rules_of_a_group_hold_of_it(tmp_path):
     done = shop_run.run(plugin_home.script("spec"), "--root", tmp_path, "check", "--json")
     found = json.loads(done.stdout)["content"]
     rows = {code: [args for name, args in found["violations"] if name == code]
-            for code in ("v_s1", "v_s3", "v_s4", "v15d", "v15g", "v15n")}
-    q1, q2 = WQ + "#r1", WQ + "#r2"
-    assert rows == {"v_s1": [], "v_s3": [[q2]], "v_s4": [], "v15d": [], "v15g": [], "v15n": [[q1, q2]]}, done.stdout
+            for code in ("v_s1", "v_s3", "v_s4", "v15d")}
+    q2 = WQ + "#r2"
+    assert rows == {"v_s1": [], "v_s3": [[q2]], "v_s4": [], "v15d": []}, done.stdout

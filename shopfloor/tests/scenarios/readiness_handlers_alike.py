@@ -28,7 +28,7 @@ FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtu
 WORD, RULE = "shelf", "v_t7"
 HELD = "- **%s** (noun) → object shelf. A board notes are kept on. It is long." % WORD        # the module's term t2
 ITEMS = "- **%s** (proper noun) → service notes. The notes service. It keeps notes." % WORD   # the item's term t1
-LINE = ("#### [g10] An active note is kept when it is archived\n- [r10] While a note is `active`, when the person "
+LINE = ("#### [r10] An active note is kept when it is archived\nWhile a note is `active`, when the person "
         "archives the note, the notes service shall keep the note.")
 SAYS = {"t1": WORD, "t2": WORD, "r1": RULE}
 

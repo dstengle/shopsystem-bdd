@@ -20,7 +20,7 @@ W, world = A.W, A.world
 GROUPS = ("r61", "r62", "r63", "r64")
 MODULE = "shelving"
 CAPS = {"c1": "shelves", "c2": "racks"}
-NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
+NOTEBOOK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n### retirements\n\n- module `%s`" % MODULE)
 MODEL = ("---\nid: module/example.org/fixture/shelving\nkind: port\nimports: [notes]\n---\n\n"
          "# Shelving\n\n## Purpose\n\nThe shelves notes stand on.\n\n```model\n```\n")

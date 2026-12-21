@@ -18,7 +18,7 @@ ITEM = "### %s\n\nretired: [r1]" % NAME
 CAPABILITY = ("---\nid: capability/example.org/fixture/shelves\nkind: capability\ntitle: Shelves\nnarrator: the person\n"
               "group: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\nretired: []\n"
               "unbuilt: []\n---\n\n# Shelves\n\n## Purpose\n\nShelves.\n\n## Behaviour\n\n"
-              "### [g1] A note added is filed\n- [r1] When the person adds a note, the notes service shall file the "
+              "### [r1] A note added is filed\nWhen the person adds a note, the notes service shall file the "
               "note.\n")
 FEATURE = "# generated from the capability shelves by features generate; do not edit\nFeature: Shelves\n"
 

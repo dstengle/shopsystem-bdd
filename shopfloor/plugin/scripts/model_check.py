@@ -9,6 +9,7 @@ from pathlib import Path
 
 import adapter_cli_respond
 import model_catalogue_entries
+import spec_grouped
 import spec_modules
 from model_facts import Model
 from plumbing import plugin_home
@@ -150,6 +151,7 @@ def checked(args, run):
 
 
 def check(args):
+    spec_grouped.refuse(args.root, "spec check")
     model = Model(args.root).read()
     found, labels = solve(model)
     lay_only = getattr(args, "lay_only", None)       # `spec check --item`: what the item's lay alone brings (b808)

@@ -124,7 +124,7 @@ def then(step):
     elif step.term in KEEPS:
         assert world(step)["response"].outcome == "done", world(step)["response"]
     elif step.term in ("holds", "has"):
-        assert "- [%s] %s" % (ID, R().PASSING) in kept(step, CAP), kept(step, CAP)
+        assert "### [%s] Title of i1\n%s" % (ID, R().PASSING) in kept(step, CAP), kept(step, CAP)
     else:
         raise AssertionError("applying_handlers takes no Then %s %s: %s" % (step.template, step.term, step.text))
 

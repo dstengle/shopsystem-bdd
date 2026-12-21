@@ -52,8 +52,8 @@ unbuilt: []
 
 ## Behaviour
 
-### [g1] %(title)s
-- [r1] %(line)s
+### [r1] %(title)s
+%(line)s
 """
 LABELS = "When the person labels a note with a tag, the notes service shall keep the tag."
 LISTS = "When the person lists the notes, the notes service shall complete the request."

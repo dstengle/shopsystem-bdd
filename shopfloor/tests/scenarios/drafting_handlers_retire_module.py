@@ -15,7 +15,7 @@ B = sys.modules["shop_backlog_world"]
 local = W.local
 TAGS = {"r122", "r123", "r124", "r125", "r126"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
+BLOCK = ("### notebook\n\n#### [r10] An active note archived is kept\nWhile a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
 MODULE = "shelving"
 NAMES = {"module": MODULE, "model line": "object shelf", "term": "shelf", "requirement": "shelves#r1"}
@@ -28,7 +28,7 @@ LAYER = "---\nid: vocabulary/example.org/fixture/shelving\nmodule: shelving\n---
 CAPABILITY = ("---\nid: capability/example.org/fixture/shelves\ntitle: Shelves\nnarrator: the person\ngroup: service\n"
               "module: shelving\nspecifies: service notes\nlanguage: codified-2\nretired: [%s]\nunbuilt: []\n---\n\n"
               "# Shelves\n\n## Purpose\n\nShelves.\n\n## Behaviour\n\n%s")
-LINE = "### [g1] A note added is kept\n- [r1] When the person adds a note, the notes service shall keep the note.\n"
+LINE = "### [r1] A note added is kept\nWhen the person adds a note, the notes service shall keep the note.\n"
 
 
 def mine(step):

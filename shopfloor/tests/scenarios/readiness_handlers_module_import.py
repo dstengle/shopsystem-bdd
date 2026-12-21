@@ -27,7 +27,7 @@ MODEL = ("---\nid: module/example.org/fixture/plots\nkind: module\nimports: []\n
          "The plots notes are kept for.\n\n```model\nobject plot\n  attributes: name (text)\n```\n")
 LAYER = ("---\nid: vocabulary/example.org/fixture/plots\nkind: vocabulary\nmodule: plots\n---\n\n# The words of plots"
          "\n\n## Terms\n\n- **plot** (noun) → object plot. A piece of ground a note is kept for.\n")
-BLOCK = ("### notebook\n\n#### [g10] A plot is kept when an active note is archived\n- [r10] While a note is `active`, "
+BLOCK = ("### notebook\n\n#### [r10] A plot is kept when an active note is archived\nWhile a note is `active`, "
          "when the person archives the note, the notes service shall keep a plot.\n\n### imports\n\n"
          "- module `plots` into notes")
 

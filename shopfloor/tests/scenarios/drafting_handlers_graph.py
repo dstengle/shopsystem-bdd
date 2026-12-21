@@ -1,8 +1,8 @@
 """drafting's requirement group joined to an operation's graph (r138, i1260): in readiness_world's codified spec, the
 requirement group r1 work-queue's live `g1` and the operation o1 `queue.start`; `work line <item> --graph
-work-queue#g1 queue.start` run on the item, written at the When with no lines; and the Thens read the item as
+work-queue#r1 queue.start` run on the item, written at the When with no lines; and the Thens read the item as
 committed: its block of work-queue holding the pair under its `graph:` line. Of r140 (i1263), the requirement group
-r1 `work-queue#g9`, which neither work-queue nor the item holds, the same command refused: the Thens of the refusal
+r1 `work-queue#r9`, which neither work-queue nor the item holds, the same command refused: the Thens of the refusal
 (an error exit, no usage error, the item as it was, nothing committed) and the group it names. Each a `local`
 handler that takes a step of r138's or r140's scenario (`mine`) and returns False on any other."""
 import re
@@ -12,8 +12,8 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 R = sys.modules["shop_readiness_world"]
 local = W.local
-GROUP, OPERATION = "g%d" % 1, "queue.start"     # the fixture's group ids, which the groups upgrade leaves (i1776)
-ABSENT = "g%d" % 9      # a group neither the capability nor the item holds (r140)
+GROUP, OPERATION = "r1", "queue.start"
+ABSENT = "r9"      # a requirement neither the capability nor the item holds (r140)
 PAIR = "graph: [%s %s]" % (GROUP, OPERATION)
 
 
@@ -44,7 +44,7 @@ def given_named(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def join(step):
-    """`work line <item> --graph work-queue#g1 queue.start` (of r140 `work-queue#g9`; the request re-keyed by the
+    """`work line <item> --graph work-queue#r1 queue.start` (of r140 `work-queue#r9`; the request re-keyed by the
     CLI contract)."""
     if not mine(step):
         return False
@@ -76,7 +76,7 @@ def kept(step):
 
 def _refused(step):
     """r140: refuses this request (an error exit, no usage error, the item as it was, nothing committed); names the
-    requirement group r1, `work-queue#g9`, in what `work` printed."""
+    requirement group r1, `work-queue#r9`, in what `work` printed."""
     done = step.context["result"]
     if step.term in ("refuses", "refuse"):
         rel = step.context["items"][step.context["joined"]]

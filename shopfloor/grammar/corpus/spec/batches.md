@@ -4850,3 +4850,20 @@ shall [x4: service the batches service (constant), x6: agent the driver (constan
     param(e2, refused finish, x7)
     param(e2, batch brief, x8)
 ```
+
+## r523
+From: i1769 r523.
+
+```reading
+While an item is `ready` and a requirement group has a requirement of a capability, if the person opens a batch, then the batches service shall refuse the request and name the capability.
+shall [x5: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement group, x3: requirement, x4: capability]
+    status(x1) = `ready`
+    of(x3, x4)
+    of(x3, x2)
+  if [x6: batch]
+    request(e1, batches.open, subject: x5, object: x6)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+```

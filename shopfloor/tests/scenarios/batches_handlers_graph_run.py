@@ -107,7 +107,7 @@ def _made(step):
     lay.backlog.mkdir(parents=True, exist_ok=True)
     (lay.backlog / ("%s.md" % ITEM)).write_text(
         "---\nid: item/ex.com/prod/ctx/%s\nkind: item\nstatus: in-batch\nprovenance: own\n---\n\n# An item\n\n"
-        "## Requirements\n\n### backlog\n\n#### [g900] An item\n- [r900] %s\n" % (ITEM, TEXT))
+        "## Requirements\n\n### backlog\n\n#### [r900] An item\n%s\n" % (ITEM, TEXT))
     W.init(repo)
     bare = T.outside(step) / "origin.git"
     W.git(T.outside(step), "init", "-q", "--bare", str(bare))
