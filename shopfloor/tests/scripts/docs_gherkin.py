@@ -6,8 +6,10 @@
 - each instance a Given or a When names (`i1`, `s2` ...) brought in by a Given ("an item i1") at or before it; a Then
   may name what the run made;
 - a value said in the full form, "the status of the item i1 is `idea`", never the short "the item i1 is `idea`";
-- a scenario whose title a feature file of its context has, as that file has it, line for line; a block that says
-  `# generated from spec/capabilities/<cap>.md` its Feature and Narrator lines as features/<cap>.feature has them."""
+- a scenario whose title a feature file of its context has, as that file has it, line for line, but that the page
+  may keep a group tag (`@g14`) where the file's scenario has none, once the requirement groups upgrade has run; a
+  block that says `# generated from spec/capabilities/<cap>.md` its Feature and Narrator lines as
+  features/<cap>.feature has them."""
 import re
 
 import features_vocab4
@@ -21,8 +23,7 @@ GROUP_TAG = re.compile(r"(?<!\S)@g[1-9]\d*(?!\S) ?")
 
 
 def untagged(lines):
-    """A scenario's lines with no group tag: a page quotes its scenario as the file has it before or after the
-    requirement groups upgrade (i1776)."""
+    """A scenario's lines with no group tag, as the requirement groups upgrade leaves them in a feature file (i1776)."""
     return [GROUP_TAG.sub("", line) if line.lstrip().startswith("@") else line for line in lines]
 
 
@@ -121,8 +122,10 @@ def quote_problems(root, body):
         out += ["%r is not %s's" % (s.strip(), f.name) for s in body
                 if s.strip().startswith(("Feature:", "Narrator:")) and s.strip() not in heads]
     for title, lines in scenarios(body):
-        if title in known and untagged(known[title][1]) != untagged(lines):
-            f, have = known[title]
+        if title not in known:
+            continue
+        f, have = known[title]
+        if have not in (lines, untagged(lines)):    # a file's own group tag is in no untagged line, so it must match
             out.append("Scenario: %s is not as %s has it:\n    the page: %s\n    the file: %s"
                        % (title, f.name, " / ".join(lines), " / ".join(have)))
     return out

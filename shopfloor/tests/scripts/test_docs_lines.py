@@ -17,7 +17,7 @@ import docs_lines
 import shop_run
 import toolchain
 from docs_testing import DOCS, EXAMPLE, HOME, REPO, pages
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 FIXTURES = REPO / "tests" / "scripts" / "fixtures"
 _vocabs = {}
@@ -151,8 +151,21 @@ def test_a_quote_that_differs_from_its_feature_file_is_caught():
     assert any("'Narrator: a person' is not notes.feature's" in p for p in gherkin_problems(page, text))
 
 
+@pytest.mark.parametrize("held, quoted, caught", [
+    ("@g14 @r14", "@g14 @r14", False), ("@g14 @r14", "@g99 @r14", True), ("@g14 @r14", "@r14", True),
+    ("@r14", "@g14 @r14", False), ("@r14", "@r14", False), ("@r14", "@g14 @r15", True)])
+def test_a_quote_s_group_tag_differs_only_from_a_file_with_none(tmp_path, held, quoted, caught):
+    """A context of the test's own, so the case holds before and after the requirement groups upgrade (i1776)."""
+    text = "Feature: Items\n\n  %s\n  Scenario: An idea is shaped\n    Given an item i1\n"
+    feature = layout.default(tmp_path).feature("items")
+    feature.parent.mkdir(parents=True)
+    feature.write_text(text % held, encoding="utf-8")
+    found = docs_gherkin.quote_problems(tmp_path, (text % quoted).splitlines())
+    assert any("is not as items.feature has it" in p for p in found) == caught, found
+
+
 @pytest.mark.usefixtures("tools")
-@pytest.mark.parametrize("fixture", ["docs-shop", "docs-labels"])
+@pytest.mark.parametrize("fixture",["docs-shop", "docs-labels"])
 def test_a_sketch_context_s_features_are_current(fixture):
     """A page's sketch context's feature files are what `features generate` writes of its spec, so a quote of them
     is a quote of the generator."""
