@@ -82,7 +82,7 @@ ADDED = {"consistency#r33": "design-model-check", "consistency#r34": "design-mod
          **{"parsing#r%d" % n: "design-model-check" for n in (19, 20, 22)},     # b452: spec parse --item
          **{"items#r%d" % n: "backlog" for n in (33, 34, 38, 39, 42, 43, 44, 45, 46, 47)},   # b281: work merge, work annotate; b465, b484; b480
          "items#r35": "readiness", "items#r36": "readiness",                     # b281: a ready item checked again
-         **{"items#r%d" % n: "backlog" for n in range(48, 53)},                 # b459: work retitle, work split
+         **{"items#r%d" % n: "backlog" for n in (*range(48, 53), 192, 193)},    # b459, i1821: work retitle, work split
          "items#r40": "readiness",                                               # b444: a construct uncatalogued
          "items#r41": "readiness", "items#r109": "readiness",                    # b477: a model line breaks a rule; b398
          "items#r53": "readiness", "items#r54": "readiness",                     # b516: universal conditions only

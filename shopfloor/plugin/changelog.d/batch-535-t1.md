@@ -1,0 +1,1 @@
+- `shop work split` gives each item only the `graph:`, `serves:`, `retired:` and `retires:` entries of the requirements it holds, so `shop work ready` no longer refuses the two items for each other's entries (i1821).

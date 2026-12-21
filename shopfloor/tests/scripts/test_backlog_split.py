@@ -50,6 +50,43 @@ def test_split_moves_the_line_with_its_group_given_and_retirement(backlog_repo):
         backlog_items.rel_of(backlog_repo, "b1"), backlog_items.rel_of(backlog_repo, "i2")]
 
 
+LISTS = """
+## Requirements
+
+### notes
+
+retired: [r1, r2]
+retires: [r7 r1, tasks#r5 r2]
+
+serves: [g3 plan-work, r8 find-work, r4 keep-work]
+
+graph: [r7 notes.read, r8 notes.write, r4 notes.close]
+
+#### [g3] Two lines
+- [r7] The first line.
+- [r8] The second line.
+
+### tasks
+
+#### [r5] A line of another capability
+The third line.
+"""
+
+
+def test_split_parts_each_list_by_the_requirement_its_entry_is_for(backlog_repo):
+    """The pair of a moved line in another capability's block goes; a group both hold serves in both; an entry for a
+    requirement the item does not hold (r4) stays."""
+    write_item(backlog_repo, "b1", status="shaped", body=LISTS)
+    done = work(backlog_repo, "split", "b1", "--requirement", "notes#r8", "--requirement", "tasks#r5")
+    assert done.returncode == 0, done.stderr
+    old, new = (backlog_items.find(backlog_repo, n).sections["Requirements"] for n in ("b1", "i2"))
+    assert old == ("### notes\n\nretired: [r1]\nretires: [r7 r1]\n\nserves: [g3 plan-work, r4 keep-work]\n\n"
+                   "graph: [r7 notes.read, r4 notes.close]\n\n#### [g3] Two lines\n- [r7] The first line.")
+    assert new == ("### notes\n\nretired: [r2]\nretires: [tasks#r5 r2]\n\nserves: [g3 plan-work, r8 find-work]\n\n"
+                   "graph: [r8 notes.write]\n\n#### [g3] Two lines\n- [r8] The second line.\n\n"
+                   "### tasks\n\n#### [r5] A line of another capability\nThe third line.")
+
+
 def test_split_refuses_a_line_the_item_does_not_hold_and_an_item_past_shaped(backlog_repo):
     write_item(backlog_repo, "b1", status="shaped", body=SECTION)
     write_item(backlog_repo, "b3", status="ready", body=SECTION)
