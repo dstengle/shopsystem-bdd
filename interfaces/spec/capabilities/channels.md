@@ -86,3 +86,30 @@ While a page of a channel has an address whose reachability is `not reachable`, 
 ### [r23] The standing rules of a channel are not checked where there is no accessibility checker
 While no accessibility checker exists, if the person checks the standing rules of a channel, then the channels service shall refuse the request and name an accessibility checker.
 
+### [r24] A channel whose flows have no fault passes their check
+When the person checks the flows of a channel, the channels service shall complete the request.
+
+### [r25] A page of a flow that cannot be reached from its entry page is a fault
+While a channel exists and a flow of the channel has a page that the flow does not reach, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.
+
+### [r26] A page of a flow other than a done page with no step out is a dead end and a fault
+While a channel exists and a flow of the channel has a page that the flow does not end at and no step of the flow leaves the page, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.
+
+### [r27] A done page that cannot be reached from the entry page is a task that cannot be finished and a fault
+While a channel exists and a flow of the channel ends at a page that the flow does not reach, if the person checks the flows of the channel, then the channels service shall fail the check, name the task of the flow and name the page.
+
+### [r28] A step whose operation the page it leaves does not offer is a fault
+While a channel exists and a step of a flow of the channel leaves a page and the step has an operation that no surface state of the surface of a place of the page offers, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the operation.
+
+### [r29] A step from a page the channel does not have is a fault
+While a channel exists and a step of a flow of the channel leaves a page that the channel does not have, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the page.
+
+### [r30] A step to a page the channel does not have is a fault
+While a channel exists and a step of a flow of the channel enters a page that the channel does not have, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the page.
+
+### [r31] The flows of a channel that does not exist are not checked
+If the person checks the flows of a channel that does not exist, then the channels service shall refuse the request and name the channel.
+
+### [r32] The flows of a channel with no flow are not checked
+If the person checks the flows of a channel that has no flow, then the channels service shall refuse the request and name the channel.
+

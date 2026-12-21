@@ -14,11 +14,13 @@ What a channel says fills each place of its pages, checked on a page as a browse
 service channels
   operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, no browser
   operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, no accessibility checker
+  operation check flows(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, channel with no flow
 
 object channel
   relations: has → page (many)
   relations: has → channel name (one)
   relations: has → registry (one, optional)
+  relations: has → flow (many)
 
 object channel name kind of text
 
@@ -77,4 +79,25 @@ object finding
   relations: has → standing rule (one)
 
 object accessibility checker
+
+object flow
+  relations: has → task (one)
+  relations: has → page (many)
+  relations: has → step (many)
+  relations: begins at → page (one)
+  relations: ends at → page (many)
+  relations: reaches → page (many)
+
+object task
+  relations: has → task name (one)
+
+object task name kind of text
+
+object step
+  relations: leaves → page (one)
+  relations: enters → page (one)
+  relations: has → operation (one)
+  relations: has → guard (one, optional)
+
+object guard kind of text
 ```
