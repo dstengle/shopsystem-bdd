@@ -1,1 +1,0 @@
-- The docs and the skills show each requirement under its own heading, `### [r<n>] <title>`, with its line, its `serves:` line and its given block, where they spoke of requirement groups (i1762).
