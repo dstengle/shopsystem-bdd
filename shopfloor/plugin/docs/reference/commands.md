@@ -2918,6 +2918,22 @@ digressions   | batch-246 | 6     | 0.50
 .shop/records/measurements/2026-12-06-operational-review-batch-240-to-batch-247.md
 ```
 
+### `shop measure list failures`
+
+Lists each test that broke in the test run of a batch's `shop work batch done` (`finish`) or `shop work batch review`
+(`submit`), kept though a later run passed: its id, the batch and the commit it ran on, the first line of its error, and
+where it passed later: `same commit` (a failure that is no fault), `another commit` only, or `no commit`. They are kept
+in this clone's git directory, never committed.\
+Synopsis: `shop measure list failures`
+
+```console
+$ shop measure list failures
+tests/scenarios/test_work_queue.py::test_an_item_is_kept
+  submit of batch-34 on commit 5f0c2a91be47
+  error: AssertionError: the server did not answer
+  later pass: same commit
+```
+
 ### `shop measure defect`
 
 Records a fault found after the merge against its delivered item, `.shop/batches/<n>/defect-<k>.md`, and commits it

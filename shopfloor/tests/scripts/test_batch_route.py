@@ -19,13 +19,16 @@ def batch(status, *statuses):
 
 
 def test_every_decision_is_a_line_of_batches_run():
-    text = layout.of(plugin_home.HOME).capability("batches").read_text(encoding="utf-8")
+    # a line of the graph is of any capability (reviews' too, b1196), so each is known by its whole id
     # a group's `graph:` line names its requirements, a requirement's own heading once the groups are upgraded (i1776)
-    graphed = {ident for section in re.split(r"(?m)^### ", text) if re.search(r"(?m)^graph: batches\.run$", section)
+    graphed = {"%s#%s" % (path.stem, ident)
+               for path in layout.of(plugin_home.HOME).capabilities.glob("*.md")
+               for section in re.split(r"(?m)^### ", path.read_text(encoding="utf-8"))
+               if re.search(r"(?m)^graph: batches\.run$", section)
                for ident in re.findall(r"(?m)^(?:- )?\[(r\d+)\]", section)}
     lines = [d.line for d in batch_route_build.DECISIONS]
     assert len(lines) == len(set(lines))
-    assert {line.split("#")[1] for line in lines} <= graphed
+    assert set(lines) <= graphed
 
 
 def test_decisions_taken_by_node_outcome_and_reason():

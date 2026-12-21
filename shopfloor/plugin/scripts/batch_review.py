@@ -159,7 +159,7 @@ def _tested(root, tree, batch):
     succeeded alone (batch_rerun's `breaking_alone`), else each scenario that broke (reviews r30, i1418)."""
     try:
         return tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name,
-                          alone=True)     # its failures kept (b696), or run alone and passed (b1188)
+                          alone=True, of=(batch.name, "submit"))     # its failures kept (b696), or passed alone (b1188)
     except Refused as refused:
         kept = batch_broken.failed(root, batch)
         if not kept:       # a run that names no failed test (its command did not run): no scenario broke

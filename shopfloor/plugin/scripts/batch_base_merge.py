@@ -60,7 +60,7 @@ def resubmit(root, batch, command, tests_pass):
     try:
         made = tree_for(root, tree, batch.branch, command)
         with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
-            tests_pass(root, tree, "%s: %s" % (command, batch.name))
+            tests_pass(root, tree, "%s: %s" % (command, batch.name), of=(batch.name, "submit"))
         push(root, remote(root, batch.base), batch.branch, command)
     except BaseException:
         if made:
