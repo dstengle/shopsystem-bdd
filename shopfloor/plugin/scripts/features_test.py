@@ -11,7 +11,10 @@ Its answer is short (scenarios r96-r99, i1791): how many tests passed, alone; wh
 with the step it broke at and its error (features_breaks), then how many failed and passed and the file that keeps all
 pytest printed, `KEPT` in the scratch folder of the context, the last run's in place of the one before. A run that did
 not pass and names no test that broke (a usage error, an internal one), or that ran none (`--collect-only`), answers
-with what pytest printed."""
+with what pytest printed.
+
+`--help` answers with the command's own guide of a few lines (`GUIDE`), its outcome returned, never pytest's whole
+help, which is given only when asked for after `--` (`-- --help`; scenarios r105, i1462)."""
 import json
 import os
 import subprocess
@@ -30,6 +33,14 @@ USAGE = "shop features test [--root <folder>] [<pytest argument>...]"
 HELP = ("run the scenarios by pytest with `-p work_items` and the plugin's scripts on PYTHONPATH, in --root's folder "
         "when given first; every other argument after `test` is pytest's; prints how many passed and, of each test that "
         "broke, its name, step and error, with the file that keeps pytest's output; its outcome passed, failed or broken")
+GUIDE = """usage: %s
+
+pytest runs the scenarios and the tests of the bounded context, with the plugin's pytest plugin (`-p work_items`).
+  --root <folder>   the context folder pytest runs in, given first (default: the current directory)
+Every other argument is handed on to pytest: a test file, -q, -m "r1 or r2".
+It prints how many tests passed, and each that broke with its step, its error and the file that keeps the output.
+pytest's own help is given only when asked for after `--`: shop features test -- --help""" % USAGE
+ASKS = {"-h", "--help"}
 OUTCOMES = {0: "passed", 1: "failed", 5: "failed"}     # pytest's exits: 1 a test failed, 5 no test collected
 KEPT = ("features-test", "output.txt")     # in the scratch folder, in a folder of its own that git ignores
 
@@ -37,7 +48,8 @@ KEPT = ("features-test", "output.txt")     # in the scratch folder, in a folder 
 def declare(sub):
     """The command's parser, for its help and the adapter contract's check: `run` reads its arguments itself, since
     every one but a leading --root is pytest's."""
-    parser = sub.add_parser("test", usage=USAGE, help=HELP)
+    parser = sub.add_parser("test", usage=USAGE, help=HELP, add_help=False)
+    parser.add_argument("-h", "--help", action="store_true", dest="guide", help="print the command's guide")
     parser.add_argument("--root", help="the folder pytest runs in, given first (default: the current directory)")
     parser.add_argument("arguments", nargs="*", metavar="ARGUMENT", help="an argument of pytest's")
 
@@ -91,7 +103,15 @@ def answer(said, found, path, none_collected=False):
 
 def run(args):
     """Run pytest with the plugin's pytest plugins and the given arguments, print its answer, say its outcome, and give
-    the exit: 1 only when pytest broke. A context whose layout cannot be read is refused, its file named."""
+    the exit: 1 only when pytest broke. A context whose layout cannot be read is refused, its file named. Asked for
+    help, it prints `GUIDE` and runs nothing; asked for it after `--`, pytest is, that `--` taken out (r105, i1462)."""
+    cut = args.index("--") if "--" in args else len(args)
+    if ASKS & set(args[:cut]):
+        print(GUIDE)
+        say("returned")
+        return 0
+    if ASKS & set(args[cut:]):     # pytest would read a `--help` after `--` as a file
+        args = args[:cut] + args[cut + 1:]
     folder = None
     if args[:1] == ["--root"] or args[:1] and args[0].startswith("--root="):
         folder = args[1] if args[0] == "--root" and len(args) > 1 else args[0].partition("=")[2]
