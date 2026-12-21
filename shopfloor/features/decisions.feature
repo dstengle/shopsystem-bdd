@@ -72,7 +72,8 @@ Feature: Decisions
     Given a design-decision d1
     When the person enters the design-decision d1 without a summary
     Then the decisions service refuses this request
-    And the decisions service names the summary
+    And the decisions service names the summary s1
+    And the design-decision d1 has the summary s1
 
   @r10
   Scenario: `work decision` refuses a decision with no text
@@ -299,3 +300,54 @@ Feature: Decisions
     Then the decisions service keeps the kept change k1
     And the kept change k1 cites the item i1
     And the decisions service keeps the design-decision d1
+
+  @r34
+  Scenario: Reading a design-decision gives its whole text
+    Given a session s1
+    And a design-decision d1
+    When the session s1 reads the design-decision d1
+    Then the decisions service returns the design-decision d1
+
+  @r36
+  Scenario: Listing the judgement decisions gives the id and the summary of each accepted one
+    Given a design-decision d1
+    And the tier of the design-decision d1 is `judgement`
+    And the status of the design-decision d1 is `accepted`
+    And a session s1
+    And an id i1
+    And the design-decision d1 has the id i1
+    And a summary s2
+    And the design-decision d1 has the summary s2
+    When the session s1 lists the judgement decisions
+    Then the decisions service returns the id i1
+    And the decisions service returns the summary s2
+
+  @r37
+  Scenario: Listing the judgement decisions gives them in the order of their numbers
+    Given a session s1
+    And a design-decision d1
+    And the tier of the design-decision d1 is `judgement`
+    And the status of the design-decision d1 is `accepted`
+    And the decision number of the design-decision d1 is `2`
+    And a design-decision d2
+    And the tier of the design-decision d2 is `judgement`
+    And the status of the design-decision d2 is `accepted`
+    And the decision number of the design-decision d2 is `3`
+    And a design-decision d3
+    And the tier of the design-decision d3 is `judgement`
+    And the status of the design-decision d3 is `accepted`
+    And the decision number of the design-decision d3 is `1`
+    When the session s1 lists the judgement decisions
+    Then the decisions service returns the design-decision d1
+    And the decisions service returns the design-decision d2
+    And the decisions service returns the design-decision d3
+    And the decisions service returns every design-decision, ordered by decision number, in ascending order
+
+  @r38
+  Scenario: Reading a design-decision that does not exist is refused, naming it
+    Given a design-decision d1
+    And the design-decision d1 does not exist
+    And a session s1
+    When the session s1 reads the design-decision d1
+    Then the decisions service refuses this request
+    And the decisions service names the design-decision d1

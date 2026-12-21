@@ -3179,3 +3179,19 @@ requirements = [
 [operations."scenarios.run".parameters]
 "context folder" = { option = "--root", example = "." }
 "test argument" = { positional = 1, repeat = true, example = "-q" }
+
+[operations."decisions.list judgement decisions"]
+command = "spec list decisions"
+requirements = [
+  "decisions#r36: While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the id of the design-decision and the summary of the design-decision.",
+  "decisions#r37: When a session lists the judgement decisions, the decisions service shall return every design-decision whose tier is `judgement` and whose status is `accepted`, ordered by decision number, in ascending order.",
+]
+
+[operations."decisions.read"]
+command = "spec read decision"
+requirements = [
+  "decisions#r34: When a session reads a design-decision, the decisions service shall return the design-decision.",
+  "decisions#r38: If a session reads a design-decision that does not exist, then the decisions service shall refuse the request and name the design-decision.",
+]
+[operations."decisions.read".parameters]
+design-decision = { positional = 1, repeat = true, example = "design-decision-1" }

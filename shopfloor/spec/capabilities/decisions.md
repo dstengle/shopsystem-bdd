@@ -8,7 +8,7 @@ module: specification
 specifies: service decisions, object design-decision
 language: codified-2
 retired: [g7, r7]
-unbuilt: []
+unbuilt: [r34, r36, r37, r38]
 ---
 
 # Decisions
@@ -118,3 +118,16 @@ When the person enters a design-decision with a foundation that refers to a univ
 
 ### [r33] `work decision --item` commits the decision citing the item
 When the person enters a design-decision with an item, the decisions service shall keep a kept change that cites the item and keep the design-decision.
+
+### [r34] Reading a design-decision gives its whole text
+When a session reads a design-decision, the decisions service shall return the design-decision.
+
+### [r36] Listing the judgement decisions gives the id and the summary of each accepted one
+While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the id of the design-decision and the summary of the design-decision.
+
+### [r37] Listing the judgement decisions gives them in the order of their numbers
+When a session lists the judgement decisions, the decisions service shall return every design-decision whose tier is `judgement` and whose status is `accepted`, ordered by decision number, in ascending order.
+
+### [r38] Reading a design-decision that does not exist is refused, naming it
+If a session reads a design-decision that does not exist, then the decisions service shall refuse the request and name the design-decision.
+
