@@ -3,6 +3,8 @@
 context = "shopfloor"
 purpose = "Shows the person the batch being built, the last merged batches and the items still to build."
 
+# A batch is being built. The batch, the item, their statuses and the title are those of the batch being built and its
+# items; the epic is a started one, or the page says that none is.
 [[states]]
 kind = "filled"
 shows = ["batch", "batch.status", "epic", "item", "item.status", "title", "link"]

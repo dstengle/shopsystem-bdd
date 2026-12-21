@@ -2,6 +2,7 @@
 the test makes and drawn by the real browser, passes in its filled and its empty state, and one fault of each kind
 planted in it is found."""
 import contextlib
+import re
 import subprocess
 import sys
 import urllib.request
@@ -17,12 +18,17 @@ from served import serving
 ROOT = Path(__file__).resolve().parents[2]
 SHOP = ROOT.parent / "shopfloor" / "plugin" / "scripts" / "shop"
 FILE = "---\nid: %s/example.org/sample/notes/%s\nkind: %s\n%s\n---\n\n# %s\n"
-TASKS = "\n## Tasks\n\n| task | item | status | branch |\n|---|---|---|---|\n| t1 | i1 | running | notes/batch-1-i1 |\n"
+TASKS = "\n## Tasks\n\n| task | item | status | branch |\n|---|---|---|---|\n| t1 | %s | %s | notes/batch-%d-%s |\n"
+# A batch merged, one being built, an item still to build and a started epic.
 FILLED = {
-    "backlog/i1.md": FILE % ("item", "i1", "item", "status: in-batch\nprovenance: own", "Notes are kept"),
+    "backlog/i1.md": FILE % ("item", "i1", "item", "status: delivered\nprovenance: own", "Notes are kept"),
     "backlog/i2.md": FILE % ("item", "i2", "item", "status: ready\nprovenance: own", "Notes are found"),
-    "batches/1/plan.md": FILE % ("batch", "batch-1", "batch", "status: building\nbase: main", "batch-1") + TASKS,
-    "epics/1.md": FILE % ("epic", "epic-1", "epic", "status: started\nitems: [i1, i2]", "A person keeps notes"),
+    "backlog/i3.md": FILE % ("item", "i3", "item", "status: in-batch\nprovenance: own", "Notes are shared"),
+    "batches/1/plan.md": FILE % ("batch", "batch-1", "batch", "status: merged\nbase: main", "batch-1")
+    + TASKS % ("i1", "done", 1, "i1"),
+    "batches/2/plan.md": FILE % ("batch", "batch-2", "batch", "status: building\nbase: main", "batch-2")
+    + TASKS % ("i3", "running", 2, "i3"),
+    "epics/1.md": FILE % ("epic", "epic-1", "epic", "status: started\nitems: [i1, i2, i3]", "A person keeps notes"),
 }
 
 
@@ -101,6 +107,59 @@ def test_an_element_no_longer_drawn_is_found(filled, drawn, planted, element):
     assert drawn in filled
     found = faults(filled.replace(drawn, planted))
     assert any(fault.startswith("- the element `%s` is not drawn in the place `work`" % element) for fault in found), found
+
+
+def undrawn(page):
+    """The elements the check finds not drawn in the HTML served as the work page, no other fault among them."""
+    found = [re.match("- the element `(.+?)` is not drawn in the place `work`", fault) for fault in faults(page)]
+    assert all(found), found
+    return {each.group(1) for each in found}
+
+
+def without(page, drawn, left=""):
+    """The page with `drawn`, a regular expression of what it holds once, taken away and `left` in its place."""
+    planted, times = re.subn(drawn, left, page, flags=re.DOTALL)
+    assert times == 1, (drawn, times)
+    return planted
+
+
+def test_the_batch_being_built_taken_away_is_found(filled):
+    """The batch merged last and the item still to build stay, and are not taken for it and its items."""
+    page = without(filled, '<h3><a href="/batch-2">.*?</table>', '<p class="none">No batch.</p>')
+    assert ">batch-1</a>" in page and ">i2</a>" in page
+    assert undrawn(page) == {"batch", "batch.status", "item", "item.status", "title"}
+
+
+def test_an_item_title_taken_away_is_found(filled):
+    """The titles of the epic and of the item still to build stay, and are not taken for it."""
+    page = without(filled, "Notes are shared")
+    assert "A person keeps notes" in page and "Notes are found" in page
+    assert undrawn(page) == {"title"}
+
+
+@pytest.mark.parametrize("drawn, element", [
+    ('<a href="/batch-2">batch-2</a>', "batch"),
+    ('(?<=<td><span class="whole">)<a href="/i3">i3</a>', "item"),
+    ('<a href="/epic-1">epic-1</a>', "epic"),
+])
+def test_a_link_taken_away_is_found(filled, drawn, element):
+    """Each of the other links stays, and is not taken for it."""
+    assert element in undrawn(without(filled, drawn))
+
+
+@pytest.mark.parametrize("name, element", [(r"batch-\d+", "link"), (r"i\d+", "pages.open")])
+def test_the_names_of_a_kind_no_longer_links_are_found(filled, name, element):
+    """The names stay. One name alone no longer a link is not told from the others of its kind (web.toml says why)."""
+    page, times = re.subn('<a href="/%s">(%s)</a>' % (name, name), r"\1", filled)
+    assert times > 1
+    assert undrawn(page) == {element}
+
+
+def test_a_shop_with_no_started_epic_passes(tmp_path):
+    files = {name: text for name, text in FILLED.items() if not name.startswith("epics/")}
+    with opened(written(tmp_path, files)) as address:
+        done = check(address)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "the page `work` passes\n", "")
 
 
 def test_a_place_no_longer_drawn_is_found(filled):
