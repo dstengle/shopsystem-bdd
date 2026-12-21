@@ -525,7 +525,7 @@ a scenario names no group, no requirement without a group and no derived require
 - Changed: i1607
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: checking#r234
+- Cited by: checking#r248
 - Fails on:
 
   ```prolog
@@ -547,7 +547,7 @@ a scenario is generated from more than one group, or more than one requirement n
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
-- Cited by: checking#r235
+- Cited by: checking#r249
 - Fails on:
 
   ```prolog
@@ -569,7 +569,7 @@ a group has no scenario
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/batch_scenarioless.py`, `scripts/readiness_bar.py`
-- Cited by: batches#r519, batches#r520, checking#r153, checking#r236, items#r173, reviews#r35
+- Cited by: batches#r519, batches#r520, checking#r245, checking#r250, items#r184, reviews#r39
 - Fails on:
 
   ```prolog
@@ -593,7 +593,7 @@ a requirement of a codified capability is in no group, or in two
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r237
+- Cited by: checking#r251
 - Fails on:
 
   ```prolog
@@ -1828,7 +1828,7 @@ a requirement group, or a requirement no group has, joins an operation that has 
 - Since: i1260
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/backlog_graph.py`
-- Cited by: checking#r238
+- Cited by: checking#r252
 - Fails on:
 
   ```prolog
@@ -2399,7 +2399,7 @@ a capability serves no job
 - Remedy: expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r26, checking#r110, checking#r120, checking#r121, checking#r122
+- Cited by: checking#r26, checking#r120, checking#r121, checking#r240, checking#r243
 - Fails on:
 
   ```prolog
@@ -2426,7 +2426,7 @@ a job nothing serves
 - Remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
-- Cited by: checking#r152
+- Cited by: checking#r244
 - Fails on:
 
   ```prolog

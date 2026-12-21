@@ -1,53 +1,5 @@
 # scenarios: every live line with its intended reading (the domain contract, 0.38.0)
 
-## r1
-From: feature-file-tools#r106, reworded in request words (0.38.0).
-
-```reading
-While the feature of a capability has a scenario that no requirement group has, if the person generates the feature of the capability with the audit, then the scenarios service shall fail the check, name the feature and change no file.
-shall [x5: agent the person (constant), x6: service the scenarios service (constant), x7: check "the check the trigger makes" (indexical)]
-  while [x1: capability, x2: feature, x3: scenario]
-    of(x2, x1)
-    not [x4: requirement group]
-      of(x3, x4)
-    of(x3, x2)
-  if
-    request(e1, scenarios.generate, subject: x5, object: x2)
-    param(e1, audit, on)
-  response
-    fail(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x2)
-    not [x8: file]
-      change(e4, subject: x6, object: x8)
-```
-
-## r3
-From: feature-file-tools#r108, reworded in request words (0.38.0).
-
-```reading
-While the language of a capability is `codified-2` and every requirement of the capability conforms to the language reference and every requirement of the capability uses the `shall` construct, when the person generates the feature of the capability, the scenarios service shall keep the scenario of every requirement group of the capability.
-shall [x3: artifact the language reference (constant), x5: construct `shall` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: capability]
-    language(x1) = `codified-2`
-    every [x2: requirement]
-      of(x2, x1)
-      scope
-        conforms(x2, x3)
-    every [x4: requirement]
-      of(x4, x1)
-      scope
-        use(subject: x4, object: x5)
-  when [x7: feature]
-    of(x7, x1)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response
-    every [x9: requirement group]
-      of(x9, x1)
-      scope [x10: scenario]
-        of(x10, x9)
-        keep(e2, subject: x8, object: x10)
-```
-
 ## r4
 From: feature-file-tools#r109, reworded in request words (0.38.0).
 
@@ -141,110 +93,6 @@ shall [x3: thing `count` (constant), x4: thing `holds-relation` (parameter), x5:
     keep(e2, subject: x7, object: x8)
 ```
 
-## r9
-From: feature-file-tools#r117, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has a counter-example.
-shall [x4: thing `every` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: restriction]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    of(x5, x1)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: scenario, x10: counter-example]
-    of(x9, x2)
-    of(x10, x9)
-    keep(e2, subject: x8, object: x9)
-```
-
-## r10
-From: feature-file-tools#r118, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `only` and the requirement has a restriction, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has a counter-example and not keep a step that asserts an act that the requirement allows.
-shall [x4: thing `only` (constant), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: restriction]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    of(x5, x1)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: scenario, x10: counter-example]
-    of(x9, x2)
-    of(x10, x9)
-    keep(e2, subject: x8, object: x9)
-    not [x11: step, x12: act]
-      allow(subject: x1, object: x12)
-      assert(subject: x11, object: x12)
-      keep(e3, subject: x8, object: x11)
-```
-
-## r11
-From: feature-file-tools#r119, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability has an upper bound, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has a counter-example.
-shall [x5: agent the person (constant), x7: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: upper bound]
-    of(x2, x3)
-    of(x1, x2)
-    of(x4, x1)
-  when [x6: feature]
-    of(x6, x3)
-    request(e1, scenarios.generate, subject: x5, object: x6)
-  response [x8: scenario, x9: counter-example]
-    of(x8, x2)
-    of(x9, x8)
-    keep(e2, subject: x7, object: x8)
-```
-
-## r12
-From: feature-file-tools#r114, reworded in request words (0.38.0).
-
-```reading
-While the precondition of a requirement of a requirement group of a capability uses `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.
-shall [x5: thing `every` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: precondition]
-    of(x2, x3)
-    of(x1, x2)
-    of(x4, x1)
-    use(subject: x4, object: x5)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: scenario]
-    of(x9, x2)
-    satisfy(subject: x9, object: x4)
-    keep(e2, subject: x8, object: x9)
-```
-
-## r13
-From: feature-file-tools#r115, reworded in request words (0.38.0).
-
-```reading
-While the precondition of a requirement of a requirement group of a capability holds a count, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has the boundary of the count.
-shall [x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: precondition, x5: count]
-    of(x2, x3)
-    of(x1, x2)
-    of(x4, x1)
-    in(x5, x4)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: scenario, x10: boundary]
-    of(x9, x2)
-    of(x10, x5)
-    of(x10, x9)
-    keep(e2, subject: x8, object: x9)
-```
-
 ## r15
 From: feature-file-tools#r120, reworded in request words (0.38.0).
 
@@ -280,70 +128,6 @@ shall [x4: thing `nothing` (parameter), x5: agent the person (constant), x7: ser
     of(x9, x8)
     use(subject: x9, object: x4)
     keep(e2, subject: x7, object: x8)
-```
-
-## r17
-From: feature-file-tools#r122, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses an order, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has an order counter-example.
-shall [x5: agent the person (constant), x7: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: order]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-  when [x6: feature]
-    of(x6, x3)
-    request(e1, scenarios.generate, subject: x5, object: x6)
-  response [x8: scenario, x9: order counter-example]
-    of(x9, x8)
-    keep(e2, subject: x7, object: x8)
-```
-
-## r18
-From: feature-file-tools#r123, reworded in request words (0.38.0).
-
-```reading
-While a term has two senses and a requirement of a requirement group of a capability uses the term and `order-by`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has an order counter-example.
-shall [x7: thing `order-by` (parameter), x8: agent the person (constant), x10: service the scenarios service (constant)]
-  while [x1: term, x2: sense, x3: sense, x4: requirement, x5: requirement group, x6: capability]
-    of(x2, x1)
-    distinct(x3, x2)
-    of(x3, x1)
-    of(x5, x6)
-    of(x4, x5)
-    use(subject: x4, object: x1)
-    use(subject: x4, object: x7)
-  when [x9: feature]
-    of(x9, x6)
-    request(e1, scenarios.generate, subject: x8, object: x9)
-  response [x11: scenario, x12: order counter-example]
-    of(x11, x5)
-    of(x12, x11)
-    keep(e2, subject: x10, object: x11)
-```
-
-## r19
-From: feature-file-tools#r124, reworded in request words (0.38.0).
-
-```reading
-While a term has two senses and a requirement of a requirement group of a capability uses the term and `order-by-every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has an order counter-example.
-shall [x7: thing `order-by-every` (parameter), x8: agent the person (constant), x10: service the scenarios service (constant)]
-  while [x1: term, x2: sense, x3: sense, x4: requirement, x5: requirement group, x6: capability]
-    of(x2, x1)
-    distinct(x3, x2)
-    of(x3, x1)
-    of(x5, x6)
-    of(x4, x5)
-    use(subject: x4, object: x1)
-    use(subject: x4, object: x7)
-  when [x9: feature]
-    of(x9, x6)
-    request(e1, scenarios.generate, subject: x8, object: x9)
-  response [x11: scenario, x12: order counter-example]
-    of(x11, x5)
-    of(x12, x11)
-    keep(e2, subject: x10, object: x11)
 ```
 
 ## r20
@@ -382,137 +166,6 @@ shall [x3: thing `nothing` (parameter), x4: thing `rc-subject` (parameter), x5: 
     of(x9, x8)
     use(subject: x9, object: x3)
     keep(e2, subject: x7, object: x8)
-```
-
-## r22
-From: feature-file-tools#r127, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `order-by` and the requirement uses a verb that has no frame that takes `thing`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has an order counter-example.
-shall [x4: thing `order-by` (parameter), x7: noun phrase `thing` (constant), x8: agent the person (constant), x10: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: verb]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    not [x6: frame]
-      take(subject: x6, object: x7)
-      of(x6, x5)
-    use(subject: x1, object: x5)
-  when [x9: feature]
-    of(x9, x3)
-    request(e1, scenarios.generate, subject: x8, object: x9)
-  response [x11: scenario, x12: order counter-example]
-    of(x11, x2)
-    of(x12, x11)
-    keep(e2, subject: x10, object: x11)
-```
-
-## r23
-From: feature-file-tools#r128, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `no-noun` and `holds-relation` and the precondition of the requirement does not use `no-noun`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has a counter-example.
-shall [x4: thing `no-noun` (parameter), x5: thing `holds-relation` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x6: precondition]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-    of(x6, x1)
-    not
-      use(subject: x6, object: x4)
-  when [x8: feature]
-    of(x8, x3)
-    request(e1, scenarios.generate, subject: x7, object: x8)
-  response [x10: scenario, x11: counter-example]
-    of(x10, x2)
-    of(x11, x10)
-    keep(e2, subject: x9, object: x10)
-```
-
-## r24
-From: feature-file-tools#r129, reworded in request words (0.38.0).
-
-```reading
-While the precondition of a requirement of a requirement group of a capability uses `every` and `not-condition`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.
-shall [x5: thing `every` (parameter), x6: thing `not-condition` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: precondition]
-    of(x2, x3)
-    of(x1, x2)
-    of(x4, x1)
-    use(subject: x4, object: x5)
-    use(subject: x4, object: x6)
-  when [x8: feature]
-    of(x8, x3)
-    request(e1, scenarios.generate, subject: x7, object: x8)
-  response [x10: scenario]
-    of(x10, x2)
-    satisfy(subject: x10, object: x4)
-    keep(e2, subject: x9, object: x10)
-```
-
-## r25
-From: feature-file-tools#r130, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `order-by-every` and the requirement uses a verb that has no frame that takes `thing`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has an order counter-example.
-shall [x4: thing `order-by-every` (parameter), x7: noun phrase `thing` (constant), x8: agent the person (constant), x10: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: verb]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    not [x6: frame]
-      take(subject: x6, object: x7)
-      of(x6, x5)
-    use(subject: x1, object: x5)
-  when [x9: feature]
-    of(x9, x3)
-    request(e1, scenarios.generate, subject: x8, object: x9)
-  response [x11: scenario, x12: order counter-example]
-    of(x11, x2)
-    of(x12, x11)
-    keep(e2, subject: x10, object: x11)
-```
-
-## r28
-From: feature-file-tools#r133, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `order-by-every` and `of-relation`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has an order counter-example.
-shall [x4: thing `order-by-every` (parameter), x5: thing `of-relation` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: scenario, x10: order counter-example]
-    of(x9, x2)
-    of(x10, x9)
-    keep(e2, subject: x8, object: x9)
-```
-
-## r29
-From: feature-file-tools#r134, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a requirement group of a capability uses `count` and `holds-relation` and the requirement has an upper bound, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has a counter-example.
-shall [x4: thing `count` (constant), x5: thing `holds-relation` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x6: upper bound]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-    of(x6, x1)
-  when [x8: feature]
-    of(x8, x3)
-    request(e1, scenarios.generate, subject: x7, object: x8)
-  response [x10: scenario, x11: counter-example]
-    of(x10, x2)
-    of(x11, x10)
-    keep(e2, subject: x9, object: x10)
 ```
 
 ## r30
@@ -571,368 +224,6 @@ shall [x4: thing `holds-exactly` (parameter), x5: thing `rc-subject` (parameter)
     of(x10, x9)
     use(subject: x10, object: x11)
     keep(e2, subject: x8, object: x9)
-```
-
-## r36
-From: b418 r36.
-
-```reading
-While a requirement of a requirement group of a capability uses `param-of`, when the person generates the feature of the capability, the scenarios service shall keep a given step that mentions a code and keep a when step that mentions the code.
-shall [x4: thing `param-of` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-  when [x6: feature]
-    of(x6, x3)
-    request(e1, scenarios.generate, subject: x5, object: x6)
-  response [x8: given step, x9: code, x10: when step]
-    mention(subject: x8, object: x9)
-    keep(e2, subject: x7, object: x8)
-    mention(subject: x10, object: x9)
-    keep(e3, subject: x7, object: x10)
-```
-
-## r37
-From: b418 r37.
-
-```reading
-While a requirement of a requirement group of a capability governs an operation that makes a referent, when the person generates the feature of the capability, the scenarios service shall keep a when step that introduces the instance of the referent and not keep a given step that introduces the instance of the referent.
-shall [x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: operation, x5: referent]
-    of(x2, x3)
-    of(x1, x2)
-    make(subject: x4, object: x5)
-    govern(subject: x1, object: x4)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: when step, x10: instance]
-    of(x10, x5)
-    introduce(subject: x9, object: x10)
-    keep(e2, subject: x8, object: x9)
-    not [x11: given step]
-      introduce(subject: x11, object: x10)
-      keep(e3, subject: x8, object: x11)
-```
-
-## r38
-Retires: r14. From: b418 r38.
-
-```reading
-While a requirement of a requirement group of a capability uses `two`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `two` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-  when [x6: feature]
-    of(x6, x3)
-    request(e1, scenarios.generate, subject: x5, object: x6)
-  response
-    not [x8: step, x9: instance]
-      not [x10: given step]
-        introduce(subject: x10, object: x9)
-      not [x11: when step]
-        introduce(subject: x11, object: x9)
-      mention(subject: x8, object: x9)
-      keep(e2, subject: x7, object: x8)
-```
-
-## r39
-Retires: r26. From: b418 r39.
-
-```reading
-While a requirement of a requirement group of a capability uses `holds-relation` and `rc-subject`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `holds-relation` (parameter), x5: thing `rc-subject` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response
-    not [x9: step, x10: instance]
-      not [x11: given step]
-        introduce(subject: x11, object: x10)
-      not [x12: when step]
-        introduce(subject: x12, object: x10)
-      mention(subject: x9, object: x10)
-      keep(e2, subject: x8, object: x9)
-```
-
-## r40
-Retires: r27. From: b418 r40.
-
-```reading
-While a requirement of a requirement group of a capability uses `order-by`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `order-by` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-  when [x6: feature]
-    of(x6, x3)
-    request(e1, scenarios.generate, subject: x5, object: x6)
-  response
-    not [x8: step, x9: instance]
-      not [x10: given step]
-        introduce(subject: x10, object: x9)
-      not [x11: when step]
-        introduce(subject: x11, object: x9)
-      mention(subject: x8, object: x9)
-      keep(e2, subject: x7, object: x8)
-```
-
-## r41
-Retires: r33. From: b418 r41.
-
-```reading
-While a requirement of a requirement group of a capability uses `of-relation` and the precondition of the requirement does not use `of-relation`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `of-relation` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: precondition]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    of(x5, x1)
-    not
-      use(subject: x5, object: x4)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response
-    not [x9: step, x10: instance]
-      not [x11: given step]
-        introduce(subject: x11, object: x10)
-      not [x12: when step]
-        introduce(subject: x12, object: x10)
-      mention(subject: x9, object: x10)
-      keep(e2, subject: x8, object: x9)
-```
-
-## r42
-Retires: r34. From: b418 r42.
-
-```reading
-While a requirement of a requirement group of a capability uses `of-relation` and `this`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `of-relation` (parameter), x5: thing `this` (constant), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response
-    not [x9: step, x10: instance]
-      not [x11: given step]
-        introduce(subject: x11, object: x10)
-      not [x12: when step]
-        introduce(subject: x12, object: x10)
-      mention(subject: x9, object: x10)
-      keep(e2, subject: x8, object: x9)
-```
-
-## r43
-Retires: r35. From: b418 r43.
-
-```reading
-While a requirement of a requirement group of a capability uses `of-relation` and `while`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `of-relation` (parameter), x5: thing `while` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response
-    not [x9: step, x10: instance]
-      not [x11: given step]
-        introduce(subject: x11, object: x10)
-      not [x12: when step]
-        introduce(subject: x12, object: x10)
-      mention(subject: x9, object: x10)
-      keep(e2, subject: x8, object: x9)
-```
-
-## r44
-From: b724 r44.
-
-```reading
-While a requirement of a requirement group of a capability uses `reply-trigger`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
-shall [x4: thing `reply-trigger` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-  when [x6: feature]
-    of(x6, x3)
-    request(e1, scenarios.generate, subject: x5, object: x6)
-  response
-    not [x8: step, x9: instance]
-      not [x10: given step]
-        introduce(subject: x10, object: x9)
-      not [x11: when step]
-        introduce(subject: x11, object: x9)
-      mention(subject: x8, object: x9)
-      keep(e2, subject: x7, object: x8)
-```
-
-## r45
-From: b716 r45.
-
-```reading
-While a requirement of a requirement group of a capability uses `no-noun`, `of-relation` and a code, when the person generates the feature of the capability, the scenarios service shall keep a given step that uses the code.
-shall [x4: thing `no-noun` (parameter), x5: thing `of-relation` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x6: code]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-    use(subject: x1, object: x6)
-  when [x8: feature]
-    of(x8, x3)
-    request(e1, scenarios.generate, subject: x7, object: x8)
-  response [x10: given step]
-    use(subject: x10, object: x6)
-    keep(e2, subject: x9, object: x10)
-```
-
-## r46
-From: b728 r46.
-
-```reading
-While a requirement of a requirement group of a capability uses `reply-trigger` and the requirement has a requester, when the person generates the feature of the capability, the scenarios service shall complete the request and keep a given step that mentions the requester.
-shall [x4: thing `reply-trigger` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: requester]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    of(x5, x1)
-  when [x7: feature]
-    of(x7, x3)
-    request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x10: given step]
-    complete(e2, subject: x8, object: x9)
-    mention(subject: x10, object: x5)
-    keep(e3, subject: x8, object: x10)
-```
-
-## r47
-From: b732 r47.
-
-```reading
-While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and a code, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that does not use the code.
-shall [x4: thing `every` (parameter), x7: thing `no-noun` (parameter), x9: agent the person (constant), x11: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: restriction, x6: precondition, x8: code]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    of(x5, x1)
-    of(x6, x1)
-    use(subject: x6, object: x7)
-    use(subject: x6, object: x8)
-  when [x10: feature]
-    of(x10, x3)
-    request(e1, scenarios.generate, subject: x9, object: x10)
-  response [x12: counter-example]
-    not
-      use(subject: x12, object: x8)
-    keep(e2, subject: x11, object: x12)
-```
-
-## r48
-From: b733 r48.
-
-```reading
-While a requirement of a requirement group of a capability uses `no-noun`, `rc-object` and `named`, when the person generates the feature of the capability, the scenarios service shall not keep a step that has an ambiguous text.
-shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (constant), x7: agent the person (constant), x9: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-    use(subject: x1, object: x6)
-  when [x8: feature]
-    of(x8, x3)
-    request(e1, scenarios.generate, subject: x7, object: x8)
-  response
-    not [x10: step, x11: ambiguous text]
-      of(x11, x10)
-      keep(e2, subject: x9, object: x10)
-```
-
-## r49
-From: b743 r49.
-
-```reading
-While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and `and-condition`, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that uses `has-no-value`.
-shall [x4: thing `every` (parameter), x7: thing `no-noun` (parameter), x8: thing `and-condition` (parameter), x9: agent the person (constant), x11: service the scenarios service (constant), x13: thing `has-no-value` (parameter)]
-  while [x1: requirement, x2: requirement group, x3: capability, x5: restriction, x6: precondition]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    of(x5, x1)
-    of(x6, x1)
-    use(subject: x6, object: x7)
-    use(subject: x6, object: x8)
-  when [x10: feature]
-    of(x10, x3)
-    request(e1, scenarios.generate, subject: x9, object: x10)
-  response [x12: counter-example]
-    use(subject: x12, object: x13)
-    keep(e2, subject: x11, object: x12)
-```
-
-## r50
-From: b737 r50.
-
-```reading
-While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
-shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (constant), x9: agent the person (constant), x11: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x7: code, x8: requirement]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
-    use(subject: x1, object: x6)
-    use(subject: x1, object: x7)
-    distinct(x8, x1)
-    of(x8, x2)
-    use(subject: x8, object: x6)
-    use(subject: x8, object: x7)
-  when [x10: feature]
-    of(x10, x3)
-    request(e1, scenarios.generate, subject: x9, object: x10)
-  response [x12: scenario]
-    of(x12, x2)
-    keep(e2, subject: x11, object: x12)
-```
-
-## r51
-From: b319 r51.
-
-```reading
-While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.
-shall [x5: thing `every` (parameter), x6: thing `value-compare` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability, x4: precondition]
-    of(x2, x3)
-    of(x1, x2)
-    of(x4, x1)
-    use(subject: x4, object: x5)
-    use(subject: x4, object: x6)
-  when [x8: feature]
-    of(x8, x3)
-    request(e1, scenarios.generate, subject: x7, object: x8)
-  response [x10: scenario]
-    of(x10, x2)
-    satisfy(subject: x10, object: x4)
-    keep(e2, subject: x9, object: x10)
 ```
 
 ## r52
@@ -1046,66 +337,718 @@ shall [x3: thing `holds-exactly` (parameter), x4: thing `rc-object` (parameter),
     keep(e2, subject: x8, object: x9)
 ```
 
-## r58
-From: i1702 r58.
+## r62
+Retires: r1. From: i1777 r62.
 
 ```reading
-While a requirement of a requirement group of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
-shall [x4: thing `always-never` (parameter), x5: thing `every` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
-  while [x1: requirement, x2: requirement group, x3: capability]
-    of(x2, x3)
-    of(x1, x2)
-    use(subject: x1, object: x4)
-    use(subject: x1, object: x5)
+While the feature of a capability has a scenario that no requirement has, if the person generates the feature of the capability with the audit, then the scenarios service shall fail the check, name the feature and change no file.
+shall [x5: agent the person (constant), x6: service the scenarios service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: capability, x2: feature, x3: scenario]
+    of(x2, x1)
+    not [x4: requirement]
+      of(x3, x4)
+    of(x3, x2)
+  if
+    request(e1, scenarios.generate, subject: x5, object: x2)
+    param(e1, audit, on)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    not [x8: file]
+      change(e4, subject: x6, object: x8)
+```
+
+## r63
+Retires: r3. From: i1777 r63.
+
+```reading
+While the language of a capability is `codified-2` and every requirement of the capability conforms to the language reference and every requirement of the capability uses the `shall` construct, when the person generates the feature of the capability, the scenarios service shall keep the scenario of every requirement of the capability.
+shall [x3: artifact the language reference (constant), x5: construct `shall` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: capability]
+    language(x1) = `codified-2`
+    every [x2: requirement]
+      of(x2, x1)
+      scope
+        conforms(x2, x3)
+    every [x4: requirement]
+      of(x4, x1)
+      scope
+        use(subject: x4, object: x5)
   when [x7: feature]
-    of(x7, x3)
+    of(x7, x1)
     request(e1, scenarios.generate, subject: x6, object: x7)
-  response [x9: scenario]
-    of(x9, x2)
+  response
+    every [x9: requirement]
+      of(x9, x1)
+      scope [x10: scenario]
+        of(x10, x9)
+        keep(e2, subject: x8, object: x10)
+```
+
+## r64
+Retires: r9. From: i1777 r64.
+
+```reading
+While a requirement of a capability uses `every` and the requirement has a restriction, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example.
+shall [x3: thing `every` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x4: restriction]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario, x9: counter-example]
+    of(x8, x1)
+    of(x9, x8)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r65
+Retires: r10. From: i1777 r65.
+
+```reading
+While a requirement of a capability uses `only` and the requirement has a restriction, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example and not keep a step that asserts an act that the requirement allows.
+shall [x3: thing `only` (constant), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x4: restriction]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario, x9: counter-example]
+    of(x8, x1)
+    of(x9, x8)
+    keep(e2, subject: x7, object: x8)
+    not [x10: step, x11: act]
+      allow(subject: x1, object: x11)
+      assert(subject: x10, object: x11)
+      keep(e3, subject: x7, object: x10)
+```
+
+## r66
+Retires: r11. From: i1777 r66.
+
+```reading
+While a requirement of a capability has an upper bound, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example.
+shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: upper bound]
+    of(x1, x2)
+    of(x3, x1)
+  when [x5: feature]
+    of(x5, x2)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response [x7: scenario, x8: counter-example]
+    of(x7, x1)
+    of(x8, x7)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r67
+Retires: r12. From: i1777 r67.
+
+```reading
+While the precondition of a requirement of a capability uses `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that satisfies the precondition.
+shall [x4: thing `every` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: precondition]
+    of(x1, x2)
+    of(x3, x1)
+    use(subject: x3, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario]
+    of(x8, x1)
+    satisfy(subject: x8, object: x3)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r68
+Retires: r13. From: i1777 r68.
+
+```reading
+While the precondition of a requirement of a capability holds a count, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has the boundary of the count.
+shall [x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: precondition, x4: count]
+    of(x1, x2)
+    of(x3, x1)
+    in(x4, x3)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario, x9: boundary]
+    of(x8, x1)
+    of(x9, x4)
+    of(x9, x8)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r69
+Retires: r17. From: i1777 r69.
+
+```reading
+While a requirement of a capability uses an order, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has an order counter-example.
+shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: order]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+  when [x5: feature]
+    of(x5, x2)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response [x7: scenario, x8: order counter-example]
+    of(x8, x7)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r70
+Retires: r18. From: i1777 r70.
+
+```reading
+While a term has two senses and a requirement of a capability uses the term and `order-by`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has an order counter-example.
+shall [x6: thing `order-by` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
+  while [x1: term, x2: sense, x3: sense, x4: requirement, x5: capability]
+    of(x2, x1)
+    distinct(x3, x2)
+    of(x3, x1)
+    of(x4, x5)
+    use(subject: x4, object: x1)
+    use(subject: x4, object: x6)
+  when [x8: feature]
+    of(x8, x5)
+    request(e1, scenarios.generate, subject: x7, object: x8)
+  response [x10: scenario, x11: order counter-example]
+    of(x10, x4)
+    of(x11, x10)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r71
+Retires: r19. From: i1777 r71.
+
+```reading
+While a term has two senses and a requirement of a capability uses the term and `order-by-every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has an order counter-example.
+shall [x6: thing `order-by-every` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
+  while [x1: term, x2: sense, x3: sense, x4: requirement, x5: capability]
+    of(x2, x1)
+    distinct(x3, x2)
+    of(x3, x1)
+    of(x4, x5)
+    use(subject: x4, object: x1)
+    use(subject: x4, object: x6)
+  when [x8: feature]
+    of(x8, x5)
+    request(e1, scenarios.generate, subject: x7, object: x8)
+  response [x10: scenario, x11: order counter-example]
+    of(x10, x4)
+    of(x11, x10)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r72
+Retires: r22. From: i1777 r72.
+
+```reading
+While a requirement of a capability uses `order-by` and the requirement uses a verb that has no frame that takes `thing`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has an order counter-example.
+shall [x3: thing `order-by` (parameter), x6: noun phrase `thing` (constant), x7: agent the person (constant), x9: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x4: verb]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    not [x5: frame]
+      take(subject: x5, object: x6)
+      of(x5, x4)
+    use(subject: x1, object: x4)
+  when [x8: feature]
+    of(x8, x2)
+    request(e1, scenarios.generate, subject: x7, object: x8)
+  response [x10: scenario, x11: order counter-example]
+    of(x10, x1)
+    of(x11, x10)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r73
+Retires: r23. From: i1777 r73.
+
+```reading
+While a requirement of a capability uses `no-noun` and `holds-relation` and the precondition of the requirement does not use `no-noun`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example.
+shall [x3: thing `no-noun` (parameter), x4: thing `holds-relation` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x5: precondition]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    of(x5, x1)
+    not
+      use(subject: x5, object: x3)
+  when [x7: feature]
+    of(x7, x2)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response [x9: scenario, x10: counter-example]
+    of(x9, x1)
+    of(x10, x9)
     keep(e2, subject: x8, object: x9)
 ```
 
-## r60
-From: i1759 r60.
+## r74
+Retires: r24. From: i1777 r74.
 
 ```reading
-While a requirement group has a requirement of a capability and the capability has another requirement that no requirement group has, if the person generates the feature of the capability, then the scenarios service shall refuse the request and name the capability.
-shall [x6: agent the person (constant), x8: service the scenarios service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x1: requirement group, x2: requirement, x3: capability, x4: requirement]
-    of(x2, x3)
-    of(x2, x1)
-    distinct(x4, x2)
-    not [x5: requirement group]
-      of(x4, x5)
-    of(x4, x3)
-  if [x7: feature]
-    of(x7, x3)
+While the precondition of a requirement of a capability uses `every` and `not-condition`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that satisfies the precondition.
+shall [x4: thing `every` (parameter), x5: thing `not-condition` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: precondition]
+    of(x1, x2)
+    of(x3, x1)
+    use(subject: x3, object: x4)
+    use(subject: x3, object: x5)
+  when [x7: feature]
+    of(x7, x2)
     request(e1, scenarios.generate, subject: x6, object: x7)
-  response
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x3)
+  response [x9: scenario]
+    of(x9, x1)
+    satisfy(subject: x9, object: x3)
+    keep(e2, subject: x8, object: x9)
 ```
 
-## r61
-Retires: r59. From: i1542 r61.
+## r75
+Retires: r25. From: i1777 r75.
 
 ```reading
-While a capability has a requirement and no requirement group has the requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement and keep no scenario that has a group tag.
-shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
+While a requirement of a capability uses `order-by-every` and the requirement uses a verb that has no frame that takes `thing`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has an order counter-example.
+shall [x3: thing `order-by-every` (parameter), x6: noun phrase `thing` (constant), x7: agent the person (constant), x9: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x4: verb]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    not [x5: frame]
+      take(subject: x5, object: x6)
+      of(x5, x4)
+    use(subject: x1, object: x4)
+  when [x8: feature]
+    of(x8, x2)
+    request(e1, scenarios.generate, subject: x7, object: x8)
+  response [x10: scenario, x11: order counter-example]
+    of(x10, x1)
+    of(x11, x10)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r76
+Retires: r28. From: i1777 r76.
+
+```reading
+While a requirement of a capability uses `order-by-every` and `of-relation`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has an order counter-example.
+shall [x3: thing `order-by-every` (parameter), x4: thing `of-relation` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario, x9: order counter-example]
+    of(x8, x1)
+    of(x9, x8)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r77
+Retires: r29. From: i1777 r77.
+
+```reading
+While a requirement of a capability uses `count` and `holds-relation` and the requirement has an upper bound, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example.
+shall [x3: thing `count` (constant), x4: thing `holds-relation` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x5: upper bound]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    of(x5, x1)
+  when [x7: feature]
+    of(x7, x2)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response [x9: scenario, x10: counter-example]
+    of(x9, x1)
+    of(x10, x9)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r78
+Retires: r36. From: i1777 r78.
+
+```reading
+While a requirement of a capability uses `param-of`, when the person generates the feature of the capability, the scenarios service shall keep a given step that mentions a code and keep a when step that mentions the code.
+shall [x3: thing `param-of` (parameter), x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+  when [x5: feature]
+    of(x5, x2)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response [x7: given step, x8: code, x9: when step]
+    mention(subject: x7, object: x8)
+    keep(e2, subject: x6, object: x7)
+    mention(subject: x9, object: x8)
+    keep(e3, subject: x6, object: x9)
+```
+
+## r79
+Retires: r37. From: i1777 r79.
+
+```reading
+While a requirement of a capability governs an operation that makes a referent, when the person generates the feature of the capability, the scenarios service shall keep a when step that introduces the instance of the referent and not keep a given step that introduces the instance of the referent.
+shall [x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: operation, x4: referent]
+    of(x1, x2)
+    make(subject: x3, object: x4)
+    govern(subject: x1, object: x3)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: when step, x9: instance]
+    of(x9, x4)
+    introduce(subject: x8, object: x9)
+    keep(e2, subject: x7, object: x8)
+    not [x10: given step]
+      introduce(subject: x10, object: x9)
+      keep(e3, subject: x7, object: x10)
+```
+
+## r80
+Retires: r38. From: i1777 r80.
+
+```reading
+While a requirement of a capability uses `two`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `two` (parameter), x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+  when [x5: feature]
+    of(x5, x2)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response
+    not [x7: step, x8: instance]
+      not [x9: given step]
+        introduce(subject: x9, object: x8)
+      not [x10: when step]
+        introduce(subject: x10, object: x8)
+      mention(subject: x7, object: x8)
+      keep(e2, subject: x6, object: x7)
+```
+
+## r81
+Retires: r39. From: i1777 r81.
+
+```reading
+While a requirement of a capability uses `holds-relation` and `rc-subject`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `holds-relation` (parameter), x4: thing `rc-subject` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response
+    not [x8: step, x9: instance]
+      not [x10: given step]
+        introduce(subject: x10, object: x9)
+      not [x11: when step]
+        introduce(subject: x11, object: x9)
+      mention(subject: x8, object: x9)
+      keep(e2, subject: x7, object: x8)
+```
+
+## r82
+Retires: r40. From: i1777 r82.
+
+```reading
+While a requirement of a capability uses `order-by`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `order-by` (parameter), x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+  when [x5: feature]
+    of(x5, x2)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response
+    not [x7: step, x8: instance]
+      not [x9: given step]
+        introduce(subject: x9, object: x8)
+      not [x10: when step]
+        introduce(subject: x10, object: x8)
+      mention(subject: x7, object: x8)
+      keep(e2, subject: x6, object: x7)
+```
+
+## r83
+Retires: r41. From: i1777 r83.
+
+```reading
+While a requirement of a capability uses `of-relation` and the precondition of the requirement does not use `of-relation`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `of-relation` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x4: precondition]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+    not
+      use(subject: x4, object: x3)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response
+    not [x8: step, x9: instance]
+      not [x10: given step]
+        introduce(subject: x10, object: x9)
+      not [x11: when step]
+        introduce(subject: x11, object: x9)
+      mention(subject: x8, object: x9)
+      keep(e2, subject: x7, object: x8)
+```
+
+## r84
+Retires: r42. From: i1777 r84.
+
+```reading
+While a requirement of a capability uses `of-relation` and `this`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `of-relation` (parameter), x4: thing `this` (constant), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response
+    not [x8: step, x9: instance]
+      not [x10: given step]
+        introduce(subject: x10, object: x9)
+      not [x11: when step]
+        introduce(subject: x11, object: x9)
+      mention(subject: x8, object: x9)
+      keep(e2, subject: x7, object: x8)
+```
+
+## r85
+Retires: r43. From: i1777 r85.
+
+```reading
+While a requirement of a capability uses `of-relation` and `while`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `of-relation` (parameter), x4: thing `while` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response
+    not [x8: step, x9: instance]
+      not [x10: given step]
+        introduce(subject: x10, object: x9)
+      not [x11: when step]
+        introduce(subject: x11, object: x9)
+      mention(subject: x8, object: x9)
+      keep(e2, subject: x7, object: x8)
+```
+
+## r86
+Retires: r44. From: i1777 r86.
+
+```reading
+While a requirement of a capability uses `reply-trigger`, when the person generates the feature of the capability, the scenarios service shall not keep a step that mentions an instance that no given step and no when step introduce.
+shall [x3: thing `reply-trigger` (parameter), x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+  when [x5: feature]
+    of(x5, x2)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response
+    not [x7: step, x8: instance]
+      not [x9: given step]
+        introduce(subject: x9, object: x8)
+      not [x10: when step]
+        introduce(subject: x10, object: x8)
+      mention(subject: x7, object: x8)
+      keep(e2, subject: x6, object: x7)
+```
+
+## r87
+Retires: r45. From: i1777 r87.
+
+```reading
+While a requirement of a capability uses `no-noun`, `of-relation` and a code, when the person generates the feature of the capability, the scenarios service shall keep a given step that uses the code.
+shall [x3: thing `no-noun` (parameter), x4: thing `of-relation` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x5: code]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+  when [x7: feature]
+    of(x7, x2)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response [x9: given step]
+    use(subject: x9, object: x5)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r88
+Retires: r46. From: i1777 r88.
+
+```reading
+While a requirement of a capability uses `reply-trigger` and the requirement has a requester, when the person generates the feature of the capability, the scenarios service shall complete the request and keep a given step that mentions the requester.
+shall [x3: thing `reply-trigger` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: capability, x4: requester]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x9: given step]
+    complete(e2, subject: x7, object: x8)
+    mention(subject: x9, object: x4)
+    keep(e3, subject: x7, object: x9)
+```
+
+## r89
+Retires: r48. From: i1777 r89.
+
+```reading
+While a requirement of a capability uses `no-noun`, `rc-object` and `named`, when the person generates the feature of the capability, the scenarios service shall not keep a step that has an ambiguous text.
+shall [x3: thing `no-noun` (parameter), x4: thing `rc-object` (parameter), x5: thing `named` (constant), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+  when [x7: feature]
+    of(x7, x2)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response
+    not [x9: step, x10: ambiguous text]
+      of(x10, x9)
+      keep(e2, subject: x8, object: x9)
+```
+
+## r90
+Retires: r47. From: i1777 r90.
+
+```reading
+While a requirement of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and a code, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that does not use the code.
+shall [x3: thing `every` (parameter), x6: thing `no-noun` (parameter), x8: agent the person (constant), x10: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x4: restriction, x5: precondition, x7: code]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+    of(x5, x1)
+    use(subject: x5, object: x6)
+    use(subject: x5, object: x7)
+  when [x9: feature]
+    of(x9, x2)
+    request(e1, scenarios.generate, subject: x8, object: x9)
+  response [x11: counter-example]
+    not
+      use(subject: x11, object: x7)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r91
+Retires: r49. From: i1777 r91.
+
+```reading
+While a requirement of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and `and-condition`, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that uses `has-no-value`.
+shall [x3: thing `every` (parameter), x6: thing `no-noun` (parameter), x7: thing `and-condition` (parameter), x8: agent the person (constant), x10: service the scenarios service (constant), x12: thing `has-no-value` (parameter)]
+  while [x1: requirement, x2: capability, x4: restriction, x5: precondition]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+    of(x5, x1)
+    use(subject: x5, object: x6)
+    use(subject: x5, object: x7)
+  when [x9: feature]
+    of(x9, x2)
+    request(e1, scenarios.generate, subject: x8, object: x9)
+  response [x11: counter-example]
+    use(subject: x11, object: x12)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r92
+Retires: r50. From: i1777 r92.
+
+```reading
+While a requirement of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the capability uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement.
+shall [x3: thing `no-noun` (parameter), x4: thing `rc-object` (parameter), x5: thing `named` (constant), x8: agent the person (constant), x10: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x6: code, x7: requirement]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+    use(subject: x1, object: x6)
+    distinct(x7, x1)
+    of(x7, x2)
+    use(subject: x7, object: x5)
+    use(subject: x7, object: x6)
+  when [x9: feature]
+    of(x9, x2)
+    request(e1, scenarios.generate, subject: x8, object: x9)
+  response [x11: scenario]
+    of(x11, x7)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r93
+Retires: r51. From: i1777 r93.
+
+```reading
+While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that satisfies the precondition.
+shall [x4: thing `every` (parameter), x5: thing `value-compare` (parameter), x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability, x3: precondition]
+    of(x1, x2)
+    of(x3, x1)
+    use(subject: x3, object: x4)
+    use(subject: x3, object: x5)
+  when [x7: feature]
+    of(x7, x2)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response [x9: scenario]
+    of(x9, x1)
+    satisfy(subject: x9, object: x3)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r94
+Retires: r58. From: i1777 r94.
+
+```reading
+While a requirement of a capability uses `always-never` and `every`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement.
+shall [x3: thing `always-never` (parameter), x4: thing `every` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario]
+    of(x8, x1)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r95
+Retires: r61. From: i1777 r95.
+
+```reading
+While a capability has a requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.
+shall [x3: agent the person (constant), x5: service the scenarios service (constant)]
   while [x1: capability, x2: requirement]
     of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-  when [x5: feature]
-    of(x5, x1)
-    request(e1, scenarios.generate, subject: x4, object: x5)
-  response [x7: scenario, x8: requirement title, x9: requirement tag]
+  when [x4: feature]
+    of(x4, x1)
+    request(e1, scenarios.generate, subject: x3, object: x4)
+  response [x6: scenario, x7: requirement title, x8: requirement tag]
+    of(x7, x2)
+    of(x7, x6)
+    keep(e2, subject: x5, object: x6)
     of(x8, x2)
-    of(x8, x7)
-    keep(e2, subject: x6, object: x7)
-    of(x9, x2)
-    keep(e3, subject: x6, object: x9)
-    not [x10: scenario, x11: group tag]
-      of(x11, x10)
-      keep(e4, subject: x6, object: x10)
+    keep(e3, subject: x5, object: x8)
 ```

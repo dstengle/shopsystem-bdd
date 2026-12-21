@@ -1324,24 +1324,6 @@ shall [x5: agent the person (constant), x6: service the specification service (c
     name(e3, subject: x6, object: x3)
 ```
 
-## r110
-From: b641 r110.
-
-```reading
-While this bounded context has a job and a requirement group of a capability serves the job, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x9: rule `w_unserved_cap` (parameter)]
-  while [x2: job, x3: requirement group, x4: capability]
-    of(x2, x1)
-    of(x3, x4)
-    serve(subject: x3, object: x2)
-  when
-    request(e1, specification.check, subject: x5, object: x6)
-  response
-    not [x8: capability]
-      violate(subject: x8, object: x9)
-      return(e2, subject: x7, object: x8)
-```
-
 ## r111
 From: b604 r111.
 
@@ -1411,23 +1393,6 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x4
     in(x2, x1)
     not [x3: bounded context]
       in(x2, x3)
-  when
-    request(e1, specification.check, subject: x4, object: x5)
-  response
-    name(e2, subject: x6, object: x2)
-    complete(e3, subject: x6, object: x7)
-```
-
-## r115
-From: b643 r115.
-
-```reading
-While this bounded context holds a job and no requirement group serves the job, when the person validates this specification, the specification service shall name the job and complete the request.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x2: job]
-    in(x2, x1)
-    not [x3: requirement group]
-      serve(subject: x3, object: x2)
   when
     request(e1, specification.check, subject: x4, object: x5)
   response
@@ -1540,42 +1505,6 @@ shall [x1: bounded context "the bounded context the request is made in" (indexic
     not [x8: capability]
       violate(subject: x8, object: x9)
       return(e2, subject: x7, object: x8)
-```
-
-## r122
-From: b643 r122.
-
-```reading
-While this bounded context has a job and a requirement group serves the job and the group of a capability is `guarantees`, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x9: rule `w_unserved_cap` (parameter)]
-  while [x2: job, x3: requirement group, x4: capability]
-    of(x2, x1)
-    serve(subject: x3, object: x2)
-    group(x4) = `guarantees`
-  when
-    request(e1, specification.check, subject: x5, object: x6)
-  response
-    not [x8: capability]
-      violate(subject: x8, object: x9)
-      return(e2, subject: x7, object: x8)
-```
-
-## r123
-From: b643 r123.
-
-```reading
-While a requirement group serves a job and this bounded context has the job and another bounded context holds the job, if the person validates this specification, then the specification service shall fail the check and name the job.
-shall [x3: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
-  while [x1: requirement group, x2: job, x4: bounded context]
-    serve(subject: x1, object: x2)
-    of(x2, x3)
-    distinct(x4, x3)
-    in(x2, x4)
-  if
-    request(e1, specification.check, subject: x5, object: x6)
-  response
-    fail(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x2)
 ```
 
 ## r124
@@ -1931,42 +1860,6 @@ shall [x3: rule `v_t13` (parameter), x4: agent the person (constant), x5: specif
   response
     fail(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x2)
-```
-
-## r152
-From: b797 r152.
-
-```reading
-While this bounded context holds a job and an item holds a requirement group that serves the job, when the person validates this specification with the item, the specification service shall return no job that violates `w_unserved_job`.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x9: rule `w_unserved_job` (parameter)]
-  while [x2: job, x3: item, x4: requirement group]
-    in(x2, x1)
-    serve(subject: x4, object: x2)
-    in(x4, x3)
-  when
-    request(e1, specification.check, subject: x5, object: x6)
-    param(e1, item, x3)
-  response
-    not [x8: job]
-      violate(subject: x8, object: x9)
-      return(e2, subject: x7, object: x8)
-```
-
-## r153
-From: b808 r153.
-
-```reading
-While an item holds a requirement group, when the person validates this specification with the item, the specification service shall return no requirement group that violates `v_s3`.
-shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x7: rule `v_s3` (parameter)]
-  while [x1: item, x2: requirement group]
-    in(x2, x1)
-  when
-    request(e1, specification.check, subject: x3, object: x4)
-    param(e1, item, x1)
-  response
-    not [x6: requirement group]
-      violate(subject: x6, object: x7)
-      return(e2, subject: x5, object: x6)
 ```
 
 ## r154
@@ -2747,24 +2640,6 @@ shall [x2: thing `response-request` (parameter), x7: agent the person (constant)
     complete(e2, subject: x9, object: x10)
 ```
 
-## r197
-From: i1260 r197.
-
-```reading
-While a requirement group joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement group and the operation.
-shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
-  while [x1: requirement group, x2: operation]
-    not [x3: graph declaration]
-      of(x3, x2)
-    join#2(subject: x1, object: x2)
-  if
-    request(e1, specification.check, subject: x4, object: x5)
-  response
-    fail(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x1)
-    name(e4, subject: x6, object: x2)
-```
-
 ## r199
 From: i1260 r199.
 
@@ -3080,25 +2955,6 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
     complete(e2, subject: x6, object: x7)
 ```
 
-## r217
-From: i1607 r217.
-
-```reading
-While a feature has a scenario that no requirement group has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
-shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
-  while [x1: feature, x2: scenario]
-    not [x3: requirement group]
-      of(x2, x3)
-    of(x2, x1)
-    not [x4: derived requirement]
-      of(x2, x4)
-  if
-    request(e1, specification.check, subject: x5, object: x6)
-  response
-    fail(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x2)
-```
-
 ## r218
 From: i1633 r218.
 
@@ -3327,131 +3183,6 @@ shall [x2: rule `v_t10` (parameter), x3: agent the person (constant), x4: specif
     name(e3, subject: x5, object: x1)
 ```
 
-## r232
-From: i1759 r232.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.
-shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: thing `0 violations` (parameter), x10: request "the request the trigger makes" (indexical)]
-  while [x1: capability, x2: requirement]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-    not [x4: thing, x5: rule]
-      violate(subject: x4, object: x5)
-  when
-    request(e1, specification.check, subject: x6, object: x7)
-  response
-    return(e2, subject: x8, object: x9)
-    complete(e3, subject: x8, object: x10)
-```
-
-## r234
-From: i1761 r234.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.
-shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: check "the check the trigger makes" (indexical), x11: thing `v_s1` (parameter)]
-  while [x1: capability, x2: requirement, x4: scenario, x5: feature]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-    of(x5, x1)
-    of(x4, x5)
-    not [x6: requirement id]
-      refer(subject: x4, to: x6)
-  if
-    request(e1, specification.check, subject: x7, object: x8)
-  response
-    fail(e2, subject: x9, object: x10)
-    name(e3, subject: x9, object: x4)
-    name(e4, subject: x9, object: x11)
-```
-
-## r235
-From: i1761 r235.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.
-shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: check "the check the trigger makes" (indexical), x11: thing `v_s2` (parameter)]
-  while [x1: capability, x2: requirement, x4: scenario, x5: feature]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-    of(x5, x1)
-    of(x4, x5)
-    count at least 2 [x6: requirement id]
-      scope
-        refer(subject: x4, to: x6)
-  if
-    request(e1, specification.check, subject: x7, object: x8)
-  response
-    fail(e2, subject: x9, object: x10)
-    name(e3, subject: x9, object: x4)
-    name(e4, subject: x9, object: x11)
-```
-
-## r236
-From: i1761 r236.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.
-shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical), x10: thing `v_s3` (parameter)]
-  while [x1: capability, x2: requirement]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-    not [x4: scenario, x5: requirement id]
-      of(x5, x2)
-      refer(subject: x4, to: x5)
-  if
-    request(e1, specification.check, subject: x6, object: x7)
-  response
-    fail(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x2)
-    name(e4, subject: x8, object: x10)
-```
-
-## r237
-From: i1761 r237.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.
-shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: rule `v_s4` (parameter)]
-  while [x1: capability, x2: requirement]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-  when
-    request(e1, specification.check, subject: x4, object: x5)
-  response
-    not [x7: requirement]
-      violate(subject: x7, object: x8)
-      return(e2, subject: x6, object: x7)
-```
-
-## r238
-From: i1761 r238.
-
-```reading
-While a capability has a requirement and no requirement group has the requirement and the requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
-shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical), x10: thing `v_graph_undeclared` (parameter)]
-  while [x1: capability, x2: requirement, x4: operation]
-    of(x2, x1)
-    not [x3: requirement group]
-      of(x2, x3)
-    not [x5: graph declaration]
-      of(x5, x4)
-    join#3(subject: x2, object: x4)
-  if
-    request(e1, specification.check, subject: x6, object: x7)
-  response
-    fail(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x2)
-    name(e4, subject: x8, object: x4)
-    name(e5, subject: x8, object: x10)
-```
-
 ## r239
 Retires: r233. From: i1769 r239.
 
@@ -3465,4 +3196,242 @@ shall [x1: agent the person (constant), x2: specification "the specification of 
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
+```
+
+## r240
+Retires: r110. From: i1777 r240.
+
+```reading
+While this bounded context has a job and a requirement of a capability serves the job, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x9: rule `w_unserved_cap` (parameter)]
+  while [x2: job, x3: requirement, x4: capability]
+    of(x2, x1)
+    of(x3, x4)
+    serve#4(subject: x3, object: x2)
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    not [x8: capability]
+      violate(subject: x8, object: x9)
+      return(e2, subject: x7, object: x8)
+```
+
+## r241
+Retires: r123. From: i1777 r241.
+
+```reading
+While a requirement serves a job and this bounded context has the job and another bounded context holds the job, if the person validates this specification, then the specification service shall fail the check and name the job.
+shall [x3: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: requirement, x2: job, x4: bounded context]
+    serve#4(subject: x1, object: x2)
+    of(x2, x3)
+    distinct(x4, x3)
+    in(x2, x4)
+  if
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
+
+## r242
+Retires: r115. From: i1777 r242.
+
+```reading
+While this bounded context holds a job and no requirement serves the job, when the person validates this specification, the specification service shall name the job and complete the request.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: job]
+    in(x2, x1)
+    not [x3: requirement]
+      serve#4(subject: x3, object: x2)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    name(e2, subject: x6, object: x2)
+    complete(e3, subject: x6, object: x7)
+```
+
+## r243
+Retires: r122. From: i1777 r243.
+
+```reading
+While this bounded context has a job and a requirement serves the job and the group of a capability is `guarantees`, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x9: rule `w_unserved_cap` (parameter)]
+  while [x2: job, x3: requirement, x4: capability]
+    of(x2, x1)
+    serve#4(subject: x3, object: x2)
+    group(x4) = `guarantees`
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    not [x8: capability]
+      violate(subject: x8, object: x9)
+      return(e2, subject: x7, object: x8)
+```
+
+## r244
+Retires: r152. From: i1777 r244.
+
+```reading
+While this bounded context holds a job and an item holds a requirement that serves the job, when the person validates this specification with the item, the specification service shall return no job that violates `w_unserved_job`.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x9: rule `w_unserved_job` (parameter)]
+  while [x2: job, x3: item, x4: requirement]
+    in(x2, x1)
+    serve#4(subject: x4, object: x2)
+    in(x4, x3)
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+    param(e1, item, x3)
+  response
+    not [x8: job]
+      violate(subject: x8, object: x9)
+      return(e2, subject: x7, object: x8)
+```
+
+## r245
+Retires: r153. From: i1777 r245.
+
+```reading
+While an item holds a requirement, when the person validates this specification with the item, the specification service shall return no requirement that violates `v_s3`.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x7: rule `v_s3` (parameter)]
+  while [x1: item, x2: requirement]
+    in(x2, x1)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+    param(e1, item, x1)
+  response
+    not [x6: requirement]
+      violate(subject: x6, object: x7)
+      return(e2, subject: x5, object: x6)
+```
+
+## r246
+Retires: r217. From: i1777 r246.
+
+```reading
+While a feature has a scenario that no requirement has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: feature, x2: scenario]
+    not [x3: requirement]
+      of(x2, x3)
+    of(x2, x1)
+    not [x4: derived requirement]
+      of(x2, x4)
+  if
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
+
+## r247
+Retires: r232. From: i1777 r247.
+
+```reading
+While a capability has a requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: thing `0 violations` (parameter), x9: request "the request the trigger makes" (indexical)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+    not [x3: thing, x4: rule]
+      violate(subject: x3, object: x4)
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    return(e2, subject: x7, object: x8)
+    complete(e3, subject: x7, object: x9)
+```
+
+## r248
+Retires: r234. From: i1777 r248.
+
+```reading
+While a capability has a requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.
+shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical), x10: thing `v_s1` (parameter)]
+  while [x1: capability, x2: requirement, x3: scenario, x4: feature]
+    of(x2, x1)
+    of(x4, x1)
+    of(x3, x4)
+    not [x5: requirement id]
+      refer(subject: x3, to: x5)
+  if
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    fail(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x10)
+```
+
+## r249
+Retires: r235. From: i1777 r249.
+
+```reading
+While a capability has a requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.
+shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical), x10: thing `v_s2` (parameter)]
+  while [x1: capability, x2: requirement, x3: scenario, x4: feature]
+    of(x2, x1)
+    of(x4, x1)
+    of(x3, x4)
+    count at least 2 [x5: requirement id]
+      scope
+        refer(subject: x3, to: x5)
+  if
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    fail(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x10)
+```
+
+## r250
+Retires: r236. From: i1777 r250.
+
+```reading
+While a capability has a requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical), x9: thing `v_s3` (parameter)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+    not [x3: scenario, x4: requirement id]
+      of(x4, x2)
+      refer(subject: x3, to: x4)
+  if
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+    name(e4, subject: x7, object: x9)
+```
+
+## r251
+Retires: r237. From: i1777 r251.
+
+```reading
+While a capability has a requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x7: rule `v_s4` (parameter)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    not [x6: requirement]
+      violate(subject: x6, object: x7)
+      return(e2, subject: x5, object: x6)
+```
+
+## r252
+Retires: r238. From: i1777 r252.
+
+```reading
+While a requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical), x8: thing `v_graph_undeclared` (parameter)]
+  while [x1: requirement, x2: operation]
+    not [x3: graph declaration]
+      of(x3, x2)
+    join#3(subject: x1, object: x2)
+  if
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+    name(e4, subject: x6, object: x2)
+    name(e5, subject: x6, object: x8)
 ```

@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: service drafting
 language: codified-2
-retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118, r157, r65, r148]
+retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118, r157, r65, r148, r71]
 unbuilt: []
 ---
 
@@ -216,9 +216,6 @@ When the person moves a term in an item, the drafting service shall keep the ter
 
 ### [r70] A restatement that leaves out a member line of its element names the member line
 While a model line restates an element and the element holds a member line that the model line does not hold, when the person declares the model line in an item, the drafting service shall keep the model line in the item and name the member line.
-
-### [r71] A requirement group dedicated to a job serves the job in the item
-When the person dedicates a requirement group to a job with an item, the drafting service shall keep the item that holds the requirement group that serves the job.
 
 ### [r73] A plugin pack imported into an item is kept
 When the person imports a pack into an item, the drafting service shall keep the item that imports the pack.

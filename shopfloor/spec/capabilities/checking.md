@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
-retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233]
-unbuilt: []
+retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197]
+unbuilt: [r240, r241, r242, r243, r244, r245, r246, r247, r248, r249, r250, r251, r252]
 ---
 
 # Checking
@@ -268,9 +268,6 @@ While an adapter spec holds a contract that holds a term and the term clashes wi
 ### [r109] An assumed description whose line has no scenario is refused
 While an adapter spec holds an assumed description that holds a requirement id that no scenario refers to, if the person validates the adapter spec, then the specification service shall fail the check and name the requirement id.
 
-### [r110] A capability whose requirement group serves a job is not unserved
-While this bounded context has a job and a requirement group of a capability serves the job, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
-
 ### [r111] An operation requested only by a response's request with no parameter is requested
 While a requirement has a response that uses an operation and no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.
 
@@ -280,14 +277,8 @@ While a lifecycle has a transition and a requirement that forbids an act uses `s
 ### [r113] A domain model object spelled by an imported pack's term reads as the term's kind
 While this bounded context imports a pack and the pack has a term and the term spells an element and no term means the element and another element refers to the term, when the person validates this specification, the specification service shall complete the request.
 
-### [r123] A job served here that the product assigns to another bounded context fails the check
-While a requirement group serves a job and this bounded context has the job and another bounded context holds the job, if the person validates this specification, then the specification service shall fail the check and name the job.
-
 ### [r114] A job of the product that no bounded context holds is named
 While this product holds a job and no bounded context holds the job, when the person validates this specification, the specification service shall name the job and complete the request.
-
-### [r115] A job assigned here that no requirement group serves is named
-While this bounded context holds a job and no requirement group serves the job, when the person validates this specification, the specification service shall name the job and complete the request.
 
 ### [r116] A product actor of a job whose actor here triggers no line of the job's trace is named
 While this bounded context holds a job and an agent plays a product actor of the job and the agent triggers no requirement that the job reaches, when the person validates this specification, the specification service shall name the product actor and complete the request.
@@ -306,9 +297,6 @@ While this bounded context has a job and the job reaches a capability, when the 
 
 ### [r121] A capability that has a port line contributes to the jobs it serves through the port
 While this bounded context has a job and a capability has a port line, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
-
-### [r122] A guarantees capability contributes to the jobs whose lines it constrains
-While this bounded context has a job and a requirement group serves the job and the group of a capability is `guarantees`, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
 
 ### [r124] A product not of the product form is named by the check, which completes
 While this product does not conform to the product form, when the person validates this specification, the specification service shall name this product and complete the request.
@@ -375,12 +363,6 @@ While a frame of a term has a fixed phrase and the frame takes a noun phrase, wh
 
 ### [r151] the check refuses a frame that does not read naming the frame as written
 While a term has a frame that violates `v_t13`, if the person validates this specification, then the specification service shall fail the check and name the frame.
-
-### [r152] A job an item's requirement group serves is not unserved in a check for the item
-While this bounded context holds a job and an item holds a requirement group that serves the job, when the person validates this specification with the item, the specification service shall return no job that violates `w_unserved_job`.
-
-### [r153] A check for an item reports no group of the item without a scenario
-While an item holds a requirement group, when the person validates this specification with the item, the specification service shall return no requirement group that violates `v_s3`.
 
 ### [r154] A check for an item reports no operation the item's requirements govern unannotated
 While an item holds a requirement that governs an operation, when the person validates this specification with the item, the specification service shall return no operation that violates `v_a5`.
@@ -514,9 +496,6 @@ While a driven port holds an operation and a core line that uses `response-reque
 ### [r196] An operation requested only by a response without parameters is requested
 While a requirement uses `response-request` and the requirement uses an operation and the response of the requirement has no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.
 
-### [r197] A requirement group whose graph line names an operation with no graph declaration fails the check
-While a requirement group joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement group and the operation.
-
 ### [r199] Two graph declarations of one operation fail the check
 While this specification holds two graph declarations for an operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
 
@@ -570,9 +549,6 @@ While a use case removes an element and an aggregate holds the element and the e
 
 ### [r216] A scenario of a derived requirement passes the check
 While a feature has a scenario and a derived requirement has the scenario, when the person validates this specification, the specification service shall complete the request.
-
-### [r217] A scenario of neither a requirement group nor a derived requirement fails the check
-While a feature has a scenario that no requirement group has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
 
 ### [r218] A context request asked of this bounded context on its thread cites its thread as its origin
 While a context request addresses this bounded context and the context request does not originate from this bounded context and the context request has a thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.
@@ -670,26 +646,47 @@ the domain model `spec/modules/specification.md` holds:
     relations: holds → conversation (many)
 ```
 
-### [r232] A capability whose requirements no group has passes the check
-While a capability has a requirement and no requirement group has the requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.
-
-### [r234] A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
-While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.
-
-### [r235] A scenario of a capability written without groups that is generated from more than one requirement fails the check, naming the scenario and v_s2
-While a capability has a requirement and no requirement group has the requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.
-
-### [r236] A requirement no group has with no scenario fails the check, naming the requirement and v_s3
-While a capability has a requirement and no requirement group has the requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.
-
-### [r237] A requirement no group has is not held against v_s4
-While a capability has a requirement and no requirement group has the requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.
-
-### [r238] A requirement no group has that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
-While a capability has a requirement and no requirement group has the requirement and the requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
-
 ### [r239] the check refuses a capability still in requirement groups, naming `migrate upgrade`
 If the person validates this specification with a capability that has a requirement group, then the specification service shall refuse the request and name the capability.
+
+### [r240] A capability whose requirement serves a job is not unserved
+While this bounded context has a job and a requirement of a capability serves the job, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
+
+### [r241] A job a requirement here serves that the product assigns to another bounded context fails the check
+While a requirement serves a job and this bounded context has the job and another bounded context holds the job, if the person validates this specification, then the specification service shall fail the check and name the job.
+
+### [r242] A job assigned here that no requirement serves is named
+While this bounded context holds a job and no requirement serves the job, when the person validates this specification, the specification service shall name the job and complete the request.
+
+### [r243] A guarantees capability contributes to the jobs a requirement serves
+While this bounded context has a job and a requirement serves the job and the group of a capability is `guarantees`, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.
+
+### [r244] A job an item's requirement serves is not unserved in a check for the item
+While this bounded context holds a job and an item holds a requirement that serves the job, when the person validates this specification with the item, the specification service shall return no job that violates `w_unserved_job`.
+
+### [r245] A check for an item reports no requirement of the item without a scenario
+While an item holds a requirement, when the person validates this specification with the item, the specification service shall return no requirement that violates `v_s3`.
+
+### [r246] A scenario of neither a requirement nor a derived requirement fails the check
+While a feature has a scenario that no requirement has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
+
+### [r247] A capability of requirements that break no rule passes the check
+While a capability has a requirement and nothing violates a rule, when the person validates this specification, the specification service shall return `0 violations` and complete the request.
+
+### [r248] A scenario that names no requirement fails the check, naming the scenario and v_s1
+While a capability has a requirement and a scenario of the feature of the capability refers to no requirement id, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s1`.
+
+### [r249] A scenario generated from more than one requirement fails the check, naming the scenario and v_s2
+While a capability has a requirement and a scenario of the feature of the capability refers to at least two requirement ids, if the person validates this specification, then the specification service shall fail the check and name the scenario and `v_s2`.
+
+### [r250] A requirement with no scenario fails the check, naming the requirement and v_s3
+While a capability has a requirement and no scenario refers to the requirement id of the requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and `v_s3`.
+
+### [r251] A requirement is not held against v_s4
+While a capability has a requirement, when the person validates this specification, the specification service shall return no requirement that violates `v_s4`.
+
+### [r252] A requirement that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
+While a requirement joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement, the operation and `v_graph_undeclared`.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

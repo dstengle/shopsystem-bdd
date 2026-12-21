@@ -67,6 +67,7 @@ object requirement kind of text
   relations: serves → job (many)
   relations: joins → operation (one, optional)
   relations: has → given block (one, optional)
+  relations: has → scenario (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -406,7 +407,7 @@ service records
   operation file observation(observation, summary)  outcomes: done → the observation
 
 service scenarios
-  operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature | refused: capability mixing requirement forms
+  operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature
   operation audit(feature)  outcomes: passed | failed → each step with no handler | refused: bounded context with no step vocabulary
 
 object adapter contract kind of file
