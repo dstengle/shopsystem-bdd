@@ -13,7 +13,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 O = next(m for m in list(sys.modules.values()) if (getattr(m, "__file__", None) or "").endswith(
     "/checking_handlers_obtain.py"))     # loaded before this module: the glob is sorted
-GROUPS = {"g138"}
+GROUPS = {"r138"}
 
 
 def mine(step):

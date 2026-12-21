@@ -24,7 +24,7 @@ def _contract(step, tag):
     """The adapter contract holds the item's table once (g10, g13), or the table of `notes.pin` written from the model
     (g77)."""
     text = "\n".join(kept(step, M.CONTRACT))
-    if tag == "g77":
+    if tag == "r77":
         assert text.count('[operations."notes.pin"]') == 1, text
         assert 'command = "notes pin"' in text and '[operations."notes.pin".parameters]' in text, text
     else:
@@ -55,21 +55,21 @@ def _untabled(step, tag):
 def _restated(step, tag):
     """notes' model holds the item's line once in place of the element it restates."""
     lines = kept(step, M.MODEL)
-    if tag == "g14":
+    if tag == "r14":
         assert [x for x in lines if x.startswith("  operation archive(")] == [M.ARCHIVED[1]], lines
-    elif tag == "g15":
+    elif tag == "r15":
         at = lines.index(M.HEADER)
         end = next((i for i in range(at + 1, len(lines)) if not lines[i].startswith(" ")), len(lines))
         assert lines.count(M.HEADER) == 1 and tuple(lines[at:end]) == M.NOTE and M.NOTE_OLD not in lines, lines
     else:
         old, new = M.LONE[tag]
-        head = old.partition(":")[0] if tag == "g16" else "actor the person"
+        head = old.partition(":")[0] if tag == "r16" else "actor the person"
         assert [x for x in lines if x.startswith(head)] == [new] and old not in lines, lines
 
 
 def _moved(step, tag):
     """The module holds what the item moves there, and the module it moved from does not."""
-    if tag == "g53":
+    if tag == "r53":
         target, source = kept(step, M.LABELS), kept(step, M.MODEL)
         assert target.count("object tag") == 1 and "  relations: of → note (one)" in target, target
         assert "object tag" not in source and "imports: [labels]" in source, source
@@ -87,7 +87,7 @@ def _retired(step, tag):
 def _no_operation(step, tag):
     """The domain model holds no line of the operation the item retires (g74), and notes' service its other
     operations; else the restating line in place of the element (`_restated`)."""
-    if tag != "g74":
+    if tag != "r74":
         return _restated(step, tag)
     lines = kept(step, M.MODEL)
     assert not [x for x in lines if x.strip().startswith("operation pin(") or x == "    outcomes: done"], lines
@@ -112,7 +112,7 @@ def _aggregate(step, tag):
 
 def _module(step, tag):
     """The module kept: holding what the item moves (g53-g55), or without what it retires (g56-g58, g72)."""
-    (_moved if tag in ("g53", "g54", "g55") else _retired)(step, tag)
+    (_moved if tag in ("r53", "r54", "r55") else _retired)(step, tag)
 
 
 # Each Then of these groups by its polarity, its verb (`keep` of any of applying_handlers' KEEPS) and the kinds of its

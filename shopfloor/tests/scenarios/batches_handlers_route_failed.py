@@ -13,7 +13,7 @@ import batch_plan
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-LINES = {"g356": "batches#r356", "g357": "batches#r357", "g358": "batches#r358"}
+LINES = {"r356": "batches#r356", "r357": "batches#r357", "r358": "batches#r358"}
 NODES = {"build": "implementers.build", "repair": "implementers.repair", "correct": "implementers.correct"}
 REASON = "the agent's own reason it failed the request"
 

@@ -22,7 +22,7 @@ W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 BASE = plugin_home.GRAMMAR / "packs" / "base.md"
-GROUPS = {"g104", "g105"}
+GROUPS = {"r104", "r105"}
 OWN = "binder"
 RELATION = "  relations: carries → tag (many)\n"
 

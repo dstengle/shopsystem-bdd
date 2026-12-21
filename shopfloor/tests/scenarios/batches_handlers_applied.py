@@ -20,7 +20,7 @@ import batch_git
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g493", "g195", "g196", "g197", "g202", "g494", "g499"}     # g493, g494 retire g480, g481 (i1687); g499 (i1691)
+GROUPS = {"r493", "r195", "r196", "r197", "r202", "r494", "r499"}     # g493, g494 retire g480, g481 (i1687); g499 (i1691)
 BROKEN = {"v_zz": "When the person runs `work check`, `work` shall print `v_zz`.",     # batches_handlers_broken's
           "v_zy": "When the person runs `work abandon`, `work` shall print `v_zy`."}     # each a trigger of its own
 CODES = tuple(BROKEN)               # rule codes the rule catalogue has no entry of
@@ -109,7 +109,7 @@ def _lines(step):
     rule catalogue written when one cites a rule code."""
     R = sys.modules["shop_readiness_world"]
     lines = [line for _, line in world(step)["lines"].values() if line is not None]
-    if not lines and "g195" in _tags(step):     # validated with a line its workspace finds broken
+    if not lines and "r195" in _tags(step):     # validated with a line its workspace finds broken
         lines = [CODES[0]]
     if not lines:
         return

@@ -17,7 +17,7 @@ from plumbing import layout
 
 T, F, B = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four", "shop_backlog_world"))
 four, parts = F.four, F.parts
-GROUPS = {"g313", "g314"}
+GROUPS = {"r313", "r314"}
 SHARED = "src/shared.txt"
 OTHER = "i94"       # the item of the second task, whose kept change the first's conflicts with
 

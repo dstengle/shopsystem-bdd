@@ -19,7 +19,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g169", "g70"}
+GROUPS = {"r169", "r70"}
 MISSING = "notebook#r99"
 SAYS = {"driven port": "stock", "operation": "stock.reserve", "requirement": "stock-port#r1", "requirement id": MISSING}
 

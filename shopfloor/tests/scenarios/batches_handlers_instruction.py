@@ -16,7 +16,7 @@ import tools_grammar
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 G = next(m for m in list(sys.modules.values())
          if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_graph_run.py"))
-OPENED, RUN = {"g467", "g468"}, {"g476", "g477"}
+OPENED, RUN = {"r467", "r468"}, {"r476", "r477"}
 BATCH, SAID = "batch-1", "driving instruction: "
 DRIVER = {"`graph runner`": "graph-runner"}
 KILLING = """#!%s

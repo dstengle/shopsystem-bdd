@@ -12,7 +12,7 @@ from plumbing import layout, plugin_home
 
 F = sys.modules["shop_world_four"]
 four, parts = F.four, F.parts
-GROUPS = {"g240"}
+GROUPS = {"r240"}
 RULES = {"layout": "tools check", "size": "tools size"}      # each code rule's check, as a review brief runs it
 SETTINGS = '[batch]\ntests = "python3 -c pass"\n'
 

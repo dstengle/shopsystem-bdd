@@ -14,7 +14,7 @@ from plumbing import plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
-GROUPS = {"g84", "g85", "g86"}
+GROUPS = {"r84", "r85", "r86"}
 REL = ".shop/delivery.toml"
 BEFORE = "# How this repository's batches are delivered.\nbatch_size = 4\n\n[batch]\npush = \"\"\n"
 GOOD = {"setting": "review.size", "setting value": "500"}

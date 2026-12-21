@@ -25,7 +25,7 @@ UNENDED = READS + " Then it is kept by the tester."
 SLOT = "<gadget>"
 UNSLOTTED = "Frame: <actor> adds %s." % SLOT
 # of each group, the frame its entry is given and what a v_t13 row of the check names
-WORLDS = {"g158": (UNENDED, FRAME), "g159": (UNSLOTTED, SLOT)}
+WORLDS = {"r158": (UNENDED, FRAME), "r159": (UNSLOTTED, SLOT)}
 
 
 def group(step):

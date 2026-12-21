@@ -21,7 +21,7 @@ def _module(stem):
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "checking" and "g168" in found.tags)
+    return (found is not None and Path(found.feature.filename).stem == "checking" and "r168" in found.tags)
 
 
 def given(step):

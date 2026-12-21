@@ -24,7 +24,7 @@ GROUP = ("\n\n### [g10] A note filed while a folder is untitled is archived\n- [
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "checking" and "g113" in found.tags
+    return found is not None and Path(found.feature.filename).stem == "checking" and "r113" in found.tags
 
 
 def given(step):

@@ -17,7 +17,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g341", "g343"}
+GROUPS = {"r341", "r343"}
 EARLIER = "i92"              # the earlier item, as batches_handlers_settle's and _conflict's
 PATH = "src/shared.txt"      # batches_handlers_branches' shared file
 

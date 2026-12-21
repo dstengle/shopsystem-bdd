@@ -35,9 +35,9 @@ tier: judgement
 A note is kept in a file.
 """
 # of each group, the file f1, the frontmatter line of it that is changed and what takes its place
-WORLDS = {"g177": (VOCABULARY, "kind: vocabulary\n", "kind: module\n"),
-          "g178": (MODULE, "id: module/", "id: model/"),
-          "g179": (DECISION, "status: accepted\n", "")}
+WORLDS = {"r177": (VOCABULARY, "kind: vocabulary\n", "kind: module\n"),
+          "r178": (MODULE, "id: module/", "id: model/"),
+          "r179": (DECISION, "status: accepted\n", "")}
 
 
 def group(step):

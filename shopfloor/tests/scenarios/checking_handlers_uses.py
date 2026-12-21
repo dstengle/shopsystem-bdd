@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g135", "g136"}
+GROUPS = {"r135", "r136"}
 NAME = "stock-inventory"
 PARENT = "bounded-context/example.org/fixture/domain-model"
 PROVIDER = "bounded-context/example.org/fixture/inventory"

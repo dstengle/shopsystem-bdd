@@ -13,7 +13,7 @@ from plumbing import plugin_home
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g295", "g296", "g385"}
+GROUPS = {"r295", "r296", "r385"}
 
 
 def mine(step):
@@ -93,7 +93,7 @@ def given_chore_passes(step):
 
 def _own_items(step):
     """Before the batch is made: each task that has a changelog entry, past the first, given an item of its own."""
-    if not mine(step) or "g295" not in _tags(step):
+    if not mine(step) or "r295" not in _tags(step):
         return
     tasks = step.context["given"]["task"]
     batch = next(iter(step.context["given"]["batch"]))

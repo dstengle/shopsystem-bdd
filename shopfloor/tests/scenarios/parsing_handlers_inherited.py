@@ -13,7 +13,7 @@ import sys
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUP = "g58"
+GROUP = "r58"
 STATE = "inherited"
 TEMPLATES = ("GivenK", "GivenK_A", "GivenDoes", "GivenDoesNot", "GivenCode")
 INDEX = ("---\nid: bounded-context/example.org/fixture/inherited\nkind: bounded-context\ntitle: Inherited\n"

@@ -14,7 +14,7 @@ import spec_modules
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g35", "g36"}
+GROUPS = {"r35", "r36"}
 TEMPLATES = ("GivenK", "GivenK_A", "GivenDoes", "GivenDoesNot", "GivenCode", "GivenCodeText")
 ENTRY = re.compile(r"^\s*- \*\*(?P<verb>[a-z ]+)\*\* \(verb, \w+\) → operation (?P<service>[\w ]+)\.(?P<op>\w+)\..*"
                    r"Frame: <\w+> \S+ <(?P<object>[\w ]+)>")

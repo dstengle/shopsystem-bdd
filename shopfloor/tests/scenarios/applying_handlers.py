@@ -17,7 +17,7 @@ FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain
 ID = "r5"                       # readiness_world's `block` gives the item's line this id in work-queue
 CAP = "spec/capabilities/work-queue.md"
 FEATURE = "features/work-queue.feature"
-OWN = {"g37"}
+OWN = {"r37"}
 KEEPS = ("keep", "write", "commit", "make")
 
 

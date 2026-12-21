@@ -15,7 +15,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g315"}
+GROUPS = {"r315"}
 GATE = "SHOPSYSTEM_SIDE_BY_SIDE_GATE"
 HELD = ("\n\nimport os as _os, pathlib as _pathlib, sys as _sys, time as _time\n"
         "if _os.environ.get(%r) and '--collect-only' not in _sys.argv:\n"

@@ -18,7 +18,7 @@ from vocab import handler
 
 W = sys.modules["shop_work_queue_world"]
 STAND_IN = Path(__file__).resolve().parent / "stand_in_registry.py"
-GROUPS = {"g126", "g127", "g131", "g137"}
+GROUPS = {"r126", "r127", "r131", "r137"}
 VERSION = "1.2.0"
 KINDS = ("contract", "version", "downstream context", "bounded context", "provider", "adapter spec")
 

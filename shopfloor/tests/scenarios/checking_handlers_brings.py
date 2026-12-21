@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g164", "g165", "g176", "g167"}
+GROUPS = {"r164", "r165", "r176", "r167"}
 PAST = "notebook#r20"
 KEPT = ("#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person archives the "
         "note, the notes service shall keep the note.\n")
@@ -46,18 +46,18 @@ def given(step):
 def _world(step, tag):
     """The group's world over the repository (the module's doc)."""
     item = _module("checking_handlers_item")
-    text = {"g164": "### notebook\n\n" + KEPT, "g165": _module("readiness_handlers_outcome").BLOCK,
-            "g176": _module("readiness_handlers_lifecycle").BLOCK}.get(tag)
+    text = {"r164": "### notebook\n\n" + KEPT, "r165": _module("readiness_handlers_outcome").BLOCK,
+            "r176": _module("readiness_handlers_lifecycle").BLOCK}.get(tag)
     head = item.ITEM.partition("serves:")[0].rsplit("### notebook", 1)[0]
     item.build(step.repo, head + text + "\n" if text else item.ITEM)
     spec = step.repo / "spec"
-    if tag == "g176":
+    if tag == "r176":
         life = _module("readiness_handlers_lifecycle")
         notes = spec / "modules" / "notes.md"
         notes.write_text(notes.read_text().replace("imports: []", "imports: [desk]", 1))
         for rel, body in life.DESK.items():
             (spec / rel).write_text(body)
-    if tag == "g167":
+    if tag == "r167":
         notebook = spec / "capabilities" / "notebook.md"
         notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + LINE)
 
@@ -105,7 +105,7 @@ def names(step):
         return False
     done, rows = _done(step), _module("checking_handlers_item").rows
     kind = sys.modules["shop_world_four"].parts(step)[-1][0]
-    if tag == "g165":
+    if tag == "r165":
         outcome = _module("readiness_handlers_outcome").OUTCOME
         assert any(outcome in row for row in rows(done.stdout, "v_pb2")), done.stdout + done.stderr
     elif kind == "core line":
@@ -117,7 +117,7 @@ def names(step):
 def not_returned(step):
     """`the specification service does not return the requirement r1` (r167): `spec check` names notebook#r20, and
     `spec check --item b1` names it in no row."""
-    if group(step) != "g167" or "result" not in step.context:
+    if group(step) != "r167" or "result" not in step.context:
         return False
     without, done = step.context["without item"], _done(step)
     assert PAST in without.stdout, without.stdout + without.stderr

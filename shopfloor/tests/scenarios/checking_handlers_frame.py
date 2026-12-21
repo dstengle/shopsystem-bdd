@@ -17,7 +17,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "docs-checklists"
-GROUPS = {"g150", "g151", "g156"}
+GROUPS = {"r150", "r151", "r156"}
 VOCABULARY = Path("spec") / "vocabulary" / "checklists.md"
 READS = "Frame: <actor> lists <checklist>."
 UNREAD = "<actor> lists <note> <checklist>."

@@ -11,7 +11,7 @@ from pathlib import Path
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-LINES = {"g330": "batches#r330", "g331": "batches#r331", "g332": "batches#r332"}
+LINES = {"r330": "batches#r330", "r331": "batches#r331", "r332": "batches#r332"}
 NODES = {"build": "implementers.build", "repair": "implementers.repair", "correct": "implementers.correct"}
 QUESTION = "Which of the two step forms does the line mean, %s?"
 

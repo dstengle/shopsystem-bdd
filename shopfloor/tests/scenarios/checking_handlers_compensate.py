@@ -13,7 +13,7 @@ from pathlib import Path
 from vocab import handler
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g142"}
+GROUPS = {"r142"}
 OTHER = "adapters/stock-archive"
 
 

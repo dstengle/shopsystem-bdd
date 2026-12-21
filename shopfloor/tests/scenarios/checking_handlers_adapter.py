@@ -20,7 +20,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g84", "g85", "g86", "g87", "g92", "g93", "g182"}
+GROUPS = {"r84", "r85", "r86", "r87", "r92", "r93", "r182"}
 PARENT = "bounded-context/example.org/fixture/domain-model"
 OTHER = "bounded-context/example.org/fixture/other"
 NAME = "stock-inventory"

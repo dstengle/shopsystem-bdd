@@ -12,7 +12,7 @@ from plumbing import layout
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUPS = ("g76",)
+GROUPS = ("r76",)
 NAME = "shelves"
 ITEM = "### %s\n\nretired: [r1]" % NAME
 CAPABILITY = ("---\nid: capability/example.org/fixture/shelves\nkind: capability\ntitle: Shelves\nnarrator: the person\n"

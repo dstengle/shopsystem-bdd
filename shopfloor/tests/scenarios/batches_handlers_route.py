@@ -13,7 +13,7 @@ from pathlib import Path
 import batch_plan
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g318", "g338", "g333", "g349", "g355"}
+GROUPS = {"r318", "r338", "r333", "r349", "r355"}
 AGENTS = ("implementers.build", "implementers.repair", "implementers.correct", "reviews.review")
 REASONS = ("tests failing", "no branch", "no reply reason")      # a refusal reason the node run replies
 BOUND = ("replied reason", "operation outcome")     # a Then's thing first bound to what the refusal names

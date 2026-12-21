@@ -18,14 +18,14 @@ import batch_refusals
 from plumbing import layout
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-LINES = {"g362": "batches#r362", "g363": "batches#r363", "g364": "batches#r364", "g365": "batches#r365",
-         "g366": "batches#r366", "g361": "batches#r361", "g432": "batches#r432",
-         "g441": "batches#r441", "g445": "batches#r445", "g465": "batches#r465", "g504": "batches#r504",
-         "g522": "batches#r522"}
-BROKEN = {"g361", "g465"}     # the groups whose finish `work batch done` itself refuses (g465: batches_handlers_reads' test)
-NAMED = {"g432": "changelog entry:batch-1-t1.md",       # a refusal's name of the file, else `file:`
-         "g504": "rule:v_aggregate_undeclared",         # of a specification violating a rule, the rule: no file
-         "g522": "failure:KeyError: 'shop_world_absent'"}     # of an audit check breaking, its traceback: no file
+LINES = {"r362": "batches#r362", "r363": "batches#r363", "r364": "batches#r364", "r365": "batches#r365",
+         "r366": "batches#r366", "r361": "batches#r361", "r432": "batches#r432",
+         "r441": "batches#r441", "r445": "batches#r445", "r465": "batches#r465", "r504": "batches#r504",
+         "r522": "batches#r522"}
+BROKEN = {"r361", "r465"}     # the groups whose finish `work batch done` itself refuses (g465: batches_handlers_reads' test)
+NAMED = {"r432": "changelog entry:batch-1-t1.md",       # a refusal's name of the file, else `file:`
+         "r504": "rule:v_aggregate_undeclared",         # of a specification violating a rule, the rule: no file
+         "r522": "failure:KeyError: 'shop_world_absent'"}     # of an audit check breaking, its traceback: no file
 FILE = "file:src/a.py"
 
 

@@ -9,7 +9,7 @@ from plumbing import layout
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 parts = F.parts
-GROUPS = {"g442"}
+GROUPS = {"r442"}
 CHECKS = {"lint check": ("tools check", "Lint command"), "audit check": ("vocab --check", "Audit command")}
 
 

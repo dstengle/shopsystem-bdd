@@ -13,7 +13,7 @@ from scenarios import module_forms, requested
 local = M.local
 ADAPTER = "adapters/depot/"
 INDEX, CAPABILITY = ADAPTER + "spec/index.md", ADAPTER + "spec/capabilities/stock.md"
-GROUPS = {"g58", "g59", "g60"}
+GROUPS = {"r58", "r59", "r60"}
 OLD, NEW, NAME = ADAPTER + "spec/model", ADAPTER + "spec/modules", "stock.md"
 KINDS = ("adapter spec", "capability", "model file", "old modules folder")
 

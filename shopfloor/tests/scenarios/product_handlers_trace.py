@@ -42,7 +42,7 @@ def _module(name):
 P = _module("product_handlers.py")
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g167", "g27", "g28", "g29", "g30", "g35", "g36", "g58", "g68", "g91"}
+GROUPS = {"r167", "r27", "r28", "r29", "r30", "r35", "r36", "r58", "r68", "r91"}
 PARENT = "bounded-context/example.org/fixture/domain-model"
 ADAPTER = "%s/adapter/stock-ledger" % PARENT
 TERMS = ("serve", "has", "use", "govern", "realise", "need", "hold")

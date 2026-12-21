@@ -104,7 +104,7 @@ NOTEBOOK = """### [g1] A note archived is retired
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "g48" in found.tags
+    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "r48" in found.tags
             and M.migration(step))
 
 

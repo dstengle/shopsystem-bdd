@@ -14,8 +14,8 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g218": ("v17", "upstream"), "g219": ("v3", "asker"),
-          "g220": ("v17", "upstream"), "g221": ("v17", "upstream")}     # its rule, and which side is this context
+GROUPS = {"r218": ("v17", "upstream"), "r219": ("v3", "asker"),
+          "r220": ("v17", "upstream"), "r221": ("v17", "upstream")}     # its rule, and which side is this context
 STATE = "taken_in"
 # r220 (i1662): a request this context raised as part of a job-thread, with no origin and raised for no request
 THREADED = ("---\nid: request/missingmass.io/shopsystem/shopsystem-bdd/q1\nkind: request\nasker: internal\n"

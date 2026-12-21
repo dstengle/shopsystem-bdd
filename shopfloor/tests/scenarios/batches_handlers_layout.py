@@ -15,7 +15,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g278", "g239"}
+GROUPS = {"r278", "r239"}
 
 
 def mine(step):

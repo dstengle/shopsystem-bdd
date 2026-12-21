@@ -23,7 +23,7 @@ import backlog_lines
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g203", "g204", "g379"}
+GROUPS = {"r203", "r204", "r379"}
 FEATURE = "features/work-queue.feature"
 # Passing lines of the other items g203 names, no two sharing a condition and a trigger (v15n), nor one with i1's
 # broken line or the world's own item's (batches_handlers_applied's BROKEN and PASS).
@@ -114,7 +114,7 @@ def then_reopens(step):
 
 def _blocker_in_batch(step):
     """Before the batch is made (g204): each item a dependency is on, of an item of the batch, `in-batch` too."""
-    if not mine(step) or "g204" not in _tags(step):
+    if not mine(step) or "r204" not in _tags(step):
         return
     for dep in step.context.get("deps", {}).values():
         if dep.get("on") and B.status_of(step, B.ident(dep["on"])) != "in-batch":
@@ -132,7 +132,7 @@ def _tags(step):
 def then_has_own(step):
     """`the workspace w1 has the specification s1` (g204): the dependent's task branch still holds each of its own
     lines; then batches_handlers_amend's handler reads the amended item's lines there (the chain goes on)."""
-    if not mine(step) or "g204" not in _tags(step):
+    if not mine(step) or "r204" not in _tags(step):
         return False
     (k1, n1), (k2, _) = parts(step)
     if (k1, k2) != ("worktree", "specification"):

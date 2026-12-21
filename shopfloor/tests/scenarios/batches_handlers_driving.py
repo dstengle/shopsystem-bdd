@@ -16,7 +16,7 @@ import batch_driving
 import batch_plan
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
-GROUPS = {"g413", "g414", "g415", "g416", "g417"}
+GROUPS = {"r413", "r414", "r415", "r416", "r417"}
 BATCH, FIRST, SECOND = "batch-1", "session-one", "session-two"
 KEEPING = ("keep", "write", "commit", "post")      # the adapter's terms of keep
 

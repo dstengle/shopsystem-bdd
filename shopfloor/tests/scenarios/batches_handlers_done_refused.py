@@ -13,7 +13,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g291", "g292"}
+GROUPS = {"r291", "r292"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 LOOSE = "loose.txt"
 requested = sys.modules["vocab"].vocab4.requested

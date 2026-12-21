@@ -13,7 +13,7 @@ from plumbing import layout
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
 W = sys.modules["shop_work_queue_world"]
-BROKEN = {"g521"}
+BROKEN = {"r521"}
 CHECK = "shop features vocab --check"
 ABSENT = "shop_world_absent"
 HANDLERS = '"""A handler file that fails to import."""\nimport sys\n\nW = sys.modules["%s"]\n' % ABSENT

@@ -12,7 +12,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g312", "g402", "g403", "g412"}
+GROUPS = {"r312", "r402", "r403", "r412"}
 
 
 def _scenario(step):

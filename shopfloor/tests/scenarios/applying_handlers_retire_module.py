@@ -17,7 +17,7 @@ from plumbing import shop_files
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUPS = ("g61", "g62", "g63", "g64")
+GROUPS = ("r61", "r62", "r63", "r64")
 MODULE = "shelving"
 CAPS = {"c1": "shelves", "c2": "racks"}
 NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
@@ -34,7 +34,7 @@ CAPABILITY = ("---\nid: capability/example.org/fixture/%s\ntitle: %s\nnarrator: 
 
 def _caps(step):
     """{name: file stem} of the capabilities of the scenario's world: c1 the module's stem in g64."""
-    return dict(CAPS, c1=MODULE) if A.group(step, GROUPS) == "g64" else CAPS
+    return dict(CAPS, c1=MODULE) if A.group(step, GROUPS) == "r64" else CAPS
 
 
 def mine(step):

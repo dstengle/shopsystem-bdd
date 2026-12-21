@@ -23,15 +23,15 @@ FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 
 # group: (refusal declared, notebook#r10 asks, notebook#r11 handles done, the port line's response or None, relied on by)
 WORLDS = {
-    "g95": (False, False, True, "complete", None),
-    "g96": (False, True, False, None, None),
-    "g97": (False, True, True, "complete", "notebook#r2"),
-    "g98": (False, True, True, "complete", None),
-    "g99": (True, True, True, "not refuse", None),
+    "r95": (False, False, True, "complete", None),
+    "r96": (False, True, False, None, None),
+    "r97": (False, True, True, "complete", "notebook#r2"),
+    "r98": (False, True, True, "complete", None),
+    "r99": (True, True, True, "not refuse", None),
 }
 SAYS = {"operation": "stock.reserve", "driven port": "stock", "port line": "stock-port#r1",
         "core line": "notebook#r10", "requirement id": "notebook#r2"}
-OUTCOMES = {"g96": "stock.reserve done", "g99": "stock.reserve refused: no stock"}
+OUTCOMES = {"r96": "stock.reserve done", "r99": "stock.reserve refused: no stock"}
 
 MODEL = """---
 id: module/example.org/fixture/stock

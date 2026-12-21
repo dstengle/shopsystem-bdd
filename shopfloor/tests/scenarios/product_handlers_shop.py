@@ -13,7 +13,7 @@ import tomllib
 from plumbing import layout, shop_layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g115", "g116"}
+GROUPS = {"r115", "r116"}
 KINDS = ("project folder", "shop file", "shop folder", "product file")
 
 

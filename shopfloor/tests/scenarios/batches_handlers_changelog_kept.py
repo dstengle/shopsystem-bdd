@@ -15,7 +15,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 C = next(m for m in list(sys.modules.values())       # loaded before this module (vocab's sorted glob)
           if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_changelog.py"))
-GROUPS = {"g385"}
+GROUPS = {"r385"}
 
 
 def mine(step):

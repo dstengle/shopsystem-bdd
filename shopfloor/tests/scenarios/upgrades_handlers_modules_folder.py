@@ -20,7 +20,7 @@ KINDS = ("model file", "old modules folder", "tracked file", "index file")
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "upgrades" and {"g56", "g57"} & set(found.tags)
+    return (found is not None and Path(found.feature.filename).stem == "upgrades" and {"r56", "r57"} & set(found.tags)
             and M.migration(step))
 
 

@@ -21,7 +21,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g171", "g172", "g173", "g174", "g175"}
+GROUPS = {"r171", "r172", "r173", "r174", "r175"}
 SAYS = {"word": "high", "homonym": "high", "element": "object note", "requirement": "shelving#r1"}
 BORROWED = "- **jotting** (noun) → object note. A note as a binder holds it. Plural: jottings.\n"
 MODULES_OF = {"m1": "binder", "m2": "notes"}
@@ -109,7 +109,7 @@ def _scenario(step):
 
 def borrowing(step):
     """r174's group: binder's layer holds a word for notes' element."""
-    return "g174" in set(_scenario(step).tags)
+    return "r174" in set(_scenario(step).tags)
 
 
 def world(step):

@@ -40,7 +40,7 @@ def group(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     if found is None or Path(found.feature.filename).stem != "upgrades" or not M.migration(step):
         return None
-    return next((g for g in ("g53", "g54", "g63") if g in found.tags), None)
+    return next((g for g in ("r53", "r54", "r63") if g in found.tags), None)
 
 
 def thing(np):
@@ -51,7 +51,7 @@ def thing(np):
 
 def given_file(step):
     """`a design-decision d2`: a file of the given block, or one of MORE written beside it."""
-    if group(step) != "g53" or step.kind not in KINDS:
+    if group(step) != "r53" or step.kind not in KINDS:
         return False
     rel = FILES[step.kind, int(re.search(r"\d+$", step.names[0]).group())]
     if rel in MORE:
@@ -66,9 +66,9 @@ for _kind in (None, *sorted(KINDS)):     # a kind's own first: migration-tools h
 def given_form(step):
     """`the capability c2 does not conform to the kind form`: what its file, as given, already does."""
     which = group(step)
-    if which not in ("g53", "g63") or step.term not in ("conform", "conforms") or thing(step.subject) is None:
+    if which not in ("r53", "r63") or step.term not in ("conform", "conforms") or thing(step.subject) is None:
         return False
-    rel = FILES[thing(step.subject)] if which == "g53" else RELOCATED[thing(step.subject)[0]]
+    rel = FILES[thing(step.subject)] if which == "r53" else RELOCATED[thing(step.subject)[0]]
     assert module_forms.kind(M.held(step)[rel], rel), M.held(step)[rel]
     return None
 
@@ -105,19 +105,19 @@ def then(step):
     what = thing(step.subject if conforms else step.nps[0] if step.nps else "") if which else None
     if what is None:
         return False
-    rel = FILES[what] if which == "g53" else (FOUNDED if which == "g54" else RELOCATED)[what[0]]
-    files = staged(step) if which == "g63" else committed(step)
+    rel = FILES[what] if which == "r53" else (FOUNDED if which == "r54" else RELOCATED)[what[0]]
+    files = staged(step) if which == "r63" else committed(step)
     if conforms:
         in_form(step, rel)
-    elif which == "g53" and what == KEPT:
+    elif which == "r53" and what == KEPT:
         assert step.term in requested.KEEPS, step.term
         assert rel not in files and M.read(step, rel) == M.held(step)[rel], (rel, files)
-    elif which == "g53":     # one changed, under whichever of VERBS requested tries: the kept check is not theirs
+    elif which == "r53":     # one changed, under whichever of VERBS requested tries: the kept check is not theirs
         assert step.term in requested.VERBS["change"], step.term
         assert rel in files, (rel, files)
         given, text = M.held(step)[rel], in_form(step, rel)
         assert re.sub(r"(?m)^kind: .*\n", "", text, count=1) == given, text
-    elif which in ("g54", "g63") and step.term in requested.KEEPS:
+    elif which in ("r54", "r63") and step.term in requested.KEEPS:
         assert rel in files, (rel, files)
     else:
         raise AssertionError("upgrades_handlers_kind takes no Then %s: %s" % (step.term, step.text))

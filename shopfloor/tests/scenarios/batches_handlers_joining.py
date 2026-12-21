@@ -13,7 +13,7 @@ from plumbing import layout
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g375"}
+GROUPS = {"r375"}
 CAPABILITY = "work-queue"
 
 

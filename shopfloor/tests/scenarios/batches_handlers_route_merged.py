@@ -13,7 +13,7 @@ from pathlib import Path
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 parts = F.parts
-GROUPS = {"g351", "g359", "g360"}
+GROUPS = {"r351", "r359", "r360"}
 
 
 def mine(step):

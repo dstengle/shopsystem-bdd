@@ -12,7 +12,7 @@ import batch_git
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g461"}
+GROUPS = {"r461"}
 OTHERS = ("i94", "i95")        # the batch's other in-batch items, one for each kept change after the first
 
 

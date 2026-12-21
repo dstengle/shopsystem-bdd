@@ -10,7 +10,7 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUP = "g192"
+GROUP = "r192"
 STATE = "phrase_check"
 INDEX = ("---\nid: bounded-context/example.org/fixture/phrases\nkind: bounded-context\ntitle: Phrases\n"
          "language: codified-2\nimports: []\n---\n\n# Phrases\n\nA context whose model holds one relation.\n")

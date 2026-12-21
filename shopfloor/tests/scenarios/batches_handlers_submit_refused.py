@@ -14,8 +14,8 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-KEPT = {"g511"}
-IN_A_ROW = {"g339", "g341", "g342", "g343", "g351", "g359", "g360", "g373", "g460", "g461"}
+KEPT = {"r511"}
+IN_A_ROW = {"r339", "r341", "r342", "r343", "r351", "r359", "r360", "r373", "r460", "r461"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 requested = sys.modules["vocab"].vocab4.requested
 

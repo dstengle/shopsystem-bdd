@@ -22,7 +22,7 @@ def _sibling(name, module):
 
 W = _sibling("work_queue_world.py", "shop_work_queue_world")
 R = _sibling("design_model_check_worlds_redefines.py", "shop_design_model_check_worlds_redefines")
-GROUPS = {"g162", "g163"}
+GROUPS = {"r162", "r163"}
 WORD = "return"
 LINE = "\n### [g10] A note returned is kept\n- [r10] %s\n" % R.REDEFINED     # the line that requests notes.return
 

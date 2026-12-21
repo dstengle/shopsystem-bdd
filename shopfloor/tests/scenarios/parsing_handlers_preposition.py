@@ -13,7 +13,7 @@ import spec_modules
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUP = "g38"
+GROUP = "r38"
 MODULE = "tickets"
 VERB, PREPOSITION = "reply", "to"
 LINE = "When the person replies the item, the backlog service shall complete the request."

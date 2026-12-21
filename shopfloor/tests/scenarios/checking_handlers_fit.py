@@ -19,7 +19,7 @@ MISFIT = "- **personal** (adjective) → actor the person. Of the person.\n"
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "checking" and "g157" in found.tags
+    return found is not None and Path(found.feature.filename).stem == "checking" and "r157" in found.tags
 
 
 def given(step):

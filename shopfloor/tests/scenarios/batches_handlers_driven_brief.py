@@ -19,7 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g512", "g284", "g285", "g326"}
+GROUPS = {"r512", "r284", "r285", "r326"}
 
 
 def mine(step, *groups):
@@ -63,7 +63,7 @@ def has_head(step):
 @first("GivenK", "lint check")
 def given_lint(step):
     """`a lint check l1`: the settings file gives one among the checks a review brief runs."""
-    if not mine(step, "g512"):
+    if not mine(step, "r512"):
         return False
     step.context["delivery"] = "%s\n[review]\nchecks = %s\n" % (
         step.context.get("delivery", T.DELIVERY), json.dumps(list(CHECKS)))
@@ -72,7 +72,7 @@ def given_lint(step):
 @first("GivenDoes", "holds")
 def given_holds(step):
     """`the review brief r2 holds the lint check l1`: what the brief would hold, run as the settings give it."""
-    if not mine(step, "g512") or [k for k, _ in parts(step)] != ["review brief", "lint check"]:
+    if not mine(step, "r512") or [k for k, _ in parts(step)] != ["review brief", "lint check"]:
         return False
 
 
@@ -81,7 +81,7 @@ def given_holds(step):
 def given_request(step):
     """`the batches service submits the batch b1`, `the driver briefs the batch b1`: the request the When's reply is
     on."""
-    if not mine(step, "g284", "g285"):
+    if not mine(step, "r284", "r285"):
         return False
     world(step)["request"] = step.term
 
@@ -118,7 +118,7 @@ def _submitted(step):
 def briefs(step):
     """`the driver briefs the batch b1`: `work batch brief <batch> --json` on the batch in review, its content the
     path of the review brief it wrote."""
-    if not mine(step, "g512"):
+    if not mine(step, "r512"):
         return False
     n = _submitted(step)
     said = json.loads(_run(step, "brief", n, "--json").stdout)
@@ -131,7 +131,7 @@ def replies(step):
     """`the batches service completes the request to submit the batch b1 and returns a proposed change p1`, `... to
     brief the batch b1 and returns a review brief r2`: the batch submitted (and briefed), then the node run routed
     with the node's envelope its reply."""
-    if not mine(step, "g284", "g285"):
+    if not mine(step, "r284", "r285"):
         return False
     n, w = _submitted(step), world(step)
     envelope = w["submitted"]
@@ -166,7 +166,7 @@ def runs(step):
     """`the person runs the batch b1`, the batch in review: `work batch run <batch> --json`, the agents of its graph
     batches_handlers_stand_in's, the folder of its next review kept first; the run's entry routed (`work batch route
     --from batches.run`) just before."""
-    if not mine(step, "g326"):
+    if not mine(step, "r326"):
         return False
     n = _submitted(step)
     world(step)["routed"] = json.loads(_run(step, "route", n, "--from", "batches.run", "--json").stdout)["content"]
@@ -180,7 +180,7 @@ def runs(step):
 def run_briefs(step):
     """`the driver briefs the batch b1`, of a run of the batch in review: the run's graph wrote the brief of its next
     review for the batch branch's head, and `work batch route` routes the run's entry to the brief (r326)."""
-    if not mine(step, "g326"):
+    if not mine(step, "r326"):
         return False
     n, done = _batch(step), world(step).get("run")
     assert done is not None and stand_in().asked(T.outside(step)), (step.text, done and (done.stdout, done.stderr))
@@ -205,7 +205,7 @@ def _head(step):
 def then_briefs(step):
     """`the driver briefs the batch b1`: once the submit opened the pull request, the route requested the batch's
     brief (r284)."""
-    if not mine(step, "g284"):
+    if not mine(step, "r284"):
         return False
     assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request"), step.text
     _routed(step, "batches.brief", "batches#r284")
@@ -215,7 +215,7 @@ def then_briefs(step):
 def then_reviews(step):
     """`the driver reviews the proposed change p1`: the brief written, the route requested the review of the batch's
     pull request (r285)."""
-    if not mine(step, "g285"):
+    if not mine(step, "r285"):
         return False
     found = _routed(step, "reviews.review", "batches#r285")
     want = T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request")
@@ -241,7 +241,7 @@ def then_has(step):
 @first("ThenDoes", "keep")
 def then_keeps(step):
     """`the batches service keeps the review folder r1`: the folder of the brief, which holds it."""
-    if not mine(step, "g512") or parts(step)[-1][0] != "review folder":
+    if not mine(step, "r512") or parts(step)[-1][0] != "review folder":
         return False
     assert _brief(step).parent.is_dir(), step.text
 
@@ -249,7 +249,7 @@ def then_keeps(step):
 @first("ThenPrints", "`work`")
 def then_returns(step):
     """`the batches service returns the review brief r2`: the brief's path, its response's content."""
-    if not mine(step, "g512") or parts(step)[-1][0] != "review brief":
+    if not mine(step, "r512") or parts(step)[-1][0] != "review brief":
         return False
     assert _brief(step).name == "brief.md", step.text
 
@@ -257,7 +257,7 @@ def then_returns(step):
 @first("ThenDoes", "for")
 def then_for_head(step):
     """`the review brief r2 is for the head h1`: its `Head:` the batch branch's newest commit."""
-    if not mine(step, "g512"):
+    if not mine(step, "r512"):
         return False
     assert "\nHead: %s\n" % _head(step) in _brief(step).read_text(encoding="utf-8"), step.text
 
@@ -265,7 +265,7 @@ def then_for_head(step):
 @first("ThenDoes", "holds")
 def then_holds(step):
     """`the review folder r1 holds the review brief r2`: its `brief.md`, of the batch."""
-    if not mine(step, "g512") or [k for k, _ in parts(step)] != ["review folder", "review brief"]:
+    if not mine(step, "r512") or [k for k, _ in parts(step)] != ["review folder", "review brief"]:
         return False
     assert "\nBatch: %s\n" % _batch(step) in _brief(step).read_text(encoding="utf-8"), step.text
 
@@ -275,7 +275,7 @@ for _verb in sys.modules["vocab"].vocab4.requested.KEEPS:
     def then_no_lint(step):
         """`the batches service does not keep the lint check l1`: the brief's runs hold the settings' other check and no
         lint check."""
-        if not mine(step, "g512") or parts(step)[-1][0] != "lint check":
+        if not mine(step, "r512") or parts(step)[-1][0] != "lint check":
             return False
         runs = _brief(step).read_text(encoding="utf-8").split("\n## Runs\n", 1)[1].split("\n## ", 1)[0]
         assert "### `%s`" % CHECKS[1] in runs and LINT not in runs, (step.text, runs)

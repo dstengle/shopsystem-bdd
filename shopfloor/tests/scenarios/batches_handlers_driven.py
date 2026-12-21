@@ -20,7 +20,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g261", "g264", "g290", "g325"}
+GROUPS = {"r261", "r264", "r290", "r325"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 NODES = {"build": "implementers.build", "repair": "implementers.repair", "finish": "batches.finish"}
 

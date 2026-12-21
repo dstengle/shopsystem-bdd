@@ -20,13 +20,13 @@ from plumbing import layout, plugin_home
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 FENCE, SHELF = "```model\n", "object shelf\n  attributes: name (text)\n\n"
-RULES = {"g230":"w_unnamed_object", "g227": "w_location_definition", "g228": "w_unseen_id_form",
-         "g229": "w_unrevised_term"}
-NAMES = {"g230":{"m1": "shelf"}, "g227": {"t1": "shelf"}, "g228": {"t1": "shelf", "i1": "z<n>"},
-         "g229": {"t1": "shelf", "d1": "0001-shelves"}}
-GLOSS = {"g227": "A file under `.shop/shelves/`.",
-         "g228": "A place notes are put away on, named by its id `z<n>`.",
-         "g229": "A place notes are put away on."}
+RULES = {"r230":"w_unnamed_object", "r227": "w_location_definition", "r228": "w_unseen_id_form",
+         "r229": "w_unrevised_term"}
+NAMES = {"r230":{"m1": "shelf"}, "r227": {"t1": "shelf"}, "r228": {"t1": "shelf", "i1": "z<n>"},
+         "r229": {"t1": "shelf", "d1": "0001-shelves"}}
+GLOSS = {"r227": "A file under `.shop/shelves/`.",
+         "r228": "A place notes are put away on, named by its id `z<n>`.",
+         "r229": "A place notes are put away on."}
 DECISION = ("---\nid: design-decision/example.org/fixture/domain-model/shelves\nkind: design-decision\n"
             "summary: \"A shelf holds notes put away.\"\ndate: 2026-12-16\nstatus: accepted\ntier: judgement\n"
             "revises: [shelf]\n---\n\n# Shelves hold notes put away\n\n## Decision\n\nA shelf holds notes put away.\n")
@@ -59,7 +59,7 @@ def build(step, which):
         vocabulary = lay.vocabulary / "notes.md"
         vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n- **shelf** (noun) → object shelf. %s\n" % (
             GLOSS[which]))
-    if which == "g229":
+    if which == "r229":
         W.init(step.repo)
         lay.decisions.mkdir(parents=True, exist_ok=True)
         (lay.decisions / "0001-shelves.md").write_text(DECISION)

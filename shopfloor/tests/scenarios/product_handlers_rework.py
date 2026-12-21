@@ -20,7 +20,7 @@ P = sys.modules[next(n for n, m in list(sys.modules.items())
 W = sys.modules["shop_work_queue_world"]
 H = sys.modules["shop_design_model_check_handlers"]
 B = sys.modules["shop_backlog_world"]
-GROUPS = {"g148", "g149", "g150"}
+GROUPS = {"r148", "r149", "r150"}
 CONTEXT, PATH = "bounded-context/example.org/notes", "ex.com/prod/ctx"
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
 

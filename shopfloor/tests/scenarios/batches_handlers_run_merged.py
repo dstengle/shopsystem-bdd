@@ -9,7 +9,7 @@ import sys
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g354"}
+GROUPS = {"r354"}
 
 
 def mine(step):

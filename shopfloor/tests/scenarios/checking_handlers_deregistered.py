@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g143"}
+GROUPS = {"r143"}
 
 
 def _module(name):

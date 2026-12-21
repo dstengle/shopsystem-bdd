@@ -13,7 +13,7 @@ T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 from scenarios import analysis_tools_handlers as h
 from scenarios import analysis_tools_world as w
 
-GROUPS = {"g489", "g490"}
+GROUPS = {"r489", "r490"}
 
 
 def mine(step):

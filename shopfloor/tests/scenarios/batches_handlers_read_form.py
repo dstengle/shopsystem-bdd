@@ -22,7 +22,7 @@ import domain_model
 T, F, B = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four", "shop_backlog_world"))
 four, parts = F.four, F.parts
 requested = sys.modules["vocab"].vocab4.requested
-GROUPS = {"g%d" % n for n in range(301, 310)} | {"g313", "g314", "g462"}
+GROUPS = {"g%d" % n for n in range(301, 310)} | {"r313", "r314", "r462"}
 # the scenario's words (batches' older ones, requested_words' RENAMES) -> the kind of the domain model and the reply's key
 KINDS = {"batch": ("batch", None), "task": ("task", "tasks"), "item": ("item", "items"),
          "agent time": ("agent time", "agent times"), "cost": ("cost", "costs"),

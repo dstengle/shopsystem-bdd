@@ -33,9 +33,9 @@ NOTE_OLD = "  attributes: text (text); priority: low | high"
 NOTE = (HEADER, "  attributes: text (text); priority: low | high | urgent",
         "  lifecycle status: draft → active; active → retired; draft → retired",
         "  relations: carries → tag (many)")
-LONE = {"g16": ("event a note is added: raised by notes.add",
+LONE = {"r16": ("event a note is added: raised by notes.add",
                 "event a note is added: raised by notes.add; delivery: at least once"),
-        "g17": ("actor the person kind of agent", "actor the person")}
+        "r17": ("actor the person kind of agent", "actor the person")}
 LABELLED = ("---\nid: module/example.org/fixture/labels\nkind: module\nimports: []\n---\n\n# Labels\n\n"
             "## Purpose\n\nThe labels notes carry.\n\n```model\n```\n")
 PERSON = "- **the person** (proper noun) → actor the person. The human who keeps the notes."
@@ -44,17 +44,17 @@ AGGREGATE = "\naggregate note\n  holds: tag; folder\n"     # g79: an aggregate h
 # notes' entry with no arrow (it means no element, as the 0.38.0 upgrade leaves a verb's) that g72's item retires
 BARE = "- **sort** (verb, action): the person orders the notes. Forms: sorts, sorted."
 # What each retiring group's item retires, and the line of the module's file it takes out: (file, line).
-RETIRES = {"g56": ("- model line `event a note is added: raised by notes.add` in notes",
+RETIRES = {"r56": ("- model line `event a note is added: raised by notes.add` in notes",
                    (MODEL, "event a note is added: raised by notes.add")),
-           "g57": ("- term `low → value note.priority low` in notes",
+           "r57": ("- term `low → value note.priority low` in notes",
                    (NOTES, "- **low** (adjective) → value note.priority low.")),
-           "g58": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
+           "r58": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
                    (NOTES, FOLDER)),
-           "g72": ("- term `sort` in notes", (NOTES, BARE)),
+           "r72": ("- term `sort` in notes", (NOTES, BARE)),
            # `object folder` retired, which the aggregate `note` holds beside `tag` (g79, i1704)
-           "g79": ("- model line `object folder` in notes", (MODEL, "  holds: tag; folder")),
+           "r79": ("- model line `object folder` in notes", (MODEL, "  holds: tag; folder")),
            # one operation of notes' service retired, its table with it (g74, i1638)
-           "g74": ("- model line `operation notes.pin` in notes", (MODEL, "  operation pin(note)"))}
+           "r74": ("- model line `operation notes.pin` in notes", (MODEL, "  operation pin(note)"))}
 # notes' operation `pin` that no line requests, written over two lines, its term and its table (g74)
 PINNED = ("  operation pin(note)\n    outcomes: done\n",
           ("- **pin** (verb, action) → operation notes.pin. Forms: pins, "
@@ -89,7 +89,7 @@ def _tabled(step):
     codified spec alone (no model, which the request pack would not read the line in) with a contract holding the table
     o2, which the item's replaces."""
     block = "### cli adapter\n\n```toml\n%s\n```" % table("o1")
-    if group(step) != "g13":
+    if group(step) != "r13":
         A.fixture(step)
         return block
     contract = step.repo / CONTRACT
@@ -105,7 +105,7 @@ def _labels(step):
 
 def _moved(step):
     text = NOTEBOOK % "### moves\n\n- term `the person → actor the person` from shared to notes"
-    return colliding(text) if group(step) == "g55" else text
+    return colliding(text) if group(step) == "r55" else text
 
 
 def _folder(step):
@@ -114,7 +114,7 @@ def _folder(step):
     model = step.repo / MODEL
     text = model.read_text()
     at = text.rindex("```")
-    held = AGGREGATE if group(step) == "g79" else ""
+    held = AGGREGATE if group(step) == "r79" else ""
     model.write_text(text[:at] + "\nobject folder\n  attributes: name (text)\n" + held + text[at:])
     vocabulary = step.repo / NOTES
     vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + FOLDER + "\n")
@@ -152,7 +152,7 @@ def _cli(step):
     holding the table of `notes.pin` (PINNED's, the operation table o2 of the operation o1) before the apply."""
     from plumbing import layout
     lay = layout.located(step.repo)
-    absent = group(step) == "g78"
+    absent = group(step) == "r78"
     lay.index.write_text(re.sub(r"(?m)^(id: .*)$", r"\1\ncli: %s" % ("absent" if absent else "present"),
                                 lay.index.read_text(), count=1))
     if absent:
@@ -164,24 +164,24 @@ def _cli(step):
 
 
 WORLDS.update({
-    "g10": _tabled,
-    "g11": lambda step: "### cli adapter\n\nwithheld: [%s]" % OPERATION,
-    "g77": _cli,
-    "g78": _cli,
-    "g13": _tabled,
-    "g14": lambda step: NOTEBOOK % (MODELLED % ("service notes\n" + ARCHIVED[1])),
-    "g15": lambda step: NOTEBOOK % (MODELLED % "\n".join(NOTE)),
-    "g16": lambda step: NOTEBOOK % (MODELLED % LONE["g16"][1]),
-    "g17": lambda step: NOTEBOOK % (MODELLED % LONE["g17"][1]),
-    "g53": _labels,
-    "g54": _moved,
-    "g55": _moved,
-    "g56": _retiring,
-    "g57": _retiring,
-    "g58": _folder,
-    "g79": _folder,
-    "g72": _bare,
-    "g74": _pinned,
+    "r10": _tabled,
+    "r11": lambda step: "### cli adapter\n\nwithheld: [%s]" % OPERATION,
+    "r77": _cli,
+    "r78": _cli,
+    "r13": _tabled,
+    "r14": lambda step: NOTEBOOK % (MODELLED % ("service notes\n" + ARCHIVED[1])),
+    "r15": lambda step: NOTEBOOK % (MODELLED % "\n".join(NOTE)),
+    "r16": lambda step: NOTEBOOK % (MODELLED % LONE["r16"][1]),
+    "r17": lambda step: NOTEBOOK % (MODELLED % LONE["r17"][1]),
+    "r53": _labels,
+    "r54": _moved,
+    "r55": _moved,
+    "r56": _retiring,
+    "r57": _retiring,
+    "r58": _folder,
+    "r79": _folder,
+    "r72": _bare,
+    "r74": _pinned,
 })
 
 
@@ -201,7 +201,7 @@ def requests(step):
 
 def _world(step):
     """The group's world, the domain-model fixture beside the codified spec but of the tables' groups (`_tabled`)."""
-    if group(step) not in ("g10", "g13"):
+    if group(step) not in ("r10", "r13"):
         A.fixture(step)
     return WORLDS[group(step)](step)
 

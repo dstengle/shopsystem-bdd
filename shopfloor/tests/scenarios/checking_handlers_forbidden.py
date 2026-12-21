@@ -18,7 +18,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g112"}
+GROUPS = {"r112"}
 SAYS = {"transition": "note, status, draft, abandoned"}
 LIFECYCLE = "draft → retired"
 VALUE = "- **retired** (adjective) → value note.status retired.\n"

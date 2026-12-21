@@ -16,7 +16,7 @@ OUTCOME = "grep -qx 'outcome: passed'"
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "g52" in found.tags
+    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "r52" in found.tags
             and M.migration(step))
 
 

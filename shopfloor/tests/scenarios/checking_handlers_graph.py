@@ -19,11 +19,11 @@ FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtu
 CAPABILITY, HEADING, FENCE = "notebook", "### [g1] A note added is filed\n", "```model\n"
 DECLARED, UNDECLARED = "notes.add", "notes.shelve"
 DECLARATION = "g%d" % 1     # the step's graph declaration g1, a name the groups upgrade leaves (i1776)
-RULES = {"g197": "v_graph_undeclared", "g199": "v_graph_twice", "g200": "v_graph_no_operation"}
-NAMES = {"g197": {"r1": "%s#g1" % CAPABILITY, "o1": DECLARED},
-         "g199": {"o1": DECLARED},
-         "g200": {DECLARATION: "graph %s" % UNDECLARED, "o1": UNDECLARED}}
-WORLDS = {"g197": ((), (DECLARED,)), "g199": ((DECLARED, DECLARED), ()), "g200": ((UNDECLARED,), ())}
+RULES = {"r197": "v_graph_undeclared", "r199": "v_graph_twice", "r200": "v_graph_no_operation"}
+NAMES = {"r197": {"r1": "%s#g1" % CAPABILITY, "o1": DECLARED},
+         "r199": {"o1": DECLARED},
+         "r200": {DECLARATION: "graph %s" % UNDECLARED, "o1": UNDECLARED}}
+WORLDS = {"r197": ((), (DECLARED,)), "r199": ((DECLARED, DECLARED), ()), "r200": ((UNDECLARED,), ())}
 
 
 def group(step):

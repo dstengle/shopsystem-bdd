@@ -37,7 +37,7 @@ def mine(step):
 
 
 def _form(step):
-    return json.dumps(C.FORMS["g3" if mine(step) in REFUSED else "g1"])
+    return json.dumps(C.FORMS["r3" if mine(step) in REFUSED else "r1"])
 
 
 @local("GivenK")
@@ -107,7 +107,7 @@ def kept(step):
         read = step.run("spec", "parse", _kept(step), timeout=300)
         assert read.gave("done") and read.stdout.strip() == _composed(step)["tree"], (read.stdout, read.stderr)
     else:
-        assert _kept(step) == C.LINES["g1"], step.text
+        assert _kept(step) == C.LINES["r1"], step.text
     return None
 
 

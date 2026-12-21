@@ -21,7 +21,7 @@ from pathlib import Path
 from vocab import handler
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g128", "g129", "g130", "g134", "g139", "g140"}
+GROUPS = {"r128", "r129", "r130", "r134", "r139", "r140"}
 VERSION = "1.2.0"
 REPLIES = {"complete": "`spec publish`", "return": "`spec fetch`", "refuse": "`spec obtain`"}
 requested = sys.modules["vocab"].vocab4.requested     # KEEPS: the spellings of keep

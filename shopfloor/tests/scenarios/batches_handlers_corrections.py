@@ -13,7 +13,7 @@ from pathlib import Path
 import batch_corrections
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g399", "g402", "g403", "g404", "g412"}
+GROUPS = {"r399", "r402", "r403", "r404", "r412"}
 RECORDED = (("GivenK", "correction"), ("GivenK", "review"), ("GivenK", "review finding"), ("GivenK", "pull request"),
             ("GivenK_A", "review finding"), ("GivenDoes", "hold"), ("GivenDoes", "holds"), ("GivenDoes", "has"),
             ("GivenDoes", "on"), ("GivenDoes", "for"), ("GivenDoes", "cite"))

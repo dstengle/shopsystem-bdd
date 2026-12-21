@@ -18,7 +18,7 @@ PLAN = ("---\nid: batch/" + CONTEXT + "/batch-1\nkind: batch\nstatus: %s\nbase: 
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "g64" in found.tags
+    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "r64" in found.tags
             and M.migration(step))
 
 

@@ -7,7 +7,7 @@ import sys
 import batch_git
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
-GROUPS = {"g424", "g425"}
+GROUPS = {"r424", "r425"}
 LOG = '{"run": 1, "operation": "build", "session": "s1"}\n'
 
 

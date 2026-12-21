@@ -37,17 +37,17 @@ JOTS = "use case notes.jot: adds link\n"     # its operation accepts no element,
 LINK, BOTH = "object link\n", "aggregate note\n  holds: link; tag\n"
 OWN = LINK + "  relations: cites → link (many)\nobject citation kind of link\naggregate note\n  holds: link\n"
 CITES = LINK + "  relations: cites → tag (%s)\n"
-WORLDS = {"g1": CITES % "many" + BOTH + PINS + PEELS + "object shelf\n  relations: holds → note (many)\n"
+WORLDS = {"r1": CITES % "many" + BOTH + PINS + PEELS + "object shelf\n  relations: holds → note (many)\n"
                 "aggregate shelf\n  holds: note\nuse case notes.archive: removes note\n",
-          "g3": CITES % "many" + BOTH + PEELS,
-          "g5": "object link kind of text in the link form\nobject link form kind of artifact\n"
+          "r3": CITES % "many" + BOTH + PEELS,
+          "r5": "object link kind of text in the link form\nobject link form kind of artifact\n"
                 "aggregate note\n  holds: link\n" + PINS,
-          "g6": LINK + "aggregate note\n  holds: link\n" + CUTS,
-          "g8": LINK + PINS,
-          "g10": OWN + CUTS,
-          "g11": CITES % "many" + BOTH + PINS + JOTS,
-          "g12": CITES % "one or more" + "aggregate note\n  holds: link\n" + PINS + JOTS,
-          "g13": OWN + PINS + JOTS}
+          "r6": LINK + "aggregate note\n  holds: link\n" + CUTS,
+          "r8": LINK + PINS,
+          "r10": OWN + CUTS,
+          "r11": CITES % "many" + BOTH + PINS + JOTS,
+          "r12": CITES % "one or more" + "aggregate note\n  holds: link\n" + PINS + JOTS,
+          "r13": OWN + PINS + JOTS}
 REFUSES = "then the notes service shall refuse the request"
 REFERENCE = ("note/reference/notes.pin/tag", "reference",
              "If the person pins a link with a tag that no note holds, %s and name the tag." % REFUSES)
@@ -57,17 +57,17 @@ PEELED = ("note/presence/notes.peel", "presence",
           "If the person peels a tag that no note holds, %s and name the tag." % REFUSES)
 UNHELD = ("note/presence/notes.cut", "presence",
           "If the person cuts a link that no note holds, %s and name the link." % REFUSES)
-GIVEN = {"g1": [REFERENCE, DEPENDENT, PEELED],
-         "g3": [DEPENDENT, PEELED],
-         "g5": [("note/form/notes.pin/link", "form", "If the person pins a link that does not conform to the link form, "
+GIVEN = {"r1": [REFERENCE, DEPENDENT, PEELED],
+         "r3": [DEPENDENT, PEELED],
+         "r5": [("note/form/notes.pin/link", "form", "If the person pins a link that does not conform to the link form, "
                  "%s and name the link." % REFUSES)],
-         "g6": [UNHELD],
-         "g10": [("note/dependent/notes.cut/link-cites", "dependent",
+         "r6": [UNHELD],
+         "r10": [("note/dependent/notes.cut/link-cites", "dependent",
                   "If the person cuts a link that a link cites, %s." % REFUSES), UNHELD],
-         "g11": [REFERENCE],
-         "g12": [("note/cardinality/notes.pin/tag", "cardinality",
+         "r11": [REFERENCE],
+         "r12": [("note/cardinality/notes.pin/tag", "cardinality",
                   "If the person pins a link without a tag, %s." % REFUSES)],
-         "g13": [("note/reference/notes.pin/link", "reference",
+         "r13": [("note/reference/notes.pin/link", "reference",
                   "If the person pins a link with a citation that no note holds, %s and name the citation." % REFUSES)]}
 NAMED = {"d1": 0, "d2": 1}      # the derived requirement of the group's GIVEN each name is
 ELSEWHERE = "shelf/presence/notes.archive"      # d3

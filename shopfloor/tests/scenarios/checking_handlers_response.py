@@ -20,8 +20,8 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g71", "g72", "g111", "g195", "g196"}
-BARE = {"g111", "g195", "g196"}     # r1 asks with no parameter (b604; i1230: a request of it in the logical form)
+GROUPS = {"r71", "r72", "r111", "r195", "r196"}
+BARE = {"r111", "r195", "r196"}     # r1 asks with no parameter (b604; i1230: a request of it in the logical form)
 
 MODEL = """---
 id: module/example.org/fixture/stock
@@ -83,7 +83,7 @@ def mine(step):
 def refusing(step):
     """True in r72's group: the operation declares a refusal reason and a line is triggered on its refusal."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return "g72" in found.tags
+    return "r72" in found.tags
 
 
 def bare(step):

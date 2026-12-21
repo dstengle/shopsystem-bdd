@@ -11,7 +11,7 @@ from pathlib import Path
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g400": "finish", "g401": "park", "g411": "resume"}
+GROUPS = {"r400": "finish", "r401": "park", "r411": "resume"}
 NODES = {"finish": "batches.finish", "park": "batches.park", "resume": "batches.resume"}
 
 

@@ -19,8 +19,8 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g381", "g382", "g451", "g452", "g453", "g454"}
-MENDS = {"g453", "g454"}
+GROUPS = {"r381", "r382", "r451", "r452", "r453", "r454"}
+MENDS = {"r453", "r454"}
 OUTSIDE = '## Verdict\n\nThe verdict.\n\n## Findings\n\n### Minor observation: a note\n- item: b1 Abandon\n- where: -\n'
 SLIPPED = "### Minor observation: a note\n- item: %s Abandon\n- where: -\n"
 CLEAN = "## Verdict\n\nThe verdict.\n\n## Findings\n\nNone.\n"
@@ -144,7 +144,7 @@ def replies(step):
         SLIPPED % s for s in w["slips"])), encoding="utf-8")
     if MENDS & _tags(step):
         return _mended(step, findings, n, w)
-    earlier = w["before"][:-1] if {"g451", "g452"} & _tags(step) else w["before"]
+    earlier = w["before"][:-1] if {"r451", "r452"} & _tags(step) else w["before"]
     for _ in earlier:
         _run(step, "reviewed", n, ok=False)
     w["kept before"] = batch_refusals.kept(step.repo, _key(step))
@@ -153,7 +153,7 @@ def replies(step):
         findings.write_text(CLEAN, encoding="utf-8")
     done = _run(step, "reviewed", n, "--json", ok=step.term == "complete")
     w["envelope"] = json.loads(done.stdout)
-    if {"g451", "g452"} & _tags(step):
+    if {"r451", "r452"} & _tags(step):
         w["routed"] = _refusal_routed(step, n, done)
     return None
 

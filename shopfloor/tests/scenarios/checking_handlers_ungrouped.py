@@ -13,7 +13,7 @@ from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
-GROUPS = {"g232", "g233"}
+GROUPS = {"r232", "r233"}
 NAME = "notebook"
 GROUP = re.compile(r"^### \[g\d+\] (.*)\n- \[(r\d+)\] ", re.MULTILINE)
 

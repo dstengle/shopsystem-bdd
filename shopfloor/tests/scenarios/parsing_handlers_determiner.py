@@ -15,7 +15,7 @@ import spec_modules
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUP = "g57"
+GROUP = "r57"
 MODULE = "records"
 STATE = "determiner"
 KIND = "design-decision"

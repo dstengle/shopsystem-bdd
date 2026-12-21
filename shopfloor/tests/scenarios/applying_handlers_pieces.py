@@ -102,18 +102,18 @@ def _colliding(step):
 
 
 WORLDS.update({
-    "g2": lambda step: ((step.repo / UNIVERSAL).unlink(missing_ok=True)
+    "r2": lambda step: ((step.repo / UNIVERSAL).unlink(missing_ok=True)
                          or R().give_universal(step, "i1", R().TRANSLATED_U)),
-    "g3": _new,
-    "g4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [g4 %s]\n\n####" % JOB, 1),
-    "g73": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [g4 %s]\n\n####" % OPERATION, 1),
-    "g52": lambda step: _new(step, "\nmodule: %s" % MODULE),
-    "g6": _ported,
-    "g7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
-    "g8": _colliding,
-    "g9": lambda step: _passing(step) + "\n\n### imports\n\n- pack `%s`" % PLUGIN_PACK,
-    "g60": _specified,
-    "g75": lambda step: "### index\n\n- %s" % UPSTREAM,
+    "r3": _new,
+    "r4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [g4 %s]\n\n####" % JOB, 1),
+    "r73": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [g4 %s]\n\n####" % OPERATION, 1),
+    "r52": lambda step: _new(step, "\nmodule: %s" % MODULE),
+    "r6": _ported,
+    "r7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
+    "r8": _colliding,
+    "r9": lambda step: _passing(step) + "\n\n### imports\n\n- pack `%s`" % PLUGIN_PACK,
+    "r60": _specified,
+    "r75": lambda step: "### index\n\n- %s" % UPSTREAM,
 })
 
 
@@ -162,21 +162,21 @@ def _upstream(step):
 
 def _keeps(step, tag):
     """`the specification service keeps X`: the file the apply changed of each group's X."""
-    if tag == "g2":
+    if tag == "r2":
         kept(step, UNIVERSAL)
-    elif tag in ("g3", "g52", "g60"):
+    elif tag in ("r3", "r52", "r60"):
         kept(step, SHELF)
-    elif tag in ("g4", "g73"):
+    elif tag in ("r4", "r73"):
         _group(step)
-    elif tag == "g6":
+    elif tag == "r6":
         model = kept(step, "spec/modules/%s.md" % PORT)
         assert re.search(r"(?m)^kind: port$", model) and _imports(model) == ["notes"], model
         assert PORT in _imports(kept(step, "spec/modules/notes.md")), step.text
         contract = (world(step)["tree"] / "spec/adapters/cli.toml").read_text()
         assert '[operations."%s.reserve"]' % PORT not in contract, contract
-    elif tag in ("g7", "g8"):
+    elif tag in ("r7", "r8"):
         kept(step, "spec/packs/%s.md" % PACK)
-    elif tag == "g75":
+    elif tag == "r75":
         _upstream(step)
     else:
         assert PLUGIN_PACK in _imports(kept(step, INDEX)), kept(step, INDEX)
@@ -224,7 +224,7 @@ def then(step):
         text = kept(step, "spec/packs/%s.md" % PACK)
         assert "## Glossary" in text and text.index("## Glossary") < text.index(TERM), text
     elif term in ("import", "imports"):
-        assert (PACK if tag == "g7" else PLUGIN_PACK) in _imports(kept(step, INDEX)), kept(step, INDEX)
+        assert (PACK if tag == "r7" else PLUGIN_PACK) in _imports(kept(step, INDEX)), kept(step, INDEX)
     else:
         raise AssertionError("applying_handlers_pieces takes no Then %s %s: %s" % (step.template, step.term, step.text))
 

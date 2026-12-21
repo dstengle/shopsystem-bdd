@@ -17,7 +17,7 @@ import spec_modules
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = ("g55", "g56")
+GROUPS = ("r55", "r56")
 MODULE = "tickets"
 STATE = "article"
 TEMPLATES = ("GivenK", "GivenK_A", "GivenDoes", "GivenDoesNot", "GivenCode")

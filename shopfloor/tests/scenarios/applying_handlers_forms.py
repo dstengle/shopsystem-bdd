@@ -12,7 +12,7 @@ from scenarios import module_forms
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUPS, MODULE, FOLDER = ("g66", "g68"), "plots", "spec/modules"
+GROUPS, MODULE, FOLDER = ("r66", "r68"), "plots", "spec/modules"
 BLOCK = """### plots
 
 narrator: a gardener

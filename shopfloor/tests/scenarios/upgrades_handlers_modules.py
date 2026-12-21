@@ -22,7 +22,7 @@ GIVEN = {"spec/modules/cart.md": "spec/model/cart.md"}     # the given block's p
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "upgrades" and {"g49", "g50"} & set(found.tags)
+    return (found is not None and Path(found.feature.filename).stem == "upgrades" and {"r49", "r50"} & set(found.tags)
             and M.migration(step))
 
 

@@ -10,7 +10,7 @@ import sys
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUP, USING, USED = "g59", "watering", "plots"
+GROUP, USING, USED = "r59", "watering", "plots"
 BLOCK = """### plots
 
 narrator: a gardener

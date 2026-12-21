@@ -20,7 +20,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g170"}
+GROUPS = {"r170"}
 SAYS = {"lifecycle": "note, status", "module": None, "transition": "note, status, draft, active",
         "operation": "desk.publish"}
 

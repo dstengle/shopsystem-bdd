@@ -17,7 +17,7 @@ from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
-GROUPS = {"g189", "g190"}
+GROUPS = {"r189", "r190"}
 KIND = "agent"
 RELATION = "  relations: carries → tag (many)\n"
 OBJECT = "object %s\n  attributes: badge (text)\n\n" % KIND
@@ -38,7 +38,7 @@ def given(step):
     term t1 spells the element e2, the element e1 belongs to the element e2, no term means the element e2: so the world
     built at the When says; the element under the object is e1 and the object e2, as that world declares."""
     which = group(step)
-    if which == "g190" and " belongs to " in step.text:
+    if which == "r190" and " belongs to " in step.text:
         assert step.names == ["e1", "e2"], step.text
     return None if which else False
 
@@ -54,7 +54,7 @@ def build(step, which):
                                                             repr(str(plugin_home.SCRIPTS))))
     model = next(p for p in spec_modules.files(lay.folder) if p.stem == "notes")
     text = model.read_text()
-    if which == "g189":
+    if which == "r189":
         assert RELATION in text, text
         model.write_text(text.replace(RELATION, RELATION.rstrip("\n") + "; refers to → %s (many)\n" % KIND, 1))
         return

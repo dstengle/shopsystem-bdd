@@ -10,7 +10,7 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUP = "g231"
+GROUP = "r231"
 STATE = "twice_check"
 INDEX = ("---\nid: bounded-context/example.org/fixture/twice\nkind: bounded-context\ntitle: Twice\n"
          "language: codified-2\nimports: []\n---\n\n# Twice\n\nA context whose model declares one relation twice.\n")

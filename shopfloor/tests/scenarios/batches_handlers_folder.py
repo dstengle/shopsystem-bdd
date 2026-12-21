@@ -16,7 +16,7 @@ from plumbing import layout, plugin_home
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g391", "g393", "g434"}
+GROUPS = {"r391", "r393", "r434"}
 TESTS = re.compile(r"^- Acceptance tests \(in the worktree\): `([^`]+)`$", re.MULTILINE)
 CHECK = re.compile(r"Chore check: `(.+?)`(?:;|$)", re.MULTILINE)
 

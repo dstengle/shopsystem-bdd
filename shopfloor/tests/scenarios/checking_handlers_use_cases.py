@@ -27,20 +27,20 @@ W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 FENCE = "```model\n"
 HOLDS = "aggregate note\n  holds: tag\n"
-WORLDS = {"g204": "aggregate note\n  holds: tag; shelf\n",
-          "g205": HOLDS + "object shelf\naggregate shelf\n  holds: tag\n",
-          "g206": HOLDS + "use case notes.shelve: adds tag\n",
-          "g207": HOLDS + "use case notes.label: adds tag\nuse case notes.label: removes tag\n",
-          "g208": "use case notes.label: adds tag\n",
-          "g209": "use case notes.label: removes tag\n",
-          "g210": "aggregate tag\n  holds: note\nuse case notes.add: adds note\n",
-          "g211": "aggregate shelf\n  holds: tag\n",
-          "g212": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
-          "g213": "object link\n" + HOLDS.replace("tag", "link") + "use case notes.label: removes link\n",
-          "g214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
-          "g215": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
-          "g216": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
-          "g217": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
+WORLDS = {"r204": "aggregate note\n  holds: tag; shelf\n",
+          "r205": HOLDS + "object shelf\naggregate shelf\n  holds: tag\n",
+          "r206": HOLDS + "use case notes.shelve: adds tag\n",
+          "r207": HOLDS + "use case notes.label: adds tag\nuse case notes.label: removes tag\n",
+          "r208": "use case notes.label: adds tag\n",
+          "r209": "use case notes.label: removes tag\n",
+          "r210": "aggregate tag\n  holds: note\nuse case notes.add: adds note\n",
+          "r211": "aggregate shelf\n  holds: tag\n",
+          "r212": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "r213": "object link\n" + HOLDS.replace("tag", "link") + "use case notes.label: removes link\n",
+          "r214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "r215": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "r216": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "r217": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
 TAGGED = "  @tag/presence/notes.archive\n"     # what the feature of notebook holds of d1 in g216 and g217
 STALE = """
   @tag/presence/notes.label
@@ -51,26 +51,26 @@ STALE = """
 """
 ARCHIVE = "  operation archive(note)  outcomes: done\n"
 CARRIES = "  relations: carries → tag (many)\n"
-REWRITTEN = {"g214": (ARCHIVE, ARCHIVE.replace("done", "done | refused: note outside the tag")),      # r1
-             "g215": (CARRIES, CARRIES.replace("\n", "; follows → note (many, derived)\n"))}
+REWRITTEN = {"r214": (ARCHIVE, ARCHIVE.replace("done", "done | refused: note outside the tag")),      # r1
+             "r215": (CARRIES, CARRIES.replace("\n", "; follows → note (many, derived)\n"))}
 # a requirement of the same logical form as the derived `tag/presence/notes.archive`, in the notebook's last group
 RESTATING = """- [r10] If the person archives a note that no tag holds, then the notes service shall refuse the request and name the
   note.
 """
-RULES = {"g204": "v_aggregate_undeclared", "g205": "v_aggregate_shared", "g206": "v_use_case_no_operation",
-         "g207": "v_use_case_twice", "g208": "v_use_case_adds_unheld", "g209": "v_use_case_removes_unheld",
-         "g211": "v_aggregate_rootless", "g212": "v_restates_derived",
-         "g213": "v_derived_unparsed", "g217": "v_s1"}
-NAMES = {"g204": {"a1": "aggregate note", "e1": "shelf"},
-         "g205": {"e1": "tag"},
-         "g206": {"u1": "use case notes.shelve", "o1": ", notes.shelve"},
-         "g207": {"o1": "notes.label"},
-         "g208": {"u1": "use case notes.label", "e1": "tag"},
-         "g209": {"u1": "use case notes.label", "e1": "tag"},
-         "g211": {"a1": "aggregate shelf"},
-         "g212": {"r1": "notebook#r10", "d1": "tag/presence/notes.archive"},
-         "g213": {"d1": "note/presence/notes.label"},
-         "g217": {"s1": "Refused when the person labels a note that no tag holds"}}
+RULES = {"r204": "v_aggregate_undeclared", "r205": "v_aggregate_shared", "r206": "v_use_case_no_operation",
+         "r207": "v_use_case_twice", "r208": "v_use_case_adds_unheld", "r209": "v_use_case_removes_unheld",
+         "r211": "v_aggregate_rootless", "r212": "v_restates_derived",
+         "r213": "v_derived_unparsed", "r217": "v_s1"}
+NAMES = {"r204": {"a1": "aggregate note", "e1": "shelf"},
+         "r205": {"e1": "tag"},
+         "r206": {"u1": "use case notes.shelve", "o1": ", notes.shelve"},
+         "r207": {"o1": "notes.label"},
+         "r208": {"u1": "use case notes.label", "e1": "tag"},
+         "r209": {"u1": "use case notes.label", "e1": "tag"},
+         "r211": {"a1": "aggregate shelf"},
+         "r212": {"r1": "notebook#r10", "d1": "tag/presence/notes.archive"},
+         "r213": {"d1": "note/presence/notes.label"},
+         "r217": {"s1": "Refused when the person labels a note that no tag holds"}}
 
 
 def group(step):
@@ -104,14 +104,14 @@ def runs(step):
         written, rewritten = REWRITTEN[group(step)]
         assert written in model.read_text(), model.read_text()
         model.write_text(model.read_text().replace(written, rewritten, 1))
-    if group(step) == "g212":
+    if group(step) == "r212":
         notebook = lay.capability("notebook")
         notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + RESTATING)
-    if group(step) in ("g216", "g217"):
+    if group(step) in ("r216", "r217"):
         import features_generate
         text = features_generate.generate(step.repo, lay.capability("notebook"))
         assert text.count(TAGGED) == 1, text
-        lay.feature("notebook").write_text(text + (STALE if group(step) == "g217" else ""))
+        lay.feature("notebook").write_text(text + (STALE if group(step) == "r217" else ""))
     step.context["result"] = step.run("spec", "check")
 
 

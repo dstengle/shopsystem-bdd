@@ -15,7 +15,7 @@ from plumbing import plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
-GROUPS = {"g59", "g60", "g61", "g62"}
+GROUPS = {"r59", "r60", "r61", "r62"}
 FILES = ("catalogue-entries.toml", "rules.md", "constructs.md")
 PURPOSE, ITEM = "Says what the scenario's purpose is.", "b7"
 UNHAD = {"rule": ("rules", "v_zz", "rules.md"), "construct": ("constructs", "zz-none", "constructs.md")}

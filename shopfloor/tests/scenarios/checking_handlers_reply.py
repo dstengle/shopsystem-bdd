@@ -22,7 +22,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g125", "g193", "g194"}
+GROUPS = {"r125", "r193", "r194"}
 REASONS = ("no stock", "no stock, no quantity")     # the refusal's reasons: g125's, those of a reply-reason group
 SAYS = {"operation outcome": "stock.reserve refused: no quantity"}     # g194's outcome no line handles
 
@@ -103,10 +103,10 @@ def given(step):
 
 def lines(step):
     """The notebook's lines of the group's world: g125's on the refusal, a reply-reason group's on its reasons."""
-    if group(step) == "g125":
+    if group(step) == "r125":
         return LINES
     said = LINES.replace(LINES[LINES.index("- [r12]"):], STOCK)
-    return said + (QUANTITY if group(step) == "g193" else "")
+    return said + (QUANTITY if group(step) == "r193" else "")
 
 
 def build(step):
@@ -126,7 +126,7 @@ def build(step):
     assert "imports: []\n" in notes.read_text(), notes.read_text()
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     stock = notes.with_name("stock.md")     # the refusal's reasons of the group's world
-    stock.write_text(stock.read_text().replace("refused: no stock", "refused: " + REASONS[group(step) != "g125"]))
+    stock.write_text(stock.read_text().replace("refused: no stock", "refused: " + REASONS[group(step) != "r125"]))
     notebook = spec / "capabilities" / "notebook.md"
     notebook.write_text(notebook.read_text() + lines(step))
     index = spec / "index.md"

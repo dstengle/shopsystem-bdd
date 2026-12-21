@@ -13,7 +13,7 @@ import plugin_retired
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 B = sys.modules["shop_backlog_world"]
 parts = F.parts
-GROUPS = {"g437", "g432"}
+GROUPS = {"r437", "r432"}
 COMMANDS = ("work start", "work run", "work retry")
 
 
@@ -93,7 +93,7 @@ def entry_rel(step, task):
 
 def _entries(step, name):
     """Once the batch is made: each running task's changelog entry committed on its branch, citing its item."""
-    if not mine(step) or "g437" not in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).tags:
+    if not mine(step) or "r437" not in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).tags:
         return
     n = T.batch_name(step, name)
     for task, entry in world(step)["of"].items():

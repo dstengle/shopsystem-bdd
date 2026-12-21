@@ -19,7 +19,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g106", "g107", "g108", "g109"}
+GROUPS = {"r106", "r107", "r108", "r109"}
 FIXTURE_GROUP = "@g%d" % 1      # the fixture's own group tag, which the groups upgrade leaves (i1776)
 PARENT = "bounded-context/example.org/fixture/domain-model"
 NAME = "stock-inventory"

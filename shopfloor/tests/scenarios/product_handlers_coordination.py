@@ -31,7 +31,7 @@ def _module(name):
 P = _module("product_handlers.py")
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g31", "g32", "g33"}
+GROUPS = {"r31", "r32", "r33"}
 
 SERVED = """
 ### [g10] A person who starts has a note reserved

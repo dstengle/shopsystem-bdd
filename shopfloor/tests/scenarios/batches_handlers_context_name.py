@@ -15,7 +15,7 @@ from plumbing import layout, shop_layout
 
 W, B, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g485", "g486", "g487", "g488"}
+GROUPS = {"r485", "r486", "r487", "r488"}
 PLAN = ("---\nid: batch/ex.com/prod/ctx/batch-1\nkind: batch\nstatus: building\nbase: main\nforked_from: %s\n"
         "branch: %s\npull_request:\n---\n\n# batch-1\n\n## Tasks\n\n| task | item | status | branch |\n"
         "|---|---|---|---|\n| t1 | b1 | running | %s |\n")
@@ -124,7 +124,7 @@ def _batch(step):
 def _branch(step):
     """The branch the scenario's Thens are of: the batch's (r485), or the item i1's task's (r486)."""
     batch = _batch(step)
-    if group(step) == "g486":
+    if group(step) == "r486":
         return next(t.branch for t in batch.tasks if t.item == B.ident("i1"))
     return batch.branch
 
@@ -139,7 +139,7 @@ def then_holds(step):
     if not mine(step):
         return False
     branch, batch = _branch(step), _batch(step)
-    want = _named(step, batch.name if group(step) == "g485" else "%s-%s" % (batch.name, B.ident("i1")))
+    want = _named(step, batch.name if group(step) == "r485" else "%s-%s" % (batch.name, B.ident("i1")))
     assert branch == want, (step.text, branch, want)
 
 
@@ -153,7 +153,7 @@ def then_kept(step):
         return False
     branch = _branch(step)
     _kept(step, branch)
-    if group(step) == "g486":
+    if group(step) == "r486":
         task = next(t for t in _batch(step).tasks if t.item == B.ident("i1"))
         assert batch_git.is_tree(batch_git.trees_dir(step.repo) / ("batch-1-%s" % task.task), branch), step.text
 

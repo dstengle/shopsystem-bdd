@@ -149,9 +149,9 @@ def write(root):
     lay.feature("kitchen").parent.mkdir(parents=True, exist_ok=True)
     lay.feature("kitchen").write_text("Feature: Kitchen\n" + "".join(
         "\n  %s\n  Scenario: %s\n%s" % (tags, title, "".join("    %s\n" % step for step in steps))
-        for tags, title, steps in (("@g3 @r3", "A drawer is closed", ["Given a shut drawer"]),
-                                   ("@g2 @r2", "A drawer opened gives its spoon", SCENARIO),
-                                   ("@g4 @r22", "Another", ["Given a key"]))))
+        for tags, title, steps in (("@r3 @r3", "A drawer is closed", ["Given a shut drawer"]),
+                                   ("@r2 @r2", "A drawer opened gives its spoon", SCENARIO),
+                                   ("@r4 @r22", "Another", ["Given a key"]))))
     path = lay.scenario_test("kitchen")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('from pytest_bdd import scenarios\n\nscenarios("kitchen.feature")\n')

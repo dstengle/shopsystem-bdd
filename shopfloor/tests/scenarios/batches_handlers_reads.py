@@ -17,8 +17,8 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 parts = F.parts
-GROUPS = {"g463", "g464", "g465", "g507"}
-LINES = "g507"      # the kept change the batch's lines commit, the file the item's capability's feature
+GROUPS = {"r463", "r464", "r465", "r507"}
+LINES = "r507"      # the kept change the batch's lines commit, the file the item's capability's feature
 READ = "src/bounds.txt"
 TEST = ("import pathlib\n\n\ndef test_bounds():\n    text = pathlib.Path(%r).read_text()\n"
         "    pathlib.Path(%r).write_text('ran\\n')\n    assert text.startswith('fine'), %r + ': ' + text\n")
@@ -39,7 +39,7 @@ def lines(step):
 
 
 def _feature(step):
-    """g507's file: the feature of the capability the world gives the item its line in, relative to the context."""
+    """r507's file: the feature of the capability the world gives the item its line in, relative to the context."""
     lay = layout.located(step.repo)
     return lay.relative(lay.feature(Path(T.CAP).stem))
 

@@ -17,7 +17,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g64", "g65", "g66", "g67"}
+GROUPS = {"r64", "r65", "r66", "r67"}
 VERSION = "1.0.0"
 OPERATION, GOVERNING, LINE = "notes.file", "notebook#r7", "  operation file(note)"
 HAD, UNREFERRED = "idempotent by note", "compensated by unfile"

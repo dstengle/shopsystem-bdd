@@ -14,7 +14,7 @@ from plumbing import layout, shop_files
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUPS = ("g69",)
+GROUPS = ("r69",)
 MODULE, TARGET, CAPABILITY = "plots", "notes", "notebook"
 NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n### imports\n\n"

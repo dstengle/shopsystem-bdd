@@ -20,7 +20,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g152", "g153", "g154", "g155", "g160"}
+GROUPS = {"r152", "r153", "r154", "r155", "r160"}
 CONTEXT, JOB, RULE = "example.org/fixture/domain-model", "keep-notes", "w_unserved_job"
 PRODUCT = """id = "example.org/fixture"
 purpose = "Notes kept."
@@ -80,9 +80,9 @@ def mine(step):
 def item(step):
     """The item's text: of r155 its group the violating one, of r160 the group serving the job and the term, else the
     group serving the job."""
-    if "g160" in tags(step):
+    if "r160" in tags(step):
         return ITEM + TERMED
-    if "g155" not in tags(step):
+    if "r155" not in tags(step):
         return ITEM
     head, _, _ = ITEM.partition("serves:")
     return head + VIOLATING
@@ -133,7 +133,7 @@ def then_not_returned(step):
     laid, while one names it without."""
     if not mine(step) or "result" not in step.context:
         return False
-    if "g152" not in tags(step):
+    if "r152" not in tags(step):
         return then_lay_only(step)
     without, done = step.context["without item"], step.context["result"]
     assert any(JOB in row for row in rows(without.stdout, RULE)), without.stdout + without.stderr
@@ -145,14 +145,14 @@ def then_lay_only(step):
     """`... does not return the requirement group r2` (r153): no v_s3 row names the item's group; `... the operation
     o2` (r154): no v_a5 row names the item's requirement."""
     done = step.context["result"]
-    code, said = ("v_s3", GROUP) if "g153" in tags(step) else ("v_a5", REQUIREMENT)
+    code, said = ("v_s3", GROUP) if "r153" in tags(step) else ("v_a5", REQUIREMENT)
     assert "Traceback" not in done.stderr and "usage:" not in done.stderr, done.stdout + done.stderr
     assert not any(said in row for row in rows(done.stdout, code)), done.stdout + done.stderr
 
 
 def then_fails(step):
     """`the specification service fails this check` (r155, r160): `spec check --item` exits 1."""
-    if not {"g155", "g160"} & tags(step) or "result" not in step.context:
+    if not {"r155", "r160"} & tags(step) or "result" not in step.context:
         return False
     done = step.context["result"]
     assert done.returncode == 1 and "Traceback" not in done.stderr, done.stdout + done.stderr
@@ -161,10 +161,10 @@ def then_fails(step):
 def then_names(step):
     """`the specification service names the rule r2` (r155): a row of `v_m6` names the item's requirement; `... names
     the term t1` and `... the rule r1` (r160): a row of `v_t6` names the term, and none without the item."""
-    if not {"g155", "g160"} & tags(step) or "result" not in step.context or step.term != "name":
+    if not {"r155", "r160"} & tags(step) or "result" not in step.context or step.term != "name":
         return False
     done = step.context["result"]
-    if "g160" in tags(step):
+    if "r160" in tags(step):
         without = step.context["without item"]
         assert not any(TERM in row for row in rows(without.stdout, LEXICAL)), without.stdout + without.stderr
         assert any(TERM in row for row in rows(done.stdout, LEXICAL)), done.stdout + done.stderr

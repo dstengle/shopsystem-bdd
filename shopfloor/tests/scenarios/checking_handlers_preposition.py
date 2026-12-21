@@ -15,7 +15,7 @@ from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model"
-GROUP = "g191"
+GROUP = "r191"
 KIND = "after action review"
 # (the file of a layout, text it holds, text it is given in its place)
 EDITS = (

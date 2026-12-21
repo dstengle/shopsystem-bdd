@@ -11,7 +11,7 @@ import sys
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g337", "g287"}
+GROUPS = {"r337", "r287"}
 NONE = "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
 FACTS = (("GivenK", "review"), ("GivenDoes", "has"), ("GivenNo", "review finding"))
 

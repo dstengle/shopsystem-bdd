@@ -19,7 +19,7 @@ from plumbing import layout, plugin_home
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 parts = F.parts
-GROUPS = {"g506"}
+GROUPS = {"r506"}
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
 OBJECT = "object item\n  attributes: title (text)\n  lifecycle status: open → closed%s\n"
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "

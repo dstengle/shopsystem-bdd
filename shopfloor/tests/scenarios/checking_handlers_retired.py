@@ -14,9 +14,9 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-GROUPS = ("g185", "g186", "g187", "g188")
+GROUPS = ("r185", "r186", "r187", "r188")
 NAME, OTHER, SLUG = "shelves", "racks", "shelves-retired"
-NAMES = {"g185": NAME, "g186": "%s#r1" % NAME, "g187": NAME}
+NAMES = {"r185": NAME, "r186": "%s#r1" % NAME, "r187": NAME}
 CAPABILITY = ("---\nid: capability/example.org/fixture/domain-model/shelves\nkind: capability\ntitle: Shelves\n"
               "narrator: the person\ngroup: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\n"
               "%sretired: [%s]\nunbuilt: []\n---\n\n# Shelves\n\n## Purpose\n\nShelves.\n\n## Behaviour\n%s")
@@ -74,7 +74,7 @@ def runs(step):
     _old_folder().build(step.repo)
     before = step.run("spec", "check")
     assert before.returncode == 0, before.stdout + before.stderr
-    _write(step.repo, world(step), group(step) == "g187")
+    _write(step.repo, world(step), group(step) == "r187")
     step.context["retired_check"] = step.run("spec", "check")
 
 

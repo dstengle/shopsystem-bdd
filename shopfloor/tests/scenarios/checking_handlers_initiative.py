@@ -17,7 +17,7 @@ from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
-GROUPS = {"g222", "g223"}
+GROUPS = {"r222", "r223"}
 CONTEXT, RULE = "example.org/fixture/domain-model", "v10c"
 ABOUT = {"on-an-initiative": "initiative/%s/i1" % CONTEXT, "on-nothing-held": "item/%s/b9" % CONTEXT}
 RECORD = """---
@@ -51,7 +51,7 @@ def build(step, which):
     shutil.copytree(FIXTURE.spec, lay.spec, dirs_exist_ok=True)
     shutil.copytree(FIXTURE.features, lay.features, dirs_exist_ok=True)
     lay.records.mkdir(parents=True, exist_ok=True)
-    if which == "g223":
+    if which == "r223":
         (lay.records / "observations.md").write_text("# Observations\n\n" + "".join(
             ENTRY % {"context": CONTEXT, "name": name, "about": about} for name, about in ABOUT.items()))
         return

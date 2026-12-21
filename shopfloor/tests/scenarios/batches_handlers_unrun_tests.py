@@ -12,7 +12,7 @@ import batch_timings
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 parts = F.parts
-GROUPS = {"g508", "g509", "g510"}
+GROUPS = {"r508", "r509", "r510"}
 TESTS = 'tests = "python3 -c pass"'
 
 

@@ -152,7 +152,7 @@ def then_listed(step):
 
 def then_refused(step):
     """The refusal: it names the trigger object and every element the slot accepts, and no other element."""
-    if group(step) != "g3":
+    if group(step) != "r3":
         return False
     errors = response(step, "refused")["errors"]
     assert len(errors) == 1, errors
@@ -171,7 +171,7 @@ def then_refused(step):
 
 def then_refused_beside_setting(step):
     """The refusal of a response verb beside a setting (g50): of that slot, naming the second act's verb slot too."""
-    if group(step) != "g50":
+    if group(step) != "r50":
         return False
     errors = response(step, "refused")["errors"]
     assert len(errors) == 1, errors

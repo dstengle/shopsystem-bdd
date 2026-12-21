@@ -74,7 +74,7 @@ def sensed(step):
     return "### review\n\n%s\n\n%s" % (NEWER, R().block("Title", R().PASSING))
 
 
-P.WORLDS.update({"g46": beyond, "g47": sensed})
+P.WORLDS.update({"r46": beyond, "r47": sensed})
 
 
 def _corpus_holds(step, name, rid, line, want):
@@ -90,17 +90,17 @@ def then(step):
     """g46: the feature generated (notebook's, r4's scenario naming the note its When adds, what `features generate`
     writes there) and r4's block of the corpus; g47: supervision's r5 block read as take#3."""
     tag, w = group(step), world(step)
-    if tag not in ("g46", "g47") or "tree" not in w:
+    if tag not in ("r46", "r47") or "tree" not in w:
         return False
     kinds = [k for k, _ in sys.modules["shop_world_four"].parts(step)]
-    if tag == "g46" and kinds[-1] == "feature":
+    if tag == "r46" and kinds[-1] == "feature":
         text = kept(step, FEATURE)
         assert STEP in text.split("@r4\n", 1)[1].split("@r5", 1)[0], text
         check = shop_run.run("features", "generate", "--check", "--root", w["tree"], "notebook")
         assert check.returncode == 0, (check.stdout, check.stderr)
-    elif tag == "g46":
+    elif tag == "r46":
         _corpus_holds(step, "notebook", GOVERNING, _lines(w["tree"])[GOVERNING], r"of\(x4, x2\)")
-    elif tag == "g47":
+    elif tag == "r47":
         _corpus_holds(step, "supervision", USING, LINE, r"take#3\(e\d+, subject: x\d+, object: x\d+\)")
     else:
         return False

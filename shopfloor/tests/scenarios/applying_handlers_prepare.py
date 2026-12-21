@@ -18,7 +18,7 @@ import shop_run
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 R, W, world, kept = A.R, A.W, A.world, A.kept
-OWN = {"g38", "g39", "g40", "g41", "g42", "g43", "g44", "g45"}
+OWN = {"r38", "r39", "r40", "r41", "r42", "r43", "r44", "r45"}
 CORPUS = "grammar/corpus/spec/work-queue.md"
 RULES, CONSTRUCTS, INDEX = "grammar/rules.md", "grammar/constructs.md", "spec/index.md"
 RETIRED = "r4"         # the fixture's work-queue#r4, whose group g3 holds no other line
@@ -83,16 +83,16 @@ def _world(step, text, corpus=None, composed=False, imports=None, block=None, mo
 
 
 WORLDS.update({
-    "g38": lambda step: _world(step, R().PASSING, corpus=""),
-    "g39": lambda step: _world(step, None, corpus="\n## %s\nKept.\n\n```reading\nthe retired line\nshall []\n```\n"
+    "r38": lambda step: _world(step, R().PASSING, corpus=""),
+    "r39": lambda step: _world(step, None, corpus="\n## %s\nKept.\n\n```reading\nthe retired line\nshall []\n```\n"
                                 % RETIRED, block="### work-queue\n\nretired: [%s]\n\n#### [g4] Retiring\n- [r5] %s"
                                 % (RETIRED, R().PASSING)),
-    "g40": lambda step: _world(step, CITING),
-    "g41": lambda step: _world(step, USING, imports="cli, spec"),
-    "g42": lambda step: _world(step, VALUED),
-    "g43": lambda step: _world(step, R().PASSING, modular=True),
-    "g44": lambda step: _world(step, R().PASSING, composed=True, modular=True),
-    "g45": lambda step: _world(step, R().PASSING, composed=True, modular=True),
+    "r40": lambda step: _world(step, CITING),
+    "r41": lambda step: _world(step, USING, imports="cli, spec"),
+    "r42": lambda step: _world(step, VALUED),
+    "r43": lambda step: _world(step, R().PASSING, modular=True),
+    "r44": lambda step: _world(step, R().PASSING, composed=True, modular=True),
+    "r45": lambda step: _world(step, R().PASSING, composed=True, modular=True),
 })
 
 
@@ -163,29 +163,29 @@ def then(step):
     if tag not in OWN or "response" not in world(step):
         return False
     w, text, negated = world(step), step.text, step.template.endswith("Not")
-    if tag in ("g38", "g39"):
+    if tag in ("r38", "r39"):
         corpus = kept(step, CORPUS)
-        if tag == "g38" and text.startswith("this corpus holds"):
+        if tag == "r38" and text.startswith("this corpus holds"):
             rid, line = _line(step)
             want = "## %s\nFrom: %s %s.\n\n```reading\n%s\n%s\n```\n" % (rid, "b1", rid, line, form(w["tree"], line))
             assert want in corpus, (want, corpus)
-        elif tag == "g39" and "does not hold" in text:
+        elif tag == "r39" and "does not hold" in text:
             assert "## %s\n" % RETIRED not in corpus, corpus
-    elif tag == "g40":
+    elif tag == "r40":
         entry = kept(step, RULES).split("\n## v15k\n", 1)[1].split("\n## ", 1)[0]
         assert "work-queue#%s" % _line(step)[0] in entry, entry
-    elif tag == "g41":
+    elif tag == "r41":
         kept(step, CONSTRUCTS)
-    elif tag == "g42":
+    elif tag == "r42":
         assert negated and w["response"].outcome == "done", (step.text, w["response"])
         assert not (w["tree"] / CONSTRUCTS).exists() and CONSTRUCTS not in w["response"].content["changed"], text
     else:
         index = kept(step, INDEX)
         if "conforms" in text:
             assert not index_problems(w["tree"], index), (index_problems(w["tree"], index), index)
-        elif tag == "g44" and negated:
+        elif tag == "r44" and negated:
             assert not re.search(r"(?<![\w-])shelved(?![\w-])", index), index
-        elif tag == "g45" and not negated and "holds" in text:
+        elif tag == "r45" and not negated and "holds" in text:
             assert any("supervision" in named(c) for c in rows(index) or []), index
     return None
 

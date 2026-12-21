@@ -15,19 +15,19 @@ from pathlib import Path
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-RULES = {"g201": "v_graph_unbound", "g202": "v_graph_binding_no_operation", "g203": "v_graph_binding_unrequested"}
-NAMES = {"g201": {"o1": "notes.file"},
-         "g202": {"n1": "node notes.shelve", "o1": "notes.shelve"},
-         "g203": {"n1": "node notes.archive"}}
-WORLDS = {"g201": (("notes.add",), ("notes.add",), ()),
-          "g202": ((), (), ("notes.shelve",)),
-          "g203": ((), (), ("notes.archive",))}
+RULES = {"r201": "v_graph_unbound", "r202": "v_graph_binding_no_operation", "r203": "v_graph_binding_unrequested"}
+NAMES = {"r201": {"o1": "notes.file"},
+         "r202": {"n1": "node notes.shelve", "o1": "notes.shelve"},
+         "r203": {"n1": "node notes.archive"}}
+WORLDS = {"r201": (("notes.add",), ("notes.add",), ()),
+          "r202": ((), (), ("notes.shelve",)),
+          "r203": ((), (), ("notes.archive",))}
 
 
 def graph():
     """checking_handlers_graph, loaded beside this module: its fixture build and its rows of a rule."""
     return next(m for m in list(sys.modules.values()) if isinstance(getattr(m, "RULES", None), dict)
-                and "g197" in m.RULES
+                and "r197" in m.RULES
                 and hasattr(m, "build"))
 
 

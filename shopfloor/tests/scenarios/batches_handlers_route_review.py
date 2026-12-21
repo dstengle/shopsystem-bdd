@@ -18,8 +18,8 @@ import batch_refusals
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g339", "g342", "g351", "g359", "g360"}
-REPAIR, PARK = {"g342": "batches#r342", "g359": "batches#r359", "g360": "batches#r360"}, {"g339": "batches#r339", "g351": "batches#r351"}
+GROUPS = {"r339", "r342", "r351", "r359", "r360"}
+REPAIR, PARK = {"r342": "batches#r342", "r359": "batches#r359", "r360": "batches#r360"}, {"r339": "batches#r339", "r351": "batches#r351"}
 
 
 def mine(step):

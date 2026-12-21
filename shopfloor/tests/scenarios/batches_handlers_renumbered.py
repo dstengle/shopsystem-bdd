@@ -20,7 +20,7 @@ requested = sys.modules["vocab"].vocab4.requested     # KEEPS: the spellings of 
 CONTRACT, PACK = "spec/adapters/cli.toml", "spec/packs/household.md"
 NOTES, SHARED = "spec/vocabulary/notes.md", "spec/vocabulary/shared.md"
 MOVED = "### moves\n\n- term `the person → actor the person` from shared to notes"
-GROUPS = ("g190", "g191", "g206")
+GROUPS = ("r190", "r191", "r206")
 
 
 def _module(name):
@@ -49,11 +49,11 @@ def _block(step, tag):
     notebook line and its table of the operation, which notes' model holds (items r171, i1700) and the fixture's
     contract holds another table of; g206's line and its term moved."""
     M = _model()
-    if tag == "g190":
+    if tag == "r190":
         pieces = _module("applying_handlers_pieces.py")
         return M.colliding(_passing() + "\n\n### %s pack\n\n%s" % (pieces.PACK, pieces.TERM))
     M.A.fixture(step)
-    if tag == "g191":
+    if tag == "r191":
         return M.colliding(M.NOTEBOOK % ("### cli adapter\n\n```toml\n%s\n```" % M.table("o1")))
     return M.colliding(M.NOTEBOOK % MOVED)
 
@@ -77,10 +77,10 @@ T.BEFORE_START.append(build)
 _SHARED = {("GivenK", "item", ()), ("GivenK_A", "status", ("item",)), ("GivenK", "capability", ()),
            ("GivenK", "batch", ()), ("GivenDoes", "holds", ("item", "requirement id")),
            ("GivenDoes", "holds", ("capability", "requirement id"))}
-GIVENS = {"g190": _SHARED | {("GivenK", "term", ()), ("GivenK", "pack", ()), ("GivenDoes", "has", ("pack", "term")),
+GIVENS = {"r190": _SHARED | {("GivenK", "term", ()), ("GivenK", "pack", ()), ("GivenDoes", "has", ("pack", "term")),
                              ("GivenDoes", "holds", ("item", "term"))},
-          "g191": _SHARED | {("GivenK", "operation table", ()), ("GivenDoes", "holds", ("item", "operation table"))},
-          "g206": _SHARED | {("GivenK", "term", ()), ("GivenK", "element", ()), ("GivenK", "module", ()),
+          "r191": _SHARED | {("GivenK", "operation table", ()), ("GivenDoes", "holds", ("item", "operation table"))},
+          "r206": _SHARED | {("GivenK", "term", ()), ("GivenK", "element", ()), ("GivenK", "module", ()),
                              ("GivenDoes", "mean", ("term", "element")), ("GivenDoes", "move", ("item", "term")),
                              ("GivenDoes", "holds", ("module", "element"))}}
 
@@ -107,7 +107,7 @@ def _branch(step, rel):
 def renumbered(step, tag):
     """The item's line laid once on the batch's branch under an id other than `r1`, which the capability keeps."""
     R = sys.modules["shop_readiness_world"]
-    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0]) if tag != "g190"
+    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0]) if tag != "r190"
                         else (R.CAPABILITY, R.PASSING))
     text = _branch(step, "spec/capabilities/%s.md" % capability)
     ids = re.findall(r"(?m)^- \[(r\d+)\] %s$" % re.escape(line), text)

@@ -18,7 +18,7 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g110", "g184"}
+GROUPS = {"r110", "r184"}
 RULE = "w_unserved_cap"
 JOB = "keep-notes"
 NAMES = {"c1": "notebook", "c2": "shelf"}

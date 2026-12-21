@@ -26,10 +26,10 @@ FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 REL = ".shop/product/product.toml"
 CONTEXT, OTHER = "example.org/fixture/domain-model", "example.org/fixture/other"
 JOB, NEED, ACTOR, SUBDOMAIN = "keep-notes", "file-notes", "the note keeper", "note-taking"
-RULES = {"g114": "w_unheld_job", "g115": "w_unserved_job", "g116": "w_untriggered_actor", "g117": "v_need_cycle",
-         "g118": "w_unaddressed_sub", "g119": "w_unreached_sub", "g123": "v_job_elsewhere",
-         "g120": "w_unserved_cap", "g121": "w_unserved_cap", "g122": "w_unserved_cap", "g124": "w_unformed_product",
-         "g161": "w_unplayed_actor", "g180": "w_unaddressing_ctx", "g181": "w_core_provider"}
+RULES = {"r114": "w_unheld_job", "r115": "w_unserved_job", "r116": "w_untriggered_actor", "r117": "v_need_cycle",
+         "r118": "w_unaddressed_sub", "r119": "w_unreached_sub", "r123": "v_job_elsewhere",
+         "r120": "w_unserved_cap", "r121": "w_unserved_cap", "r122": "w_unserved_cap", "r124": "w_unformed_product",
+         "r161": "w_unplayed_actor", "r180": "w_unaddressing_ctx", "r181": "w_core_provider"}
 SAYS = {"job": JOB, "need": NEED, "product actor": ACTOR, "subdomain": SUBDOMAIN, "bounded context": OTHER,
         "third-party provider": OTHER, "core subdomain": SUBDOMAIN}
 CAPABILITY = """---
@@ -88,33 +88,33 @@ def product(group):
     jobs = {JOB: {"actors": [], "statement": "When notes pile up, %s wants them kept, so they can find them." % ACTOR,
                   "needs": []}}
     out = {"id": "example.org/fixture", "purpose": "Notes kept.", "actors": [ACTOR], "jobs": jobs}
-    if group == "g114":
+    if group == "r114":
         return out
-    if group == "g117":
+    if group == "r117":
         jobs[JOB]["needs"] = [NEED]
         jobs[NEED] = {**jobs[JOB], "needs": [JOB]}
         return out
-    if group == "g118":
+    if group == "r118":
         return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []}}}
-    if group == "g180":         # another context, which addresses a subdomain, is not named
+    if group == "r180":         # another context, which addresses a subdomain, is not named
         return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []}},
                 "contexts": {OTHER: {"addresses": []}, CONTEXT: {"addresses": [SUBDOMAIN]}}}
-    if group == "g181":
+    if group == "r181":
         return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []},
                                       "tagging": {"type": "supporting", "serves": []}},
                 "contexts": {OTHER: {"addresses": [SUBDOMAIN, "tagging"]},
                              CONTEXT: {"addresses": [SUBDOMAIN], "shop": "example.org/fixture/shop"}}}
-    if group == "g123":
+    if group == "r123":
         return {**out, "contexts": {OTHER: {"addresses": [], "jobs": [JOB]}}}
     here = {"addresses": [], "jobs": [JOB]}
-    if group == "g116":
+    if group == "r116":
         jobs[JOB]["actors"] = [ACTOR]
         here["actors"] = {ACTOR: "the person"}
-    if group == "g161":
+    if group == "r161":
         jobs[JOB]["actors"] = [ACTOR]
-    if group == "g119":
+    if group == "r119":
         out["subdomains"] = {SUBDOMAIN: {"type": "core", "serves": [JOB]}}
-    return {**out, "contexts": {CONTEXT: here}} if group in ("g115", "g116", "g119", "g161") else None
+    return {**out, "contexts": {CONTEXT: here}} if group in ("r115", "r116", "r119", "r161") else None
 
 
 def capability(spec, name, line, group="service"):
@@ -134,14 +134,14 @@ def build(step, group):
                                                        repr(str(plugin_home.SCRIPTS))))
     spec = repo / "spec"
     notebook = spec / "capabilities" / "notebook.md"
-    if group in ("g119", "g121", "g122", "g123"):
+    if group in ("r119", "r121", "r122", "r123"):
         T.serve(notebook, 1, JOB)
     said = None
-    if group == "g120":
+    if group == "r120":
         T.serve(notebook, 2, JOB)
         capability(spec, "shelf", T.ARCHIVES)
         said = "shelf"
-    elif group == "g121":
+    elif group == "r121":
         port = _module("checking_handlers_port.py")
         (spec / "modules" / "stock.md").write_text(port.MODEL % "port")
         (spec / "vocabulary" / "stock.md").write_text(port.VOCABULARY)
@@ -153,13 +153,13 @@ def build(step, group):
         index.write_text(index.read_text().replace("| notes | core | notebook |\n",
                                                    "| notes | core | notebook |\n| stock | port | stock-port |\n"))
         said = "stock-port"
-    elif group == "g122":
+    elif group == "r122":
         capability(spec, "rules", LISTS, "guarantees")
         said = "rules"
     if said:
         capability(spec, "drawer", LABELS)
     held = product(group)
-    if group == "g124":
+    if group == "r124":
         (repo / REL).parent.mkdir(parents=True, exist_ok=True)
         (repo / REL).write_text('id = "example.org/fixture"\njobs = ["%s"]\n' % JOB)
     elif held is not None:
@@ -219,8 +219,8 @@ def then_names(step):
     said = SAYS[step.context["product check"][step.names[-1]]] if step.names else REL     # this product: its file
     found = rows(done.stdout, RULES[group_of(step)])
     assert any(said in row for row in found), done.stdout + done.stderr
-    assert group_of(step) != "g180" or not any(CONTEXT in row for row in found), found
-    if group_of(step) == "g181":    # its subdomain named beside it; no supporting one, nor a context a shop hosts
+    assert group_of(step) != "r180" or not any(CONTEXT in row for row in found), found
+    if group_of(step) == "r181":    # its subdomain named beside it; no supporting one, nor a context a shop hosts
         assert found == ["%s, %s" % (OTHER, SUBDOMAIN)], found
 
 

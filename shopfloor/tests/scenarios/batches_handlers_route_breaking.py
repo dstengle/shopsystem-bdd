@@ -15,7 +15,7 @@ from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g344", "g373", "g460", "g461"}      # of g460 and g461 the When alone: batches_handlers_route_tasks
+GROUPS = {"r344", "r373", "r460", "r461"}      # of g460 and g461 the When alone: batches_handlers_route_tasks
 BREAKING = "breaking scenario"
 
 

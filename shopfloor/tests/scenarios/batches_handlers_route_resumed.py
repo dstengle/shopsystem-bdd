@@ -12,7 +12,7 @@ from pathlib import Path
 import batch_driver
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g370", "g396", "g397", "g398"}
+GROUPS = {"r370", "r396", "r397", "r398"}
 
 
 def _scenario(step):

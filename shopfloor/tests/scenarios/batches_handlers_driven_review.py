@@ -20,7 +20,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g267", "g269", "g271", "g288", "g312", "g339", "g342"}
+GROUPS = {"r267", "r269", "r271", "r288", "r312", "r339", "r342"}
 QUESTION = "Which of the two readings does the finding mean?"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
 ROUTED = {"review": "reviews.review", "conclude": "reviews.conclude", "correct": "implementers.correct",
@@ -176,7 +176,7 @@ def replies(step):
         refused = _run(step, "review", n, ok=step.term == "complete")
         if step.term == "refuse":
             world(step)["refusal"] = refused.stdout + refused.stderr
-    if {"g267", "g269", "g271", "g312"} & _tags(step):
+    if {"r267", "r269", "r271", "r312"} & _tags(step):
         found = {"correct": ["--finding", "f1"], "park": ["--item", _item(step)]}.get(request, [])
         done = _run(step, "route", n, "--from", ROUTED[request], "--outcome", "done", "--reply", str(reply), *found,
                     "--json")
