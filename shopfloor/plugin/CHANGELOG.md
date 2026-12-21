@@ -72,6 +72,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A refused line is answered sooner: `shop work ready` and the check of a request's lines no longer look for the words that may follow, which they never show, and `shop spec parse` checks them side by side on the machine's cores, printing the same words in the same order (i1780).
+- The review's `change.diff` and patches leave out what a reviewer does not read: a generated file (a feature, a spec corpus file, the work structure page) is one line with its line counts, a Markdown file of long lines shows only its changed words, and the brief also runs the check of each kind of generated file the batch changed, whether or not `[review] checks` names it (i1781).
+
 ## 0.87.0: requirement groups removed: each requirement stands alone
 
 - A capability still in requirement groups (`### [g<n>] <title>`) is no longer checked, readied or built: `shop spec check`, `shop work ready` and `shop work batch start` are refused, naming the capability and `shop migrate upgrade`, which writes each group as its requirements. `shop work line` writes every line as a requirement under its own title, never in a group; `--in g<n>` is refused, and so is `--retires <capability>#r<n>@0.29`. The rules `v15g`, `v15j`, `v15k`, `v15l` and `v15n` are gone, so two requirements of one capability may share their condition and trigger. The rule and construct catalogues list the lines citing each code again: a requirement in no group was left out. (i1769)
