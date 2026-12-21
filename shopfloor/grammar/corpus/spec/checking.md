@@ -1043,7 +1043,7 @@ shall [x3: agent the person (constant), x4: service the specification service (c
   while [x1: adapter spec, x2: id]
     of(x2, x1)
     not
-      match(subject: x2, object: x1)
+      match#2(subject: x2, object: x1)
   if
     request(e1, specification.check, subject: x3, object: x1)
   response
