@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: [g5, r5, g51, r51]
-unbuilt: []
+unbuilt: [r70, r71]
 ---
 
 # Consistency
@@ -218,3 +218,10 @@ While a requirement of a capability repeats a restriction, when the person exami
 
 ### [r69] spec logic reads holds-exactly whose things have a relative clause and a whose clause
 While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+
+### [r70] spec logic warns of a requirement that relates a thing to itself, with the words
+While a requirement of a capability has a self-relation, when the person examines this specification, the specification service shall return the requirement and every self-relation of the requirement and complete the request.
+
+### [r71] spec logic warns of a requirement that compares a value with itself, with the words
+While a requirement of a capability has a self-comparison, when the person examines this specification, the specification service shall return the requirement and every self-comparison of the requirement and complete the request.
+

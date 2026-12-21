@@ -1312,3 +1312,43 @@ shall [x3: thing `holds-exactly` (parameter), x4: thing `rc-object` (parameter),
     of(x9, x1)
     return(e2, subject: x8, object: x9)
 ```
+
+## r70
+From: i1810 r70.
+
+```reading
+While a requirement of a capability has a self-relation, when the person examines this specification, the specification service shall return the requirement and every self-relation of the requirement and complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: capability, x3: self-relation]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, specification.examine, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x1)
+    every [x7: self-relation]
+      of(x7, x1)
+      scope
+        return(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```
+
+## r71
+From: i1810 r71.
+
+```reading
+While a requirement of a capability has a self-comparison, when the person examines this specification, the specification service shall return the requirement and every self-comparison of the requirement and complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: capability, x3: self-comparison]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, specification.examine, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x1)
+    every [x7: self-comparison]
+      of(x7, x1)
+      scope
+        return(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```

@@ -664,6 +664,8 @@ stateDiagram-v2
 | second condition slot | The form slot of a line form that gives a second condition of its requirement, joined to the first by and: its thing and its attribute and value or its state, named as the first condition's are. |
 | second object slot | The form slot of a line form that gives the thing the verb of its trigger or of its response takes after a fixed word of the verb's frame, the trigger second object or the response second object, offered only for a verb whose frame takes one. |
 | section | A part of a file under a `##` heading. |
+| self-comparison | The words of a requirement that its logical form reads as a comparison of a value of a thing with the same value of the same thing, as "the status of the thread is the same as the status of the same thread". |
+| self-relation | The words of a requirement that its logical form reads as a relation between a thing and the same thing, as "no task of the batch follows the task" where "the task" is read as the task that follows. |
 | sense | One entry of a term that has several entries, with its frames. |
 | service |  |
 | session | One Claude Code conversation with its own id and transcript: the person's, a stage or a dispatch. |

@@ -68,6 +68,7 @@ object requirement kind of text
   relations: joins → operation (one, optional)
   relations: has → given block (one, optional)
   relations: has → scenario (many)
+  relations: has → self-relation | self-comparison (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -1128,4 +1129,8 @@ object test output kind of file
 object earlier test output kind of file
 
 object refusal verb kind of element
+
+object self-relation kind of text
+
+object self-comparison kind of text
 ```
