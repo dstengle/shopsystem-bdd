@@ -46,6 +46,11 @@ class Sought:
     label: str | None = None
     pattern: str | None = None
 
+    def __str__(self):
+        named = "" if self.label is None else " named `%s`" % self.label
+        return "nothing of the role `%s`%s" % (
+            self.role, named if self.pattern is None else " whose name is of the pattern `%s`" % self.pattern)
+
     def finds(self, node):
         if node.role != self.role:
             return False
