@@ -652,3 +652,4 @@ module: specification
 - **decision number** (attribute) → attribute design-decision.decision number. The `<nnnn>` that opens the name of the file of a design-decision, by which the design-decisions are ordered. Type: number.
 - **list** (verb, action) → operation decisions.list judgement decisions. A session asks for the design-decisions in force that are held by judgement, each with its id and its summary. Forms: lists, listed. Frame: <actor> lists the judgement decisions.
 - **read** (verb, action) → operation decisions.read. A session asks for the whole text of a design-decision by its id. Forms: reads, read. Frame: <actor> reads <design-decision>.
+- **refusal verb** (noun) → object refusal verb. The verb refuse of the request pack, which a response slot of a line form holds when a session gives refuse as the verb of the response. Plural: refusal verbs.

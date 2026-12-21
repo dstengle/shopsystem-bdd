@@ -3129,6 +3129,7 @@ requirements = [
   "composition#r44: While a second object slot of a line form has a determiner slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the determiner slot.",
   "composition#r45: While a second object slot of a line form has a relative clause slot, when the person composes the line form, the specification service shall return a requirement that uses the construct of the relative clause slot.",
   "composition#r47: While a trigger slot of a line form holds an intransitive verb, when the person composes the line form, the specification service shall return a requirement that uses `intransitive`.",
+  "composition#r49: While the response slot of a line form holds a refusal verb, if the person composes the line form, then the specification service shall refuse the request and name the refusal slot of the line form.",
   "composition#r50: While the setting slot of a line form holds an element and the response slot of the line form holds a model operation, if the person composes the line form, then the specification service shall refuse the request and name a second act slot.",
 ]
 [operations."specification.compose".parameters]

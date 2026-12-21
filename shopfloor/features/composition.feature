@@ -627,6 +627,18 @@ Feature: Composition
     And the specification service returns the intransitive verb i2
     And the specification service does not return the intransitive verb i3
 
+  @r49
+  Scenario: A line form whose response verb is refuse is refused, naming the refusal slot, so a refusal is composed through the refusal slot to an If line
+    Given a response slot r1
+    And a line form l1
+    And the line form l1 has the response slot r1
+    And a refusal verb r2
+    And the response slot r1 holds the refusal verb r2
+    When the person composes the line form l1
+    Then the specification service refuses this request
+    And the specification service names the refusal slot r3
+    And the line form l1 has the refusal slot r3
+
   @r50
   Scenario: A line form with a setting and a response verb is refused, naming the second act slot as the way to add the act beside the setting
     Given a setting slot s1
