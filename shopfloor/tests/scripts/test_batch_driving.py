@@ -98,7 +98,7 @@ def test_a_batch_no_run_drives_on_is_not_held(root, status):
 def routed(root, monkeypatch, status="building"):
     monkeypatch.setattr(batch_plan, "find", lambda _root, _name: batch(status))
     args = SimpleNamespace(lines=False, batch="batch-1", node="batches.run", outcome=None, reply=None, task=None,
-                           item=None, finding=None)
+                           item=None, finding=None, open_question=None)
     return batch_route.route(root, args).content
 
 

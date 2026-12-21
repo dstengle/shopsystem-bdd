@@ -224,7 +224,8 @@ def settling(step, asked):
     [made] = asks(step, "implementers.build", asked)["content"]["requests"]
     assert made["operation"] == SETTLE, (step.text, made)
     binding = langgraph_target.contract(plugin_home.PLACE)["nodes"][SETTLE]
-    node = {"operation": SETTLE, "grants": langgraph_target.grants(binding), "role": binding["role"]}
+    node = {"operation": SETTLE, "grants": langgraph_target.grants(binding),
+            "role": langgraph_target.agent_role(binding)}
     return made, binding, langgraph_nodes.prompt(node, made, None)
 
 

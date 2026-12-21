@@ -11,7 +11,7 @@ runs a node is the graph adapter contract's,
     agent = "batch-implementer"            # a plugin agent, run headless as claude -p
     permission_mode = "dontAsk"            # what the agent's claude -p runs with, both optional
     allowed_tools = ["Bash(python3:*)"]
-    role = "implementer"                   # the agent role whose settings it runs with, optional
+    role = "implementer"                   # the agent role whose settings it runs with, optional (AGENT_ROLES)
 
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
 allowed tools the binding grants (`grants`). The graph names that agent and its agent role (`agent_role`) and no agent
@@ -98,9 +98,10 @@ def grants(binding):
 
 
 def agent_role(binding):
-    """The agent role a node binding gives the plugin agent it runs, else None."""
-    binding = binding or {}
-    return binding.get("role") if binding.get("agent") else None
+    """The agent role a node binding gives the plugin agent it runs, else the one that agent plays (agent_models'
+    AGENT_ROLES), else None."""
+    agent = (binding or {}).get("agent")
+    return binding.get("role") or agent_models.AGENT_ROLES.get(agent) if agent else None
 
 
 def at(lines, part, key=None):
