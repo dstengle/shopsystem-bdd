@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.87 | [0.87.0](#0870-requirement-groups-removed-each-requirement-stands-alone) |
 | 0.86 | [0.86.1](#0861-the-requirement-groups-upgrade-step-keyed-0860) · [0.86.0](#0860-the-requirement-groups-upgrade-step-moves-a-contexts-tests-too) |
 | 0.85 | [0.85.2](#0852-the-requirement-groups-upgrade-step-withheld-from-a-repository-of-any-release) · [0.85.1](#0851-the-requirement-groups-upgrade-step-withheld) · [0.85.0](#0850-line-forms-that-say-every-construct-the-trial-needed-and-requirements-that-stand-without-groups) |
 | 0.84 | [0.84.0](#0840-requirement-lines-written-as-forms-of-typed-slots-a-work-page-of-three-columns-and-faster-batches) |
@@ -70,6 +71,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.87.0: requirement groups removed: each requirement stands alone
 
 - A capability still in requirement groups (`### [g<n>] <title>`) is no longer checked, readied or built: `shop spec check`, `shop work ready` and `shop work batch start` are refused, naming the capability and `shop migrate upgrade`, which writes each group as its requirements. `shop work line` writes every line as a requirement under its own title, never in a group; `--in g<n>` is refused, and so is `--retires <capability>#r<n>@0.29`. The rules `v15g`, `v15j`, `v15k`, `v15l` and `v15n` are gone, so two requirements of one capability may share their condition and trigger. The rule and construct catalogues list the lines citing each code again: a requirement in no group was left out. (i1769)
 - `shop spec check`, `shop work ready`, `shop work batch review` and `shop features generate` name requirements, `<capability>#r<n>`, where they named requirement groups, and a requirement shown in a session's message has its own title (i1777).

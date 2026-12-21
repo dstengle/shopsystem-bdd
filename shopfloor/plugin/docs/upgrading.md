@@ -61,6 +61,13 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.86 to 0.87
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**Requirement groups are gone (0.87.0).** A capability still in groups is refused by `shop spec check`, `shop work ready` and `shop work batch start`, naming it: run `shop migrate upgrade` (its 0.86.0 step writes each group of one requirement as that requirement and moves your tests' group ids), then `shop features generate` and your suite. Every command, page and doc names requirements (`<capability>#r<n>`) where it named groups; `shop work line --serves`, `--graph` and `--given` take a requirement.
+
 ## From 0.85 to 0.86
 
 **The requirement groups upgrade step (0.85.0) runs again.** `shop migrate upgrade` writes each requirement group of one requirement as that requirement (its heading, serves line and given block), and rewrites each group id a test module names (a quoted `"g<n>"` key or an `@g<n>` tag) to that requirement's id, so the scenarios pass as before. A capability it cannot write so (an empty group, a group line the form has no place for, an unclosed given block) stays in groups with its tests' ids; a group id no bound capability has, or one of a group of several requirements, is named and kept. Run `shop features generate` and the suite after it. Upgraded with 0.85.0 already: revert that upgrade's commit first.
