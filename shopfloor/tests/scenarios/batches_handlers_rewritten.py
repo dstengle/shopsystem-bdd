@@ -9,7 +9,7 @@ the commits each made. A scenario where nothing is rewritten also asserts that t
 import sys
 from pathlib import Path
 
-from plumbing import layout
+from plumbing import layout, plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
@@ -124,7 +124,7 @@ def generator(step, name):
         code = layout.located(tree).code[0]
         code.mkdir(exist_ok=True)
         (code / "features_generate.py").write_text('"""A stand-in of the feature generator."""\n')
-        (code / "features").write_text(text)
+        (code / plugin_home.script("features").name).write_text(text)
         T.git(step, "add", "-A", cwd=tree)
         T.git(step, "commit", "-q", "-m", "a feature generator\n\nItem: %s" % branch.rsplit("-", 1)[1], cwd=tree)
         T.git(step, "worktree", "remove", "--force", str(tree))
