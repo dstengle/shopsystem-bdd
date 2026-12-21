@@ -160,3 +160,7 @@ While a trigger slot of a line form holds an element, when the person lists the 
 
 ### [r50] A line form with a setting and a response verb is refused, naming the second act slot as the way to add the act beside the setting
 While the setting slot of a line form holds an element and the response slot of the line form holds a model operation, if the person composes the line form, then the specification service shall refuse the request and name a second act slot.
+
+### [r49] A line form whose response verb is refuse is refused, naming the refusal slot, so a refusal is composed through the refusal slot to an If line
+While the response slot of a line form holds a refusal verb, if the person composes the line form, then the specification service shall refuse the request and name the refusal slot of the line form.
+

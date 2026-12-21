@@ -4867,3 +4867,161 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e4, subject: x8, object: x10)
     name(e5, subject: x8, object: x11)
 ```
+
+## r527
+From: i1800 r527.
+
+```reading
+While a later item is in no epic and the later item is `ready` and the later item meets the readiness bar and the later item has no dependency on an item whose status is not `delivered` and the later item does not exceed the review limit and the go-ahead of the later item is `granted` and an epic holds an item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` and the epic holds another item that follows the item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` and the later item follows the item, when the person opens a batch, the batches service shall keep a task of the item that follows a task of the later item.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the review limit (constant), x14: agent the person (constant), x16: service the batches service (constant)]
+  while [x1: later item, x7: epic, x8: item, x11: item]
+    not [x2: epic]
+      in(x1, x2)
+    status(x1) = `ready`
+    meet(subject: x1, object: x3)
+    not [x4: dependency, x5: item]
+      not
+        status(x5) = `delivered`
+      on(x4, x5)
+      of(x4, x1)
+    not
+      exceed#4(subject: x1, object: x6)
+    go-ahead(x1) = `granted`
+    in(x8, x7)
+    status(x8) = `ready`
+    meet(subject: x8, object: x3)
+    not [x9: dependency, x10: item]
+      not
+        status(x10) = `delivered`
+      on(x9, x10)
+      of(x9, x8)
+    not
+      exceed#4(subject: x8, object: x6)
+    go-ahead(x8) = `granted`
+    distinct(x11, x8)
+    follow#6(subject: x11, object: x8)
+    in(x11, x7)
+    status(x11) = `ready`
+    meet(subject: x11, object: x3)
+    not [x12: dependency, x13: item]
+      not
+        status(x13) = `delivered`
+      on(x12, x13)
+      of(x12, x11)
+    not
+      exceed#4(subject: x11, object: x6)
+    go-ahead(x11) = `granted`
+    follow#6(subject: x1, object: x11)
+  when [x15: batch]
+    request(e1, batches.open, subject: x14, object: x15)
+  response [x17: task, x18: task]
+    of(x17, x11)
+    of(x18, x1)
+    follow#2(subject: x17, object: x18)
+    keep(e2, subject: x16, object: x17)
+```
+
+## r528
+From: i1800 r528.
+
+```reading
+While a later item is in an epic and the later item follows no item in the epic and the later item is `ready` and the later item meets the readiness bar and the later item has no dependency on an item whose status is not `delivered` and the later item does not exceed the review limit and the go-ahead of the later item is `granted` and another epic holds an item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` and the epic holds another item that follows the item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the go-ahead of the item is `granted` and the later item follows the item, when the person opens a batch, the batches service shall keep a task of the item that follows a task of the later item.
+shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x7: agent the review limit (constant), x15: agent the person (constant), x17: service the batches service (constant)]
+  while [x1: later item, x2: epic, x8: epic, x9: item, x12: item]
+    in(x1, x2)
+    not [x3: item]
+      in(x3, x2)
+      follow#6(subject: x1, object: x3)
+    status(x1) = `ready`
+    meet(subject: x1, object: x4)
+    not [x5: dependency, x6: item]
+      not
+        status(x6) = `delivered`
+      on(x5, x6)
+      of(x5, x1)
+    not
+      exceed#4(subject: x1, object: x7)
+    go-ahead(x1) = `granted`
+    distinct(x8, x2)
+    in(x9, x8)
+    status(x9) = `ready`
+    meet(subject: x9, object: x4)
+    not [x10: dependency, x11: item]
+      not
+        status(x11) = `delivered`
+      on(x10, x11)
+      of(x10, x9)
+    not
+      exceed#4(subject: x9, object: x7)
+    go-ahead(x9) = `granted`
+    distinct(x12, x9)
+    follow#6(subject: x12, object: x9)
+    in(x12, x8)
+    status(x12) = `ready`
+    meet(subject: x12, object: x4)
+    not [x13: dependency, x14: item]
+      not
+        status(x14) = `delivered`
+      on(x13, x14)
+      of(x13, x12)
+    not
+      exceed#4(subject: x12, object: x7)
+    go-ahead(x12) = `granted`
+    follow#6(subject: x1, object: x12)
+  when [x16: batch]
+    request(e1, batches.open, subject: x15, object: x16)
+  response [x18: task, x19: task]
+    of(x18, x12)
+    of(x19, x1)
+    follow#2(subject: x18, object: x19)
+    keep(e2, subject: x17, object: x18)
+```
+
+## r529
+From: i1800 r529.
+
+```reading
+While a later item is in no epic and the later item is `ready` and the later item meets the readiness bar and the later item has no dependency on an item whose status is not `delivered` and the later item does not exceed the review limit and the go-ahead of the later item is `granted` and an epic holds a prerequisite and the prerequisite is `ready` and the prerequisite meets the readiness bar and the prerequisite has no dependency on an item whose status is not `delivered` and the prerequisite does not exceed the review limit and the go-ahead of the prerequisite is `granted` and the epic holds an item that has a dependency on the prerequisite and the item follows the prerequisite and the item is `ready` and the item meets the readiness bar and the item does not exceed the review limit and the go-ahead of the item is `granted` and the later item follows the item, when the person opens a batch, the batches service shall keep a task of the item that follows a task of the later item.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the review limit (constant), x13: agent the person (constant), x15: service the batches service (constant)]
+  while [x1: later item, x7: epic, x8: prerequisite, x11: item, x12: dependency]
+    not [x2: epic]
+      in(x1, x2)
+    status(x1) = `ready`
+    meet(subject: x1, object: x3)
+    not [x4: dependency, x5: item]
+      not
+        status(x5) = `delivered`
+      on(x4, x5)
+      of(x4, x1)
+    not
+      exceed#4(subject: x1, object: x6)
+    go-ahead(x1) = `granted`
+    in(x8, x7)
+    status(x8) = `ready`
+    meet(subject: x8, object: x3)
+    not [x9: dependency, x10: item]
+      not
+        status(x10) = `delivered`
+      on(x9, x10)
+      of(x9, x8)
+    not
+      exceed#4(subject: x8, object: x6)
+    go-ahead(x8) = `granted`
+    on(x12, x8)
+    of(x12, x11)
+    in(x11, x7)
+    follow#6(subject: x11, object: x8)
+    status(x11) = `ready`
+    meet(subject: x11, object: x3)
+    not
+      exceed#4(subject: x11, object: x6)
+    go-ahead(x11) = `granted`
+    follow#6(subject: x1, object: x11)
+  when [x14: batch]
+    request(e1, batches.open, subject: x13, object: x14)
+  response [x16: task, x17: task]
+    of(x16, x11)
+    of(x17, x1)
+    follow#2(subject: x16, object: x17)
+    keep(e2, subject: x15, object: x16)
+```

@@ -1353,3 +1353,27 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     in(x3, x7)
     return(e2, subject: x6, object: x7)
 ```
+
+## r94
+From: i1578 r94.
+
+```reading
+While a shaping note of an item holds an old number that stands for an artifact name and the shaping note precedes another shaping note of the item that holds an old number that stands for the artifact name, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
+shall [x7: agent the person (constant), x9: service the pages service (constant)]
+  while [x1: shaping note, x2: item, x3: old number, x4: artifact name, x5: shaping note, x6: old number]
+    of(x1, x2)
+    stand#4(subject: x3, for: x4)
+    in(x3, x1)
+    distinct(x5, x1)
+    of(x5, x2)
+    stand#4(subject: x6, for: x4)
+    in(x6, x5)
+    precede#6(subject: x1, object: x5)
+  when [x8: artifact name]
+    identify#3(subject: x8, object: x2)
+    request(e1, pages.open, subject: x7, object: x8)
+  response
+    not [x10: link]
+      for(x10, x6)
+      return(e2, subject: x9, object: x10)
+```
