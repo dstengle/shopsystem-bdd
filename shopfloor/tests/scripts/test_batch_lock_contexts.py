@@ -139,8 +139,8 @@ def test_the_wait_for_a_lock_is_a_phase_of_its_own(contexts):
 def test_the_shared_lock_is_taken_second_and_again_by_its_holder(contexts):
     with batch_git.locked(contexts / "one"), repo_lock.shared(contexts / "one"), repo_lock.shared(contexts / "one"):
         pass
-    with repo_lock.shared(contexts / "one"), pytest.raises(RuntimeError, match="before the repository's"):
-        with batch_git.locked(contexts / "one"):
-            pass
+    early = pytest.raises(RuntimeError, match="before the repository's")
+    with repo_lock.shared(contexts / "one"), early, batch_git.locked(contexts / "one"):
+        pass
     with batch_git.locked(contexts / "one"):        # both given back
         pass
