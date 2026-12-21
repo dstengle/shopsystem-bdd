@@ -503,7 +503,8 @@ object.
 
 The agent running the batch never stops to ask you. A question a task's agent stops on is first put to a fresh agent,
 the settler, which answers it from the item, the specification and the code, corrects the item where it was wrong, and
-has the same task carry on; the question and the answer stay in the item's notes. Only when the answer is yours to
+has the same task carry on; the question and the answer stay in the item's notes. A question on correcting a review
+finding is settled the same way, and the finding corrected with the answer. Only when the answer is yours to
 give, when something outside the item must change first, or when the task asks a second time, is the item parked with
 its question. The rest of the batch carries on either way:
 

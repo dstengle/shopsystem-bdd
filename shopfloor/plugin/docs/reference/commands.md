@@ -830,7 +830,7 @@ Routes a node run of the batch's own graph (`batches.run`): given the operation 
 it ended with (`--outcome`: `done`, `returned` or `refused`) and the file holding its reply (`--reply`), it returns the
 next requests the routing decisions make, each naming every thing its operation takes, from the same queries `shop
 work batch next` reads. `--task`, `--item` and `--finding` name what the node run was about, and `--open-question` gives
-the question a settler was asked: one it settled is kept on the item, under its notes, with the answer. Each correction of a review
+the question a settler was asked, on a task or, with `--finding`, on a review finding: one it settled is kept on the item, under its notes, with the answer. Each correction of a review
 finding it requests is kept as under way until the batch is resumed: after a task is finished or an item parked, an open
 finding to fix now is corrected before the batch is submitted, and one whose correction is under way is not asked for
 twice. Routing the run's entry (`--from batches.run`) holds the batch for the compiled graph that asked, and ends the
