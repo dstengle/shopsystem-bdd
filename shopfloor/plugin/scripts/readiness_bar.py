@@ -75,7 +75,7 @@ def _parses(copy, blocks):
     for ident, text in statements:
         parsed = spec_language.parse(copy, text)
         if parsed.tree is None:
-            hint = spec_language.hint(copy, text)
+            hint = spec_language.hint(copy, text, follow=False)
             reasons[ident] = "%s: %s; parsed up to: %s; nearest words: %s" % (
                 ident, parsed.refusal, hint["prefix"] or "nothing", ", ".join(hint["near"]) or "none")
     return reasons

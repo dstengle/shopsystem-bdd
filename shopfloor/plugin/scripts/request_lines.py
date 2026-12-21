@@ -39,6 +39,6 @@ def check(root, lines):
             continue
         why = "line %d does not parse in the upstream's requirement grammar: %s\n  %s" % (number, line, parsed.refusal)
         if not parsed.trees:
-            hint = spec_language.hint(root, line)
+            hint = spec_language.hint(root, line, follow=False)
             why += "\n  parsed up to: %s\n  nearest words: %s" % (hint["prefix"], ", ".join(hint["near"]) or "(none)")
         raise Refused(why)
