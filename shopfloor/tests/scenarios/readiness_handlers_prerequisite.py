@@ -13,9 +13,8 @@ import hashlib
 import re
 import shutil
 import sys
-from pathlib import Path
 
-from plumbing import layout
+from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
@@ -31,7 +30,7 @@ SCRAP_MODEL = "object scrap"
 
 def handlers(file):
     """A handler module vocab's glob loaded already, by the name it gave it."""
-    path = Path(__file__).with_name(file).resolve()
+    path = (layout.located(plugin_home.PLACE).scenarios / file).resolve()
     return sys.modules["shop_handlers_%s" % hashlib.sha256(str(path).encode()).hexdigest()[:12]]
 
 
