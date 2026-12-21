@@ -29,6 +29,7 @@ GEN = shared("shop_feature_file_tools_capability", "feature_file_tools_capabilit
 ORDER = shared("shop_feature_file_tools_order", "feature_file_tools_order.py")
 WS = shared("shop_feature_file_tools_workspace", "feature_file_tools_workspace.py")     # i1437
 VOC = shared("shop_feature_file_tools_vocabulary", "feature_file_tools_vocabulary.py")     # i1502
+RUN = shared("shop_feature_file_tools_run", "feature_file_tools_run.py")     # i1791
 
 INDEX = ("---\nid: bounded-context/ex.com/prod/ctx\nlanguage: codified-2\nimports: [cli]\n---\n# ctx\n\n## Glossary\n\n"
          "- **the person** (proper noun): the human who runs the tools. Kind of: agent.\n"     # what r1 of g111's
@@ -61,6 +62,7 @@ def given_data(step):
     write(step, name, step.docstring + "\n")
 
 
+@W.own("GivenK", "test", "earlier test output", registry=False)     # i1791
 @W.own("GivenK", *KINDS)
 def given_k(step):
     w, name = W.world(step), step.names[0]
@@ -70,6 +72,7 @@ def given_k(step):
         w["values"][name] = caps[0].stem
 
 
+@W.own("GivenDoes", "break", "break at", registry=False)     # i1791
 @W.own("GivenDoes", "has", "contain", "bind", "use", "conform", "entail", "holds", "bring in", "precede", "allow",
        "assert", "mention", "take", "make", "govern", "introduce", "exist")
 def given_does(step):
@@ -111,6 +114,13 @@ def given_attribute(step):
                                count=1, flags=re.MULTILINE))
 
 
+@W.own("GivenK_A", "test", registry=False)
+def given_verdict(step):
+    """`the verdict of the test t3 is `passed`` (i1791)."""
+    assert step.attribute == "verdict", step.text
+    W.world(step).setdefault("verdicts", {})[step.names[0]] = step.values[0]
+
+
 @W.own("GivenK_A", "term", registry=False)
 def given_unlabelled(step):
     """`the term t1 has no part of speech` (b171): the term the capability's context holds, under a label that is no
@@ -141,6 +151,12 @@ def runs(step):
     step.context["result"] = step.run(program, *args, *names, env=env)
 
 
+@W.own("WhenRuns", "`features test`")
+def runs_the_scenarios(step):
+    RUN.prepare(step, W.world(step))     # i1791
+    step.context["result"] = RUN.run(step)
+
+
 # --- the Thens ----------------------------------------------------------------------------------------------------
 def result(step):
     done = step.context["result"]
@@ -165,6 +181,8 @@ def said(step, np):
 @W.own("ThenPrints", "`features`")
 def prints(step):
     out, w = result(step).stdout, W.world(step)
+    if RUN.mine(step):
+        return RUN.then(step, w, result(step))
     for np in step.nps:
         if np.startswith("the scenario title ") and W.ref(np) not in w["values"] and not any(
                 t == W.ref(np) for _, t in W.facts(w, "has", W.SCENARIOS, ("scenario title",))):
@@ -188,6 +206,8 @@ def waiting(context):
 @W.own("ThenPrintsNot", "`features`")
 def prints_not(step):
     done = result(step)
+    if RUN.mine(step):
+        return RUN.then_not(step, W.world(step), done)
     for np in step.nps:
         assert said(step, np) not in done.stdout, (said(step, np), done.stdout)
 
@@ -204,6 +224,8 @@ def exits_ok(step):
 @W.own("ThenExitsErr", "`features`")
 def exits_err(step):
     done = result(step)
+    if RUN.mine(step):
+        return RUN.failed(done)
     assert done.returncode != 0, done.stdout
     for np in step.nps:
         assert said(step, np) in done.stdout + done.stderr, (said(step, np), done.stdout, done.stderr)
@@ -214,6 +236,8 @@ def exits_err(step):
 @W.own("ThenDoes", "refuse", "name", "has", "follow", "satisfy")
 def then_does(step):
     done, w = result(step), W.world(step)
+    if RUN.mine(step):     # a run of the scenarios (i1791)
+        return RUN.then(step, w, done)
     if GEN.REQ.mine(w):     # a request's feature (b418)
         return GEN.REQ.then(step, w)
     if GEN.TITLED.mine(w):     # its tag and its title (i1759)
@@ -243,9 +267,11 @@ def then_does(step):
 
 # "does not keep" is tried as each of these (requested.py's NEGATED): every one this feature's, so that another
 # feature's handler of one (requests' "does not post") never passes a step this one fails (b416)
-@W.own("ThenDoesNot", "write", "commit", "post", "keep", "make", "rewrite", "publish", registry=False)
+@W.own("ThenDoesNot", "write", "commit", "post", "keep", "make", "rewrite", "publish", "name", registry=False)
 def then_does_not(step):
     w = W.world(step)
+    if RUN.mine(step):     # a run of the scenarios (i1791)
+        return RUN.then_not(step, w, result(step))
     if GEN.REQ.mine(w):     # a request's feature (b418)
         return GEN.REQ.then(step, w, False)
     (ORDER.writes_not if ORDER.mine(w, step) else GEN.writes_not)(step, w)
