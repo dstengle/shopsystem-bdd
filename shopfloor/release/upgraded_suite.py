@@ -6,9 +6,10 @@ Run in shopfloor/:
     python3 release/upgraded_suite.py [--at-most <n>]
 
 It makes a detached git worktree of HEAD in a temporary folder, runs `shop migrate upgrade` and `shop features
-generate` in its context folder, runs `python3 -m pytest -q -n auto -p no:cacheprovider` there, removes the worktree
+generate` in its context folder, writes again the catalogues current only once the spec is upgraded (`shop spec rules
+--write`, `shop spec constructs --write`, as the upgrade's commit does, each command it ran named), runs `python3 -m pytest -q -n auto -p no:cacheprovider` there, removes the worktree
 and exits with pytest's status (1 when the upgrade or the generation fails, naming it). With `--at-most <n>` it exits
-0 when the suite fails in at most n tests, printing each failure, and 1 when more fail (the known failures go to i1776). Only committed work is run.
+0 when the suite fails in at most n tests, printing each failure, and 1 when more fail. Only committed work is run.
 This is the shop's own release tooling, kept outside plugin/ so it is never published."""
 import argparse
 import pathlib
@@ -17,6 +18,10 @@ import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
+# the upgrade, then what its commit writes again: the features, and the rule and construct catalogues, which are
+# current only on the upgraded spec (i1776)
+STEPS = (("migrate", "upgrade"), ("features", "generate"), ("spec", "rules", "--write"),
+         ("spec", "constructs", "--write"))
 
 
 def git(*args, cwd=HERE):
@@ -59,8 +64,9 @@ def main(argv=None):
         git("worktree", "add", "-q", "--detach", str(tree), "HEAD")
         try:
             folder = tree / prefix
-            if step(folder, "migrate", "upgrade") or step(folder, "features", "generate"):
+            if any(step(folder, *args) for args in STEPS):
                 return 1
+            print("upgraded_suite: ran %s" % "; ".join("shop " + " ".join(args) for args in STEPS))
             return suite(folder, args.at_most)
         finally:
             git("worktree", "remove", "--force", str(tree))

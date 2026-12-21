@@ -99,7 +99,7 @@ def build(step, job):
     index = spec / "index.md"
     index.write_text(index.read_text().replace("| notes | core | notebook |\n",
                                                "| notes | core | notebook |\n| stock | port | stock-port |\n"))
-    T.serve(notebook, "g10", job)
+    T.serve(notebook, 10, job)
     done = step.run("features", "generate")
     assert done.returncode == 0, done.stdout + done.stderr
 

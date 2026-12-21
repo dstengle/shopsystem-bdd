@@ -18,10 +18,11 @@ W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 CAPABILITY, HEADING, FENCE = "notebook", "### [g1] A note added is filed\n", "```model\n"
 DECLARED, UNDECLARED = "notes.add", "notes.shelve"
+DECLARATION = "g%d" % 1     # the step's graph declaration g1, a name the groups upgrade leaves (i1776)
 RULES = {"g197": "v_graph_undeclared", "g199": "v_graph_twice", "g200": "v_graph_no_operation"}
 NAMES = {"g197": {"r1": "%s#g1" % CAPABILITY, "o1": DECLARED},
          "g199": {"o1": DECLARED},
-         "g200": {"g1": "graph %s" % UNDECLARED, "o1": UNDECLARED}}
+         "g200": {DECLARATION: "graph %s" % UNDECLARED, "o1": UNDECLARED}}
 WORLDS = {"g197": ((), (DECLARED,)), "g199": ((DECLARED, DECLARED), ()), "g200": ((UNDECLARED,), ())}
 
 

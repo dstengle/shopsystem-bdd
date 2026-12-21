@@ -24,7 +24,9 @@ WORLDS = {"%s": "a note kept"}
 def kept(step):
     return "@%s" in step.tags
 '''
-LOOSE_TEXT = 'TAGS = ["g1"]\n'
+# the fixture's group ids written "g%d", which the upgrade of this context's own groups leaves (i1776)
+G1, G4 = "g%d" % 1, "g%d" % 4
+LOOSE_TEXT = 'TAGS = ["%s"]\n' % G1
 EMPTY = G.GROUPED + "### [g3] A note removed is gone\nserves: keep-notes\n"
 SEVERAL = G.GROUPED.replace("  keep the note.\n", "  keep the note.\n- [r3] When the person adds a note, the notes "
                             "service shall\n  date the note.\n") + (
@@ -33,7 +35,7 @@ CAPABILITIES = {"r82": G.GROUPED, "r85": EMPTY, "r86": SEVERAL}
 ALSO = 'SHOWN = "%s"\n'     # of r86, a group id of one requirement beside g1, rewritten while g1 is kept
 
 
-def module(which, gid, shown="g4"):
+def module(which, gid, shown=G4):
     """The bound module's text, holding g1 as `gid`, and of r86 g4 as `shown`."""
     return MODULE % (gid, gid) + (ALSO % shown if which == "r86" else "")
 
@@ -57,7 +59,7 @@ def runs(step):
         if which == "r83":
             M.held(step)[LOOSE] = LOOSE_TEXT
         else:
-            M.held(step).update({G.CAPABILITY: CAPABILITIES[which], BOUND: module(which, "g1")})
+            M.held(step).update({G.CAPABILITY: CAPABILITIES[which], BOUND: module(which, G1)})
     return False
 
 
@@ -95,7 +97,7 @@ def then_not(step):
     if not which:
         return False
     said = re.sub(r"\b[a-z]\d+\b", "_", step.text).split(" ", 1)[1]
-    path, text = (LOOSE, LOOSE_TEXT) if which == "r83" else (BOUND, module(which, "g1", "r5"))
+    path, text = (LOOSE, LOOSE_TEXT) if which == "r83" else (BOUND, module(which, G1, "r5"))
     assert step.context["done"].returncode == 0, M.said(step)
     if said == "does not name the group id _":
         assert not re.search(r"\bg1\b", M.said(step)), M.said(step)

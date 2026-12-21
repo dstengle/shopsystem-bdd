@@ -10,7 +10,7 @@ W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 R = sys.modules["shop_readiness_world"]
 local = W.local
-GROUP, JOB = "g1", "start-work"
+GROUP, JOB = "g%d" % 1, "start-work"     # the fixture's group id, which the groups upgrade leaves (i1776)
 PAIR = "serves: [%s %s]" % (GROUP, JOB)
 
 
