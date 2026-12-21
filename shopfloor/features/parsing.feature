@@ -2,14 +2,14 @@
 Feature: Parsing
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A requirement in the language is parsed
     Given a requirement r1
     And the requirement r1 conforms to the language reference
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g2 @r2
+  @r2
   Scenario: The logical form of a requirement is returned
     Given a requirement r1
     And the requirement r1 conforms to the language reference
@@ -21,7 +21,7 @@ Feature: Parsing
     Then the language service returns one logical form of the requirement r1
     And the language service completes this request
 
-  @g3 @r3
+  @r3
   Scenario: A requirement outside the language is refused
     Given a requirement r1
     And the requirement r1 does not conform to the language reference
@@ -29,7 +29,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the requirement r1
 
-  @g5 @r5
+  @r5
   Scenario: A requirement that breaks a reading rule is refused
     Given a requirement r1
     And a reading rule r2
@@ -38,7 +38,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the reading rule r2
 
-  @g6 @r6
+  @r6
   Scenario: A construct the construct catalogue does not define is refused
     Given a construct c1
     And the construct c1 has no catalogue entry
@@ -48,7 +48,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the construct c1
 
-  @g7 @r7
+  @r7
   Scenario: A fragment is refused with the terms that may follow
     Given a fragment f1
     When the person parses the fragment f1
@@ -56,7 +56,7 @@ Feature: Parsing
     And the language service names the fragment f1
     And the language service returns the term t1
 
-  @g8 @r8
+  @r8
   Scenario: The corpus's logical form of a requirement is returned
     Given a logical form l1
     And a requirement r1
@@ -65,7 +65,7 @@ Feature: Parsing
     When the person parses the requirement r1 with the logical form
     Then the language service returns the logical form l1
 
-  @g9 @r9
+  @r9
   Scenario: A kept parse is returned
     Given a parse p2
     And a requirement r1
@@ -77,7 +77,7 @@ Feature: Parsing
     And the language service does not keep a compiled grammar
     And the language service completes this request
 
-  @g10 @r10
+  @r10
   Scenario: A new parse is kept
     Given a parse p1
     And no parse cache holds the parse p1
@@ -87,7 +87,7 @@ Feature: Parsing
     Then the language service keeps the parse cache p2
     And the language service completes this request
 
-  @g11 @r11
+  @r11
   Scenario: An unchanged grammar is not compiled again
     Given a parse p1
     And no parse cache holds the parse p1
@@ -100,7 +100,7 @@ Feature: Parsing
     Then the language service does not keep a compiled grammar
     And the language service completes this request
 
-  @g12 @r12
+  @r12
   Scenario: The logical form puts an order after a collection on its members
     Given a requirement r1
     And the requirement r1 uses `order-by`
@@ -110,7 +110,7 @@ Feature: Parsing
     And the language service returns the logical form l1
     And the logical form l1 uses the order o1
 
-  @g13 @r13
+  @r13
   Scenario: A requirement of a verb of two frames is read by one frame
     Given a frame f1
     And a verb v1
@@ -129,7 +129,7 @@ Feature: Parsing
     Then the language service returns one logical form of the requirement r1
     And the language service completes this request
 
-  @g14 @r14
+  @r14
   Scenario: A request on more than one thing is outside the language
     Given a plural object p1
     And a requirement r1
@@ -138,7 +138,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the requirement r1
 
-  @g15 @r15
+  @r15
   Scenario: A requirement of two meanings is refused naming its ambiguous text
     Given a logical form l1
     And a requirement r1
@@ -151,7 +151,7 @@ Feature: Parsing
     And the language service names the ambiguous text a1
     And the requirement r1 has the ambiguous text a1
 
-  @g16 @r16
+  @r16
   Scenario: A requirement read by two frames of a verb is refused naming the two frames
     Given an ambiguous text a1
     And a requirement r1
@@ -175,14 +175,14 @@ Feature: Parsing
     And the language service names the frame f4
     And the language service does not name the frame f5
 
-  @g17 @r17
+  @r17
   Scenario: A request parameter's value that is another thing's value is parsed
     Given a requirement r1
     And the requirement r1 uses `param-of`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g18 @r18
+  @r18
   Scenario: The logical form keeps a value in use
     Given a requirement r1
     And the requirement r1 uses `param-of`
@@ -192,7 +192,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the value in use v1
 
-  @g19 @r19
+  @r19
   Scenario: A requirement that uses an item's term is parsed for the item
     Given a term t1
     And an item i1
@@ -202,7 +202,7 @@ Feature: Parsing
     When the person previews the requirement r1 for the item i1
     Then the language service completes this request
 
-  @g20 @r20
+  @r20
   Scenario: The logical form of a requirement that uses an item's term is returned for the item
     Given a term t1
     And an item i1
@@ -217,7 +217,7 @@ Feature: Parsing
     Then the language service returns one logical form of the requirement r1
     And the language service completes this request
 
-  @g22 @r22
+  @r22
   Scenario: A requirement outside the language is refused for an item
     Given a requirement r1
     And the requirement r1 does not conform to the language reference
@@ -226,14 +226,14 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the requirement r1
 
-  @g23 @r23
+  @r23
   Scenario: A response that makes a request with its parameters is parsed
     Given a requirement r1
     And the requirement r1 uses `response-request`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g24 @r24
+  @r24
   Scenario: The logical form reads a response's request with its parameters
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -241,14 +241,14 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 uses `request-params`
 
-  @g25 @r25
+  @r25
   Scenario: A trigger on a reply to a request about its object is parsed
     Given a requirement r1
     And the requirement r1 uses `reply-trigger`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g26 @r26
+  @r26
   Scenario: The logical form keeps the request a reply is on
     Given a requirement r1
     And the requirement r1 uses `reply-trigger`
@@ -258,7 +258,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the replied request r2
 
-  @g27 @r27
+  @r27
   Scenario: A reply trigger on a request of a plural object is refused
     Given a requirement r1
     And the requirement r1 uses `reply-trigger`
@@ -268,7 +268,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the requirement r1
 
-  @g28 @r28
+  @r28
   Scenario: The logical form keeps the request a failure is on
     Given a requirement r1
     And the requirement r1 uses `reply-failure`
@@ -278,14 +278,14 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the replied request r2
 
-  @g29 @r29
+  @r29
   Scenario: A trigger on a failed request about its object is parsed
     Given a requirement r1
     And the requirement r1 uses `reply-failure`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g30 @r30
+  @r30
   Scenario: A requirement that uses a term that redefines the request pack is read by the term
     Given a term t1
     And the term t1 redefines `request`
@@ -299,7 +299,7 @@ Feature: Parsing
     Then the language service returns one logical form of the requirement r1
     And the language service completes this request
 
-  @g31 @r31
+  @r31
   Scenario: A requirement that uses a term of the request pack is read by the pack's term beside a term that redefines it
     Given a term t1
     And the term t1 redefines `request`
@@ -315,7 +315,7 @@ Feature: Parsing
     Then the language service returns one logical form of the requirement r1
     And the language service completes this request
 
-  @g32 @r32
+  @r32
   Scenario: A requirement of a specification with an old modules folder is refused, not read
     Given a model file m1
     And an old modules folder o1
@@ -326,7 +326,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the old modules folder o1
 
-  @g33 @r33
+  @r33
   Scenario: A requirement whose subject is a word of no term is refused naming the word and the entry that would declare it
     Given a subject s1
     And a requirement r1
@@ -339,7 +339,7 @@ Feature: Parsing
     And the language service names the word w1
     And the language service names the vocabulary-entry form
 
-  @g34 @r34
+  @r34
   Scenario: A requirement previewed for an item whose subject is a word of no term is refused naming the word and the entry that would declare it
     Given a subject s1
     And a requirement r1
@@ -353,7 +353,7 @@ Feature: Parsing
     And the language service names the word w1
     And the language service names the vocabulary-entry form
 
-  @g35 @r35
+  @r35
   Scenario: A verb's entry with no participle form takes its perfect with a doubled final consonant
     Given the vocabulary file `spec/vocabulary/specification.md` holds:
       """
@@ -369,7 +369,7 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g36 @r36
+  @r36
   Scenario: A passive of a verb whose entry has no participle form is refused naming the verb
     Given the vocabulary file `spec/vocabulary/specification.md` holds:
       """
@@ -386,7 +386,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the verb v1
 
-  @g37 @r37
+  @r37
   Scenario: The logical form reads the K of X as the earlier K of X when their relation row is one
     Given a requirement r1
     And the requirement r1 uses `of-relation-again`
@@ -396,7 +396,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the shared image s1
 
-  @g38 @r38
+  @r38
   Scenario: A requirement that leaves out the preposition of its verb's frame is refused naming the verb and the preposition
     Given a frame f1
     And a verb v1
@@ -411,7 +411,7 @@ Feature: Parsing
     And the language service names the verb v1
     And the language service names the preposition p1
 
-  @g39 @r39
+  @r39
   Scenario: A requirement whose verb does not agree in number with its subject is refused naming the verb, a relation's has and holds among them
     Given the requirement `r1` holds "While batches holds an item, when the person shapes the item, the backlog service shall complete the request."
     And a requirement r1
@@ -424,14 +424,14 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the verb v1
 
-  @g40 @r40
+  @r40
   Scenario: A reply trigger that says what the reply returned or refused with is parsed
     Given a requirement r1
     And the requirement r1 uses `reply-result`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g41 @r41
+  @r41
   Scenario: The logical form keeps what a reply returned as a reply result of the replied request
     Given a requirement r1
     And the requirement r1 uses `reply-result`
@@ -441,7 +441,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the reply result r2
 
-  @g42 @r42
+  @r42
   Scenario: A reply result of a kind that no outcome of the operation yields is refused naming the reply result
     Given a reply result r2
     And a requirement r1
@@ -454,14 +454,14 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the reply result r2
 
-  @g43 @r43
+  @r43
   Scenario: A response that requests an operation of every thing with its parameters is parsed
     Given a requirement r1
     And the requirement r1 uses `fan-out-request`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g44 @r44
+  @r44
   Scenario: The logical form reads a request of every thing as one fan-out of requests
     Given a requirement r1
     And the requirement r1 uses `fan-out-request`
@@ -471,7 +471,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the fan-out f1
 
-  @g45 @r45
+  @r45
   Scenario: A response that requests an operation of a count of things is refused
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -482,14 +482,14 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the requirement r1
 
-  @g46 @r46
+  @r46
   Scenario: A trigger on a refusal of a request with its reason is parsed
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g47 @r47
+  @r47
   Scenario: The logical form keeps the reason a refusal is on
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
@@ -499,7 +499,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the replied reason r2
 
-  @g49 @r49
+  @r49
   Scenario: A response that requests an operation without parameters is parsed
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -509,7 +509,7 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g50 @r50
+  @r50
   Scenario: The logical form reads a response without parameters that names an operation as a request of the operation
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -522,7 +522,7 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the response request r3
 
-  @g51 @r51
+  @r51
   Scenario: A reply trigger on a reason no outcome of its replied operation has is refused
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
@@ -533,14 +533,14 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the replied reason r2
 
-  @g52 @r52
+  @r52
   Scenario: A noun picked out by two whose clauses joined by and is parsed
     Given a requirement r1
     And the requirement r1 uses `rc-whose-and`
     When the person parses the requirement r1
     Then the language service completes this request
 
-  @g53 @r53
+  @r53
   Scenario: The logical form keeps both whose clauses of a fan-out as its restrictions
     Given a requirement r1
     And the requirement r1 uses `rc-whose-and`
@@ -554,7 +554,7 @@ Feature: Parsing
     And the language service returns the logical form l1
     And the logical form l1 holds the fan-out f1
 
-  @g54 @r54
+  @r54
   Scenario: A trigger that names one option twice in its list of options is refused naming the option
     Given a requirement r1
     And the requirement r1 uses `codes-list`
@@ -566,7 +566,7 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the option o1
 
-  @g55 @r55
+  @r55
   Scenario: A comparison of a term with no value order is refused naming the term in a noun phrase whose article agrees with its word
     Given the requirement `r1` holds "While the status of an item is after the status of another item, when the person shows the roadmap, the epics service shall return every epic."
     And a requirement r1
@@ -583,7 +583,7 @@ Feature: Parsing
     And the language service names the noun phrase n2
     And the noun phrase n2 has the indefinite article i1
 
-  @g56 @r56
+  @r56
   Scenario: A comparison of a value with a code that is no value of the term is refused naming the code in a noun phrase whose article agrees with its word
     Given the requirement `r1` holds "While the priority of an item is after `urgent`, when the person shows the roadmap, the epics service shall return every epic."
     And a requirement r1
@@ -603,7 +603,7 @@ Feature: Parsing
     And the language service names the noun phrase n2
     And the noun phrase n2 has the indefinite article i1
 
-  @g57 @r57
+  @r57
   Scenario: A noun value in the short form is refused naming a full form that keeps the determiner of the line
     Given the requirement `r1` holds "While no design-decision is `check`, when the person shows the roadmap, the epics service shall return every epic."
     And a requirement r1
@@ -619,7 +619,7 @@ Feature: Parsing
     And the language service names the noun phrase n2
     And the noun phrase n2 has the determiner d1
 
-  @g58 @r58
+  @r58
   Scenario: A noun reached through a relation its kind inherits is parsed
     Given the domain model `spec/modules/specification.md` holds:
       """

@@ -2,7 +2,7 @@
 Feature: Shop conversations
   Narrator: the shop service
 
-  @g2 @r2
+  @r2
   Scenario: A conversation message the shop agent answers is taken forward with its answer
     Given a conversation message c1
     And the shop service answers the conversation message c1
@@ -11,7 +11,7 @@ Feature: Shop conversations
     Then the shop service completes the request to take forward the conversation message c1
     And the shop service returns the conversation answer c2
 
-  @g3 @r3
+  @r3
   Scenario: A conversation message the shop agent fails to answer fails its taking forward, named
     Given a conversation message c1
     And the shop service answers the conversation message c1
@@ -20,7 +20,7 @@ Feature: Shop conversations
     Then the shop service fails the request to take forward the conversation message c1
     And the shop service names the conversation message c1
 
-  @g4 @r4
+  @r4
   Scenario: A conversation message the shop takes forward is answered by the shop agent in a node run that denies no tool call, so the answer waits for no approval
     Given a conversation message c1
     And a conversation handoff c2

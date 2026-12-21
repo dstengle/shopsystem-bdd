@@ -2,14 +2,14 @@
 Feature: Consistency
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: `model explain` prints a requirement
     Given a requirement r1
     When the person explains the requirement r1
     Then the language service returns the requirement r1
     And the language service completes this request
 
-  @g2 @r2
+  @r2
   Scenario: A pair that cannot be unified leaves the clash of two other requirements
     Given a requirement r1
     And a capability c1
@@ -31,7 +31,7 @@ Feature: Consistency
     Then the specification service returns the requirement r5
     And the specification service returns `L1`
 
-  @g3 @r3
+  @r3
   Scenario: `model logic` finds no clash between only and a change of that kind
     Given a requirement r1
     And a capability c1
@@ -45,7 +45,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g4 @r4
+  @r4
   Scenario: `model logic` finds the clash of every and a forbidden print
     Given a requirement r1
     And a capability c1
@@ -62,7 +62,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g6 @r6
+  @r6
   Scenario: `model logic` pairs a universal condition with the lines it bears on
     Given a requirement r1
     And a capability c1
@@ -74,7 +74,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns the universal condition u1
 
-  @g7 @r7
+  @r7
   Scenario: `model logic` reports a requirement that other requirements entail
     Given a consequence c1
     And a requirement r1
@@ -83,7 +83,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L8`
 
-  @g8 @r8
+  @r8
   Scenario: `model logic` finds two counts that cannot both hold
     Given a count c2
     And a count c3
@@ -93,7 +93,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g9 @r9
+  @r9
   Scenario: `model logic` finds a line that forbids what another permits
     Given a requirement r1
     And a capability c1
@@ -106,14 +106,14 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L7`
 
-  @g10 @r10
+  @r10
   Scenario: `model logic` checks a capability in the new language
     Given a capability c1
     And the language of the capability c1 is `codified-2`
     When the person examines this specification
     Then the specification service completes this request
 
-  @g11 @r11
+  @r11
   Scenario: `model explain` prints what a refusal entails and where it comes from
     Given a requirement r1
     And a refusal r2
@@ -122,7 +122,7 @@ Feature: Consistency
     Then the language service returns the universal condition u1
     And the language service returns the term t1
 
-  @g12 @r12
+  @r12
   Scenario: `model explain` prints the If requirement that takes precedence
     Given a requirement r2
     And a requirement r1
@@ -131,7 +131,7 @@ Feature: Consistency
     Then the language service returns the requirement r3
     And the requirement r3 uses the refusal r4
 
-  @g13 @r13
+  @r13
   Scenario: `model explain` refuses an id that no capability holds
     Given a requirement id r1
     And no capability holds the requirement id r1
@@ -139,7 +139,7 @@ Feature: Consistency
     Then the language service refuses this request
     And the language service names the requirement id r1
 
-  @g14 @r14
+  @r14
   Scenario: `model logic` translates every requirement that conforms to the language reference
     Given a requirement r1
     And a capability c1
@@ -150,7 +150,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g15 @r15
+  @r15
   Scenario: `model logic` translates only over a relation in a response
     Given a requirement r1
     And a capability c1
@@ -162,7 +162,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g16 @r16
+  @r16
   Scenario: `model logic` translates a count over a relation in a response
     Given a requirement r1
     And a capability c1
@@ -174,7 +174,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g17 @r17
+  @r17
   Scenario: `model logic` names a requirement it has no translation of
     Given a requirement r1
     And a capability c1
@@ -184,7 +184,7 @@ Feature: Consistency
     Then the specification service returns the requirement r1
     And the specification service does not return `no findings`
 
-  @g18 @r18
+  @r18
   Scenario: `model logic` reads `holds-exactly` as every and only
     Given a requirement r1
     And a capability c1
@@ -201,7 +201,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g19 @r19
+  @r19
   Scenario: `model logic` reads `is-in` as `holds-relation`
     Given a requirement r1
     And the requirement r1 uses `is-in`
@@ -213,7 +213,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g20 @r20
+  @r20
   Scenario: `model logic` finds the clash of two lines under one comparison
     Given a requirement r1
     And a capability c1
@@ -230,7 +230,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g21 @r21
+  @r21
   Scenario: `model logic` finds no clash between two lines whose comparisons contradict
     Given a requirement r1
     And a capability c1
@@ -249,7 +249,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g22 @r22
+  @r22
   Scenario: `model logic` finds two contradicting orders
     Given an order o1
     And an order o2
@@ -259,7 +259,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g23 @r23
+  @r23
   Scenario: `model logic` finds the clash of two lines under a comparison of two senses of one term
     Given a sense s1
     And a term t1
@@ -285,7 +285,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g24 @r24
+  @r24
   Scenario: `model logic` reads `holds-exactly` whose restriction is a relative clause
     Given a requirement r1
     And a capability c1
@@ -303,7 +303,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g25 @r25
+  @r25
   Scenario: `model logic` reads `nothing` on a response's object
     Given a requirement r1
     And a capability c1
@@ -321,7 +321,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g26 @r26
+  @r26
   Scenario: `model logic` translates every over a negated value in a precondition
     Given a requirement r1
     And a capability c1
@@ -335,7 +335,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g27 @r27
+  @r27
   Scenario: `model logic` finds no clash between an object that holds nothing and a forbidden object that holds a thing
     Given a requirement r1
     And the requirement r1 uses `nothing`
@@ -348,7 +348,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g28 @r28
+  @r28
   Scenario: `model logic` finds no clash between an object that holds no thing of a kind and a forbidden object that holds one
     Given a requirement r1
     And the requirement r1 uses `no-noun`
@@ -361,7 +361,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g29 @r29
+  @r29
   Scenario: `model logic` finds the clash of two objects that hold a thing
     Given a requirement r1
     And the requirement r1 uses `holds-relation`
@@ -374,7 +374,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g30 @r30
+  @r30
   Scenario: `model logic` reads `holds-exactly` whose restriction reaches a second thing
     Given a requirement r1
     And a capability c1
@@ -392,7 +392,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g31 @r31
+  @r31
   Scenario: `model logic` finds the clash of a forbidden object whose value is not one code with an obliged object of another value
     Given a requirement r1
     And the requirement r1 uses `not-relative`
@@ -407,7 +407,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g32 @r32
+  @r32
   Scenario: `model logic` finds no clash of a forbidden object whose value is not one code with an obliged object of that value
     Given a requirement r1
     And the requirement r1 uses `not-relative`
@@ -422,7 +422,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g33 @r33
+  @r33
   Scenario: holds-exactly in a precondition
     Given a requirement r1
     And a capability c1
@@ -436,7 +436,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g34 @r34
+  @r34
   Scenario: `spec logic` reads a value in use and a code of the same value as one request
     Given a requirement r1
     And the requirement r1 uses `param-of`
@@ -449,7 +449,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g35 @r35
+  @r35
   Scenario: Lines on two terms of one element clash as lines on one thing
     Given a term t1
     And an element e1
@@ -466,7 +466,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g36 @r36
+  @r36
   Scenario: spec logic translates a response that makes a request
     Given a requirement r1
     And a capability c1
@@ -477,7 +477,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g37 @r37
+  @r37
   Scenario: spec logic follows a response's request to the line that governs its operation
     Given a trigger t1
     And a requirement r1
@@ -504,7 +504,7 @@ Feature: Consistency
     And the specification service returns the requirement r5
     And the specification service does not return the requirement r6
 
-  @g38 @r38
+  @r38
   Scenario: spec logic follows the consequence of a governing line to the line triggered on it
     Given a requirement r1
     And an operation o1
@@ -528,7 +528,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L8`
 
-  @g39 @r39
+  @r39
   Scenario: spec logic reads a response's request with its parameters
     Given a trigger t1
     And a requirement r1
@@ -545,7 +545,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g40 @r40
+  @r40
   Scenario: spec logic finds the clash of a response's request with its parameters and a forbidden request of the operation with none
     Given a trigger t1
     And a requirement r1
@@ -562,7 +562,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g41 @r41
+  @r41
   Scenario: spec logic finds the clash of a counted request of an operation and a forbidden request of it
     Given a trigger t1
     And a requirement r1
@@ -578,7 +578,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g42 @r42
+  @r42
   Scenario: spec logic finds the clash of only over requests of an operation and an obliged request of it outside the restriction
     Given a trigger t1
     And a requirement r1
@@ -594,7 +594,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g43 @r43
+  @r43
   Scenario: spec logic follows a response's request to no line of a different requester
     Given a requester r2
     And a requirement r1
@@ -609,7 +609,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `no findings`
 
-  @g44 @r44
+  @r44
   Scenario: A requirement whose trigger is a reply is translated
     Given a requirement r1
     And a capability c1
@@ -620,7 +620,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g45 @r45
+  @r45
   Scenario: spec explain prints what a line on the trigger forces of a request with an oblique role and a parameter
     Given a trigger t1
     And a requirement r1
@@ -635,7 +635,7 @@ Feature: Consistency
     Then the language service returns the requirement r2
     And the language service returns the consequence c1
 
-  @g46 @r46
+  @r46
   Scenario: spec explain says a request's recipient with the preposition of the frame its line uses when the verb has frames of different prepositions
     Given a trigger t1
     And a requirement r1
@@ -659,7 +659,7 @@ Feature: Consistency
     Then the language service returns the requirement r2
     And the language service returns the consequence c1
 
-  @g47 @r47
+  @r47
   Scenario: spec explain says a request's recipient with the preposition its verb's frames share when no frame fits the kinds of the request
     Given a trigger t1
     And a requirement r1
@@ -682,7 +682,7 @@ Feature: Consistency
     Then the language service returns the requirement r2
     And the language service returns the consequence c1
 
-  @g48 @r48
+  @r48
   Scenario: spec logic reads a relation of cardinality many as relating a thing to any number of things
     Given a relation r1
     And the cardinality of the relation r1 is `many`
@@ -700,7 +700,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g49 @r49
+  @r49
   Scenario: spec logic reads a relation of cardinality one as relating a thing to one thing
     Given a relation r1
     And the cardinality of the relation r1 is `one`
@@ -718,7 +718,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g50 @r50
+  @r50
   Scenario: spec logic finds no clash between two lines whose While counts contradict, as at most one and at least three
     Given a requirement r1
     And a capability c1
@@ -740,7 +740,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g52 @r52
+  @r52
   Scenario: `model logic` translates every over a comparison of two things' values in a precondition
     Given a requirement r1
     And a capability c1
@@ -754,7 +754,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g53 @r53
+  @r53
   Scenario: spec logic finds the clash of a count of fewer than one and an obliged act on the same trigger
     Given a trigger t1
     And a requirement r1
@@ -768,7 +768,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g54 @r54
+  @r54
   Scenario: spec logic finds a line that forbids what a may line with a count of at most a number permits
     Given a requirement r1
     And an act a1
@@ -780,7 +780,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L7`
 
-  @g55 @r55
+  @r55
   Scenario: spec logic reads one K as exactly one
     Given a requirement r1
     And a capability c1
@@ -793,7 +793,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g56 @r56
+  @r56
   Scenario: spec logic finds two lines on one refusal reason that clash
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
@@ -807,7 +807,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g57 @r57
+  @r57
   Scenario: spec logic finds no clash between lines on different refusal reasons
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
@@ -822,7 +822,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `no findings`
 
-  @g58 @r58
+  @r58
   Scenario: spec logic finds two lines on one trigger whose responses cannot both happen
     Given a requirement r1
     And a capability c1
@@ -843,7 +843,7 @@ Feature: Consistency
     And the specification service returns the requirement r4
     And the specification service does not return the requirement r5
 
-  @g59 @r59
+  @r59
   Scenario: spec logic names each pair where an If line takes precedence and completes the request
     Given a requirement r1
     And a capability c1
@@ -864,7 +864,7 @@ Feature: Consistency
     And the specification service does not return the requirement r5
     And the specification service completes this request
 
-  @g60 @r60
+  @r60
   Scenario: model logic translates a fan-out whose things two whose clauses pick out
     Given a requirement r1
     And a capability c1
@@ -876,7 +876,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g61 @r61
+  @r61
   Scenario: spec logic translates a requirement that says what always or never holds
     Given a requirement r1
     And a capability c1
@@ -887,7 +887,7 @@ Feature: Consistency
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
 
-  @g62 @r62
+  @r62
   Scenario: spec logic translates a universal condition that says what always or never holds
     Given a universal condition u1
     And the universal condition u1 uses `always-never`
@@ -896,7 +896,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns the translation t1
 
-  @g63 @r63
+  @r63
   Scenario: spec logic finds no clash between two lines that apply together only where an invariant is broken
     Given a trigger t1
     And a requirement r1
@@ -914,7 +914,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g64 @r64
+  @r64
   Scenario: spec logic finds the clash of two lines that apply together in a state every invariant allows
     Given an invariant i1
     And this specification holds the invariant i1
@@ -933,7 +933,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g65 @r65
+  @r65
   Scenario: spec logic finds the clash of two lines about a state that breaks an invariant
     Given a precondition p1
     And a requirement r1
@@ -954,7 +954,7 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g66 @r66
+  @r66
   Scenario: spec logic names two invariants that cannot both hold
     Given an invariant i1
     And an invariant i2
@@ -972,7 +972,7 @@ Feature: Consistency
     And the specification service returns the invariant i4
     And the specification service does not return the invariant i5
 
-  @g67 @r67
+  @r67
   Scenario: spec logic finds the clash of two responses of one line
     Given a requirement r1
     And a capability c1
@@ -986,7 +986,7 @@ Feature: Consistency
     Then the specification service returns `L1`
     And the specification service returns the requirement r1
 
-  @g68 @r68
+  @r68
   Scenario: spec logic names holds-exactly for a line that says one restriction twice
     Given a requirement r1
     And a capability c1
@@ -1000,7 +1000,7 @@ Feature: Consistency
     And the finding f1 uses `holds-exactly`
     And the specification service completes this request
 
-  @g69 @r69
+  @r69
   Scenario: spec logic reads holds-exactly whose things have a relative clause and a whose clause
     Given a requirement r1
     And a capability c1

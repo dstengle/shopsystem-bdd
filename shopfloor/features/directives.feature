@@ -2,7 +2,7 @@
 Feature: Directives
   Narrator: a session
 
-  @g1 @r1
+  @r1
   Scenario: A directive given is kept with its quote
     Given a session s1
     And a directive d1
@@ -11,7 +11,7 @@ Feature: Directives
     And the conversation service keeps the directive d2
     And the directive d2 has the quote q1
 
-  @g3 @r3
+  @r3
   Scenario: A live directive promoted to an item becomes promoted
     Given a directive d1
     And the status of the directive d1 is `live`
@@ -21,7 +21,7 @@ Feature: Directives
     Then the conversation service sets the status of the directive d1 to `promoted`
     And the conversation service keeps the directive d1
 
-  @g4 @r4
+  @r4
   Scenario: A live directive dropped with its reason becomes dropped
     Given a directive d1
     And the status of the directive d1 is `live`
@@ -31,7 +31,7 @@ Feature: Directives
     Then the conversation service sets the status of the directive d1 to `dropped`
     And the conversation service keeps the directive d1
 
-  @g5 @r5
+  @r5
   Scenario: A directive that is not live is not promoted
     Given a directive d1
     And the status of the directive d1 is not `live`
@@ -41,7 +41,7 @@ Feature: Directives
     Then the conversation service refuses this request
     And the conversation service names the directive d1
 
-  @g7 @r7
+  @r7
   Scenario: A directive that is not live is not dropped
     Given a directive d1
     And the status of the directive d1 is not `live`
@@ -51,7 +51,7 @@ Feature: Directives
     Then the conversation service refuses this request
     And the conversation service names the directive d1
 
-  @g8 @r8
+  @r8
   Scenario: A directive given at the shop folder is kept in the record context
     Given a session s1
     And a shop folder s2
@@ -63,7 +63,7 @@ Feature: Directives
     Then the record context r1 holds the directive d1
     And the conversation service keeps the directive d1
 
-  @g9 @r9
+  @r9
   Scenario: A layout file's shop directory holds a given directive
     Given a shop directory s1
     And a layout file l1
@@ -77,7 +77,7 @@ Feature: Directives
     And the conversation service keeps the directive d2
     And the shop directory s3 holds the directive d2
 
-  @g11 @r11
+  @r11
   Scenario: A session that starts with more than ten live directives is told the directive review
     Given a directive d1
     And the status of the directive d1 is `live`
@@ -105,7 +105,7 @@ Feature: Directives
     When the session s1 starts
     Then the conversation service notifies the session s1 of the directive review
 
-  @g12 @r12
+  @r12
   Scenario: A session that starts is told the directive review of a live directive past the directive age limit
     Given a directive d1
     And the status of the directive d1 is `live`
@@ -115,7 +115,7 @@ Feature: Directives
     Then the conversation service notifies the session s1 of the directive d1
     And the conversation service notifies the session s1 of the directive review
 
-  @g13 @r13
+  @r13
   Scenario: A session that starts is told every live directive and the person their number
     Given a session s1
     And a directive d1
@@ -133,7 +133,7 @@ Feature: Directives
     And the directive d2 has the quote q2
     And the conversation service notifies the person of the number of directives whose status is `live`
 
-  @g14 @r14
+  @r14
   Scenario: A directive is not promoted to an item that does not exist
     Given an item i1
     And the item i1 does not exist

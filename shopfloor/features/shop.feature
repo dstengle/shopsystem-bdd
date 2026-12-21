@@ -2,7 +2,7 @@
 Feature: Shop
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A bounded context entrusted to the shop is kept
     Given a bounded context b1
     And an id i1
@@ -11,7 +11,7 @@ Feature: Shop
     And the shop service keeps the bounded context b1
     And the shop service completes this request
 
-  @g4 @r4
+  @r4
   Scenario: The bounded contexts the shop keeps are listed
     Given a bounded context b1
     And this shop holds the bounded context b1
@@ -24,13 +24,13 @@ Feature: Shop
     And the shop service returns the bounded context b2
     And the shop service does not return the bounded context b3
 
-  @g5 @r5
+  @r5
   Scenario: A shop that keeps no bounded context lists this bounded context
     Given this shop holds no bounded context
     When the person lists this shop
     Then the shop service returns this bounded context
 
-  @g6 @r6
+  @r6
   Scenario: The shop's product id is the product's id
     Given a product p1
     And this shop has the product p1
@@ -43,7 +43,7 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the id i2
 
-  @g7 @r7
+  @r7
   Scenario: A bounded context with an id out of the context id form is not entrusted to the shop
     Given an id i1
     And the id i1 does not conform to the context id form
@@ -52,7 +52,7 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the id i1
 
-  @g8 @r8
+  @r8
   Scenario: A kept bounded context whose id is out of the context id form fails the inspection of the shop
     Given an id i1
     And a bounded context b1
@@ -63,14 +63,14 @@ Feature: Shop
     Then the shop service fails this check
     And the shop service names the id i1
 
-  @g9 @r9
+  @r9
   Scenario: A shop of a repository with no plugin version file fails its inspection
     Given this repository has no plugin version file
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names this repository
 
-  @g10 @r10
+  @r10
   Scenario: A shop of a repository whose plugin version file holds no version fails its inspection
     Given a plugin version file p1
     And this repository has the plugin version file p1
@@ -79,7 +79,7 @@ Feature: Shop
     Then the shop service fails this check
     And the shop service names the plugin version file p1
 
-  @g11 @r11
+  @r11
   Scenario: A shop that keeps its configuration passes its inspection
     Given an id i1
     And a bounded context b1
@@ -93,21 +93,21 @@ Feature: Shop
     When the person inspects this shop
     Then the shop service completes this request
 
-  @g12 @r12
+  @r12
   Scenario: A shop that keeps no bounded context fails its inspection
     Given this shop holds no bounded context
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the context configuration
 
-  @g13 @r13
+  @r13
   Scenario: A context configuration out of its form fails the inspection of the shop
     Given the context configuration does not conform to the context configuration form
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the context configuration
 
-  @g14 @r14
+  @r14
   Scenario: A layout file that has a spec folder moves the bounded context's spec
     Given a spec folder s1
     And a layout file l1
@@ -119,14 +119,14 @@ Feature: Shop
     When the person locates the context folder c1
     Then the shop service returns the spec folder s2
 
-  @g15 @r15
+  @r15
   Scenario: A context folder with no layout file keeps the default layout
     Given a context folder c1
     And the context folder c1 holds no layout file
     When the person locates the context folder c1
     Then the shop service returns the default layout
 
-  @g16 @r16
+  @r16
   Scenario: A layout file out of its form is not read
     Given a layout file l1
     And the layout file l1 does not conform to the layout file form
@@ -136,7 +136,7 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the layout file l1
 
-  @g17 @r17
+  @r17
   Scenario: A repository with no spec keeps its default layout, not an outer context's
     Given a context folder c1
     And the context folder c1 holds this repository
@@ -147,7 +147,7 @@ Feature: Shop
     When the person locates the context folder c2
     Then the shop service returns the default layout
 
-  @g18 @r18
+  @r18
   Scenario: A shop file lists the context folders of its shop
     Given a context folder c1
     And a shop file s2
@@ -165,14 +165,14 @@ Feature: Shop
     And the shop service returns the context folder c3
     And the shop service does not return the context folder c4
 
-  @g19 @r19
+  @r19
   Scenario: A shop folder whose shop file lists no context folder is its one context folder
     Given a shop folder s1
     And no shop file in the shop folder s1 holds a context folder
     When the person locates the contexts of the shop folder s1
     Then the shop service returns the shop folder s1
 
-  @g20 @r20
+  @r20
   Scenario: A shop folder that lists context folders and holds no bounded context is not located
     Given a context folder c1
     And a shop file s2
@@ -185,7 +185,7 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the shop file s2
 
-  @g22 @r22
+  @r22
   Scenario: Keeping a bounded context refuses a project folder outside the shop folder
     Given a project folder p1
     And no shop folder holds the project folder p1
@@ -195,7 +195,7 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the project folder p1
 
-  @g23 @r23
+  @r23
   Scenario: A shop whose settings give an agent role an agent model outside the delivery settings form fails its inspection naming the agent role
     Given an agent role a1
     And a settings file s1
@@ -207,7 +207,7 @@ Feature: Shop
     Then the shop service fails this check
     And the shop service names the agent role a1
 
-  @g24 @r24
+  @r24
   Scenario: A context folder given to the shop program is the one the plugin tool works from
     Given a plugin tool p1
     And a context folder c1
@@ -215,7 +215,7 @@ Feature: Shop
     Then the shop service locates the context folder c1
     And the shop service completes this request
 
-  @g25 @r25
+  @r25
   Scenario: A shop whose settings give an agent role an agent effort outside the delivery settings form fails its inspection naming the agent role
     Given an agent role a1
     And a settings file s1
@@ -227,7 +227,7 @@ Feature: Shop
     Then the shop service fails this check
     And the shop service names the agent role a1
 
-  @g26 @r26
+  @r26
   Scenario: A shop whose settings give an agent role a plugin agent outside the delivery settings form fails its inspection naming the agent role
     Given an agent role a1
     And a settings file s1
@@ -239,7 +239,7 @@ Feature: Shop
     Then the shop service fails this check
     And the shop service names the agent role a1
 
-  @g27 @r27
+  @r27
   Scenario: A shop whose settings hold a node setting outside the delivery settings form fails its inspection naming the node setting
     Given a node setting n1
     And a settings file s1
@@ -249,7 +249,27 @@ Feature: Shop
     Then the shop service fails this check
     And the shop service names the node setting n1
 
-  @g29 @r30
+  @r29
+  Scenario: A bounded context kept with a project folder is founded there with the context scaffold and listed in the shop file
+    Given a bounded context b1
+    And an id i1
+    And a project folder p1
+    When the person entrusts the bounded context b1 with the id i1 and the project folder p1
+    Then this shop holds the bounded context b1
+    And the shop service keeps the bounded context b1
+    And the shop service keeps the shop file s1
+    And the shop file s1 holds the project folder p1
+    And the shop service keeps the context scaffold c1
+    And the project folder p1 holds the context scaffold c1
+    And the shop service keeps the layout file l1
+    And the project folder p1 holds the layout file l1
+    And the shop service keeps the shop directory s2
+    And the project folder p1 holds the shop directory s2
+    And the shop service keeps the pytest configuration p2
+    And the project folder p1 holds the pytest configuration p2
+    And the shop service completes this request
+
+  @r30
   Scenario: A bounded context kept with a project folder and a context purpose has the context purpose in its index file
     Given a bounded context b1
     And an id i1
@@ -261,7 +281,7 @@ Feature: Shop
     And the index file i2 has the context purpose c1
     And the shop service completes this request
 
-  @g30 @r31
+  @r31
   Scenario: A bounded context is not kept twice under one id without a project folder
     Given an id i1
     And a bounded context b1
@@ -272,7 +292,7 @@ Feature: Shop
     Then the shop service refuses this request
     And the shop service names the id i1
 
-  @g31 @r32
+  @r32
   Scenario: A bounded context kept again with its project folder completes the context scaffold there
     Given the tracked file `shop.toml` holds:
       """
@@ -305,27 +325,7 @@ Feature: Shop
     And the project folder p1 holds the context scaffold c1
     And the shop service completes this request
 
-  @g32 @r29
-  Scenario: A bounded context kept with a project folder is founded there with the context scaffold and listed in the shop file
-    Given a bounded context b1
-    And an id i1
-    And a project folder p1
-    When the person entrusts the bounded context b1 with the id i1 and the project folder p1
-    Then this shop holds the bounded context b1
-    And the shop service keeps the bounded context b1
-    And the shop service keeps the shop file s1
-    And the shop file s1 holds the project folder p1
-    And the shop service keeps the context scaffold c1
-    And the project folder p1 holds the context scaffold c1
-    And the shop service keeps the layout file l1
-    And the project folder p1 holds the layout file l1
-    And the shop service keeps the shop directory s2
-    And the project folder p1 holds the shop directory s2
-    And the shop service keeps the pytest configuration p2
-    And the project folder p1 holds the pytest configuration p2
-    And the shop service completes this request
-
-  @g33 @r33
+  @r33
   Scenario: The shop program runs one node of a batch's graph and gives a review reply's findings, and a context's paths name its backlog, delivery settings, plugin-version file and scratch folder
     Given a settings file s2
     And a shop directory s1

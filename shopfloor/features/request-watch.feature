@@ -2,7 +2,7 @@
 Feature: Request watch
   Narrator: a session
 
-  @g1 @r1
+  @r1
   Scenario: A watch tells of an entry not held
     Given an entry e1
     And a context request c1
@@ -15,7 +15,7 @@ Feature: Request watch
     And the context requests service completes this request
     And the context requests service does not keep the entry e1
 
-  @g2 @r2
+  @r2
   Scenario: A watch tells of an open thread that no context request has
     Given a channel c1
     And this bounded context has the channel c1
@@ -29,7 +29,7 @@ Feature: Request watch
     Then the context requests service notifies the session s1 of the thread t1
     And the context requests service completes this request
 
-  @g3 @r3
+  @r3
   Scenario: A session that starts is told of a context request awaiting its upstream
     Given a context request c1
     And the context request c1 originates from this bounded context
@@ -39,7 +39,7 @@ Feature: Request watch
     When the session s1 starts
     Then the context requests service notifies the session s1 of the context request c1
 
-  @g4 @r4
+  @r4
   Scenario: A session that starts is told of a context request awaiting this bounded context's asker
     Given a context request c1
     And the context request c1 addresses this bounded context
@@ -49,7 +49,7 @@ Feature: Request watch
     When the session s1 starts
     Then the context requests service notifies the session s1 of the context request c1
 
-  @g5 @r5
+  @r5
   Scenario: A session that starts is told nothing when no context request waits
     Given no context request originates from this bounded context
     And no context request addresses this bounded context
@@ -57,7 +57,7 @@ Feature: Request watch
     When the session s1 starts
     Then the context requests service does not notify the session s1 of a context request
 
-  @g6 @r6
+  @r6
   Scenario: An unreadable entry is told once and kept
     Given an entry e1
     And a context request c1
@@ -70,7 +70,7 @@ Feature: Request watch
     And the context requests service keeps the entry e1
     And the context requests service keeps the status of the context request c1
 
-  @g7 @r7
+  @r7
   Scenario: An unreadable entry held is not told again
     Given an entry e1
     And a context request c1

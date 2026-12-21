@@ -2,7 +2,7 @@
 Feature: Graphs
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A graph holds a node for each operation a requirement's trigger requests, with the operation's outcomes
     Given a requirement r1
     And a specification s1
@@ -25,7 +25,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph node g1
 
-  @g2 @r2
+  @r2
   Scenario: A graph holds a node for each operation a requirement's response requests, with the operation's outcomes
     Given a requirement r1
     And a specification s1
@@ -48,7 +48,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph node g1
 
-  @g3 @r3
+  @r3
   Scenario: A graph holds a node for each operation a requirement's trigger replies to, with the operation's outcomes
     Given a requirement r1
     And a specification s1
@@ -71,7 +71,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph node g1
 
-  @g4 @r4
+  @r4
   Scenario: A requirement whose trigger is a request of one operation and whose response requests another is a transition that leaves the first operation's node
     Given a requirement r1
     And a specification s1
@@ -89,7 +89,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g1
 
-  @g5 @r5
+  @r5
   Scenario: A requirement whose trigger is a reply of one operation and whose response requests another is a transition that leaves the replied operation's node
     Given a requirement r1
     And a specification s1
@@ -107,7 +107,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g1
 
-  @g6 @r6
+  @r6
   Scenario: A transition reaches the node of the operation its requirement's response requests
     Given a requirement r1
     And a specification s1
@@ -125,7 +125,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g1
 
-  @g7 @r7
+  @r7
   Scenario: A transition names the outcome its requirement's trigger is on
     Given a requirement r1
     And a specification s1
@@ -142,7 +142,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g1
 
-  @g8 @r8
+  @r8
   Scenario: A transition names the refusal reason its requirement's trigger is on
     Given a requirement r1
     And a specification s1
@@ -159,7 +159,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g1
 
-  @g9 @r9
+  @r9
   Scenario: A transition names its requirement's guard
     Given a requirement r1
     And a specification s1
@@ -176,7 +176,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g1
 
-  @g10 @r10
+  @r10
   Scenario: A graph names each outcome of a node that no transition leaves
     Given a requirement r1
     And a specification s1
@@ -190,7 +190,7 @@ Feature: Graphs
     Then the specification service returns the graph g1
     And the specification service names the operation outcome o2
 
-  @g11 @r11
+  @r11
   Scenario: A graph names each node that no transition and no actor's request reaches
     Given a requirement r1
     And a specification s2
@@ -204,14 +204,14 @@ Feature: Graphs
     Then the specification service returns the graph g1
     And the specification service names the operation o1
 
-  @g12 @r12
+  @r12
   Scenario: A graph compiled in the Mermaid format conforms to a Mermaid flowchart
     Given a specification s1
     When the person compiles the specification s1 with the Mermaid format
     Then the specification service returns the graph g1
     And the graph g1 conforms to the Mermaid flowchart
 
-  @g13 @r13
+  @r13
   Scenario: A graph compiled for one capability holds the nodes of that capability's requirements
     Given a requirement r1
     And a capability c1
@@ -235,7 +235,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph node g1
 
-  @g14 @r14
+  @r14
   Scenario: A graph names each outcome of the node of an operation a requirement's trigger requests that no transition leaves
     Given a requirement r1
     And a specification s1
@@ -249,7 +249,7 @@ Feature: Graphs
     Then the specification service returns the graph g1
     And the specification service names the operation outcome o2
 
-  @g15 @r15
+  @r15
   Scenario: A specification compiled with the gherkin target generates the feature of each of its capabilities, as features generate does
     Given a specification s1
     And a capability c1
@@ -262,7 +262,7 @@ Feature: Graphs
     And the specification service generates the feature f2
     And the capability c2 has the feature f2
 
-  @g18 @r18
+  @r18
   Scenario: A compile target the compiler does not have is refused, naming it and the compile targets the compiler has
     Given a compile target c1
     And this compiler does not have the compile target c1
@@ -280,14 +280,14 @@ Feature: Graphs
     And the specification service names the compile target c3
     And the specification service does not name the compile target c4
 
-  @g19 @r19
+  @r19
   Scenario: A specification compiled with the graph target in the Mermaid format returns a graph that conforms to a Mermaid flowchart
     Given a specification s1
     When the person compiles the specification s1 with the graph target and the Mermaid format
     Then the specification service returns the graph g1
     And the graph g1 conforms to the Mermaid flowchart
 
-  @g23 @r23
+  @r23
   Scenario: An operation a member requirement requests is one node of the graph, also when a graph declaration is behind it
     Given a requirement r1
     And a specification s1
@@ -310,7 +310,7 @@ Feature: Graphs
     And the specification service returns the graph g4
     And the graph g4 holds the graph transition g3
 
-  @g24 @r24
+  @r24
   Scenario: A graph compiled for an operation with no graph declaration is refused, naming the operation and the declared graphs
     Given an operation o1
     And the operation o1 has no graph declaration
@@ -328,7 +328,7 @@ Feature: Graphs
     And the specification service names the graph declaration g2
     And the specification service does not name the graph declaration g3
 
-  @g25 @r25
+  @r25
   Scenario: A graph compiled for a graph declaration's operation holds a transition for each requirement the declaration holds
     Given a graph declaration g1
     And an operation o1
@@ -344,7 +344,7 @@ Feature: Graphs
     And the specification service returns the graph g3
     And the graph g3 holds the graph transition g2
 
-  @g26 @r26
+  @r26
   Scenario: A graph compiled for a graph declaration's operation holds no transition for a requirement the declaration does not hold
     Given a graph declaration g1
     And an operation o1
@@ -358,7 +358,7 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the graph g2 does not hold the requirement r1
 
-  @g36 @r36
+  @r36
   Scenario: A member requirement that reaches an outcome of the graph's operation is a transition that reaches that outcome's exit node
     Given a graph declaration g1
     And an operation o1
@@ -379,7 +379,7 @@ Feature: Graphs
     And the specification service returns the graph g3
     And the graph g3 holds the graph transition g2
 
-  @g37 @r37
+  @r37
   Scenario: An outcome of the graph's operation that no member requirement reaches is drawn as a missing exit
     Given a graph declaration g1
     And an operation o1
@@ -395,7 +395,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the missing exit m1
 
-  @g46 @r46
+  @r46
   Scenario: A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
     Given a specification s1
     And an operation o1
@@ -404,7 +404,7 @@ Feature: Graphs
     And the specification service names the operation o1
     And the specification service names the gherkin target
 
-  @g47 @r47
+  @r47
   Scenario: A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
     Given a specification s1
     When the person compiles the specification s1 with the gherkin target and the Mermaid format
@@ -412,7 +412,7 @@ Feature: Graphs
     And the specification service names the Mermaid format
     And the specification service names the gherkin target
 
-  @g61 @r61
+  @r61
   Scenario: A run the graph runner completes keeps each node run of the graph
     Given a graph g1
     And the specification service runs the graph g1
@@ -427,7 +427,7 @@ Feature: Graphs
     And the specification service keeps the node run n2
     And the specification service does not keep the node run n3
 
-  @g62 @r62
+  @r62
   Scenario: A run the graph runner refuses keeps each node run of the graph
     Given a graph g1
     And the specification service runs the graph g1
@@ -442,7 +442,7 @@ Feature: Graphs
     And the specification service keeps the node run n2
     And the specification service does not keep the node run n3
 
-  @g65 @r65
+  @r65
   Scenario: A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
     Given a graph declaration g1
     And an operation o1
@@ -466,7 +466,7 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g3
 
-  @g66 @r66
+  @r66
   Scenario: A graph compiled for a graph declaration's operation names each member requirement that no routing decision of the declaration takes
     Given a graph declaration g1
     And an operation o1
@@ -480,7 +480,7 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the specification service names the requirement r1
 
-  @g67 @r67
+  @r67
   Scenario: A graph compiled for a graph declaration's operation names each routing decision of the declaration that takes no member requirement
     Given a graph declaration g1
     And an operation o1
@@ -496,7 +496,7 @@ Feature: Graphs
     And the specification service names the routing decision r1
     And the specification service names the requirement r2
 
-  @g68 @r68
+  @r68
   Scenario: The langgraph target refuses a graph declaration's operation with a member requirement that no routing decision takes, naming the requirement
     Given a graph declaration g1
     And an operation o1
@@ -510,7 +510,7 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the requirement r1
 
-  @g69 @r69
+  @r69
   Scenario: The langgraph target refuses a graph declaration's operation with a routing decision that takes no member requirement, naming the routing decision
     Given a graph declaration g1
     And an operation o1
@@ -526,14 +526,14 @@ Feature: Graphs
     And the specification service names the routing decision r1
     And the specification service names the requirement r2
 
-  @g70 @r70
+  @r70
   Scenario: A graph is started with the things its entry operation takes
     Given a graph g1
     And a shared referent s1
     When the person starts the graph g1 with the shared referent s1
     Then the specification service runs the graph g1 with the shared referent s1
 
-  @g71 @r71
+  @r71
   Scenario: A graph compiled for a graph declaration's operation names each outcome of an operation its member requirements request that no member requirement handles
     Given a requirement r1
     And a specification s1
@@ -551,7 +551,7 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the specification service names the operation outcome o2
 
-  @g72 @r72
+  @r72
   Scenario: A graph compiled for a graph declaration's operation names each refusal reason of an operation its member requirements request that no member requirement replies to
     Given a requirement r1
     And a specification s1
@@ -572,7 +572,7 @@ Feature: Graphs
     And the specification service names the operation outcome o2
     And the specification service names the replied reason r2
 
-  @g73 @r73
+  @r73
   Scenario: The langgraph target returns the wiring and names each outcome of an operation its member requirements request that no member requirement handles
     Given a requirement r1
     And a specification s1
@@ -590,7 +590,7 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the specification service names the operation outcome o2
 
-  @g74 @r74
+  @r74
   Scenario: The langgraph target returns the wiring and names each refusal reason of an operation its member requirements request that no member requirement replies to
     Given a requirement r1
     And a specification s1
@@ -611,7 +611,7 @@ Feature: Graphs
     And the specification service names the operation outcome o2
     And the specification service names the replied reason r2
 
-  @g75 @r75
+  @r75
   Scenario: A graph compiled for a graph declaration's operation holds an exit node for each outcome of the operation and never names that outcome as a gap
     Given a graph declaration g1
     And an operation o1
@@ -627,7 +627,7 @@ Feature: Graphs
     And the graph g2 holds the exit node e1
     And the specification service does not name the operation outcome o2
 
-  @g76 @r76
+  @r76
   Scenario: A graph compiled for a graph declaration's operation has an entry node with each outcome of the operation and names each gap as one name of the gap form
     Given a graph declaration g1
     And an operation o1
@@ -649,7 +649,7 @@ Feature: Graphs
     And the specification service returns the graph g3
     And the graph g3 has the entry node e1
 
-  @g77 @r77
+  @r77
   Scenario: A member requirement that reaches an outcome its graph's operation does not have reaches an exit node for that outcome, which is named
     Given a graph declaration g1
     And an operation o1
@@ -671,7 +671,7 @@ Feature: Graphs
     And the graph g3 holds the graph transition g2
     And the specification service names the operation outcome o2
 
-  @g78 @r78
+  @r78
   Scenario: A graph compiled in the Mermaid format whose member requirement reaches an outcome its operation does not have conforms to a Mermaid flowchart
     Given a graph declaration g1
     And an operation o1
@@ -688,7 +688,7 @@ Feature: Graphs
     And the graph g2 conforms to the Mermaid flowchart
     And the specification service names the operation outcome o2
 
-  @g79 @r79
+  @r79
   Scenario: A graph compiled with the langgraph target holds no agent model, which each node run reads from the settings file
     Given a node binding n1
     And an operation o1
@@ -714,7 +714,7 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the graph g2 holds no agent model
 
-  @g80 @r80
+  @r80
   Scenario: A graph compiled with the langgraph target holds no agent effort, which each node run reads from the settings file
     Given a node binding n1
     And an operation o1
@@ -740,7 +740,7 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the graph g2 holds no agent effort
 
-  @g81 @r81
+  @r81
   Scenario: A shipped graph renewed is the graph of the specification's graph declaration
     Given a graph declaration g1
     And an operation o1
@@ -752,7 +752,7 @@ Feature: Graphs
     Then the specification service keeps the shipped graph s2
     And the shipped graph s2 does not differ from the graph declaration g1
 
-  @g82 @r82
+  @r82
   Scenario: A shipped graph that has fallen behind the specification's graph declaration fails its audit
     Given a graph declaration g1
     And an operation o1
@@ -766,14 +766,14 @@ Feature: Graphs
     And the specification service names the shipped graph s1
     And the specification service does not change a file
 
-  @g83 @r83
+  @r83
   Scenario: One graph node is started alone for a request of its operation
     Given a graph node g1
     And a request r1
     When the person starts the graph node g1 for the request r1
     Then the specification service runs the graph node g1 for the request r1
 
-  @g84 @r84
+  @r84
   Scenario: A graph node the graph runner runs returns its node run
     Given a graph node g1
     And a request r2

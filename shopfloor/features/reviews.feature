@@ -2,7 +2,7 @@
 Feature: Reviews
   Narrator: the person
 
-  @g2 @r2
+  @r2
   Scenario: A batch's change holds no kept change of a parked item
     Given an item i1
     And a batch b1
@@ -15,7 +15,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the proposed change p1 does not hold the kept change k1
 
-  @g5 @r5
+  @r5
   Scenario: A batch whose tasks are done is submitted for review
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -27,7 +27,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g6 @r6
+  @r6
   Scenario: A batch is submitted with its tests run by the batch's virtual environment
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -43,7 +43,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g7 @r7
+  @r7
   Scenario: A batch whose task branches touch one file without a conflict is submitted, merged in task order
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -70,7 +70,7 @@ Feature: Reviews
     And the proposed change p1 holds the kept change k2
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g9 @r9
+  @r9
   Scenario: A batch awaiting its merge whose branch merged its base is submitted for review again
     Given a batch b1
     And the status of the batch b1 is `awaiting-merge`
@@ -83,7 +83,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g11 @r11
+  @r11
   Scenario: A person's finding on a batch awaiting its merge reopens the batch
     Given a batch b1
     And the status of the batch b1 is `awaiting-merge`
@@ -94,7 +94,7 @@ Feature: Reviews
     And the review r2 holds the review finding r1
     And the batches service sets the status of the batch b1 to `building`
 
-  @g12 @r12
+  @r12
   Scenario: A batch not awaiting its merge is not reopened
     Given a batch b1
     And the status of the batch b1 is not `awaiting-merge`
@@ -103,7 +103,7 @@ Feature: Reviews
     Then the batches service refuses this request
     And the batches service names the batch b1
 
-  @g14 @r14
+  @r14
   Scenario: A fix after a review of a scenario its item's change broke is accepted on submit
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -133,7 +133,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g15 @r15
+  @r15
   Scenario: A batch whose amended line its task built is submitted with the line built in the batch's workspace
     Given an item i1
     And a batch b1
@@ -159,7 +159,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g17 @r17
+  @r17
   Scenario: A batch submitted holds no requirement of a parked item
     Given an item i1
     And a batch b1
@@ -172,7 +172,7 @@ Feature: Reviews
     And the batch b1 has the workspace w1
     And the workspace w1 does not hold the requirement r1
 
-  @g18 @r18
+  @r18
   Scenario: A parked item's superseding decision is left out of the batch submitted
     Given an item i1
     And a batch b1
@@ -193,7 +193,7 @@ Feature: Reviews
     And the batch b1 has the workspace w1
     And the workspace w1 does not hold the design-decision d2
 
-  @g19 @r19
+  @r19
   Scenario: A batch submitted with a parked and an in-batch item retiring ids of one decision keeps the decision superseded
     Given an item i1
     And a batch b1
@@ -221,7 +221,7 @@ Feature: Reviews
     And the batch b1 has the workspace w1
     And the workspace w1 holds the design-decision d2
 
-  @g20 @r20
+  @r20
   Scenario: A batch submitted keeps a change that cites its items, its specification rebuilt from the base with each in-batch item applied
     Given an item i1
     And a batch b1
@@ -235,7 +235,7 @@ Feature: Reviews
     And the batches service applies the item i1 to the specification s1
     And the workspace w1 has the specification s1
 
-  @g21 @r21
+  @r21
   Scenario: A batch submitted again keeps a kept change of a task to a file the rebuild writes, its branch merged already too
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -257,7 +257,7 @@ Feature: Reviews
     And the batch b1 has the proposed change p2
     And the proposed change p2 holds the kept change k1
 
-  @g22 @r22
+  @r22
   Scenario: A fix submitted again that conflicts with another item's change already in the batch is merged by that item's branch, which settled it
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -291,7 +291,7 @@ Feature: Reviews
     And the proposed change p2 holds the fix f1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g23 @r23
+  @r23
   Scenario: A batch whose broken scenarios succeed alone when run again is submitted for review, naming them
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -317,7 +317,7 @@ Feature: Reviews
     And the batches service names the scenario s3
     And the batches service does not name the scenario s4
 
-  @g24 @r24
+  @r24
   Scenario: A batch with a task not done is not submitted, naming the task not done reason
     Given a task t1
     And a batch b1
@@ -328,7 +328,7 @@ Feature: Reviews
     And the batches service names the task t1
     And the batches service names `task not done`
 
-  @g26 @r26
+  @r26
   Scenario: A batch whose task branches conflict is not submitted, naming the file, both items and the conflicting kept change reason
     Given an item i1
     And a batch b1
@@ -368,7 +368,7 @@ Feature: Reviews
     And the batches service does not name the item i5
     And the batches service names `conflicting kept change`
 
-  @g27 @r27
+  @r27
   Scenario: A batch awaiting its merge with no base merge is not submitted, naming the batch with no base merge reason
     Given a batch b1
     And the status of the batch b1 is `awaiting-merge`
@@ -380,7 +380,7 @@ Feature: Reviews
     And the batches service names the batch b1
     And the batches service names `batch with no base merge`
 
-  @g28 @r28
+  @r28
   Scenario: A batch with a kept change that cites no item in the batch is not submitted, naming the kept change citing no item reason
     Given a task t1
     And a batch b1
@@ -395,7 +395,7 @@ Feature: Reviews
     And the batches service names the kept change k1
     And the batches service names `kept change citing no item`
 
-  @g30 @r30
+  @r30
   Scenario: A submit whose scenario breaks alone too is refused, naming the scenario, its failure, each scenario that succeeded alone and the breaking scenario reason
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -423,7 +423,7 @@ Feature: Reviews
     And the batches service does not name the scenario s4
     And the batches service names `breaking scenario`
 
-  @g31 @r31
+  @r31
   Scenario: A batch whose broken scenarios in a parallel test run succeed alone when run again is submitted for review, naming them
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -452,7 +452,7 @@ Feature: Reviews
     And the batches service names the scenario s3
     And the batches service does not name the scenario s4
 
-  @g32 @r32
+  @r32
   Scenario: A submit whose scenario breaks alone too in a parallel test run is refused, naming the scenario, its failure alone, each scenario that succeeded alone and the breaking scenario reason
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -483,7 +483,7 @@ Feature: Reviews
     And the batches service does not name the scenario s4
     And the batches service names `breaking scenario`
 
-  @g33 @r33
+  @r33
   Scenario: A submit whose broken scenario neither succeeds nor breaks alone is refused, naming the scenario, its failure in the whole run and the breaking scenario reason
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -503,7 +503,7 @@ Feature: Reviews
     And the scenario s1 has the failure f1
     And the batches service names `breaking scenario`
 
-  @g34 @r34
+  @r34
   Scenario: A batch submitted while its workspace holds an uncommitted change is put up for review with no uncommitted change in its proposed change
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -520,7 +520,7 @@ Feature: Reviews
     And the proposed change p1 does not hold the uncommitted change u1
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g35 @r35
+  @r35
   Scenario: A submit whose merged specification has a group with no scenario is refused, naming the group and v_s3
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -539,7 +539,7 @@ Feature: Reviews
     And the batches service names the requirement group r1
     And the batches service names `v_s3`
 
-  @g37 @r37
+  @r37
   Scenario: A submit whose merged specification holds a violation is refused, naming the rule and the violation detail
     Given a batch b1
     And the status of the batch b1 is `building`
@@ -560,7 +560,7 @@ Feature: Reviews
     And the batches service names the violation detail v2
     And the violation v1 has the violation detail v2
 
-  @g38 @r38
+  @r38
   Scenario: A batch awaiting its merge is not reopened while another batch is being built
     Given a batch b1
     And the status of the batch b1 is `building`

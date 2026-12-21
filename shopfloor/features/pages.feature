@@ -2,7 +2,7 @@
 Feature: Pages
   Narrator: the person
 
-  @g2 @r2
+  @r2
   Scenario: The page of an artifact that has a status gives its status
     Given an artifact status a1
     And a text t1
@@ -13,7 +13,7 @@ Feature: Pages
     Then the pages service returns the page p1
     And the page p1 holds the artifact status a1
 
-  @g3 @r3
+  @r3
   Scenario: The page of a requirement links the capability it is in
     Given a requirement r1
     And a capability c1
@@ -24,7 +24,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the capability c1
 
-  @g4 @r4
+  @r4
   Scenario: The page of an artifact links each artifact its text names
     Given an artifact mention a1
     And a text t1
@@ -37,7 +37,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the artifact mention a1
 
-  @g5 @r5
+  @r5
   Scenario: A name of nothing the shop holds is no link on a page
     Given an artifact mention a1
     And the artifact mention a1 identifies no text
@@ -50,7 +50,7 @@ Feature: Pages
     When the person opens the artifact name a2
     Then the pages service does not return the link l1
 
-  @g7 @r7
+  @r7
   Scenario: The page of an artifact links back to each other artifact that names it
     Given an artifact mention a1
     And an artifact name a2
@@ -62,7 +62,7 @@ Feature: Pages
     Then the pages service returns the link back l1
     And the link back l1 is for the text t1
 
-  @g8 @r8
+  @r8
   Scenario: The page of an item links each requirement it holds
     Given a requirement r1
     And an item i1
@@ -73,7 +73,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the requirement r1
 
-  @g9 @r9
+  @r9
   Scenario: The page of a requirement links back to the item that holds it
     Given a requirement r1
     And an item i1
@@ -84,7 +84,7 @@ Feature: Pages
     Then the pages service returns the link back l1
     And the link back l1 is for the item i1
 
-  @g10 @r10
+  @r10
   Scenario: The page of a Python file links, beside each passage, the item whose commit last changed it
     Given a passage p2
     And a Python file p1
@@ -100,7 +100,7 @@ Feature: Pages
     And the link l1 is for the item i1
     And the link l1 marks the passage p2
 
-  @g11 @r11
+  @r11
   Scenario: A passage whose last commit names no item has no link beside it
     Given a passage p2
     And a Python file p1
@@ -113,7 +113,7 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service does not return the link l1
 
-  @g12 @r12
+  @r12
   Scenario: The page of an item links each Python file its commits changed
     Given a kept change k1
     And a Python file p1
@@ -126,7 +126,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the Python file p1
 
-  @g13 @r13
+  @r13
   Scenario: The page of a capability links each requirement it has
     Given a requirement r1
     And a capability c1
@@ -137,7 +137,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the requirement r1
 
-  @g14 @r14
+  @r14
   Scenario: The page of a capability marks each requirement that is not built
     Given a requirement r1
     And a capability c1
@@ -150,7 +150,7 @@ Feature: Pages
     And the pages service returns the page p1
     And the page p1 has the unbuilt mark u1
 
-  @g15 @r15
+  @r15
   Scenario: The page of a capability does not mark a requirement that is built
     Given a requirement r1
     And a capability c1
@@ -163,7 +163,7 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service does not return the unbuilt mark u1
 
-  @g16 @r16
+  @r16
   Scenario: The page of a capability says how many requirements it has and how many are built
     Given an artifact name a1
     And a capability c1
@@ -182,7 +182,7 @@ Feature: Pages
     Then the pages service returns the number of requirements of the capability c1
     And the pages service returns the number of requirements of the capability c1 whose progress is `built`
 
-  @g17 @r17
+  @r17
   Scenario: The page of a capability says the statement of each job it serves
     Given a requirement group r1
     And a capability c1
@@ -197,7 +197,7 @@ Feature: Pages
     Then the pages service returns the page p1
     And the page p1 holds the job statement j2
 
-  @g18 @r18
+  @r18
   Scenario: The front page links each started epic
     Given an epic e1
     And the status of the epic e1 is `started`
@@ -205,7 +205,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the epic e1
 
-  @g19 @r19
+  @r19
   Scenario: The front page links the batch that is open
     Given a batch b1
     And the status of the batch b1 is not `merged`
@@ -214,7 +214,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the batch b1
 
-  @g20 @r20
+  @r20
   Scenario: The front page links each ready item
     Given an item i1
     And the status of the item i1 is `ready`
@@ -222,7 +222,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the item i1
 
-  @g21 @r21
+  @r21
   Scenario: The front page says what the product is for and who it is for
     Given a product p1
     And this shop has the product p1
@@ -242,7 +242,7 @@ Feature: Pages
     And the pages service returns the product actor p5
     And the pages service does not return the product actor p6
 
-  @g22 @r22
+  @r22
   Scenario: The front page says each job of the product in its own statement
     Given a product p1
     And this shop has the product p1
@@ -255,7 +255,7 @@ Feature: Pages
     And the pages service returns the page p2
     And the page p2 holds the job statement j2
 
-  @g23 @r23
+  @r23
   Scenario: The front page links, beside each job, each capability that serves it
     Given a product p1
     And this shop has the product p1
@@ -271,7 +271,7 @@ Feature: Pages
     And the link l1 is for the capability c1
     And the link l1 marks the job statement j2
 
-  @g25 @r25
+  @r25
   Scenario: The front page of a shop with no product links its capabilities
     Given this shop has no product
     And a capability c1
@@ -280,7 +280,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the capability c1
 
-  @g26 @r26
+  @r26
   Scenario: The page of a requirement gives its scenario and links the test module that runs it
     Given a requirement id r2
     And a requirement r1
@@ -299,7 +299,7 @@ Feature: Pages
     And the pages service returns the link l1
     And the link l1 is for the test module t1
 
-  @g27 @r27
+  @r27
   Scenario: The page of a requirement links the item and the batch that brought it, apart from what only names it
     Given a requirement r1
     And an item i1
@@ -315,7 +315,7 @@ Feature: Pages
     And the pages service returns the link l2
     And the link l2 is for the batch b1
 
-  @g28 @r28
+  @r28
   Scenario: The page of a requirement links each Python file the commits of its item changed
     Given a requirement r1
     And an item i1
@@ -332,7 +332,7 @@ Feature: Pages
     And the pages service returns the link l1
     And the link l1 is for the Python file p1
 
-  @g29 @r29
+  @r29
   Scenario: The page of a requirement links the requirement it replaced
     Given a requirement r1
     And a requirement id r2
@@ -343,7 +343,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the requirement id r2
 
-  @g30 @r30
+  @r30
   Scenario: The page of a replaced requirement links the requirement in its place
     Given a requirement r1
     And a requirement id r2
@@ -354,7 +354,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the requirement r1
 
-  @g31 @r31
+  @r31
   Scenario: The page of a retired requirement gives its own words and links the capability that retires it
     Given a requirement id r2
     And a requirement r1
@@ -369,7 +369,7 @@ Feature: Pages
     And the pages service returns the page p1
     And the page p1 holds the requirement r1
 
-  @g32 @r32
+  @r32
   Scenario: A search links each artifact the search phrase matches with its kind and its title
     Given a search phrase s1
     And a text t1
@@ -386,7 +386,7 @@ Feature: Pages
     And the pages service returns the artifact kind a1
     And the pages service returns the artifact title a2
 
-  @g33 @r33
+  @r33
   Scenario: A search that matches nothing says so
     Given a search phrase s1
     And the search phrase s1 matches no text
@@ -395,7 +395,7 @@ Feature: Pages
     And the search box s2 holds the search phrase s1
     And the pages service returns `no matches`
 
-  @g34 @r34
+  @r34
   Scenario: A name of nothing the shop holds is not opened and is offered as a search
     Given an artifact name a1
     And the artifact name a1 identifies no text
@@ -407,7 +407,7 @@ Feature: Pages
     And the pages service returns the link l1
     And the link l1 is for this front page
 
-  @g36 @r36
+  @r36
   Scenario: The page of an epic links each of its items with its title and its status
     Given an item i1
     And an epic e1
@@ -422,7 +422,7 @@ Feature: Pages
     And the pages service returns the title t1
     And the pages service returns the status of the item i1
 
-  @g37 @r37
+  @r37
   Scenario: The page of an epic gives the items still to deliver before the delivered ones
     Given an item i1
     And an epic e1
@@ -440,7 +440,7 @@ Feature: Pages
     And the item i1 precedes the item i2
     And the pages service returns the item i2
 
-  @g38 @r38
+  @r38
   Scenario: The page of an epic gives the withdrawn and the refused items last (case 1)
     Given an item i1
     And an epic e1
@@ -466,7 +466,7 @@ Feature: Pages
     And the item i4 does not precede the item i1
     And the pages service returns the item i1
 
-  @g38 @r38
+  @r38
   Scenario: The page of an epic gives the withdrawn and the refused items last (case 2)
     Given an item i1
     And an epic e1
@@ -492,7 +492,7 @@ Feature: Pages
     And the item i4 does not precede the item i1
     And the pages service returns the item i1
 
-  @g39 @r39
+  @r39
   Scenario: The page of an epic says how many items it has and how many are delivered
     Given an artifact name a1
     And an epic e1
@@ -515,7 +515,7 @@ Feature: Pages
     Then the pages service returns the number of items in the epic e1 whose status is not `withdrawn` whose status is not `refused`
     And the pages service returns the number of items in the epic e1 whose status is `delivered`
 
-  @g41 @r41
+  @r41
   Scenario: An old number in a note of an item's renumbering is no link on the page of the item
     Given a shaping note s1
     And an item i1
@@ -529,7 +529,7 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service does not return the link l1
 
-  @g42 @r42
+  @r42
   Scenario: An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
     Given a shaping note s1
     And an item i1
@@ -545,7 +545,7 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service does not return the link back l1
 
-  @g43 @r43
+  @r43
   Scenario: The front page links each capability beside its purpose, with how many requirements it has and how many are not built
     Given a capability c1
     And the status of the capability c1 is `live`
@@ -571,7 +571,7 @@ Feature: Pages
     And the pages service returns the number of requirements of the capability c1
     And the pages service returns the number of requirements of the capability c1 whose progress is `unbuilt`
 
-  @g45 @r45
+  @r45
   Scenario: The front page does not link a batch merged before the last five
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -590,7 +590,7 @@ Feature: Pages
     When the person opens this front page
     Then the pages service does not return the link l1
 
-  @g46 @r46
+  @r46
   Scenario: The front page links each item the last five merged batches delivered, with its title
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -612,14 +612,14 @@ Feature: Pages
     And the link l1 is for the item i1
     And the pages service returns the title t1
 
-  @g47 @r47
+  @r47
   Scenario: The front page of a shop with no product says that no product is described
     Given this shop has no product
     When the person opens this front page
     Then the pages service returns the page p1
     And the page p1 holds `no product`
 
-  @g48 @r48
+  @r48
   Scenario: The page of a requirement says the statement of each job its group serves
     Given a requirement r2
     And a requirement group r1
@@ -634,7 +634,7 @@ Feature: Pages
     Then the pages service returns the page p1
     And the page p1 holds the job statement j2
 
-  @g49 @r49
+  @r49
   Scenario: The page of a requirement links each quote its item cites, with the first words of the quote
     Given a requirement r1
     And an item i1
@@ -650,7 +650,7 @@ Feature: Pages
     And the link l1 is for the quote q1
     And the pages service returns the artifact title a2
 
-  @g50 @r50
+  @r50
   Scenario: The page of a requirement links each design-decision its item cites, with its title
     Given a requirement r1
     And an item i1
@@ -666,7 +666,7 @@ Feature: Pages
     And the link l1 is for the design-decision d1
     And the pages service returns the artifact title a2
 
-  @g51 @r51
+  @r51
   Scenario: The page of a requirement links each review of the batch that built it
     Given a requirement r1
     And an item i1
@@ -682,7 +682,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the review r2
 
-  @g52 @r52
+  @r52
   Scenario: The page of a batch gives the status of the batch
     Given an artifact name a1
     And a batch b1
@@ -690,7 +690,7 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service returns the status of the batch b1
 
-  @g53 @r53
+  @r53
   Scenario: The page of a batch links each of its items with its title and its status
     Given an item i1
     And a batch b1
@@ -705,7 +705,7 @@ Feature: Pages
     And the pages service returns the title t1
     And the pages service returns the status of the item i1
 
-  @g55 @r55
+  @r55
   Scenario: The page of a batch gives each item that waits on the person with its question
     Given an item i1
     And a batch b1
@@ -725,7 +725,7 @@ Feature: Pages
     And the pages service returns the question q2
     And the pages service does not return the question q3
 
-  @g56 @r56
+  @r56
   Scenario: The page of a batch whose items wait on nobody says that nothing waits on the person
     Given a batch b1
     And no item in the batch b1 whose status is `needs-input` exists
@@ -734,7 +734,7 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service returns `nothing waits on the person`
 
-  @g57 @r57
+  @r57
   Scenario: The work page of a shop with no open batch says that no batch is being built (case 1)
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -743,7 +743,7 @@ Feature: Pages
     And the pages service returns the page p1
     And the page p1 holds `no batch being built`
 
-  @g57 @r57
+  @r57
   Scenario: The work page of a shop with no open batch says that no batch is being built (case 2)
     Given a batch b1
     And the status of the batch b1 is `abandoned`
@@ -752,7 +752,7 @@ Feature: Pages
     And the pages service returns the page p1
     And the page p1 holds `no batch being built`
 
-  @g58 @r58
+  @r58
   Scenario: The work page links the batch being built with its status
     Given a batch b1
     And the status of the batch b1 is not `merged`
@@ -763,7 +763,7 @@ Feature: Pages
     And the link l1 is for the batch b1
     And the pages service returns the status of the batch b1
 
-  @g59 @r59
+  @r59
   Scenario: The work page links each item of the batch being built with its title and its status
     Given a batch b1
     And the status of the batch b1 is not `merged`
@@ -778,7 +778,7 @@ Feature: Pages
     And the pages service returns the title t1
     And the pages service returns the status of the item i1
 
-  @g61 @r61
+  @r61
   Scenario: The work page links each of the last three merged batches
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -790,7 +790,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the batch b1
 
-  @g72 @r72
+  @r72
   Scenario: A page shows each item that has a plain title by its plain title
     Given a plain title p1
     And an item i1
@@ -807,7 +807,7 @@ Feature: Pages
     And the pages service returns the page p4
     And the page p4 holds the plain title p3
 
-  @g73 @r73
+  @r73
   Scenario: A page shows each item that has no plain title by its title
     Given an item i1
     And the item i1 has no plain title
@@ -823,7 +823,7 @@ Feature: Pages
     And the pages service returns the page p2
     And the page p2 holds the title t1
 
-  @g74 @r74
+  @r74
   Scenario: The page of an item gives its benefit
     Given a benefit b1
     And an item i1
@@ -837,7 +837,7 @@ Feature: Pages
     And the pages service returns the page p1
     And the page p1 holds the benefit b2
 
-  @g75 @r75
+  @r75
   Scenario: The front page links each of the last five merged batches with the day the merge commit of its branch was made
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -860,7 +860,7 @@ Feature: Pages
     And the link l1 is for the batch b1
     And the pages service returns the merge date m1
 
-  @g76 @r76
+  @r76
   Scenario: Each artifact that a range or a list of names names links back to the artifact that names it
     Given a mention list m1
     And an item i1
@@ -874,7 +874,7 @@ Feature: Pages
     Then the pages service returns the link back l1
     And the link back l1 is for the item i1
 
-  @g77 @r77
+  @r77
   Scenario: The page of a requirement links each quote that a range or a list of quotes in its item names, with the first words of the quote
     Given a requirement r1
     And an item i1
@@ -894,7 +894,7 @@ Feature: Pages
     And the link l1 is for the quote q1
     And the pages service returns the artifact title a3
 
-  @g78 @r78
+  @r78
   Scenario: The page of a requirement links each design-decision that a list of decisions in its item names, with its title
     Given a requirement r1
     And an item i1
@@ -914,7 +914,7 @@ Feature: Pages
     And the link l1 is for the design-decision d1
     And the pages service returns the artifact title a3
 
-  @g79 @r79
+  @r79
   Scenario: The page of an item links each quote that a range or a list of quotes in the item names
     Given a mention list m1
     And an item i1
@@ -929,7 +929,7 @@ Feature: Pages
     Then the pages service returns the link l1
     And the link l1 is for the quote q1
 
-  @g80 @r80
+  @r80
   Scenario: The work page gives each item of a started epic still to deliver under its epic
     Given an epic e1
     And the status of the epic e1 is `started`
@@ -943,7 +943,7 @@ Feature: Pages
     And the epic e1 holds the item i1
     And the pages service returns the epic e1
 
-  @g81 @r81
+  @r81
   Scenario: The work page links each ready and each shaped item with its title (case 1)
     Given an item i1
     And the status of the item i1 is `ready`
@@ -954,7 +954,7 @@ Feature: Pages
     And the link l1 is for the item i1
     And the pages service returns the title t1
 
-  @g81 @r81
+  @r81
   Scenario: The work page links each ready and each shaped item with its title (case 2)
     Given an item i1
     And the status of the item i1 is `shaped`
@@ -965,7 +965,7 @@ Feature: Pages
     And the link l1 is for the item i1
     And the pages service returns the title t1
 
-  @g82 @r82
+  @r82
   Scenario: The work page gives the ready and the shaped items in the backlog's rank order (case 1)
     Given an item i1
     And the status of the item i1 is `ready`
@@ -975,7 +975,7 @@ Feature: Pages
     Then the item i2 precedes the item i1
     And the pages service returns the item i2
 
-  @g82 @r82
+  @r82
   Scenario: The work page gives the ready and the shaped items in the backlog's rank order (case 2)
     Given an item i1
     And the status of the item i1 is `shaped`
@@ -985,7 +985,7 @@ Feature: Pages
     Then the item i2 precedes the item i1
     And the pages service returns the item i2
 
-  @g83 @r83
+  @r83
   Scenario: The work page gives the ready items before the shaped items
     Given an item i1
     And the status of the item i1 is `ready`
@@ -997,7 +997,7 @@ Feature: Pages
     And the item i1 precedes the item i2
     And the pages service returns the item i2
 
-  @g86 @r86
+  @r86
   Scenario: The work page gives the delivered items newest first
     Given an item i1
     And the status of the item i1 is `delivered`
@@ -1013,13 +1013,13 @@ Feature: Pages
     And the item i1 precedes the item i2
     And the pages service returns the item i2
 
-  @g87 @r87
+  @r87
   Scenario: The front page links the work page
     When the person opens this front page
     Then the pages service returns the link l1
     And the link l1 is for this work page
 
-  @g88 @r88
+  @r88
   Scenario: An artifact opened by its name gives its page with its kind, its title, its whole text and a link for the work page
     Given an artifact name a1
     And a text t1
@@ -1038,7 +1038,7 @@ Feature: Pages
     And the pages service returns the artifact kind a2
     And the pages service returns the artifact title a3
 
-  @g89 @r89
+  @r89
   Scenario: The work page links each item the last five merged batches delivered with its title, its batch and the day its merge commit was made
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -1069,7 +1069,7 @@ Feature: Pages
     And the link l2 is for the batch b1
     And the pages service returns the merge date m1
 
-  @g90 @r90
+  @r90
   Scenario: The page of an item shows each note under its Notes as an entry of its own, in the order the notes were written
     Given a shaping note s1
     And an item i1

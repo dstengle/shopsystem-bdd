@@ -2,7 +2,7 @@
 Feature: Measurement
   Narrator: the person
 
-  @g2 @r2
+  @r2
   Scenario: A batch measured keeps its review findings by grade
     Given a proposed change p1
     And a batch b1
@@ -32,7 +32,7 @@ Feature: Measurement
     And the measurement service returns the number of review findings on the proposed change p1 whose grade is `Important`
     And the measurement service returns the number of review findings on the proposed change p1 whose grade is `Minor`
 
-  @g3 @r3
+  @r3
   Scenario: A defect reported in a delivered item is kept for its batch
     Given an item i1
     And a batch b1
@@ -44,7 +44,7 @@ Feature: Measurement
     And the defect d2 is for the batch b1
     And the item i1 has the defect d2
 
-  @g5 @r5
+  @r5
   Scenario: A measurement viewed gives the round trips of a stage row
     Given the measurement `m1` holds:
       """
@@ -74,7 +74,7 @@ Feature: Measurement
     And the measurement service does not return the stage row s4
     And the measurement service returns the total row t1
 
-  @g6 @r6
+  @r6
   Scenario: A measurement viewed gives no round trip of a stage row that has none
     Given the measurement `m2` holds:
       """
@@ -96,7 +96,7 @@ Feature: Measurement
     And the measurement service does not return the stage row s4
     And the measurement service does not return a round trip
 
-  @g7 @r7
+  @r7
   Scenario: A measurement viewed gives the tool uses, dispatches and compactions of a session row
     Given the measurement `m3` holds:
       """
@@ -126,7 +126,7 @@ Feature: Measurement
     And the measurement service does not return the dispatch d3
     And the measurement service returns the number of compactions of the session row s1
 
-  @g9 @r9
+  @r9
   Scenario: A measurement compared gives its tool uses and compactions
     Given the measurement `m3` holds:
       """
@@ -147,7 +147,7 @@ Feature: Measurement
     Then the measurement service returns the number of tool uses in the measurement m1
     And the measurement service returns the number of compactions in the measurement m1
 
-  @g10 @r10
+  @r10
   Scenario: A batch compared with another batch gives their measurements and a ratio
     Given a batch b1
     And a batch b2
@@ -159,7 +159,7 @@ Feature: Measurement
     And the measurement service returns the measurement m2
     And the measurement service returns the ratio r1
 
-  @g11 @r11
+  @r11
   Scenario: A measurement compared with another measurement gives their total rows and a ratio
     Given the measurement `m1` holds:
       """
@@ -179,7 +179,7 @@ Feature: Measurement
     And the measurement service returns the total row t2
     And the measurement service returns the ratio r1
 
-  @g13 @r13
+  @r13
   Scenario: A batch's opening time is kept by phase
     Given a batch b1
     And the status of the batch b1 is `merged`
@@ -222,7 +222,7 @@ Feature: Measurement
     And the measurement service returns the duration d4
     And the opening phase o3 has the duration d4
 
-  @g14 @r14
+  @r14
   Scenario: A batch measured gives the cost of its start-up and of each digression, and the wait from each review's end to its record
     Given a batch b1
     And a digression d1
@@ -248,7 +248,7 @@ Feature: Measurement
     And the measurement service returns the duration d4
     And the review wait r2 has the duration d4
 
-  @g15 @r15
+  @r15
   Scenario: A batch measured counts each dispatch whose description does not name the batch as a digression
     Given a dispatch description d2
     And a batch b1
@@ -263,7 +263,7 @@ Feature: Measurement
     And the batch b1 has the measurement m1
     And the measurement service returns the digression d3
 
-  @g16 @r16
+  @r16
   Scenario: An operational review of the batches since a batch gives the trend of each cost, time and signal and names its outliers
     Given a batch b1
     And a role r1
@@ -355,7 +355,7 @@ Feature: Measurement
     And the measurement service returns the outlier o6
     And the measurement service does not return the outlier o7
 
-  @g17 @r17
+  @r17
   Scenario: A batch measured gives the agent model of each agent role it ran with
     Given an agent model a2
     And an agent role a1
@@ -370,7 +370,7 @@ Feature: Measurement
     And the batch b1 has the measurement m1
     And the measurement service returns the agent model a3
 
-  @g18 @r18
+  @r18
   Scenario: A batch measured counts a build of its run log as implementing
     Given a node run n1
     And the agent operation of the node run n1 is `build`
@@ -387,7 +387,7 @@ Feature: Measurement
     And the measurement service returns the cost c1
     And the role r2 has the cost c1
 
-  @g19 @r19
+  @r19
   Scenario: A batch measured counts a repair of its run log as implementing
     Given a node run n1
     And the agent operation of the node run n1 is `repair`
@@ -404,7 +404,7 @@ Feature: Measurement
     And the measurement service returns the cost c1
     And the role r2 has the cost c1
 
-  @g20 @r20
+  @r20
   Scenario: A batch measured counts a look at a failure of its run log as implementing
     Given a node run n1
     And the agent operation of the node run n1 is `look at`
@@ -421,7 +421,7 @@ Feature: Measurement
     And the measurement service returns the cost c1
     And the role r2 has the cost c1
 
-  @g21 @r21
+  @r21
   Scenario: A batch measured counts a correction of its run log as fixing
     Given a node run n1
     And the agent operation of the node run n1 is `correct`
@@ -438,7 +438,7 @@ Feature: Measurement
     And the measurement service returns the cost c1
     And the role r2 has the cost c1
 
-  @g22 @r22
+  @r22
   Scenario: A batch measured counts a review of its run log as review
     Given a node run n1
     And the agent operation of the node run n1 is `review`
@@ -455,7 +455,7 @@ Feature: Measurement
     And the measurement service returns the cost c1
     And the role r2 has the cost c1
 
-  @g23 @r23
+  @r23
   Scenario: A batch measured counts no node run of its run log as a digression
     Given a node run n1
     And a run log r1
@@ -469,7 +469,7 @@ Feature: Measurement
     And the batch b1 has the measurement m1
     And the measurement service does not return the digression d1
 
-  @g25 @r25
+  @r25
   Scenario: A batch with no run log is measured as run by the workflow
     Given a batch b1
     And the batch b1 has no run log
@@ -478,7 +478,7 @@ Feature: Measurement
     And the batch b1 has the measurement m1
     And the batch driver of the measurement m1 is `workflow`
 
-  @g26 @r26
+  @r26
   Scenario: A batch with a run log is measured as run by the graph runner
     Given a run log r1
     And a batch b1

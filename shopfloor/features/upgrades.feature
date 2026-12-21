@@ -2,7 +2,7 @@
 Feature: Upgrades
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: Relocating a bounded context moves every old-layout directory
     Given the tracked file `decisions/0001-a.md` holds:
       """
@@ -98,7 +98,7 @@ Feature: Upgrades
     And the upgrades service changes the file f2
     And the upgrades service does not change the file f3
 
-  @g2 @r2
+  @r2
   Scenario: Relocating a bounded context turns its decision ledger into design-decisions
     Given the tracked file `spec/index.md` holds:
       """
@@ -135,7 +135,7 @@ Feature: Upgrades
     And this repository has the decisions index d3
     And the upgrades service completes this request
 
-  @g3 @r3
+  @r3
   Scenario: A superseded ledger entry becomes a superseded design-decision
     Given the tracked file `spec/decisions.md` holds:
       """
@@ -163,7 +163,7 @@ Feature: Upgrades
     And the upgrades service keeps the design-decision d2
     And the design-decision d2 supersedes the design-decision d1
 
-  @g4 @r4
+  @r4
   Scenario: A superseding ledger entry's qualifier is kept
     Given the tracked file `spec/decisions.md` holds:
       """
@@ -187,7 +187,7 @@ Feature: Upgrades
     Then the upgrades service keeps the design-decision d1
     And the design-decision d1 holds the qualifier q1
 
-  @g5 @r5
+  @r5
   Scenario: A ledger entry with no number is given one
     Given the tracked file `spec/decisions.md` holds:
       """
@@ -209,7 +209,7 @@ Feature: Upgrades
     Then the upgrades service keeps the ledger number l2
     And the ledger entry l1 has the ledger number l2
 
-  @g6 @r6
+  @r6
   Scenario: A Behaviour line with no id is given one
     Given the tracked file `spec/capabilities/thing.md` holds:
       """
@@ -236,7 +236,7 @@ Feature: Upgrades
     Then the upgrades service keeps the line id l1
     And the Behaviour line b1 has the line id l1
 
-  @g7 @r7
+  @r7
   Scenario: A bounded context whose ledger stem clashes with a tracked file is not relocated
     Given the tracked file `spec/decisions.md` holds:
       """
@@ -265,7 +265,7 @@ Feature: Upgrades
     Then the upgrades service refuses this request
     And the upgrades service names the tracked file t1
 
-  @g8 @r8
+  @r8
   Scenario: No bounded context is relocated with an uncommitted change
     Given the tracked file `decisions/0001-a.md` holds "# a"
     And an uncommitted change u1
@@ -275,7 +275,7 @@ Feature: Upgrades
     Then the upgrades service refuses this request
     And the upgrades service names the uncommitted change u1
 
-  @g9 @r9
+  @r9
   Scenario: No repository is upgraded with an uncommitted change
     Given the tracked file `.shop/plugin-version` holds "0.23.1"
     And an uncommitted change u1
@@ -284,7 +284,7 @@ Feature: Upgrades
     Then the upgrades service refuses this request
     And the upgrades service names the uncommitted change u1
 
-  @g10 @r10
+  @r10
   Scenario: A query before 0.24.0 gives the release and every upgrade step
     Given the tracked file `.shop/plugin-version` holds "0.23.1"
     And the release of this repository is `0.23.1`
@@ -296,7 +296,7 @@ Feature: Upgrades
     And the upgrades service returns the upgrade step u2
     And the upgrades service completes this request
 
-  @g11 @r11
+  @r11
   Scenario: A query with no plugin version file gives every upgrade step
     Given the tracked file `.shop/records/.keep` holds "kept"
     And a shop directory s1
@@ -308,7 +308,7 @@ Feature: Upgrades
     Then the upgrades service returns the upgrade step u1
     And the upgrades service returns the upgrade step u2
 
-  @g12 @r12
+  @r12
   Scenario: A query of a plugin version file with no version is refused
     Given the tracked file `.shop/plugin-version` holds "banana"
     And a plugin version file p1
@@ -319,7 +319,7 @@ Feature: Upgrades
     And the upgrades service names the content c1
     And the plugin version file p1 has the content c1
 
-  @g13 @r13
+  @r13
   Scenario: An upgrade before 0.24.0 renames the work-item files and stage directories
     Given the tracked file `spec/index.md` holds:
       """
@@ -365,7 +365,7 @@ Feature: Upgrades
     And the upgrades service changes the initiative log i1
     And the upgrades service changes the initiative log i2
 
-  @g14 @r14
+  @r14
   Scenario: An upgrade from 0.24 rewrites every work-item file
     Given the tracked file `.shop/plugin-version` holds "0.24.0"
     And the tracked file `.shop/work/i1/w1.md` holds:
@@ -386,7 +386,7 @@ Feature: Upgrades
     Then the upgrades service changes the work-item file w1
     And the upgrades service changes the work-item file w2
 
-  @g15 @r15
+  @r15
   Scenario: An upgrade to 0.30.0 restates a capability with no language
     Given the tracked file `.shop/plugin-version` holds "0.29.0"
     And the tracked file `spec/index.md` holds:
@@ -434,7 +434,7 @@ Feature: Upgrades
     And the upgrades service returns the restated file r1
     And the upgrades service returns the capability c1
 
-  @g16 @r16
+  @r16
   Scenario: An upgrade to 0.30.0 rewrites old references and deprecated scenarios
     Given the tracked file `.shop/plugin-version` holds "0.29.0"
     And the tracked file `spec/index.md` holds:
@@ -502,7 +502,7 @@ Feature: Upgrades
     And the upgrades service changes the feature f2
     And the upgrades service does not change the feature f3
 
-  @g19 @r19
+  @r19
   Scenario: A session that starts with a plugin version file of no version is told so
     Given the tracked file `.shop/plugin-version` holds "banana"
     And a plugin version file p1
@@ -515,7 +515,7 @@ Feature: Upgrades
     Then the upgrades service notifies the session s1 of `holds no version`
     And the upgrades service notifies the session s1 of the content c1
 
-  @g20 @r20
+  @r20
   Scenario: An upgrade to 0.31.0 freezes the work queue
     Given the tracked file `.shop/plugin-version` holds "0.30.0"
     And the tracked file `spec/index.md` holds:
@@ -581,7 +581,7 @@ Feature: Upgrades
     And the upgrades service changes the decisions index d1
     And this repository has the decisions index d1
 
-  @g21 @r21
+  @r21
   Scenario: An upgrade to 0.31.0 relocates each live frozen request of another asker
     Given the tracked file `.shop/plugin-version` holds "0.30.0"
     And the tracked file `spec/index.md` holds:
@@ -650,7 +650,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service changes the frozen request f1
 
-  @g22 @r22
+  @r22
   Scenario: An upgrade to 0.31.0 names each open initiative
     Given the tracked file `.shop/plugin-version` holds "0.30.0"
     And the tracked file `spec/index.md` holds:
@@ -727,7 +727,7 @@ Feature: Upgrades
     And the upgrades service does not return the upgrade step u3
     And the upgrades service returns the initiative i1
 
-  @g23 @r23
+  @r23
   Scenario: An upgrade to 0.31.0 names each live internal frozen request
     Given the tracked file `.shop/plugin-version` holds "0.30.0"
     And the tracked file `spec/index.md` holds:
@@ -796,7 +796,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service returns the frozen request f1
 
-  @g24 @r24
+  @r24
   Scenario: An upgrade to 0.32.0 names each term that violates v_t11
     Given the tracked file `.shop/plugin-version` holds "0.31.0"
     And the tracked file `spec/index.md` holds:
@@ -835,7 +835,7 @@ Feature: Upgrades
     And the upgrades service returns the term t2
     And the upgrades service does not return the term t3
 
-  @g25 @r25
+  @r25
   Scenario: An upgrade to 0.33.0 rewrites the index file and every capability
     Given the tracked file `.shop/plugin-version` holds "0.32.1"
     And the tracked file `spec/index.md` holds:
@@ -883,7 +883,7 @@ Feature: Upgrades
     And the upgrades service returns the upgrade step u2
     And the upgrades service does not return the upgrade step u3
 
-  @g26 @r26
+  @r26
   Scenario: An upgrade to 0.34.0 names each term that violates w_value_kind
     Given the tracked file `.shop/plugin-version` holds "0.33.0"
     And the tracked file `spec/index.md` holds:
@@ -919,7 +919,7 @@ Feature: Upgrades
     And the upgrades service returns the term t2
     And the upgrades service does not return the term t3
 
-  @g27 @r27
+  @r27
   Scenario: An upgrade at the plugin's release changes nothing
     Given the release of this repository is `0.34.1`
     And the release of this plugin is `0.34.1`
@@ -927,7 +927,7 @@ Feature: Upgrades
     Then the upgrades service returns `no upgrade step is pending`
     And the upgrades service does not change a file
 
-  @g28 @r28
+  @r28
   Scenario: A session that starts after the plugin's release is told to update the plugin
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.23.0`
@@ -935,7 +935,7 @@ Feature: Upgrades
     When the session s1 starts
     Then the upgrades service notifies the session s1 of `update the plugin`
 
-  @g29 @r29
+  @r29
   Scenario: A session that starts at the plugin's release with no open initiative is told nothing (case 1)
     Given the tracked file `.shop/work/i1/initiative.md` holds:
       """
@@ -956,7 +956,7 @@ Feature: Upgrades
     Then the upgrades service does not notify the session s1 of an upgrade step
     And the upgrades service does not notify the session s1 of an initiative
 
-  @g29 @r29
+  @r29
   Scenario: A session that starts at the plugin's release with no open initiative is told nothing (case 2)
     Given the tracked file `.shop/work/i1/initiative.md` holds:
       """
@@ -977,13 +977,13 @@ Feature: Upgrades
     Then the upgrades service does not notify the session s1 of an upgrade step
     And the upgrades service does not notify the session s1 of an initiative
 
-  @g32 @r32
+  @r32
   Scenario: A bounded context is not founded without a context id
     When the person founds this bounded context without a context id
     Then the upgrades service refuses this request
     And the upgrades service names this bounded context
 
-  @g33 @r33
+  @r33
   Scenario: A bounded context is not founded with a context id that is no bounded context id
     Given a context id c1
     And the context id c1 does not conform to the bounded context id form
@@ -991,7 +991,7 @@ Feature: Upgrades
     Then the upgrades service refuses this request
     And the upgrades service names the context id c1
 
-  @g34 @r34
+  @r34
   Scenario: A bounded context that has an index file is not founded and nothing changes
     Given the tracked file `spec/index.md` holds "# notes"
     And an index file i1
@@ -1002,7 +1002,7 @@ Feature: Upgrades
     And the upgrades service names the index file i1
     And the upgrades service does not change a file
 
-  @g35 @r35
+  @r35
   Scenario: A repository that has a shop directory is not founded on and nothing changes
     Given the tracked file `.shop/backlog/b1.md` holds "# b1"
     And a shop directory s1
@@ -1013,7 +1013,7 @@ Feature: Upgrades
     And the upgrades service names the shop directory s1
     And the upgrades service does not change a file
 
-  @g36 @r36
+  @r36
   Scenario: An upgrade rewrites a scenario conftest of the old form
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1024,7 +1024,7 @@ Feature: Upgrades
     Then the upgrades service changes the scenario conftest s1
     And the upgrades service keeps the scenario conftest s1
 
-  @g37 @r37
+  @r37
   Scenario: An upgrade names a scenario conftest of neither form and leaves it alone
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1036,7 +1036,7 @@ Feature: Upgrades
     Then the upgrades service returns the scenario conftest s1
     And the upgrades service does not change the scenario conftest s1
 
-  @g41 @r41
+  @r41
   Scenario: Founding a bounded context with a context purpose writes it in the index file
     Given this bounded context has no index file
     And this repository has no shop directory
@@ -1047,7 +1047,7 @@ Feature: Upgrades
     And the index file i1 has the context purpose c2
     And the upgrades service completes this request
 
-  @g42 @r42
+  @r42
   Scenario: Founding a bounded context adds a name an anchored entry covers only at the top
     Given the tracked file `.gitignore` holds:
       """
@@ -1069,7 +1069,7 @@ Feature: Upgrades
     And the upgrades service keeps the ignore file i1
     And the upgrades service completes this request
 
-  @g43 @r43
+  @r43
   Scenario: Founding a bounded context leaves an ignore file that conforms as git reads it alone
     Given the tracked file `.gitignore` holds:
       """
@@ -1090,7 +1090,7 @@ Feature: Upgrades
     And the upgrades service does not change the ignore file i1
     And the upgrades service completes this request
 
-  @g46 @r46
+  @r46
   Scenario: A bounded context founded on a branch other than the base branch names the branch
     Given this branch differs from this base branch
     And this bounded context has no index file
@@ -1102,7 +1102,7 @@ Feature: Upgrades
     And the upgrades service names this branch
     And the upgrades service completes this request
 
-  @g48 @r48
+  @r48
   Scenario: An upgrade to 0.45.0 names each term, transition and requirement the stricter rules fail and rewrites the Composition
     Given the tracked file `.shop/plugin-version` holds "0.44.0"
     And the tracked file `spec/index.md` holds:
@@ -1156,7 +1156,7 @@ Feature: Upgrades
     And the upgrades service returns the requirement r1
     And the upgrades service returns the requirement r2
 
-  @g49 @r49
+  @r49
   Scenario: An upgrade to 0.46.0 names each part of the domain model a module in its files
     Given the tracked file `.shop/plugin-version` holds "0.45.0"
     And the tracked file `spec/index.md` holds:
@@ -1226,7 +1226,7 @@ Feature: Upgrades
     And the upgrades service keeps the capability c3
     And the capability c3 conforms to the capability form
 
-  @g50 @r50
+  @r50
   Scenario: An upgrade to 0.46.0 keeps the Behaviour section of a capability that has no requirement
     Given the tracked file `.shop/plugin-version` holds "0.45.0"
     And the tracked file `spec/index.md` holds:
@@ -1276,7 +1276,7 @@ Feature: Upgrades
     And the capability c1 has the section s1
     And the upgrades service keeps the capability c1
 
-  @g52 @r52
+  @r52
   Scenario: Every command of shop exits 0 but on a crash, its outcome saying what it means, and an upgrade names what gates on an exit
     Given the tracked file `.shop/plugin-version` holds "0.52.4"
     And the tracked file `spec/index.md` holds:
@@ -1305,7 +1305,7 @@ Feature: Upgrades
     And the upgrades service returns the status gate s1
     And the upgrades service keeps the tracked file t1
 
-  @g53 @r53
+  @r53
   Scenario: An upgrade to 0.47.0 writes the kind of each file that has none
     Given the tracked file `.shop/plugin-version` holds "0.46.1"
     And the tracked file `spec/index.md` holds:
@@ -1390,7 +1390,7 @@ Feature: Upgrades
     And the upgrades service keeps the design-decision d3
     And the design-decision d3 conforms to the kind form
 
-  @g54 @r54
+  @r54
   Scenario: A bounded context founded imports the base pack and writes its index file and universal conditions in the kind form
     Given this bounded context has no index file
     And this repository has no shop directory
@@ -1404,7 +1404,7 @@ Feature: Upgrades
     And the capability c2 conforms to the kind form
     And the upgrades service completes this request
 
-  @g56 @r56
+  @r56
   Scenario: An upgrade to 0.47.0 changes an index file that mentions the old modules folder
     Given the tracked file `.shop/plugin-version` holds "0.46.1"
     And the tracked file `spec/index.md` holds:
@@ -1438,7 +1438,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service changes the index file i1
 
-  @g57 @r57
+  @r57
   Scenario: An upgrade to 0.47.0 moves the old modules folder to the modules folder
     Given the tracked file `.shop/plugin-version` holds "0.46.1"
     And the tracked file `spec/index.md` holds:
@@ -1485,7 +1485,7 @@ Feature: Upgrades
     And the upgrades service returns the tracked file t2
     And the upgrades service does not return the tracked file t3
 
-  @g58 @r58
+  @r58
   Scenario: An upgrade to 0.48.0 writes the kind of a capability of an adapter spec
     Given the tracked file `.shop/plugin-version` holds "0.47.0"
     And the tracked file `spec/index.md` holds:
@@ -1530,7 +1530,7 @@ Feature: Upgrades
     And the upgrades service keeps the capability c2
     And the capability c2 conforms to the kind form
 
-  @g59 @r59
+  @r59
   Scenario: An upgrade to 0.48.0 names the module of a capability of an adapter spec
     Given the tracked file `.shop/plugin-version` holds "0.47.0"
     And the tracked file `spec/index.md` holds:
@@ -1577,7 +1577,7 @@ Feature: Upgrades
     And the upgrades service keeps the capability c2
     And the capability c2 conforms to the capability form
 
-  @g60 @r60
+  @r60
   Scenario: An upgrade to 0.48.0 moves the old modules folder of an adapter spec to its modules folder
     Given the tracked file `.shop/plugin-version` holds "0.47.0"
     And the tracked file `spec/index.md` holds:
@@ -1621,7 +1621,7 @@ Feature: Upgrades
     And the modules folder m2 holds the model file m1
     And the upgrades service does not keep an old modules folder
 
-  @g63 @r63
+  @r63
   Scenario: Relocating a bounded context writes the kind of its index file, design-decisions and capabilities
     Given the tracked file `spec/index.md` holds:
       """
@@ -1666,7 +1666,7 @@ Feature: Upgrades
     And the upgrades service keeps the capability c1
     And the capability c1 conforms to the kind form
 
-  @g64 @r64
+  @r64
   Scenario: A repository before 0.47.0 is not upgraded while a batch is open (case 1)
     Given the release of this repository is `0.23.1`
     And a batch b1
@@ -1676,7 +1676,7 @@ Feature: Upgrades
     And the upgrades service names the batch b1
     And the upgrades service does not change a file
 
-  @g64 @r64
+  @r64
   Scenario: A repository before 0.47.0 is not upgraded while a batch is open (case 2)
     Given the release of this repository is `0.23.1`
     And a batch b1
@@ -1686,7 +1686,7 @@ Feature: Upgrades
     And the upgrades service names the batch b1
     And the upgrades service does not change a file
 
-  @g64 @r64
+  @r64
   Scenario: A repository before 0.47.0 is not upgraded while a batch is open (case 3)
     Given the release of this repository is `0.23.1`
     And a batch b1
@@ -1696,7 +1696,7 @@ Feature: Upgrades
     And the upgrades service names the batch b1
     And the upgrades service does not change a file
 
-  @g65 @r65
+  @r65
   Scenario: A session that starts with no shop directory is told to set up the repository or type /tutorial
     Given the tracked file `README.md` holds "No shop here."
     And this repository has no shop directory
@@ -1706,7 +1706,7 @@ Feature: Upgrades
     And the upgrades service notifies the session s1 of `/tutorial`
     And the upgrades service does not change a file
 
-  @g66 @r66
+  @r66
   Scenario: A session offered an upgrade is told the steps and that the upgrade commits and pushes
     Given the tracked file `.shop/plugin-version` holds "0.23.1"
     And the release of this repository is `0.23.1`
@@ -1721,7 +1721,7 @@ Feature: Upgrades
     And the upgrades service notifies the session s1 of `commits`
     And the upgrades service notifies the session s1 of `pushes`
 
-  @g67 @r67
+  @r67
   Scenario: upgrades#r30 is reworded to the general rule: every upgrade step not after this repository's release, no step pending
     Given an upgrade step u1
     And the release of the upgrade step u1 is `0.24.0`
@@ -1733,7 +1733,7 @@ Feature: Upgrades
     And this repository has the plugin version file p1
     And the upgrades service keeps the plugin version file p1
 
-  @g68 @r68
+  @r68
   Scenario: An upgrade keeps an instructions file that holds no old program name
     Given the tracked file `docs/guide.md` holds:
       """
@@ -1753,7 +1753,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service keeps the instructions file i1
 
-  @g69 @r69
+  @r69
   Scenario: An upgrade of a repository before 0.45.0 rewrites an old program name of an instructions file
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1765,7 +1765,7 @@ Feature: Upgrades
     Then the upgrades service changes the old program name o1
     And the upgrades service keeps the instructions file i1
 
-  @g70 @r70
+  @r70
   Scenario: An upgrade from 0.45.0 or later keeps an old program name of an instructions file
     Given the release of this repository is `0.45.0`
     And the release of this plugin is `0.86.0`
@@ -1776,7 +1776,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service does not change the old program name o1
 
-  @g71 @r71
+  @r71
   Scenario: An upgrade rewrites each requirement group of a capability as its requirement under its own heading, with the group's title
     Given the tracked file `spec/capabilities/notes.md` holds:
       """
@@ -1813,7 +1813,7 @@ Feature: Upgrades
     And the upgrades service keeps the requirement r2
     And the upgrades service does not keep the requirement group r4
 
-  @g72 @r72
+  @r72
   Scenario: An upgrade keeps the job a requirement group serves as its requirement's serves line
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1828,7 +1828,7 @@ Feature: Upgrades
     Then the requirement r2 serves the job j1
     And the upgrades service keeps the requirement r2
 
-  @g73 @r73
+  @r73
   Scenario: An upgrade keeps a requirement group's given block as its requirement's
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1843,7 +1843,7 @@ Feature: Upgrades
     Then the requirement r2 has the given block g1
     And the upgrades service keeps the requirement r2
 
-  @g74 @r74
+  @r74
   Scenario: An upgrade keeps the operation a requirement group joins as its requirement's graph line
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1858,7 +1858,7 @@ Feature: Upgrades
     Then the requirement r2 joins the operation o1
     And the upgrades service keeps the requirement r2
 
-  @g75 @r75
+  @r75
   Scenario: An upgrade rewrites an item's given block of a requirement group to the group's requirement id
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1875,7 +1875,7 @@ Feature: Upgrades
     And the item i1 holds the given block g2
     And the upgrades service keeps the item i1
 
-  @g76 @r76
+  @r76
   Scenario: An upgrade rewrites an item's graph line of a requirement group to the group's requirement id
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1892,7 +1892,7 @@ Feature: Upgrades
     And the item i1 holds the graph line g2
     And the upgrades service keeps the item i1
 
-  @g77 @r77
+  @r77
   Scenario: An upgrade leaves a capability whose requirements no group has unchanged, so it can run again
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1903,7 +1903,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service does not change the capability c1
 
-  @g80 @r80
+  @r80
   Scenario: An upgrade on a plugin of 0.85.x keeps each requirement group, whatever the repository's release
     Given the release of this plugin is `0.85.1`
     And the release of this repository is `0.23.1`
@@ -1915,7 +1915,7 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service does not change the capability c1
 
-  @g81 @r81
+  @r81
   Scenario: A query on a plugin of 0.85.x offers no requirement groups upgrade step, whatever the repository's release
     Given the release of this plugin is `0.85.1`
     And a plugin version file p1
@@ -1927,7 +1927,7 @@ Feature: Upgrades
     Then the upgrades service returns the release of this repository
     And the upgrades service does not return the upgrade step u1
 
-  @g82 @r82
+  @r82
   Scenario: An upgrade rewrites each group id of a test module that binds a capability's feature to the id of the group's requirement
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1952,7 +1952,7 @@ Feature: Upgrades
     And the test module t1 holds the requirement id r4
     And the upgrades service keeps the test module t1
 
-  @g83 @r83
+  @r83
   Scenario: An upgrade names a group id of a test module that no group of a capability it binds has, and leaves the test module unchanged
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1965,7 +1965,7 @@ Feature: Upgrades
     And the upgrades service names the group id g1
     And the upgrades service does not change the test module t1
 
-  @g85 @r85
+  @r85
   Scenario: An upgrade keeps a group id of a test module whose capability it leaves in groups, unchanged and not named
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -1984,7 +1984,7 @@ Feature: Upgrades
     Then the upgrades service does not change the group id g1
     And the upgrades service does not name the group id g1
 
-  @g86 @r86
+  @r86
   Scenario: An upgrade leaves a test module unchanged that holds the group id of a group with several requirements
     Given the release of this repository is `0.23.1`
     And the release of this plugin is `0.34.1`
@@ -2007,7 +2007,7 @@ Feature: Upgrades
     And the upgrades service names the group id g1
     And the upgrades service does not change the group id g1
 
-  @g87 @r87
+  @r87
   Scenario: A query on a plugin of 0.86.0 or later offers a repository of 0.85.x the requirement groups upgrade step, keyed 0.86.0
     Given the release of this plugin is `0.86.0`
     And the release of this repository is `0.85.0`

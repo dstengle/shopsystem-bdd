@@ -2,7 +2,7 @@
 Feature: Code analysis
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A coverage map is kept while a test breaks
     Given a test t1
     And the test t1 breaks
@@ -10,7 +10,7 @@ Feature: Code analysis
     Then the code analysis service keeps the coverage map c1
     And the code analysis service completes this request
 
-  @g2 @r2
+  @r2
   Scenario: Mapping replaces the coverage map
     Given a coverage map c1
     And the coverage map c1 exists
@@ -18,7 +18,7 @@ Feature: Code analysis
     When the person maps this repository
     Then the code analysis service keeps the coverage map c2
 
-  @g3 @r3
+  @r3
   Scenario: A function traced gives the tests that execute it
     Given a coverage map c1
     And the coverage map c1 exists
@@ -40,7 +40,7 @@ Feature: Code analysis
     And the code analysis service returns the number of tests that execute the function f1
     And the code analysis service returns the revision of the coverage map c1
 
-  @g4 @r4
+  @r4
   Scenario: A function traced by file gives the Python files of its tests
     Given a coverage map c1
     And the coverage map c1 exists
@@ -62,7 +62,7 @@ Feature: Code analysis
     And the code analysis service returns the Python file p2
     And the code analysis service does not return the Python file p3
 
-  @g5 @r5
+  @r5
   Scenario: A function no test executes traced gives the coverage map's commit
     Given a coverage map c1
     And the coverage map c1 exists
@@ -72,7 +72,7 @@ Feature: Code analysis
     Then the code analysis service returns the revision of the coverage map c1
     And the code analysis service completes this request
 
-  @g6 @r6
+  @r6
   Scenario: An identifier no Python file defines is not traced
     Given a coverage map c1
     And the coverage map c1 exists
@@ -82,7 +82,7 @@ Feature: Code analysis
     Then the code analysis service refuses this request
     And the code analysis service names the identifier i1
 
-  @g7 @r7
+  @r7
   Scenario: A function is not traced with no coverage map
     Given no coverage map exists
     And a function f1
@@ -90,7 +90,7 @@ Feature: Code analysis
     Then the code analysis service refuses this request
     And the code analysis service names this coverage map
 
-  @g8 @r8
+  @r8
   Scenario: A Python file screened gives its functions no test executes
     Given a coverage map c1
     And the coverage map c1 exists
@@ -111,7 +111,7 @@ Feature: Code analysis
     And the code analysis service returns the revision of the coverage map c1
     And the code analysis service completes this request
 
-  @g9 @r9
+  @r9
   Scenario: An identifier located gives its references
     Given a Python file p1
     And an identifier i1
@@ -133,7 +133,7 @@ Feature: Code analysis
     And the code analysis service returns the number of references to the identifier i1
     And the code analysis service completes this request
 
-  @g10 @r10
+  @r10
   Scenario: An identifier no Python file defines is not located
     Given an identifier i1
     And no Python file defines the identifier i1
@@ -141,7 +141,7 @@ Feature: Code analysis
     Then the code analysis service refuses this request
     And the code analysis service names the identifier i1
 
-  @g11 @r11
+  @r11
   Scenario: A file linted gives each finding under its analysis tool and fails
     Given a finding f2
     And an analysis tool a1
@@ -156,7 +156,7 @@ Feature: Code analysis
     And the code analysis service fails this check
     And the code analysis service names the finding f2
 
-  @g13 @r13
+  @r13
   Scenario: A Python file over the size limit fails the sizing
     Given a Python file p1
     And a size limit s1
@@ -166,13 +166,13 @@ Feature: Code analysis
     And the code analysis service fails this check
     And the code analysis service names the Python file p1
 
-  @g14 @r14
+  @r14
   Scenario: Sizing passes when no Python file exceeds the default limit
     Given no Python file exceeds `300`
     When the person sizes this repository without a size limit
     Then the code analysis service completes this request
 
-  @g15 @r15
+  @r15
   Scenario: Linting this repository checks the Python files its branch changed
     Given a Python file p1
     And the Python file p1 differs from this base branch
@@ -184,7 +184,7 @@ Feature: Code analysis
     Then the code analysis service returns the finding f1
     And the code analysis service fails this check
 
-  @g16 @r16
+  @r16
   Scenario: Linting this repository leaves the Python files its branch did not change
     Given a finding f1
     And an analysis tool a1
@@ -195,7 +195,7 @@ Feature: Code analysis
     When the person lints this repository
     Then the code analysis service completes this request
 
-  @g17 @r17
+  @r17
   Scenario: Linting a file in a worktree uses the main checkout's analysis tools
     Given the `<main-checkout>/.venv/bin/python` Python interpreter exists
     And the `.venv/bin/python` Python interpreter does not exist
@@ -207,7 +207,7 @@ Feature: Code analysis
     When the person lints the Python file p1
     Then the code analysis service completes this request
 
-  @g18 @r18
+  @r18
   Scenario: A check that could not run refuses, naming what is missing, apart from a check that found something
     Given the presence of `vulture` is `missing`
     And a file f1
@@ -215,7 +215,7 @@ Feature: Code analysis
     Then the code analysis service refuses this request
     And the code analysis service names `vulture`
 
-  @g19 @r19
+  @r19
   Scenario: A layout path a change adds fails the lint
     Given a Python file p1
     And a layout path l1
@@ -225,7 +225,7 @@ Feature: Code analysis
     And the code analysis service fails this check
     And the code analysis service names the Python file p1
 
-  @g20 @r20
+  @r20
   Scenario: A layout path a path module adds passes the lint
     Given a path module p1
     And a layout path l1
@@ -233,7 +233,7 @@ Feature: Code analysis
     When the person lints this repository
     Then the code analysis service completes this request
 
-  @g21 @r21
+  @r21
   Scenario: A layout path no change adds passes the lint
     Given a layout path l1
     And a Python file p1
@@ -242,7 +242,7 @@ Feature: Code analysis
     When the person lints this repository
     Then the code analysis service completes this request
 
-  @g22 @r22
+  @r22
   Scenario: A Python file of a project folder that differs from the base branch is linted
     Given a project folder p1
     And this session works in the project folder p1
@@ -256,14 +256,14 @@ Feature: Code analysis
     Then the code analysis service returns the finding f1
     And the code analysis service fails this check
 
-  @g23 @r23
+  @r23
   Scenario: Linting this repository when no Python file differs from the base branch refuses, naming the base branch
     Given no Python file differs from this base branch
     When the person lints this repository
     Then the code analysis service refuses this request
     And the code analysis service names this base branch
 
-  @g24 @r24
+  @r24
   Scenario: A function is not traced with a coverage map that has no revision file
     Given a coverage map c1
     And the coverage map c1 has no revision file
@@ -273,7 +273,7 @@ Feature: Code analysis
     And the code analysis service names the revision file r1
     And the coverage map c1 has the revision file r1
 
-  @g25 @r25
+  @r25
   Scenario: A Python file is not screened with a coverage map that has no revision file
     Given a coverage map c1
     And the coverage map c1 has no revision file
@@ -283,7 +283,7 @@ Feature: Code analysis
     And the code analysis service names the revision file r1
     And the coverage map c1 has the revision file r1
 
-  @g26 @r26
+  @r26
   Scenario: A file is not linted with a base revision
     Given a file f1
     And a base revision b1
@@ -291,7 +291,7 @@ Feature: Code analysis
     Then the code analysis service refuses this request
     And the code analysis service names the base revision b1
 
-  @g27 @r27
+  @r27
   Scenario: Linting this repository with a base revision checks a Python file no commit holds yet
     Given an uncommitted change u1
     And a Python file p1
@@ -305,7 +305,7 @@ Feature: Code analysis
     Then the code analysis service returns the finding f1
     And the code analysis service fails this check
 
-  @g28 @r28
+  @r28
   Scenario: A Python file a change leaves over the size limit fails the lint where the settings hold the size rule
     Given a Python file p1
     And the Python file p1 differs from this base branch

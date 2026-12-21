@@ -2,7 +2,7 @@
 Feature: Checking
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: `model rules` prints every rule
     Given a rule r1
     And a rule r2
@@ -11,7 +11,7 @@ Feature: Checking
     And the specification service returns the rule r2
     And the specification service completes this request
 
-  @g2 @r2
+  @r2
   Scenario: `model forms` lists every file form
     Given a file form f1
     And a file form f2
@@ -20,14 +20,14 @@ Feature: Checking
     And the specification service returns the file form f2
     And the specification service completes this request
 
-  @g3 @r3
+  @r3
   Scenario: the check exits successfully when nothing violates a rule
     Given no thing violates a rule
     When the person validates this specification
     Then the specification service returns `0 violations`
     And the specification service completes this request
 
-  @g18 @r18
+  @r18
   Scenario: A request not of the form `work request` writes
     Given a request r1
     And the request r1 does not conform to the request form
@@ -35,7 +35,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the request r1
 
-  @g19 @r19
+  @r19
   Scenario: A scenario that names a requirement its capability does not have
     Given a capability c1
     And a scenario s1
@@ -47,7 +47,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the scenario s1
 
-  @g20 @r20
+  @r20
   Scenario: A capability with no capability id
     Given a capability c1
     And the capability c1 does not conform to the capability id form
@@ -55,7 +55,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the capability c1
 
-  @g21 @r21
+  @r21
   Scenario: A capability with no Behaviour section
     Given a capability c1
     And no section of the capability c1 whose heading is `Behaviour` exists
@@ -63,7 +63,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the capability c1
 
-  @g22 @r22
+  @r22
   Scenario: A feature file of no capability
     Given a feature f1
     And the feature f1 does not conform to the feature form
@@ -71,7 +71,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the feature f1
 
-  @g23 @r23
+  @r23
   Scenario: A glossary bullet in no form of a term entry
     Given a term t1
     And the term t1 does not conform to the entry form
@@ -79,14 +79,14 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the term t1
 
-  @g24 @r24
+  @r24
   Scenario: A repository not on the final layout
     Given this bounded context does not conform to the final layout
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names `scripts/migrate`
 
-  @g26 @r26
+  @r26
   Scenario: A context with no job has no unserved capability
     Given this bounded context has no job
     And a capability c1
@@ -94,7 +94,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the capability c1
 
-  @g27 @r27
+  @r27
   Scenario: the check tries again under an interpreter that has clingo
     Given this interpreter does not import `clingo`
     And an interpreter i1
@@ -102,7 +102,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service returns `0 violations`
 
-  @g29 @r29
+  @r29
   Scenario: `model facts` prints the facts
     Given a fact f1
     And this bounded context has the fact f1
@@ -115,7 +115,7 @@ Feature: Checking
     And the specification service returns the fact f2
     And the specification service does not return the fact f3
 
-  @g30 @r30
+  @r30
   Scenario: the check refuses a verb with no frame
     Given a verb v1
     And the verb v1 has no frame
@@ -123,7 +123,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the verb v1
 
-  @g32 @r32
+  @r32
   Scenario: the check refuses a term with no part of speech
     Given a term t1
     And the term t1 has no part of speech
@@ -131,7 +131,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the term t1
 
-  @g33 @r33
+  @r33
   Scenario: the check reads a frame with a preposition
     Given a frame f1
     And a term t1
@@ -141,13 +141,13 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g35 @r35
+  @r35
   Scenario: `model rules --write` writes the rule catalogue
     When the person renews this rule catalogue
     Then the specification service keeps the rule catalogue r1
     And the specification service completes this request
 
-  @g36 @r36
+  @r36
   Scenario: `model rules --check` refuses a catalogue that lacks a catalogue entry
     Given a catalogue entry c1
     And a rule catalogue r2
@@ -159,7 +159,7 @@ Feature: Checking
     And the specification service names the rule catalogue r2
     And the specification service does not change a file
 
-  @g38 @r38
+  @r38
   Scenario: the check passes a verb with two frames
     Given a frame f1
     And a term t1
@@ -169,7 +169,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g39 @r39
+  @r39
   Scenario: the check passes a verb with two senses told apart by kinds
     Given a sense s1
     And a term t1
@@ -179,7 +179,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g41 @r41
+  @r41
   Scenario: `model lexicon` shows the terms of the imported packs
     Given a pack p1
     And this bounded context imports the pack p1
@@ -195,7 +195,7 @@ Feature: Checking
     And the language service does not return the term t3
     And the language service completes this request
 
-  @g44 @r44
+  @r44
   Scenario: the check passes a term marked Redefines:
     Given a term t1
     And a pack p1
@@ -203,7 +203,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g46 @r46
+  @r46
   Scenario: the check refuses a capability in the old language, naming `migrate upgrade`
     Given a capability c1
     And the language of the capability c1 is `codified-1`
@@ -211,7 +211,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names the capability c1
 
-  @g47 @r47
+  @r47
   Scenario: `model forms --check` refuses a file form written by hand
     Given a file form f1
     And the writer of the file form f1 is `hand`
@@ -219,7 +219,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the file form f1
 
-  @g48 @r48
+  @r48
   Scenario: Each operation of an adapter contract is given the requirements that govern it
     Given an operation o1
     And an adapter contract a1
@@ -234,7 +234,7 @@ Feature: Checking
     And the adapter contract a2 holds the operation o2
     And the specification service completes this request
 
-  @g49 @r49
+  @r49
   Scenario: An operation missing a requirement that governs it fails the check
     Given an operation o1
     And an adapter contract a1
@@ -247,7 +247,7 @@ Feature: Checking
     And the specification service names the operation o1
     And the specification service names the requirement r1
 
-  @g50 @r50
+  @r50
   Scenario: An operation holding a requirement that no longer governs it fails the check
     Given an operation o1
     And an adapter contract a1
@@ -260,7 +260,7 @@ Feature: Checking
     And the specification service names the operation o1
     And the specification service names the requirement r1
 
-  @g51 @r51
+  @r51
   Scenario: A stale adapter contract fails the audit
     Given an operation o1
     And an adapter contract a1
@@ -273,7 +273,7 @@ Feature: Checking
     And the specification service names the adapter contract a1
     And the specification service does not change a file
 
-  @g52 @r52
+  @r52
   Scenario: A violation of a rule fails the check under the rule's code
     Given a rule r1
     And the severity of the rule r1 is `error`
@@ -283,7 +283,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the rule r1
 
-  @g53 @r53
+  @r53
   Scenario: A warning is named and the check passes
     Given a rule r1
     And the severity of the rule r1 is `warning`
@@ -294,7 +294,7 @@ Feature: Checking
     Then the specification service names the rule r1
     And the specification service completes this request
 
-  @g54 @r54
+  @r54
   Scenario: A requirement that uses a rule the rule catalogue does not define fails the check
     Given a rule r2
     And the rule r2 has no catalogue entry
@@ -304,7 +304,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the rule r2
 
-  @g55 @r55
+  @r55
   Scenario: A catalogue entry with no purpose fails the check
     Given a catalogue entry c1
     And the catalogue entry c1 has no purpose
@@ -312,7 +312,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the catalogue entry c1
 
-  @g57 @r57
+  @r57
   Scenario: A catalogue entry that names an undelivered item fails the check
     Given an item i1
     And the status of the item i1 is not `delivered`
@@ -323,7 +323,7 @@ Feature: Checking
     And the specification service names the catalogue entry c1
     And the specification service names the item i1
 
-  @g58 @r58
+  @r58
   Scenario: A catalogue entry that names neither an item nor a release fails the check
     Given a catalogue entry c1
     And the catalogue entry c1 mentions no item
@@ -332,7 +332,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the catalogue entry c1
 
-  @g59 @r59
+  @r59
   Scenario: `spec catalogue entry` writes a catalogue entry's purpose
     Given a catalogue entry c1
     And a purpose p1
@@ -341,7 +341,7 @@ Feature: Checking
     And the catalogue entry c2 has the purpose p1
     And the specification service completes this request
 
-  @g60 @r60
+  @r60
   Scenario: `spec catalogue entry` writes the item a catalogue entry came by
     Given a catalogue entry c1
     And an item i1
@@ -350,7 +350,7 @@ Feature: Checking
     And the catalogue entry c2 mentions the item i1
     And the specification service completes this request
 
-  @g61 @r61
+  @r61
   Scenario: `spec catalogue entry` refuses an entry of no rule and no construct
     Given a catalogue entry c1
     And this rule catalogue holds the catalogue entry c1
@@ -359,7 +359,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names the catalogue entry c1
 
-  @g62 @r62
+  @r62
   Scenario: `spec catalogue entry` refuses a construct catalogue entry of no construct
     Given a catalogue entry c1
     And this construct catalogue holds the catalogue entry c1
@@ -368,7 +368,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names the catalogue entry c1
 
-  @g63 @r63
+  @r63
   Scenario: the check passes an attribute with two senses told apart by kinds
     Given a term t1
     And the part of speech of the term t1 is `attribute`
@@ -379,7 +379,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g64 @r64
+  @r64
   Scenario: A contract is prepared in the contract form
     Given a contract c1
     When the person prepares the contract c1
@@ -387,7 +387,7 @@ Feature: Checking
     And the contract c2 conforms to the contract form
     And the specification service changes nothing
 
-  @g65 @r65
+  @r65
   Scenario: A contract holds the requirements that govern its operations
     Given a requirement r1
     And an operation o1
@@ -397,7 +397,7 @@ Feature: Checking
     Then the specification service returns the contract c2
     And the contract c2 holds the requirement r1
 
-  @g66 @r66
+  @r66
   Scenario: A contract holds the properties of its operations
     Given a property p1
     And an operation o1
@@ -407,7 +407,7 @@ Feature: Checking
     Then the specification service returns the contract c2
     And the contract c2 holds the property p1
 
-  @g67 @r67
+  @r67
   Scenario: A property that refers to no operation is refused
     Given an operation o1
     And the operation o1 does not exist
@@ -417,7 +417,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the property p1
 
-  @g70 @r70
+  @r70
   Scenario: A port line relied on by a line that does not exist is refused
     Given a requirement id r2
     And no requirement has the requirement id r2
@@ -427,7 +427,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement id r2
 
-  @g71 @r71
+  @r71
   Scenario: An operation requested only by a response is requested
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -437,7 +437,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g72 @r72
+  @r72
   Scenario: A line triggered on the refusal of a response's request states its reasons
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -452,14 +452,14 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g73 @r73
+  @r73
   Scenario: A contract published keeps the specification at a version
     Given a contract c1
     When the person publishes the contract c1 with `1.2.0`
     Then the specification service keeps the contract c2
     And the contract c2 has `1.2.0`
 
-  @g74 @r74
+  @r74
   Scenario: A later contract supersedes every published one
     Given a contract c1
     And a contract c2
@@ -473,7 +473,7 @@ Feature: Checking
     And the specification service sets the status of the contract c3 to `superseded`
     And the specification service does not set the status of the contract c4 to `superseded`
 
-  @g75 @r75
+  @r75
   Scenario: A contract at a version already published is refused
     Given a contract c1
     And the contract c1 has `1.2.0`
@@ -482,7 +482,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names `1.2.0`
 
-  @g76 @r76
+  @r76
   Scenario: A contract is refused while a requirement is out of the language
     Given a requirement r1
     And the requirement r1 does not conform to the language reference
@@ -491,7 +491,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names the requirement r1
 
-  @g77 @r77
+  @r77
   Scenario: A contract published holds the requirements and the terms
     Given a contract c1
     And a requirement r1
@@ -511,7 +511,7 @@ Feature: Checking
     And the specification service keeps the term t2
     And the specification service does not keep the term t3
 
-  @g78 @r78
+  @r78
   Scenario: A downstream context fetches the published contract without a context request
     Given a downstream context d1
     And a contract c1
@@ -520,7 +520,7 @@ Feature: Checking
     And the specification service returns the contract c1
     And the specification service changes nothing
 
-  @g79 @r79
+  @r79
   Scenario: A contract fetched at a version never published is refused
     Given no contract has `2.0.0`
     And a downstream context d1
@@ -529,7 +529,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names `2.0.0`
 
-  @g80 @r80
+  @r80
   Scenario: A downstream context fetches a contract at a version
     Given a downstream context d1
     And a contract c1
@@ -537,7 +537,7 @@ Feature: Checking
     Then the contract c1 has `1.2.0`
     And the specification service returns the contract c1
 
-  @g81 @r81
+  @r81
   Scenario: A contract obtained from an upstream is kept
     Given a contract c1
     And a bounded context b1
@@ -545,7 +545,7 @@ Feature: Checking
     Then the specification service keeps the contract c1
     And the specification service does not keep a context request
 
-  @g82 @r82
+  @r82
   Scenario: A contract is not obtained from a bounded context that has no contract
     Given a bounded context b1
     And the bounded context b1 has no contract
@@ -554,7 +554,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names the bounded context b1
 
-  @g83 @r83
+  @r83
   Scenario: A contract at a version that is not a version is refused
     Given a version v1
     And the version v1 does not conform to the version form
@@ -564,7 +564,7 @@ Feature: Checking
     And the specification service names the version v1
     And the specification service names `version not in the version form`
 
-  @g84 @r84
+  @r84
   Scenario: An adapter spec whose id is out of the adapter spec id form is refused
     Given an id i1
     And an adapter spec a1
@@ -574,7 +574,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the id i1
 
-  @g85 @r85
+  @r85
   Scenario: An adapter spec that realises a line that does not exist is refused
     Given a requirement id r1
     And no requirement has the requirement id r1
@@ -584,7 +584,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement id r1
 
-  @g86 @r86
+  @r86
   Scenario: An adapter spec that holds no contract of its provider is refused
     Given a provider p1
     And an adapter spec a1
@@ -594,7 +594,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the provider p1
 
-  @g87 @r87
+  @r87
   Scenario: An adapter spec with its adapter decisions and its providers' contracts is valid
     Given an adapter decision a2
     And an adapter spec a1
@@ -607,7 +607,7 @@ Feature: Checking
     When the person validates the adapter spec a1
     Then the specification service completes this request
 
-  @g88 @r88
+  @r88
   Scenario: A contract is not obtained by an id out of the context id form
     Given an id i1
     And a bounded context b1
@@ -619,7 +619,7 @@ Feature: Checking
     And the specification service names the id i1
     And the specification service names `id not in the context id form`
 
-  @g89 @r89
+  @r89
   Scenario: A bounded context that cannot be reached is not reported as having no contract
     Given a bounded context b1
     And the availability of the bounded context b1 is `unreachable`
@@ -629,7 +629,7 @@ Feature: Checking
     And the specification service names the bounded context b1
     And the specification service names `bounded context unreachable`
 
-  @g90 @r90
+  @r90
   Scenario: A contract obtained keeps every other bounded context's contract as it was
     Given a contract c1
     And a bounded context b1
@@ -643,7 +643,7 @@ Feature: Checking
     Then the specification service keeps the contract c2
     And the specification service does not change the contract c3
 
-  @g92 @r92
+  @r92
   Scenario: An adapter spec whose id does not match its own name is refused
     Given an id i1
     And an adapter spec a1
@@ -653,7 +653,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the id i1
 
-  @g93 @r93
+  @r93
   Scenario: A provider's version that is not a version is refused
     Given a provider p1
     And an adapter spec a1
@@ -665,7 +665,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the version v1
 
-  @g95 @r95
+  @r95
   Scenario: A port operation that no core line requests is refused
     Given an operation o1
     And a driven port d1
@@ -675,7 +675,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o1
 
-  @g96 @r96
+  @r96
   Scenario: A port outcome that no core line handles and no port line excludes is refused
     Given an operation outcome o2
     And an operation o1
@@ -688,7 +688,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation outcome o2
 
-  @g97 @r97
+  @r97
   Scenario: A port line relied on by a core line that does not request its operation is refused
     Given a port line p1
     And an operation o1
@@ -700,7 +700,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement id r1
 
-  @g98 @r98
+  @r98
   Scenario: A port line that no core line relies on is refused
     Given a port line p1
     And an operation o1
@@ -710,7 +710,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the port line p1
 
-  @g99 @r99
+  @r99
   Scenario: A port line that excludes an unhandled outcome needs no citation of its core lines
     Given a core line c1
     And the core line c1 uses `response-request`
@@ -725,7 +725,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g102 @r102
+  @r102
   Scenario: A bounded context that fails to answer is not reported as unreachable
     Given a bounded context b1
     And the health of the bounded context b1 is `failing`
@@ -735,7 +735,7 @@ Feature: Checking
     And the specification service names the bounded context b1
     And the specification service names `bounded context failing`
 
-  @g103 @r103
+  @r103
   Scenario: A contract of an available provider in the context id form is obtained only for an adapter spec of the provider
     Given an id i1
     And a provider p1
@@ -749,7 +749,7 @@ Feature: Checking
     And the specification service names the provider p1
     And the specification service names `no adapter spec has the provider`
 
-  @g104 @r104
+  @r104
   Scenario: A domain model whose element refers to a term of an imported pack passes the check
     Given a pack p1
     And this bounded context imports the pack p1
@@ -760,7 +760,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g105 @r105
+  @r105
   Scenario: The base pack shows its terms
     Given this bounded context imports `base`
     And a term t1
@@ -775,7 +775,7 @@ Feature: Checking
     And the language service does not return the term t3
     And the language service completes this request
 
-  @g106 @r106
+  @r106
   Scenario: A line of an adapter spec reads a term of its provider's contract
     Given a contract c1
     And an adapter spec a1
@@ -788,7 +788,7 @@ Feature: Checking
     When the person validates the adapter spec a1
     Then the specification service completes this request
 
-  @g107 @r107
+  @r107
   Scenario: A provider's term that clashes with another term is read under its new word
     Given a term t1
     And a contract c1
@@ -801,7 +801,7 @@ Feature: Checking
     When the person validates the adapter spec a1
     Then the specification service completes this request
 
-  @g108 @r108
+  @r108
   Scenario: A provider's term that clashes with another term and is not renamed is refused
     Given a term t1
     And a contract c1
@@ -815,7 +815,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the term t2
 
-  @g109 @r109
+  @r109
   Scenario: An assumed description whose line has no scenario is refused
     Given a requirement id r1
     And no scenario refers to the requirement id r1
@@ -827,7 +827,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement id r1
 
-  @g110 @r110
+  @r110
   Scenario: A capability whose requirement group serves a job is not unserved
     Given a job j1
     And this bounded context has the job j1
@@ -840,7 +840,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the capability c2
 
-  @g111 @r111
+  @r111
   Scenario: An operation requested only by a response's request with no parameter is requested
     Given a response r2
     And an operation o1
@@ -852,7 +852,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g112 @r112
+  @r112
   Scenario: A transition that only a forbidden set reaches is named as a transition no line causes
     Given a transition t1
     And a lifecycle l1
@@ -867,7 +867,7 @@ Feature: Checking
     Then the specification service names the transition t1
     And the specification service completes this request
 
-  @g113 @r113
+  @r113
   Scenario: A domain model object spelled by an imported pack's term reads as the term's kind
     Given a pack p1
     And this bounded context imports the pack p1
@@ -881,7 +881,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g114 @r114
+  @r114
   Scenario: A job of the product that no bounded context holds is named
     Given a job j1
     And this product holds the job j1
@@ -890,7 +890,7 @@ Feature: Checking
     Then the specification service names the job j1
     And the specification service completes this request
 
-  @g115 @r115
+  @r115
   Scenario: A job assigned here that no requirement group serves is named
     Given a job j1
     And this bounded context holds the job j1
@@ -899,7 +899,7 @@ Feature: Checking
     Then the specification service names the job j1
     And the specification service completes this request
 
-  @g116 @r116
+  @r116
   Scenario: A product actor of a job whose actor here triggers no line of the job's trace is named
     Given a job j1
     And this bounded context holds the job j1
@@ -912,7 +912,7 @@ Feature: Checking
     Then the specification service names the product actor p1
     And the specification service completes this request
 
-  @g117 @r117
+  @r117
   Scenario: A job whose needs close a cycle fails the check
     Given a job j1
     And this product holds the job j1
@@ -923,7 +923,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the need n1
 
-  @g118 @r118
+  @r118
   Scenario: A subdomain that no bounded context addresses is named
     Given a subdomain s1
     And this product holds the subdomain s1
@@ -932,7 +932,7 @@ Feature: Checking
     Then the specification service names the subdomain s1
     And the specification service completes this request
 
-  @g119 @r119
+  @r119
   Scenario: A subdomain of a job that the job's trace reaches no bounded context of is named
     Given a job j1
     And this bounded context holds the job j1
@@ -943,7 +943,7 @@ Feature: Checking
     Then the specification service names the subdomain s1
     And the specification service completes this request
 
-  @g120 @r120
+  @r120
   Scenario: A capability a job's trace reaches contributes to the job
     Given a job j1
     And this bounded context has the job j1
@@ -954,7 +954,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the capability c2
 
-  @g121 @r121
+  @r121
   Scenario: A capability that has a port line contributes to the jobs it serves through the port
     Given a job j1
     And this bounded context has the job j1
@@ -966,7 +966,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the capability c2
 
-  @g122 @r122
+  @r122
   Scenario: A guarantees capability contributes to the jobs whose lines it constrains
     Given a job j1
     And this bounded context has the job j1
@@ -979,7 +979,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the capability c2
 
-  @g123 @r123
+  @r123
   Scenario: A job served here that the product assigns to another bounded context fails the check
     Given a requirement group r1
     And a job j1
@@ -991,14 +991,14 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the job j1
 
-  @g124 @r124
+  @r124
   Scenario: A product not of the product form is named by the check, which completes
     Given this product does not conform to the product form
     When the person validates this specification
     Then the specification service names this product
     And the specification service completes this request
 
-  @g125 @r125
+  @r125
   Scenario: A port outcome a reply trigger is on is handled
     Given an operation outcome o2
     And an operation o1
@@ -1011,7 +1011,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g126 @r126
+  @r126
   Scenario: A contract obtained is retrieved from the contract registry for its bounded context and version
     Given a contract c1
     And a bounded context b1
@@ -1019,28 +1019,28 @@ Feature: Checking
     When the person obtains the contract c1 from the bounded context b1 with the version v1
     Then the specification service retrieves the contract c1 with the bounded context b1 and the version v1
 
-  @g127 @r127
+  @r127
   Scenario: A contract published is deposited in the contract registry at its version
     Given a contract c1
     And a version v1
     When the person publishes the contract c1 with the version v1
     Then the specification service deposits the contract c1 with the version v1
 
-  @g128 @r128
+  @r128
   Scenario: A deposit the contract registry completes publishes the contract
     Given a contract c1
     And the specification service deposits the contract c1
     When the contract registry service completes the request to deposit the contract c1
     Then the specification service keeps the contract c1
 
-  @g129 @r129
+  @r129
   Scenario: A contract the contract registry returns is returned to whoever asked for it
     Given a contract c1
     And the specification service retrieves the contract c1
     When the contract registry service returns the request to retrieve the contract c1
     Then the specification service returns the contract c1
 
-  @g130 @r130
+  @r130
   Scenario: A retrieval the contract registry refuses names the version and changes nothing
     Given a contract c1
     And the specification service retrieves the contract c1
@@ -1049,7 +1049,7 @@ Feature: Checking
     And the contract c1 has the version v1
     And the specification service changes nothing
 
-  @g131 @r131
+  @r131
   Scenario: A contract fetched is retrieved from the contract registry at its version
     Given a downstream context d1
     And a contract c1
@@ -1057,7 +1057,7 @@ Feature: Checking
     When the downstream context d1 fetches the contract c1 with the version v1
     Then the specification service retrieves the contract c1 with the version v1
 
-  @g132 @r132
+  @r132
   Scenario: Obtaining from a bounded context outside the shop that no upstream entry identifies is refused naming it
     Given a bounded context b1
     And this shop does not hold the bounded context b1
@@ -1068,7 +1068,7 @@ Feature: Checking
     And the specification service names the bounded context b1
     And the specification service names `bounded context not an upstream`
 
-  @g133 @r133
+  @r133
   Scenario: Obtaining from a failing provider that no adapter spec has is refused naming the provider
     Given a provider p1
     And the health of the provider p1 is `failing`
@@ -1079,7 +1079,7 @@ Feature: Checking
     And the specification service names the provider p1
     And the specification service names `bounded context failing`
 
-  @g134 @r134
+  @r134
   Scenario: A deposit the contract registry refuses names the version and changes nothing
     Given a contract c1
     And the specification service deposits the contract c1
@@ -1088,7 +1088,7 @@ Feature: Checking
     And the contract c1 has the version v1
     And the specification service changes nothing
 
-  @g135 @r135
+  @r135
   Scenario: A provider operation an adapter spec uses that no held contract declares
     Given a port line p1
     And an operation o1
@@ -1104,7 +1104,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o2
 
-  @g136 @r136
+  @r136
   Scenario: A port operation of an adapter spec that uses no provider operation
     Given a port line p1
     And an operation o1
@@ -1118,7 +1118,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o1
 
-  @g137 @r137
+  @r137
   Scenario: An obtained contract is registered with the contract registry for each adapter spec of its provider
     Given a provider p1
     And an adapter spec a1
@@ -1127,7 +1127,7 @@ Feature: Checking
     When the person obtains the contract c1 from the provider p1
     Then the specification service registers the contract c1 for the adapter spec a1 with the provider p1
 
-  @g138 @r138
+  @r138
   Scenario: An obtained contract is registered at the version its adapter spec pins, not a later one
     Given a provider p1
     And an adapter spec a1
@@ -1140,7 +1140,7 @@ Feature: Checking
     When the person obtains the contract c2 from the provider p1
     Then the specification service registers the contract c2 for the adapter spec a1 with the provider p1 and the `1.2.0` version
 
-  @g139 @r139
+  @r139
   Scenario: A registration the contract registry completes keeps the obtained contract
     Given a contract c1
     And an adapter spec a1
@@ -1148,7 +1148,7 @@ Feature: Checking
     When the contract registry service completes the request to register the contract c1 for the adapter spec a1
     Then the specification service keeps the contract c1
 
-  @g140 @r140
+  @r140
   Scenario: A registration the contract registry refuses names the adapter spec and changes nothing
     Given a contract c1
     And an adapter spec a1
@@ -1157,7 +1157,7 @@ Feature: Checking
     Then the specification service names the adapter spec a1
     And the specification service changes nothing
 
-  @g141 @r141
+  @r141
   Scenario: Obtaining from a bounded context whose upstream entry holds no shared store is refused as unreachable
     Given an upstream entry u1
     And a bounded context b1
@@ -1169,7 +1169,7 @@ Feature: Checking
     And the specification service names the bounded context b1
     And the specification service names `bounded context unreachable`
 
-  @g142 @r142
+  @r142
   Scenario: A registration the contract registry refuses deregisters the contract registered for another adapter spec of the provider
     Given a provider p1
     And an adapter spec a1
@@ -1181,7 +1181,7 @@ Feature: Checking
     Then the specification service deregisters the contract c1 for the adapter spec a2
     And the adapter spec a2 has the provider p1
 
-  @g143 @r143
+  @r143
   Scenario: A completed deregistration changes nothing more
     Given a contract c1
     And an adapter spec a1
@@ -1189,7 +1189,7 @@ Feature: Checking
     When the contract registry service completes the request to deregister the contract c1 for the adapter spec a1
     Then the specification service changes nothing
 
-  @g150 @r150
+  @r150
   Scenario: the check passes a frame of a fixed phrase before a kind
     Given a frame f1
     And a term t1
@@ -1201,7 +1201,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g151 @r151
+  @r151
   Scenario: the check refuses a frame that does not read naming the frame as written
     Given a frame f1
     And the frame f1 violates `v_t13`
@@ -1211,7 +1211,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the frame f1
 
-  @g152 @r152
+  @r152
   Scenario: A job an item's requirement group serves is not unserved in a check for the item
     Given a job j1
     And this bounded context holds the job j1
@@ -1224,7 +1224,7 @@ Feature: Checking
     When the person validates this specification with the item i1
     Then the specification service does not return the job j2
 
-  @g153 @r153
+  @r153
   Scenario: A check for an item reports no group of the item without a scenario
     Given a requirement group r1
     And an item i1
@@ -1234,7 +1234,7 @@ Feature: Checking
     When the person validates this specification with the item i1
     Then the specification service does not return the requirement group r2
 
-  @g154 @r154
+  @r154
   Scenario: A check for an item reports no operation the item's requirements govern unannotated
     Given a requirement r1
     And an operation o1
@@ -1246,7 +1246,7 @@ Feature: Checking
     When the person validates this specification with the item i1
     Then the specification service does not return the operation o2
 
-  @g155 @r155
+  @r155
   Scenario: A check for an item fails on a rule of severity error its requirements violate
     Given a rule r2
     And the severity of the rule r2 is `error`
@@ -1258,7 +1258,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the rule r2
 
-  @g156 @r156
+  @r156
   Scenario: the check refuses a frame that names no slot, naming the frame
     Given a frame f1
     And the frame f1 takes no noun phrase
@@ -1268,7 +1268,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the frame f1
 
-  @g157 @r157
+  @r157
   Scenario: A term whose part of speech does not fit the element it means fails the check
     Given a term t1
     And an element e1
@@ -1278,7 +1278,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the term t1
 
-  @g158 @r158
+  @r158
   Scenario: the check fails on a frame that text other than a frame follows in its entry, naming the frame
     Given a frame f1
     And a term t1
@@ -1288,7 +1288,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the frame f1
 
-  @g159 @r159
+  @r159
   Scenario: the check fails on a slot of a frame that names no kind, no actor and no parameter, naming the slot
     Given a frame f1
     And a term t1
@@ -1301,7 +1301,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the slot s1
 
-  @g160 @r160
+  @r160
   Scenario: spec check --item reports the item's lexicon problems as work ready does, and --reword-term warns as --term does
     Given a rule r1
     And the severity of the rule r1 is `error`
@@ -1314,7 +1314,7 @@ Feature: Checking
     And the specification service names the term t1
     And the specification service names the rule r1
 
-  @g161 @r161
+  @r161
   Scenario: A product actor of a job held here that no actor here plays is named
     Given a job j1
     And this bounded context holds the job j1
@@ -1325,7 +1325,7 @@ Feature: Checking
     Then the specification service names the product actor p1
     And the specification service completes this request
 
-  @g162 @r162
+  @r162
   Scenario: the check passes a term that redefines a verb of the request pack and tells its senses apart
     Given a term t1
     And the term t1 redefines `request`
@@ -1336,7 +1336,7 @@ Feature: Checking
     Then the specification service does not return the term t2
     And the specification service completes this request
 
-  @g163 @r163
+  @r163
   Scenario: the check fails a term that redefines a verb of the request pack and does not tell its senses apart, naming the term and the pack
     Given a term t1
     And the term t1 redefines `request`
@@ -1346,14 +1346,14 @@ Feature: Checking
     And the specification service names the term t1
     And the specification service names `request`
 
-  @g164 @r164
+  @r164
   Scenario: A check for an item passes when the item holds no requirement that violates an error rule
     Given an item i1
     And no requirement in the item i1 violates a rule whose severity is `error`
     When the person validates this specification with the item i1
     Then the specification service completes this request
 
-  @g165 @r165
+  @r165
   Scenario: A check for an item fails on an operation outcome its port lines leave unhandled, naming the outcome
     Given a port line p1
     And an operation o1
@@ -1368,7 +1368,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation outcome o2
 
-  @g167 @r167
+  @r167
   Scenario: A check for an item returns no violation of a requirement no item holds
     Given a rule r2
     And the severity of the rule r2 is `error`
@@ -1380,7 +1380,7 @@ Feature: Checking
     When the person validates this specification with the item i1
     Then the specification service does not return the requirement r1
 
-  @g168 @r168
+  @r168
   Scenario: An item applied while the feature generator is unresponsive is refused, naming the generator
     Given a specification s1
     And a workspace w1
@@ -1393,7 +1393,7 @@ Feature: Checking
     Then the specification service refuses this request
     And the specification service names the feature generator f1
 
-  @g169 @r169
+  @r169
   Scenario: A port's operation needs no table in the CLI contract
     Given an operation o1
     And a driven port d1
@@ -1402,7 +1402,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g170 @r170
+  @r170
   Scenario: A lifecycle transition that no operation of its own module performs fails the check
     Given a lifecycle l1
     And a module m1
@@ -1417,7 +1417,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the transition t1
 
-  @g171 @r171
+  @r171
   Scenario: the coupling report names the elements one module's model refers to of another's
     Given an element e1
     And a term t1
@@ -1434,7 +1434,7 @@ Feature: Checking
     Then the specification service returns the coupling c1
     And the specification service names the element e2
 
-  @g172 @r172
+  @r172
   Scenario: the coupling report names the requirements that use another module's words
     Given a capability c1
     And a module m1
@@ -1451,7 +1451,7 @@ Feature: Checking
     Then the specification service returns the coupling c2
     And the coupling c2 holds the requirement r1
 
-  @g173 @r173
+  @r173
   Scenario: the coupling report names the Python files of one module that import another module's
     Given a Python file p1
     And a module m1
@@ -1466,7 +1466,7 @@ Feature: Checking
     Then the specification service returns the coupling c1
     And the specification service names the Python file p2
 
-  @g174 @r174
+  @r174
   Scenario: the coupling report names the words one module borrows for another module's elements
     Given a word w1
     And a term t1
@@ -1483,7 +1483,7 @@ Feature: Checking
     Then the specification service returns the coupling c1
     And the specification service names the word w1
 
-  @g175 @r175
+  @r175
   Scenario: the coupling report holds a word two modules each define for their own elements as a homonym
     Given an element e1
     And a module m1
@@ -1508,7 +1508,7 @@ Feature: Checking
     And the specification service returns the coupling c1
     And the coupling c1 holds the homonym h1
 
-  @g176 @r176
+  @r176
   Scenario: A check for an item fails on a core line that uses another module's transition, naming the line and v_m9
     Given a lifecycle l1
     And a module m1
@@ -1528,7 +1528,7 @@ Feature: Checking
     And the specification service names the core line c1
     And the specification service names `v_m9`
 
-  @g177 @r177
+  @r177
   Scenario: A file with no kind, or a kind its file form does not name, fails the check
     Given a file f1
     And the file f1 does not conform to the kind form
@@ -1536,7 +1536,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the file f1
 
-  @g178 @r178
+  @r178
   Scenario: A file whose id is not of the type its file form names fails the check
     Given a file f1
     And the file f1 does not conform to the id type form
@@ -1544,7 +1544,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the file f1
 
-  @g179 @r179
+  @r179
   Scenario: A file that lacks a field its file form requires fails the check
     Given a file f1
     And the file f1 does not conform to the frontmatter form
@@ -1552,7 +1552,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the file f1
 
-  @g180 @r180
+  @r180
   Scenario: A bounded context of the domain map that addresses no subdomain is named
     Given a bounded context b1
     And the bounded context b1 addresses no subdomain
@@ -1561,7 +1561,7 @@ Feature: Checking
     Then the specification service names the bounded context b1
     And the specification service completes this request
 
-  @g181 @r181
+  @r181
   Scenario: A third-party provider that addresses a core subdomain is named
     Given a third-party provider t1
     And a core subdomain c1
@@ -1571,7 +1571,7 @@ Feature: Checking
     Then the specification service names the third-party provider t1
     And the specification service completes this request
 
-  @g182 @r182
+  @r182
   Scenario: An adapter spec that holds a contract out of the contract form is refused
     Given a contract c1
     And the contract c1 does not conform to the contract form
@@ -1581,7 +1581,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the contract c1
 
-  @g183 @r183
+  @r183
   Scenario: A specification with an old modules folder is refused, not read
     Given a model file m1
     And an old modules folder o1
@@ -1591,7 +1591,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the old modules folder o1
 
-  @g184 @r184
+  @r184
   Scenario: A warning a new context expects is named with what clears it
     Given a rule r1
     And the severity of the rule r1 is `warning`
@@ -1605,7 +1605,7 @@ Feature: Checking
     And the rule r1 has the remedy r3
     And the specification service completes this request
 
-  @g185 @r185
+  @r185
   Scenario: A retired capability names the design-decision that retires it
     Given a capability c1
     And the status of the capability c1 is `retired`
@@ -1614,7 +1614,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the capability c1
 
-  @g186 @r186
+  @r186
   Scenario: A retired capability has no live requirement
     Given a capability c1
     And the status of the capability c1 is `retired`
@@ -1624,7 +1624,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement r1
 
-  @g187 @r187
+  @r187
   Scenario: A capability that replaces a retired one is in the specification
     Given a capability c1
     And this specification does not hold the capability c1
@@ -1634,7 +1634,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the capability c2
 
-  @g188 @r188
+  @r188
   Scenario: A retired capability with its design-decision and no live requirement passes the check
     Given a capability c1
     And the status of the capability c1 is `retired`
@@ -1644,7 +1644,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g189 @r189
+  @r189
   Scenario: A domain model element that refers to a kind of the base grammar passes the check
     Given a term t1
     And this base grammar has the term t1
@@ -1653,7 +1653,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g190 @r190
+  @r190
   Scenario: An element under a domain model object spelled by a kind of the base grammar passes the check
     Given a term t1
     And this base grammar has the term t1
@@ -1665,7 +1665,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g191 @r191
+  @r191
   Scenario: the check reads a frame whose slot names a term whose word begins with a preposition as that term
     Given a frame f1
     And a term t1
@@ -1681,7 +1681,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g192 @r192
+  @r192
   Scenario: The check names a relation whose phrase is no preposition and that no term means
     Given the domain model `spec/modules/specification.md` holds:
       """
@@ -1697,7 +1697,7 @@ Feature: Checking
     Then the specification service names the relation r1
     And the specification service completes this request
 
-  @g193 @r193
+  @r193
   Scenario: A refusal outcome a reply trigger names by its reason is handled
     Given an operation outcome o2
     And an operation o1
@@ -1710,7 +1710,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g194 @r194
+  @r194
   Scenario: A refusal outcome of a reason no reply trigger names is not handled
     Given an operation outcome o2
     And an operation o1
@@ -1728,7 +1728,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation outcome o2
 
-  @g195 @r195
+  @r195
   Scenario: A port operation that a core line requests without parameters is requested
     Given an operation o1
     And a driven port d1
@@ -1742,7 +1742,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g196 @r196
+  @r196
   Scenario: An operation requested only by a response without parameters is requested
     Given a requirement r1
     And the requirement r1 uses `response-request`
@@ -1755,7 +1755,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g197 @r197
+  @r197
   Scenario: A requirement group whose graph line names an operation with no graph declaration fails the check
     Given an operation o1
     And the operation o1 has no graph declaration
@@ -1766,7 +1766,7 @@ Feature: Checking
     And the specification service names the requirement group r1
     And the specification service names the operation o1
 
-  @g199 @r199
+  @r199
   Scenario: Two graph declarations of one operation fail the check
     Given a graph declaration g1
     And an operation o1
@@ -1779,7 +1779,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o1
 
-  @g200 @r200
+  @r200
   Scenario: A graph declaration of an operation no service declares fails the check
     Given a graph declaration g1
     And an operation o1
@@ -1791,7 +1791,7 @@ Feature: Checking
     And the specification service names the graph declaration g1
     And the specification service names the operation o1
 
-  @g201 @r201
+  @r201
   Scenario: An operation a graph declaration's requirement requests with no node binding fails the check
     Given an operation o1
     And the operation o1 has no graph declaration
@@ -1804,7 +1804,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o1
 
-  @g202 @r202
+  @r202
   Scenario: A node binding of an operation no domain model holds fails the check
     Given a node binding n1
     And an operation o1
@@ -1817,7 +1817,7 @@ Feature: Checking
     And the specification service names the node binding n1
     And the specification service names the operation o1
 
-  @g203 @r203
+  @r203
   Scenario: A node binding of an operation no graph declaration's requirement requests fails the check
     Given a node binding n1
     And an operation o1
@@ -1829,7 +1829,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the node binding n1
 
-  @g204 @r204
+  @r204
   Scenario: An aggregate that holds an element no domain model holds fails the check
     Given an element e1
     And no domain model holds the element e1
@@ -1840,7 +1840,7 @@ Feature: Checking
     And the specification service names the aggregate a1
     And the specification service names the element e1
 
-  @g205 @r205
+  @r205
   Scenario: An element two aggregates hold fails the check
     Given an element e1
     And an aggregate a1
@@ -1851,7 +1851,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the element e1
 
-  @g206 @r206
+  @r206
   Scenario: A use case of an operation no domain model holds fails the check
     Given a use case u1
     And an operation o1
@@ -1863,7 +1863,7 @@ Feature: Checking
     And the specification service names the use case u1
     And the specification service names the operation o1
 
-  @g207 @r207
+  @r207
   Scenario: Two use cases of one operation fail the check
     Given a use case u1
     And an operation o1
@@ -1876,7 +1876,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o1
 
-  @g208 @r208
+  @r208
   Scenario: A use case that adds an element no aggregate holds fails the check
     Given an element e1
     And no aggregate holds the element e1
@@ -1887,7 +1887,7 @@ Feature: Checking
     And the specification service names the use case u1
     And the specification service names the element e1
 
-  @g209 @r209
+  @r209
   Scenario: A use case that removes an element no aggregate holds fails the check
     Given an element e1
     And no aggregate holds the element e1
@@ -1898,7 +1898,7 @@ Feature: Checking
     And the specification service names the use case u1
     And the specification service names the element e1
 
-  @g210 @r210
+  @r210
   Scenario: A use case that adds a part of an aggregate passes the check
     Given a use case u1
     And an element e1
@@ -1908,7 +1908,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g211 @r211
+  @r211
   Scenario: An aggregate named after no object of the domain model fails the check
     Given a root r1
     And an aggregate a1
@@ -1918,7 +1918,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the aggregate a1
 
-  @g212 @r212
+  @r212
   Scenario: A requirement that restates one an aggregate's structure gives fails the check
     Given a requirement r1
     And a derived requirement d1
@@ -1928,7 +1928,7 @@ Feature: Checking
     And the specification service names the requirement r1
     And the specification service names the derived requirement d1
 
-  @g213 @r213
+  @r213
   Scenario: A derived requirement that does not parse fails the check
     Given a derived requirement d1
     And the derived requirement d1 has no parse
@@ -1936,7 +1936,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the derived requirement d1
 
-  @g214 @r214
+  @r214
   Scenario: A refusal reason a derived requirement gives needs no requirement of its own
     Given a derived requirement d1
     And a reason r1
@@ -1944,7 +1944,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g215 @r215
+  @r215
   Scenario: A relation marked derived passes the check
     Given a use case u1
     And an element e1
@@ -1955,7 +1955,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g216 @r216
+  @r216
   Scenario: A scenario of a derived requirement passes the check
     Given a scenario s1
     And a feature f1
@@ -1965,7 +1965,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g217 @r217
+  @r217
   Scenario: A scenario of neither a requirement group nor a derived requirement fails the check
     Given a scenario s1
     And no requirement group has the scenario s1
@@ -1976,7 +1976,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the scenario s1
 
-  @g218 @r218
+  @r218
   Scenario: A context request asked of this bounded context on its thread cites its thread as its origin
     Given the context request `.shop/requests/q1.md` holds:
       """
@@ -2001,7 +2001,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the context request c2
 
-  @g219 @r219
+  @r219
   Scenario: A resolution of a context request this bounded context asked of an upstream names the upstream's requirement
     Given the context request `.shop/requests/q1.md` holds:
       """
@@ -2029,7 +2029,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the context request c2
 
-  @g220 @r220
+  @r220
   Scenario: A context request with a job-thread does not violate v17
     Given a job-thread j1
     And a context request c1
@@ -2039,7 +2039,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the context request c2
 
-  @g221 @r221
+  @r221
   Scenario: A context request the product asked of this bounded context on its thread cites its thread as its origin
     Given the context request `.shop/requests/q1.md` holds:
       """
@@ -2064,7 +2064,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the context request c2
 
-  @g222 @r222
+  @r222
   Scenario: A record about an initiative of the old system passes v10c
     Given a record r1
     And an initiative i1
@@ -2074,7 +2074,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the record r2
 
-  @g223 @r223
+  @r223
   Scenario: An observation about an initiative of the old system passes v10c
     Given an observation o1
     And an initiative i1
@@ -2084,7 +2084,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the observation o2
 
-  @g224 @r224
+  @r224
   Scenario: the check fails a capability with no language, naming its recodification in an item
     Given a capability c1
     And the capability c1 has no language
@@ -2092,7 +2092,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the capability c1
 
-  @g225 @r225
+  @r225
   Scenario: In a bounded context with no command line, an operation needs no table in a CLI adapter contract
     Given the cli of this bounded context is `absent`
     And an operation o1
@@ -2101,7 +2101,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service completes this request
 
-  @g227 @r227
+  @r227
   Scenario: A definition that only says where a file lives is a warning
     Given a location definition l1
     And a term t1
@@ -2110,7 +2110,7 @@ Feature: Checking
     Then the specification service names the term t1
     And the specification service completes this request
 
-  @g228 @r228
+  @r228
   Scenario: A definition naming an id form no file of its kind has is a warning
     Given a definition d1
     And a term t1
@@ -2123,7 +2123,7 @@ Feature: Checking
     And the specification service names the id form i1
     And the specification service completes this request
 
-  @g229 @r229
+  @r229
   Scenario: A term a design-decision revises whose entry was not written again after it is a warning
     Given a design-decision d1
     And a term t1
@@ -2134,7 +2134,7 @@ Feature: Checking
     And the specification service names the design-decision d1
     And the specification service completes this request
 
-  @g230 @r230
+  @r230
   Scenario: An object of the domain model that no noun, proper noun or imported pack's noun names is a warning
     Given a model object m1
     And this domain model holds the model object m1
@@ -2144,7 +2144,7 @@ Feature: Checking
     Then the specification service names the model object m1
     And the specification service completes this request
 
-  @g231 @r231
+  @r231
   Scenario: A relation row declared twice on one model object fails the check
     Given the domain model `spec/modules/specification.md` holds:
       """
@@ -2159,7 +2159,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the relation row r1
 
-  @g232 @r232
+  @r232
   Scenario: A capability whose requirements no group has passes the check
     Given a requirement r1
     And a capability c1
@@ -2170,7 +2170,7 @@ Feature: Checking
     Then the specification service returns `0 violations`
     And the specification service completes this request
 
-  @g233 @r233
+  @r233
   Scenario: A capability holding both a requirement a group has and one no group has is refused by the check, named
     Given a requirement r2
     And a capability c1
@@ -2184,7 +2184,7 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the capability c1
 
-  @g234 @r234
+  @r234
   Scenario: A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
     Given a requirement r1
     And a capability c1
@@ -2200,7 +2200,7 @@ Feature: Checking
     And the specification service names the scenario s1
     And the specification service names `v_s1`
 
-  @g235 @r235
+  @r235
   Scenario: A scenario of a capability written without groups that is generated from more than one requirement fails the check, naming the scenario and v_s2
     Given a requirement r1
     And a capability c1
@@ -2219,7 +2219,7 @@ Feature: Checking
     And the specification service names the scenario s1
     And the specification service names `v_s2`
 
-  @g236 @r236
+  @r236
   Scenario: A requirement no group has with no scenario fails the check, naming the requirement and v_s3
     Given a requirement r1
     And a capability c1
@@ -2231,7 +2231,7 @@ Feature: Checking
     And the specification service names the requirement r1
     And the specification service names `v_s3`
 
-  @g237 @r237
+  @r237
   Scenario: A requirement no group has is not held against v_s4
     Given a requirement r1
     And a capability c1
@@ -2242,7 +2242,7 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not return the requirement r2
 
-  @g238 @r238
+  @r238
   Scenario: A requirement no group has that joins an operation with no graph declaration fails the check, naming the requirement, the operation and v_graph_undeclared
     Given a requirement r1
     And a capability c1

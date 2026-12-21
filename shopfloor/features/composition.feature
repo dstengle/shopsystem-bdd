@@ -2,7 +2,7 @@
 Feature: Composition
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A line form composed is returned as the language linearises its tree, with its logical form
     Given a line form l1
     When the person composes the line form l1
@@ -12,7 +12,7 @@ Feature: Composition
     And the specification service returns the logical form l2
     And the requirement r1 has the logical form l2
 
-  @g2 @r2
+  @r2
   Scenario: A line form with a condition slot is composed to a requirement with a precondition
     Given a condition slot c1
     And a line form l1
@@ -21,7 +21,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 has the precondition p1
 
-  @g3 @r3
+  @r3
   Scenario: A line form with a slot that holds nothing the slot accepts is refused, naming the slot and what it accepts
     Given a form slot f1
     And a line form l1
@@ -40,7 +40,7 @@ Feature: Composition
     And the specification service names the element e2
     And the specification service does not name the element e3
 
-  @g4 @r4
+  @r4
   Scenario: The form slots of a line form are returned, each with whether it is optional and every element it accepts
     Given a line form l1
     And a form slot f1
@@ -75,7 +75,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g5 @r5
+  @r5
   Scenario: A form slot that a line form already fills narrows what the other form slots are returned to accept
     Given a form slot f1
     And a line form l1
@@ -93,7 +93,7 @@ Feature: Composition
     And the specification service returns the element e3
     And the specification service does not return the element e4
 
-  @g6 @r6
+  @r6
   Scenario: A line form with a negation slot is composed to a requirement whose act is negated
     Given a negation slot n1
     And a line form l1
@@ -102,7 +102,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `not-response`
 
-  @g7 @r7
+  @r7
   Scenario: A line form with a second act slot is composed to a requirement of two acts joined by and
     Given a second act slot s1
     And a line form l1
@@ -111,7 +111,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `and-response`
 
-  @g8 @r8
+  @r8
   Scenario: A line form with an owner slot is composed to a requirement that names the thing of a thing
     Given an owner slot o1
     And a line form l1
@@ -120,7 +120,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `of-relation`
 
-  @g9 @r9
+  @r9
   Scenario: A line form with a parameter slot is composed to a requirement whose request has the parameter
     Given a parameter slot p1
     And a line form l1
@@ -129,7 +129,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `request-params`
 
-  @g10 @r10
+  @r10
   Scenario: A requirement composed parses back to the tree of its line form
     Given a tree t1
     And a line form l1
@@ -139,7 +139,7 @@ Feature: Composition
     When the person parses the requirement r1
     Then the language service returns the tree t1
 
-  @g11 @r11
+  @r11
   Scenario: A line form with a refusal slot is composed to a requirement whose service refuses the request
     Given a refusal slot r1
     And a line form l1
@@ -148,7 +148,7 @@ Feature: Composition
     Then the specification service returns the requirement r2
     And the requirement r2 has the refusal r3
 
-  @g12 @r12
+  @r12
   Scenario: A line form with a setting slot is composed to a requirement that sets an attribute to a value
     Given a setting slot s1
     And a line form l1
@@ -157,7 +157,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `set-attribute`
 
-  @g14 @r14
+  @r14
   Scenario: A thing a setting slot holds narrows the setting's attribute and value to that thing's
     Given a setting slot s1
     And a line form l1
@@ -175,7 +175,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g15 @r15
+  @r15
   Scenario: A service a response slot holds narrows the response verb to the verbs of that service's operations
     Given a response slot r1
     And a line form l1
@@ -193,7 +193,7 @@ Feature: Composition
     And the specification service returns the model operation m3
     And the specification service does not return the model operation m4
 
-  @g16 @r16
+  @r16
   Scenario: A verb a response slot holds narrows the response object to the objects its frames take
     Given a response slot r1
     And a line form l1
@@ -211,7 +211,7 @@ Feature: Composition
     And the specification service returns the model object m3
     And the specification service does not return the model object m4
 
-  @g17 @r17
+  @r17
   Scenario: A line form whose response slot holds several things is composed to a requirement that names them joined by and
     Given a response slot r1
     And a line form l1
@@ -224,7 +224,7 @@ Feature: Composition
     Then the specification service returns the requirement r2
     And the requirement r2 uses `and-list`
 
-  @g18 @r18
+  @r18
   Scenario: A line form with several parameter slots is composed to a requirement whose request has each parameter
     Given a parameter slot p1
     And a line form l1
@@ -235,7 +235,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `request-params`
 
-  @g19 @r19
+  @r19
   Scenario: A line form with a missing parameter slot is composed to a requirement whose request is made without the parameter
     Given a missing parameter slot m1
     And a line form l1
@@ -244,7 +244,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `request-params`
 
-  @g20 @r20
+  @r20
   Scenario: A line form with a refusal slot and no refusal reason slot is composed to a requirement that refuses the request and names no reason
     Given a refusal slot r1
     And a line form l1
@@ -254,7 +254,7 @@ Feature: Composition
     Then the specification service returns the requirement r2
     And the requirement r2 has the refusal r3
 
-  @g21 @r21
+  @r21
   Scenario: A trigger slot accepts every kind of agent by its noun, beside the actors
     Given an agent object a1
     And a domain model d1
@@ -266,7 +266,7 @@ Feature: Composition
     Then the specification service returns the trigger slot t1
     And the trigger slot t1 accepts the agent object a1
 
-  @g22 @r22
+  @r22
   Scenario: A kind of agent a trigger slot holds is composed with a, as the actor of the trigger
     Given a trigger slot t1
     And a line form l1
@@ -277,7 +277,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `a-noun`
 
-  @g23 @r23
+  @r23
   Scenario: A kind of agent a trigger slot holds narrows the trigger verb as an actor does
     Given a trigger slot t1
     And a line form l1
@@ -295,7 +295,7 @@ Feature: Composition
     And the specification service returns the model operation m2
     And the specification service does not return the model operation m3
 
-  @g24 @r24
+  @r24
   Scenario: A line form with a second object slot is composed to a requirement whose act takes a recipient after a fixed word
     Given a second object slot s1
     And a line form l1
@@ -304,7 +304,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 has the recipient r2
 
-  @g25 @r25
+  @r25
   Scenario: A verb a form slot holds narrows the second object to the recipients its frames take after a fixed word
     Given a form slot f1
     And a line form l1
@@ -322,7 +322,7 @@ Feature: Composition
     And the specification service returns the recipient r2
     And the specification service does not return the recipient r3
 
-  @g26 @r26
+  @r26
   Scenario: A line form with a second condition slot is composed to a requirement whose conditions are joined by and
     Given a second condition slot s1
     And a line form l1
@@ -331,7 +331,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `and-condition`
 
-  @g27 @r27
+  @r27
   Scenario: A line form with a condition negation slot is composed to a requirement whose condition is negated
     Given a condition negation slot c1
     And a line form l1
@@ -340,7 +340,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `not-condition`
 
-  @g28 @r28
+  @r28
   Scenario: A line form with a condition member slot is composed to a requirement whose condition's thing holds another
     Given a condition member slot c1
     And a line form l1
@@ -349,7 +349,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `holds-relation`
 
-  @g29 @r29
+  @r29
   Scenario: A line form with a condition container slot is composed to a requirement whose condition's thing is in another
     Given a condition container slot c1
     And a line form l1
@@ -358,7 +358,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `is-in`
 
-  @g30 @r30
+  @r30
   Scenario: A thing a second condition slot holds narrows the second condition's attribute, value and state to that thing's
     Given a second condition slot s1
     And a line form l1
@@ -376,7 +376,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g31 @r31
+  @r31
   Scenario: A line form with a determiner slot is composed to a requirement that says its thing with the determiner
     Given a determiner slot d1
     And a line form l1
@@ -386,7 +386,7 @@ Feature: Composition
     And the specification service returns the requirement r1
     And the requirement r1 uses the construct c1
 
-  @g32 @r32
+  @r32
   Scenario: A line form with a relative clause slot is composed to a requirement that says a relative clause on its thing
     Given a relative clause slot r1
     And a line form l1
@@ -396,7 +396,7 @@ Feature: Composition
     And the specification service returns the requirement r2
     And the requirement r2 uses the construct c1
 
-  @g33 @r33
+  @r33
   Scenario: A thing slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
     Given a thing slot t1
     And a line form l1
@@ -420,7 +420,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g34 @r34
+  @r34
   Scenario: A line form with a comparison slot is composed to a requirement that compares a value or a count
     Given a comparison slot c1
     And a line form l1
@@ -430,7 +430,7 @@ Feature: Composition
     And the specification service returns the requirement r1
     And the requirement r1 uses the construct c2
 
-  @g35 @r35
+  @r35
   Scenario: A line form with an order slot is composed to a requirement that orders the thing of its response
     Given an order slot o1
     And a line form l1
@@ -440,7 +440,7 @@ Feature: Composition
     And the specification service returns the requirement r1
     And the requirement r1 uses the construct c1
 
-  @g36 @r36
+  @r36
   Scenario: A second condition with a condition member slot and no value slot is composed to a condition whose thing holds another
     Given a second condition slot s1
     And a line form l1
@@ -452,7 +452,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `holds-relation`
 
-  @g37 @r37
+  @r37
   Scenario: A response slot that names a thing is listed with its order slot, narrowed to what its thing admits
     Given a response slot r1
     And a line form l1
@@ -473,7 +473,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g38 @r38
+  @r38
   Scenario: A condition slot is listed with its comparison slot, narrowed to what its thing admits
     Given a condition slot c1
     And a line form l1
@@ -494,7 +494,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g39 @r39
+  @r39
   Scenario: A condition container slot that holds a model object is listed with its determiner slot
     Given a condition container slot c1
     And a line form l1
@@ -506,7 +506,7 @@ Feature: Composition
     When the person lists the form slots of the line form l1
     Then the specification service returns the determiner slot d1
 
-  @g40 @r40
+  @r40
   Scenario: A line form with a condition member slot and no value slot is composed to a requirement whose condition's thing holds another
     Given a condition member slot c1
     And a line form l1
@@ -516,7 +516,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `holds-relation`
 
-  @g41 @r41
+  @r41
   Scenario: A line form with a condition container slot and no value slot is composed to a requirement whose condition's thing is in another
     Given a condition container slot c1
     And a line form l1
@@ -526,7 +526,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `is-in`
 
-  @g42 @r42
+  @r42
   Scenario: A second condition with a condition container slot and no value slot is composed to a condition whose thing is in another
     Given a second condition slot s1
     And a line form l1
@@ -538,7 +538,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `is-in`
 
-  @g43 @r43
+  @r43
   Scenario: The determiner of a condition container slot is composed to the construct that says the container with it
     Given a condition container slot c1
     And a line form l1
@@ -550,7 +550,7 @@ Feature: Composition
     And the specification service returns the requirement r1
     And the requirement r1 uses the construct c2
 
-  @g44 @r44
+  @r44
   Scenario: A line form whose second object slot has a determiner slot is composed to a requirement that says the second object with the determiner
     Given a second object slot s1
     And a line form l1
@@ -562,7 +562,7 @@ Feature: Composition
     And the specification service returns the requirement r1
     And the requirement r1 uses the construct c1
 
-  @g45 @r45
+  @r45
   Scenario: A line form whose second object slot has a relative clause slot is composed to a requirement that says a relative clause on the second object
     Given a second object slot s1
     And a line form l1
@@ -574,7 +574,7 @@ Feature: Composition
     And the specification service returns the requirement r2
     And the requirement r2 uses the construct c1
 
-  @g46 @r46
+  @r46
   Scenario: A second object slot is listed with its determiner slot and its relative clause slot, narrowed to what its thing admits
     Given a second object slot s1
     And a line form l1
@@ -598,7 +598,7 @@ Feature: Composition
     And the specification service returns the element e2
     And the specification service does not return the element e3
 
-  @g47 @r47
+  @r47
   Scenario: A line form whose trigger slot holds an intransitive verb is composed to a requirement whose actor acts with nothing after the verb
     Given a trigger slot t1
     And a line form l1
@@ -609,7 +609,7 @@ Feature: Composition
     Then the specification service returns the requirement r1
     And the requirement r1 uses `intransitive`
 
-  @g48 @r48
+  @r48
   Scenario: A thing a trigger slot holds narrows the trigger verb to the intransitive verbs it may act with, beside its operations
     Given a trigger slot t1
     And a line form l1
@@ -627,7 +627,7 @@ Feature: Composition
     And the specification service returns the intransitive verb i2
     And the specification service does not return the intransitive verb i3
 
-  @g50 @r50
+  @r50
   Scenario: A line form with a setting and a response verb is refused, naming the second act slot as the way to add the act beside the setting
     Given a setting slot s1
     And a line form l1

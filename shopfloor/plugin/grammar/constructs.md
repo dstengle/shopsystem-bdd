@@ -75,7 +75,7 @@ a line that holds at every moment
 - Since: b240
 - Form: <subject> always|never <verb> <object>.
 - Functions: `Necessary|MAlways|MNever|k_\w+_Nec`
-- Cited by: consistency#r61, consistency#r62, scenarios#r58
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -93,7 +93,7 @@ a condition that holds while the trigger happens
 - Since: b240
 - Form: While <condition>, ...
 - Functions: `While`
-- Cited by: scenarios#r43
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -139,7 +139,7 @@ two conditions that both hold
 - Since: b240
 - Form: <condition> and <condition>
 - Functions: `AndCond`
-- Cited by: composition#r26, scenarios#r49
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -189,7 +189,7 @@ two responses or two acts of one doer
 - Since: b240
 - Form: <response>, and <response>; <act> and <act>
 - Functions: `AndResp|k_\w+_AndAct`
-- Cited by: composition#r7, consistency#r67
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -248,7 +248,7 @@ a response that forbids its act
 - Since: b240
 - Form: <doer> shall not <act>
 - Functions: `k_\w+_Act_k_\w+|PNeg`
-- Cited by: composition#r6
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -309,7 +309,7 @@ a condition that does not hold
 - Since: b240
 - Form: <subject> does not <verb> ...; ... is not <value>
 - Functions: `PNeg`
-- Cited by: composition#r27, consistency#r26, scenarios#r24, scenarios#r31, scenarios#r32, scenarios#r57
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -417,7 +417,7 @@ a verb's role after a preposition other than "to"
 - Since: b240
 - Form: <subject> <verb> ... <preposition> <role>
 - Functions: `frame:oblique`
-- Cited by: consistency#r45, consistency#r46, consistency#r47
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -457,7 +457,7 @@ a relative clause whose subject is the noun
 - Since: b240
 - Form: <noun> that <verb> ...
 - Functions: `k_\w+_Rel`
-- Cited by: consistency#r25, consistency#r27, consistency#r29, consistency#r33, scenarios#r21, scenarios#r32, scenarios#r39
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -480,7 +480,7 @@ a relative clause whose object is the noun
 - Since: b240
 - Form: <noun> that <subject> <verb>
 - Functions: `k_\w+_Gapped_k_\w+|g_\w+|r\d+_\w+_Gap`
-- Cited by: consistency#r24, consistency#r69, scenarios#r20, scenarios#r48, scenarios#r50, scenarios#r57
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -503,7 +503,7 @@ a relative clause on the noun's attribute
 - Since: b240
 - Form: <noun> whose <attribute> is <value>
 - Functions: `t_[a-z0-9_]+_\d+_Whose_k_\w+`
-- Cited by: consistency#r69, scenarios#r57
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -550,7 +550,7 @@ two relative clauses on the noun's attributes, joined by and (i1344, quote-248)
 - Since: i1344
 - Form: <noun> whose <attribute> is <value> and whose <attribute> is <value>
 - Functions: `t_[a-z0-9_]+_\d+_WhoseOf_k_\w+|k_\w+_WhoseAnd`
-- Cited by: consistency#r60, graphs#r65, parsing#r52, parsing#r53
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -574,7 +574,7 @@ a relative clause that does not hold
 - Since: b240
 - Form: <noun> that does not ...; <noun> whose ... is not
 - Functions: `PNeg`
-- Cited by: consistency#r31, consistency#r32
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -598,7 +598,7 @@ any one in a condition or a trigger, a new one in a response
 - Since: b240
 - Form: a <noun>
 - Functions: `DetA`
-- Cited by: composition#r22
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -638,7 +638,7 @@ each one
 - Since: b240
 - Form: every <noun>
 - Functions: `DetEvery`
-- Cited by: consistency#r4, consistency#r26, consistency#r52, consistency#r67, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51, scenarios#r58
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -700,7 +700,7 @@ there is none
 - Since: b240
 - Form: no <noun>
 - Functions: `DetNo`
-- Cited by: consistency#r28, scenarios#r23, scenarios#r45, scenarios#r48, scenarios#r47, scenarios#r49, scenarios#r50
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -723,7 +723,7 @@ a number of them, bounded
 - Since: b240
 - Form: at least|at most|exactly|more than|fewer than <number> <nouns>
 - Functions: `DetCount|AtLeast|AtMost|Exactly|MoreThan|FewerThan`
-- Cited by: consistency#r16, consistency#r41, consistency#r54, parsing#r45, scenarios#r8, scenarios#r29
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -745,7 +745,7 @@ exactly one
 - Since: b240
 - Form: one <noun>
 - Functions: `DetOne`
-- Cited by: consistency#r55
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -833,7 +833,7 @@ two distinct ones
 - Since: b240
 - Form: two <nouns>
 - Functions: `DetTwo`
-- Cited by: scenarios#r38
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -855,7 +855,7 @@ noun phrases joined by "and"
 - Since: b240
 - Form: <np>, <np> and <np>
 - Functions: `k_\w+_And|k_\w+_Two|k_\w+_More`
-- Cited by: composition#r17
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -902,7 +902,7 @@ nothing but these
 - Since: b240
 - Form: only <np>
 - Functions: `k_\w+_Only`
-- Cited by: consistency#r3, consistency#r15, consistency#r42, scenarios#r7, scenarios#r10
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -946,7 +946,7 @@ the run's own thing
 - Since: b240
 - Form: this <noun>
 - Functions: `k_\w+_This`
-- Cited by: scenarios#r42
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -967,7 +967,7 @@ no thing at all: after change, and after holds of each kind a relation row "in" 
 - Changed: b274
 - Form: nothing
 - Functions: `k_\w+_Nothing`
-- Cited by: consistency#r25, consistency#r27, scenarios#r16, scenarios#r21
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1009,7 +1009,7 @@ a noun named by a code
 - Since: b240
 - Form: the <noun> `<code>`
 - Functions: `k_\w+_Named`
-- Cited by: scenarios#r48, scenarios#r50
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1031,7 +1031,7 @@ codes joined by "and" before a plural noun
 - Since: b240
 - Form: the `<code>` and `<code>` <nouns>
 - Functions: `CodeTwo|CodeMore|k_\w+_NamedAnd`
-- Cited by: parsing#r54
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1072,7 +1072,7 @@ a verb that takes nothing after it (the request pack's start)
 - Since: 0.38.0
 - Form: <np> <verb>
 - Functions: `frame:intransitive`
-- Cited by: composition#r47
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1095,7 +1095,7 @@ a request with its parameters, given after "with" and absent after "without", in
 - Since: 0.38.0
 - Form: <actor> <operation verb> <np> with the <parameter> <value> and without a <parameter>
 - Functions: `q_\w+|o_\w+|k_\w+_Request|p_\w+_NP`
-- Cited by: composition#r9, composition#r18, composition#r19, parsing#r24
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1118,7 +1118,7 @@ a request parameter's value that is another thing's value of the attribute the p
 - Since: b418
 - Form: <actor> <operation verb> <np> with the <parameter> of <np>
 - Functions: `o_\w+_Of_t_\w+`
-- Cited by: consistency#r34, parsing#r17, parsing#r18, scenarios#r36
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1143,7 +1143,7 @@ a response's act that is a request of an operation, with its parameters said as 
 - Since: b543
 - Form: <doer> shall <operation verb> <np> with the <parameter> <value>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, checking#r195, checking#r196, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45, parsing#r49, parsing#r50
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1165,7 +1165,7 @@ a response's request of an operation of every thing, each with parameters that m
 - Since: i1231
 - Form: <doer> shall <operation verb> every <noun> with the <parameter> of the <noun>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: consistency#r60, graphs#r65, parsing#r43, parsing#r44
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1191,7 +1191,7 @@ a trigger on a service's reply to a request of an operation, said with the reque
 - Since: b626
 - Form: <service> completes|returns|refuses the request to <operation verb> <np>
 - Functions: `rq_\w+`
-- Cited by: checking#r125, consistency#r44, parsing#r25, parsing#r26, parsing#r27, scenarios#r44, scenarios#r46
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1213,7 +1213,7 @@ a trigger on a service's failure of a request of an operation, the request pack'
 - Since: b727
 - Form: <service> fails the request to <operation verb> <np>
 - Functions: `rq_\w+`
-- Cited by: parsing#r29, parsing#r28
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1235,7 +1235,7 @@ a reply trigger with what the reply returned, "and returns a K" after complete o
 - Since: i1228
 - Form: <service> completes|returns the request to <operation verb> <np> and returns <np>; <service> refuses the request to <operation verb> <np> with <np>
 - Functions: `rr_\w+`
-- Cited by: parsing#r40, parsing#r41, parsing#r42
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1259,7 +1259,7 @@ a reply trigger on a refusal for one reason, "with the `<reason>` reason" after 
 - Since: i1229
 - Form: <service> refuses the request to <operation verb> <np> with the `<reason>` reason
 - Functions: `rr_With`
-- Cited by: checking#r193, checking#r194, consistency#r56, consistency#r57, parsing#r46, parsing#r47, parsing#r51
+- Cited by: no line
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1282,7 +1282,7 @@ a noun of another by a relation row
 - Since: b240
 - Form: <noun> of|in <np>
 - Functions: `r\d+_\w+_Mod`
-- Cited by: composition#r8, consistency#r30, parsing#r58, scenarios#r28, scenarios#r30, scenarios#r41, scenarios#r42, scenarios#r43, scenarios#r45
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1303,7 +1303,7 @@ the K of X after a K of X of the same X, by a relation row "of" of the cardinali
 - Since: b230
 - Form: a <noun> of <np> ... the <noun> of <np>
 - Functions: `r\d+_\w+_Mod`
-- Cited by: parsing#r37
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1370,7 +1370,7 @@ a state: the other noun of a relation row "in"
 - Changed: b274
 - Form: <np> holds <np>
 - Functions: `r\d+_\w+_Holds`
-- Cited by: composition#r28, composition#r40, composition#r36, consistency#r15, consistency#r16, consistency#r28, consistency#r29, scenarios#r7, scenarios#r8, scenarios#r23, scenarios#r29, scenarios#r39
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1392,7 +1392,7 @@ a state: a relation row "in" said from the member's side, as holds-relation
 - Since: b274
 - Form: <np> is in <np>
 - Functions: `r\d+_\w+_In`
-- Cited by: composition#r29, composition#r41, composition#r42, consistency#r19
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1414,7 +1414,7 @@ a state: every one that P is held and no one that is not P is, by a relation row
 - Since: b274
 - Form: <np> holds exactly the <nouns> that|whose ...
 - Functions: `r\d+_\w+_Exactly`
-- Cited by: consistency#r18, consistency#r24, consistency#r30, consistency#r33, consistency#r68, consistency#r69, scenarios#r15, scenarios#r20, scenarios#r30, scenarios#r31, scenarios#r32, scenarios#r57
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1486,7 +1486,7 @@ an attribute's value in the short form, of a value its entry declares an adjecti
 - Since: b257
 - Form: <np> is <value>
 - Functions: `t_[a-z0-9_]+_\d+_k_\w+_Is`
-- Cited by: parsing#r57
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1531,7 +1531,7 @@ a doer gives an attribute a value
 - Since: b240
 - Form: set the <attribute> of <np> to <value>
 - Functions: `t_[a-z0-9_]+_\d+_Set`
-- Cited by: checking#r112, composition#r12
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1578,7 +1578,7 @@ an attribute with no value
 - Since: b240
 - Form: <np> has no <attribute>
 - Functions: `t_[a-z0-9_]+_\d+_k_\w+_HasNo`
-- Cited by: scenarios#r49
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1600,7 +1600,7 @@ an ordered attribute's value compared
 - Since: b240
 - Form: the <attribute> of <np> is after|before <value>
 - Functions: `t_[a-z0-9_]+_\d+_(?:Cmp|Between|PtCode|PtVal)|After|Before`
-- Cited by: parsing#r56
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1623,7 +1623,7 @@ one thing's value compared with another's, of one attribute word with one value 
 - Changed: b287
 - Form: the <attribute> of <np> is after|before the <attribute> of <np>
 - Functions: `t_[a-z0-9_]+_\d+_CmpT(?:_t_[a-z0-9_]+_\d+)?`
-- Cited by: consistency#r20, consistency#r52, parsing#r55, scenarios#r51
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1669,7 +1669,7 @@ a collection's members ordered by their attribute (b275)
 - Changed: b301
 - Form: <np>, ordered by <attribute>, in ascending|descending order[,]
 - Functions: `r\d+_\w+_By_t_[a-z0-9_]+_\d+|Ascending|Descending`
-- Cited by: parsing#r12, scenarios#r22, scenarios#r40
+- Cited by: no line
 - Example and its reading:
 
 ```construct
@@ -1695,7 +1695,7 @@ a printed every ordered by its attribute (b275)
 - Changed: b301
 - Form: every <noun>, ordered by <attribute>, in ascending|descending order[,]
 - Functions: `t_[a-z0-9_]+_\d+_k_\w+_Every`
-- Cited by: scenarios#r25, scenarios#r28
+- Cited by: no line
 - Example and its reading:
 
 ```construct

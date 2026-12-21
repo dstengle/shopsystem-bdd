@@ -2,7 +2,7 @@
 Feature: Decisions
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A decision in force with no tier is a warning
     Given a design-decision d1
     And the status of the design-decision d1 is not `superseded`
@@ -11,7 +11,7 @@ Feature: Decisions
     When the person validates this specification
     Then the specification service returns `w_untiered`
 
-  @g2 @r2
+  @r2
   Scenario: A `check` decision names its test
     Given a design-decision d1
     And the tier of the design-decision d1 is `check`
@@ -20,7 +20,7 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names `v_d6`
 
-  @g3 @r3
+  @r3
   Scenario: A `requirement` decision names its requirement
     Given a design-decision d1
     And the tier of the design-decision d1 is `requirement`
@@ -29,7 +29,7 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names `v_d7`
 
-  @g4 @r4
+  @r4
   Scenario: `model decisions --check` runs the tests of the `check` decisions
     Given a design-decision d1
     And the tier of the design-decision d1 is `check`
@@ -38,7 +38,7 @@ Feature: Decisions
     When the person rebuilds this decisions index with the audit
     Then the decisions service returns the verdict of the test t1
 
-  @g5 @r5
+  @r5
   Scenario: `model decisions --check` names each failing decision
     Given a design-decision d1
     And the tier of the design-decision d1 is `check`
@@ -49,7 +49,7 @@ Feature: Decisions
     Then the decisions service fails this check
     And the decisions service names the design-decision d1
 
-  @g6 @r6
+  @r6
   Scenario: An accepted decision supersedes no accepted decision
     Given a design-decision d1
     And the status of the design-decision d1 is `accepted`
@@ -60,28 +60,28 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names `v_d8`
 
-  @g8 @r8
+  @r8
   Scenario: `work decision` refuses a decision with no tier
     Given a design-decision d1
     When the person enters the design-decision d1 without a tier
     Then the decisions service refuses this request
     And the decisions service names the tier
 
-  @g9 @r9
+  @r9
   Scenario: `work decision` refuses a decision with no summary
     Given a design-decision d1
     When the person enters the design-decision d1 without a summary
     Then the decisions service refuses this request
     And the decisions service names the summary
 
-  @g10 @r10
+  @r10
   Scenario: `work decision` refuses a decision with no text
     Given a design-decision d1
     When the person enters the design-decision d1 without a wording
     Then the decisions service refuses this request
     And the decisions service names the wording
 
-  @g11 @r11
+  @r11
   Scenario: `work decision` with `--verified-by` writes a route
     Given a design-decision d1
     And a route r1
@@ -89,7 +89,7 @@ Feature: Decisions
     Then the decisions service keeps the design-decision d2
     And the design-decision d2 has the route r2
 
-  @g12 @r12
+  @r12
   Scenario: the check names a universal condition no decision verifies
     Given a universal condition u1
     And no design-decision verifies the universal condition u1
@@ -99,7 +99,7 @@ Feature: Decisions
     Then the specification service returns the universal condition u1
     And the specification service returns the universal condition u2
 
-  @g13 @r13
+  @r13
   Scenario: the check refuses a route outside the four
     Given a route r1
     And a design-decision d1
@@ -112,7 +112,7 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names the design-decision d1
 
-  @g14 @r14
+  @r14
   Scenario: `work decision --supersedes` marks the decision it replaces superseded
     Given a design-decision d2
     And the status of the design-decision d2 is `accepted`
@@ -121,7 +121,7 @@ Feature: Decisions
     Then the decisions service sets the status of the design-decision d2 to `superseded`
     And the decisions service keeps the design-decision d2
 
-  @g15 @r15
+  @r15
   Scenario: `work decision --supersedes` refuses a decision not in force
     Given a design-decision d2
     And the status of the design-decision d2 is not `accepted`
@@ -130,12 +130,12 @@ Feature: Decisions
     Then the decisions service refuses this request
     And the decisions service names the design-decision d2
 
-  @g16 @r16
+  @r16
   Scenario: `model decisions` writes the decisions index
     When the person rebuilds this decisions index
     Then the decisions service keeps this decisions index
 
-  @g17 @r17
+  @r17
   Scenario: A decision with no id
     Given a design-decision d1
     And the design-decision d1 has no id
@@ -143,7 +143,7 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names the design-decision d1
 
-  @g18 @r18
+  @r18
   Scenario: `model decisions --check` refuses an index that lacks an index entry
     Given an index entry i1
     And a decisions index d2
@@ -155,13 +155,13 @@ Feature: Decisions
     And the decisions service names the decisions index d2
     And the decisions service does not change a file
 
-  @g19 @r19
+  @r19
   Scenario: `model decisions --check` passes a current index
     Given no decisions index lacks an index entry
     When the person rebuilds this decisions index with the audit
     Then the decisions service completes this request
 
-  @g20 @r20
+  @r20
   Scenario: A decision with no Decision section
     Given a design-decision d1
     And no section of the design-decision d1 whose heading is `Decision` exists
@@ -169,7 +169,7 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names the design-decision d1
 
-  @g21 @r21
+  @r21
   Scenario: `work decision --amend` adds an enforcer to an accepted decision
     Given a design-decision d1
     And the status of the design-decision d1 is `accepted`
@@ -179,7 +179,7 @@ Feature: Decisions
     And the design-decision d2 has the enforcer e2
     And the decisions service keeps this decisions index
 
-  @g22 @r22
+  @r22
   Scenario: `work decision --amend` adds a foundation to an accepted decision
     Given a design-decision d1
     And the status of the design-decision d1 is `accepted`
@@ -189,7 +189,7 @@ Feature: Decisions
     And the design-decision d2 has the foundation f2
     And the decisions service keeps this decisions index
 
-  @g23 @r23
+  @r23
   Scenario: `work decision --amend` refuses a decision not in force
     Given a design-decision d1
     And the status of the design-decision d1 is not `accepted`
@@ -197,7 +197,7 @@ Feature: Decisions
     Then the decisions service refuses this request
     And the decisions service names the design-decision d1
 
-  @g24 @r24
+  @r24
   Scenario: `work decision --amend` with ids the decision names already changes nothing
     Given a design-decision d1
     And the status of the design-decision d1 is `accepted`
@@ -207,7 +207,7 @@ Feature: Decisions
     Then the decisions service completes this request
     And the decisions service does not change a file
 
-  @g25 @r25
+  @r25
   Scenario: `work decision --amend` with a foundation the decision names already changes nothing
     Given a design-decision d1
     And the status of the design-decision d1 is `accepted`
@@ -217,7 +217,7 @@ Feature: Decisions
     Then the decisions service completes this request
     And the decisions service does not change a file
 
-  @g26 @r26
+  @r26
   Scenario: A superseded decision may name a requirement a later line retired
     Given a design-decision d1
     And the status of the design-decision d1 is `superseded`
@@ -230,7 +230,7 @@ Feature: Decisions
     When the person validates this specification
     Then the specification service completes this request
 
-  @g27 @r27
+  @r27
   Scenario: `work decision` writes a decision in the kind form and the decisions index
     Given a design-decision d1
     When the person enters the design-decision d1
@@ -238,7 +238,7 @@ Feature: Decisions
     And the design-decision d2 conforms to the kind form
     And the decisions service keeps this decisions index
 
-  @g28 @r28
+  @r28
   Scenario: A layout file's spec folder holds an entered design-decision
     Given a spec folder s1
     And a layout file l1
@@ -251,7 +251,7 @@ Feature: Decisions
     And the decisions service keeps the design-decision d2
     And the spec folder s2 holds the design-decision d2
 
-  @g29 @r29
+  @r29
   Scenario: `work decision` refuses a foundation that is no universal condition
     Given a foundation f1
     And the foundation f1 refers to no universal condition
@@ -260,7 +260,7 @@ Feature: Decisions
     Then the decisions service refuses this request
     And the decisions service names the foundation f1
 
-  @g30 @r30
+  @r30
   Scenario: `work decision --amend` refuses a foundation that is no universal condition
     Given a foundation f1
     And the foundation f1 refers to no universal condition
@@ -269,7 +269,7 @@ Feature: Decisions
     Then the decisions service refuses this request
     And the decisions service names the foundation f1
 
-  @g31 @r31
+  @r31
   Scenario: The check fails a decision that rests on what is no universal condition
     Given a foundation f1
     And the foundation f1 refers to no universal condition
@@ -280,7 +280,7 @@ Feature: Decisions
     And the specification service names the design-decision d1
     And the specification service names the foundation f1
 
-  @g32 @r32
+  @r32
   Scenario: `work decision` keeps a foundation that is a universal condition
     Given a foundation f1
     And a universal condition u1
@@ -291,7 +291,7 @@ Feature: Decisions
     And the design-decision d2 verifies the universal condition u1
     And the decisions service keeps this decisions index
 
-  @g33 @r33
+  @r33
   Scenario: `work decision --item` commits the decision citing the item
     Given a design-decision d1
     And an item i1
