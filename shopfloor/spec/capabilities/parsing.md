@@ -232,3 +232,10 @@ While a prerequisite is not `delivered` and the prerequisite holds a term and an
 ### [r61] The items an item depends on are laid in the order of their dependencies when a requirement is previewed for it
 While an item is not `delivered` and the item holds a term and a dependency on the item exists and a prerequisite has the dependency and the prerequisite is not `delivered` and the prerequisite holds a requirement that uses the term and another item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item, the language service shall complete the request.
 
+### [r59] The logical form of a requirement that says only one K keeps the count of exactly 1 beside the only
+When the person parses a requirement that uses `only` and `one` with the logical form, the language service shall return a logical form that uses `only` and return a count in the logical form.
+
+```given
+the requirement `r1` holds "While an item holds an operation table of an operation, when the person exposes another operation table of the operation in the item, the drafting service shall keep only one operation table of the operation in the item."
+```
+

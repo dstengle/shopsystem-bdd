@@ -920,6 +920,24 @@ shall [x3: agent the person (constant), x5: thing `of-relation` (parameter), x6:
     complete(e3, subject: x6, object: x8)
 ```
 
+## r59
+From: i1807 r59.
+
+```reading
+When the person parses a requirement that uses `only` and `one` with the logical form, the language service shall return a logical form that uses `only` and return a count in the logical form.
+shall [x1: agent the person (constant), x3: thing `only` (constant), x4: thing `one` (parameter), x5: service the language service (constant)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    use(subject: x2, object: x4)
+    request(e1, language.parse, subject: x1, object: x2)
+    param(e1, logical form, on)
+  response [x6: logical form, x7: count]
+    use(subject: x6, object: x3)
+    return(e2, subject: x5, object: x6)
+    in(x7, x6)
+    return(e3, subject: x5, object: x7)
+```
+
 ## r60
 From: b1099 r60.
 

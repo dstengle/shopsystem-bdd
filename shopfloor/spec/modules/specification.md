@@ -107,6 +107,7 @@ object design-decision kind of file
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
+  relations: has → check result (many)
 
 object scenario kind of text
   relations: has → capability | tag | requirement tag | scenario title | replacement | counter-example | boundary | order counter-example | step (many); refers to → requirement id (many); satisfies → precondition (many); succeeds in → workspace (many); breaks in → workspace (many)
@@ -140,6 +141,7 @@ object test
   relations: has → test error (one, optional)
   relations: breaks at → step (one, optional)
   relations: passes later on → kept change (many)
+  relations: has → check result (many)
 
 object violation
   relations: has → violation detail (one)
@@ -177,6 +179,7 @@ object logical form kind of text
   relations: holds → fan-out (many)
   relations: holds → replied reason (many)
   relations: holds → response request (many)
+  relations: holds → count (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)
@@ -327,6 +330,7 @@ object repository
   relations: holds → index file | layout file (many)
   relations: has → context folder (one)
   relations: holds → kept change (many)
+  relations: has → head (one)
 
 object construct
   relations: has → catalogue entry (many)
@@ -1141,4 +1145,7 @@ object interface word kind of word
 
 object interface word list kind of file
   relations: holds → interface word (many)
+
+object check result kind of text
+  relations: for → head (one)
 ```
