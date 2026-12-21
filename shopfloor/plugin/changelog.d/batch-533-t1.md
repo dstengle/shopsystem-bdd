@@ -1,0 +1,1 @@
+- A requirement line that says "only one K" is read with its count: `shop spec parse --form` prints a `count exactly 1` box beside the `only` box, and `shop features generate` writes a Then of the one K beside the counter-example of the "only", so returning two breaks the line (i1807).

@@ -121,10 +121,15 @@ def denied(r, x, term, held):
     return out
 
 
-def only(r, box):
+def only(r, box, beside=()):
     """[(act, Then)] of "V only Ks that P": its counter-example, no act on a member; with no restriction the K
-    brought in with the Then on it, as before."""
+    brought in with the Then on it, as before, but of "V only one K" (i1807), whose count box is the item after it in
+    `beside`, the Then of the count, written once."""
     found = counter(r, box, 1, True)
+    after = beside[beside.index(box) + 1:][:1] if box in beside and not box.body else ()
+    for b in after:
+        if isinstance(b, Box) and b.op == "count" and b.refs[0].kind == box.refs[0].kind:
+            found = found or upper(r, b)
     if found:
         return found
     boxes.bring(r, box)
@@ -143,7 +148,7 @@ def upper(r, box):
     for c in boxes.copies(box, n + UPPER[bound] + 1):
         boxes.bring(r, c)
     det = ("DetOne",) if (bound, n) == ("exactly", 1) else ("DetCount", (BOUNDS[bound],), ("Many%d" % n,))
-    r.counted[box.refs[0]] = (det, spec_lf_number.cn(r, box)[1])
+    r.counted[box.refs[0]] = (det, spec_lf_number.cn(r, box, True)[1])
     return [(True, tree) for _, tree in r.acts(box.scope.body)][:1]
 
 

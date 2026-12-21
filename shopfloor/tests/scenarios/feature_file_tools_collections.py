@@ -22,6 +22,16 @@ LINES = {
          [r"And the worktree w1 does not hold the file f1\n", COUNTER % "file f1"], [r"`work` prints the file"]),
         ("When the person runs `work status`, `work` shall print only stages whose status is `done`.",
          [r"And the status of the stage s1 is `open`\n", COUNTER % "stage s1"], [r"`work` prints the stage"])],
+    "only-one": [     # i1807: the only's counter-example and the count's, the count asserted, no act on a member
+        ("When the person runs `work status` on a worktree, `work` shall print only one file in the worktree.",
+         [r"And the worktree w1 does not hold the file f1\n", COUNTER % "file f1", r"And the worktree w1 holds the file f2\n",
+          r"And the worktree w1 holds the file f3\n", r"`work` prints one file in the worktree w1\n"],
+         [r"a file f4", r"`work` prints the file"]),
+        ("When the person runs `work status`, `work` shall print only one stage whose status is `done`.",
+         [r"And the status of the stage s1 is `open`\n", COUNTER % "stage s1", r"And the status of the stage s3 is `done`\n",
+          r"`work` prints one stage whose status is `done`\n"], [r"a stage s4", r"`work` prints the stage"]),
+        ("When the person runs `work status`, `work` shall print only one file.",
+         [r"And a file f2\n", r"Then `work` prints one file\n"], [r"a file f3", r"prints? the file"])],
     "upper": [
         ("When the person runs `work status`, `work` shall print exactly three files.",
          [r"And a file f4\n", r"Then `work` prints exactly three files\n"], [r"a file f5", r"prints the file"]),
@@ -113,7 +123,7 @@ READS = {"denied": ("and-condition", "no-noun", "every"), "excluded": ("no-noun"
          "held": ("holds-relation", "rc-subject"), "owned": ("of-relation",), "owned-this": ("of-relation", "this"),
          "owned-while": ("of-relation", "while"), "satisfy": ("every",), "noholds": ("no-noun", "holds-relation"),
          "boundary": (), "two": ("two",), "upper": (), "only": ("only",), "every": ("every",),
-         "invariant": ("always-never", "every")}
+         "only-one": ("only", "one"), "invariant": ("always-never", "every")}
 # the rows of the context a world's line needs beside the catalogue context's (i1702)
 ROWS = {"invariant": "| file | of | session |  |\n"}
 
@@ -126,7 +136,7 @@ def unread(w, name):
 
 def kind(w, K):
     """The lines the Givens describe: a precondition that uses every or holds a count, a requirement that uses two,
-    every or only with a restriction, or no-noun (b299), or has an upper bound (of a count over a row of a response's
+    every or only with a restriction, only beside one (i1807), or no-noun (b299), or has an upper bound (of a count over a row of a response's
     object: b296), a precondition of every over a not (b310) or over a comparison of two things' values (b319), every
     under a precondition of no-noun (b732), of two no boxes that deny every other value (b743); None for none of
     these."""
@@ -135,6 +145,8 @@ def kind(w, K):
         return "denied" if ("use", "precondition", "`and-condition`") in facts else "excluded"     # b743
     if {("use", "requirement", "`always-never`"), ("use", "requirement", "`every`")} <= facts:     # i1702
         return "invariant"
+    if {("use", "requirement", "`only`"), ("use", "requirement", "`one`")} <= facts:     # i1807
+        return "only-one"
     if {("use", "precondition", "`every`"), ("use", "precondition", "`value-compare`")} <= facts:     # b319
         return "compared"
     if {("use", "precondition", "`every`"), ("use", "precondition", "`not-condition`")} <= facts:
