@@ -11,24 +11,33 @@ CERTAIN = {"violations": True, "incomplete": False}     # axe-core's lists of wh
 class AxeChecker:
     pack = "axe-core"
 
+    def ready(self):
+        self._axe()
+        with opened("about:blank"):     # it raises NoBrowser where there is none
+            pass
+
     def findings(self, address, rules):
-        try:
-            from axe_playwright_python.sync_playwright import Axe
-            from playwright.sync_api import Error
-        except ImportError as error:
-            raise NoChecker(self.pack, PACKAGE, str(error)) from error
+        axe = self._axe()
+        from playwright.sync_api import Error
         with opened(address) as (page, response):
             if response is not None and not response.ok:    # another page is served in place of the one asked for
                 raise NotReachable("it answers with the status %d" % response.status)
             if not rules:
                 return ()
             try:
-                found = Axe().run(page, options={"runOnly": {"type": "rule", "values": list(rules)},
-                                                 "resultTypes": list(CERTAIN)}).response
+                found = axe.run(page, options={"runOnly": {"type": "rule", "values": list(rules)},
+                                               "resultTypes": list(CERTAIN)}).response
             except Error as error:
                 raise NotRun(said(error)) from error
         return tuple(Finding(rule["id"], "%s: %s" % (rule["help"], _where(node["target"])), certain)
                      for kind, certain in CERTAIN.items() for rule in found[kind] for node in rule["nodes"])
+
+    def _axe(self):
+        try:
+            from axe_playwright_python.sync_playwright import Axe
+        except ImportError as error:
+            raise NoChecker(self.pack, PACKAGE, str(error)) from error
+        return Axe()
 
 
 def _where(target):

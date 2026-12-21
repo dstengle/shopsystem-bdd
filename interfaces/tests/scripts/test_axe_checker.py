@@ -50,6 +50,19 @@ def test_an_address_that_serves_no_such_page_is_not_reachable():
         AxeChecker().findings(address + "/other", RULES)
 
 
+def test_a_checker_that_is_there_is_ready():
+    AxeChecker().ready()
+
+
+def test_the_checker_is_not_ready_with_no_package_or_no_browser(tmp_path, monkeypatch):
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path))
+    with pytest.raises(NoBrowser):
+        AxeChecker().ready()
+    monkeypatch.setitem(sys.modules, "axe_playwright_python.sync_playwright", None)
+    with pytest.raises(NoChecker):
+        AxeChecker().ready()
+
+
 def test_with_no_package_there_is_no_checker(monkeypatch):
     monkeypatch.setitem(sys.modules, "axe_playwright_python.sync_playwright", None)
     with pytest.raises(NoChecker) as why:

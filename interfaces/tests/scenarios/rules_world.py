@@ -26,10 +26,13 @@ class FakeChecker:
         self.found = []
         self.asked = []
 
-    def findings(self, address, rules):
-        self.asked.append((address, rules))
+    def ready(self):
         if not self.exists:
             raise NoChecker(CHECKER, PACKAGE, "not found")
+
+    def findings(self, address, rules):
+        self.asked.append((address, rules))
+        self.ready()
         if not self.drawings.answers:
             raise NotReachable("connection refused")
         return tuple(self.found)

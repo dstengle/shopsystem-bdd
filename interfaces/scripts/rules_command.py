@@ -3,6 +3,7 @@ the channel gives for it. On stdout, the result and a line each: `- ` a fault, a
 or a waiver with no reason; and, no faults, `uncertain: ` a finding the checker is not sure of, `unused: ` a waiver that
 lets off nothing, `not run: ` a rule from a remark, which nothing checks yet. It gives the exit: 0 passed, 1 failed, 2
 refused, with why on stderr."""
+import contextlib
 import os
 import sys
 
@@ -19,7 +20,9 @@ class Refused(Exception):
 def check(root, name, checker):
     try:
         channel, registry = _kept(root, name)
-        found = _found(channel, _rules(registry, checker), checker)
+        with _checker_needed():
+            checker.ready()
+            found = _found(channel, _rules(registry, checker), checker)
     except Refused as error:
         print("channels check rules: %s" % error, file=sys.stderr)
         return 2
@@ -77,6 +80,8 @@ def _rules(registry, checker):
 
 def _found(channel, rules, checker):
     """Each (page name, Finding) of the rules on the pages of the channel; every address is known before one is asked."""
+    if not channel.pages:
+        raise Refused("the channel `%s` has no page" % channel.name)
     addresses = {page: _address(page, said) for page, said in channel.addresses.items()}
     return [(page, finding) for page, address in addresses.items() for finding in _on(address, rules, checker)]
 
@@ -91,15 +96,21 @@ def _address(page, said):
     return address
 
 
-def _on(address, rules, checker):
+@contextlib.contextmanager
+def _checker_needed():
     try:
-        return checker.findings(address, rules)
+        yield
     except NoChecker as error:
         raise Refused("there is no accessibility checker `%s`, which the package `%s` installs (requirements.txt says "
                       "how): %s" % (error.checker, error.package, error)) from error
     except NoBrowser as error:
         raise Refused("there is no accessibility checker, as there is no browser `%s` for it, which the package `%s` "
                       "installs (requirements.txt says how): %s" % (error.browser, error.package, error)) from error
+
+
+def _on(address, rules, checker):
+    try:
+        return checker.findings(address, rules)
     except NotReachable as error:
         raise Refused("the address `%s` does not answer: %s" % (address, error)) from error
     except NotRun as error:

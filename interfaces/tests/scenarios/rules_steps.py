@@ -36,6 +36,11 @@ def channel_has_page(world, c, p):
     assert 'name = "%s"' % world.named[p] in world.channel_text()
 
 
+@given(parsers.re(r"the channel c\d+ has no page"))
+def channel_has_no_page(world):
+    world.paged = False
+
+
 @given(parsers.re(r"the page (?P<p>p\d+) has the address (?P<a>a\d+)"))
 def page_has_address(world, p, a):
     assert 'address = "%s"' % world.named[a] in world.channel_text()

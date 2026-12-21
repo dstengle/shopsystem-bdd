@@ -66,6 +66,16 @@ def test_a_page_with_no_address_is_not_checked(rules, monkeypatch, line, why):
     assert rules.checker.asked == []
 
 
+@pytest.mark.parametrize("exists, why", [
+    (True, "the channel `web` has no page"),
+    (False, "there is no accessibility checker `auditor`"),
+])
+def test_a_channel_with_no_page_is_refused_and_for_no_checker_first(rules, exists, why):
+    rules.world.paged, rules.checker.exists = False, exists
+    done = rules.check()
+    assert (done.returncode, done.stdout) == (2, "") and why in done.stderr
+
+
 def test_the_check_of_one_page_still_needs_each_of_its_options(capsys):
     with pytest.raises(SystemExit) as stopped:
         channels.main(["check", "--channel", "web", "--kind", "filled"])

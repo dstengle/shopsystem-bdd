@@ -1,6 +1,7 @@
 """The port the channels service has the rules of an accessibility rule pack run behind: `findings(address, rules)` gives
 each Finding of the rules, named by their ids in the pack `pack`, on the page served at the address as a browser draws
-it; it raises NoChecker, NotRun, or, as the port drawings does, NoBrowser or NotReachable. Its adapter is axe_checker."""
+it; it raises NoChecker, NotRun, or, as the port drawings does, NoBrowser or NotReachable. `ready()` raises NoChecker or
+NoBrowser where there is no checker to run, whatever page there is. Its adapter is axe_checker."""
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -26,5 +27,7 @@ class Finding:
 
 class AccessibilityChecker(Protocol):
     pack: str
+
+    def ready(self) -> None: ...
 
     def findings(self, address: str, rules: tuple) -> tuple: ...
