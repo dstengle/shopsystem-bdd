@@ -8,7 +8,7 @@ module: channels
 specifies: service channels
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r9, r10, r11, r12, r13, r14]
 ---
 
 # Channels
@@ -40,4 +40,22 @@ While no browser exists, if the person checks a page, then the channels service 
 
 ### [r8] A page of a channel that does not exist is not checked
 If the person checks a page with a channel that does not exist, then the channels service shall refuse the request and name the channel.
+
+### [r9] A place whose surface has no filled state is a fault when its page is checked as filled
+While a page has a place and the surface of the place has no surface state whose kind is `filled`, if the person checks the page with the kind `filled`, then the channels service shall fail the check, name the kind and name the place.
+
+### [r10] A place whose surface says its filled state does not apply is a fault when its page is checked as filled
+While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `filled` is `not applicable`, if the person checks the page with the kind `filled`, then the channels service shall fail the check, name the kind and name the place.
+
+### [r11] A place whose surface has no empty state is a fault when its page is checked as empty
+While a page has a place and the surface of the place has no surface state whose kind is `empty`, if the person checks the page with the kind `empty`, then the channels service shall fail the check, name the kind and name the place.
+
+### [r12] A place whose surface says its empty state does not apply is a fault when its page is checked as empty
+While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `empty` is `not applicable`, if the person checks the page with the kind `empty`, then the channels service shall fail the check, name the kind and name the place.
+
+### [r13] A place whose surface has no refused state is a fault when its page is checked as refused
+While a page has a place and the surface of the place has no surface state whose kind is `refused`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.
+
+### [r14] A place whose surface says its refused state does not apply is a fault when its page is checked as refused
+While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `refused` is `not applicable`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.
 
