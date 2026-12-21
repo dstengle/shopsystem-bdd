@@ -81,6 +81,7 @@ service measurement
   operation conduct(trial)  outcomes: done → the measurement
   operation hand(trial, session)  outcomes: done
   operation review batches(batch)  outcomes: done → the operational review
+  operation list test failures()  outcomes: returned → every test failure
 
 object test run
   relations: has → duration (many)
@@ -133,4 +134,10 @@ object signal kind of text
 
 object run log kind of file
   relations: holds → node run (many)
+
+object test failure kind of text
+  attributes: batch operation: finish | submit; later pass: same commit | another commit | no commit
+  relations: has → test | error line | kept change (one)
+
+object error line kind of text
 ```

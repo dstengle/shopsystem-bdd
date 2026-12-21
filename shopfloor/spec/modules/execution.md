@@ -65,6 +65,7 @@ object batch kind of file
   relations: precedes → batch (many)
   relations: has → cost (one)
   relations: has → branch (one)
+  relations: has → test failure (many)
 
 object batch plan kind of file
 
@@ -175,6 +176,7 @@ object fix kind of kept change
 object feature generator kind of file
   relations: has → feature (many)
   attributes: responsiveness: responsive | unresponsive
+  relations: rewrites → feature (many)
 
 object corpus form kind of artifact
 

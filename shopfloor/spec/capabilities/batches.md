@@ -758,3 +758,23 @@ While a later item is in an epic and the later item follows no item in the epic 
 ### [r529] A ready item that depends on an item of its epic taken into a batch is taken after a ready item in no epic all the same
 While a later item is in no epic and the later item is `ready` and the later item meets the readiness bar and the later item has no dependency on an item whose status is not `delivered` and the later item does not exceed the review limit and the go-ahead of the later item is `granted` and an epic holds a prerequisite and the prerequisite is `ready` and the prerequisite meets the readiness bar and the prerequisite has no dependency on an item whose status is not `delivered` and the prerequisite does not exceed the review limit and the go-ahead of the prerequisite is `granted` and the epic holds an item that has a dependency on the prerequisite and the item follows the prerequisite and the item is `ready` and the item meets the readiness bar and the item does not exceed the review limit and the go-ahead of the item is `granted` and the later item follows the item, when the person opens a batch, the batches service shall keep a task of the item that follows a task of the later item.
 
+### [r530] A finished task's features its workspace's own generator rewrites are kept in a change of the batch
+While a task of a batch is `running` and the feature generator of the workspace of the task rewrites a feature, when a session finishes the task, the batches service shall keep a kept change of the batch that touches the feature.
+
+### [r531] A finished task whose workspace's generator rewrites no feature changes no feature
+While a task of a batch is `running` and the feature generator of the workspace of the task rewrites no feature, when a session finishes the task, the batches service shall change no feature that the workspace holds.
+
+### [r532] A submitted batch's features its merged generator rewrites are kept in one change of the batch
+While the feature generator of a workspace of a batch rewrites a feature, when the driver submits the batch, the batches service shall keep one kept change of the batch that touches the feature.
+
+### [r533] A submitted batch whose merged generator rewrites no feature changes no feature
+While the feature generator of a workspace of a batch rewrites no feature, when the driver submits the batch, the batches service shall change no feature that the workspace holds.
+
+### [r534] A finish refused for a failed test run keeps each failed test with the first line of its error, the batch, the finish and the commit it ran on
+While a test run of a task of a batch selects a test and the test breaks, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the batches service shall keep a test failure of the batch that has the test, set the batch operation of the test failure to `finish` and keep the error line of the test failure and the kept change of the test failure.
+graph: batches.run
+
+### [r535] A later finish that passes keeps the failed tests of its batch
+While a batch has a test failure, when the batches service completes the request to finish a task of the batch, the batches service shall keep the test failure.
+graph: batches.run
+

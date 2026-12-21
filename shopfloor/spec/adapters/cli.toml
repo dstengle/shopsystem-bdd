@@ -1105,6 +1105,8 @@ command = "work batch review"
 requirements = [
   "batches#r295: While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.",
   "batches#r385: While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.",
+  "batches#r532: While the feature generator of a workspace of a batch rewrites a feature, when the driver submits the batch, the batches service shall keep one kept change of the batch that touches the feature.",
+  "batches#r533: While the feature generator of a workspace of a batch rewrites no feature, when the driver submits the batch, the batches service shall change no feature that the workspace holds.",
   "review-guarantees#r1: When the batches service submits a batch, `pr-reviewer` shall review the proposed change of the batch.",
   "reviews#r2: While the status of an item in a batch is `needs-input` and a kept change cites the item, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the kept change.",
   "reviews#r5: While a batch is `building` and every task of the batch is `done`, when the person submits the batch, the batches service shall keep a proposed change of the batch and set the status of the batch to `in-review`.",
@@ -2701,6 +2703,8 @@ requirements = [
   "batches#r521: While a task of an item is `running` and an audit check breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the audit check and the `audit check breaking` reason.",
   "batches#r524: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement` reason.",
   "batches#r526: While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `requirement of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.",
+  "batches#r530: While a task of a batch is `running` and the feature generator of the workspace of the task rewrites a feature, when a session finishes the task, the batches service shall keep a kept change of the batch that touches the feature.",
+  "batches#r531: While a task of a batch is `running` and the feature generator of the workspace of the task rewrites no feature, when a session finishes the task, the batches service shall change no feature that the workspace holds.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }
@@ -3240,3 +3244,12 @@ requirements = [
 ]
 [operations."drafting.write piece".parameters]
 item = { positional = 1 }
+
+[operations."measurement.list test failures"]
+command = "measure list failures"
+requirements = [
+  "measurement#r27: While a batch has a test failure, when the person lists the failures, the measurement service shall return the batch, the test of the test failure, the error line of the test failure, the batch operation of the test failure and the kept change of the test failure.",
+  "measurement#r28: While a test failure has a test and the test failure has a kept change and the test passes later on the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.",
+  "measurement#r29: While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.",
+  "measurement#r30: While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.",
+]

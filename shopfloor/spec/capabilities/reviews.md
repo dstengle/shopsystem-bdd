@@ -102,3 +102,15 @@ While a batch is `building` and another batch is `awaiting-merge`, if the person
 ### [r39] A submit whose merged specification has a requirement with no scenario is refused, naming the requirement and v_s3
 While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds a capability and a requirement of the capability violates `v_s3`, if the person submits the batch, then the batches service shall refuse the request and name the requirement and `v_s3`.
 
+### [r40] A submit refused for a failed test run keeps each failed test with the first line of its error, the batch, the submit and the commit it ran on
+While a test run of a batch selects a test and the test breaks, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall keep a test failure of the batch that has the test, set the batch operation of the test failure to `submit` and keep the error line of the test failure and the kept change of the test failure.
+graph: batches.run
+
+### [r41] A submit done though a test of its test run failed, the test passing when run again alone, keeps the failed test the same way
+While a test run of a batch selects a test and the test breaks, when the batches service completes the request to submit the batch, the batches service shall keep a test failure of the batch that has the test, set the batch operation of the test failure to `submit` and keep the error line of the test failure and the kept change of the test failure.
+graph: batches.run
+
+### [r42] A later submit that passes keeps the failed tests of its batch
+While a batch has a test failure, when the batches service completes the request to submit the batch, the batches service shall keep the test failure.
+graph: batches.run
+

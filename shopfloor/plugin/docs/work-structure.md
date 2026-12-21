@@ -198,6 +198,7 @@ stateDiagram-v2
 | ambiguous text | The words of a requirement that two of its logical forms read two ways: two noun phrases, or the words of two frames of one verb. |
 | amendment | A kept change that work batch amend makes on the workspace of a task, applying an amended item's requirements again. |
 | analysis tool | A package `tools` probes and installs. |
+| another commit | The test passed later only on another kept change than the one it broke on. |
 | answer | The answer to a question on a work-item, a capability-proposal, a glossary-proposal or a request, written in it in its answerer's words. |
 | antecedent | What a definite noun phrase refers back to: an earlier noun phrase, a functional relation or a declared indexical. |
 | arrow | A line of a flowchart that draws one work relation, from its work object to the work object it links to, labelled with the relation's phrase. |
@@ -342,6 +343,7 @@ stateDiagram-v2
 | entry node | The graph node of a compiled graph for the operation whose graph declaration the graph is compiled from, which holds the outcomes of the operation as the graph's exits. |
 | epic | A bounded context's grouping of conceptually related work that the person states, broader than a slice, which may serve several jobs and hold items of several slices, gives no go-ahead (decision 0218), and is kept as a file under `.shop/epics/` with its title, its goal in the person's words, the quotes it rests on, the items in it and its status. |
 | error |  |
+| error line | The first line of the test error of a test. |
 | event | An element of the domain model that an operation raises, declared by a line that opens with `event`. |
 | examples row | One row of values of an Examples table of a scenario outline. |
 | excerpt | The line of a file a place names with a few lines on each side of it, as the branch of the batch holds the file. |
@@ -359,6 +361,7 @@ stateDiagram-v2
 | finding | What ruff, vulture or import-linter reports of the code, not a review finding, which a review raises of a batch's change. |
 | finding text | What a review finding says after its title, its item and its place. |
 | findings file | The file `findings.md` in a review folder where the reviewer's reply is saved, which `work batch reviewed` reads. |
+| finish | The test broke when a session finished a task. |
 | finish task |  |
 | first mention | The place in a message where the id of an item stands for the first time in that message. |
 | fix | A kept change on the branch of a task of a building batch, made after the batch's last submit that a scenario broke, which the next submit tests. |
@@ -490,6 +493,7 @@ stateDiagram-v2
 | negated indefinite | "does not" before a verb whose object has "a" or "an", as in "an item does not hold a commit". |
 | negation slot | The form slot of a line form that makes the act of its response a negated act, one its service shall not do. |
 | next request | A request of an operation that the batches service returns when the driver routes a node run, holding every thing the operation takes, which the driver runs as the next node run. |
+| no commit | The test has not passed since it broke. |
 | node | A thing of the design model that `spec` gives an id, such as a capability, a requirement or a design-decision. |
 | node binding | What runs one graph node of an operation's graph, kept in the graph adapter contract spec/adapters/graph.toml: the script command or the plugin agent the node runs, with the grants of the agent's headless claude -p. |
 | node run | One request of a graph node's operation in a run of a graph, with the thing it acts on, its outcome and its cost. |
@@ -653,6 +657,7 @@ stateDiagram-v2
 | run log | The file in which the graph runner, as it runs the graph of a batch, keeps each node run of the batch, with its operation, its cost and its agent's session. |
 | runner | The agent role of the agent that makes the requests about the batch for the driver, as advancing the batch and concluding a review. |
 | saga | A job's coordination that is a long-running process with two state-changing requests or more to other bounded contexts, each compensated by an operation when a later one fails. |
+| same commit | The test passed later on the kept change it broke on, so the failure is no fault. |
 | scenario | A Gherkin scenario in `features/<capability>.feature`, generated from one requirement group, passing when the one test that binds it passes. |
 | scenario conftest | The file `tests/scenarios/conftest.py` of a repository, which pytest loads before the scenarios of its features. |
 | scenario line | A line that starts `Scenario:`. |
@@ -719,6 +724,7 @@ stateDiagram-v2
 | subdomain | A part of the product's problem that the product declares with its id, its type and the jobs it serves, which bounded contexts address (decision 0128). |
 | subdomain type | How the product weighs a subdomain, as `core`. |
 | subject | The noun phrase before a verb in a clause, or the kind a frame names before its verb. |
+| submit | The test broke when the person submitted a batch. |
 | submit batch |  |
 | successor | The item another item is merged into, which takes its place in the backlog. |
 | summary | A session's own account of its work: what it was doing, what the person and it settled, its next step and what it asked the person. |
@@ -735,6 +741,7 @@ stateDiagram-v2
 | test argument | An argument of a run of the scenarios that the scenarios service hands on to the test runner unchanged, every one given after the context folder. |
 | test double | What stands in for an upstream context's port in a bounded context's build, drawn from the contract of the transaction the upstream accepted, until the upstream delivers it (decision 0219). |
 | test error | The error a test broke with, its message alone, without the traceback and the rest of what the test printed. |
+| test failure | A test that broke in a test run of a batch or of one of its tasks, kept with its error line, the batch operation that ran it and the kept change it ran on, whether or not a later test run passes. |
 | test invocation | What runs the tests of a task or of a batch, a program with its arguments: the setting `[batch] tests` of a settings file, or what the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. |
 | test module | A Python file under the directory `--tests` names (default `tests`), with its bindings. |
 | test output | The file in the scratch folder of a working tree that holds the whole of what the last run of the scenarios printed there, in place of the one the run before it kept. |

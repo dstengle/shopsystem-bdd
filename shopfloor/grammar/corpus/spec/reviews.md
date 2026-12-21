@@ -692,3 +692,67 @@ shall [x6: rule `v_s3` (parameter), x7: agent the person (constant), x8: service
     name(e3, subject: x8, object: x5)
     name(e4, subject: x8, object: x6)
 ```
+
+## r40
+From: b1196 r40.
+
+```reading
+While a test run of a batch selects a test and the test breaks, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall keep a test failure of the batch that has the test, set the batch operation of the test failure to `submit` and keep the error line of the test failure and the kept change of the test failure.
+shall [x4: service the batches service (constant)]
+  while [x1: test run, x2: batch, x3: test]
+    of(x1, x2)
+    select(subject: x1, object: x3)
+    break#2(subject: x3)
+  if [x5: request]
+    request(x5, batches.submit, object: x2)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "breaking scenario")
+  response [x6: test failure, x7: error line, x8: kept change]
+    of(x6, x2)
+    of(x3, x6)
+    keep(e2, subject: x4, object: x6)
+    initiates(e3, subject: x4, batch operation(x6) = `submit`)
+    of(x7, x6)
+    keep(e4, subject: x4, object: x7)
+    of(x8, x6)
+    keep(e5, subject: x4, object: x8)
+```
+
+## r41
+From: b1196 r41.
+
+```reading
+While a test run of a batch selects a test and the test breaks, when the batches service completes the request to submit the batch, the batches service shall keep a test failure of the batch that has the test, set the batch operation of the test failure to `submit` and keep the error line of the test failure and the kept change of the test failure.
+shall [x4: service the batches service (constant)]
+  while [x1: test run, x2: batch, x3: test]
+    of(x1, x2)
+    select(subject: x1, object: x3)
+    break#2(subject: x3)
+  when [x5: request]
+    request(x5, batches.submit, object: x2)
+    complete(e1, subject: x4, object: x5)
+  response [x6: test failure, x7: error line, x8: kept change]
+    of(x6, x2)
+    of(x3, x6)
+    keep(e2, subject: x4, object: x6)
+    initiates(e3, subject: x4, batch operation(x6) = `submit`)
+    of(x7, x6)
+    keep(e4, subject: x4, object: x7)
+    of(x8, x6)
+    keep(e5, subject: x4, object: x8)
+```
+
+## r42
+From: b1196 r42.
+
+```reading
+While a batch has a test failure, when the batches service completes the request to submit the batch, the batches service shall keep the test failure.
+shall [x3: service the batches service (constant)]
+  while [x1: batch, x2: test failure]
+    of(x2, x1)
+  when [x4: request]
+    request(x4, batches.submit, object: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    keep(e2, subject: x3, object: x2)
+```
