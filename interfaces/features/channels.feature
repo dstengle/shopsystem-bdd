@@ -409,3 +409,20 @@ Feature: Channels
     When the person checks the flows of the channel c1
     Then the channels service refuses this request
     And the channels service names the channel c1
+
+  @r33
+  Scenario: A page a flow reaches and from which no done page can be reached is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 does not finish from the page p1
+    And the flow f1 reaches the page p1
+    And a step s1
+    And the flow f1 has the step s1
+    And the step s1 leaves the page p1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the flow f1
+    And the channels service names the page p1

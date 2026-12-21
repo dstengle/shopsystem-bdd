@@ -48,3 +48,4 @@ module: channels
 - **reach** (verb, state) → relation flow.reaches. A page can be got to from the entry page of a flow by its steps, found by a graph search. Forms: reaches, reached. Frame: <flow> reaches <page>.
 - **leave** (verb, state) → relation step.leaves. A step goes from a page. Forms: leaves, left. Frame: <step> leaves <page>.
 - **enter** (verb, state) → relation step.enters. A step goes to a page. Forms: enters, entered. Frame: <step> enters <page>.
+- **finish** (verb, state) → relation flow.finishes from. A done page of a flow can be got to from a page by the steps of the flow, a done page itself among them, found by a graph search. Forms: finishes, finished. Frame: <flow> finishes from <page>.

@@ -87,6 +87,7 @@ object flow
   relations: begins at → page (one)
   relations: ends at → page (many)
   relations: reaches → page (many)
+  relations: finishes from → page (many)
 
 object task
   relations: has → task name (one)

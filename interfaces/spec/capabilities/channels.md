@@ -8,7 +8,7 @@ module: channels
 specifies: service channels
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r33]
 ---
 
 # Channels
@@ -112,4 +112,7 @@ If the person checks the flows of a channel that does not exist, then the channe
 
 ### [r32] The flows of a channel with no flow are not checked
 If the person checks the flows of a channel that has no flow, then the channels service shall refuse the request and name the channel.
+
+### [r33] A page a flow reaches and from which no done page can be reached is a fault
+While a channel exists and a flow of the channel reaches a page that the flow does not finish from and a step of the flow leaves the page, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.
 
