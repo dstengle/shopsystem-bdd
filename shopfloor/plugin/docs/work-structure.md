@@ -573,6 +573,7 @@ stateDiagram-v2
 | Purpose |  |
 | purpose | What a catalogue entry says its construct or rule is for, in a sentence or two. |
 | pytest configuration | The file `pytest.ini` of a context folder, which tells pytest where the tests of the bounded context are. |
+| pytest guide | The whole help text of pytest, of every option pytest takes, given only when the person asks for it after `--`. |
 | Python file | A tracked file with a `.py` extension or a `python` shebang, tests included. |
 | Python interpreter | The Python `tools` runs the analysis tools with: the one `--python` gives, else the first of `.venv/bin/python` and `venv/bin/python` under the current directory, `$VIRTUAL_ENV/bin/python`, and, in a git worktree, `.venv/bin/python` and `venv/bin/python` of the main checkout (`<main-checkout>/.venv/bin/python`) that exists, else the one that executes `scripts/tools`. |
 | qualifier | The words after the id a ledger entry supersedes, as `(in part)`. |
@@ -661,6 +662,7 @@ stateDiagram-v2
 | same commit | The test passed later on the kept change it broke on, so the failure is no fault. |
 | scenario | A Gherkin scenario in `features/<capability>.feature`, generated from one requirement group, passing when the one test that binds it passes. |
 | scenario conftest | The file `tests/scenarios/conftest.py` of a repository, which pytest loads before the scenarios of its features. |
+| scenario guide | The few lines the scenarios service gives of how the scenarios are run, in place of the guide of pytest. |
 | scenario line | A line that starts `Scenario:`. |
 | scenario outline | A Scenario Outline of a feature file, with its Examples tables. |
 | scenario title | The text after `Scenario:` that names a scenario. |

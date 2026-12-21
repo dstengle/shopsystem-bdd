@@ -422,7 +422,7 @@ service records
 service scenarios
   operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature
   operation audit(feature)  outcomes: passed | failed → each step with no handler | refused: bounded context with no step vocabulary
-  operation run(context folder, test argument)  outcomes: passed → the number of tests | failed → each test that breaks, the test output
+  operation run(context folder, test argument, guide (flag))  outcomes: passed → the number of tests | failed → each test that breaks, the test output | returned → the scenario guide
 
 object adapter contract kind of file
   relations: holds → operation (many)
@@ -1148,4 +1148,10 @@ object interface word list kind of file
 
 object check result kind of text
   relations: for → head (one)
+
+object scenario guide kind of text
+
+object scenario guide form kind of artifact
+
+object pytest guide kind of text
 ```
