@@ -319,8 +319,13 @@ Feature: Drafting
     And an operation table o4
     And the item i1 holds the operation o2
     And the operation o2 does not have the operation table o4
+    And an operation table o5
+    And the operation o2 has the operation table o5
+    And an operation table o6
+    And the operation o2 has the operation table o6
     When the person exposes the operation table o3 in the item i1
     Then the drafting service does not keep the operation table o4
+    And the drafting service keeps one operation table of the operation o2
 
   @r34
   Scenario: An operation withheld in an item is kept

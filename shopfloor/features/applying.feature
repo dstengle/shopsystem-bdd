@@ -665,17 +665,22 @@ Feature: Applying
     And a specification s1
     And a member line m5
     And the member line m5 does not have the model attribute m1
-    And a model value m6
-    And the model attribute m1 has the model value m6
-    And a model value m7
-    And the model attribute m1 has the model value m7
-    And a model value m8
-    And the model attribute m1 does not have the model value m8
+    And a member line m6
+    And the member line m6 has the model attribute m1
+    And a member line m7
+    And the member line m7 has the model attribute m1
+    And a model value m9
+    And the model attribute m1 has the model value m9
+    And a model value m10
+    And the model attribute m1 has the model value m10
+    And a model value m11
+    And the model attribute m1 does not have the model value m11
     When the batches service applies the item i1 to the specification s1
     Then the specification service does not keep the member line m5
-    And the specification service keeps the model value m6
-    And the specification service keeps the model value m7
-    And the specification service does not keep the model value m8
+    And the specification service keeps one member line that has the model attribute m1
+    And the specification service keeps the model value m9
+    And the specification service keeps the model value m10
+    And the specification service does not keep the model value m11
     And the model attribute m1 has the model value m4
     And the specification service keeps the model attribute m1
 
