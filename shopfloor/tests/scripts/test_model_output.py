@@ -11,7 +11,7 @@ from unittest import mock
 
 import shop_run
 from test_model import HAVE_CLINGO, SCRIPT, ModelTest, cap, feature
-from test_model_spec import DRAFTED, START, CodifiedTest, codified
+from test_model_spec import DRAFTED, START, WQ_FILE, CodifiedTest, codified
 
 
 @unittest.skipUnless(HAVE_CLINGO, "clingo is needed to solve")
@@ -103,7 +103,7 @@ class LanguageCommandsTest(CodifiedTest):
         self.assertTrue(r.stdout.startswith("2: When NoPre (k_agent_Event"), r.stdout)
 
     def test_parse_a_codified_file_parses_its_statements_only(self):
-        path = self.write("spec/capabilities/wq.md", codified("wq", self.start_group()))
+        path = self.write(WQ_FILE, codified("wq", self.start_group()))
         r = self.run_model("parse", "--file", str(path))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         lines = path.read_text().splitlines()
@@ -115,7 +115,7 @@ class LanguageCommandsTest(CodifiedTest):
             self.assertTrue(tree.startswith("When NoPre (k_agent_Event"), row)
 
     def test_parse_a_codified_file_names_the_line_of_a_refused_statement(self):
-        path = self.write("spec/capabilities/wq.md", codified("wq", self.start_group("### [r3] Drafted", DRAFTED)))
+        path = self.write(WQ_FILE, codified("wq", self.start_group("### [r3] Drafted", DRAFTED)))
         r = self.run_model("parse", "--file", str(path))
         self.assertEqual(r.returncode, 1)
         n = next(i for i, line in enumerate(path.read_text().splitlines(), 1) if line == DRAFTED)

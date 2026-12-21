@@ -17,13 +17,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 import shop_run
 import toolchain
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 SCRIPT = plugin_home.script("spec")
 GLOSSARY = ROOT / "tests" / "scripts" / "fixtures" / "glossary" / "spec" / "index.md"
 PATH = "example.org/fixture/glossary"
 CTX = f"bounded-context/{PATH}"
 WQ = f"capability/{PATH}/wq"
+WQ_FILE, WQ_FEATURE = layout.default().capability("wq"), layout.default().feature("wq")
 
 INDEX = re.sub(r"^(- \*\*(?:change|command|name|reason|refuse)\*\* .*)$", r"\1 Redefines: cli.",
                GLOSSARY.read_text().replace("language: codified-1\n", "language: codified-2\nimports: [cli]\n"),
@@ -115,7 +116,7 @@ class CodifiedTest(unittest.TestCase):
 
 class FactsTest(CodifiedTest):
     def test_a_group_and_its_requirements_are_read(self):
-        self.write("spec/capabilities/wq.md", codified("wq", [
+        self.write(WQ_FILE, codified("wq", [
             "### [g1] Start", "Restates: r3@0.29, other#r1@0.29.", f"- [r1] {START}", f"- [r2] {COMMIT}"]))
         f = self.facts()
         g, q1 = f"{WQ}#g1", f"{WQ}#r1"
@@ -186,19 +187,19 @@ class FactsTest(CodifiedTest):
         self.assertIn(f'category("term/{PATH}/pool-resource", "resource").', f)
 
     def test_a_requirement_of_a_codified_file_gives_no_mentions(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group()))
+        self.write(WQ_FILE, codified("wq", self.start_group()))
         self.assertFalse([x for x in self.facts() if x.startswith("mentions(")])
 
     def test_a_generated_scenario_is_generated_from_its_group(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group()))
-        self.write("features/wq.feature", generated("wq", ("r1", []), ("r2", [])))
+        self.write(WQ_FILE, codified("wq", self.start_group()))
+        self.write(WQ_FEATURE, generated("wq", ("r1", []), ("r2", [])))
         f = self.facts()
         self.assertIn(f'generates("{WQ}#r1", "features/wq.feature:r1 holds").', f)
         self.assertIn('node("features/wq.feature:r1 holds", "scenario").', f)
         self.assertFalse([x for x in f if x.startswith("has_sc(")])
 
     def test_a_retired_group_id(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group(), retired="[r9, g4]"))
+        self.write(WQ_FILE, codified("wq", self.start_group(), retired="[r9, g4]"))
         f = self.facts()
         self.assertIn(f'retired_group("{WQ}", 4).', f)
         self.assertIn(f'retired_id("{WQ}", 9).', f)
@@ -206,7 +207,7 @@ class FactsTest(CodifiedTest):
 
 class CheckTest(CodifiedTest):
     def test_a_statement_with_no_id_is_v15a_and_a_repeated_id_v15b(self):
-        path = self.write("spec/capabilities/wq.md", codified("wq", self.start_group(
+        path = self.write(WQ_FILE, codified("wq", self.start_group(
             "### Again", START, "", "### [r1] Once more", COMMIT)))
         found, _ = self.check()
         n = path.read_text().splitlines().index("### Again") + 1
@@ -214,14 +215,14 @@ class CheckTest(CodifiedTest):
         self.assertEqual(len(self.rows(found, "v15b")), 1, found)
 
     def test_an_unparsed_statement_is_read_for_avoided_words(self):
-        self.write("spec/capabilities/wq.md", codified("wq", ["### [r1] Start",
-                                                              "When the person runs `work start`, the user is told."]))
+        self.write(WQ_FILE, codified("wq", ["### [r1] Start",
+                                            "When the person runs `work start`, the user is told."]))
         found, _ = self.check()
         self.assertTrue(self.rows(found, "v_p1"), found)
         self.assertIn("user", [row[1] for row in self.rows(found, "v_t1")], found)
 
     def test_a_line_that_does_not_parse_is_v_p1(self):
-        self.write("spec/capabilities/wq.md", codified("wq", ["### [r1] Start", DRAFTED]))
+        self.write(WQ_FILE, codified("wq", ["### [r1] Start", DRAFTED]))
         found, r = self.check()
         rows = self.rows(found, "v_p1")
         self.assertEqual(len(rows), 1, found)
@@ -233,44 +234,44 @@ class CheckTest(CodifiedTest):
 
     def test_an_ambiguous_line_is_v_p2(self):
         self.write("spec/index.md", INDEX + OWN)
-        self.write("spec/capabilities/wq.md", codified("wq", ["### [r1] List", AMBIGUOUS]))
+        self.write(WQ_FILE, codified("wq", ["### [r1] List", AMBIGUOUS]))
         found, _ = self.check()
         self.assertEqual(self.rows(found, "v_p2"), [[f"{WQ}#r1"]], found)
 
     def test_a_given_line_that_is_not_example_data_is_v15m(self):
         given = ["```given", "an initiative i1 that is `proposed`", "the file `a.md` holds:", "  # a",
                  'the file `b.md` holds "x"', "```"]
-        self.write("spec/capabilities/wq.md", codified("wq", ["### [r1] Start", START, "", *given]))
+        self.write(WQ_FILE, codified("wq", ["### [r1] Start", START, "", *given]))
         self.assertEqual(self.rows(self.check()[0], "v15m"), [[f"{WQ}#r1", "an initiative i1 that is `proposed`"]])
 
     def test_a_requirement_with_a_scenario_is_no_v_s3(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group("### [r3] Abandon", ABANDON)))
-        self.write("features/wq.feature", generated("wq", ("r1", []), ("r2", [])))
+        self.write(WQ_FILE, codified("wq", self.start_group("### [r3] Abandon", ABANDON)))
+        self.write(WQ_FEATURE, generated("wq", ("r1", []), ("r2", [])))
         found, _ = self.check()
         self.assertEqual(self.rows(found, "v_s3"), [[f"{WQ}#r3"]], found)
         self.assertEqual(self.rows(found, "v_s1"), [])
         self.assertEqual(self.rows(found, "v_s2"), [])
 
     def test_a_retired_requirement_used_again_is_v15c(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group(), retired="[r1]"))
+        self.write(WQ_FILE, codified("wq", self.start_group(), retired="[r1]"))
         found, _ = self.check()
         self.assertIn([f"{WQ}#r1"], self.rows(found, "v15c"), found)
 
     def test_a_malformed_codified_file_is_a_file_problem(self):
-        self.write("spec/capabilities/wq.md", codified("wq", ["- [r1] " + START]))
+        self.write(WQ_FILE, codified("wq", ["- [r1] " + START]))
         found, _ = self.check()
         self.assertTrue([p for p in found["problems"] if p.startswith("spec/capabilities/wq.md:")
                          and "outside a group" in p], found)
 
     def test_a_scenario_naming_a_group_that_is_not_there_is_unresolved(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group()))
-        self.write("features/wq.feature", generated("wq", ("r1", []), ("g7", [])))
+        self.write(WQ_FILE, codified("wq", self.start_group()))
+        self.write(WQ_FEATURE, generated("wq", ("r1", []), ("g7", [])))
         found, _ = self.check()
         self.assertTrue([d for d in found["unresolved"] if f"{WQ}#g7" in d], found)
 
     def test_a_reference_to_a_0_29_id_resolves_through_restated_json(self):
-        self.write("spec/capabilities/wq.md", codified("wq", self.start_group()))
-        self.write("features/wq.feature", generated("wq", ("r1", []), ("r2", [])))
+        self.write(WQ_FILE, codified("wq", self.start_group()))
+        self.write(WQ_FEATURE, generated("wq", ("r1", []), ("r2", [])))
         self.write(".shop/work/i1/initiative.md", f"---\nid: initiative/{PATH}/i1\ntitle: t\nsummary: s\n"
                    "kind: capability-change\nstatus: done\nsource: [x]\n---\n")
         self.write(".shop/work/i1/wq.md", f"---\nid: capability-proposal/{PATH}/p1\nkind: capability-proposal\n"

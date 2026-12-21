@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+from plumbing import layout
 from vocab import handler
 
 
@@ -289,6 +290,7 @@ def given_group(step):
 def group(step):
     assert condition(step) == "unexampled", step.text
     text = H.cap("thing", ["- [r1] **When** asked, `thing` shall answer."])
-    H.write(step.repo, "spec/capabilities/thing.md", text.replace(
+    paths = layout.located(step.repo)
+    H.write(step.repo, paths.capability("thing"), text.replace(
         H.STATEMENT, "%s\n\n```given\na work-item w1\n```" % H.STATEMENT))
-    H.write(step.repo, "features/thing.feature", H.feature("thing", "@r1"))
+    H.write(step.repo, paths.feature("thing"), H.feature("thing", "@r1"))

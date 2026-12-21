@@ -3,6 +3,7 @@ ModelTest and the file builders are in test_model.py."""
 
 import unittest
 
+from plumbing import layout
 from test_model import (
     CONTEXT,
     HAVE_CLINGO,
@@ -13,6 +14,8 @@ from test_model import (
     feature,
     full,
 )
+
+THING_FEATURE = layout.default().feature("thing")
 
 
 @unittest.skipUnless(HAVE_CLINGO, "clingo is needed to solve")
@@ -30,7 +33,7 @@ class ReadingTest(ModelTest):
         self.write("spec/capabilities/thing.md", cap("thing", ["- [r1] `thing` shall answer."]).replace(
             "rests_on: []", "rests_on:\n- x").replace("group: service", "group: service   # a comment"))
         self.write("spec/decisions/0001-x.md", f'---\nid: {full("design-decision", "x")}\nkind: design-decision\nsummary: "X."\ndate: 2026-01-01\nstatus: accepted\n---\n\n## Decision\nWe do it.\n')
-        self.write("features/thing.feature", "@r1\nFeature: thing\n\n  Example: one\n    Given a\n")
+        self.write(THING_FEATURE, "@r1\nFeature: thing\n\n  Example: one\n    Given a\n")
         r = self.run_model("check")
         self.assertEqual(r.returncode, 0, r.stdout)
         facts = self.run_model("facts").stdout
@@ -64,7 +67,7 @@ class ReadingTest(ModelTest):
 
     def test_a_deprecated_scenario_is_no_acceptance_scenario(self):
         self.write("spec/capabilities/thing.md", cap("thing", ["- [r1] `thing` shall answer."], retired="[r2]"))
-        self.write("features/thing.feature", "\n".join([  # noqa: FLY002 -- lines kept as a list, one a row
+        self.write(THING_FEATURE, "\n".join([  # noqa: FLY002 -- lines kept as a list, one a row
             "Feature: thing", "",
             "  @r1", "  Scenario: one", "    Given a", "",
             "  @r1 @deprecated", "  Scenario: one as it was (deprecated)", "    Given a", "",
@@ -207,7 +210,7 @@ class DeprecatedAndLedgerTest(ModelTest):
 
     def test_r44(self):
         self.write("spec/capabilities/thing.md", cap("thing", ["- [r2] Two."]))
-        self.write("features/thing.feature", "Feature: thing\n\n  @r2 @deprecated\n  Scenario: two as it was\n    Given a\n")
+        self.write(THING_FEATURE, "Feature: thing\n\n  @r2 @deprecated\n  Scenario: two as it was\n    Given a\n")
         found, _ = self.check_json()
         self.assertEqual(self.violated(found, "v_s3"), [[THING + "#r2"]], found)
 

@@ -33,7 +33,6 @@ from backlog_section import (
     SECTION,
     UNIVERSAL,
     Block,
-    Group,
     capability_file,
     laid_group,
     read,

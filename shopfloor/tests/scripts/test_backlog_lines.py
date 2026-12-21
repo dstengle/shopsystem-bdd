@@ -7,7 +7,7 @@ import backlog_items
 import backlog_lines
 import pytest
 import spec_read
-from backlog_lines import Block, Group
+from backlog_section import Block, Group
 from backlog_testing import git, state, work, write_item
 
 from conftest import GENERATE_SPEC

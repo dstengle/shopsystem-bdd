@@ -4,7 +4,6 @@ request, asked by its asker, its provenance read off the asker (`own`, `product`
 its `## Requirements` under the capability (and group) its `work outcome accepted` named; the request is `accepted`,
 in the upstream's turn. The request and the item are one commit, and the acceptance is posted on its issue after it
 (b36)."""
-import re
 from pathlib import Path
 
 import backlog_lines

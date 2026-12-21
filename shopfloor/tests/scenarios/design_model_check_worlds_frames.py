@@ -12,6 +12,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 
 def _sibling(name, module):
     if module not in sys.modules:
@@ -87,7 +89,7 @@ def has_ambiguous_text(step):
     if not step.nps or not step.nps[0].startswith("the ambiguous text") or step.event != "has":
         return False
     said = step.context.get("says", {}).get(step.names[-1])
-    line = next(found.group(1) for path in sorted((step.repo / "spec" / "capabilities").glob("*.md"))
+    line = next(found.group(1) for path in sorted(layout.located(step.repo).capabilities.glob("*.md"))
                 if (found := re.search(r"(?m)^### \[r1\] .*\n(\S.*)$", path.read_text())))
     assert said and said.lower() in line.lower(), (said, line)
     assert said in step.context["result"].stdout, (said, step.context["result"].stdout)
