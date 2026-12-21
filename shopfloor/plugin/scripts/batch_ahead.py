@@ -64,7 +64,7 @@ def prepare(root, named, processes):
     for name, lines in named:
         items.append(backlog_items.find(root, name))
         items[-1].sections[SECTION] = lines
-    readiness_bar.well_formed(root, items[-1], items[:-1], len(items) > 1, processes)
+    readiness_bar.well_formed(root, items[-1], items[:-1] or None, len(items) > 1, processes)
 
 
 if __name__ == "__main__":
