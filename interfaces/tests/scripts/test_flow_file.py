@@ -1,7 +1,9 @@
 """flow_file and flows_command: a flow that is not of the form is not checked, and says what is wrong; and how the search
-goes round a loop and takes what a surface offers."""
+goes round a loop, names a page the flow cannot be finished from and takes what a surface offers."""
+import flows_command
 import pytest
 from channels_world import CHANNEL, PAGE, SURFACE, World
+from flow_file import Flow, Step
 from flows_world import ABSENT, DONE, FLOW, OTHER, STEP, Flows, run_flows
 
 
@@ -43,6 +45,22 @@ def test_a_loop_is_searched_once(flows):
     flows.add(PAGE, OTHER)
     flows.add(OTHER, PAGE)
     assert flows.check().returncode == 0
+
+
+UNFINISHED = "the page `%s` of the flow `tidy-up` cannot be finished from: no done page can be reached from it"
+DEAD_END = "the page `%s` of the flow `tidy-up` is a dead end: no step leaves it, and it is no done page"
+
+
+@pytest.mark.parametrize("ways, found", [
+    ([("a", "d"), ("a", "b"), ("b", "c"), ("c", "b")], [UNFINISHED % "b", UNFINISHED % "c"]),
+    ([("a", "d"), ("a", "b"), ("b", "b")], [UNFINISHED % "b"]),
+    ([("a", "d"), ("a", "b"), ("b", "c")], [UNFINISHED % "b", DEAD_END % "c"]),
+    ([("a", "d"), ("d", "b"), ("b", "a")], []),
+])
+def test_each_page_reached_that_gets_to_no_done_page_is_named_once(ways, found):
+    steps = tuple(Step("%s-%s" % way, *way, "notes.remove") for way in ways)
+    flow = Flow(FLOW, "Remove a note", "The note is no longer kept.", "a", ("d",), steps)
+    assert flows_command.faults(flow, "abcd", dict.fromkeys("abcd", {"notes.remove"})) == found
 
 
 def test_a_page_reached_from_a_page_not_reached_is_not_reached(flows):
