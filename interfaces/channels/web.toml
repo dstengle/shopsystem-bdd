@@ -1,0 +1,58 @@
+purpose = "The shop's pages in a web browser, served by `shop work open`."
+
+[[pages]]
+name = "work"
+
+# The whole of the page beside its menu and its search box.
+[[pages.places]]
+name = "work"
+surface = "work-page"
+role = "main"
+
+[[pages.places.elements]]
+element = "batch"
+role = "link"
+pattern = 'batch-\d+'
+
+# A batch's heading: its name, its title where it has one, and its status.
+[[pages.places.elements]]
+element = "batch.status"
+role = "heading"
+pattern = 'batch-\d+ (.* )?(building|in-review|awaiting-merge)'
+
+[[pages.places.elements]]
+element = "epic"
+role = "link"
+pattern = 'epic-\d+'
+
+[[pages.places.elements]]
+element = "item"
+role = "link"
+pattern = 'i\d+'
+
+[[pages.places.elements]]
+element = "item.status"
+role = "cell"
+pattern = 'idea|refined|shaped|ready|in-batch|needs-input|delivered|refused|withdrawn'
+
+# The title of an epic, beside its name.
+[[pages.places.elements]]
+element = "title"
+role = "heading"
+pattern = 'epic-\d+ .+'
+
+[[pages.places.elements]]
+element = "link"
+role = "link"
+pattern = '(batch|epic)-\d+|i\d+'
+
+[[pages.places.elements]]
+element = "pages.open"
+role = "link"
+pattern = '(batch|epic)-\d+|i\d+'
+
+# What the page says when it shows no batch.
+[[pages.places.elements]]
+element = "page"
+role = "text"
+label = "There is no batch being built."
