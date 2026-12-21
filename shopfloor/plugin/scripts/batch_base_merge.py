@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import batch_brief_change
 import batch_findings
 import batch_plan
 import batch_timings
@@ -86,8 +87,8 @@ def section(root, tree, batch, head, where):
     lines = []
     for sha, subject in found:
         path = folder / ("%s.merge.patch" % sha[:12])
-        path.write_text(git(tree, "show", "--remerge-diff", "--format=commit %H%n%n%B", sha, "--", ".",
-                            ":(exclude).shop").stdout, encoding="utf-8")
+        path.write_text(git(tree, "show", "-s", "--format=commit %H%n%n%B", sha).stdout + "\n"
+                        + batch_brief_change.text(tree, "show", "--remerge-diff", "--format=", sha), encoding="utf-8")
         lines.append("- %s %s; resolution: %s" % (sha[:12], batch_findings.quoted(subject), path))
     return ("Review only these merges of %s into %s, made after the last clean review: `change.diff` is what they "
             "brought from the base, each resolution patch how it settled a conflict. Nothing else of the batch "
