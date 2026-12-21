@@ -1,13 +1,15 @@
 """`work go-ahead <item>` and `work withdraw go-ahead <item>` (backlog.give go-ahead and backlog.withdraw go-ahead,
 i1632; items r150, r151; decision 0213): the person's own go-ahead for an item to be built, its file then saying
 `go_ahead: granted`, or `go_ahead: withheld` once it is withdrawn, one commit of that file. `work batch start` builds a
-ready item with its go-ahead, or one that serves a transaction its bounded context has accepted (batch_go_ahead).
+ready item with its go-ahead, or one that serves a transaction its bounded context has accepted (batch_go_ahead). A
+go-ahead given starts the warming of what the next pick checks, detached, as a merge does (batch_warm, i1814).
 
 `work withdraw` takes the item it withdraws as its first word (`work withdraw <item> --reason <text>`, backlog_cli's);
 `go-ahead` there is the subcommand that withdraws an item's go-ahead (`_WithdrawParser`), as `work answer` takes
 `report` (backlog_review)."""
 import argparse
 import sys
+from pathlib import Path
 
 from backlog_items import commit, find, label
 
@@ -20,6 +22,9 @@ def set_go_ahead(root, name, go_ahead):
     item.go_ahead = go_ahead
     verb = "work go-ahead" if go_ahead == "granted" else "work withdraw go-ahead"
     commit(root, item, "%s: %s %s" % (verb, label(item), go_ahead))
+    if go_ahead == "granted":
+        import batch_warm
+        batch_warm.start(Path(root).resolve())      # never waited on
     return item
 
 

@@ -6,7 +6,8 @@ start that fails or a warming that fails nothing more than a batch opened cold, 
 bar's before state of a copy of the base (readiness_before, as readiness_bar's `well_formed` copies `spec/` and the
 construct catalogue for the first item it checks), whose computing compiles grammar 4 and parses every line of the
 base into spec_parse_cache side by side (spec_prefetch); a state already kept is read, not computed again. Then the
-states the next pick checks, each ready item's lines laid, are prepared (batch_ahead, i1797).
+states the next pick checks, each ready item's lines laid, are checked and their results kept (batch_ahead, i1797,
+i1814). An item given its go-ahead, or readied with it, starts the same warming (backlog_go_ahead, backlog_moves).
 
 `work batch start` starts the warming of each task's worktree likewise (`start(tree, task=True)`, i1732): its laid
 state, as the task's first `work batch done` reads it, warmed while the implementer works (`warm_task`: every live line
@@ -36,9 +37,8 @@ def copied(root):
         shutil.rmtree(copy, ignore_errors=True)
 
 
-def warm(root):
-    """The base at `root` warmed: its before state kept (grammar 4 compiled, its lines parsed on the way)."""
-    import batch_ahead
+def before(root):
+    """The before state of the base at `root` kept: grammar 4 compiled, its lines parsed on the way."""
     import readiness_bar
     import readiness_before
     import spec_held
@@ -53,7 +53,14 @@ def warm(root):
             spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))
             return spec_lexicon_problems.counted(spec_lexicon.read(copy), outer), readiness_bar._violations(copy)[0]
         readiness_before.before(copy, unlaid)
-    batch_ahead.prepared(root)       # and the states the next pick checks, so its opening waits on none (i1797)
+
+
+def warm(root):
+    """The base at `root` warmed: its before state kept, and the states the next pick checks checked, so that its
+    opening waits on none (i1797)."""
+    import batch_ahead
+    before(root)
+    batch_ahead.prepared(root)
 
 
 def warm_task(tree):

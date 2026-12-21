@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 
 import spec_gf
 import spec_grammar4
@@ -100,6 +101,29 @@ def prefetch(root, lines, processes=None):
     lines' parse (b876)."""
     with phases.phase(phases.PARSE):
         _prefetch(root, lines, processes)
+
+
+def beside(root, lines, processes):
+    """`prefetch` of a state whose grammars are to be compiled anyway (i1797): grammar 4 compiled while the lines'
+    footprints are found, its step grammar while the misses are parsed. A compile that fails is left to the readers
+    after it, which say so."""
+    import spec_rgl_steps
+
+    def quiet(work, *args):
+        with contextlib.suppress(OSError, ImportError, spec_gf.GrammarError):
+            work(*args)
+    try:
+        _, srcs, name = spec_grammar4._context(root)
+    except (ImportError, spec_gf.GrammarError):         # no grammar: the readers after it say so
+        return
+    compiling = threading.Thread(target=quiet, args=(spec_gf.compiled, srcs, name, spec_grammar4.GRAMMAR))
+    steps = threading.Thread(target=quiet, args=(spec_rgl_steps.load, root))
+    compiling.start()
+    quiet(slotted, root, lines, processes)
+    compiling.join()
+    steps.start()
+    prefetch(root, lines, processes)
+    steps.join()
 
 
 def _prefetch(root, lines, processes):
