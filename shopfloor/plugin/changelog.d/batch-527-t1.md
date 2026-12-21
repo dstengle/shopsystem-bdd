@@ -1,1 +1,0 @@
-- `shop work batch start` opens a batch whose items add to the vocabulary faster: a line keeps its parse when a relation is added before those it reads, the lines of an applied item are parsed side by side, and the grammar states the pick checks are prepared side by side, ahead of the opening once a batch is merged (i1797).
