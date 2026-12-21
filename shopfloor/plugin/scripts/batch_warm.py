@@ -8,6 +8,8 @@ construct catalogue for the first item it checks), whose computing compiles gram
 base into spec_parse_cache side by side (spec_prefetch); a state already kept is read, not computed again. Then the
 states the next pick checks, each ready item's lines laid, are checked and their results kept (batch_ahead, i1797,
 i1814). An item given its go-ahead, or readied with it, starts the same warming (backlog_go_ahead, backlog_moves).
+A warming that stops, one given a folder that is no context of a shop among them, says why in a line of
+`${XDG_CACHE_HOME:-~/.cache}/shopsystem-bdd/warming.log` (`run`, i1827).
 
 `work batch start` starts the warming of each task's worktree likewise (`start(tree, task=True)`, i1732): its laid
 state, as the task's first `work batch done` reads it, warmed while the implementer works (`warm_task`: every live line
@@ -19,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from plumbing import layout, plugin_home
@@ -81,8 +84,10 @@ def start(root, task=False):
     could not be started or is switched off."""
     if os.environ.get("SHOPSYSTEM_NO_WARM"):
         return None
-    argv = [sys.executable, str(plugin_home.script("batch_warm.py")), str(root)] + (["--task"] if task else [])
     try:
+        # the warming runs in another folder, where a relative path would name another one (i1827)
+        argv = [sys.executable, str(plugin_home.script("batch_warm.py")), str(Path(root).resolve())]
+        argv += ["--task"] if task else []
         return subprocess.Popen(argv, cwd=tempfile.gettempdir(),
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 start_new_session=True)
@@ -90,8 +95,26 @@ def start(root, task=False):
         return None
 
 
-if __name__ == "__main__":
+def _stopped(root, why):
+    """One line added to `warming.log` in the shop's cache: when the warming of `root` stopped, and why."""
+    import spec_gf
+    log = spec_gf.cache().parent / "warming.log"
+    with contextlib.suppress(OSError):
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as handle:
+            handle.write("%s %s: %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S%z"), root, " ".join(why.split())))
+
+
+def run(root, task=False):
+    """The warming `start` starts, in its own process: one that stops leaves the next batch to open cold, nothing more,
+    and says why in the shop's cache (i1827)."""
+    if not layout.holds_context(root):
+        return _stopped(root, "it is no context of a shop")
     try:
-        (warm_task if sys.argv[2:] == ["--task"] else warm)(sys.argv[1])
-    except Exception:       # noqa: BLE001, S110  a warming that fails leaves the next batch to open cold, nothing more
-        pass
+        (warm_task if task else warm)(root)
+    except Exception as why:       # noqa: BLE001  whatever stops it is said, never raised
+        _stopped(root, "%s: %s" % (type(why).__name__, why))
+
+
+if __name__ == "__main__":
+    run(sys.argv[1], task=sys.argv[2:] == ["--task"])
