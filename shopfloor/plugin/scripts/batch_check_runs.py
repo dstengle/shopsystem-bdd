@@ -3,6 +3,7 @@ review` starts them as its tests start (`beside`) and keeps their results, once 
 batch's next review folder under the head they ran at, so `work batch brief` reads them (`kept`) in place of running
 them again at that head. A submit refused keeps none of them (`thrown_away`). `section` writes the brief's `## Runs`."""
 import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
@@ -20,12 +21,24 @@ def _path(root, batch):
 
 @contextmanager
 def beside(root, tree, batch, runs):
-    """The checks run by `runs(root, tree, batch)`, batch_brief's, while the block, the whole test run in `tree`, does;
-    their results at the head kept once both end. A block that raises waits for them, so none runs in a workspace being
-    put back, and keeps nothing. Checks that cannot be run refuse no submit: the brief runs them, and says why."""
+    """The checks run by `runs(root, tree, batch, after=...)`, batch_brief's, while the block, the whole test run in
+    `tree`, does; their results at the head kept once both end. A block that raises waits for them, so none runs in a
+    workspace being put back, and keeps nothing. Checks that cannot be run refuse no submit: the brief runs them, and
+    says why. `after` waits for the block's end, for a check that takes the verdicts of its tests (b1198), and raises
+    when the block did, so that check is not run for nothing."""
+    ended, held = threading.Event(), []
+
+    def after():
+        ended.wait()
+        if not held:
+            raise Refused("the tests run beside the checks did not hold")
     with ThreadPoolExecutor(max_workers=1) as pool:
-        later = pool.submit(runs, root, tree, batch)
-        yield
+        later = pool.submit(runs, root, tree, batch, after=after)
+        try:
+            yield
+            held.append(True)
+        finally:
+            ended.set()
     try:
         here = later.result()[1]
     except (Refused, OSError, ValueError):

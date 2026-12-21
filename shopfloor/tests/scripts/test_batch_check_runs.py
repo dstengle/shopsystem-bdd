@@ -68,7 +68,7 @@ def test_a_submit_not_done_leaves_the_review_folders_as_they_were(folders, tmp_p
 
 
 def test_checks_that_cannot_be_run_refuse_no_submit(folders, tmp_path):
-    def runs(root, tree, batch):
+    def runs(root, tree, batch, after=None):
         raise batch_check_runs.Refused("[review] checks is not a list of strings")
     with batch_check_runs.beside(tmp_path, tmp_path, Batch, runs):
         pass
