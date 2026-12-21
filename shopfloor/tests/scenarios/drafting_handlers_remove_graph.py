@@ -1,8 +1,8 @@
-"""drafting's graph line taken out of an item (r141, r142, r143, i1430): in readiness_world's codified spec, the item
-holds a block of work-queue with its own group g4 of one line (`work-queue#r5`), a second group g5 of another, and
-the graph line `graph: [r5 queue.start]` joining r5 to `queue.start`. Of r141, `work line <item> --remove
-work-queue#r5` takes the line out, its group and the group's graph line with it; of r142, `work line <item>
---remove-graph work-queue#r5` takes the graph line out alone, the group kept; of r143, the item holds no graph line,
+"""drafting's graph line taken out of an item (r171, r142, r143, i1430, i1779): in readiness_world's codified spec, the
+item holds a block of work-queue with its own requirement r5, a second one r6, and the graph line `graph: [r5
+queue.start]` joining r5 to `queue.start`. Of r171, `work line <item> --remove work-queue#r5` takes the requirement
+out, its graph line with it; of r142, `work line <item> --remove-graph work-queue#r5` takes the graph line out alone,
+the requirement kept; of r143, the item holds no graph line,
 the same command refused: the Thens of the refusal (an error exit, no usage error, the item as it was, nothing
 committed) and the graph line it names. Each a `local` handler that takes a step of those scenarios (`mine`) and
 returns False on any other."""
@@ -26,8 +26,8 @@ def _tags(step):
 
 
 def mine(step):
-    """True when the step is of drafting's scenario of r141, r142 or r143."""
-    return bool({"r141", "r142", "r143"} & _tags(step))
+    """True when the step is of drafting's scenario of r171, r142 or r143."""
+    return bool({"r171", "r142", "r143"} & _tags(step))
 
 
 def _block(held):
@@ -40,7 +40,7 @@ def _block(held):
 @local("GivenDoesNot")
 @local("GivenDoes")
 def given_named(step):
-    """a requirement, a requirement group, an item, a graph line, that the item holds them or not: what the When
+    """a requirement, an item, a graph line for the requirement, that the item holds them or not: what the When
     writes."""
     return None if mine(step) else False
 
@@ -48,7 +48,7 @@ def given_named(step):
 @local("WhenRuns")
 @local("WhenRequests")
 def remove(step):
-    """`work line <item> --remove work-queue#r5` (r141) or `--remove-graph work-queue#r5` (r142, r143), on the item
+    """`work line <item> --remove work-queue#r5` (r171) or `--remove-graph work-queue#r5` (r142, r143), on the item
     written with the graph line but of r143."""
     if not mine(step):
         return False
@@ -57,7 +57,7 @@ def remove(step):
     held = "r143" not in _tags(step)
     step.context["before"] = B.write_item(step, item, status="shaped",
                                           sections={"Requirements": _block(held)}).read_text()
-    option = ("--remove", LINE) if "r141" in _tags(step) else ("--remove-graph", GRAPH_LINE)
+    option = ("--remove", LINE) if "r171" in _tags(step) else ("--remove-graph", GRAPH_LINE)
     B.run_work(step, "line", B.ident(item), *option, **R.NO_INPUT)
     return None
 
@@ -74,7 +74,7 @@ def _committed(step):
 @local("ThenDoesNot")
 def not_kept(step):
     """the item i1 does not hold the graph line g1, the drafting service does not keep it: the item as committed has
-    no graph line and its requirement r6 still; of r141 not the requirement r5, of r142 it kept."""
+    no graph line and its requirement r6 still; of r171 not the requirement r5, of r142 it kept."""
     if not mine(step) or "graph line" not in step.text or "r143" in _tags(step):
         return False
     text = _committed(step)

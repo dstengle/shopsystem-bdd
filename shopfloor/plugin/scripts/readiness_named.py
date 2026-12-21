@@ -1,4 +1,4 @@
-"""The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r377; items r176,
+"""The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r525; items r176,
 i1709, i1713; v_graph_unbound left out by readiness_bar, the batch's): each violation of a `model.lp` rule in its copy with its lines laid in, not in the copy's before the lay,
 named by what of the item it names (a requirement, a model line's element, an operation or an outcome of
 the bound check, a transition of its own line, a `graph:` pair it writes), and one it names nothing of by the rule
@@ -30,7 +30,7 @@ def reasons(blocks, new, labels, facts):
                 out += _modelled(blocks, name, labels.get(name, ""), args)
         out += readiness_bound.reasons(found, ops, labels)
         out += readiness_bound.transitions(found, facts, mine, labels)     # v_m9 of its own line (b731)
-        out += backlog_graph.undeclared(blocks, found, labels, mine)      # a live group's pair (r377)
+        out += backlog_graph.undeclared(blocks, found, labels, mine)      # a live requirement's pair (r525)
         return out
     unnamed = ["the specification with its lines laid in: %s %s: %s" % (name, labels.get(name, ""), ", ".join(args))
                for name, args in sorted(new) if not named({(name, args)})]     # r176

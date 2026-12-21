@@ -1,4 +1,4 @@
-"""A requirement with its own title, in no group, on an item (drafting r155-r164, i1760): in the item's block of a
+"""A requirement with its own title on an item (drafting r159-r163, r172-r175, i1760): in the item's block of a
 capability, as spec_read_ungrouped reads it in a capability file, one heading level down,
 
     #### [r<n>] <title>
@@ -21,7 +21,7 @@ def takes_line(blocks, line):
 
 
 def _retired(root, ident):
-    """The live requirement `<capability>#r<n>` that no group has, as spec_read reads it, or None."""
+    """The live requirement `<capability>#r<n>` as spec_read reads it, or None."""
     from backlog_section import capability_file
     capability, rid = ident.split("#")
     return next((g for g in spec_read.capability(capability_file(root, capability)).groups if g.id == rid), None)

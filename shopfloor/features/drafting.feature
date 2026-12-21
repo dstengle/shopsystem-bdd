@@ -817,30 +817,6 @@ Feature: Drafting
     Then the drafting service keeps the item i2
     And the item i2 does not hold the requirement r3
 
-  @r92
-  Scenario: Dedicating a requirement group to a job the product does not hold is refused
-    Given this product exists
-    And a job j1
-    And this product does not hold the job j1
-    And a requirement group r1
-    And an item i1
-    When the person dedicates the requirement group r1 to the job j1 with the item i1
-    Then the drafting service refuses this request
-    And the drafting service names the job j1
-
-  @r93
-  Scenario: A requirement drafted for a job is named with the job
-    Given a requirement group r1
-    And a job j1
-    And an item i1
-    And a requirement r2
-    When the person dedicates the requirement group r1 to the job j1 with the item i1 and the requirement r2
-    Then the item i1 holds the requirement r2
-    And the drafting service keeps the requirement r2
-    And the drafting service names the requirement r2
-    And the drafting service names the requirement group r1
-    And the drafting service names the job j1
-
   @r94
   Scenario: A term that violates v_t6 is kept and the rule named
     Given a term t1
@@ -861,31 +837,6 @@ Feature: Drafting
     When the person rewords the term t1 in the item i1 with the capability c1
     Then the drafting service keeps the term t2
     And the item i1 holds the term t2
-
-  @r96
-  Scenario: A requirement group dedicated to a job of a product not of the product form is kept and the product named
-    Given this product does not conform to the product form
-    And a requirement group r1
-    And a job j1
-    And an item i1
-    When the person dedicates the requirement group r1 to the job j1 with the item i1
-    Then the requirement group r1 serves the job j1
-    And the item i1 holds the requirement group r1
-    And the drafting service keeps the item i1
-    And the drafting service names this product
-
-  @r97
-  Scenario: A requirement group dedicated to a job the product holds, given by the job's id, is kept
-    Given a job j1
-    And this product holds the job j1
-    And an id i1
-    And the job j1 has the id i1
-    And a requirement group r1
-    And an item i2
-    When the person dedicates the requirement group r1 to the job j1 with the item i2
-    Then the requirement group r1 serves the job j1
-    And the item i2 holds the requirement group r1
-    And the drafting service keeps the item i2
 
   @r98
   Scenario: A requirement drafted into an item is returned with its id
@@ -1410,16 +1361,6 @@ Feature: Drafting
     Then the item i1 holds the term t1
     And the drafting service keeps the term t1
 
-  @r138
-  Scenario: A requirement group joined to an operation's graph on an item is kept with its graph line
-    Given a requirement group r1
-    And an operation o1
-    And an item i1
-    When the person joins the requirement group r1 to the operation o1 with the item i1
-    Then the requirement group r1 joins the operation o1
-    And the item i1 holds the requirement group r1
-    And the drafting service keeps the item i1
-
   @r139
   Scenario: A chore assigned to a ready item that holds a chore is kept in place of it
     Given an item i1
@@ -1430,31 +1371,6 @@ Feature: Drafting
     When the person assigns the chore c2 to the item i1
     Then the item i1 holds the chore c2
     And the drafting service keeps the chore c2
-
-  @r140
-  Scenario: A requirement group in no capability and not in the item is refused when joined to an operation's graph, naming the group
-    Given a requirement group r1
-    And no capability has the requirement group r1
-    And an item i1
-    And the item i1 does not hold the requirement group r1
-    And an operation o1
-    When the person joins the requirement group r1 to the operation o1 with the item i1
-    Then the drafting service refuses this request
-    And the drafting service names the requirement group r1
-
-  @r141
-  Scenario: Removing the last requirement of a group takes the group's graph line out of the item
-    Given a requirement r1
-    And a requirement group r2
-    And the requirement group r2 has the requirement r1
-    And an item i1
-    And the item i1 holds the requirement r1
-    And a graph line g1
-    And the graph line g1 is for the requirement group r2
-    And the item i1 holds the graph line g1
-    When the person removes the requirement r1
-    Then the item i1 does not hold the graph line g1
-    And the drafting service does not keep the graph line g1
 
   @r142
   Scenario: A graph line removed from an item is no longer kept
@@ -1605,50 +1521,6 @@ Feature: Drafting
     And the drafting service names the element e2
     And the drafting service does not name the element e3
 
-  @r155
-  Scenario: A line drafted into a capability whose requirements no group has is kept as a requirement with its own title, in no group
-    Given a requirement r1
-    And a capability c1
-    And the capability c1 has the requirement r1
-    And no requirement group has a requirement of the capability c1
-    And a requirement r2
-    And the capability c1 has the requirement r2
-    And an item i1
-    And a requirement group r5
-    And the item i1 holds the requirement group r5
-    When the person drafts the item i1 with the requirement r2
-    Then the requirement r3 has the requirement title r4
-    And the item i1 holds the requirement r3
-    And the drafting service keeps the item i1
-    And the drafting service does not keep the requirement group r5
-
-  @r156
-  Scenario: A line drafted into a new capability is kept as a requirement with its own title, in no group
-    Given an item i1
-    And a capability c1
-    And a requirement r1
-    And a requirement group r4
-    And the item i1 holds the requirement group r4
-    When the person drafts the item i1 with the capability c1 and the requirement r1
-    Then the requirement r2 has the requirement title r3
-    And the item i1 holds the requirement r2
-    And the drafting service keeps the item i1
-    And the drafting service does not keep the requirement group r4
-
-  @r158
-  Scenario: A given block drafted for a requirement no group has, named by its id, is kept as the requirement's
-    Given a requirement r1
-    And no requirement group has the requirement r1
-    And an item i1
-    And the item i1 holds the requirement r1
-    And a requirement id r2
-    And the requirement r1 has the requirement id r2
-    And a given block g1
-    When the person drafts the item i1 with the given block g1 and the requirement id r2
-    Then the requirement r1 has the given block g1
-    And the item i1 holds the requirement r1
-    And the drafting service keeps the item i1
-
   @r159
   Scenario: A requirement dedicated to a job serves the job in the item
     Given a requirement r1
@@ -1709,12 +1581,127 @@ Feature: Drafting
     Then the item i1 does not hold the given block g1
     And the drafting service does not keep the given block g1
 
-  @r164
-  Scenario: A line that retires a requirement no group has is kept as a requirement with its own title
+  @r165
+  Scenario: Dedicating a requirement to a job the product does not hold is refused
+    Given this product exists
+    And a job j1
+    And this product does not hold the job j1
+    And a requirement r1
+    And an item i1
+    When the person dedicates the requirement r1 to the job j1 with the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the job j1
+
+  @r166
+  Scenario: A requirement drafted for a job is named with the job
+    Given a requirement r1
+    And a job j1
+    And an item i1
+    When the person dedicates the requirement r1 to the job j1 with the item i1
+    Then the item i1 holds the requirement r1
+    And the drafting service keeps the requirement r1
+    And the drafting service names the requirement r1
+    And the drafting service names the job j1
+
+  @r167
+  Scenario: A requirement dedicated to a job of a product not of the product form is kept and the product named
+    Given this product does not conform to the product form
+    And a requirement r1
+    And a job j1
+    And an item i1
+    When the person dedicates the requirement r1 to the job j1 with the item i1
+    Then the requirement r1 serves the job j1
+    And the item i1 holds the requirement r1
+    And the drafting service keeps the item i1
+    And the drafting service names this product
+
+  @r168
+  Scenario: A requirement dedicated to a job the product holds, given by the job's id, is kept
+    Given a job j1
+    And this product holds the job j1
+    And an id i1
+    And the job j1 has the id i1
+    And a requirement r1
+    And an item i2
+    When the person dedicates the requirement r1 to the job j1 with the item i2
+    Then the requirement r1 serves the job j1
+    And the item i2 holds the requirement r1
+    And the drafting service keeps the item i2
+
+  @r169
+  Scenario: A requirement joined to an operation's graph on an item is kept with its graph line
+    Given a requirement r1
+    And an operation o1
+    And an item i1
+    When the person joins the requirement r1 to the operation o1 with the item i1
+    Then the requirement r1 joins the operation o1
+    And the item i1 holds the requirement r1
+    And the drafting service keeps the item i1
+
+  @r170
+  Scenario: A requirement in no capability and not in the item is refused when joined to an operation's graph, naming the requirement
+    Given a requirement r1
+    And no capability has the requirement r1
+    And an item i1
+    And the item i1 does not hold the requirement r1
+    And an operation o1
+    When the person joins the requirement r1 to the operation o1 with the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the requirement r1
+
+  @r171
+  Scenario: Removing a requirement takes its graph line out of the item
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a graph line g1
+    And the graph line g1 is for the requirement r1
+    And the item i1 holds the graph line g1
+    When the person removes the requirement r1
+    Then the item i1 does not hold the graph line g1
+    And the drafting service does not keep the graph line g1
+
+  @r172
+  Scenario: A line drafted into a capability is kept as a requirement with its own title
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And no requirement group has the requirement r1
+    And a requirement r2
+    And the capability c1 has the requirement r2
+    And an item i1
+    When the person drafts the item i1 with the requirement r2
+    Then the requirement r3 has the requirement title r4
+    And the item i1 holds the requirement r3
+    And the drafting service keeps the item i1
+
+  @r173
+  Scenario: A line drafted into a new capability is kept as a requirement with its own title
+    Given an item i1
+    And a capability c1
+    And a requirement r1
+    When the person drafts the item i1 with the capability c1 and the requirement r1
+    Then the requirement r2 has the requirement title r3
+    And the item i1 holds the requirement r2
+    And the drafting service keeps the item i1
+
+  @r174
+  Scenario: A given block drafted for a requirement, named by its id, is kept as the requirement's
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And a given block g1
+    When the person drafts the item i1 with the given block g1 and the requirement id r2
+    Then the requirement r1 has the given block g1
+    And the item i1 holds the requirement r1
+    And the drafting service keeps the item i1
+
+  @r175
+  Scenario: A line that retires a requirement is kept as a requirement with its own title
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
     And a requirement id r2
     And the requirement r1 has the requirement id r2
     And an item i1

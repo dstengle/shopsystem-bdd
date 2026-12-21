@@ -1,9 +1,9 @@
-"""drafting's requirement group dedicated to a job while the product is not of the product form, and to a job given by
-its id (r96, r97, b803), in readiness_world's codified spec. Each a `local` handler that takes a step of r96's or r97's
-scenario (`mine`) and returns False on any other. r96: this product's file kept with its actors no list of texts, the
-job j1 `start-work`; r97: this product's file holding the job `start-work`, the job j1 given by its id
+"""drafting's requirement dedicated to a job while the product is not of the product form, and to a job given by its id
+(r167, r168, b803, i1779), in readiness_world's codified spec. Each a `local` handler that takes a step of r167's or
+r168's scenario (`mine`) and returns False on any other. r167: this product's file kept with its actors no list of
+texts, the job j1 `start-work`; r168: this product's file holding the job `start-work`, the job j1 given by its id
 `job/example.org/start-work`. `work line <item> --serves work-queue#r1 <job>` run, and the Thens of the item as
-committed, its block of work-queue holding the pair, and, of r96, what `work` printed naming the product file."""
+committed, its block of work-queue holding the pair, and, of r167, what `work` printed naming the product file."""
 import re
 import sys
 
@@ -17,10 +17,10 @@ STATEMENT = "When I start, I want to pick work, so I can build it."
 
 
 def mine(step):
-    """True when the step is of drafting's scenario of r96 or r97."""
+    """True when the step is of drafting's scenario of r167 or r168."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return (sys.modules["vocab"].origin(step.request.node) == "drafting" and found is not None
-            and bool({"r96", "r97"} & set(found.tags)))
+            and bool({"r167", "r168"} & set(found.tags)))
 
 
 def _world(step):
@@ -31,8 +31,8 @@ def _world(step):
 @local("GivenDoes")
 @local("GivenDoesNot")
 def given(step):
-    """this product (not of the product form, or holding the job), a job with its id, a requirement group, an item:
-    what the When writes."""
+    """this product (not of the product form, or holding the job), a job with its id, a requirement, an item: what
+    the When writes."""
     if not mine(step):
         return False
     if "conform" in step.text:
@@ -41,7 +41,7 @@ def given(step):
 
 
 def _product(step, unformed):
-    """The product file: its actors no list of texts (r96), else holding the job `NAME` (r97)."""
+    """The product file: its actors no list of texts (r167), else holding the job `NAME` (r168)."""
     path = step.repo / PRODUCT
     path.parent.mkdir(parents=True, exist_ok=True)
     actors = '"the person"' if unformed else '["the person"]'
@@ -52,7 +52,7 @@ def _product(step, unformed):
 @local("WhenRuns")
 @local("WhenRequests")
 def dedicate(step):
-    """`work line <item> --serves work-queue#r1 <job>`, the job by its name (r96) or its id (r97)."""
+    """`work line <item> --serves work-queue#r1 <job>`, the job by its name (r167) or its id (r168)."""
     if not mine(step):
         return False
     world = _world(step)
@@ -67,8 +67,8 @@ def dedicate(step):
 
 @local("ThenDoes")
 def then_does(step):
-    """the requirement group r1 serves the job j1, the item holds it, the drafting service keeps the item: its block
-    of work-queue, as committed and clean, says the pair; names this product: what `work` printed names its file."""
+    """the requirement r1 serves the job j1, the item holds it, the drafting service keeps the item: its block of
+    work-queue, as committed and clean, says the pair; names this product: what `work` printed names its file."""
     if not mine(step):
         return False
     done, world = step.context["result"], _world(step)

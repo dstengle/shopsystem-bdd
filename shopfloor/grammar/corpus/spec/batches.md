@@ -2563,50 +2563,6 @@ shall [x7: service the batches service (constant)]
     name(e3, subject: x7, object: x3)
 ```
 
-## r375
-From: i1362 r375.
-
-```reading
-While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.
-shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change joining a requirement group` (parameter)]
-  while [x1: item, x2: batch, x3: task, x4: kept change, x5: requirement group]
-    in(x1, x2)
-    status(x1) = `in-batch`
-    of(x3, x1)
-    status(x3) = `running`
-    of(x4, x3)
-    join(subject: x4, object: x5)
-  if [x6: session]
-    request(e1, batches.finish, subject: x6, object: x3)
-    param(e1, batch, x2)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x9)
-```
-
-## r377
-From: i1263 r377.
-
-```reading
-While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
-  while [x1: item, x3: requirement group, x4: operation]
-    status(x1) = `ready`
-    not
-      meet(subject: x1, object: x2)
-    not [x5: graph declaration]
-      of(x5, x4)
-    join#2(subject: x3, object: x4)
-    in(x3, x1)
-  when [x7: batch]
-    request(e1, batches.open, subject: x6, object: x7)
-  response
-    request(e2, backlog.reopen, subject: x8, object: x1)
-    name(e3, subject: x8, object: x3)
-    name(e4, subject: x8, object: x4)
-```
-
 ## r378
 From: i1427 r378.
 
@@ -4495,31 +4451,6 @@ shall [x4: service the batches service (constant), x6: agent the driver (constan
     param(e2, batch brief, x8)
 ```
 
-## r518
-Retires: r505. From: i1758 r518.
-
-```reading
-While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `group of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
-shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `specification violating a rule` (parameter)]
-  while [x1: task, x2: item, x3: workspace, x4: specification, x5: violation, x6: rule]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x3, x1)
-    of(x4, x3)
-    of(x5, x6)
-    in(x5, x4)
-    not
-      cause(x5) = `group of another item`
-  if [x7: session]
-    request(e1, batches.finish, subject: x7, object: x1)
-  response [x10: violation detail]
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x6)
-    of(x10, x5)
-    name(e4, subject: x8, object: x10)
-    name(e5, subject: x8, object: x11)
-```
-
 ## r506
 From: i1733 r506.
 
@@ -4866,4 +4797,73 @@ shall [x5: agent the person (constant), x7: service the batches service (constan
   response
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x4)
+```
+
+## r524
+Retires: r375. From: i1779 r524.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change joining a requirement` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: requirement]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    join(subject: x4, object: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
+
+## r525
+Retires: r377. From: i1779 r525.
+
+```reading
+While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement and the operation.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: item, x3: requirement, x4: operation]
+    status(x1) = `ready`
+    not
+      meet(subject: x1, object: x2)
+    not [x5: graph declaration]
+      of(x5, x4)
+    join#3(subject: x3, object: x4)
+    in(x3, x1)
+  when [x7: batch]
+    request(e1, batches.open, subject: x6, object: x7)
+  response
+    request(e2, backlog.reopen, subject: x8, object: x1)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x4)
+```
+
+## r526
+Retires: r518. From: i1779 r526.
+
+```reading
+While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `requirement of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `specification violating a rule` (parameter)]
+  while [x1: task, x2: item, x3: workspace, x4: specification, x5: violation, x6: rule]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    of(x4, x3)
+    of(x5, x6)
+    in(x5, x4)
+    not
+      cause(x5) = `requirement of another item`
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response [x10: violation detail]
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    of(x10, x5)
+    name(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x11)
 ```

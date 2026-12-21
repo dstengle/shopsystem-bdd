@@ -394,7 +394,6 @@ stateDiagram-v2
 | graph runner | The graph runner ran the graph of `batches.run` for the batch and kept its run log. |
 | graph transition | One requirement of a graph, from the node of the operation its trigger is a request or a reply of to the node of the operation its response requests, with the outcome, the refusal reason and the precondition it is on. |
 | group id | The id `g<n>` of a requirement group, as a test module names it: a quoted key or a tag `@g<n>`. |
-| group of another item | The violation is one of `v_s3`: a requirement group that another item of the batch holds, and the item of the task does not, has no scenario in the workspace of the task. |
 | group tag | A tag `@g<n>` of a scenario, which names the requirement group the scenario is generated from. |
 | group title | The title of a requirement group, which the scenario generated from the group takes as its scenario title. |
 | guarantees |  |
@@ -607,6 +606,7 @@ stateDiagram-v2
 | requirement grammar | The grammar a bounded context's requirements are parsed in, over its glossary and its capabilities' terms. |
 | requirement group | The requirements of a capability that together make one scenario, named `<capability>#g<n>`, with a title. |
 | requirement id | The id `<capability>#r<n>` of a requirement. |
+| requirement of another item | The violation is one of `v_s3`: a requirement that another item of the batch holds, and the item of the task does not, has no scenario in the workspace of the task. |
 | requirement tag | A tag `@r<n>` of a scenario, which names a requirement of its group. |
 | requirement title | The title of a requirement that no requirement group has, written in its own heading `### [r<n>] <title>`, which the scenario generated from the requirement takes as its scenario title. |
 | resolution | The requirement id and version of each accepted line, under a request's `## Resolution`. |
