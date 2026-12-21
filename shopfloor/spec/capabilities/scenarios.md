@@ -8,7 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2, g59, r59, r1, r3, r9, r10, r11, r12, r13, r17, r18, r19, r22, r23, r24, r25, r28, r29, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45, r46, r48, r47, r49, r50, r51, r58, r61, r60]
-unbuilt: []
+unbuilt: [r104, r101, r102, r103]
 ---
 
 # Scenarios
@@ -313,4 +313,16 @@ While a test breaks and an earlier test output exists, if the person runs the sc
 
 ### [r99] Scenarios run with no breaking test give how many passed alone
 While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.
+
+### [r104] An audit of a feature that holds is kept for the commit it was made at
+While this repository holds no uncommitted change, when the person generates the feature of a capability with the audit, the scenarios service shall keep a check result for the head of this repository that the feature has.
+
+### [r101] A feature audited again at the same commit is answered from the audit kept, not made again
+While the feature of a capability has a check result for the head of this repository and this repository holds no uncommitted change, when the person generates the feature of the capability with the audit, the scenarios service shall return the check result.
+
+### [r102] A feature is audited anew while a change is uncommitted
+While the feature of a capability has a check result and this repository holds an uncommitted change, when the person generates the feature of the capability with the audit, the scenarios service shall not return the check result.
+
+### [r103] A feature is audited anew at a commit no audit of it is kept for
+While the feature of a capability has no check result for the head of this repository, when the person generates the feature of the capability with the audit, the scenarios service shall not return a check result.
 

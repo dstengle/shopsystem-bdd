@@ -619,3 +619,21 @@ Feature: Reviews
     And the driver submits the batch b1
     When the batches service completes the request to submit the batch b1
     Then the batches service keeps the test failure t1
+
+  @r43
+  Scenario: A batch submitted keeps, for its head, each test that passed in its test run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t3
+    And the batch b1 has the task t3
+    And the status of the task t3 is `done`
+    And a test run t1
+    And the batch b1 has the test run t1
+    And a test t2
+    And the verdict of the test t2 is `passed`
+    And the test run t1 selects the test t2
+    When the person submits the batch b1
+    Then the batch b1 has the head h1
+    And the batches service keeps the check result c1
+    And the check result c1 is for the head h1
+    And the test t2 has the check result c1

@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36, r35]
-unbuilt: []
+unbuilt: [r43]
 ---
 
 # Reviews
@@ -113,4 +113,7 @@ graph: batches.run
 ### [r42] A later submit that passes keeps the failed tests of its batch
 While a batch has a test failure, when the batches service completes the request to submit the batch, the batches service shall keep the test failure.
 graph: batches.run
+
+### [r43] A batch submitted keeps, for its head, each test that passed in its test run
+While a batch is `building` and every task of the batch is `done` and a test run of the batch selects a test whose verdict is `passed`, when the person submits the batch, the batches service shall keep a check result for the head of the batch that the test has.
 

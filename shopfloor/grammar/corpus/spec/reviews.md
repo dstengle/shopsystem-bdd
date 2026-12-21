@@ -756,3 +756,27 @@ shall [x3: service the batches service (constant)]
   response
     keep(e2, subject: x3, object: x2)
 ```
+
+## r43
+From: b1198 r43.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a test run of the batch selects a test whose verdict is `passed`, when the person submits the batch, the batches service shall keep a check result for the head of the batch that the test has.
+shall [x5: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: batch, x3: test run, x4: test]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x3, x1)
+    verdict(x4) = `passed`
+    select(subject: x3, object: x4)
+  when
+    request(e1, batches.submit, subject: x5, object: x1)
+  response [x7: check result, x8: head]
+    of(x8, x1)
+    for(x7, x8)
+    of(x7, x4)
+    keep(e2, subject: x6, object: x7)
+```

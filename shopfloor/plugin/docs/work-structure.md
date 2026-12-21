@@ -248,6 +248,7 @@ stateDiagram-v2
 | changelog entry | A file of its own that a task commits for a change a user would notice, named by its batch and its task, as `plugin/changelog.d/batch-7-t2.md`, which its batch writes into the changelog and removes when it is submitted. |
 | channel | The repository on GitHub that the issues of the requests to a bounded context are posted on. |
 | check |  |
+| check result | What a check of the repository answered when it held, kept with the head it was made at, for a later check of the same head to take. |
 | chore | What an item with no requirement line names in their place: the files its work changes and the check that shows the work done, when it exits 0 and no `shop` request it makes leaves the outcome refused, failed or broken unread. |
 | chore check | The check of a chore as the batch brief or a resumed batch gives it to the task that builds the chore, run as given in the folder it names. |
 | clock trigger | A trigger in which the clock reaches a moment. |
