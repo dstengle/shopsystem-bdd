@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48]
-unbuilt: []
+unbuilt: [r94]
 ---
 
 # Pages
@@ -226,4 +226,7 @@ While a job is in the product of the shop and a requirement of a capability serv
 
 ### [r93] The page of a requirement says the statement of each job it serves
 While a requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
+
+### [r94] A number a later note of an item's renumbering has as an old number is no link on the page of the item
+While a shaping note of an item holds an old number that stands for an artifact name and the shaping note precedes another shaping note of the item that holds an old number that stands for the artifact name, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
 
