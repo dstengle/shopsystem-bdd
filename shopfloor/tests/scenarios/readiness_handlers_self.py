@@ -48,7 +48,7 @@ def _spec(step):
     assert CARRIES in model.read_text(), model.read_text()
     model.write_text(model.read_text().replace(CARRIES, CARRIES + "".join(
         "  relations: %s → note (many)\n" % said for said in RELATED), 1))
-    words = next(p for p in lay.spec.glob("vocabulary/*.md") if p.stem == "notes")
+    words = lay.vocabulary / "notes.md"
     words.write_text(words.read_text().rstrip("\n") + "\n" + TERMS + NAME)
     step.context["self_spec"] = True
 
