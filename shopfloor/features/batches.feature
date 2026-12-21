@@ -1401,24 +1401,6 @@ Feature: Batches
     When the person runs the batch b1
     Then the driver briefs the batch b1
 
-  @r330
-  Scenario: An item whose task's build is refused with an open question is parked with that question
-    Given a task t1
-    And the driver builds the task t1
-    And an item i1
-    And the item i1 has the task t1
-    When the implementers service refuses the request to build the task t1 with an open question o1
-    Then the driver parks the item i1 with the open question o1
-
-  @r331
-  Scenario: An item whose task's repair is refused with an open question is parked with that question
-    Given a task t1
-    And the driver repairs the task t1
-    And an item i1
-    And the item i1 has the task t1
-    When the implementers service refuses the request to repair the task t1 with an open question o1
-    Then the driver parks the item i1 with the open question o1
-
   @r332
   Scenario: An item whose finding's correction is refused with an open question is parked with that question
     Given a review finding r2
@@ -4023,3 +4005,131 @@ Feature: Batches
     And the batch b1 has the task t2
     When the batches service completes the request to finish the task t2
     Then the batches service keeps the test failure t1
+
+  @r536
+  Scenario: A task whose open question is settled is repaired with the answer
+    Given an open question o1
+    And the driver settles the open question o1
+    And a task t1
+    And the open question o1 is on the task t1
+    When the settlers service completes the request to settle the open question o1 and returns an answer a1
+    Then the driver repairs the task t1 with the answer a1
+
+  @r538
+  Scenario: An item whose task's open question needs a change outside the item first is parked with the question, naming that change
+    Given an open question o1
+    And the driver settles the open question o1
+    And a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the open question o1 is on the task t1
+    When the settlers service refuses the request to settle the open question o1 with a prior change p1
+    Then the driver parks the item i1 with the open question o1
+    And the driver names the prior change p1
+
+  @r540
+  Scenario: An item whose task's open question is the person's to answer is parked with the question, naming that reason
+    Given an open question o1
+    And the driver settles the open question o1
+    And a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the open question o1 is on the task t1
+    When the settlers service refuses the request to settle the open question o1 with the `answer for the person to give` reason
+    Then the driver parks the item i1 with the open question o1
+    And the driver names `answer for the person to give`
+
+  @r542
+  Scenario: An item whose task's open question the settler fails to settle is parked with the question
+    Given an open question o1
+    And the driver settles the open question o1
+    And a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the open question o1 is on the task t1
+    When the settlers service fails the request to settle the open question o1
+    Then the driver parks the item i1 with the open question o1
+
+  @r544
+  Scenario: An open question settled on a task is kept on its item with the answer
+    Given an open question o1
+    And the driver settles the open question o1
+    And a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the open question o1 is on the task t1
+    When the settlers service completes the request to settle the open question o1 and returns an answer a1
+    Then the open question o1 is on the item i1
+    And the batches service keeps the open question o1
+    And the answer a1 is on the item i1
+    And the batches service keeps the answer a1
+    And the task t1 has the answer a1
+    And the batches service keeps the task t1
+
+  @r546
+  Scenario: An item a settler corrects is amended in its batch
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    When the settlers service changes the item i1
+    Then the settlers service amends the item i1
+
+  @r547
+  Scenario: A settler given an open question on a task changes no other item, no specification and no code
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And an open question o1
+    And the open question o1 is on the task t1
+    And an item i2
+    And the item i2 does not have the task t1
+    And a file f1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the file f1
+    When the driver settles the open question o1
+    Then the settlers service does not change the item i2
+    And the settlers service does not change a specification
+    And the settlers service does not change the file f1
+
+  @r548
+  Scenario: An open question a task's build is refused with is settled, where the task has no answer yet
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the task t1 has no answer
+    And the driver builds the task t1
+    When the implementers service refuses the request to build the task t1 with an open question o1
+    Then the driver settles the open question o1
+
+  @r549
+  Scenario: An open question a task's repair is refused with is settled, where the task has no answer yet
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the task t1 has no answer
+    And the driver repairs the task t1
+    When the implementers service refuses the request to repair the task t1 with an open question o1
+    Then the driver settles the open question o1
+
+  @r550
+  Scenario: An item whose task's build is refused with a second open question is parked with that question
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And an answer a1
+    And the task t1 has the answer a1
+    And the driver builds the task t1
+    When the implementers service refuses the request to build the task t1 with an open question o1
+    Then the driver parks the item i1 with the open question o1
+
+  @r551
+  Scenario: An item whose task's repair is refused with a second open question is parked with that question
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And an answer a1
+    And the task t1 has the answer a1
+    And the driver repairs the task t1
+    When the implementers service refuses the request to repair the task t1 with an open question o1
+    Then the driver parks the item i1 with the open question o1

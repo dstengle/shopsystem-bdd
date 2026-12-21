@@ -509,7 +509,7 @@ stateDiagram-v2
 | old number | The number `<capability>#r<n>` that a requirement of an item had as a draft, written left of the arrow in a note of the item's renumbering, as `product#r75` in `renumbered: product#r75 -> product#r88`, or right of the arrow in such a note when a later note of the item's renumbering has it left of its arrow, as `product#r88` once `renumbered: product#r88 -> product#r92` follows, while any other number right of the arrow is an artifact mention. |
 | old program name | The old name of a program of the plugin, `work`, `spec`, `model`, `measure`, `migrate`, `tools` or `features`, by which a line of an instructions file runs it with a subcommand `shop` has, in place of `shop <name>`, the line being no output a program printed. |
 | old-layout directory | A directory of the old system's layout at the root of a repository: `decisions/`, `work/`, `records/`, `docs/superpowers/plans/`, `docs/superpowers/specs/`, `docs/superpowers/requests/` or `adrs/`. |
-| open question | The question an implementer's reply asks in refusing its request with the `open question` reason, which the item the request was about is parked with. |
+| open question | The question an implementer's reply asks in refusing its request with the `open question` reason, on the task or the review finding the request was about, which a settler is given to settle and the item is parked with when it is not settled. |
 | opening phase | One part of the time `work` takes to open a batch: the pick of its items with their readiness checks, the compile of grammar 4, the parse of the lines, the apply, the features and corpus written again, the catalogues and the Composition, the check of each item, the run of the applied scenarios, or the worktree and the commit. |
 | opening time | The time `work` takes to open a batch: its readiness check of the items again, its application of each item to its task's workspace and its run of their scenarios. |
 | operation | One operation of a service of the domain model, with its parameters and its outcomes. |
@@ -560,6 +560,7 @@ stateDiagram-v2
 | prerequisite | An item that another item has a dependency on. |
 | presence | Removing a thing the aggregate does not hold is refused, the thing named. |
 | present | A bounded context whose operations a command line requests, each given a table in the CLI adapter's contract or withheld from it. |
+| prior change | The change outside an item that must be made first, before an open question on a task of the item can be settled, which the settler names. |
 | product | What the bounded contexts of one product id are built for, with its purpose, its actors and its jobs to be done. |
 | product actor | One who is served by the product, as `the developer`, whom each bounded context calls by a term of its own. |
 | product detail | A part of the product that this release of the product service declares nothing of, as one a later release wrote, kept as it is by each declaration. |
@@ -685,6 +686,7 @@ stateDiagram-v2
 | setting slot | The form slot of a line form that gives an act of its response that sets an attribute of a thing to a value: the attribute and the value. |
 | setting value | The value a setting is given, of the type the plugin reads it as, as `7` for `batch_size`. |
 | settings file | The file `.shop/delivery.toml` of a bounded context, which holds its settings. |
+| settler | The agent role of the agent that settles an open question of an implementer. |
 | shape item |  |
 | shaper | The agent role of the agent that shapes an item of a wave. |
 | shaping note | A paragraph under an item's `## Notes` that says what the item is to do, which `work shape` writes from its `--note` option. |
