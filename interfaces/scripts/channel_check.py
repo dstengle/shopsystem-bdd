@@ -4,7 +4,17 @@ What the page has beside that is no fault."""
 
 def faults(places, surfaces, drawing, kind):
     """Each fault of the page, a line each; none when it passes. `surfaces` is {name: the surface}."""
-    return [fault for place in places for fault in _of_place(place, elements(surfaces[place.surface], kind), drawing)]
+    return [fault for place in places for surface in [surfaces[place.surface]]
+            for fault in _of_state(place, surface, kind) + _of_place(place, elements(surface, kind), drawing)]
+
+
+def _of_state(place, surface, kind):
+    """The fault of a place whose surface has no state of the kind that applies: there is nothing to hold it to."""
+    states = [state for state in surface.states if state.kind == kind]
+    if any(state.applies for state in states):
+        return []
+    why = "says its state of the kind `%s` does not apply" if states else "has no state of the kind `%s`"
+    return ["the surface `%s` in the place `%s` %s" % (surface.name, place.name, why % kind)]
 
 
 def elements(surface, kind):

@@ -25,8 +25,24 @@ def test_each_state_of_the_kind_is_held(world):
 
 def test_a_state_that_does_not_apply_is_not_held(world):
     world.states[0].update(applies=False, reason="There is always a note.")
+    world.states.append({"kind": "filled", "shows": []})     # one of the kind that does apply
     world.inside.clear()
     assert world.check().returncode == 0
+
+
+def test_a_state_the_surface_does_not_have_is_a_fault_beside_the_others(world):
+    world.place_drawn = False
+    world.check("refused")
+    state, place = world.faults()
+    assert state == "- the surface `note-list` in the place `list` has no state of the kind `refused`"
+    assert "the place `list` is not drawn" in place
+
+
+def test_a_state_said_not_to_apply_is_told_from_one_the_surface_does_not_have(world):
+    world.states[1].update(applies=False, reason="There is always a note.")
+    world.check("empty")
+    assert world.faults() == ["- the surface `note-list` in the place `list` says its state of the kind `empty` does "
+                              "not apply"]
 
 
 def test_an_operation_offered_that_is_not_drawn_is_a_fault(world):
