@@ -962,27 +962,6 @@ shall [x1: agent the person (constant), x4: service the drafting service (consta
     name(e3, subject: x4, object: x2)
 ```
 
-## r65
-From: b583 r65.
-
-```reading
-While an item holds a requirement group of a capability and the requirement group has a group title, when the person drafts the item with a requirement of the capability, the drafting service shall keep only one requirement group that has the group title.
-shall [x5: agent the person (constant), x7: service the drafting service (constant)]
-  while [x1: item, x2: requirement group, x3: capability, x4: group title]
-    of(x2, x3)
-    in(x2, x1)
-    of(x4, x2)
-  when [x6: requirement]
-    of(x6, x3)
-    request(e1, drafting.draft, subject: x5, object: x1)
-    param(e1, requirement, x6)
-  response
-    only [x8: requirement group]
-      of(x4, x8)
-      scope
-        keep(e2, subject: x7, object: x8)
-```
-
 ## r66
 From: b607 r66.
 
@@ -2137,27 +2116,6 @@ shall [x2: agent the person (constant), x4: service the drafting service (consta
     keep(e3, subject: x4, object: x3)
 ```
 
-## r148
-From: i1665 r148.
-
-```reading
-While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.
-shall [x5: agent the person (constant), x8: service the drafting service (constant)]
-  while [x1: requirement group, x2: capability, x3: requirement id]
-    of(x1, x2)
-    restate#3(subject: x1, object: x3)
-    not [x4: requirement]
-      of(x4, x1)
-  when [x6: item, x7: requirement]
-    request(e1, drafting.draft, subject: x5, object: x6)
-    param(e1, requirement id, x3)
-    param(e1, requirement, x7)
-  response
-    in(x7, x6)
-    of(x7, x1)
-    keep(e2, subject: x8, object: x1)
-```
-
 ## r149
 From: i1700 r149.
 
@@ -2317,25 +2275,6 @@ shall [x1: agent the person (constant), x5: service the drafting service (consta
     not [x8: requirement group]
       in(x8, x2)
       keep(e3, subject: x5, object: x8)
-```
-
-## r157
-From: i1760 r157.
-
-```reading
-While a requirement group has a requirement of a capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep a requirement group that has the requirement in the item.
-shall [x4: agent the person (constant), x7: service the drafting service (constant)]
-  while [x1: requirement group, x2: requirement, x3: capability]
-    of(x2, x3)
-    of(x2, x1)
-  when [x5: item, x6: requirement]
-    of(x6, x3)
-    request(e1, drafting.draft, subject: x4, object: x5)
-    param(e1, requirement, x6)
-  response [x8: requirement group]
-    in(x6, x5)
-    of(x6, x8)
-    keep(e2, subject: x7, object: x8)
 ```
 
 ## r158
