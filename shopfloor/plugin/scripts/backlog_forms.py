@@ -27,15 +27,6 @@ def _blocks(item):
     return read(item, "the item %s" % item.name)
 
 
-def refuse_beside(args, piece):
-    """`work line`'s options refused beside the one piece given: `--group` and `--in` beside any but a requirement
-    line (b476), `--into` and `--retires` beside `--recodify`."""
-    if piece != "text" and {args.group, args.in_group} != {None}:
-        raise Refused("work line: --group and --in take a requirement line, not --%s" % piece)
-    if piece == "recodify" and (args.into is not None or args.retires is not None):
-        raise Refused("work line: --recodify takes no --into or --retires")
-
-
 def _refuse(what, text, why):
     raise Refused("work line: the %s %s is malformed: %s" % (what, text, why))
 

@@ -61,11 +61,7 @@ def import_module(root, name, module, into):
 
 
 def cmd(args):
-    """`work line` with `--module-import` and `--into`, alone; what was done, printed."""
-    from backlog_cli import PIECES
-    others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group") if getattr(args, k, None) is not None]
-    if others:
-        raise Refused("work line: --module-import takes --into and no other piece")
+    """`work line` with `--module-import` and `--into`; what was done, printed."""
     item, kept = import_module(args.root, args.name, args.module_import, args.into)
     print("%s: imports the module %s into %s" % (label(item), *kept))
     return 0

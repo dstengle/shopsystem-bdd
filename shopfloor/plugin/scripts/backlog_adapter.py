@@ -184,13 +184,7 @@ def drop(root, name, ident):
 
 
 def cmd(args):
-    """`work line --expose`, `--withhold` and `--drop-adapter`: one of them, and no other piece."""
-    from backlog_cli import PIECES
-    given = [v for v in (args.expose, args.withhold, args.drop_adapter) if v is not None]
-    if len(given) != 1 or args.into or args.retires or args.retirement_list \
-            or any(getattr(args, k) is not None for k in PIECES):
-        raise Refused("work line: give one of --expose, --withhold and --drop-adapter, with no --into, line or other "
-                      "piece")
+    """`work line --expose`, `--withhold` or `--drop-adapter`."""
     if args.expose is not None:
         item, said = expose(args.root, args.name, args.expose)
     elif args.withhold is not None:

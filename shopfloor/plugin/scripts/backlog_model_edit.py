@@ -241,20 +241,11 @@ def _reword_bare(root, item, blocks, bare, entry, into):
 
 
 def cmd(args):
-    """`work line` with one of this module's options: one of them, the text only of a reword, `--into` narrowing
-    where the model line or term is; what was done, printed, and of a term reworded the warnings `--term` prints."""
-    flags = [k for k in FLAGS if getattr(args, k, None) is not None]
+    """`work line` with one of this module's options, the text of a reword, and `--into` narrowing where the model
+    line or term is; what was done, printed, and of a term reworded the warnings `--term` prints."""
     import backlog_lines  # the warnings --term prints (b848, drafting r112)
-    from backlog_cli import PIECES
-    others = [k for k in PIECES[1:] + ("retires", "reword", "remove", "group", "in_group")
-              if getattr(args, k, None) is not None]
-    if len(flags) != 1 or others:
-        raise Refused("work line: --remove-model, --reword-model, --remove-term and --reword-term take one of them, "
-                      "the text of a reword, and --into")
-    flag = flags[0]
+    flag = next(k for k in FLAGS if getattr(args, k, None) is not None)
     value = getattr(args, flag)
-    if flag.startswith("remove") and args.text is not None:
-        raise Refused("work line: --%s takes no text" % flag.replace("_", "-"))
     if flag == "remove_model":
         item, said = remove_model(args.root, args.name, value, args.into), "model line %s removed"
     elif flag == "reword_model":
