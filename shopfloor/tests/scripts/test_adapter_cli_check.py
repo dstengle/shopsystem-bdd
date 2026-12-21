@@ -97,6 +97,16 @@ def test_v_a4_an_option_or_a_command_no_table_names(context):
     assert ("v_a4", "notes list --since") in found and ("v_a4", "notes export") in found
 
 
+def test_a_contract_may_name_a_commands_help_and_need_not(context):
+    """`--help` named by a table is an option of the command, missing only where its argparse has none (i1817)."""
+    assert _codes(context) == []     # no table names it
+    _edit(context, 'command = "notes list"', 'command = "notes list"\ncli-only = { options = ["--help"] }')
+    assert _codes(context) == []
+    program = context / "notes_cli.py"
+    program.write_text(program.read_text().replace('sub.add_parser("list")', 'sub.add_parser("list", add_help=False)'))
+    assert _codes(context) == [("v_a3", "notes list --help")]
+
+
 def test_reading_the_argparse_runs_nothing_of_the_program_here(context, tmp_path, monkeypatch):
     """The program is read in a process of its own, in a scratch folder, with no input: a main that reads stdin and
     writes a file before it parses neither hangs the check nor writes beside it, and a module of the program's folder
