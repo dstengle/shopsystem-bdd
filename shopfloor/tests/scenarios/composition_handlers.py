@@ -1,5 +1,5 @@
 """Handlers of features/composition.feature (i1741, i1743, i1745, i1749, i1751, i1755, i1756, i1746, i1750,
-i1752, i1763), each a `work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
+i1752, i1763, i1766), each a `work_queue_world.local` that takes only a step of that feature. The context, the line forms and what each is
 to give are world_composition's.
 
 The Givens say only what the world is; the When composes the group's line form (`FORMS`) with `spec compose --json`,
@@ -184,6 +184,21 @@ def then_refused_beside_setting(step):
         assert named[0] == "form slot:" + C.BESIDE_SETTING["r1"], named
 
 
+def then_refusal_slot(step):
+    """The refusal of a refusal verb (r49): it names the refusal object alone, a slot the line form has."""
+    if group(step) != "r49":
+        return False
+    errors = response(step, "refused")["errors"]
+    if " has the " in step.text:
+        listed = step.run("spec", "slots", json.dumps(FORMS["r49"]), "--json", timeout=300)
+        assert C.REFUSED in [s["form slot"] for s in json.loads(listed.stdout)["content"]["form slots"]], listed.stdout
+    elif "names the refusal slot" in step.text:
+        assert [e["names"] for e in errors] == [["form slot:" + C.REFUSED]], errors
+        assert C.REFUSED in step.context[STATE].stderr, step.context[STATE].stderr
+    else:
+        assert step.term in ("refuse", "refuses"), step.text
+
+
 for _template in ("GivenK", "GivenDoes", "GivenDoesNot", "GivenNo", "GivenK_A"):
     W.local(_template)(given)
 W.local("WhenRuns")(runs)
@@ -195,6 +210,8 @@ for _template in ("ThenDoes", "ThenDoesNot", "ThenExitsErr", "ThenPrintsNot"):
     W.local(_template)(then_refused)
 for _template in ("ThenDoes", "ThenExitsErr"):
     W.local(_template)(then_refused_beside_setting)
+for _template in ("ThenDoes", "ThenExitsErr", "ThenHas"):
+    W.local(_template)(then_refusal_slot)
 
 
 def untaken(step):

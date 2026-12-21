@@ -32,6 +32,8 @@ object slot s1 is the trigger's, the roadmap an item is joined to: `different` f
 picked out by its pace, the pace it admits and not the item's `ready`. In g47 the trigger verb holds the request pack's
 start, which names no operation; in g48 the trigger actor holds the session e1, which starts (i1) and pauses (i2),
 and never retires (i3), as the person alone does: the last two are of the context's own pack `sittings` (`PACK`).
+In r49 the response verb holds the request pack's refuse, the refusal verb r2, and the second act names the roadmap; the refusal
+slot r3 is the refusal object (`REFUSED`).
 In g50 the setting thing s1 holds the item e1, and the response verb r1 the epics' close m1 (`BESIDE_SETTING`)."""
 import sys
 
@@ -141,6 +143,8 @@ FORMS = {"r1": FORM,
          "r47": {**ASKED, "trigger actor": "session", "trigger verb": "start", "trigger object": None,
                  "response verb": "return", "response object": "roadmap"},
          "r48": {"trigger actor": "session"},
+         "r49": {**ASKED, "response verb": "refuse", "response object": "request", "second verb": "name",
+                 "second object": "roadmap"},
          "r50": {**ASKED, "response verb": "close", "response object": "roadmap",
                  "setting thing": "item", "setting attribute": "status", "setting value": "ready"}}
 LINE= "hen the person shows a roadmap, the epics service shall return the roadmap."
@@ -194,6 +198,7 @@ PARAMETERS = {"r9": r"_Request \(.*\(q_\w+ .*\(o_\w+_With \(o_\w+_P1 ",     # re
 REFUSAL = {"r11": ("refuse(", "name(", "roadmap not drawn"), "r20": ("refuse(", "name(")}
 RECIPIENT = r"(?s)x2: item, x3: roadmap.*request\(e1, epics\.join, subject: x1, object: x2, to: x3\)"
 SLOT, ACCEPTED, OTHER = "trigger object", {"e1": "roadmap", "e2": "board"}, "epic"
+REFUSED = "refusal object"     # the slot r49's refusal names
 BESIDE_SETTING = {"r1": "response verb", "s2": "second verb"}     # g50's slots: the one refused, the one its act goes in
 LISTED = {"r4": {"f1": "condition thing", "f2": "response object", "f3": "trigger value",
                  "f4": ("condition value", "optional"), "f5": ("trigger verb", "required"),

@@ -1,0 +1,1 @@
+- A line form with `refuse` as its `response verb` is refused, naming the `refusal object` slot, by `shop spec compose` and `shop work line`: a refusal is composed through the refusal slots, to "If ..., then ... shall refuse the request and name ..." (composition r49, i1766).

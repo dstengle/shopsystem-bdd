@@ -104,8 +104,6 @@ def refused(root, **slots):
     ({"condition_thing": "bug", "condition_value": "high"},
      "While the value of a bug is `high`, w" + TAIL + "an item."),
     ({"condition_thing": "item", "condition_state": "stall"}, "While an item stalls, w" + TAIL + "the item."),
-    ({"response_verb": "refuse", "response_object": "request"},
-     "When the person shows a roadmap, the epics service shall refuse the request."),
     ({"trigger_verb": "rest", "trigger_object": None}, "When the person rests, the epics service shall return an item."),
 ])
 def test_a_form_is_composed(root, slots, line):
@@ -253,6 +251,14 @@ def test_a_verb_beside_a_setting_is_refused_naming_the_second_act(wide, verb, na
         composed(wide, setting_thing="item", setting_value="idea", response_verb=verb)
     assert why.value.names == names
     assert all(name.split(":", 1)[1] in str(why.value) for name in names)
+
+
+@pytest.mark.parametrize("slots", [
+    {"response_object": "request"}, {"response_object": None}, {"response_object": "item"},
+    {"response_object": "request", "second_verb": "name", "second_object": "roadmap"},
+    {"response_object": None, "refusal_object": "roadmap"}])
+def test_refuse_as_the_response_verb_is_refused_naming_the_refusal_slot(wide, slots):     # r49, i1766
+    assert refused(wide, response_verb="refuse", **slots) == ("refusal object", [])
 
 
 def test_a_refusal_names_no_parameter_of_another_request_and_no_bare_reason(wide):
