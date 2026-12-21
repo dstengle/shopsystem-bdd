@@ -4,13 +4,15 @@
 against what the surface in each of its places shows and offers in its states of the kind; a surface with none that
 applies is a fault. It exits 0 when the page passes, 1 with each fault on stdout when it fails, and 2 with why on stderr
 when it is not checked. `channels check rules --channel <name>` runs the standing rules of the channel's registry on each
-of its pages, with the same exits (rules_command)."""
+of its pages, with the same exits (rules_command). `channels check flows --channel <name>` searches the pages and steps
+of each flow of the channel, with no browser and the same exits (flows_command)."""
 import argparse
 import sys
 from pathlib import Path
 
 import channel_check
 import channel_file
+import flows_command
 import rules_command
 import surface_file
 from axe_checker import AxeChecker
@@ -64,18 +66,24 @@ def main(argv=None, drawings=None, checker=None):
                              "this one)")
     sub = parser.add_subparsers(dest="command", required=True)
     checking = sub.add_parser("check", help="check a page as a browser draws it against the surfaces in its places, or, "
-                                            "with `rules`, every page against the channel's standing rules")
-    # Each of these is needed, and is held below: argparse would ask for them before `rules` too.
+                                            "with `rules`, every page against the channel's standing rules, or, with "
+                                            "`flows`, the channel's flows")
+    # Each of these is needed, and is held below: argparse would ask for them before `rules` and `flows` too.
     needed = [checking.add_argument("--channel", metavar="NAME"),
               checking.add_argument("--page", metavar="NAME"),
               checking.add_argument("--address", metavar="URL", help="where the page is served"),
               checking.add_argument("--kind", choices=surface_file.KINDS,
                                     help="the kind of surface state the page is in")]
-    of = checking.add_subparsers(dest="of", metavar="rules")
+    of = checking.add_subparsers(dest="of", metavar="{rules,flows}")
     ruling = of.add_parser("rules", help="check each page of a channel, at the address the channel gives for it, against "
                                          "the standing rules of its registry")
     ruling.add_argument("--channel", required=True, metavar="NAME")
+    flowing = of.add_parser("flows", help="check that each page of each flow of a channel is reached, that none is a dead "
+                                          "end, and that each step is one its pages have")
+    flowing.add_argument("--channel", required=True, metavar="NAME")
     args = parser.parse_args(argv)
+    if args.of == "flows":
+        return flows_command.check(args.root, args.channel)
     if args.of == "rules":
         return rules_command.check(args.root, args.channel, checker or AxeChecker())
     missing = [action.option_strings[0] for action in needed if getattr(args, action.dest) is None]

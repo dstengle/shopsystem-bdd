@@ -1,6 +1,6 @@
 """The first registry kept, the web channel's, on its first page: shopfloor's work page, served by the shop program from a
 small shop the test makes, holds each standing rule but the one waived, and one fault of each kind planted in it is
-found."""
+found. The page of an item of such a shop is served beside it, and holds each but the two waived on it."""
 import urllib.parse
 import urllib.request
 
@@ -28,6 +28,18 @@ def filled(tmp_path_factory):
         page = read("")
         assert page.count(STYLED) == 1
         return page.replace(STYLED, "<style>%s</style>" % read("/style.css"))
+
+
+@pytest.fixture(scope="module")
+def item(tmp_path_factory):
+    """The address of the page of an item, the channel's other page, in which no fault is planted."""
+    with opened(written(tmp_path_factory.mktemp("item"), FILLED)) as address:
+        yield urllib.parse.urljoin(address, "/i3")
+
+
+@pytest.fixture(autouse=True)
+def item_served(item, monkeypatch):
+    monkeypatch.setenv("SHOP_ITEM_PAGE", item)
 
 
 def check(monkeypatch, address, root=ROOT):
@@ -59,8 +71,9 @@ def test_the_empty_work_page_passes_and_needs_no_waiver(tmp_path, monkeypatch):
 def test_what_the_waiver_lets_off_is_a_fault_without_it(filled, tmp_path, monkeypatch):
     for folder in ("channels", "rules"):
         (tmp_path / folder).mkdir()
-        text = (ROOT / folder / "web.toml").read_text()
-        (tmp_path / folder / "web.toml").write_text(text.partition("[[waivers]]")[0])
+        head, *waivers = (ROOT / folder / "web.toml").read_text().split("[[waivers]]\n")
+        kept = [waiver for waiver in waivers if 'page = "work"' not in waiver]
+        (tmp_path / folder / "web.toml").write_text("[[waivers]]\n".join([head, *kept]))
     found = faults(monkeypatch, filled, tmp_path)
     assert found and all("the standing rule `%s` on the page `work`" % WAIVED in fault for fault in found)
 

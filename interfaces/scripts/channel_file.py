@@ -18,16 +18,19 @@
     role = "link"                          # the role it is drawn as in the place
     pattern = 'batch-\\d+'                  # its accessible name: label, exact, or pattern, a regular expression of
                                            # the whole name
+
+Its flows, under `[[flows]]`, are read by flow_file.
 """
 import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import flow_file
 from surface_file import NAME
 from table_form import Malformed, held, named
 
-KEYS = {"purpose": str, "pages": list}
+KEYS = {"purpose": str, "pages": list, "flows": list}
 PAGE_KEYS = {"name": str, "address": str, "places": list}
 SOUGHT_KEYS = {"role": str, "label": str, "pattern": str}
 PLACE_KEYS = {"name": str, "surface": str, "elements": list, **SOUGHT_KEYS}
@@ -71,6 +74,7 @@ class Channel:
     name: str
     pages: dict         # {page name: its places}
     addresses: dict = field(default_factory=dict)       # {page name: its address as the file says it, or ""}
+    flows: tuple = ()
 
 
 def read(root, name):
@@ -85,7 +89,8 @@ def read(root, name):
     held(table, KEYS, "the channel", ("purpose",))
     pages = table.get("pages", [])
     return Channel(name, named(pages, "name", "page", _page),
-                   {page["name"]: page.get("address", "").strip() for page in pages})
+                   {page["name"]: page.get("address", "").strip() for page in pages},
+                   flow_file.read(table.get("flows", [])))
 
 
 def _page(table, what):

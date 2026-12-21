@@ -1,0 +1,13 @@
+# shopfloor's part of the page of an item: which item it is, where it stands and what it is about. What the page has below
+# that, its fields, notes and links, differs from item to item and is not said here.
+context = "shopfloor"
+purpose = "Shows the person one item: its name, its status and its title."
+
+[[states]]
+kind = "filled"
+shows = ["item", "item.status", "title"]
+
+[[states]]
+kind = "empty"
+applies = false
+reason = "The page is of one item the shop holds; a name of none opens no page of an item."
