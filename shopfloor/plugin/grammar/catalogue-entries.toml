@@ -1042,3 +1042,13 @@ changed = []
 purpose = "A term a design-decision revises has its entry written again after the design-decision, so the vocabulary says what the design-decision changed."
 since = "i1682"
 changed = []
+
+[rules.w_interface_word]
+purpose = "A requirement line says what holds in the domain and leaves the parts of an interface to the channel that owns it, so a change of an interface changes no line."
+since = "i1803"
+changed = []
+
+[rules.w_pages_interface_words]
+purpose = "The requirements of the pages capability that use an interface word are given as one number until they are moved, so they hide no other line's warning."
+since = "i1803"
+changed = []
