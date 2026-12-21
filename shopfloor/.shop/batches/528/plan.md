@@ -17,7 +17,7 @@ pull_request:
 | t1 | i1578 | done | shopfloor/batch-528-i1578 |
 | t2 | i1803 | running | shopfloor/batch-528-i1803 |
 | t3 | i1766 | done | shopfloor/batch-528-i1766 |
-| t4 | i1462 | running | shopfloor/batch-528-i1462 |
+| t4 | i1462 | pending | shopfloor/batch-528-i1462 |
 | t5 | i1800 | running | shopfloor/batch-528-i1800 |
 
 ## Plan
