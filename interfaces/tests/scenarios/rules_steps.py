@@ -2,6 +2,7 @@
 When runs `channels check rules` with a fake accessibility checker."""
 import pytest
 import rules_world
+from accessibility import Finding
 from channels_world import CHANNEL, PAGE
 from pytest_bdd import given, parsers, then, when
 
@@ -34,6 +35,11 @@ def channel_exists(world, c):
 @given(parsers.re(r"the channel (?P<c>c\d+) has the page (?P<p>p\d+)"))
 def channel_has_page(world, c, p):
     assert 'name = "%s"' % world.named[p] in world.channel_text()
+
+
+@given(parsers.re(r"the channel c\d+ has no page"))
+def channel_has_no_page(world):
+    world.paged = False
 
 
 @given(parsers.re(r"the page (?P<p>p\d+) has the address (?P<a>a\d+)"))
@@ -71,6 +77,29 @@ def page_has_finding(world, rules, f):
     rules.find(**world.named[f])
 
 
+@given(parsers.re(r"a frame (?P<f>f\d+)"))
+def a_frame(world, f):
+    world.named[f] = rules_world.FRAME
+
+
+@given(parsers.re(r"the frame (?P<f>f\d+) holds the finding (?P<g>f\d+)"))
+def finding_in_frame(rules, world, f, g):
+    """The page has the finding already: it is put in the frame."""
+    rules.checker.found.remove(Finding(rules_world.RULE, **world.named[g]))
+    world.named[g]["frame"] = world.named[f]
+    rules.find(**world.named[g])
+
+
+@given(parsers.re(r"no accessibility checker runs in the frame (?P<f>f\d+)"))
+def frame_not_run_in(world, rules, f):
+    rules.checker.closed.append(world.named[f])
+
+
+@given(parsers.re(r"the page p\d+ has the frame (?P<f>f\d+)"))
+def page_has_frame(world, f):
+    assert world.named[f] == rules_world.FRAME
+
+
 @given(parsers.re(r"no waiver waives the finding f\d+"))
 def finding_not_waived(rules):
     assert rules.waivers == []
@@ -96,15 +125,56 @@ def registry_holds_waiver(world, rules, w):
     rules.waive(**world.named[w])
 
 
+@given(parsers.re(r"a standing rule (?P<s>s\d+)"))
+def a_standing_rule(world, s):
+    world.named[s] = rules_world.RULE
+
+
+@given(parsers.re(r"no accessibility checker runs the standing rule (?P<s>s\d+)"))
+def rule_not_run(world, s):
+    world.named[s] = rules_world.REMARKED
+
+
+@given(parsers.re(r"the accessibility checker a\d+ runs the standing rule (?P<s>s\d+)"))
+def rule_run(world, s):
+    assert world.named[s] == rules_world.RULE
+
+
+@given(parsers.re(r"the registry r\d+ holds the standing rule (?P<s>s\d+)"))
+def registry_holds_rule(world, rules, s):
+    if world.named[s] == rules_world.REMARKED:
+        rules.remarked.append(world.named[s])
+    assert '"%s"' % world.named[s] in rules.text()
+
+
+@given(parsers.re(r"no finding has the standing rule s\d+"))
+def rule_has_no_finding(rules):
+    assert rules.checker.found == []
+
+
 @when(parsers.re(r"the person checks the standing rules of the channel c\d+"))
 def check_rules(rules):
     rules.check()
 
 
 @then(parsers.re(r"the channels service names the standing rule (?P<s>s\d+)"))
-def names_the_rule(world, s):
-    world.named[s] = rules_world.RULE
-    assert "the standing rule `%s`" % rules_world.RULE in world.why()
+def names_the_rule(world, rules, s):
+    """In its fault where the check fails, else as one that was not run, which is not said to hold."""
+    if world.run.returncode == 1:
+        world.named[s] = rules_world.RULE
+        assert "the standing rule `%s`" % rules_world.RULE in world.why()
+        return
+    assert (world.run.returncode, world.run.stderr) == (0, "")
+    named, = rules.lines("not run: ")
+    assert "the standing rule `%s`" % world.named[s] in named
+    assert "that were run hold" in world.run.stdout.splitlines()[0]
+    assert world.named[s] not in "".join(rules.lines("holds: "))
+
+
+@then(parsers.re(r"the channels service returns the standing rule (?P<s>s\d+)"))
+def returns_the_rule(world, rules, s):
+    assert (world.run.returncode, world.run.stderr) == (0, "")
+    assert "the standing rule `%s`" % world.named[s] in rules.lines("holds: ")
 
 
 @then(parsers.re(r"the finding f\d+ has the standing rule (?P<s>s\d+)"))
@@ -121,7 +191,21 @@ def names_the_finding(world, f):
 def returns_the_finding(world, rules, f):
     assert (world.run.returncode, world.run.stderr) == (0, "")
     returned, = rules.lines("uncertain: ")
+    if f not in world.named:        # the scenario's name for what is returned
+        world.named[f] = {"what": returned}
     assert world.named[f]["what"] in returned
+
+
+@then(parsers.re(r"the certainty of the finding (?P<f>f\d+) is `uncertain`"))
+def returned_as_uncertain(world, rules, f):
+    assert rules.lines("uncertain: ") == [world.named[f]["what"]] and world.faults() == []
+
+
+@then(parsers.re(r"the channels service names the frame (?P<f>f\d+)"))
+def names_the_frame(world, rules, f):
+    """In its fault where the check fails, else in the finding that is uncertain."""
+    said = world.why() if world.run.returncode == 1 else "".join(rules.lines("uncertain: "))
+    assert "in the frame `%s` of the page `%s`" % (world.named[f], PAGE) in said
 
 
 @then(parsers.re(r"the channels service names the waiver w\d+"))
