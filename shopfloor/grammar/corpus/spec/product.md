@@ -261,144 +261,6 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     name(e3, subject: x4, object: x2)
 ```
 
-## r27
-From: b644 r27.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a different requirement governs the operation, when the person traces the job, the product service shall return the requirement.
-shall [x6: agent the person (constant), x7: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: requirement]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    use(subject: x3, object: x4)
-    distinct(x5, x3)
-    govern(subject: x5, object: x4)
-  when
-    request(e1, product.trace, subject: x6, object: x2)
-  response
-    return(e2, subject: x7, object: x5)
-```
-
-## r28
-From: b644 r28.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line, when the person traces the job, the product service shall return the adapter spec.
-shall [x8: agent the person (constant), x9: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: port line, x6: adapter spec, x7: requirement id]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    use(subject: x3, object: x4)
-    govern(subject: x5, object: x4)
-    of(x7, x5)
-    realise(subject: x6, object: x7)
-  when
-    request(e1, product.trace, subject: x8, object: x2)
-  response
-    return(e2, subject: x9, object: x6)
-```
-
-## r29
-From: b644 r29.
-
-```reading
-While a requirement group serves a need and the requirement group has a requirement, when the person traces a job that needs the need, the product service shall return the requirement.
-shall [x4: agent the person (constant), x6: service the product service (constant)]
-  while [x1: requirement group, x2: need, x3: requirement]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-  when [x5: job]
-    need(subject: x5, object: x2)
-    request(e1, product.trace, subject: x4, object: x5)
-  response
-    return(e2, subject: x6, object: x3)
-```
-
-## r30
-From: b644 r30.
-
-```reading
-If the person traces a job that no requirement group serves, then the product service shall refuse the request and name the job.
-shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: job]
-    not [x3: requirement group]
-      serve(subject: x3, object: x2)
-    request(e1, product.trace, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r31
-From: b680 r31.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and the operation has no property that refers to an operation and no requirement handles an operation outcome of the operation, when the person traces the job, the product service shall return the job whose coordination is `port request`.
-shall [x10: agent the person (constant), x11: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: port line]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    use(subject: x3, object: x4)
-    govern(subject: x5, object: x4)
-    not [x6: property, x7: operation]
-      refer#2(subject: x6, to: x7)
-      of(x6, x4)
-    not [x8: requirement, x9: operation outcome]
-      of(x9, x4)
-      handle(subject: x8, object: x9)
-  when
-    request(e1, product.trace, subject: x10, object: x2)
-  response
-    coordination(x2) = `port request`
-    return(e2, subject: x11, object: x2)
-```
-
-## r32
-From: b680 r32.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and a requirement that handles an operation outcome of the operation uses an operation that performs a transition, when the person traces the job, the product service shall return the job whose coordination is `long-running process`.
-shall [x10: agent the person (constant), x11: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: port line, x6: requirement, x7: operation outcome, x8: operation, x9: transition]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    use(subject: x3, object: x4)
-    govern(subject: x5, object: x4)
-    of(x7, x4)
-    handle(subject: x6, object: x7)
-    perform(subject: x8, object: x9)
-    use(subject: x6, object: x8)
-  when
-    request(e1, product.trace, subject: x10, object: x2)
-  response
-    coordination(x2) = `long-running process`
-    return(e2, subject: x11, object: x2)
-```
-
-## r33
-From: b680 r33.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses two operations in a driven port that have a property that refers to an operation, when the person traces the job, the product service shall return the job whose coordination is `saga`.
-shall [x9: agent the person (constant), x10: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: driven port, x6: property, x7: operation, x8: operation]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    in(x4, x5)
-    refer#2(subject: x6, to: x7)
-    of(x6, x4)
-    use(subject: x3, object: x4)
-    distinct(x8, x4)
-    in(x8, x5)
-    of(x6, x8)
-    use(subject: x3, object: x8)
-  when
-    request(e1, product.trace, subject: x9, object: x2)
-  response
-    coordination(x2) = `saga`
-    return(e2, subject: x10, object: x2)
-```
-
 ## r34
 Retires: r18. From: b706 r34.
 
@@ -416,56 +278,6 @@ shall [x3: agent the person (constant), x7: service the product service (constan
     in(x4, x2)
     keep(e2, subject: x7, object: x4)
     complete(e3, subject: x7, object: x8)
-```
-
-## r35
-From: b637 r35.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a requirement that governs the operation, when the person traces the job, the product service shall return the requirement.
-shall [x11: agent the person (constant), x12: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: port line, x6: adapter spec, x7: requirement id, x8: operation, x9: contract, x10: requirement]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    use(subject: x3, object: x4)
-    govern(subject: x5, object: x4)
-    of(x7, x5)
-    realise(subject: x6, object: x7)
-    distinct(x8, x4)
-    use#2(subject: x4, object: x8)
-    govern(subject: x10, object: x8)
-    in(x10, x9)
-    in(x9, x6)
-  when
-    request(e1, product.trace, subject: x11, object: x2)
-  response
-    return(e2, subject: x12, object: x10)
-```
-
-## r36
-From: b738 r36.
-
-```reading
-While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a different requirement that governs the operation and the requirement has the requirement id, when the person traces the job, the product service shall return the requirement.
-shall [x11: agent the person (constant), x12: service the product service (constant)]
-  while [x1: requirement group, x2: job, x3: requirement, x4: operation, x5: port line, x6: adapter spec, x7: requirement id, x8: operation, x9: contract, x10: requirement]
-    serve(subject: x1, object: x2)
-    of(x3, x1)
-    use(subject: x3, object: x4)
-    govern(subject: x5, object: x4)
-    of(x7, x5)
-    realise(subject: x6, object: x7)
-    distinct(x8, x4)
-    use#2(subject: x4, object: x8)
-    distinct(x10, x5)
-    govern(subject: x10, object: x8)
-    in(x10, x9)
-    in(x9, x6)
-    of(x7, x10)
-  when
-    request(e1, product.trace, subject: x11, object: x2)
-  response
-    return(e2, subject: x12, object: x10)
 ```
 
 ## r38
@@ -641,23 +453,6 @@ shall [x1: agent the person (constant), x3: service the product service (constan
     complete(e3, subject: x3, object: x5)
 ```
 
-## r58
-From: b797 r58.
-
-```reading
-While an item holds a requirement group and the requirement group serves a job and the requirement group has a requirement, when the person traces the job with the item, the product service shall return the requirement.
-shall [x5: agent the person (constant), x6: service the product service (constant)]
-  while [x1: item, x2: requirement group, x3: job, x4: requirement]
-    in(x2, x1)
-    serve(subject: x2, object: x3)
-    of(x4, x2)
-  when
-    request(e1, product.trace, subject: x5, object: x3)
-    param(e1, item, x1)
-  response
-    return(e2, subject: x6, object: x4)
-```
-
 ## r59
 From: b809 r59.
 
@@ -724,26 +519,6 @@ shall [x1: agent the person (constant), x4: artifact the context id form (consta
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
-```
-
-## r68
-From: b814 r68.
-
-```reading
-While an item holds a requirement group that serves a job and no capability has a requirement group that serves the job, if the person traces the job without an item, then the product service shall refuse the request and name the item.
-shall [x6: agent the person (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: requirement group, x3: job]
-    serve(subject: x2, object: x3)
-    in(x2, x1)
-    not [x4: capability, x5: requirement group]
-      serve(subject: x5, object: x3)
-      of(x5, x4)
-  if
-    request(e1, product.trace, subject: x6, object: x3)
-    noparam(e1, item)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x1)
 ```
 
 ## r69
@@ -1045,25 +820,6 @@ shall [x1: agent the person (constant), x4: artifact the job id form (constant),
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
-```
-
-## r91
-From: b842 r91.
-
-```reading
-While a job is not in the product and no requirement group serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
-shall [x2: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `job outside the product` (parameter)]
-  while [x1: job]
-    not
-      in(x1, x2)
-    not [x3: requirement group]
-      serve(subject: x3, object: x1)
-  if
-    request(e1, product.trace, subject: x4, object: x1)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x1)
-    name(e4, subject: x5, object: x7)
 ```
 
 ## r92
@@ -1992,4 +1748,240 @@ shall [x3: agent the person (constant), x4: service the product service (constan
     request(e1, product.trace, subject: x3, object: x2)
   response
     return(e2, subject: x4, object: x1)
+```
+
+## r168
+Retires: r27. From: i1778 r168.
+
+```reading
+While a requirement serves a job and the requirement uses an operation and a different requirement governs the operation, when the person traces the job, the product service shall return the requirement.
+shall [x5: agent the person (constant), x6: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: requirement]
+    serve#4(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    distinct(x4, x1)
+    govern(subject: x4, object: x3)
+  when
+    request(e1, product.trace, subject: x5, object: x2)
+  response
+    return(e2, subject: x6, object: x4)
+```
+
+## r169
+Retires: r28. From: i1778 r169.
+
+```reading
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line, when the person traces the job, the product service shall return the adapter spec.
+shall [x7: agent the person (constant), x8: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: port line, x5: adapter spec, x6: requirement id]
+    serve#4(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    govern(subject: x4, object: x3)
+    of(x6, x4)
+    realise(subject: x5, object: x6)
+  when
+    request(e1, product.trace, subject: x7, object: x2)
+  response
+    return(e2, subject: x8, object: x5)
+```
+
+## r170
+Retires: r29. From: i1778 r170.
+
+```reading
+While a requirement serves a need, when the person traces a job that needs the need, the product service shall return the requirement.
+shall [x3: agent the person (constant), x5: service the product service (constant)]
+  while [x1: requirement, x2: need]
+    serve#4(subject: x1, object: x2)
+  when [x4: job]
+    need(subject: x4, object: x2)
+    request(e1, product.trace, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x1)
+```
+
+## r171
+Retires: r30. From: i1778 r171.
+
+```reading
+If the person traces a job that no requirement serves, then the product service shall refuse the request and name the job.
+shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: job]
+    not [x3: requirement]
+      serve#4(subject: x3, object: x2)
+    request(e1, product.trace, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r172
+Retires: r31. From: i1778 r172.
+
+```reading
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and the operation has no property that refers to an operation and no requirement handles an operation outcome of the operation, when the person traces the job, the product service shall return the job whose coordination is `port request`.
+shall [x9: agent the person (constant), x10: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: port line]
+    serve#4(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    govern(subject: x4, object: x3)
+    not [x5: property, x6: operation]
+      refer#2(subject: x5, to: x6)
+      of(x5, x3)
+    not [x7: requirement, x8: operation outcome]
+      of(x8, x3)
+      handle(subject: x7, object: x8)
+  when
+    request(e1, product.trace, subject: x9, object: x2)
+  response
+    coordination(x2) = `port request`
+    return(e2, subject: x10, object: x2)
+```
+
+## r173
+Retires: r32. From: i1778 r173.
+
+```reading
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and a different requirement that handles an operation outcome of the operation uses an operation that performs a transition, when the person traces the job, the product service shall return the job whose coordination is `long-running process`.
+shall [x9: agent the person (constant), x10: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: port line, x5: requirement, x6: operation outcome, x7: operation, x8: transition]
+    serve#4(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    govern(subject: x4, object: x3)
+    distinct(x5, x4)
+    of(x6, x3)
+    handle(subject: x5, object: x6)
+    perform(subject: x7, object: x8)
+    use(subject: x5, object: x7)
+  when
+    request(e1, product.trace, subject: x9, object: x2)
+  response
+    coordination(x2) = `long-running process`
+    return(e2, subject: x10, object: x2)
+```
+
+## r174
+Retires: r33. From: i1778 r174.
+
+```reading
+While a requirement serves a job and the requirement uses two operations in a driven port that have a property that refers to an operation, when the person traces the job, the product service shall return the job whose coordination is `saga`.
+shall [x8: agent the person (constant), x9: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: driven port, x5: property, x6: operation, x7: operation]
+    serve#4(subject: x1, object: x2)
+    in(x3, x4)
+    refer#2(subject: x5, to: x6)
+    of(x5, x3)
+    use(subject: x1, object: x3)
+    distinct(x7, x3)
+    in(x7, x4)
+    of(x5, x7)
+    use(subject: x1, object: x7)
+  when
+    request(e1, product.trace, subject: x8, object: x2)
+  response
+    coordination(x2) = `saga`
+    return(e2, subject: x9, object: x2)
+```
+
+## r175
+Retires: r35. From: i1778 r175.
+
+```reading
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a requirement that governs the operation, when the person traces the job, the product service shall return the requirement.
+shall [x10: agent the person (constant), x11: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: port line, x5: adapter spec, x6: requirement id, x7: operation, x8: contract, x9: requirement]
+    serve#4(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    govern(subject: x4, object: x3)
+    of(x6, x4)
+    realise(subject: x5, object: x6)
+    distinct(x7, x3)
+    use#2(subject: x3, object: x7)
+    govern(subject: x9, object: x7)
+    in(x9, x8)
+    in(x8, x5)
+  when
+    request(e1, product.trace, subject: x10, object: x2)
+  response
+    return(e2, subject: x11, object: x9)
+```
+
+## r176
+Retires: r36. From: i1778 r176.
+
+```reading
+While a requirement serves a job and the requirement uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a different requirement that governs the operation and the requirement has the requirement id, when the person traces the job, the product service shall return the requirement.
+shall [x10: agent the person (constant), x11: service the product service (constant)]
+  while [x1: requirement, x2: job, x3: operation, x4: port line, x5: adapter spec, x6: requirement id, x7: operation, x8: contract, x9: requirement]
+    serve#4(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    govern(subject: x4, object: x3)
+    of(x6, x4)
+    realise(subject: x5, object: x6)
+    distinct(x7, x3)
+    use#2(subject: x3, object: x7)
+    distinct(x9, x4)
+    govern(subject: x9, object: x7)
+    in(x9, x8)
+    in(x8, x5)
+    of(x6, x9)
+  when
+    request(e1, product.trace, subject: x10, object: x2)
+  response
+    return(e2, subject: x11, object: x9)
+```
+
+## r177
+Retires: r58. From: i1778 r177.
+
+```reading
+While an item holds a requirement and the requirement serves a job, when the person traces the job with the item, the product service shall return the requirement.
+shall [x4: agent the person (constant), x5: service the product service (constant)]
+  while [x1: item, x2: requirement, x3: job]
+    in(x2, x1)
+    serve#4(subject: x2, object: x3)
+  when
+    request(e1, product.trace, subject: x4, object: x3)
+    param(e1, item, x1)
+  response
+    return(e2, subject: x5, object: x2)
+```
+
+## r178
+Retires: r68. From: i1778 r178.
+
+```reading
+While an item holds a requirement that serves a job and no capability has a requirement that serves the job, if the person traces the job without an item, then the product service shall refuse the request and name the item.
+shall [x6: agent the person (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x3: job]
+    serve#4(subject: x2, object: x3)
+    in(x2, x1)
+    not [x4: capability, x5: requirement]
+      serve#4(subject: x5, object: x3)
+      of(x5, x4)
+  if
+    request(e1, product.trace, subject: x6, object: x3)
+    noparam(e1, item)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x1)
+```
+
+## r179
+Retires: r91. From: i1778 r179.
+
+```reading
+While a job is not in the product and no requirement serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+shall [x2: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `job outside the product` (parameter)]
+  while [x1: job]
+    not
+      in(x1, x2)
+    not [x3: requirement]
+      serve#4(subject: x3, object: x1)
+  if
+    request(e1, product.trace, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x7)
 ```

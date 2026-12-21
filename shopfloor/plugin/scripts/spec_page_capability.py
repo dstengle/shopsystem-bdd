@@ -1,29 +1,28 @@
 """What the page of a capability shows beside its text (capability pages, i1556): `main(writer, head, body)`, its purpose
 first, then how many of its requirements are built (`counted`) and its details, folded, then its requirements, with an
-unbuilt mark beside one that is not built (`mark`). The requirements are arranged (i1565, `arranged`) by the jobs their
-groups serve, each job said once with its job statement, as the product file holds it, over the groups that serve it; a
-group's whole title is the link to its requirement's page, its number not drawn (`Group`), and a section that holds
+unbuilt mark beside one that is not built (`mark`). The requirements are arranged (i1565, `arranged`) by the jobs they
+serve, each job said once with its job statement, as the product file holds it, over the requirements that serve it; a
+requirement's whole title is the link to its page (`Requirement`), and a section that holds
 nothing has no heading (`filled`). `writer` is the page's (spec_page_html), which notes each link it writes; what the
 page says besides is noted in its `told`, for `--json`, in the order of the file, however the page is arranged."""
 import html
 import re
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 import product_store
 import spec_read
 from plumbing.shop_refused import Refused
 from product_layer import name_of
-from spec_read_ungrouped import WRITES
 
 ANCHOR = re.compile(r"<a [^>]*>.*?</a>", re.DOTALL)
 
 
 @dataclass
-class Group:
-    """A requirement group as its page draws it."""
-    names: list         # its live requirements
-    title: str = ""     # the HTML of its title, the link to the page of its first requirement
-    beside: str = ""    # the id and the unbuilt mark of its one requirement; of several, each stands at its own line
+class Requirement:
+    """A requirement as its capability's page draws it."""
+    title: str          # the HTML of its title, the link to its page
+    beside: str = ""    # its id and its unbuilt mark
     named: list = field(default_factory=list)       # the HTML of a link for each artifact its title names
     jobs: list = field(default_factory=list)        # the names of the jobs it serves, each once
     text: str = ""      # the HTML of what stands below its title
@@ -36,31 +35,12 @@ class Group:
             ["<h%d>%s%s</h%d>" % (level, self.title, self.beside, level), *said, self.text])
 
 
-def held(body, live):
-    """{the index of a line of a capability's body: the name of the live requirement it writes, in its group or as a
-    heading of its own}; `live`, {its id: the requirement}."""
-    start = body.index("## Behaviour") if "## Behaviour" in body else len(body)
-    return {at: live[found.group(1)].name for at, line in enumerate(body)
-            if at > start and (found := WRITES.match(line)) and found.group(1) in live}
-
-
 def mark(page, requirement):
     """The unbuilt mark of `requirement`, noted in `page`, or nothing when it is built."""
     if requirement.fields["progress"] == "built":
         return ""
     page.told["unbuilt_marks"].append({"for": requirement.name})
     return ' <span class="unbuilt">not built yet</span>'
-
-
-def line(writer, requirement, shown, link):
-    """The HTML `shown` of the line of `requirement`, `[r<n>] ...`, without its id where its group has that one alone,
-    which says it beside the title; else with the id first, the `link` to its page, and its unbuilt mark."""
-    ident, marked = requirement.name.partition("#")[2], mark(writer.page, requirement)
-    alone = writer.group is not None and len(writer.group.names) == 1
-    said = '<small class="id">%s</small>%s' % (ident if alone else link, marked)
-    if alone:
-        writer.group.beside = " " + said
-    return shown.replace("[%s] " % ident, "" if alone else said + " ", 1)
 
 
 def statements(root):
@@ -79,60 +59,57 @@ def job_said(statements, job):
 
 def serving(writer, lines):
     """The HTML of a paragraph, each job a `serves:` line of it names noted once in what the page tells and kept with the
-    group the paragraph is of, or, of none, said in its place."""
-    out, rest = [], [line for line in lines if not line.startswith(spec_read.SERVES)]
+    requirement the paragraph is of, or, of none, said in its place; a `graph:` line of it a paragraph of its own."""
+    out, rest = [], [line for line in lines if not line.startswith((spec_read.SERVES, spec_read.GRAPH))]
+    graphs = ["<p>%s</p>" % writer.inline(line) for line in lines if line.startswith(spec_read.GRAPH)]
     for job in [job for line in lines if line.startswith(spec_read.SERVES) for job in spec_read.jobs_of(line)]:
         said = {"name": name_of(job), "statement": writer.statements.get(name_of(job)) or None}
         if said not in writer.page.told["jobs"]:
             writer.page.told["jobs"].append(said)
-        if writer.group is None:
+        if writer.requirement is None:
             out.append('<p class="serves">serves the job %s</p>' % job_said(writer.statements, job))
-        elif said["name"] not in writer.group.jobs:
-            writer.group.jobs.append(said["name"])
-    return "\n".join(out + (["<p>%s</p>" % writer.inline("\n".join(rest))] if rest else []))
+        elif said["name"] not in writer.requirement.jobs:
+            writer.requirement.jobs.append(said["name"])
+    return "\n".join(out + (["<p>%s</p>" % writer.inline("\n".join(rest))] if rest else []) + graphs)
 
 
-def group(writer, lines, holds):
-    """The requirement group of `lines`, its heading the first, or the requirement in no group whose heading that is;
-    `holds`, the requirement each of them writes."""
-    found = spec_read.GROUP.match(lines[0]) or spec_read.ALONE.match(lines[0])
-    made = writer.group = Group(list(holds.values()))
-    title = writer.inline(found.group(2) if found else lines[0].lstrip("# "))
-    if 0 in holds:      # its heading writes it: its link and its mark are noted here, not at a bullet
-        writer.holds(holds[0], "")
-    made.text = writer.blocks([""] + lines[1:], holds)
-    writer.group = None
-    if made.names:      # a link holds no other: what the title names is linked below it
-        made.named = list(dict.fromkeys(ANCHOR.findall(title)))
-        title = writer.around(made.names[0], re.sub(r"</?a\b[^>]*>", "", title))
-    made.title = title
+def requirement(writer, lines, live):
+    """The requirement of `lines`, its heading the first; `live`, {its id: the requirement} of the capability's. A heading
+    of none of them is drawn as it reads, with no link."""
+    found = spec_read.ALONE.match(lines[0])
+    held = live.get(found.group(1)) if found else None
+    made = writer.requirement = Requirement(writer.inline(found.group(2) if found else lines[0].lstrip("# ")))
+    if held:        # a link holds no other: what the title names is linked below it
+        writer.link(held.name, held)
+        made.beside = ' <small class="id">%s</small>%s' % (found.group(1), mark(writer.page, held))
+        made.named = list(dict.fromkeys(ANCHOR.findall(made.title)))
+        made.title = writer.around(held.name, re.sub(r"</?a\b[^>]*>", "", made.title))
+    made.text = writer.blocks(lines[1:])
+    writer.requirement = None
     return made
 
 
-def arranged(writer, groups):
-    """The HTML of the requirement groups: below a heading for each job, in the order the file first names them, those
+def arranged(writer, requirements):
+    """The HTML of the requirements: below a heading for each job, in the order the file first names them, those
     that serve it first, and where each that stands under another job is; then those that serve none."""
-    jobs = list(dict.fromkeys(job for made in groups for job in made.jobs))
+    jobs = list(dict.fromkeys(job for made in requirements for job in made.jobs))
     if not jobs:
-        return [made.drawn(3) for made in groups]
+        return [made.drawn(3) for made in requirements]
     out = []
     for job in jobs:
         out.append('<h3 class="serves">%s</h3>' % job_said(writer.statements, job))
-        out += [made.drawn(4) for made in groups if made.jobs[:1] == [job]]
+        out += [made.drawn(4) for made in requirements if made.jobs[:1] == [job]]
         out += ['<p class="also">Served too by %s, under %s</p>' % (made.title, html.escape(made.jobs[0]))
-                for made in groups if job in made.jobs[1:]]
-    none = [made.drawn(4) for made in groups if not made.jobs]
+                for made in requirements if job in made.jobs[1:]]
+    none = [made.drawn(4) for made in requirements if not made.jobs]
     return out + (["<h3>Serving no job</h3>", *none] if none else [])
 
 
-def behaviour(writer, body, holds, groups):
-    """The HTML, in parts, of the lines `body` of the section of the requirements, its groups starting at `groups`."""
-    ends = [*groups, len(body)]
-    cut = [(start, end, {at - start: name for at, name in holds.items() if start <= at < end})
-           for start, end in zip([0, *ends], ends)]
-    (_, first, before), *rest = cut
-    return [writer.blocks(body[:first], before),
-            *arranged(writer, [group(writer, body[start:end], own) for start, end, own in rest])]
+def behaviour(writer, body, live, starts):
+    """The HTML, in parts, of the lines `body` of the section of the requirements, each starting at one of `starts`."""
+    ends = [*starts, len(body)]
+    return [writer.blocks(body[:ends[0]]),
+            *arranged(writer, [requirement(writer, body[start:end], live) for start, end in pairwise(ends)])]
 
 
 def filled(writer, body):
@@ -161,20 +138,16 @@ def main(writer, head, body):
     writer.page.told.update(requirements=len(live), built=sum(r.fields["progress"] == "built" for r in live.values()),
                             unbuilt_marks=[], jobs=[])
     writer.statements = statements(writer.shop.root)
-    holds = held(body, live)
     sections = [at for at, level in writer.headings(body) if level == 2] + [len(body)]
     start = next((at for at in sections[:-1] if body[at] == "## Behaviour"), len(body))
     end = next((at for at in sections if at > start), len(body))
     cut = min([start, *sections[1:2]])
     body = filled(writer, body)
-    groups = [at - start for at, level in writer.headings(body) if level == 3 and start < at < end]
-
-    def within(first, last):
-        return {at - first: name for at, name in holds.items() if first <= at < last}
+    starts = [at - start for at, level in writer.headings(body) if level == 3 and start < at < end]
     return "\n".join([
         writer.blocks(body[:cut]),
         '<p class="progress">%s</p>' % counted(writer.page.told),
         '<details class="details"><summary>Details of the capability</summary>\n%s\n</details>' % writer.fields(head),
         writer.blocks(body[cut:start]),
-        *behaviour(writer, body[start:end], within(start, end), groups),
-        writer.blocks(body[end:], within(end, len(body)))])
+        *behaviour(writer, body[start:end], live, starts),
+        writer.blocks(body[end:])])

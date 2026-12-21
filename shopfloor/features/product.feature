@@ -161,121 +161,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the product actor p1
 
-  @r27
-  Scenario: A job's trace holds the requirements that govern the operations its requirements use
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 uses the operation o1
-    And a requirement r3
-    And the requirement r3 governs the operation o1
-    When the person traces the job j1
-    Then the product service returns the requirement r3
-
-  @r28
-  Scenario: A job's trace holds the adapter specs that realise the port lines it reaches
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 uses the operation o1
-    And a port line p1
-    And the port line p1 governs the operation o1
-    And a requirement id r3
-    And the port line p1 has the requirement id r3
-    And an adapter spec a1
-    And the adapter spec a1 realises the requirement id r3
-    When the person traces the job j1
-    Then the product service returns the adapter spec a1
-
-  @r29
-  Scenario: A job's trace holds the traces of the jobs it needs
-    Given a requirement group r1
-    And a need n1
-    And the requirement group r1 serves the need n1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And a job j1
-    And the job j1 needs the need n1
-    When the person traces the job j1
-    Then the product service returns the requirement r2
-
-  @r30
-  Scenario: A job that no requirement group serves is not traced
-    Given a job j1
-    And no requirement group serves the job j1
-    When the person traces the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
-
-  @r31
-  Scenario: A job whose trace makes a port request no line awaits is coordinated by a port request
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 uses the operation o1
-    And a port line p1
-    And the port line p1 governs the operation o1
-    And no property of the operation o1 refers to an operation
-    And no requirement handles an operation outcome of the operation o1
-    When the person traces the job j1
-    Then the coordination of the job j1 is `port request`
-    And the product service returns the job j1
-
-  @r32
-  Scenario: A job whose trace awaits a port's reply in a lifecycle is coordinated by a long-running process
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 uses the operation o1
-    And a port line p1
-    And the port line p1 governs the operation o1
-    And an operation outcome o2
-    And the operation o1 has the operation outcome o2
-    And a requirement r3
-    And the requirement r3 handles the operation outcome o2
-    And an operation o3
-    And a transition t1
-    And the operation o3 performs the transition t1
-    And the requirement r3 uses the operation o3
-    When the person traces the job j1
-    Then the coordination of the job j1 is `long-running process`
-    And the product service returns the job j1
-
-  @r33
-  Scenario: A job whose trace makes compensated requests of two ports is coordinated by a saga
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And a driven port d1
-    And the driven port d1 holds the operation o1
-    And a property p1
-    And an operation o2
-    And the property p1 refers to the operation o2
-    And the operation o1 has the property p1
-    And the requirement r2 uses the operation o1
-    And an operation o3
-    And the driven port d1 holds the operation o3
-    And the operation o3 has the property p1
-    And the requirement r2 uses the operation o3
-    When the person traces the job j1
-    Then the coordination of the job j1 is `saga`
-    And the product service returns the job j1
-
   @r34
   Scenario: A bounded context a shop keeps is declared in the product the shop has
     Given a product p1
@@ -288,57 +173,6 @@ Feature: Product
     Then the product p1 holds the bounded context b1
     And the product service keeps the bounded context b1
     And the product service completes this request
-
-  @r35
-  Scenario: A trace follows each provider operation an adapter spec uses
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 uses the operation o1
-    And a port line p1
-    And the port line p1 governs the operation o1
-    And a requirement id r3
-    And the port line p1 has the requirement id r3
-    And an adapter spec a1
-    And the adapter spec a1 realises the requirement id r3
-    And an operation o2
-    And the operation o1 uses the operation o2
-    And a requirement r4
-    And the requirement r4 governs the operation o2
-    And a contract c1
-    And the contract c1 holds the requirement r4
-    And the adapter spec a1 holds the contract c1
-    When the person traces the job j1
-    Then the product service returns the requirement r4
-
-  @r36
-  Scenario: A trace keeps a provider's requirement whose id is a local requirement's
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    And an operation o1
-    And the requirement r2 uses the operation o1
-    And a port line p1
-    And the port line p1 governs the operation o1
-    And a requirement id r3
-    And the port line p1 has the requirement id r3
-    And an adapter spec a1
-    And the adapter spec a1 realises the requirement id r3
-    And an operation o2
-    And the operation o1 uses the operation o2
-    And a requirement r4
-    And the requirement r4 governs the operation o2
-    And a contract c1
-    And the contract c1 holds the requirement r4
-    And the adapter spec a1 holds the contract c1
-    And the requirement r4 has the requirement id r3
-    When the person traces the job j1
-    Then the product service returns the requirement r4
 
   @r38
   Scenario: A job is not assigned to a bounded context whose id is out of the context id form
@@ -445,18 +279,6 @@ Feature: Product
     And the product service does not keep the product actor p1
     And the product service completes this request
 
-  @r58
-  Scenario: A job's trace for an item holds the requirements of the item's groups that serve it
-    Given a requirement group r1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And a requirement r2
-    And the requirement group r1 has the requirement r2
-    When the person traces the job j1 with the item i1
-    Then the product service returns the requirement r2
-
   @r59
   Scenario: A job the product does not hold is not assigned
     Given a job j1
@@ -498,18 +320,6 @@ Feature: Product
     When the person drops the bounded context b1
     Then the product service refuses this request
     And the product service names the id i1
-
-  @r68
-  Scenario: A job only an item's groups serve is traced with the item
-    Given a requirement group r1
-    And a job j1
-    And the requirement group r1 serves the job j1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And no capability has a requirement group that serves the job j1
-    When the person traces the job j1 without an item
-    Then the product service refuses this request
-    And the product service names the item i1
 
   @r69
   Scenario: A product actor is not mapped in a bounded context the product does not hold
@@ -695,16 +505,6 @@ Feature: Product
     When the person declares the job j1 with the id i1
     Then the product service refuses this request
     And the product service names the id i1
-
-  @r91
-  Scenario: A job outside the product that no requirement group serves is not traced
-    Given a job j1
-    And this product does not hold the job j1
-    And no requirement group serves the job j1
-    When the person traces the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
-    And the product service names `job outside the product`
 
   @r92
   Scenario: A job not dropped names everything that refers to it
@@ -1407,6 +1207,188 @@ Feature: Product
     And the requirement r1 serves the job j1
     When the person traces the job j1
     Then the product service returns the requirement r1
+
+  @r168
+  Scenario: A job's trace holds the requirements that govern the operations its requirements use
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a requirement r2
+    And the requirement r2 governs the operation o1
+    When the person traces the job j1
+    Then the product service returns the requirement r2
+
+  @r169
+  Scenario: A job's trace holds the adapter specs that realise the port lines its requirements reach
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a port line p1
+    And the port line p1 governs the operation o1
+    And a requirement id r2
+    And the port line p1 has the requirement id r2
+    And an adapter spec a1
+    And the adapter spec a1 realises the requirement id r2
+    When the person traces the job j1
+    Then the product service returns the adapter spec a1
+
+  @r170
+  Scenario: A job's trace holds the requirements that serve the jobs it needs
+    Given a requirement r1
+    And a need n1
+    And the requirement r1 serves the need n1
+    And a job j1
+    And the job j1 needs the need n1
+    When the person traces the job j1
+    Then the product service returns the requirement r1
+
+  @r171
+  Scenario: A job that no requirement serves is not traced
+    Given a job j1
+    And no requirement serves the job j1
+    When the person traces the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @r172
+  Scenario: A job whose requirements make a port request no line awaits is coordinated by a port request
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a port line p1
+    And the port line p1 governs the operation o1
+    And no property of the operation o1 refers to an operation
+    And no requirement handles an operation outcome of the operation o1
+    When the person traces the job j1
+    Then the coordination of the job j1 is `port request`
+    And the product service returns the job j1
+
+  @r173
+  Scenario: A job whose requirements await a port's reply in a lifecycle is coordinated by a long-running process
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a port line p1
+    And the port line p1 governs the operation o1
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And a requirement r2
+    And the requirement r2 handles the operation outcome o2
+    And an operation o3
+    And a transition t1
+    And the operation o3 performs the transition t1
+    And the requirement r2 uses the operation o3
+    When the person traces the job j1
+    Then the coordination of the job j1 is `long-running process`
+    And the product service returns the job j1
+
+  @r174
+  Scenario: A job whose requirement makes compensated requests of two ports is coordinated by a saga
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And a driven port d1
+    And the driven port d1 holds the operation o1
+    And a property p1
+    And an operation o2
+    And the property p1 refers to the operation o2
+    And the operation o1 has the property p1
+    And the requirement r1 uses the operation o1
+    And an operation o3
+    And the driven port d1 holds the operation o3
+    And the operation o3 has the property p1
+    And the requirement r1 uses the operation o3
+    When the person traces the job j1
+    Then the coordination of the job j1 is `saga`
+    And the product service returns the job j1
+
+  @r175
+  Scenario: A trace of a job's requirements follows each provider operation an adapter spec uses
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a port line p1
+    And the port line p1 governs the operation o1
+    And a requirement id r2
+    And the port line p1 has the requirement id r2
+    And an adapter spec a1
+    And the adapter spec a1 realises the requirement id r2
+    And an operation o2
+    And the operation o1 uses the operation o2
+    And a requirement r3
+    And the requirement r3 governs the operation o2
+    And a contract c1
+    And the contract c1 holds the requirement r3
+    And the adapter spec a1 holds the contract c1
+    When the person traces the job j1
+    Then the product service returns the requirement r3
+
+  @r176
+  Scenario: A trace of a job's requirements keeps a provider's requirement whose id is a local requirement's
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a port line p1
+    And the port line p1 governs the operation o1
+    And a requirement id r2
+    And the port line p1 has the requirement id r2
+    And an adapter spec a1
+    And the adapter spec a1 realises the requirement id r2
+    And an operation o2
+    And the operation o1 uses the operation o2
+    And a requirement r3
+    And the requirement r3 governs the operation o2
+    And a contract c1
+    And the contract c1 holds the requirement r3
+    And the adapter spec a1 holds the contract c1
+    And the requirement r3 has the requirement id r2
+    When the person traces the job j1
+    Then the product service returns the requirement r3
+
+  @r177
+  Scenario: A job's trace for an item holds the item's requirements that serve it
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    When the person traces the job j1 with the item i1
+    Then the product service returns the requirement r1
+
+  @r178
+  Scenario: A job only an item's requirements serve is traced with the item
+    Given a requirement r1
+    And a job j1
+    And the requirement r1 serves the job j1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And no capability has a requirement that serves the job j1
+    When the person traces the job j1 without an item
+    Then the product service refuses this request
+    And the product service names the item i1
+
+  @r179
+  Scenario: A job outside the product that no requirement serves is not traced
+    Given a job j1
+    And this product does not hold the job j1
+    And no requirement serves the job j1
+    When the person traces the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+    And the product service names `job outside the product`
 
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form

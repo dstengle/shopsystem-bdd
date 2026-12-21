@@ -32,23 +32,6 @@ shall [x3: service the batches service (constant), x5: service the specification
     keep(e2, subject: x5, object: x2)
 ```
 
-## r4
-From: b872 r4.
-
-```reading
-While an item holds a requirement group that serves a job, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that serves the job.
-shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: item, x2: requirement group, x3: job]
-    serve(subject: x2, object: x3)
-    in(x2, x1)
-  when [x5: specification]
-    request(e1, specification.apply, subject: x4, object: x1, to: x5)
-  response [x7: capability, x8: requirement group]
-    serve(subject: x8, object: x3)
-    of(x8, x7)
-    keep(e2, subject: x6, object: x7)
-```
-
 ## r6
 From: b872 r6.
 
@@ -774,23 +757,6 @@ shall [x4: service the batches service (constant), x6: service the specification
     keep(e2, subject: x6, object: x7)
 ```
 
-## r73
-From: i1260 r73.
-
-```reading
-While an item holds a requirement group that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that joins the operation.
-shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: item, x2: requirement group, x3: operation]
-    join#2(subject: x2, object: x3)
-    in(x2, x1)
-  when [x5: specification]
-    request(e1, specification.apply, subject: x4, object: x1, to: x5)
-  response [x7: capability, x8: requirement group]
-    join#2(subject: x8, object: x3)
-    of(x8, x7)
-    keep(e2, subject: x6, object: x7)
-```
-
 ## r74
 From: i1638 r74.
 
@@ -934,4 +900,38 @@ shall [x1: domain model "the domain model of this bounded context" (indexical), 
         keep(e3, subject: x9, object: x11)
     of(x6, x2)
     keep(e4, subject: x9, object: x2)
+```
+
+## r81
+Retires: r4. From: i1778 r81.
+
+```reading
+While an item holds a requirement that serves a job, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement that serves the job.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: requirement, x3: job]
+    serve#4(subject: x2, object: x3)
+    in(x2, x1)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response [x7: capability, x8: requirement]
+    serve#4(subject: x8, object: x3)
+    of(x8, x7)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r82
+Retires: r73. From: i1778 r82.
+
+```reading
+While an item holds a requirement that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement that joins the operation.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: requirement, x3: operation]
+    join#3(subject: x2, object: x3)
+    in(x2, x1)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response [x7: capability, x8: requirement]
+    join#3(subject: x8, object: x3)
+    of(x8, x7)
+    keep(e2, subject: x6, object: x7)
 ```

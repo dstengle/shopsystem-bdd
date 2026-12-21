@@ -1,4 +1,4 @@
-"""A job's coordination (b680, product r31-r33; decision 0134): how its trace coordinates the requests it makes of
+"""A job's coordination (b680, product r172-r174; decision 0134): how its trace coordinates the requests it makes of
 other bounded contexts, derived from the trace's lines and the domain model, never declared. Each line's requests
 are model_domain_lines' `requester` and `asks` of it, read off its logical form; a port operation is one a port line
 governs (model_bound's driven port: a line of a capability whose module is of kind `port` that requests it) or one of a
@@ -9,7 +9,7 @@ service of a driven port. Of the trace's operations:
   operation's object) and that line uses an operation that performs a transition (a line triggered on a request of
   it sets an attribute of a lifecycle: model_domain_lines' `sets`, `sets_from_any`);
 - a port request: an operation it uses that a port line governs, that has no property that refers to an operation
-  (`compensated by`, `REFERS`) and whose outcomes no line handles (r31 as reworded by f1, so that a saga's operations
+  (`compensated by`, `REFERS`) and whose outcomes no line handles (r172, so that a saga's operations
   are no port request).
 
 A saga is a long-running process too and is said first; a trace of no port operation has none (None)."""

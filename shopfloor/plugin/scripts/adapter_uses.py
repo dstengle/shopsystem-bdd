@@ -1,4 +1,4 @@
-"""The provider operations an adapter spec uses (b637, checking r135, r136, product r35; decision 0138): for each
+"""The provider operations an adapter spec uses (b637, checking r135, r136, product r175; decision 0138): for each
 operation of its parent's driven port that it realises, the set of provider operations used to realise it, of one
 provider or several, never one to one. Written in the adapter spec's own spec/index.md as the block list `uses:`, one
 entry a pair `<port service>.<operation> → <provider service>.<operation> [of <provider id>]`, several entries of one
@@ -9,7 +9,7 @@ port operation its set; the provider id may be left out, any provider the adapte
 Its problems (`problems`, which model_adapter's `path` adds): an entry that does not read; a provider operation no
 contract the adapter spec holds declares as `[operations."S.O"]` (of the provider the entry names, when it names one:
 r135); a port operation it realises that no entry names (r136). What a provider operation's held contract says governs
-it (`governed`) is what product_trace follows a trace into (r35)."""
+it (`governed`) is what product_trace follows a trace into (r175)."""
 import re
 
 from model_parse import as_list, frontmatter

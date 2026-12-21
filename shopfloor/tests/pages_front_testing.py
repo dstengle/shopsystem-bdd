@@ -113,8 +113,8 @@ def write(root, product=True):
     P.write(root)
     lay = layout.default(root)
     _capability(lay, "pantry", (("retired", "[]"), ("unbuilt", "[r1, r2]")),
-                "### [g1] Food is kept\nserves: job/%s/keep-food, stir-soup\n- [r1] When the cook keeps the food, the "
-                "pantry service shall keep the food.\n\n### [g2] Food is found\nserves: keep-food, sweep-floor\n- [r2] "
+                "### [r1] Food is kept\nserves: job/%s/keep-food, stir-soup\nWhen the cook keeps the food, the "
+                "pantry service shall keep the food.\n\n### [r2] Food is found\nserves: keep-food, sweep-floor\n"
                 "When the cook finds the food, the pantry service shall return the food.\n" % PRODUCT["id"])
     _capability(lay, "porch", (("retired", "[]"), ("unbuilt", "[]")))
     _capability(lay, RETIRED, (("status", "retired"), ("retired", "[g1, r1]"), ("unbuilt", "[]")))

@@ -246,24 +246,6 @@ shall [x1: agent the person (constant), x4: service the pages service (constant)
     return(e3, subject: x4, object: x7)
 ```
 
-## r17
-From: i1556 r17.
-
-```reading
-While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
-shall [x5: agent the person (constant), x7: service the pages service (constant)]
-  while [x1: capability, x2: requirement group, x3: job, x4: job statement]
-    of(x2, x1)
-    serve(subject: x2, object: x3)
-    of(x4, x3)
-  when [x6: artifact name]
-    identify#2(subject: x6, object: x1)
-    request(e1, pages.open, subject: x5, object: x6)
-  response [x8: page]
-    in(x4, x8)
-    return(e2, subject: x7, object: x8)
-```
-
 ## r18
 From: i1555 r18.
 
@@ -348,26 +330,6 @@ shall [x2: shop "the shop the request is made in" (indexical), x4: agent the per
     of(x8, x1)
     in(x8, x7)
     return(e2, subject: x6, object: x7)
-```
-
-## r23
-From: i1555 r23.
-
-```reading
-While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
-shall [x2: shop "the shop the request is made in" (indexical), x6: agent the person (constant), x7: front page "the front page of the shop the request is made in" (indexical), x8: service the pages service (constant)]
-  while [x1: job, x3: product, x4: requirement group, x5: capability]
-    of(x3, x2)
-    in(x1, x3)
-    of(x4, x5)
-    serve(subject: x4, object: x1)
-  when
-    request(e1, pages.open front page, subject: x6, object: x7)
-  response [x9: link, x10: job statement]
-    for(x9, x5)
-    of(x10, x1)
-    mark(subject: x9, object: x10)
-    return(e2, subject: x8, object: x9)
 ```
 
 ## r25
@@ -776,24 +738,6 @@ shall [x1: shop "the shop the request is made in" (indexical), x3: agent the per
   response [x6: page]
     in(x7, x6)
     return(e2, subject: x5, object: x6)
-```
-
-## r48
-From: i1576 r48.
-
-```reading
-While a requirement group has a requirement and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
-shall [x5: agent the person (constant), x7: service the pages service (constant)]
-  while [x1: requirement group, x2: requirement, x3: job, x4: job statement]
-    of(x2, x1)
-    serve(subject: x1, object: x3)
-    of(x4, x3)
-  when [x6: artifact name]
-    identify#2(subject: x6, object: x2)
-    request(e1, pages.open, subject: x5, object: x6)
-  response [x8: page]
-    in(x4, x8)
-    return(e2, subject: x7, object: x8)
 ```
 
 ## r49
@@ -1353,4 +1297,59 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
         precede#3(subject: x7, object: x8)
     of(x7, x6)
     return(e2, subject: x5, object: x6)
+```
+
+## r91
+Retires: r17. From: i1778 r91.
+
+```reading
+While a capability has a requirement and the requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: capability, x2: requirement, x3: job, x4: job statement]
+    of(x2, x1)
+    serve#4(subject: x2, object: x3)
+    of(x4, x3)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x1)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: page]
+    in(x4, x8)
+    return(e2, subject: x7, object: x8)
+```
+
+## r92
+Retires: r23. From: i1778 r92.
+
+```reading
+While a job is in the product of the shop and a requirement of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
+shall [x2: shop "the shop the request is made in" (indexical), x6: agent the person (constant), x7: front page "the front page of the shop the request is made in" (indexical), x8: service the pages service (constant)]
+  while [x1: job, x3: product, x4: requirement, x5: capability]
+    of(x3, x2)
+    in(x1, x3)
+    of(x4, x5)
+    serve#4(subject: x4, object: x1)
+  when
+    request(e1, pages.open front page, subject: x6, object: x7)
+  response [x9: link, x10: job statement]
+    for(x9, x5)
+    of(x10, x1)
+    mark(subject: x9, object: x10)
+    return(e2, subject: x8, object: x9)
+```
+
+## r93
+Retires: r48. From: i1778 r93.
+
+```reading
+While a requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: requirement, x2: job, x3: job statement]
+    serve#4(subject: x1, object: x2)
+    of(x3, x2)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x1)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: page]
+    in(x3, x7)
+    return(e2, subject: x6, object: x7)
 ```

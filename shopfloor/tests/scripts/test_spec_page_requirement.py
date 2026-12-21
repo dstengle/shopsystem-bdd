@@ -127,7 +127,7 @@ def ungrouped(shop):
     lay = layout.default(shop)
     item, kitchen = lay.backlog / "i1.md", lay.capability("kitchen")
     item.write_text(re.sub(r"#### \[g\d\] (.*)\n- (\[r\d\]) ", r"#### \2 \1\n", item.read_text()))
-    text = kitchen.read_text().partition("### [g2]")[0]
+    text = kitchen.read_text().partition("### [r2]")[0]
     kitchen.write_text(text + "### [r2] A drawer opened gives its spoon\n%s\nserves: stir-soup\n" % P.LINE)
     P.commit(shop)
 
@@ -150,7 +150,7 @@ def test_the_page_of_an_item_links_its_requirement_in_no_group(shop):
 def test_the_words_of_a_requirement_in_no_group_are_those_the_file_last_held(shop):
     kitchen = layout.default(shop).capability("kitchen")
     now = kitchen.read_text()
-    kitchen.write_text(now.partition("### [g2]")[0] + "### [r1] Named alone\nWhen named, the kitchen service shall\n"
+    kitchen.write_text(now.partition("### [r2]")[0] + "### [r1] Named alone\nWhen named, the kitchen service shall\n"
                        "keep the name.\n\n### [r2] Opened\n%s\n" % P.LINE)
     P.commit(shop)
     kitchen.write_text(now)

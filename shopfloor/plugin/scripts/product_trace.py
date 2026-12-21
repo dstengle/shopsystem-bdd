@@ -1,14 +1,14 @@
-"""A job's trace (b644, product r27-r30, r167; decisions 0140, 0142): what a job of the product rests on, derived and
-never listed. Its requirements are those that serve it, by their own `serves:` line or their requirement group's (naming the
-job by its name or its id: `serving`), then every line a request of a line in the trace reaches, a line triggered on a
+"""A job's trace (b644, product r167-r171, r177-r179; decisions 0140, 0142): what a job of the product rests on, derived
+and never listed. Its requirements are those that serve it, by their `serves:` line (naming the job by its name or its
+id: `serving`), then every line a request of a line in the trace reaches, a line triggered on a
 request its key covers (spec_entail_chain's `covers`), followed again up to spec_entail_chain's DEPTH hops
 (`reached`); its adapter specs each adapter spec nested at `adapters/<name>/` whose `realises:` names a port line in
 the trace (`realising`); and the traces of the jobs it needs (the product file's needs, product_store), joined,
-each requirement and adapter spec once with why it is in the trace. A job no group serves is refused naming it, and
-naming each open item one of whose groups serves it (`holders`, b814), so that the person traces it with that item; one no
-group of an open item serves either that is no job of the product is refused as a job outside the product
-(product_drop's `outside`, b842, r91), while a job a group serves is traced, declared or not (r167).
-An adapter spec in the trace is followed into its providers (b637, product r35; decision 0138): for each port
+each requirement and adapter spec once with why it is in the trace. A job no requirement serves is refused naming it,
+and naming each open item one of whose requirements serves it (`holders`, b814, r178), so that the person traces it with
+that item; one no requirement of an open item serves either that is no job of the product is refused as a job outside
+the product (product_drop's `outside`, b842, r179), while a job a requirement serves is traced, declared or not (r167).
+An adapter spec in the trace is followed into its providers (b637, product r175; decision 0138): for each port
 operation a port line in the trace governs, each provider operation its `uses:` names, the requirements the held
 contract lists under it (adapter_uses' `governed`), each with the provider, its version and the operation
 (`governed`), keyed by its provider and its id (`key`, b738), so that it is never taken for a line of this context
@@ -33,20 +33,14 @@ def name_of(job):
 
 
 def serving(ctx, job):
-    """[(requirement id, text, id)] of the requirements that serve `job`, in file order, each with the id of what has the
-    `serves:` line: its group, or the requirement itself when no group has it (i1761)."""
-    out = []
-    for cap_name, cap in sorted(ctx.caps.items()):
-        for group in cap.groups:
-            if any(name_of(j) == name_of(job) for j in group.serves):
-                out += [("%s#%s" % (cap_name, r.id), r.text, "%s#%s" % (cap_name, group.id))
-                        for r in group.requirements]
-    return out
+    """[(requirement id, text)] of the requirements whose `serves:` line names `job`, in file order."""
+    return [("%s#%s" % (cap_name, r.id), r.text) for cap_name, cap in sorted(ctx.caps.items()) for titled in cap.groups
+            if any(name_of(j) == name_of(job) for j in titled.serves) for r in titled.requirements]
 
 
 def texts(ctx):
-    return {"%s#%s" % (name, r.id): r.text for name, cap in ctx.caps.items() for g in cap.groups
-            for r in g.requirements}
+    return {"%s#%s" % (name, r.id): r.text for name, cap in ctx.caps.items() for titled in cap.groups
+            for r in titled.requirements}
 
 
 def reached(ctx, starts):
@@ -120,16 +114,15 @@ def local(rid):
 
 
 def own(root, ctx, job):
-    """(requirements, adapter specs) of `job` alone, each [(id, text, why)] and [(id, why)]; None when no group
-    serves it."""
+    """(requirements, adapter specs) of `job` alone, each [(id, text, why)] and [(id, why)]; None when no
+    requirement serves it."""
     lines = serving(ctx, job)
     if not lines:
         return None
-    reqs = [(rid, text, "serves the job by its own line" if gid == rid else "served by %s" % gid)
-            for rid, text, gid in lines]
+    reqs = [(rid, text, "serves the job by its own line") for rid, text in lines]
     said = texts(ctx)
     reqs += [(rid, said.get(rid, ""), "governs the operation %s uses" % by)
-             for rid, by in reached(ctx, [rid for rid, _, _ in lines]).items() if rid in said]
+             for rid, by in reached(ctx, [rid for rid, _ in lines]).items() if rid in said]
     held, found = {rid for rid, _, _ in reqs}, adapter_specs(root)
     specs = [(ident, "realises the port line %s" % rid) for ident, ids, _ in found for rid in ids if rid in held]
     reqs += [(key(provider, rid), text, why) for provider, rid, text, why in governed(root, found, held)]
@@ -141,7 +134,7 @@ def own(root, ctx, job):
 
 def joined(root, ctx, job, jobs):
     """(requirements, adapter specs) of `job` with those of the jobs it needs joined, each {id: (id, ..., why)} once,
-    the needs read off the product's `jobs` (product_store's); None when no requirement group serves `job`."""
+    the needs read off the product's `jobs` (product_store's); None when no requirement serves `job`."""
     first = own(root, ctx, job)
     if first is None:
         return None
@@ -163,19 +156,19 @@ def joined(root, ctx, job, jobs):
 
 def trace(root, job):
     """{"job", "requirements": [{"id", "text", "why"}], "adapter specs": [{"id", "why"}]} of `job` with the traces
-    of the jobs it needs joined, each id once; refused naming the job when no requirement group serves it, and each open
-    item whose groups serve it (`holders`), or, with none, as a job outside the product when it is no job of it."""
+    of the jobs it needs joined, each id once; refused naming the job when no requirement serves it, and each open
+    item whose requirements serve it (`holders`), or, with none, as a job outside the product when it is no job of it."""
     ctx, product = spec_context.load(root), product_store.read(root)
     found = joined(root, ctx, job, product["jobs"])
     if found is None:
         held = holders(root, job)
         if not held:
             outside(product, job)
-        said = "{names} %s is served by no requirement group" % job
-        if held:    # b814: each open item whose groups serve it, so that the person traces it with the item
-            said = "job %s is served by no requirement group; the item %s holds one that serves it: trace it " \
+        said = "{names} %s is served by no requirement" % job
+        if held:    # b814: each open item whose requirements serve it, so that the person traces it with the item
+            said = "job %s is served by no requirement; the item %s holds one that serves it: trace it " \
                    "with --item %s" % (job, ", ".join(held), held[0])
-        raise Refused(said, reason="job that no requirement group serves",
+        raise Refused(said, reason="job that no requirement serves",
                       names=["parameter:job"] + ["item:%s" % i for i in held])
     reqs, specs = found
     return {"job": job, "coordination": product_coordination.coordination(root, ctx, [r for r in reqs if local(r)]),
@@ -190,8 +183,8 @@ def needs(jobs, job):
 
 
 def holders(root, job):
-    """The `b<n>` of each open item (not delivered, refused or withdrawn) whose `## Requirements` dedicates a group
-    to `job` by its name or its id (backlog_section's `serves:` pairs); an item that does not read is passed over."""
+    """The `b<n>` of each open item (not delivered, refused or withdrawn) whose `## Requirements` dedicates a
+    requirement to `job` by its name or its id (backlog_section's `serves:` pairs); an item that does not read is passed over."""
     from backlog_items import items
     from backlog_retract import GONE
     from backlog_section import read
