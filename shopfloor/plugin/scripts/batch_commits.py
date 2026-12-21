@@ -10,6 +10,9 @@ import backlog_items
 from batch_git import git
 from plumbing import layout
 
+REWRITTEN = "the features written again by the generator of"     # the subject of batch_features' change, after its batch
+NOT_REWRITTEN = ("--invert-grep", "--grep=^batch-[0-9]*: %s " % REWRITTEN)     # git log's words that leave it out
+
 
 def uncited(root, since, branch, names, own=False):
     """`<short sha> "<subject>"` of each commit on `branch` after `since` with no `Item: <item>` line for one of the
@@ -67,6 +70,8 @@ def touching_feature(root, since, branch, batch):
         head, _, names = entry.partition("\n")
         sha, _, subject = head.partition("\0")
         if subject.startswith(amended) and subject.endswith(" amended"):
+            continue
+        if subject.startswith("%s: %s " % (batch, REWRITTEN)):     # the batches service's own, no task's (r530)
             continue
         if any(name.startswith(features) for name in names.splitlines()):
             found.append('%s "%s"' % (sha, subject))

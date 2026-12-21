@@ -23,6 +23,7 @@ from pathlib import Path
 
 import batch_changelog
 import spec_unbuilt
+from batch_commits import NOT_REWRITTEN
 from batch_git import git
 from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
@@ -150,8 +151,9 @@ def _three_way(ours, base, theirs):
 
 def own_paths(tree, since, branch):
     """The paths the branch's own commits after `since` changed: of its first parents, not a merge, so what it took in
-    merging another item's branch is that branch's, which the batch's rebuild holds (reviews r22, b72)."""
-    out = git(tree, "log", "--first-parent", "--no-merges", "--no-renames", "--format=", "--name-only",
+    merging another item's branch is that branch's, which the batch's rebuild holds (reviews r22, b72); nor the features
+    a finish wrote again, which the submit writes with the merged generator (b893)."""
+    out = git(tree, "log", "--first-parent", "--no-merges", "--no-renames", *NOT_REWRITTEN, "--format=", "--name-only",
               "%s..%s" % (since, branch)).stdout
     return list(dict.fromkeys(p for p in out.splitlines() if p.strip()))
 

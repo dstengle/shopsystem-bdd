@@ -26,6 +26,7 @@ import batch_changelog
 import batch_command
 import batch_corrections
 import batch_failures
+import batch_features
 import batch_finish
 import batch_fix
 import batch_git
@@ -70,12 +71,11 @@ def lines_commit(root, batch, task, last=False):
 
 
 def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None, args=()):
-    """`[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`) run in `tree`, the
-    plugin's scripts on PYTHONPATH (D12), its leading words read by batch_command's rule over `tree`, the `workspace`
-    the tests stand for and `root` (batches r77, r209, r427, r435, reviews r6, b449, b940); with `strict` false, an
-    unbuilt scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`, batches r19); the test files `unreached`
-    left out of collection by the pytest plugin (batch_reach, b456); `extra` more of the run's environment
-    (batch_laid's, b488); `args` given after its words (batch_rerun's ids, b474)."""
+    """`[batch] tests` of `.shop/delivery.toml` (default `TESTS`) run in `tree`, the plugin's scripts on PYTHONPATH
+    (D12), its leading words read by batch_command's rule over `tree`, the `workspace` the tests stand for and `root`
+    (batches r77, r209, r427, r435, reviews r6, b449, b940); with `strict` false, an unbuilt scenario that passes in
+    `tree` is no failure (`spec_unbuilt.NONSTRICT`, batches r19); the test files `unreached` not collected (batch_reach,
+    b456); `extra` more of the run's environment (batch_laid's, b488); `args` after its words (batch_rerun's, b474)."""
     words = shlex.split(delivery(root).get("batch", {}).get("tests", TESTS))
     ran, env = batch_command.read(words, tree, workspace, root)
     ran += list(args) if ran else []
@@ -234,15 +234,15 @@ def reached_pass(root, batch, task, tree, since, head, ids, said):
     with batch_timings.timed(root, batch.name, "done", task.task) as run:
         run["parallelism"] = batch_serial.done(root, tree, skipped, lambda args: run_tests(
             root, tree, False, tree, skipped, args=args), TESTS)        # no worker for a few tests (b1195)
-        tests_pass(root, tree, said, strict=False, workspace=tree, unreached=skipped,
-                   key="%s-%s" % (batch.name, task.task), extra=batch_serial.env(run["parallelism"]),   # r19
-                   of=(batch.name, "finish"))
+        tests_pass(root, tree, said, strict=False, workspace=tree, unreached=skipped, of=(batch.name, "finish"),
+                   key="%s-%s" % (batch.name, task.task), extra=batch_serial.env(run["parallelism"]))   # r19
 
 
 def done(root, name, tid):
-    """The task `done` (D16): tested outside the lock, then, under it, committed if still running at the head tested. A
-    refusal is kept as a refused finish of the task, a finish done forgets them (batch_refusals, r291, r292)."""
-    with batch_refusals.finishing(root, "%s-%s" % (batch_plan.find(root, name).name, tid)):
+    """The task `done` (D16's `done`): the features its own generator rewrites kept (r530), checked and tested outside
+    the lock, then, under it, committed if still running at the head tested; a refusal kept (batch_refusals, r291)."""
+    key = "%s-%s" % (batch_plan.find(root, name).name, tid)
+    with batch_refusals.finishing(root, key), batch_features.finishing(root, name, tid):
         return _done(root, name, tid)
 
 

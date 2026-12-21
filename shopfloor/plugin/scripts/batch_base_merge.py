@@ -2,15 +2,18 @@
 batch's last review, one of whose later parents is on the batch's base, as a driver makes it when the pull request
 conflicts with the base after a clean review.
 
-`work batch review` takes a batch `awaiting-merge` whose branch holds one (`resubmit`): the tests run in the batch's
-worktree, the branch is pushed, and the batch is `in-review` again with the pull request it has, committed on the base;
+`work batch review` takes a batch `awaiting-merge` whose branch holds one (`resubmit`): the features its generator now
+writes otherwise are written again (batch_features, batches r532), the tests run in the batch's worktree, the branch
+is pushed, and the batch is `in-review` again with the pull request it has, committed on the base;
 one whose branch holds none is refused, naming the batch. `work batch brief` then reads the re-review's range, from
 the last review's head, as only the base merges (`section`)."""
 import shutil
 import subprocess
 from pathlib import Path
 
+import backlog_items
 import batch_brief_change
+import batch_features
 import batch_findings
 import batch_plan
 import batch_timings
@@ -59,9 +62,11 @@ def resubmit(root, batch, command, tests_pass):
     made = False
     try:
         made = tree_for(root, tree, batch.branch, command)
-        with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
-            tests_pass(root, tree, "%s: %s" % (command, batch.name), of=(batch.name, "submit"))
-        push(root, remote(root, batch.base), batch.branch, command)
+        items = [t.item for t in batch.tasks if backlog_items.find(root, t.item).status == "in-batch"]
+        with batch_features.keeping(tree, batch.name, items, batch.name, command):     # the merged generator's (r532)
+            with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
+                tests_pass(root, tree, "%s: %s" % (command, batch.name), of=(batch.name, "submit"))
+            push(root, remote(root, batch.base), batch.branch, command)
     except BaseException:
         if made:
             remove_tree(root, tree)
