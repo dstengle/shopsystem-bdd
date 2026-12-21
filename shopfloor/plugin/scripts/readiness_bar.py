@@ -47,6 +47,7 @@ import spec_prefetch
 import spec_read
 import spec_rgl_vocab
 import spec_solve
+import spec_solve_self
 from backlog_items import rel_of
 from backlog_section import Blocks
 from plumbing import layout
@@ -54,8 +55,7 @@ from readiness_named import model_elements  # noqa: F401  spec_apply_check's
 
 
 def request_lines(root, item):
-    """(number, text, line outcome or None) of each line of the item's request that is not `rewritten` (D11): a
-    rewritten line is no longer the item's, its counter-proposal is."""
+    """(number, text, line outcome or None) of each line of the item's request but a `rewritten` one, no longer its (D11)."""
     request = getattr(item, "request", None)
     if request is None:
         return []
@@ -123,14 +123,14 @@ def _broken(copy, blocks, before):
 
 def _logic(copy, mine, conditions=(), unparsed=()):
     """(reasons, warnings) of `model logic` on the copy: an L0, an L1 of `mine`, a covered line (readiness_precedence)
-    and each of `mine` and of the universal `conditions` not in `unparsed` it does not read refuse; an L3 warns."""
+    and each of `mine` and of the universal `conditions` not in `unparsed` it does not read refuse; an L3 or L9 warns."""
     found = spec_solve.run(copy, entail=False)        # no L2 and no L8 (decision 0112)
     reasons, warnings = readiness_precedence.read(copy, found, mine)
-    for f in found:
+    for f in found + spec_solve_self.of(copy, mine):
         said = "%s %s" % (f.code, f.text)
         if f.code == "L0" or (f.code == "L1" and set(f.ids) & mine):
             reasons.append(said)
-        elif f.code == "L3" and set(f.ids) & mine:
+        elif f.code in ("L3", "L9") and set(f.ids) & mine:
             warnings.append(said)
     named = {**{i: i for i in mine}, **{u: "universal#%s" % u for u in conditions}}
     reasons += ["%s: no translation: %s" % (named[i], why) for i, why in spec_solve.unread(copy)

@@ -50,7 +50,7 @@ flowchart TB
   GR --> P
   P --> F["logical form<br/>(reading rules R1-R12)"]
   F --> FA["facts"]
-  FA --> LO["spec logic:<br/>one clingo solve, L0-L8"]
+  FA --> LO["spec logic:<br/>one clingo solve, L0-L9"]
   F --> ST["features generate:<br/>steps in step grammar 4"]
   ST --> FE["feature file"]
   FE --> T["pytest-bdd + work_items"]
@@ -175,8 +175,10 @@ clash, unless one of the two lines by itself speaks of that state. The findings:
 | L6 | a clash that hangs on a condition defined only in prose | warning |
 | L7 | a "shall not" forbids what a "may" permits | warning |
 | L8 | every Then of a line is already entailed by other lines | warning |
+| L9 | a line relates a thing to itself, or compares a value with itself, naming the words | warning |
 
-L8 comes from a second program, `grammar/entail.lp`. It is also what `shop spec explain` uses to show what a line means
+L9 is read off the logical form, with no solve: in "no task of the batch follows the task", "the task" is the task that
+follows, which is seldom what the line means. `shop work ready` gives it too, for the item's own lines. L8 comes from a second program, `grammar/entail.lp`. It is also what `shop spec explain` uses to show what a line means
 once the universal conditions and the packs' definitions are taken into account:
 
 ```console

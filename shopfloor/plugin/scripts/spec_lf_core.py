@@ -112,6 +112,8 @@ class State:
         self.pairs = {}         # each referent of "two Ks" and its pair (spec_lf_distinct, b240)
         self.without = set()    # the parameters a request is said without ("without a summary"): "the summary" after
         #                         names the parameter when no referent gives one (spec_lf_read.the, b1191)
+        self.saying = None      # the tree of the condition, trigger or act being read, whose words say its atoms
+        self.built = []         # (that tree, atom) of each atom a clause makes, in order (spec_solve_self, i1810)
 
     def ref(self, kind, origin=None, value=None, definite=False):
         r = Ref("x%d" % (len(self.refs) + 1), kind, origin or self.origin, value, definite)
@@ -135,7 +137,10 @@ class State:
 
     def apply(self, args, build, neg_at=None):
         """`apply`, the referents of each box it gives kept as boxed (R2, b222)."""
-        refs, conds = apply(args, build, neg_at)
+        def made(refs):
+            self.built.append((self.saying, build(refs)))
+            return self.built[-1][1]
+        refs, conds = apply(args, made, neg_at)
         self.close(conds)
         return refs, conds
 
