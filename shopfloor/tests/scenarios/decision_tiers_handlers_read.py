@@ -10,9 +10,14 @@ import sys
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-D = sys.modules["shop_decision_tiers_handlers_foundation"].tiers()
 H = sys.modules["shop_design_model_check_handlers"]
 LIST, READ = "`spec list decisions", "`spec read decision"
+
+
+def tiers():
+    """decision_tiers_handlers.py, asked for when a step runs and never at import: an audit of a context folder
+    elsewhere imports this file too, and would find the running plugin's handlers beside the folder's own."""
+    return sys.modules["shop_decision_tiers_handlers_foundation"].tiers()
 
 
 def mine(step):
@@ -21,7 +26,7 @@ def mine(step):
 
 
 def ident(name):
-    return "design-decision/%s/%s" % (D.PATH, name)
+    return "design-decision/%s/%s" % (tiers().PATH, name)
 
 
 def file_of(step, name):
@@ -45,6 +50,7 @@ def has(step):
     """`the design-decision d1 has the id i1` (the summary s2): the id its file gives, the summary set in its file."""
     if step.term != "has" or not step.text.startswith("the design-decision ") or not mine(step):
         return False
+    D = tiers()
     name, thing = (D.bare(n) for n in step.names[:2])
     if " has the id " in step.text:
         D.says(step, thing, ident(name))
@@ -71,7 +77,7 @@ def absent(step):
     """`the design-decision d1 does not exist`: no file gives its id."""
     if step.term != "exist" or not step.subject.startswith("the design-decision ") or not mine(step):
         return False
-    file_of(step, D.bare(step.names[0])).unlink(missing_ok=True)
+    file_of(step, tiers().bare(step.names[0])).unlink(missing_ok=True)
     return None
 
 
@@ -80,6 +86,7 @@ def lists(step):
     """`spec list decisions`, each numbered decision's file named by its number first."""
     if not str(step.term).startswith(LIST):
         return False
+    D = tiers()
     H.base(step.repo, step.context)
     D.decision(step, "replaced", tier="judgement", status="superseded")
     D.decision(step, "checked", tier="check")
@@ -97,6 +104,7 @@ def reads(step):
     """`spec read decision <d1's id>`."""
     if not str(step.term).startswith(READ):
         return False
+    D = tiers()
     H.base(step.repo, step.context)
     name = next(D.bare(n) for n in step.names if n.startswith("d"))
     D.says(step, name, ident(name))
@@ -115,7 +123,7 @@ def printed(step):
         return None
     if step.context.get("listed") and getattr(step, "order", None) is not None:
         done = step.context["result"]
-        numbers = {name: int(D.bare(value)) for (name, _), value in step.context["values"].items()}
+        numbers = {name: int(tiers().bare(value)) for (name, _), value in step.context["values"].items()}
         found = [line.split(": ", 1)[0] for line in done.stdout.splitlines()]
         want = [ident(n) for n in sorted(numbers, key=numbers.get, reverse=step.order[1] == "descending")]
         assert numbers and found == want, (want, done.stdout, done.stderr)

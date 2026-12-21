@@ -743,7 +743,7 @@
    "line": "If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier."
   },
   "decisions#r9": {
-   "form": "shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: request \"the request the trigger makes\" (indexical), x5: parameter summary (constant)]\n  if [x2: design-decision]\n    request(e1, decisions.enter, subject: x1, object: x2)\n    noparam(e1, summary)\n  response\n    refuse(e2, subject: x3, object: x4)\n    name(e3, subject: x3, object: x5)",
+   "form": "shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: request \"the request the trigger makes\" (indexical)]\n  if [x2: design-decision]\n    request(e1, decisions.enter, subject: x1, object: x2)\n    noparam(e1, summary)\n  response [x5: summary]\n    refuse(e2, subject: x3, object: x4)\n    of(x5, x2)\n    name(e3, subject: x3, object: x5)",
    "line": "If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary."
   },
   "directives#r1": {
