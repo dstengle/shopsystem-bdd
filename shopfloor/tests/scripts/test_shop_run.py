@@ -143,6 +143,8 @@ MEANT = {
     "scripts/test_cpu_budget.py::test_the_reference_itself_is_about_one_reference": "the reference workload",
     "scripts/test_cpu_budget.py::twice": "the reference workload",
     "scripts/test_batch_reach.py::test_the_plugin_leaves_unreached_tests_out": "pytest",
+    "scripts/test_batch_ahead.py::test_only_the_state_of_all_together_is_left_once_each_item_was_readied":
+        "counts the processes batch_ahead starts, each passed on as it is; it starts none of its own",
     "scripts/test_work_items_unreached.py::run": "pytest",
     "scripts/test_features_test.py::_run": "asserts the outcome line shop features test says last on stderr, and the exit",
     "scripts/test_worlds_response.py::scenario": "pytest",
