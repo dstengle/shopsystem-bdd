@@ -145,7 +145,7 @@ def completes(world, rules, flows):
         assert world.run.stdout == "the flows of the channel `%s` have no fault\n" % CHANNEL
         return
     if rules.checker.asked:
-        assert world.run.stdout == "the standing rules of the channel `%s` hold on each of its pages\n" % CHANNEL
+        assert world.run.stdout == rules_world.HOLD
         assert rules.checker.asked == [(ADDRESS, (rules_world.RULE, rules_world.OTHER))]
         return
     assert "the page `%s` passes" % PAGE in world.run.stdout and world.faults() == []

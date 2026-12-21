@@ -12,6 +12,10 @@ from surfaces_world import toml
 
 REGISTRY = "rules/%s.toml" % CHANNEL
 PACK, RULE, OTHER = "sample-pack", "image-named", "page-titled"
+REMARKED = "one-way-back"       # a rule from a remark
+# What is said where the checker runs each rule and finds nothing.
+HOLD = "the standing rules of the channel `%s` hold on each of its pages\n%s" % (
+    CHANNEL, "".join("holds: the standing rule `%s`\n" % rule for rule in (RULE, OTHER)))
 CHECKER, PACKAGE = "auditor", "auditor-installer"
 WHAT = "An image has a name: img.logo"
 
@@ -46,6 +50,7 @@ class Rules:
         self.checker = FakeChecker(world.drawings)
         self.kept = True
         self.waivers = []       # each a table of the registry
+        self.remarked = []      # the id of each rule from a remark, which the checker does not run
 
     def find(self, definite, rule=RULE, what=WHAT):
         self.checker.found.append(Finding(rule, what, definite))
@@ -55,6 +60,8 @@ class Rules:
 
     def text(self):
         out = ["[[packs]]", 'name = "%s"' % PACK, "rules = %s" % toml([RULE, OTHER])]
+        for rule in self.remarked:
+            out += ["[[rules]]", "id = %s" % toml(rule), 'holds = "Each page has one way back."', 'quote = "quote-1"']
         for waiver in self.waivers:
             out += ["[[waivers]]"] + ["%s = %s" % (key, toml(value)) for key, value in waiver.items()]
         return "\n".join(out) + "\n"

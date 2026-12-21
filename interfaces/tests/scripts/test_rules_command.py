@@ -43,6 +43,21 @@ def test_an_uncertain_finding_is_given_beside_the_faults_and_when_waived(rules):
     assert rules.lines("unused: ") == []
 
 
+def test_a_rule_with_a_finding_is_not_said_to_hold_though_it_is_waived_or_uncertain(rules):
+    rules.find(True)
+    rules.waive(reason="The person said so.")
+    rules.find(False, OTHER)
+    assert rules.check().returncode == 0 and rules.lines("holds: ") == []
+
+
+def test_where_no_rule_is_run_none_is_said_to_hold(rules):
+    rules.world.write("channels", CHANNEL, rules.world.channel_text())
+    rules.world.write("rules", CHANNEL, '[[rules]]\nid = "one-way-back"\nholds = "One."\nquote = "quote-1"\n')
+    done = run_rules(rules.world.root, rules.checker)
+    assert done.returncode == 0 and "hold" not in done.stdout
+    assert done.stdout.startswith("no standing rule of the channel `web` was run\nnot run: ")
+
+
 def with_address(rules, line):
     rules.world.write("rules", CHANNEL, rules.text())
     rules.world.write("channels", CHANNEL, rules.world.channel_text().replace('address = "%s"' % ADDRESS, line))

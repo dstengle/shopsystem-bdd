@@ -1,7 +1,8 @@
 """`channels check rules`: every standing rule of a channel's registry run on every page of the channel, each at the address
 the channel gives for it. On stdout, the result and a line each: `- ` a fault, a definite finding that no waiver lets off
 or a waiver with no reason; and, no faults, `uncertain: ` a finding the checker is not sure of, `unused: ` a waiver that
-lets off nothing, `not run: ` a rule from a remark, which nothing checks yet. It gives the exit: 0 passed, 1 failed, 2
+lets off nothing, `not run: ` a rule from a remark, which nothing checks yet, `holds: ` a rule that was run and has no
+finding. It gives the exit: 0 passed, 1 failed, 2
 refused, with why on stderr."""
 import contextlib
 import os
@@ -27,11 +28,20 @@ def check(root, name, checker):
         print("channels check rules: %s" % error, file=sys.stderr)
         return 2
     faults, noted = results(registry, found)
-    print("the standing rules of the channel `%s` %s" % (name, "do not all hold:" if faults
-                                                         else "hold on each of its pages"))
+    print(_result(name, registry, faults))
     for line in ["- " + fault for fault in faults] + noted:
         print(line)
     return 1 if faults else 0
+
+
+def _result(name, registry, faults):
+    """What the check says of the rules that were run, and of those alone."""
+    if faults:
+        return "the standing rules of the channel `%s` do not all hold:" % name
+    if not registry.packs:
+        return "no standing rule of the channel `%s` was run" % name
+    return "the standing rules of the channel `%s` %shold on each of its pages" % (
+        name, "that were run " if registry.remarked else "")
 
 
 def results(registry, found):
@@ -51,8 +61,12 @@ def results(registry, found):
             faults.append(named + " has no reason")
         if not any(waiver.waives(page, finding) for page, finding in found):
             unused.append("unused: " + named)
-    return faults, uncertain + unused + ["not run: the standing rule `%s`, from the remark `%s`: %s"
-                                         % (rule.name, rule.quote, rule.holds) for rule in registry.remarked]
+    not_run = ["not run: the standing rule `%s`, from the remark `%s`: %s" % (rule.name, rule.quote, rule.holds)
+               for rule in registry.remarked]
+    with_finding = {finding.rule for _, finding in found}
+    holds = ["holds: the standing rule `%s`" % rule for rules in registry.packs.values() for rule in rules
+             if rule not in with_finding]
+    return faults, uncertain + unused + not_run + holds
 
 
 def _kept(root, name):

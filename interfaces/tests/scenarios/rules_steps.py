@@ -101,15 +101,56 @@ def registry_holds_waiver(world, rules, w):
     rules.waive(**world.named[w])
 
 
+@given(parsers.re(r"a standing rule (?P<s>s\d+)"))
+def a_standing_rule(world, s):
+    world.named[s] = rules_world.RULE
+
+
+@given(parsers.re(r"no accessibility checker runs the standing rule (?P<s>s\d+)"))
+def rule_not_run(world, s):
+    world.named[s] = rules_world.REMARKED
+
+
+@given(parsers.re(r"the accessibility checker a\d+ runs the standing rule (?P<s>s\d+)"))
+def rule_run(world, s):
+    assert world.named[s] == rules_world.RULE
+
+
+@given(parsers.re(r"the registry r\d+ holds the standing rule (?P<s>s\d+)"))
+def registry_holds_rule(world, rules, s):
+    if world.named[s] == rules_world.REMARKED:
+        rules.remarked.append(world.named[s])
+    assert '"%s"' % world.named[s] in rules.text()
+
+
+@given(parsers.re(r"no finding has the standing rule s\d+"))
+def rule_has_no_finding(rules):
+    assert rules.checker.found == []
+
+
 @when(parsers.re(r"the person checks the standing rules of the channel c\d+"))
 def check_rules(rules):
     rules.check()
 
 
 @then(parsers.re(r"the channels service names the standing rule (?P<s>s\d+)"))
-def names_the_rule(world, s):
-    world.named[s] = rules_world.RULE
-    assert "the standing rule `%s`" % rules_world.RULE in world.why()
+def names_the_rule(world, rules, s):
+    """In its fault where the check fails, else as one that was not run, which is not said to hold."""
+    if world.run.returncode == 1:
+        world.named[s] = rules_world.RULE
+        assert "the standing rule `%s`" % rules_world.RULE in world.why()
+        return
+    assert (world.run.returncode, world.run.stderr) == (0, "")
+    named, = rules.lines("not run: ")
+    assert "the standing rule `%s`" % world.named[s] in named
+    assert "that were run hold" in world.run.stdout.splitlines()[0]
+    assert world.named[s] not in "".join(rules.lines("holds: "))
+
+
+@then(parsers.re(r"the channels service returns the standing rule (?P<s>s\d+)"))
+def returns_the_rule(world, rules, s):
+    assert (world.run.returncode, world.run.stderr) == (0, "")
+    assert "the standing rule `%s`" % world.named[s] in rules.lines("holds: ")
 
 
 @then(parsers.re(r"the finding f\d+ has the standing rule (?P<s>s\d+)"))
