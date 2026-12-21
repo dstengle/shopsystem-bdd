@@ -353,7 +353,7 @@ there.
 | `v_c1` | a requirement names a rule the rule catalogue has no entry of | Fix the code the line names, or add the rule. |
 | `v_c2` | a catalogue entry has no purpose | Give the entry its `purpose` in `grammar/catalogue-entries.toml` and write the catalogue again. |
 | `v_c3` | a catalogue entry mentions no item and no release: no Since: or Changed: names an item or a section of CHANGELOG.md | Name the item that brought it in `since`. |
-| `v_c4` | a catalogue entry mentions an item that is not delivered | Name the delivered item that brought or changed it. |
+| `v_c4` | a catalogue entry mentions an item that is neither delivered nor in a batch | Name the item that brought or changed it, delivered or in the batch being built. |
 
 And `shop spec parse` refuses a line that uses a construct the construct catalogue has no entry of, naming the
 construct. A change to the language is a change to the grammar and its catalogue entry, not a new requirement line.

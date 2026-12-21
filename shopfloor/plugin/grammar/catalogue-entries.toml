@@ -324,7 +324,7 @@ since = "b370"
 changed = []
 
 [rules.v_c4]
-purpose = "A catalogue entry credits only delivered work, so the catalogue never describes behaviour that has not shipped."
+purpose = "A catalogue entry credits only work that is delivered or in the batch that brings the entry, so the catalogue never describes behaviour that does not ship with it."
 since = "b370"
 changed = []
 
