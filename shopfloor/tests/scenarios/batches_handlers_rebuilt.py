@@ -16,7 +16,7 @@ four, parts = F.four, F.parts
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "reviews" and "g20" in found.tags
+    return found is not None and Path(found.feature.filename).stem == "reviews" and "r20" in found.tags
 
 
 def first(template, term):

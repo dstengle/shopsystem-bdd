@@ -849,7 +849,7 @@ There are more pairs like this in [Writing requirements](../../writing-requireme
 
 The aim was the smallest context that passes every check. Four things were added for that, and nothing else:
 
-- **The feature file.** Without it, `shop spec check` reports `v_s3  a group has no scenario` for each group.
+- **The feature file.** Without it, `shop spec check` reports `v_s3  a requirement has no scenario` for each requirement.
   `shop features generate` writes it.
 - **A line for every operation.** `shop spec check` reports `v_m7  an operation no line requests` for an operation of
   the model that no line asks for, and `v_m4` for a refusal reason no line states (`no title` is r2's).

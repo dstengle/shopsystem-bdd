@@ -15,7 +15,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g494", "g226", "g227", "g313", "g314"}     # g494 retires g481 (i1687), which retired g224 (i1632)
+GROUPS = {"r494", "r226", "r227", "r313", "r314"}     # r494 retires r481 (i1687), which retired r224 (i1632)
 
 
 def mine(step):

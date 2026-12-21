@@ -27,7 +27,7 @@ WORLDS = {"r201": (("notes.add",), ("notes.add",), ()),
 def graph():
     """checking_handlers_graph, loaded beside this module: its fixture build and its rows of a rule."""
     return next(m for m in list(sys.modules.values()) if isinstance(getattr(m, "RULES", None), dict)
-                and "r197" in m.RULES
+                and "r199" in m.RULES
                 and hasattr(m, "build"))
 
 

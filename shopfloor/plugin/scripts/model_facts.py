@@ -19,7 +19,7 @@ from model_work import FROZEN_KINDS, WorkReading
 from plumbing import layout
 
 REF = re.compile(r"^(?P<cap>[\w.-]+(?:/[\w.-]+)*)#r(?P<n>\d+)(?P<old>@0\.29)?$")
-KINDS = {"bounded-context", "capability", "design-decision", "requirement", "requirement-group", "scenario", "term",
+KINDS = {"bounded-context", "capability", "design-decision", "requirement", "scenario", "term",
          "universal-condition", "job-thread", "observation", "measurement", "review-finding", "decision-argument",
          "initiative-archive", "job", "context-seam", "product-vision", "request"} | FROZEN_KINDS
 NAME, CONTEXT_PATH = model_adapter.NAME, model_adapter.CONTEXT_PATH
@@ -44,10 +44,8 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         self.retired = set()    # (capability id, n)
         self.words = set()      # each term and avoided word, lowercased
         self.unmentioned = set()    # the codified statements and scenarios: a parsed line uses lexicon words (C27)
-        self.groups = {}        # group id -> spec_read.Group
-        self.group_of = {}      # requirement id -> its group id
+        self.served = {}        # requirement id -> the jobs its `serves:` line names
         self.restated = {}      # <cap>#r<n> -> {"text", "line"}, spec/restated.json
-        self.restated_by = {}   # <cap>#r<n>@0.29 -> [group ids that restate it]
         self._grammar = None
         self.toolless = None      # the grammar tool that is missing, so that no statement is parsed (b942)
 
@@ -194,7 +192,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         for path in sorted(self.layout.capabilities.glob("*.md")):
             data, body = frontmatter(path.read_text())
             name = path.stem
-            codified = spec_read.codified(path, (spec_read.MARKER4,))   # read as groups (§13.4); codified-1 is v_p0
+            codified = spec_read.codified(path, (spec_read.MARKER4,))   # read by spec_read (§13.4); codified-1 is v_p0
             expected = f"capability/{self.path}/{name}" if self.path else None
             cap = data.get("id") or expected or name
             if expected and cap != expected:

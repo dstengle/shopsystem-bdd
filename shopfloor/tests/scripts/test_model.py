@@ -229,18 +229,18 @@ def solve(text):
 
 
 CAP = 'node("c","capability"). narrator("c","n"). in("c","x"). node("x","bounded-context"). '
-GROUP = CAP + 'node("g","requirement-group"). in("g","c"). group_id("g","c",1). node("q","requirement"). req_id("q","c",1). member_of("q","g"). '
-TESTED = GROUP + 'node("s","scenario"). generates("g","s"). '
+ONE = CAP + 'node("q","requirement"). in("q","c"). req_id("q","c",1). member_of("q","q"). '
+TESTED = ONE + 'node("s","scenario"). generates("q","s"). '
 REQ = 'node("r","request"). asker("r","internal"). upstream("r","x"). req_source("r","o"). node("o","observation"). '
 V5 = [   # (facts, code, the rows it gives)
     (TESTED, None, []),
-    (GROUP, "v_s3", [["g"]]), (GROUP + 'logic_only("g").', "v_s3", []), (GROUP + 'group("c","guarantees").', "v_s3", []),
+    (ONE, "v_s3", [["q"]]), (ONE + 'logic_only("q").', "v_s3", []), (ONE + 'group("c","guarantees").', "v_s3", []),
     (TESTED + 'node("s2","scenario").', "v_s1", [["s2"]]),
-    (TESTED + 'node("g2","requirement-group"). in("g2","c"). generates("g2","s").', "v_s2", [["s"]]),
-    (TESTED + 'node("g2","requirement-group"). in("g2","c"). member_of("q","g2").', "v_s4", [["q"]]),
+    (TESTED + 'node("q2","requirement"). in("q2","c"). req_id("q2","c",2). member_of("q2","q2"). generates("q2","s").', "v_s2", [["s"]]),
+    (TESTED + 'member_of("q","q2").', "v_s4", [["q"]]),
     (TESTED + 'codified("c"). node("q2","requirement"). req_id("q2","c",2).', "v_s4", [["q2"]]),
     (TESTED + 'node("u","universal-condition"). node("u2","universal-condition"). u_id("u2",1).', "v15h", [["u"]]),
-    (TESTED + 'retired_group("c",1).', "v15i", [["g"]]),
+    (TESTED + 'codified("c"). adds("p","q"). status("p","drafted").', "v15i", [["q"]]),
     (TESTED + 'node("t","term"). term_of("t","x"). typed("x").', "v_t4", [["t"]]),
     (TESTED + 'node("t","term"). term_of("t","x").', "v_t4", []),
     (TESTED + 'value_of("v","k","a"). value_of("v","k","b").', "v_t5", [["v"]]),

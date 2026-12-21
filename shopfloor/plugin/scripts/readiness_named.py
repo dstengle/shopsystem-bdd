@@ -1,6 +1,6 @@
 """The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r377; items r176,
 i1709, i1713; v_graph_unbound left out by readiness_bar, the batch's): each violation of a `model.lp` rule in its copy with its lines laid in, not in the copy's before the lay,
-named by what of the item it names (a group or a requirement, a model line's element, an operation or an outcome of
+named by what of the item it names (a requirement, a model line's element, an operation or an outcome of
 the bound check, a transition of its own line, a `graph:` pair it writes), and one it names nothing of by the rule
 and the violation detail, its arguments as batch_violations names them, so a laid specification holding a violation
 is never readied."""

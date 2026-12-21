@@ -1,13 +1,12 @@
-"""`features generate` (design-r3 §5): each group of a codified-2 service capability is one scenario, or one a case
-of its `or` boxes, read off its requirements' logical forms by features_generate4, with no solver; this module only
+"""`features generate` (design-r3 §5): each requirement of a codified-2 service capability is one scenario, or one a case
+of its `or` boxes, read off its logical form by features_generate4, with no solver; this module only
 writes the file.
 
-A requirement an aggregate's structure gives (spec_derive) has its scenario after the groups', in the feature of the
+A requirement an aggregate's structure gives (spec_derive) has its scenario after the others', in the feature of the
 capability that specifies its operation (spec_derive_scenarios, i1600), by the same steps.
 
-A scenario is its group's example data first, then the steps of its requirements; a comment line is written as
-`# <text>`. A requirement no group has is a group of one (spec_read): its scenario is tagged with its id alone and titled
-with its own title (i1759). A requirement that does not parse is refused. A capability file in `codified-1`, or with no marker, is
+A scenario is its requirement's example data first, then its steps; a comment line is written as
+`# <text>`. It is tagged with the requirement's id alone and titled with its own title (i1759). A requirement that does not parse is refused. A capability file in `codified-1`, or with no marker, is
 refused naming `migrate upgrade`; a lexicon with a term that names no part of speech is
 refused naming each such term (`spec_lexicon.unlabelled`). The context is read once per state of its files (`spec_context.load`).
 """
@@ -32,7 +31,7 @@ FOUR = (spec_grammar4.MARKER,)
 
 
 def refused(ctx, cap, group):
-    """GenerateError when a requirement of the group does not parse."""
+    """GenerateError when a requirement does not parse."""
     for req in group.requirements:
         ident = "%s#%s" % (cap.name, req.id)
         if ident in ctx.refused:
@@ -40,7 +39,7 @@ def refused(ctx, cap, group):
 
 
 def written(tags, title, lines, case=None):
-    """A scenario's text: its tags, its title (with its case, of a group of several) and its (keyword, text, block)
+    """A scenario's text: its tags, its title (with its case, of a requirement of several) and its (keyword, text, block)
     lines, a comment's keyword "#"."""
     out = ["  " + " ".join("@" + x for x in tags),
            "  Scenario: " + title + ("" if case is None else " (case %d)" % case)]
@@ -60,7 +59,7 @@ def written(tags, title, lines, case=None):
 
 def generate(root, path, skipped=None):
     """The feature text of one codified capability file (a draft outside spec/capabilities/ is read beside them);
-    `skipped`, when given, gets the reason of each group with a fact no step words, by group id."""
+    `skipped`, when given, gets the reason of each requirement with a fact no step words, by id."""
     old = uncodified(root, [path])
     if old:
         raise GenerateError(old)
@@ -85,22 +84,21 @@ def generate(root, path, skipped=None):
 
 
 def retired(root, path):
-    """Whether the capability file is one whose every line is retired, which has no feature (plan 9, D4): no group,
-    ids in its `retired:` and no requirement an aggregate gives it (i1600); `generate`, `--check` and `--preview`
+    """Whether the capability file is one whose every line is retired, which has no feature (plan 9, D4): no
+    requirement, ids in its `retired:` and no requirement an aggregate gives it (i1600); `generate`, `--check` and `--preview`
     alike write none of it (i1664)."""
     cap = spec_read.capability(path)
     return not cap.groups and bool(cap.retired) and not spec_derive_scenarios.of(root, cap.name)
 
 
 def scenario_four(root, ctx, cap, group, skipped=None):
-    """A codified-2 group's scenarios (features_generate4), one a case of its `or` boxes, or None."""
+    """A codified-2 requirement's scenarios (features_generate4), one a case of its `or` boxes, or None."""
     refused(ctx, cap, group)
     try:
         found = features_generate4.lines(root, ctx, cap, group, skipped)
     except features_generate4.GenerateError as err:
         raise GenerateError(str(err))
-    tags = dict.fromkeys([group.id] + [r.id for r in group.requirements])     # one, of a requirement alone (i1759)
-    return _cases(tags, group.title, found)
+    return _cases([r.id for r in group.requirements], group.title, found)
 
 
 def scenario_derived(root, ctx, derived, skipped=None):

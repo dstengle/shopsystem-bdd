@@ -96,19 +96,19 @@ def duplicates():
 
 
 def marks(root):
-    """Every r<n> and g<n> a capability file of the spec names, and every derived requirement a feature's tag names
+    """Every r<n> a capability file of the spec names, and every derived requirement a feature's tag names
     (i1600): the marks of the scenarios' tags."""
     found = set()
     for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
-        found |= set(re.findall(r"(?<![\w#])([rg][1-9]\d*)(?!\w)", path.read_text()))
+        found |= set(re.findall(r"(?<![\w#])(r[1-9]\d*)(?!\w)", path.read_text()))
     derived = {tag for path in sorted(layout.located(root).features.glob("*.feature"))
                for tag in re.findall(r"(?m)^\s*@(\S+/\S+)\s*$", path.read_text())}
-    return sorted(found, key=lambda m: (m[0], int(m[1:]))) + sorted(derived)
+    return sorted(found, key=lambda m: int(m[1:])) + sorted(derived)
 
 
 def generated(node):
-    """True for a scenario of a generated feature: its tags carry a group mark g<n> or a derived requirement's name."""
-    return any(re.fullmatch(r"g[1-9]\d*|\S+/\S+", m.name) for m in node.iter_markers())
+    """True for a scenario of a generated feature: its tags carry a requirement's mark r<n> or a derived one's name."""
+    return any(re.fullmatch(r"r[1-9]\d*|\S+/\S+", m.name) for m in node.iter_markers())
 
 
 def snapshot(repo):

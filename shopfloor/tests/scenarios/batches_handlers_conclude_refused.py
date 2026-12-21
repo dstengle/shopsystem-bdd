@@ -246,7 +246,7 @@ def reviews(step):
 
 
 def _line(step):
-    return ["batches#r%s" % next(t[1:] for t in _tags(step) if t.startswith("g"))]
+    return ["batches#%s" % next(t for t in _tags(step) if t.startswith("r"))]
 
 
 def _brief(step):

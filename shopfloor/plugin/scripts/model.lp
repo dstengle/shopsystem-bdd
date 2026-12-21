@@ -79,23 +79,21 @@
 #defined held/1.                  % held(X): X is an item or a batch whose file this repository holds (shop_ids)
 #defined old_initiative/1.        % old_initiative(X): X is the id of an initiative of the old system's frozen queue
 % the codified spec (C3, C5-C7, C26, C28)
-#defined member_of/2.             % member_of(Q, G): requirement Q is a statement of group G
-#defined generates/2.             % generates(G, S): scenario S is generated from group G
-#defined restates/2.              % restates(G, Old): G replaces the 0.29 id Old, written <cap>#r<n>@0.29
-#defined group_id/3.              % group_id(G, C, N): G is [g<n>] of capability C
-#defined retired_group/2.         % retired_group(C, N): g<n> is in C's retired:
+#defined member_of/2.             % member_of(Q, Q): requirement Q stands under its own heading
+#defined generates/2.             % generates(Q, S): scenario S is generated from requirement Q
+#defined restates/2.              % restates(Q, Old): Q replaces the 0.29 id Old, written <cap>#r<n>@0.29
 #defined u_id/2.                  % u_id(U, N): universal condition U is [U<n>]
 #defined codified/1.              % codified(C): C's file is language: codified-1
 #defined uncodified/1.            % uncodified(F): spec file F has no language: codified-1 or codified-2
-#defined logic_only/1.            % logic_only(G): G has no Steps linearisation, so no scenario
+#defined logic_only/1.            % logic_only(Q): Q has no Steps linearisation, so no scenario
 #defined parsed/1.  #defined unparsed/2.  #defined ambiguous/1.
-#defined given_unparsed/2.        % given_unparsed(G, Line): a line of G's given block does not parse in Steps
-#defined given_condition/2.       % given_condition(G, Line): a line of G's given block that is not example data
+#defined given_unparsed/2.        % given_unparsed(Q, Line): a line of Q's given block does not parse in Steps
+#defined given_condition/2.       % given_condition(Q, Line): a line of Q's given block that is not example data
 #defined old_ref/1.               % old_ref(R): R is a 0.29 id <cap>#r<n>@0.29, resolved through spec/restated.json
 
 % ---------------------------------------------------------------- §1 kinds (C1, C3, C7, C8, C10, C21, C23)
 standing("product-vision").  standing("job").  standing("bounded-context").  standing("context-seam").
-standing("capability").  standing("requirement").  standing("requirement-group").  standing("scenario").
+standing("capability").  standing("requirement").  standing("scenario").
 standing("design-decision").  standing("term").  standing("universal-condition").
 root_kind("initiative").  root_kind("job-thread").                                         % C23
 part("job-proposal").  part("map-proposal").  part("vision-proposal").  part("map-escalation").
@@ -106,9 +104,8 @@ record("decision-argument").  record("initiative-archive").  record("design").  
 origin("observation").  origin("measurement").  origin("review-finding").
 
 % ---------------------------------------------------------------- §3 derivations
-unit(G)               :- node(G, "requirement-group").
-unit(Q)               :- member_of(Q, Q).                  % a requirement no group has, a member of itself (i1759)
-unit_of(G, C)         :- group_id(G, C, _).                unit_of(Q, C) :- member_of(Q, Q), in(Q, C).
+unit(Q)               :- member_of(Q, Q).                  % a requirement, a member of itself (i1759)
+unit_of(Q, C)         :- member_of(Q, Q), in(Q, C).
 has_req(C, Q)         :- member_of(Q, G), in(G, C), unit(G).                               % C5
 depends_on(C, D)      :- using(C, _, D).
 cap_of_wi(W, C)       :- under(W, C).
@@ -126,12 +123,10 @@ closed(P)             :- status(P, "withdrawn").
 has_part_of(P)  :- part_of(P, _).        has_top(P)     :- top(P, _).
 has_about(R)    :- about(R, _).          has_narrator(C) :- narrator(C, _).
 has_cap(W)      :- cap_of_wi(W, _).      has_check(W)   :- check(W, _).
-has_accepts(W)  :- accepts(W, _).        % C17: a requirement or a group (a group means its members)
+has_accepts(W)  :- accepts(W, _).        % C17: a requirement
 has_summary(D)  :- summary(D, _).        has_req_id(Q)  :- req_id(Q, _, _).
 generated(S)    :- generates(_, S).      has_scenario(G) :- generates(G, _).
-grouped(Q)      :- member_of(Q, _).
-has_any(X)      :- has_req(_, X).        has_any(G)     :- node(G, "requirement-group"), in(G, _).
-group_of(Q, G)  :- member_of(Q, G).      group_of(G, G) :- node(G, "requirement-group").
+standing_alone(Q) :- member_of(Q, _).
 has_u_id(U)    :- u_id(U, _).
 has_category(T) :- category(T, _).       has_value_of(V) :- value_of(V, _, _).
 pinned(X, Y)    :- pins(X, Y, _).        using_any(C, D) :- using(C, _, D).
@@ -252,7 +247,7 @@ label("v15c", "a retired id is used again").
 v15c(Q)     :- req_id(Q, C, N), retired_id(C, N).
 label("v15d", "a requirement id outside its capability").
 % fail v15d: req_id("q","c",1).
-% pass v15d: req_id("q","c",1). member_of("q","g"). in("g","c"). node("g","requirement-group").
+% pass v15d: req_id("q","c",1). member_of("q","q"). in("q","c").
 v15d(Q, C)  :- req_id(Q, C, _), not has_req(C, Q).
 label("v15h", "a universal condition has no id, or shares one").
 % fail v15h: node("u","universal-condition").
@@ -260,32 +255,31 @@ label("v15h", "a universal condition has no id, or shares one").
 v15h(U)     :- node(U, "universal-condition"), not has_u_id(U).
 v15h(U)     :- u_id(U, N), u_id(U2, N), U != U2.
 label("v15i", "an id is used again: retired, or added though live").
-% fail v15i: group_id("g","c",1). retired_group("c",1).
-% pass v15i: group_id("g","c",2). retired_group("c",1).
-v15i(G)     :- group_id(G, C, N), retired_group(C, N).
-v15i(X)     :- adds(P, X), status(P, S), S = ("drafted"; "awaiting-answer"), group_of(X, G), in(G, C), codified(C).
+% fail v15i: adds("p","q"). status("p","drafted"). member_of("q","q"). in("q","c"). codified("c").
+% pass v15i: adds("p","q"). status("p","formulated"). member_of("q","q"). in("q","c"). codified("c").
+v15i(X)     :- adds(P, X), status(P, S), S = ("drafted"; "awaiting-answer"), member_of(X, X), in(X, C), codified(C).
 label("v15m", "a given line is not example data").
-% fail v15m: given_condition("g","a work-item that is drafted").
-% pass v15m: group_id("g","c",1).
+% fail v15m: given_condition("q","a work-item that is drafted").
+% pass v15m: req_id("q","c",1).
 v15m(G, L)  :- given_condition(G, L).
 
-% scenarios: one per group, generated (C4, C6, C28)
-label("v_s1", "a scenario names no group, no requirement without a group and no derived requirement").
+% scenarios: one per requirement, generated (C4, C6, C28)
+label("v_s1", "a scenario names no requirement and no derived requirement").
 % fail v_s1: node("s","scenario").
-% pass v_s1: node("s","scenario"). generates("g","s").
+% pass v_s1: node("s","scenario"). generates("q","s").
 v_s1(S) :- node(S, "scenario"), not generated(S), not derives(_, S).
-label("v_s2", "a scenario is generated from more than one group, or more than one requirement no group has").
-% fail v_s2: generates("g1","s"). generates("g2","s").
-% pass v_s2: generates("g1","s").
+label("v_s2", "a scenario is generated from more than one requirement").
+% fail v_s2: generates("q1","s"). generates("q2","s").
+% pass v_s2: generates("q1","s").
 v_s2(S) :- generates(G1, S), generates(G2, S), G1 != G2.
-label("v_s3", "a group has no scenario").
-% fail v_s3: node("g","requirement-group"). in("g","c").
-% pass v_s3: node("g","requirement-group"). in("g","c"). generates("g","s").
-v_s3(G) :- unit(G), in(G, C), not has_scenario(G), not logic_only(G), not group(C, "guarantees").
-label("v_s4", "a requirement of a codified capability is in no group, or in two").
+label("v_s3", "a requirement has no scenario").
+% fail v_s3: member_of("q","q"). in("q","c").
+% pass v_s3: member_of("q","q"). in("q","c"). generates("q","s").
+v_s3(Q) :- unit(Q), in(Q, C), not has_scenario(Q), not logic_only(Q), not group(C, "guarantees").
+label("v_s4", "a requirement of a codified capability stands under no heading of its own, or under two").
 % fail v_s4: req_id("q","c",1). codified("c").
-% pass v_s4: req_id("q","c",1). codified("c"). member_of("q","g").
-v_s4(Q) :- req_id(Q, C, _), codified(C), not grouped(Q).
+% pass v_s4: req_id("q","c",1). codified("c"). member_of("q","q").
+v_s4(Q) :- req_id(Q, C, _), codified(C), not standing_alone(Q).
 v_s4(Q) :- member_of(Q, G1), member_of(Q, G2), G1 != G2.
 
 % 19. done-ness of a job-thread and a request (the initiatives' rules went with the frozen queue: plan 9, D16)
@@ -347,7 +341,7 @@ raised_for_any(R) :- req_raised_for(_, R).
 v18d(X) :- foreign(X), not raised_for_any(X).
 
 % ---------------------------------------------------------------- terms (C8, C27)
-% A requirement is in its capability's context; a scenario in its group's or requirement's. A scenario that names
+% A requirement is in its capability's context; a scenario in its requirement's. A scenario that names
 % neither (one of a derived requirement, or one v_s1 reports) is read in the repository's own, the one bounded-context.
 ctx_of(Q, X) :- has_req(C, Q), in(C, X).
 ctx_of(S, X) :- generates(G, S), in(G, C), in(C, X).
@@ -569,9 +563,9 @@ handled(X)    :- outcome(O, X, K), on_outcome(Q, K, Obj), core_line(Q), op_objec
 handled(X)    :- outcome(O, X, K), on_reply(Q, K, O), core_line(Q).     % a reply to O's request (reply-trigger, b724)
 handled(X)    :- outcome(O, X, "refused"), outcome_reason(X, R), on_reason(Q, O, R), core_line(Q).   % i1229
 excluded(X)   :- outcome(O, X, K), denies(P, O, K), port_line(P).
-label("v_graph_undeclared", "a requirement group, or a requirement no group has, joins an operation that has no graph declaration").
-% fail v_graph_undeclared: joins("c#g1","queue.start").
-% pass v_graph_undeclared: joins("c#g1","queue.start"). graph_decl("m.md:3: graph queue.start","queue.start").
+label("v_graph_undeclared", "a requirement joins an operation that has no graph declaration").
+% fail v_graph_undeclared: joins("c#r1","queue.start").
+% pass v_graph_undeclared: joins("c#r1","queue.start"). graph_decl("m.md:3: graph queue.start","queue.start").
 graph_for(O)   :- graph_decl(_, O).
 v_graph_undeclared(G, O) :- joins(G, O), not graph_for(O).
 label("v_graph_twice", "two graph declarations of one operation").
@@ -587,8 +581,8 @@ graph_requests(O) :- graph_decl(_, E), joins(G, E), member_of(Q, G), requester(Q
 graph_requests(O) :- graph_decl(_, E), joins(G, E), member_of(Q, G), asks(Q, O, _).
 node_bound(O)  :- node_binding(_, O).
 label("v_graph_unbound", "an operation a graph declaration's requirement requests has no graph declaration and no node binding").
-% fail v_graph_unbound: graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#g1","queue.start"). member_of("c#r1","c#g1"). asks("c#r1","queue.claim","the queue service").
-% pass v_graph_unbound: graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#g1","queue.start"). member_of("c#r1","c#g1"). asks("c#r1","queue.claim","the queue service"). node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+% fail v_graph_unbound: graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#r1","queue.start"). member_of("c#r1","c#r1"). asks("c#r1","queue.claim","the queue service").
+% pass v_graph_unbound: graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#r1","queue.start"). member_of("c#r1","c#r1"). asks("c#r1","queue.claim","the queue service"). node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
 v_graph_unbound(O) :- graph_requests(O), not graph_for(O), not node_bound(O).
 label("v_graph_binding_no_operation", "a node binding of the graph adapter contract is for an operation no service of the domain model declares").
 % fail v_graph_binding_no_operation: node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
@@ -596,7 +590,7 @@ label("v_graph_binding_no_operation", "a node binding of the graph adapter contr
 v_graph_binding_no_operation(B, O) :- node_binding(B, O), not operation(O).
 label("v_graph_binding_unrequested", "a node binding of the graph adapter contract is for an operation no graph declaration's requirement requests").
 % fail v_graph_binding_unrequested: node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
-% pass v_graph_binding_unrequested: node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim"). graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#g1","queue.start"). member_of("c#r1","c#g1"). asks("c#r1","queue.claim","the queue service").
+% pass v_graph_binding_unrequested: node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim"). graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#r1","queue.start"). member_of("c#r1","c#r1"). asks("c#r1","queue.claim","the queue service").
 v_graph_binding_unrequested(B) :- node_binding(B, O), not graph_requests(O).
 % the aggregates and the use cases of the domain model (domain_model_aggregates, i1598; decisions 0207, 0208)
 label("v_aggregate_undeclared", "an aggregate holds an element that no domain model holds").
@@ -682,17 +676,17 @@ label("v_p2", "a requirement parses to more than one tree").
 % fail v_p2: ambiguous("q").
 % pass v_p2: parsed("q").
 v_p2(Q)      :- ambiguous(Q).
-label("v_p3", "a line of a group's given block does not parse in the step grammar").
-% fail v_p3: given_unparsed("g","a thing w1").
-% pass v_p3: group_id("g","c",1).
+label("v_p3", "a line of a requirement's given block does not parse in the step grammar").
+% fail v_p3: given_unparsed("q","a thing w1").
+% pass v_p3: req_id("q","c",1).
 v_p3(G, L)   :- given_unparsed(G, L).
 
 % ---------------------------------------------------------------- warnings
 label("w_unserved_cap", "a capability serves no job").
 % fail w_unserved_cap: node("c","capability"). node("j","job").
-% pass w_unserved_cap: node("c","capability"). node("j","job"). group_id("g","c",1). serves("g","j").
+% pass w_unserved_cap: node("c","capability"). node("j","job"). member_of("q","q"). in("q","c"). serves("q","j").
 cap_serves(C)      :- serves(C, _), node(C, "capability").
-cap_serves(C)      :- serves(G, _), unit_of(G, C).         % a requirement group serves a job (decision 0140, b641)
+cap_serves(C)      :- serves(Q, _), unit_of(Q, C).         % a requirement serves a job (decision 0140, b641)
 cap_serves(C)      :- job_reaches(_, Q), req_id(Q, C, _).   % a participant: a job's trace reaches it (decision 0144, b643)
 cap_serves(C)      :- port_line(Q), req_id(Q, C, _).        % a port: it specifies a driven port
 cap_serves(C)      :- group(C, "guarantees"), serves(_, _). % a guarantees capability constrains the jobs' lines
@@ -703,7 +697,7 @@ label("w_unserved_job", "a job nothing serves").
 w_unserved_job(J)  :- node(J, "job"), not serves(_, J), not of_job(_, J).
 seam_used(R)       :- seam(R, Up, Down), in(C, Down), in(D, Up), depends_on(C, D).
 % the product check (b643; decisions 0140-0144): the product file against this bounded context and the jobs' traces
-label("v_job_elsewhere", "a job a requirement group serves here is assigned to another bounded context").
+label("v_job_elsewhere", "a job a requirement serves here is assigned to another bounded context").
 % fail v_job_elsewhere: here("b"). served_here("j"). held_by("j","c").
 % pass v_job_elsewhere: here("b"). served_here("j"). held_by("j","b").
 v_job_elsewhere(J, B) :- served_here(J), held_by(J, B), not here(B).

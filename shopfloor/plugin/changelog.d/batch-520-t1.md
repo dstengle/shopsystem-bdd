@@ -1,0 +1,1 @@
+- `shop spec check`, `shop work ready`, `shop work batch review` and `shop features generate` name requirements, `<capability>#r<n>`, where they named requirement groups, and a requirement shown in a session's message has its own title (i1777).

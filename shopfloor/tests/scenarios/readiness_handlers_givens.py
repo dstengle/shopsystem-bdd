@@ -123,7 +123,7 @@ def given_does(step):
     """pass: the item's one line passes the bar; has: "no requirement has the requirement id r1" (and of a universal
     condition id) makes the id one that `work line --retires` is refused, any other has (a bar check of the bar, a
     scenario of the item, a step of the scenario) nothing; holds: a term the item holds one that violates `v_t12`; violate: the
-    rule the term violates, named by its code, or of a requirement group the rule r2, the item's line with a
+    rule the term violates, named by its code, or of a requirement the rule r2, the item's line with a
     given block that is no example data (v15m: b333), the requirement and the rule named by their ids; has no translation or no parse: the requirement a
     line of the item that holds it which `spec logic` reads no translation of (r41) or grammar 4 no parse of (r50)
     (`R.give_faults`), or the universal condition the item's one, beside a passing line
@@ -163,7 +163,7 @@ def given_does(step):
     elif step.term == "holds" and step.nps[0].startswith("the term "):
         R.give_lines(step, step.names[0], R.PASSING, [R.ILL_TERMED])
         says(step, step.names[1], R.ILL_TERM)
-    elif step.term == "violate" and step.subject.startswith("the requirement group "):       # b333
+    elif step.term == "violate" and step.subject.startswith("the requirement "):       # b333
         R.give_lines(step, step.context.get("item", "i1"), R.RULED)
         says(step, step.names[0], R.RULED_UNIT)
         says(step, step.names[-1], R.RULED_RULE)

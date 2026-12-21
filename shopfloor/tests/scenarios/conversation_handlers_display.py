@@ -2,9 +2,9 @@
 batch (`See batch-1 for it.`), the item written titled `Title of i1` when it exists and the batch holding it, displayed
 with `work display --message`; and the Thens on what it printed: the message as written with each title beside its
 id, a title no item has (`A title of no item`) not printed, and the message unchanged. The titles t1 and t2 a Given
-gives the item are its one title, whichever names it. Items r113 and r116 (b17): a context request (`See q1 for it.`,
-written by conversation_handlers_requests) and a requirement (`See widgets#r2 for it.`, its group written into the
-capability file `widgets` titled with its group title). Items r118 and r119 (b1176): a message holding a code block or
+gives the item are its one title, whichever names it. Items r181 and r116 (b17): a context request (`See q1 for it.`,
+written by conversation_handlers_requests) and a requirement (`See widgets#r2 for it.`, written into the
+capability file `widgets` under its requirement title). Items r118 and r119 (b1176): a message holding a code block or
 a code span with an item's id in it (`shop work show b1`), the id left as written."""
 import hashlib
 import importlib.util
@@ -30,7 +30,7 @@ C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_han
 four = sys.modules["shop_world_four"].four
 B, W = C.B, C.W
 OTHER = "A title of no item"
-CAPABILITY = "widgets"      # the capability file a requirement group is written into
+CAPABILITY = "widgets"      # the capability file a requirement is written into
 CODE = {"code span": "Run `shop work show %s` for it.", "code block": "Run this:\n```\nshop work show %s\n```\nfor it."}
 LONG = "Title of %s, long enough that a session displays it cut short beside the id of its item"
 
@@ -57,8 +57,8 @@ def mentions(step):
 
 
 @four("GivenK", "requirement", "items")
-@four("GivenK", "requirement group", "items")
-@four("GivenK", "group title", "items")
+@four("GivenK", "capability", "items")
+@four("GivenK", "requirement title", "items")
 @four("GivenK", "first mention", "items")
 @four("GivenK", "short title", "items")
 @four("GivenK", "item id", "items")
@@ -76,11 +76,11 @@ def has_title(step):
     first mention f1` (the short title s2, the item id i2): the item the first mention, short title or id is of."""
     if not _ours(step):
         return False
-    if re.search(r" has the (requirement|group title) ", step.text):
-        group = shown(step).setdefault("groups", {}).setdefault(step.names[0], {})
-        group["title" if " group title " in step.text else "line"] = step.names[-1]
-        if " group title " in step.text:
-            shown(step).setdefault("titles", {})[step.names[-1]] = "Title of %s" % step.names[-1]
+    if " has the requirement title " in step.text:     # the requirement titled so, its capability written by the When
+        shown(step).setdefault("requirements", {})[step.names[0]] = "Title of %s" % step.names[-1]
+        shown(step).setdefault("titles", {})[step.names[-1]] = "Title of %s" % step.names[-1]
+        return None
+    if " has the requirement " in step.text:     # the capability of it
         return None
     if " the title " in step.text:
         shown(step).setdefault("titles", {})[step.names[-1]] = OTHER if " not " in step.text else "Title of i1"
@@ -149,15 +149,14 @@ def _batch(step, name, items):
 
 
 def _capability(step):
-    """The capability file of each requirement group the Givens give: its group `### [g<n>] Title of <group title>`
-    holding its requirement `- [r<n>] ...`, the requirement's number the scenario's."""
-    groups = shown(step).get("groups", {})
-    if not groups:
+    """The capability file of each requirement the Givens give a title: `### [r<n>] Title of <requirement title>` and its
+    line, the requirement's number the scenario's."""
+    titled = shown(step).get("requirements", {})
+    if not titled:
         return
     text = ["---", "kind: capability", "---", "", "# Widgets", ""]
-    for at, (name, group) in enumerate(sorted(groups.items()), 1):
-        text += ["### [g%d] %s" % (at, shown(step)["titles"].get(group.get("title"), "A group of %s" % name)),
-                 "- [r%s] The widget service shall return a widget." % re.sub(r"^\D+", "", group["line"]), ""]
+    for name, title in sorted(titled.items()):
+        text += ["### [r%s] %s" % (re.sub(r"^\D+", "", name), title), "The widget service shall return a widget.", ""]
     path = _own("layout").located(step.repo).capability(CAPABILITY)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(text))

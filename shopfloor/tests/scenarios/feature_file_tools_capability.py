@@ -2,10 +2,10 @@
 before the command (`prepare`) and read by its Thens:
 
 - a capability every requirement of which conforms to the language reference and uses the `shall` construct (r108):
-  one group for each "shall" example of the construct catalogue `grammar/constructs.md`, but those of the constructs
+  one requirement for each "shall" example of the construct catalogue `grammar/constructs.md`, but those of the constructs
   `grammar/language.md` says `spec logic` and `features generate` do not read yet (`EXCLUDED`) and those read in
   another context (a request's, `- Context:`), in the catalogue's
-  context `grammar/corpus/constructs/`, three of its groups with a given block of example data (a docstring, a table
+  context `grammar/corpus/constructs/`, three of them with a given block of example data (a docstring, a table
   and one value);
 - a capability one of whose steps a universal condition entails (r109): codified2_world's declining lines and U1;
 - a capability whose requirement uses `holds-relation` and `only` or `count` (r113, r112, b272): codified2_constructs'
@@ -13,16 +13,16 @@ before the command (`prepare`) and read by its Thens:
 - a capability whose requirement uses `param-of` or governs an operation that makes a referent (b418):
   feature_file_tools_request's;
 - a capability whose requirement uses `no-noun`, `rc-object` and `named` and a step that has an ambiguous text, or
-  with another requirement of its group that uses `named` and its code: feature_file_tools_ambiguous's (b733, b737);
+  with another requirement of the capability that uses `named` and its code: feature_file_tools_ambiguous's (b733, b737);
 - a capability whose requirement uses a construct (b274): its catalogue example (feature_file_tools_uses), of
   `no-noun`, `of-relation` and a code a no box of two atoms (b716);
 - a capability that has a derived requirement: feature_file_tools_derived's (i1600);
-- a capability with a requirement no requirement group has: feature_file_tools_ungrouped's (i1759);
+- a capability of whose requirement no Given says more: feature_file_tools_titled's (i1759);
 - a capability whose requirement uses `always-never` and `every`: feature_file_tools_collections' invariant, the row it
   needs added to the context (`ROWS`), its scenario read back by `has` (i1702);
 - else the capability of the example data, run on by no name.
 
-`has` (`the requirement group r3 has the scenario s1`: every group of the capability has its scenario in the feature;
+`has` (`the requirement r3 has the scenario s1`: every requirement of the capability has its scenario in the feature;
 `the capability c1 has the feature f1`), `writes` and `writes_not` are the Thens."""
 import importlib.util
 import re
@@ -56,7 +56,7 @@ COL = shared("shop_feature_file_tools_collections", "feature_file_tools_collecti
 REQ = shared("shop_feature_file_tools_request", "feature_file_tools_request.py")     # b418
 AMB = shared("shop_feature_file_tools_ambiguous", "feature_file_tools_ambiguous.py")     # b733
 DERIVED = shared("shop_feature_file_tools_derived", "feature_file_tools_derived.py")     # i1600
-UNGROUPED = shared("shop_feature_file_tools_ungrouped", "feature_file_tools_ungrouped.py")     # i1759
+TITLED = shared("shop_feature_file_tools_titled", "feature_file_tools_titled.py")     # i1759
 
 
 def _codified2():
@@ -79,11 +79,11 @@ def examples():
             and "- Context:" not in head]
 
 
-def capability(repo, groups):
-    """The capability c1 of the groups' text, in the construct catalogue's context."""
+def capability(repo, requirements):
+    """The capability c1 of the requirements' text, in the construct catalogue's context."""
     cap = ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\n"
            "rests_on: []\nretired: []\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n## Not yet\n"
-           % (PATH, NAME, NAME, NAME, groups))
+           % (PATH, NAME, NAME, NAME, requirements))
     W._write(repo / "spec" / "index.md", CONTEXT.read_text())
     W._write(repo / "spec" / "capabilities" / ("%s.md" % NAME), cap)
 
@@ -92,18 +92,18 @@ def unlabelled(repo, term):
     """The capability c1 of the catalogue's first example, its context's glossary given the term under `(thing)`, a
     label that is no part of speech and no category of plugin 0.31 (so no relabel hint names a part of speech)."""
     code, line = examples()[0]
-    capability(repo, "### [g1] %s\n- [r1] %s\n" % (code, line))
+    capability(repo, "### [r1] %s\n%s\n" % (code, line))
     index = layout.located(repo).index
     W._write(index, index.read_text().rstrip("\n") + "\n- **%s** (thing): a thing.\n" % term)
 
 
 def constructs(repo):
-    groups = []
+    out = []
     for k, (code, line) in enumerate(examples(), 1):
         block = "\n```given\n%s\n```\n" % "\n".join(GIVEN[k - 1]) if k <= len(GIVEN) else ""
-        groups.append("### [g%d] %s\n- [r%d] %s\n%s" % (k, code, k, line, block))
-    capability(repo, "\n".join(groups))
-    return len(groups)
+        out.append("### [r%d] %s\n%s\n%s" % (k, code, line, block))
+    capability(repo, "\n".join(out))
+    return len(out)
 
 
 # (the constructs a requirement uses) -> codified2_constructs' world of them
@@ -124,43 +124,43 @@ def prepare(step):
         return [held.NAME]
     if DERIVED.mine(w):     # a requirement an aggregate's structure gives (i1600)
         return DERIVED.prepare(step, w)
-    if UNGROUPED.mine(w):     # a requirement no group has (i1759)
-        return UNGROUPED.prepare(step, w, capability, examples(), NAME, W.kind)
+    if TITLED.mine(w):     # its tag and its title (i1759)
+        return TITLED.prepare(step, w, capability, examples(), NAME)
     if w.get("unlabelled"):     # a term of no part of speech in the capability's context (b171)
         unlabelled(step.repo, w["unlabelled"])
-        w["groups"] = 1
+        w["requirements"] = 1
     elif "entail" in verbs:
         C2 = _codified2()
         C2.context(step.repo, PATH, C2.CAPABILITIES["declining"], NAME, C2.UNIVERSAL["declining"])
         w["entailed"] = tuple(re.compile(p, re.MULTILINE) for p in C2.GENERATED["declining"])
     elif "conform" in verbs:
-        w["groups"] = constructs(step.repo)
+        w["requirements"] = constructs(step.repo)
     elif USES.unlinked(step, w, NAME, PATH):     # a no box of two atoms (b716)
-        w["groups"] = 1
-    elif AMB.two(w, W.kind):     # a code of two kinds across the group's lines (b737)
+        w["requirements"] = 1
+    elif AMB.two(w, W.kind):     # a code of two kinds across the capability's lines (b737)
         AMB.prepare_two(step, w, capability, layout.located(step.repo).index)
-        w["groups"] = 1
+        w["requirements"] = 2
     elif AMB.mine(w, W.kind):     # a code that reads two ways bare (b733)
         AMB.prepare(step, w, capability, step.repo / "spec" / "index.md")
-        w["groups"] = 1
+        w["requirements"] = 1
     elif COL.kind(w, W.kind):     # every, only, counts and two (b273)
         w["lines"] = COL.kind(w, W.kind)
-        if COL.unread(w, w["lines"]):     # b880: a construct its group does not read
+        if COL.unread(w, w["lines"]):     # b880: a construct its world does not read
             unread(step, "the constructs %s" % COL.unread(w, w["lines"]))
         COL.bind(w, W.kind)     # b732
-        capability(step.repo, COL.groups(w["lines"]))
+        capability(step.repo, COL.requirements(w["lines"]))
         if w["lines"] in COL.ROWS:     # a row the line needs (i1702)
             index = layout.located(step.repo).index
             W._write(index, index.read_text().replace("|\n\n## Glossary", "|\n%s\n## Glossary" % COL.ROWS[w["lines"]], 1))
-        w["groups"] = len(COL.LINES[w["lines"]])
+        w["requirements"] = len(COL.LINES[w["lines"]])
     elif REQ.prepare(step, w, W.kind, NAME, PATH):     # a request's parameters, an operation that makes (b418)
-        w["groups"] = 1
+        w["requirements"] = 1
     elif not USES.prepare(step, w, W._write, NAME, PATH):     # a capability of one construct (b274)
         if not sorted((step.repo / "spec" / "capabilities").glob("*.md")):     # b748: no example data either
             unread(step, "the facts %s" % (w["facts"],))
         return []
     else:
-        w["groups"] = 1     # its one group, the construct's (b288)
+        w["requirements"] = 1     # its one requirement, the construct's (b288)
     for c in [n for n, k in w["kinds"].items() if k == "capability"]:
         w["values"][c] = NAME
     return [NAME]
@@ -184,10 +184,10 @@ def has(step, w):
         assert (step.repo / w["values"][b]).is_file(), w["values"][b]
     elif step.subject.startswith("the derived requirement"):
         DERIVED.has(step)
-    elif step.subject.startswith("the requirement group"):
+    elif step.subject.startswith("the requirement ") and step.nps[0].startswith("the scenario "):
         text = (step.repo / "features" / ("%s.feature" % NAME)).read_text()
-        missing = [g for g in range(1, w["groups"] + 1) if not re.search(r"^  @g%d @" % g, text, re.MULTILINE)]
-        assert not missing, "no scenario of the groups %s" % missing
+        missing = [r for r in range(1, w["requirements"] + 1) if not re.search(r"^  @r%d$" % r, text, re.MULTILINE)]
+        assert not missing, "no scenario of the requirements %s" % missing
         if w.get("lines") in COL.ROWS:     # and the scenario of its world's line (i1702)
             collections(step, w, "counter-example")
         if w.get("ambiguous"):      # and every step of one parse (b737)
