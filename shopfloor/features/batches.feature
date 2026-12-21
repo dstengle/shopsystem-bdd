@@ -3808,3 +3808,17 @@ Feature: Batches
     Then the task t1 has the refused finish r4
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @r523
+  Scenario: A batch is not opened while a capability is still in requirement groups, naming the capability
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And a requirement group r1
+    And the requirement group r1 has the requirement r2
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service refuses this request
+    And the batches service names the capability c1

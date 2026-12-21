@@ -610,22 +610,6 @@ Feature: Drafting
     Then the drafting service refuses this request
     And the drafting service names the given block g1
 
-  @r65
-  Scenario: A requirement drafted into an item joins its group of the same group title
-    Given a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    And an item i1
-    And the item i1 holds the requirement group r1
-    And a group title g1
-    And the requirement group r1 has the group title g1
-    And a requirement r2
-    And the capability c1 has the requirement r2
-    And a requirement group r3
-    And the requirement group r3 does not have the group title g1
-    When the person drafts the item i1 with the requirement r2
-    Then the drafting service does not keep the requirement group r3
-
   @r66
   Scenario: A model line moved in an item is kept
     Given a model line m1
@@ -1543,21 +1527,6 @@ Feature: Drafting
     And the drafting service sets the language of the capability c1 to `codified-2`
     And the drafting service keeps the item i1
 
-  @r148
-  Scenario: A line drafted with a 0.29 id goes into the group that restates the id
-    Given a requirement group r1
-    And a capability c1
-    And the capability c1 has the requirement group r1
-    And a requirement id r2
-    And the requirement group r1 restates the requirement id r2
-    And the requirement group r1 has no requirement
-    And an item i1
-    And a requirement r3
-    When the person drafts the item i1 with the requirement id r2 and the requirement r3
-    Then the item i1 holds the requirement r3
-    And the requirement group r1 has the requirement r3
-    And the drafting service keeps the requirement group r1
-
   @r149
   Scenario: An operation exposed in an item and removed from it leaves no operation table in the item
     Given an operation table o1
@@ -1675,21 +1644,6 @@ Feature: Drafting
     And the item i1 holds the requirement r2
     And the drafting service keeps the item i1
     And the drafting service does not keep the requirement group r4
-
-  @r157
-  Scenario: A line drafted into a capability whose requirements groups have is kept in a group, as before
-    Given a requirement r2
-    And a capability c1
-    And the capability c1 has the requirement r2
-    And a requirement group r1
-    And the requirement group r1 has the requirement r2
-    And a requirement r3
-    And the capability c1 has the requirement r3
-    And an item i1
-    When the person drafts the item i1 with the requirement r3
-    Then the item i1 holds the requirement r3
-    And the drafting service keeps the requirement group r4
-    And the requirement group r4 has the requirement r3
 
   @r158
   Scenario: A given block drafted for a requirement no group has, named by its id, is kept as the requirement's

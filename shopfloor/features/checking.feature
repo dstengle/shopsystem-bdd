@@ -2170,20 +2170,6 @@ Feature: Checking
     Then the specification service returns `0 violations`
     And the specification service completes this request
 
-  @r233
-  Scenario: A capability holding both a requirement a group has and one no group has is refused by the check, named
-    Given a requirement r2
-    And a capability c1
-    And the capability c1 has the requirement r2
-    And a requirement group r1
-    And the requirement group r1 has the requirement r2
-    And a requirement r3
-    And no requirement group has the requirement r3
-    And the capability c1 has the requirement r3
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names the capability c1
-
   @r234
   Scenario: A scenario of a capability written without groups that names no requirement fails the check, naming the scenario and v_s1
     Given a requirement r1
@@ -2256,3 +2242,12 @@ Feature: Checking
     And the specification service names the requirement r1
     And the specification service names the operation o1
     And the specification service names `v_graph_undeclared`
+
+  @r239
+  Scenario: the check refuses a capability still in requirement groups, naming `migrate upgrade`
+    Given a requirement group r1
+    And a capability c1
+    And the capability c1 has the requirement group r1
+    When the person validates this specification with the capability c1
+    Then the specification service refuses this request
+    And the specification service names the capability c1

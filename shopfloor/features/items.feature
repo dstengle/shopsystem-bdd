@@ -2532,3 +2532,16 @@ Feature: Items
     And the backlog service names the rule r1
     And the backlog service names the violation detail v2
     And the violation v1 has the violation detail v2
+
+  @r177
+  Scenario: An item is not readied while a capability is still in requirement groups, naming the capability
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r2
+    And a capability c1
+    And the capability c1 has the requirement r2
+    And a requirement group r1
+    And the requirement group r1 has the requirement r2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the capability c1

@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: service drafting
 language: codified-2
-retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
+retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118, r157, r65, r148]
 unbuilt: []
 ---
 
@@ -204,9 +204,6 @@ If the person replaces an upstream entry in an item that does not hold the upstr
 
 ### [r64] Replacing a given block that the item does not hold is refused
 If the person replaces a given block in an item that does not hold the given block, then the drafting service shall refuse the request and name the given block.
-
-### [r65] A requirement drafted into an item joins its group of the same group title
-While an item holds a requirement group of a capability and the requirement group has a group title, when the person drafts the item with a requirement of the capability, the drafting service shall keep only one requirement group that has the group title.
 
 ### [r66] A model line moved in an item is kept
 When the person moves a model line in an item, the drafting service shall keep the model line in the item.
@@ -421,9 +418,6 @@ While a model line specifies an operation and the domain model does not hold the
 ### [r147] Recodifying a capability with no language sets its language
 While a capability has no language, when the person recodifies the capability in an item, the drafting service shall set the language of the capability in the item to `codified-2` and keep the item.
 
-### [r148] A line drafted with a 0.29 id goes into the group that restates the id
-While a requirement group of a capability restates a requirement id and the requirement group has no requirement, when the person drafts an item with the requirement id and a requirement, the drafting service shall keep the requirement group that has the requirement in the item.
-
 ### [r149] An operation exposed in an item and removed from it leaves no operation table in the item
 While an item holds an operation table of an operation, when the person removes the operation from the item, the drafting service shall not keep the operation table in the item.
 
@@ -447,9 +441,6 @@ While a capability has a requirement and no requirement group has a requirement 
 
 ### [r156] A line drafted into a new capability is kept as a requirement with its own title, in no group
 When the person drafts an item with a capability and a requirement, the drafting service shall keep the item that holds a requirement that has a requirement title and not keep a requirement group in the item.
-
-### [r157] A line drafted into a capability whose requirements groups have is kept in a group, as before
-While a requirement group has a requirement of a capability, when the person drafts an item with a requirement of the capability, the drafting service shall keep a requirement group that has the requirement in the item.
 
 ### [r158] A given block drafted for a requirement no group has, named by its id, is kept as the requirement's
 While an item holds a requirement that no requirement group has, when the person drafts the item with a given block and the requirement id of the requirement, the drafting service shall keep the item that holds the requirement that has the given block.
