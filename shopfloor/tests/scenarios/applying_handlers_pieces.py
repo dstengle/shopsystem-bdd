@@ -1,10 +1,10 @@
-"""Handlers of applying's scenarios of what an apply keeps of an item's spec pieces (r2-r4, r6-r9, r52, r60; laying's
+"""Handlers of applying's scenarios of what an apply keeps of an item's spec pieces (r2, r3, r6-r9, r52, r60, r81, r82; laying's
 r7, r8, r22-r27, r49 before b872, b745, b790), `work_queue_world.local`s tried before applying_handlers' own, each taking only a
 step of a scenario of one of their groups (`mine`). A scenario's world is its group's (`WORLDS`), built on
 readiness_world's codified spec at the When (applying_handlers' `applied`), so the Givens record nothing: the item
 i1 (`b1`) holding a universal condition, spec/universal.md taken out (g2); a capability new to the spec, `shelf`,
-its one group the PASSING line (g3), its block saying `module: tracking` (g52); the PASSING line's group serving the
-job `start-work` (g4); the PASSING line's group joining the graph of the operation `queue.start` (g73, i1260); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
+its one requirement the PASSING line (g3), its block saying `module: tracking` (g52); the PASSING line's requirement
+serving the job `start-work` (r81), or joining the graph of the operation `queue.start` (r82, i1260); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
 context's own pack `household` (g7), under the id `r1` that work-queue holds already (g8); an import of the
 plugin's pack `time` (g9); the capability `shelf` in the fixture's module `notes`, whose model declares the
 service `notes` (g60); the item's only piece an upstream entry, its `### index` block (g75, i1657). The Thens read the reply's changed paths and the specification's files."""
@@ -18,7 +18,7 @@ A = next(m for m in list(sys.modules.values())
 R, W, world, kept = A.R, A.W, A.world, A.kept
 parts = sys.modules["shop_world_four"].parts
 JOB, MODULE, PACK, PLUGIN_PACK, PORT, PORTED = "start-work", "tracking", "household", "time", "stock", "stock-port"
-OPERATION = "queue.start"     # the operation whose graph the PASSING line's group joins (g73)
+OPERATION = "queue.start"     # the operation whose graph the PASSING line's requirement joins (r82)
 SERVICE = "notes"      # the fixture's module, and the service its model declares (g60)
 UNIVERSAL, INDEX, SHELF = "spec/universal.md", "spec/index.md", "spec/capabilities/shelf.md"
 NOTED = "When the person adds a note, the notes service shall keep the note."   # a line of notes' words (g60)
@@ -70,7 +70,7 @@ def mine(step):
 
 
 def _passing(step):
-    return R().block("Title of i1", R().PASSING)   # the item i1's one group
+    return R().block("Title of i1", R().PASSING)   # the item i1's one requirement
 
 
 def _new(step, module=""):
@@ -104,8 +104,8 @@ WORLDS.update({
     "r2": lambda step: ((step.repo / UNIVERSAL).unlink(missing_ok=True)
                          or R().give_universal(step, "i1", R().TRANSLATED_U)),
     "r3": _new,
-    "r4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [r5 %s]\n\n####" % JOB, 1),
-    "r73": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [r5 %s]\n\n####" % OPERATION, 1),
+    "r81": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [r5 %s]\n\n####" % JOB, 1),
+    "r82": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [r5 %s]\n\n####" % OPERATION, 1),
     "r52": lambda step: _new(step, "\nmodule: %s" % MODULE),
     "r6": _ported,
     "r7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
@@ -144,8 +144,8 @@ def _imports(text):
     return [n.strip() for n in found.group(1).split(",") if n.strip()] if found else []
 
 
-def _group(step):
-    """The laid group of work-queue that holds the PASSING line."""
+def _laid(step):
+    """The laid requirement of work-queue whose line is the PASSING line."""
     text = kept(step, "spec/capabilities/%s.md" % R().CAPABILITY)
     found = [g for g in re.split(r"(?m)^(?=### \[r)", text) if R().PASSING in g]
     assert len(found) == 1, text
@@ -165,8 +165,8 @@ def _keeps(step, tag):
         kept(step, UNIVERSAL)
     elif tag in ("r3", "r52", "r60"):
         kept(step, SHELF)
-    elif tag in ("r4", "r73"):
-        _group(step)
+    elif tag in ("r81", "r82"):
+        _laid(step)
     elif tag == "r6":
         model = kept(step, "spec/modules/%s.md" % PORT)
         assert re.search(r"(?m)^kind: port$", model) and _imports(model) == ["notes"], model
@@ -183,7 +183,7 @@ def _keeps(step, tag):
 
 def then(step):
     """The Thens of these groups: what the apply kept (`_keeps`); the language of `universal` its marker; the capability
-    of the capability form; the group's `serves:` line naming the job, or its `graph:` line the operation, in work-queue; the capability in its module (its
+    of the capability form; the requirement's `serves:` line naming the job, or its `graph:` line the operation, in work-queue; the capability in its module (its
     `module:`, the module's Composition row naming it) or in the driven port (of kind `port`, its model of kind `port`);
     the pack's `## Glossary` holding the term, and the index importing the pack."""
     tag = group(step)
@@ -199,13 +199,13 @@ def then(step):
     elif term == "conform":
         assert not capability_form(kept(step, SHELF)), (capability_form(kept(step, SHELF)), kept(step, SHELF))
     elif term in ("serve", "serves"):
-        lines = _group(step).split("\n")
+        lines = _laid(step).split("\n")
         assert lines[2].startswith("serves:") and JOB in [j.strip() for j in lines[2][7:].split(",")], lines
     elif term in ("join", "joins"):
-        lines = _group(step).split("\n")
+        lines = _laid(step).split("\n")
         assert lines[2].startswith("graph:") and OPERATION in [o.strip() for o in lines[2][6:].split(",")], lines
-    elif term == "has" and kinds == ["capability", "requirement group"]:
-        _group(step)
+    elif term == "has" and kinds == ["capability", "requirement"]:
+        _laid(step)
     elif term == "holds" and kinds[-1] == "upstream entry":
         _upstream(step)
     elif term == "holds" and kinds[0] == "module":

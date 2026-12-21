@@ -1,5 +1,5 @@
 """Why a requirement is there, in one place of its page (capability pages, i1576): `why(writer, items)`, under the heading
-Why it is here, the job statement of each job its requirement group serves, the items that brought it with the merged
+Why it is here, the job statement of each job the requirement serves, the items that brought it with the merged
 batches that delivered them, each quote and each design-decision those items cite with its title, and each review of
 those batches. An item cites what its notes or its lines name as an artifact mention (spec_pages), nothing its other
 sections or its fields name. `writer` is the page's (spec_page_html), which notes each link it writes; the jobs and what
@@ -15,7 +15,7 @@ CITED = {"quote": "The person said, in", "design-decision": "It stands on"}
 
 
 def jobs(writer):
-    """The HTML of each job the group of the page's requirement serves, with its job statement."""
+    """The HTML of each job the page's requirement serves, with its job statement."""
     page = writer.page
     names = list(dict.fromkeys(name_of(job) for job in page.artifact.fields.get("serves", ())))
     held = spec_page_capability.statements(writer.shop.root) if names else {}

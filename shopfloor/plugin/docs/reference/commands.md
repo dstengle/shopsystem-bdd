@@ -1990,25 +1990,25 @@ declared the bounded context bounded-context/missingmass.io/shopsystem/shopsyste
 
 ### `shop spec trace`
 
-Prints a job's trace, writing nothing: the requirements that serve the job (by their own `serves:` line,
-or their requirement group's), every requirement the requests of a requirement in the trace reach (a line triggered on a request it
+Prints a job's trace, writing nothing: the requirements that serve the job (by their `serves:` line),
+every requirement the requests of a requirement in the trace reach (a line triggered on a request it
 covers, followed up to three hops), each adapter spec whose `realises:` names a port line in the trace, and the
 traces of the jobs it needs (its needs in the product file), each requirement and adapter spec once with why it is
-in the trace. A job no requirement group serves is refused naming it, as a job outside the product when it is no job
-of the product and no open item's group serves it either; a job a group serves is traced, declared or not.\
+in the trace. A job no requirement serves is refused naming it, as a job outside the product when it is no job
+of the product and no open item's requirement serves it either; a job a requirement serves is traced, declared or not.\
 Synopsis: `shop spec trace [--json] [--item b<n>] <job>`
 
 - `--item b<n>`: trace the job as the specification reads once the item's lines and `serves:` pairs are applied
-  to it, on a copy, as `shop spec parse --item` does; nothing in `spec/` changes. Without it a group the item dedicates
-  to the job (`shop work line --serves`) is in no trace until a batch applies the item, and a job only such groups serve
-  is refused.
+  to it, on a copy, as `shop spec parse --item` does; nothing in `spec/` changes. Without it a requirement the item
+  dedicates to the job (`shop work line --serves`) is in no trace until a batch applies the item, and a job only such
+  requirements serve is refused.
 
 ```console
 $ shop spec trace j1 --json
 ```
 
-Each requirement is printed as `<capability>#r<n> (<why>): <its text>`, the why one of `served by <capability>#g<n>`,
-`serves the job by its own line` (a requirement no group has), `governs the operation <capability>#r<n> uses` and `needed job <job>: ...`, and each adapter spec as
+Each requirement is printed as `<capability>#r<n> (<why>): <its text>`, the why one of
+`serves the job by its own line`, `governs the operation <capability>#r<n> uses` and `needed job <job>: ...`, and each adapter spec as
 `adapter spec <id> (realises the port line <capability>#r<n>)`. A provider's requirement, which a contract an adapter
 spec in the trace holds lists under a provider operation it uses, is printed by its provider and its id,
 `<provider id less bounded-context/>:<capability>#r<n> (governs the operation <operation> of <provider>@<version>,

@@ -1,16 +1,16 @@
-"""Handlers of features/product.feature's coordination of a job (product r31-r33, b680; decision 0134), beside
+"""Handlers of features/product.feature's coordination of a job (product r172-r174, b680; decision 0134), beside
 product_handlers.py, whose world and Givens of instances they share; each a `work_queue_world.local` that takes only a
 step of a scenario of its groups (`mine`), tried before product_handlers'. The Givens are kept as facts (`said`); at the
 When of `spec trace` the world they pick is written: the domain-model fixture (tests/scripts/fixtures/domain-model/)
-with checking_handlers_port's driven port `stock` beside it and notebook's g10 serving the job, its r10 requesting
+with checking_handlers_port's driven port `stock` beside it and notebook's r10 serving the job, requesting
 `stock.reserve`, and
 
 - an operation with no property and an operation outcome no requirement handles: `stock.reserve` as the fixture
-  declares it, no line on the reservation's outcomes (r31);
-- a requirement that handles it and uses an operation that performs a transition: notebook's g11, on the stock
-  service's completion of a reservation, archiving a note, which r9 retires (the note's lifecycle: r32);
+  declares it, no line on the reservation's outcomes (r172);
+- a different requirement that handles it and uses an operation that performs a transition: notebook's r11, on the
+  stock service's completion of a reservation, archiving a note, which r9 retires (the note's lifecycle: r173);
 - two operations of the driven port with a property that refers to an operation: `stock.allocate` beside
-  `stock.reserve`, both requested by r10, each `compensated by release` (r33).
+  `stock.reserve`, both requested by r10, each `compensated by release` (r174).
 
 The When runs `spec trace` on the job, as text and with `--json`; the Thens read the coordination of the job (the
 text's `coordination: <kind>` line and the content's `coordination`) and that the trace returned is the job's."""
@@ -31,7 +31,7 @@ def _module(name):
 P = _module("product_handlers.py")
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"r31", "r32", "r33"}
+GROUPS = {"r172", "r173", "r174"}
 
 SERVED = """
 ### [r10] A person who starts has a note reserved
@@ -64,9 +64,9 @@ def said(step):
 
 
 def given_does(step):
-    """`the requirement group r1 serves the job j1`, `... has the requirement r2`, `the requirement r2 uses the
+    """`the requirement r1 serves the job j1`, `the requirement r1 uses the
     operation o1`, `the port line p1 governs ...`, `the driven port d1 holds ...`, `the property p1 refers to ...`,
-    `the operation o3 performs the transition t1`, `the requirement r3 handles ...`, `the operation o1 has no
+    `the operation o3 performs the transition t1`, `the requirement r2 handles ...`, `the operation o1 has no
     operation outcome`: each kept with what it names."""
     if not mine(step):
         return False

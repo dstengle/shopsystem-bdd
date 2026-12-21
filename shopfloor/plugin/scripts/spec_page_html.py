@@ -52,8 +52,8 @@ class Writer:
 
     def __init__(self, shop, page):
         self.shop, self.page = shop, page
-        self.statements = self.group = None     # of a capability's page (spec_page_capability): the job statements of
-        self.around = around                    # the product, and the requirement group being written
+        self.statements = self.requirement = None   # of a capability's page (spec_page_capability): the job statements of
+        self.around = around                        # the product, and the requirement being written
 
     def link(self, mention, artifact, shown=None, at=None, **marks):
         """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`; `at`,
@@ -64,13 +64,10 @@ class Writer:
         return anchor(at or artifact.name, shown or mention)
 
     def holds(self, requirement, shown):
-        """The HTML `shown` of an item's own line or a capability's of `requirement`, `[r<n>] ...`, its id a link, on a
-        capability's page as spec_page_capability writes it."""
+        """The HTML `shown` of an item's own line of `requirement`, `[r<n>] ...`, its id a link."""
         ident = requirement.partition("#")[2]
         for _, _, found in self.shop.mentions(requirement):
-            link = self.link(requirement, found, ident)
-            shown = (spec_page_capability.line(self, found, shown, link) if self.page.artifact.kind == "capability" else
-                     shown.replace("[%s]" % ident, "[%s]" % link, 1))
+            shown = shown.replace("[%s]" % ident, "[%s]" % self.link(requirement, found, ident), 1)
         return shown
 
     @staticmethod
@@ -121,7 +118,7 @@ class Writer:
         return '<table class="fields">\n%s\n</table>' % "\n".join(rows)
 
     def blocks(self, lines, held=None):
-        """The HTML of the lines of a Markdown text; `held`, the requirement each line of an item's own or of a capability writes."""
+        """The HTML of the lines of a Markdown text; `held`, the requirement each line of an item's own writes."""
         out, at = [], 0
         while at < len(lines):
             line = lines[at]
