@@ -25,7 +25,32 @@ def check(root, name):
 
 def faults(flow):
     """Each fault of the flow, a line each; none when it passes."""
-    return []
+    return _of_pages(flow)
+
+
+def reached(flow):
+    """The pages got to from the entry page by the steps, the entry page among them, whatever the guard of a step."""
+    found, ahead = {flow.entry}, [flow.entry]
+    while ahead:
+        page = ahead.pop()
+        after = {step.enters for step in flow.steps if step.leaves == page} - found
+        found |= after
+        ahead += after
+    return found
+
+
+def _of_pages(flow):
+    """Each page not reached, a done page among them with the task it leaves unfinished, and each dead end."""
+    out, got_to, left = [], reached(flow), {step.leaves for step in flow.steps}
+    for page in flow.pages():
+        if page not in got_to:
+            out.append("the page `%s` of the flow `%s` is not reached from its entry page `%s`%s" % (
+                page, flow.name, flow.entry,
+                ": it is a done page, so the task `%s` cannot be finished there" % flow.task if page in flow.done else ""))
+        if page not in flow.done and page not in left:
+            out.append("the page `%s` of the flow `%s` is a dead end: no step leaves it, and it is no done page"
+                       % (page, flow.name))
+    return out
 
 
 def _kept(root, name):
