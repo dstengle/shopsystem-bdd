@@ -120,6 +120,7 @@ service code analysis
   operation locate(identifier)  outcomes: returned | refused: identifier undefined, analysis tool missing
   operation lint(file, repository, base revision)  outcomes: returned → the findings | failed → each finding | refused: analysis tool missing, no Python file differing from the base branch, file with a base revision
   operation size(repository, size limit)  outcomes: passed | failed → each Python file over the size limit
+  operation search(code map, lookup)  outcomes: returned → the code map rows | refused: code map missing
 
 service feature reading
   operation search(repository, tag, scenario title, search text)  outcomes: returned
@@ -163,4 +164,19 @@ object installation kind of text
 object virtualenv creation kind of text
 
 object context package kind of analysis tool
+
+object code map kind of file
+  relations: holds → code map row (many)
+
+object code map row kind of text
+  attributes: row number (number)
+  relations: describes → Python file (one)
+
+object lookup text kind of text
+  relations: identifies → Python file (many)
+
+object no row kind of text
+
+object lookup
+  relations: holds → lookup text (many)
 ```

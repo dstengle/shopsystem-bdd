@@ -113,5 +113,20 @@ While a Python file has an uncommitted change and the Python file holds a findin
 ### [r28] A Python file a change leaves over the size limit fails the lint where the settings hold the size rule
 While a Python file differs from the base branch and the Python file exceeds the `300` size limit and a settings file holds a size rule, when the person lints this repository, the code analysis service shall return the Python file and the line count of the Python file, fail the check and name the Python file.
 
+### [r29] A search of the code map with several lookup texts gives a row that contains any of them
+While a lookup holds a lookup text and another lookup text and a code map row contains the lookup text, when a session searches the code map with the lookup, the code analysis service shall return the code map row.
+
+### [r30] A search of the code map that finds nothing says so and is no refusal
+While a code map exists and a lookup holds no lookup text that a code map row contains, when a session searches the code map with the lookup, the code analysis service shall return `no row` and complete the request.
+
+### [r31] A Python file the code map holds no row for is named as without one
+While a lookup holds a lookup text that identifies a Python file and a code map exists and no code map row describes the Python file, when a session searches the code map with the lookup, the code analysis service shall return the Python file and `no row`.
+
+### [r32] The code map is not searched where the context keeps none
+While no code map exists, if a session searches the code map with a lookup, then the code analysis service shall refuse the request and name the code map.
+
+### [r33] A search of the code map gives each row that contains the lookup text, whole and in the order of the map
+When a session searches the code map with a lookup, the code analysis service shall return every code map row that contains a lookup text in the lookup, ordered by row number, in ascending order.
+
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.

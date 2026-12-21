@@ -934,3 +934,51 @@ Feature: Scenarios
     And the scenario s1 has the requirement title r2
     And the scenarios service keeps the requirement tag r3
     And the requirement r1 has the requirement tag r3
+
+  @r96
+  Scenario: Scenarios run with a breaking test fail, giving the test, its error, how many passed and the file that keeps the output, not the output
+    Given a test t1
+    And the test t1 breaks
+    And a test t3
+    And the verdict of the test t3 is `passed`
+    And a test t4
+    And the verdict of the test t4 is `passed`
+    When the person runs the scenarios
+    Then the scenarios service fails this check
+    And the scenarios service names the test t1
+    And the scenarios service names the test error t2
+    And the test t1 has the test error t2
+    And the scenarios service returns the number of tests whose verdict is `passed`
+    And the scenarios service keeps the test output t5
+    And the scenarios service names the test output t5
+    And the scenarios service does not return the test output t5
+
+  @r97
+  Scenario: Scenarios run with a test that breaks at a step name the step
+    Given a test t1
+    And a step s1
+    And the test t1 breaks at the step s1
+    When the person runs the scenarios
+    Then the scenarios service names the test t1
+    And the scenarios service names the step s1
+
+  @r98
+  Scenario: The output of a run of the scenarios takes the place of the earlier run's
+    Given a test t1
+    And the test t1 breaks
+    And an earlier test output e1
+    And the earlier test output e1 exists
+    When the person runs the scenarios
+    Then the scenarios service does not keep the earlier test output e1
+
+  @r99
+  Scenario: Scenarios run with no breaking test give how many passed alone
+    Given no test breaks
+    And a test t1
+    And the verdict of the test t1 is `passed`
+    And a test t2
+    And the verdict of the test t2 is `passed`
+    When the person runs the scenarios
+    Then the scenarios service returns the number of tests whose verdict is `passed`
+    And the scenarios service keeps the test output t3
+    And the scenarios service does not name the test output t3
