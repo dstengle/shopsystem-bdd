@@ -7,7 +7,7 @@ group: service
 module: measurement
 specifies: service measurement
 language: codified-2
-retired: [g4, r4, g8, r8, g1, r1, g12, r12]
+retired: [g4, r4, g8, r8, g1, r1, g12, r12, r29]
 unbuilt: []
 ---
 
@@ -119,11 +119,20 @@ While a batch has a test failure, when the person lists the failures, the measur
 ### [r28] A failed test that passed later on the same commit is listed as a failure that is no fault
 While a test failure has a test and the test failure has a kept change and the test passes later on the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.
 
-### [r29] A failed test that passed later only on another commit is listed so
-While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.
-
 ### [r30] A failed test that has not passed since is listed so
 While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.
+
+### [r31] A failed test that passed later on another commit of the same content is listed as one that passed on the same commit
+While a test failure has a test and the test failure has a kept change and the test passes later on another kept change that matches the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.
+
+### [r32] A failed test that passed later only on a commit of other content is listed so
+While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on no kept change that matches the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.
+
+### [r33] A failed test that a later run's report does not say passed, as one skipped, expected to fail or not listed, is listed as not passed since
+While a test failure has a test and the test passes later on no kept change and a test run selects the test and the test run has a test report that does not confirm the test, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.
+
+### [r34] A failed test whose later run wrote no report is listed as not passed since
+While a test failure has a test and the test passes later on no kept change and a test run selects the test and the test run has no test report, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.
 
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.

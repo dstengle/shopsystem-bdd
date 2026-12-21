@@ -472,3 +472,9 @@ While the status of an item is one of `shaped` or `ready` and the item meets the
 ### [r191] A readied item's line that compares a value with itself is named with the words
 While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item has a self-comparison, when the person readies the item, the backlog service shall name the requirement and every self-comparison of the requirement and complete the request.
 
+### [r192] An item split takes each list entry of the chosen requirement into the new item
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with the requirement, the backlog service shall not keep the list entry in the item and keep another item that holds the list entry.
+
+### [r193] An item split keeps each list entry of a requirement that stays, in the item alone
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with another requirement in the item, the backlog service shall keep the list entry in the item and keep another item that does not hold the list entry.
+

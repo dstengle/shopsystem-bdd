@@ -87,6 +87,7 @@ object test run
   relations: has → duration (many)
   attributes: parallelism: serial | parallel
   relations: selects → test (many)
+  relations: has → test report (one, optional)
 
 object opening time
   relations: has → trend (one)
@@ -140,4 +141,7 @@ object test failure kind of text
   relations: has → test | error line | kept change (one)
 
 object error line kind of text
+
+object test report kind of file
+  relations: confirms → test (many)
 ```

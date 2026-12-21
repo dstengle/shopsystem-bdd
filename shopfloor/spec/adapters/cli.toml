@@ -1528,6 +1528,8 @@ requirements = [
   "items#r50: While the status of an item is one of `idea` or `shaped` and the item holds a requirement, when the person splits the item with the requirement, the backlog service shall keep another item that holds the requirement and name the item.",
   "items#r51: While a requirement is in an item and the status of another item is one of `idea` or `shaped`, if the person splits the item with the requirement, then the backlog service shall refuse the request and name the requirement.",
   "items#r52: While the status of an item is not `idea` or `shaped`, if the person splits the item, then the backlog service shall refuse the request and name the item.",
+  "items#r192: While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with the requirement, the backlog service shall not keep the list entry in the item and keep another item that holds the list entry.",
+  "items#r193: While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with another requirement in the item, the backlog service shall keep the list entry in the item and keep another item that does not hold the list entry.",
 ]
 [operations."backlog.split".parameters]
 item = { positional = 1 }
@@ -3248,8 +3250,11 @@ command = "measure list failures"
 requirements = [
   "measurement#r27: While a batch has a test failure, when the person lists the failures, the measurement service shall return the batch, the test of the test failure, the error line of the test failure, the batch operation of the test failure and the kept change of the test failure.",
   "measurement#r28: While a test failure has a test and the test failure has a kept change and the test passes later on the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.",
-  "measurement#r29: While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.",
   "measurement#r30: While a test failure has a test and the test passes later on no kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.",
+  "measurement#r31: While a test failure has a test and the test failure has a kept change and the test passes later on another kept change that matches the kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `same commit`.",
+  "measurement#r32: While a test failure has a test and the test failure has a kept change and the test does not pass later on the kept change and the test passes later on no kept change that matches the kept change and the test passes later on another kept change, when the person lists the failures, the measurement service shall return the test failure whose later pass is `another commit`.",
+  "measurement#r33: While a test failure has a test and the test passes later on no kept change and a test run selects the test and the test run has a test report that does not confirm the test, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.",
+  "measurement#r34: While a test failure has a test and the test passes later on no kept change and a test run selects the test and the test run has no test report, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.",
 ]
 
 [operations."scenarios.run"]

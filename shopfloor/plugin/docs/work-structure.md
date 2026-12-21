@@ -461,6 +461,7 @@ stateDiagram-v2
 | link | A part of a page that the person follows to open the artifact it stands for. |
 | link back | A part of the page of an artifact, apart from the links of the artifact's own text, that the person follows to open another artifact that names it. |
 | lint check | The check that lints the change of a task against the base revision of the batch, which finishing the task runs itself and no batch brief gives. |
+| list entry | What one list of an item's block of a capability holds about one requirement: its graph line, the job it serves, the requirement id it retires, in the retired and the retires lists, or its given block. |
 | live | The status of a capability whose behaviour is still the context's. |
 | location definition | A definition whose text names a file or a folder where a thing lives and nothing of what the thing is. |
 | log line | The one line `tools probe --log` prints for a researcher's notes, `Probe: tools -> ` and each analysis tool with its presence. |
@@ -660,7 +661,7 @@ stateDiagram-v2
 | run log | The file in which the graph runner, as it runs the graph of a batch, keeps each node run of the batch, with its operation, its cost and its agent's session. |
 | runner | The agent role of the agent that makes the requests about the batch for the driver, as advancing the batch and concluding a review. |
 | saga | A job's coordination that is a long-running process with two state-changing requests or more to other bounded contexts, each compensated by an operation when a later one fails. |
-| same commit | The test passed later on the kept change it broke on, so the failure is no fault. |
+| same commit | The test passed later on the kept change it broke on or on one that matches it, so the failure is no fault. |
 | scenario | A Gherkin scenario in `features/<capability>.feature`, generated from one requirement group, passing when the one test that binds it passes. |
 | scenario conftest | The file `tests/scenarios/conftest.py` of a repository, which pytest loads before the scenarios of its features. |
 | scenario guide | The few lines the scenarios service gives of how the scenarios are run, in place of the guide of pytest. |
@@ -750,6 +751,7 @@ stateDiagram-v2
 | test invocation | What runs the tests of a task or of a batch, a program with its arguments: the setting `[batch] tests` of a settings file, or what the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. |
 | test module | A Python file under the directory `--tests` names (default `tests`), with its bindings. |
 | test output | The file in the scratch folder of a working tree that holds the whole of what the last run of the scenarios printed there, in place of the one the run before it kept. |
+| test report | The file in which a test run says which of its tests passed. |
 | test run | One run of the tests of a batch when `work` finishes a task of the batch or submits the batch. |
 | thing slot | A form slot of a line form that names a thing: the condition thing, the second condition thing, the trigger object, the response object, the refusal object, the setting thing or the owner of one of them, beside which the line form takes a determiner slot and a relative clause slot. |
 | third-party provider | A bounded context of the domain map that no shop hosts (decision 0143). |

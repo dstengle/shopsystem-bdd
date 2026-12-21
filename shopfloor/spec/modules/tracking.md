@@ -65,6 +65,7 @@ object item kind of file
   attributes: go-ahead: granted | withheld
   relations: serves → transaction (one, optional)
   relations: has → specification (one)
+  relations: holds → list entry (many)
 
 object backlog
 
@@ -405,4 +406,7 @@ object piece
   relations: uses → piece parameter (many)
 
 object piece parameter
+
+object list entry kind of text
+  relations: for → requirement (one)
 ```

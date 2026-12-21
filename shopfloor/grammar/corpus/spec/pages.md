@@ -468,7 +468,7 @@ From: i1558 r32.
 While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase, a search result for the text, the artifact kind of the text and the artifact title of the text.
 shall [x3: agent the person (constant), x4: service the pages service (constant)]
   while [x1: search phrase, x2: text]
-    match#2(subject: x1, object: x2)
+    match#3(subject: x1, object: x2)
   when
     request(e1, pages.search, subject: x3, the pages for: x1)
   response [x5: search box, x6: search result, x7: artifact kind, x8: artifact title]
@@ -490,7 +490,7 @@ While a search phrase matches no text, when the person searches the pages for th
 shall [x3: agent the person (constant), x4: service the pages service (constant), x6: text `no matches` (constant)]
   while [x1: search phrase]
     not [x2: text]
-      match#2(subject: x1, object: x2)
+      match#3(subject: x1, object: x2)
   when
     request(e1, pages.search, subject: x3, the pages for: x1)
   response [x5: search box]
