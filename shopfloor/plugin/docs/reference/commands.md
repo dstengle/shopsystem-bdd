@@ -971,6 +971,29 @@ fix now: abandon leaves the initiative started (src/b1.txt:1)
 observation: the message could name the initiative (-)
 ```
 
+#### `shop work batch read-findings`
+
+Reads the review findings of a batch whole, for the one who fixes them: each finding whose status is `open`, whatever
+its triage, or with `--finding` the one named, open or not. A finding is given with its grade, triage, title, status, item, place, the
+review that raised it, its text, and the lines at its place with three on each side, as the batch's branch holds the
+file (none for a finding with no place, or a line the branch does not hold). With `--json` each is in the read object
+form, with its `place`, `finding text` and `excerpt`. A batch with no open finding says so; a finding the batch does
+not hold is refused with the `review finding outside the batch` reason, naming it. Nothing is changed.\
+Synopsis: `shop work batch read-findings batch [--finding f<n>]`
+
+```console
+$ shop work batch read-findings batch-34 --finding f1
+### f1 Important fix now: abandon leaves the initiative started
+- status: open
+- item: b1 "Abandon"
+- where: src/b1.txt:1
+- review: review-1
+The line says `abandoned`; the code writes `started`.
+
+src/b1.txt on batch-34:
+1: abandoned
+```
+
 #### `shop work batch node`
 
 Runs one graph node of a batch's graph alone for the batch: the graph `shop work batch run` would run, kept in the

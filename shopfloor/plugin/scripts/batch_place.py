@@ -55,15 +55,18 @@ class Change:
     def folders(self):
         """The folders a path may be told from: the worktree's and the checkout's top, and the context in it."""
         top = os.path.realpath(layout.top_level(self.root) or self.root)
-        tree = os.path.realpath(batch_git.top_of(self.root, batch_git.tree_path(self.root, self.batch.name)))
+        tree = os.path.realpath(batch_git.trees_path(self.root) / self.batch.name)
         return tree, top, os.path.relpath(os.path.realpath(self.root), top)
+
+    def told(self, path):
+        """The paths from the repository's top that `path` may name, told from each of the folders, in order."""
+        tree, top, context = self.folders
+        return [os.path.relpath(path, folder) for folder in (tree, top)] if os.path.isabs(path) else [
+            os.path.normpath(path), os.path.normpath(os.path.join(context, path))]
 
     def lines(self, path):
         """The hunks of the file `path` names, None when the change does not touch it."""
-        tree, top, context = self.folders
-        told = [os.path.relpath(path, folder) for folder in (tree, top)] if os.path.isabs(path) else [
-            os.path.normpath(path), os.path.normpath(os.path.join(context, path))]
-        return next((self.hunks[p] for p in told if p in self.hunks), None)
+        return next((self.hunks[p] for p in self.told(path) if p in self.hunks), None)
 
     def unheld(self, where):
         """Each place of a finding's `- where:` value `where` that the change does not hold, as the value says it."""
