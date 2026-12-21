@@ -1,7 +1,8 @@
 """The plumbing of .shop/ that every command shares: the one refusal, frontmatter read with scripts/spec's own reader
 (so the two never disagree on a file), the context's path, a file's text, git, a commit of named files only and its
 push (U4, backlog r18; to the branch's upstream, r21; refused on a task's branch, r20), bounded in time (r19), and an
-append to a log whole or not at all. Standard library and the plumbing's shop_refused, frontmatter and layout."""
+append to a log whole or not at all. Standard library and the plumbing's shop_refused, frontmatter, layout and
+repo_lock."""
 import os
 import re
 import signal
@@ -10,7 +11,7 @@ import sys
 from pathlib import Path
 
 # where the context keeps its parts: its index file among them (context_path)
-from plumbing import layout
+from plumbing import layout, repo_lock
 
 # scripts/spec's own reader (the plumbing's, which model_parse re-exports), not the whole of scripts/spec, which
 # imports every check: so the two never disagree on a file, and a command starts without the checks
@@ -69,7 +70,7 @@ def append(log, data):
 def git(root, *args):
     """Run git in `root`; a git that fails is refused, naming the repository, with git's first line of complaint
     (requests r88-r90)."""
-    done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    done = repo_lock.run(root, *args)
     if done.returncode != 0:
         said = (done.stderr.strip() or done.stdout.strip() or "exit %d" % done.returncode).splitlines()[0]
         raise Refused("git %s failed in the repository %s: %s" % (args[0], Path(root).resolve(), said))
@@ -79,22 +80,24 @@ def git(root, *args):
 def committed(root, rels, message, write, empty=False):
     """Make the change `write` makes to the files `rels` (relative to `root`), then commit them, and only them, on the
     current branch; with `empty`, the commit is made though they did not change. A repository git cannot commit in is
-    refused before anything is written, and a commit that fails puts the files back as they were."""
+    refused before anything is written, and a commit that fails puts the files back as they were. The commit and its
+    push hold the repository's shared lock (repo_lock), the writing before them does not."""
     git(root, "rev-parse", "--is-inside-work-tree")
     refuse_task_branch(root)
     refuse_no_identity(root)
     paths = [Path(root) / rel for rel in rels]
     before = [p.read_bytes() if p.exists() else None for p in paths]
     write()
-    try:
-        git(root, "add", "--", *rels)
-        git(root, "commit", "-q", *(["--allow-empty"] if empty else []), "-m", message, "--", *rels)
-    except Refused:
-        for path, data in zip(paths, before):
-            path.unlink(missing_ok=True) if data is None else path.write_bytes(data)
-        subprocess.run(["git", "reset", "-q", "--", *rels], cwd=root, capture_output=True)
-        raise
-    pushed(root)
+    with repo_lock.shared(root):
+        try:
+            git(root, "add", "--", *rels)
+            git(root, "commit", "-q", *(["--allow-empty"] if empty else []), "-m", message, "--", *rels)
+        except Refused:
+            for path, data in zip(paths, before):
+                path.unlink(missing_ok=True) if data is None else path.write_bytes(data)
+            repo_lock.run(root, "reset", "-q", "--", *rels)
+            raise
+        pushed(root)
 
 
 def refuse_no_identity(root):
@@ -129,9 +132,12 @@ def refspec(root, remote_name, branch):
 
 def push_failure(root, remote_name, branch):
     """`branch` pushed to `remote_name` (`refspec`), never asking for credentials nor waiting past the push's timeout
-    (backlog r19): None when it is pushed, else git's reason (`rejection`), or that it timed out."""
+    (backlog r19), under the repository's shared lock (`-u` writes its config): None when it is pushed, else git's
+    reason (`rejection`), or that it timed out."""
     seconds = push_timeout()
-    done = bounded(["git", "push", "-q", remote_name, *refspec(root, remote_name, branch)], root, push_env(root), seconds)
+    with repo_lock.shared(root):
+        done = bounded(["git", "push", "-q", remote_name, *refspec(root, remote_name, branch)], root, push_env(root),
+                       seconds)
     if done is None:
         return "timed out after %d s" % seconds
     if done.returncode == 0:

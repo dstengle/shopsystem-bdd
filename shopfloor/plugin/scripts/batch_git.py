@@ -1,15 +1,14 @@
 """The git plumbing of a batch (capability batches; workflow simplification plan 4, D11, D17, D19): git run in a
-repository, `.shop/delivery.toml`, the lock every committing batch command holds, the worktrees a batch's tasks are
-built in, and the push of a batch's branch. `git` and `GitFailed` were `work run`'s, moved here. Standard library
-only."""
+repository, `.shop/delivery.toml`, the lock every committing batch command of a context holds, the worktrees a
+batch's tasks are built in, and the push of a batch's branch. `git` and `GitFailed` were `work run`'s, moved here.
+Standard library only."""
 import contextlib
-import fcntl
 import os
 import subprocess
 import tomllib
 from pathlib import Path
 
-from plumbing import layout, plugin_home
+from plumbing import layout, plugin_home, repo_lock
 from plumbing.shop_files import Refused, push_failure, remote  # noqa: F401 -- `remote` is batch_git's to its importers
 
 SCRIPTS = plugin_home.SCRIPTS
@@ -19,9 +18,17 @@ class GitFailed(Refused):
     """A git command that failed, refused with git's first line of complaint."""
 
 
+def _shares(args):
+    """Whether a git command writes what the contexts of a repository share: a worktree or a branch made, moved or
+    removed (its record, its ref and its config)."""
+    return args[0] == "update-ref" or args[0] in ("worktree", "branch") and args[1] not in ("list", "--list")
+
+
 def git(root, *args):
-    """Run git in `root`; a git that fails raises GitFailed, with git's first line of complaint."""
-    done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    """Run git in `root`, under the repository's shared lock when it writes what the contexts share (i1822); a git
+    that fails raises GitFailed, with git's first line of complaint."""
+    with repo_lock.shared(root) if _shares(args) else contextlib.nullcontext():
+        done = repo_lock.run(root, *args)
     if done.returncode != 0:
         said = (done.stderr.strip() or done.stdout.strip() or "exit %d" % done.returncode).splitlines()[0]
         raise GitFailed("git %s failed: %s" % (" ".join(args), said))
@@ -54,14 +61,11 @@ def common_dir(root):
 
 @contextlib.contextmanager
 def locked(root):
-    """An exclusive lock on `<git common dir>/shop-batch.lock`, held from a batch command's first read to its commit
-    (D17), so commands run at once (several subagents' `done`) land one after another."""
-    with open(common_dir(root) / "shop-batch.lock", "a") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+    """The exclusive lock of the bounded context `root`, held from a batch command's first read to its commit (D17),
+    so one context's commands run at once (several subagents' `done`) land one after another, and another context's
+    never wait for them (i1822); what the contexts share is written under `repo_lock.shared`, taken after it."""
+    with repo_lock.context(common_dir(root), offset(root).as_posix()):
+        yield
 
 
 def current_branch(root):
