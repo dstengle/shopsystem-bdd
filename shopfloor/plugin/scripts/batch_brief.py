@@ -21,6 +21,7 @@ import backlog_chore
 import backlog_items
 import backlog_lines
 import batch_base_merge
+import batch_brief_change
 import batch_check_runs
 import batch_command
 import batch_findings
@@ -90,8 +91,8 @@ def patches(tree, rng, where):
     found = {}
     for sha in git(tree, "log", "--reverse", "--no-merges", "--format=%h", rng).stdout.split():
         found[sha] = folder / ("%s.patch" % sha)
-        found[sha].write_text(git(tree, "show", "--format=commit %H%nAuthor: %an%n%n%B", sha, "--", ".",
-                                  ":(exclude).shop").stdout, encoding="utf-8")
+        found[sha].write_text(git(tree, "show", "-s", "--format=commit %H%nAuthor: %an%n%n%B", sha).stdout + "\n"
+                              + batch_brief_change.text(tree, "show", "--format=", sha), encoding="utf-8")
     return found
 
 
@@ -165,8 +166,10 @@ def checks(root, tree, forked_from):
 
 def runs(root, tree, batch, kept=None):
     """(the checks' commands, {command: [its outcome or exit code, the end of its output]} at the head, {command: its
-    outcome or exit code} at the base); a check `kept` has from beside the submit's tests (batch_check_runs) not run again."""
+    outcome or exit code} at the base); a check `kept` has from beside the submit's tests (batch_check_runs) not run again.
+    The check of each kind of generated file the batch changed is among them (batch_brief_change, i1781)."""
     commands, kept = checks(root, tree, batch.forked_from), kept or {}
+    commands += batch_brief_change.checks(tree, batch.forked_from, commands)
     with ThreadPoolExecutor(max_workers=1) as pool:     # the base's runs beside the head's
         later = pool.submit(base_runs, root, batch, commands)
         ran = _all([c for c in commands if c not in kept], tree, None, root)
@@ -270,7 +273,7 @@ def brief(root, name):
     if (where / "findings.md").exists():
         (where / "findings.md").unlink()
         removed.append("findings.md")
-    (where / "change.diff").write_text(git(tree, "diff", rng, "--", ".", ":(exclude).shop").stdout, encoding="utf-8")
+    (where / "change.diff").write_text(batch_brief_change.text(tree, "diff", rng), encoding="utf-8")
     merged = None if first else batch_base_merge.section(root, tree, batch, head, where)    # b492
     own = {} if merged else patches(tree, rng, where)
     decisions = judgement(root)
@@ -280,7 +283,8 @@ def brief(root, name):
                  or "none: no design-decision is tier: judgement"),
                 ("Rules", _rules(tree)), ("Size", _size(root, tree, rng)), ("Runs", _runs(root, tree, batch, batch_check_runs.kept(root, batch, head))),
                 ("Commits", "\n".join("- %s" % c for c in commits(tree, rng, own, bool(merged))) or "none"),
-                ("Change", "%s: `git diff %s -- . ':(exclude).shop'`" % (where / "change.diff", rng))]
+                ("Change", "%s: `git diff %s -- . ':(exclude).shop'`, a generated file named with its line counts and a "
+                           "Markdown file of long lines shown by its changed words" % (where / "change.diff", rng))]
     text = "\n".join(_header(batch, k, rng, head, tree, where, first, bool(merged))) + "".join(
         "\n\n## %s\n\n%s" % s for s in sections) + "\n"
     (where / "brief.md").write_text(text, encoding="utf-8")
