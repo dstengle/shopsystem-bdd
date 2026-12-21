@@ -585,8 +585,9 @@ b250 "work show prints the status and the batch of an item" is described
 #### `shop work split`
 
 Moves requirement lines of an item that is `idea` or `shaped` to a new item, numbered next, that derives from it
-(`derives_from:`): each line with its id, title and given block, the id it retires with it, and its status,
-provenance, ratings, dependencies and request copied; both items in one commit. An item in another state is refused,
+(`derives_from:`): each line with its id, title and given block, the id it retires and its entries in the
+`serves:` and `graph:` lists, which the old item no longer holds, and the item's status, provenance, ratings,
+dependencies and request copied; both items in one commit. An item in another state is refused,
 named, and so is a line the item does not hold. The new item is titled after the old one; `shop work retitle` names it.\
 Synopsis: `shop work split name --requirement CAPABILITY#rN [--requirement ...]`
 

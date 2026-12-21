@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from backlog_items import Refused, find, label, next_name, one_line, rel_of, render
+from backlog_retires import ident_of
 from backlog_section import SECTION, read, takes
 from backlog_section import render as render_section
 from plumbing import shop_files
@@ -48,18 +49,29 @@ def _chosen(item, idents):
 
 def _apart(block, chosen):
     """(the block less the chosen lines, the block of them): each group's chosen lines, with its id, title and given
-    block, go; the `retires:` pair of a chosen line and the id it retires go with it."""
+    block, go, and each list's entries for them (items#r192, r193): the `retires:` pair of a chosen line, in the block
+    of another capability too, with the id it retires, and the `serves:` and `graph:` pairs, those of a group both
+    halves hold lines of in both. An entry for a requirement the item does not hold stays."""
     def lines(group, keep):
         return [(r, t) for r, t in group.requirements if ((block.capability, r) in chosen) != keep]
-    stays = [g._replace(requirements=lines(g, True)) for g in block.groups]
-    goes = [g._replace(requirements=lines(g, False)) for g in block.groups]
-    moved = {r for g in goes for r, _ in g.requirements}
-    pairs = tuple(p for p in block.retires if p[0] in moved)
+
+    def ids(groups):
+        return {i for g in groups for i in (g.id, *(r for r, _ in g.requirements))}
+    stays = [g for g in (g._replace(requirements=lines(g, True)) for g in block.groups) if g.requirements]
+    goes = [g for g in (g._replace(requirements=lines(g, False)) for g in block.groups) if g.requirements]
+    moved, only_moved = ids(goes), ids(goes) - ids(stays)
+    lines_moved = {"%s#%s" % pair for pair in chosen}
+    pairs = tuple(p for p in block.retires if ident_of(block.capability, p[0]) in lines_moved)
+    others = tuple(p for p in block.retires if p not in pairs)
     retired = {old for _, old in pairs}
-    left = block._replace(groups=[g for g in stays if g.requirements], retires=tuple(
-        p for p in block.retires if p[0] not in moved), retired=tuple(r for r in block.retired if r not in retired))
-    out = block._replace(groups=[g for g in goes if g.requirements], terms=(), relations=(), new=None,
-                         retires=pairs, retired=tuple(r for r in block.retired if r in retired))
+    gone = retired - {old for _, old in others}
+    left = block._replace(groups=stays, retires=others, retired=tuple(r for r in block.retired if r not in gone),
+                          serves=tuple(p for p in block.serves if p[0] not in only_moved),
+                          graphs=tuple(p for p in block.graphs if p[0] not in only_moved))
+    out = block._replace(groups=goes, terms=(), relations=(), new=None, retires=pairs,
+                         retired=tuple(r for r in block.retired if r in retired),
+                         serves=tuple(p for p in block.serves if p[0] in moved),
+                         graphs=tuple(p for p in block.graphs if p[0] in moved))
     return left, out
 
 
@@ -73,9 +85,9 @@ def split(root, name, idents):
     kept, moved = type(blocks)(), type(blocks)()
     for block in blocks:
         left, out = _apart(block, chosen)
-        if left.groups or left.terms or left.relations or left.retired or left.language or left.new:
+        if any((left.groups, left.terms, left.relations, left.retired, left.serves, left.graphs, left.language, left.new)):
             kept.append(left)
-        if out.groups:
+        if out.groups or out.retired:
             moved.append(out)
     for attr in ("universal", "upstreams", "models", "adapters", "packs", "moves", "imports", "retirements"):
         setattr(kept, attr, getattr(blocks, attr))
