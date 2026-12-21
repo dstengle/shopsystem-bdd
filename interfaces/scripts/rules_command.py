@@ -1,9 +1,9 @@
 """`channels check rules`: every standing rule of a channel's registry run on every page of the channel, each at the address
 the channel gives for it. On stdout, the result and a line each: `- ` a fault, a definite finding that no waiver lets off
-or a waiver with no reason; and, no faults, `uncertain: ` a finding the checker is not sure of, `unused: ` a waiver that
-lets off nothing, `not run: ` a rule from a remark, which nothing checks yet, `holds: ` a rule that was run and has no
-finding. It gives the exit: 0 passed, 1 failed, 2
-refused, with why on stderr."""
+or a waiver with no reason; and, no faults, `uncertain: ` a finding the checker is not sure of or a frame of a page it
+cannot run in, `unused: ` a waiver that lets off nothing, `not run: ` a rule from a remark, which nothing checks yet,
+`holds: ` a rule that was run and has no finding. It gives the exit: 0 passed, 1 failed, 2 refused, with why on
+stderr."""
 import contextlib
 import os
 import sys
@@ -28,20 +28,21 @@ def check(root, name, checker):
         print("channels check rules: %s" % error, file=sys.stderr)
         return 2
     faults, noted = results(registry, found)
-    print(_result(name, registry, faults))
+    print(_result(name, registry, found, faults))
     for line in ["- " + fault for fault in faults] + noted:
         print(line)
     return 1 if faults else 0
 
 
-def _result(name, registry, faults):
+def _result(name, registry, found, faults):
     """What the check says of the rules that were run, and of those alone."""
     if faults:
         return "the standing rules of the channel `%s` do not all hold:" % name
     if not registry.packs:
         return "no standing rule of the channel `%s` was run" % name
-    return "the standing rules of the channel `%s` %shold on each of its pages" % (
-        name, "that were run " if registry.remarked else "")
+    return "the standing rules of the channel `%s` %shold on each of its pages%s" % (
+        name, "that were run " if registry.remarked else "",
+        "" if all(finding.rule for _, finding in found) else ", but for the frames they were not run in")
 
 
 def results(registry, found):
@@ -49,7 +50,9 @@ def results(registry, found):
     faults, uncertain = [], []
     for page, finding in found:
         waivers = [waiver for waiver in registry.waivers if waiver.waives(page, finding)]
-        said = "the standing rule `%s` on the page `%s`: %s" % (finding.rule, page, finding.what)
+        rule = "the standing rule `%s`" % finding.rule if finding.rule else "each standing rule"
+        where = "in the frame `%s` of the page `%s`" % (finding.frame, page) if finding.frame else "on the page `%s`" % page
+        said = "%s %s: %s" % (rule, where, finding.what)
         if not finding.definite:
             uncertain.append("uncertain: %s%s" % (said, " (waived)" if waivers else ""))
         elif not waivers:

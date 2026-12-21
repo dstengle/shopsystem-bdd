@@ -35,6 +35,48 @@ def test_what_the_checker_is_not_sure_of_is_an_uncertain_finding():
     assert (finding.rule, finding.definite) == ("color-contrast", False)
 
 
+def in_frames(frames, **pages):
+    """(the rule, the frame, is it definite) of each finding on a page that holds only `frames`."""
+    with serving({"/": GOOD + frames, **{"/" + name: page for name, page in pages.items()}}) as address:
+        found = AxeChecker().findings(address + "/", RULES)
+    return sorted((finding.rule, finding.frame, finding.definite) for finding in found)
+
+
+IN_BAD = ("image-alt", "link-name")     # axe-core asks document-title and html-has-lang of the page alone
+
+
+def test_the_rules_are_run_in_each_frame_and_a_finding_in_one_names_it():
+    found = in_frames('<iframe id="a" src="/bad"></iframe><iframe id="b" src="/good"></iframe>', bad=BAD, good=GOOD)
+    assert found == [(rule, "#a", True) for rule in IN_BAD]
+
+
+def test_a_finding_in_a_frame_says_where_in_the_frame():
+    with serving({"/": GOOD + '<iframe id="a" src="/bad"></iframe>', "/bad": BAD}) as address:
+        finding, = AxeChecker().findings(address + "/", ("image-alt",))
+    assert finding.what == "Images must have alternative text: img"
+
+
+def test_a_frame_in_a_frame_is_named_by_both():
+    found = in_frames('<iframe id="a" src="/mid"></iframe>', mid=GOOD + '<iframe id="b" src="/bad"></iframe>', bad=BAD)
+    assert found == [(rule, "#a #b", True) for rule in IN_BAD]
+
+
+def test_a_frame_of_another_origin_is_run_in():
+    with serving({"/": BAD}) as other:
+        found = in_frames('<iframe id="a" src="%s/"></iframe>' % other.replace("127.0.0.1", "localhost"))
+    assert found == [(rule, "#a", True) for rule in IN_BAD]
+
+
+@pytest.mark.parametrize("frame, named", [
+    ('<iframe id="a" src="http://127.0.0.1:1/"></iframe>', "#a"),       # nothing answers there
+    ('<iframe id="a" sandbox src="/bad"></iframe>', "#a"),              # no script runs in it
+    ('<div style="height:9000px"></div><iframe id="a" loading="lazy" src="/bad"></iframe>', "#a"),
+    ('<object id="a" type="text/html" data="/bad"></object>', "object#a"),
+])
+def test_a_frame_the_checker_cannot_run_in_is_an_uncertain_finding_of_no_rule(frame, named):
+    assert in_frames(frame, bad=BAD) == [("", named, False)]
+
+
 def test_only_the_rules_asked_for_are_run():
     assert {finding.rule for finding in findings(BAD, ("image-alt",))} == {"image-alt"}
     assert findings(BAD, ()) == ()

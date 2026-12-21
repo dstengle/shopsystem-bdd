@@ -2,7 +2,7 @@
 import channels
 import pytest
 from channels_world import ADDRESS, CHANNEL, World
-from rules_world import OTHER, Rules, run_rules
+from rules_world import FRAME, OTHER, Rules, run_rules
 
 
 @pytest.fixture
@@ -56,6 +56,14 @@ def test_where_no_rule_is_run_none_is_said_to_hold(rules):
     done = run_rules(rules.world.root, rules.checker)
     assert done.returncode == 0 and "hold" not in done.stdout
     assert done.stdout.startswith("no standing rule of the channel `web` was run\nnot run: ")
+
+
+def test_the_rules_are_not_said_to_hold_in_a_frame_they_were_not_run_in(rules):
+    rules.checker.closed.append(FRAME)
+    head, *_ = rules.check().stdout.splitlines()
+    assert head.endswith("hold on each of its pages, but for the frames they were not run in")
+    assert rules.lines("uncertain: ") == ["each standing rule in the frame `iframe.advert` of the page `notes`: the "
+                                          "accessibility checker cannot run in it"]
 
 
 def with_address(rules, line):

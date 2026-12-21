@@ -5,7 +5,7 @@ import io
 from types import SimpleNamespace
 
 import channels
-from accessibility import Finding, NoChecker
+from accessibility import Finding, NoChecker, not_run_in
 from channels_world import CHANNEL, PAGE
 from drawings import NotReachable
 from surfaces_world import toml
@@ -18,6 +18,7 @@ HOLD = "the standing rules of the channel `%s` hold on each of its pages\n%s" % 
     CHANNEL, "".join("holds: the standing rule `%s`\n" % rule for rule in (RULE, OTHER)))
 CHECKER, PACKAGE = "auditor", "auditor-installer"
 WHAT = "An image has a name: img.logo"
+FRAME = "iframe.advert"
 
 
 class FakeChecker:
@@ -28,6 +29,7 @@ class FakeChecker:
         self.exists = True
         self.drawings = drawings
         self.found = []
+        self.closed = []        # each frame of the page it cannot run in
         self.asked = []
 
     def ready(self):
@@ -39,7 +41,7 @@ class FakeChecker:
         self.ready()
         if not self.drawings.answers:
             raise NotReachable("connection refused")
-        return tuple(self.found)
+        return (*self.found, *map(not_run_in, self.closed))
 
 
 class Rules:
@@ -52,8 +54,8 @@ class Rules:
         self.waivers = []       # each a table of the registry
         self.remarked = []      # the id of each rule from a remark, which the checker does not run
 
-    def find(self, definite, rule=RULE, what=WHAT):
-        self.checker.found.append(Finding(rule, what, definite))
+    def find(self, definite, rule=RULE, what=WHAT, frame=""):
+        self.checker.found.append(Finding(rule, what, definite, frame))
 
     def waive(self, rule=RULE, page=PAGE, **reason):
         self.waivers.append({"rule": rule, "page": page, **reason})

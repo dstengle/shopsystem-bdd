@@ -1,7 +1,8 @@
 """The port the channels service has the rules of an accessibility rule pack run behind: `findings(address, rules)` gives
 each Finding of the rules, named by their ids in the pack `pack`, on the page served at the address as a browser draws
-it; it raises NoChecker, NotRun, or, as the port drawings does, NoBrowser or NotReachable. `ready()` raises NoChecker or
-NoBrowser where there is no checker to run, whatever page there is. Its adapter is axe_checker."""
+it and in each frame of the page, with `not_run_in(frame)` for a frame it cannot run them in; it raises NoChecker,
+NotRun, or, as the port drawings does, NoBrowser or NotReachable. `ready()` raises NoChecker or NoBrowser where there is
+no checker to run, whatever page there is. Its adapter is axe_checker."""
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -20,9 +21,15 @@ class NotRun(Exception):
 
 @dataclass(frozen=True)
 class Finding:
-    rule: str           # the id of the standing rule
-    what: str           # what does not hold, and where on the page
+    rule: str           # the id of the standing rule; "" is each of them, in a frame none was run in
+    what: str           # what does not hold, and where on the page, or in the frame
     definite: bool      # False: the checker is uncertain
+    frame: str = ""     # the frame of the page it is in, by its selector; "" is the page itself
+
+
+def not_run_in(frame):
+    """The finding of a frame the checker cannot run in: what holds in it is not known."""
+    return Finding("", "the accessibility checker cannot run in it", False, frame)
 
 
 class AccessibilityChecker(Protocol):

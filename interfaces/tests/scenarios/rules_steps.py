@@ -2,6 +2,7 @@
 When runs `channels check rules` with a fake accessibility checker."""
 import pytest
 import rules_world
+from accessibility import Finding
 from channels_world import CHANNEL, PAGE
 from pytest_bdd import given, parsers, then, when
 
@@ -74,6 +75,29 @@ def certainty_of_finding(world, f, certainty):
 @given(parsers.re(r"the page p\d+ has the finding (?P<f>f\d+)"))
 def page_has_finding(world, rules, f):
     rules.find(**world.named[f])
+
+
+@given(parsers.re(r"a frame (?P<f>f\d+)"))
+def a_frame(world, f):
+    world.named[f] = rules_world.FRAME
+
+
+@given(parsers.re(r"the frame (?P<f>f\d+) holds the finding (?P<g>f\d+)"))
+def finding_in_frame(rules, world, f, g):
+    """The page has the finding already: it is put in the frame."""
+    rules.checker.found.remove(Finding(rules_world.RULE, **world.named[g]))
+    world.named[g]["frame"] = world.named[f]
+    rules.find(**world.named[g])
+
+
+@given(parsers.re(r"no accessibility checker runs in the frame (?P<f>f\d+)"))
+def frame_not_run_in(world, rules, f):
+    rules.checker.closed.append(world.named[f])
+
+
+@given(parsers.re(r"the page p\d+ has the frame (?P<f>f\d+)"))
+def page_has_frame(world, f):
+    assert world.named[f] == rules_world.FRAME
 
 
 @given(parsers.re(r"no waiver waives the finding f\d+"))
@@ -167,7 +191,21 @@ def names_the_finding(world, f):
 def returns_the_finding(world, rules, f):
     assert (world.run.returncode, world.run.stderr) == (0, "")
     returned, = rules.lines("uncertain: ")
+    if f not in world.named:        # the scenario's name for what is returned
+        world.named[f] = {"what": returned}
     assert world.named[f]["what"] in returned
+
+
+@then(parsers.re(r"the certainty of the finding (?P<f>f\d+) is `uncertain`"))
+def returned_as_uncertain(world, rules, f):
+    assert rules.lines("uncertain: ") == [world.named[f]["what"]] and world.faults() == []
+
+
+@then(parsers.re(r"the channels service names the frame (?P<f>f\d+)"))
+def names_the_frame(world, rules, f):
+    """In its fault where the check fails, else in the finding that is uncertain."""
+    said = world.why() if world.run.returncode == 1 else "".join(rules.lines("uncertain: "))
+    assert "in the frame `%s` of the page `%s`" % (world.named[f], PAGE) in said
 
 
 @then(parsers.re(r"the channels service names the waiver w\d+"))
