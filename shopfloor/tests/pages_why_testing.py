@@ -1,8 +1,8 @@
 """The shop of pages_testing where a requirement has every reason to be there (i1576), for pages_handlers_why and
 tests/scripts/test_spec_page_why.py: `write(root)` writes it. `JOBS`, `QUOTES`, `DECISIONS` and `REVIEWS` say what the
-page of `REQUIREMENT` is to give, in its order: the jobs its group serves with their job statements, the quotes and the
+page of `REQUIREMENT` is to give, in its order: the jobs it serves with their job statements, the quotes and the
 design-decisions its item cites with their titles, and the reviews of the merged batch that built it. Beside each the
-shop holds one more that is no reason for that requirement: `OTHERS`, a job that the group of `OTHER` serves, a quote
+shop holds one more that is no reason for that requirement: `OTHERS`, a job that `OTHER` serves, a quote
 and a design-decision the item does not cite, and a review of a batch that was abandoned."""
 import pages_testing as P
 from plumbing import layout
@@ -43,7 +43,7 @@ def write(root):
                 (("batch", "batch-" + batch), ("result", "clean")), "# batch-%s review %s\n" % (batch, number))
     kitchen = lay.capability("kitchen")
     edit(kitchen, "serves: stir-soup\n", "serves: stir-soup, set-table\n")
-    edit(kitchen, "### [g3] A drawer is closed\n", "### [g3] A drawer is closed\nserves: wash-up\n")
+    edit(kitchen, "### [r4] A drawer is locked\n", "### [r4] A drawer is locked\nserves: wash-up\n")
     lay.product.write_text(lay.product.read_text() + "".join(
         '\n[jobs."%s"]\nactors = ["the cook"]\nstatement = "%s"\nneeds = []\n' % job
         for job in (("set-table", JOBS["set-table"]), *WASHED.items())))

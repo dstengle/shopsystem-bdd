@@ -134,8 +134,8 @@ def test_the_links_alone_lead_from_a_requirement_to_the_person_s_words(served):
 
 def test_the_page_of_a_capability_leads_into_its_requirements(shop, served):
     page = served("/kitchen")[1]
-    assert links(page)["r3"] == "/kitchen%23r3" and "Built: 2 of 3 requirements" in page
-    assert re.findall(r"<li><small class=\"id\"><a [^>]*>(r\d+)</a></small> <span class=\"unbuilt\">not built yet</span> When",
+    assert links(page)["A drawer is closed"] == "/kitchen%23r3" and "Built: 2 of 3 requirements" in page
+    assert re.findall(r"<small class=\"id\">(r\d+)</small> <span class=\"unbuilt\">not built yet</span></h4>\n<p>When",
                       page) == ["r3"]
     assert "<strong>stir-soup</strong>: When the soup is hot" in page and "stir &lt;it&gt; in time" in page
     assert page.index("What the kitchen does.") < page.index("<details") < page.index("retired") < page.index(">A drawer opened")

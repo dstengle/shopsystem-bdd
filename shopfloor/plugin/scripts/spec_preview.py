@@ -2,7 +2,7 @@
 lines and model lines are laid into the specification, as the readiness bar lays them, on a temporary copy of `spec/`
 (and the context's construct catalogue, which spec_catalogued reads) so the context itself is never changed; a file
 of the context given with `--file` read off the copy, so a capability file holds the item's lines too. `spec check
---item` and `spec trace --item` (b797, checking r152, product r58) read the whole context so laid (`whole`): `spec/`
+--item` and `spec trace --item` (b797, checking r152, product r177) read the whole context so laid (`whole`): `spec/`
 and `grammar/` copied, every other entry of the context's top folder linked, so its features, backlog and product
 file are read as they are. Of `spec check --item`, the violations the lay alone brings left out (`lay_only`, b808,
 checking r153-r155): v_s3 of a group the item lays, whose scenarios only a batch's lay writes, and v_a5 of a

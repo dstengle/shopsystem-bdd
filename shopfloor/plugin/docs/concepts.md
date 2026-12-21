@@ -39,7 +39,7 @@ context and [the work](#the-work) that builds it.
 ### Product, job and trace
 
 A product is what a shop's bounded contexts are built for: who it serves (its actors), the jobs those actors want
-done, and which bounded context does each job. A requirement group says which jobs it serves, and a job's trace is
+done, and which bounded context does each job. A requirement says which jobs it serves, and a job's trace is
 every requirement that does the job.
 
 - **Lives in:** `.shop/product/product.toml`, the product file of the shop; a group's `serves:` line in its capability
@@ -76,7 +76,7 @@ Past the port, the trace goes through the file store's adapter spec into its pro
 the file system's contract that govern each operation the file store uses to store a note (cut here to `...`; they are
 in [the example's adapter spec](examples/notes-cli/README.md#adaptersfile-store-the-file-stores-adapter-spec)).
 
-A job's groups are dedicated to it on an item; until a batch applies the item, `shop spec trace <job> --item b<n>` reads
+A job's requirements are dedicated to it on an item; until a batch applies the item, `shop spec trace <job> --item b<n>` reads
 the trace with the item's pairs applied, as `shop spec check --item b<n>` checks it. The trace follows the requests its lines make to
 the lines they reach, the adapter specs that realise its port lines and the jobs it needs, and says the job's
 coordination when it requests a driven port's operations. `shop spec check` warns of a job no group serves, a

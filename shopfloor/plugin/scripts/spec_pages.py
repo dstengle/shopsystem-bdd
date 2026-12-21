@@ -246,22 +246,22 @@ class Shop:
         return self._requirements(capability)[0]
 
     def serves(self, capability):
-        """The jobs the requirement groups of the capability `capability` serve, each as its `serves:` line names it."""
+        """The jobs the requirements of the capability `capability` serve, each as its `serves:` line names it."""
         return self._requirements(capability)[2]
 
     def _requirements(self, capability):
-        """({id: the requirement}, the retired ids, the jobs its groups serve) of the capability `capability`."""
+        """({id: the requirement}, the retired ids, the jobs they serve) of the capability `capability`."""
         path = self.layout.capability(capability.name)
 
         def read():
             found = spec_read.capability(path)
             waiting = spec_unbuilt.listed(found.frontmatter)
-            return {line.id: Artifact("%s#%s" % (capability.name, line.id), "requirement", group.title,
+            return {line.id: Artifact("%s#%s" % (capability.name, line.id), "requirement", titled.title,
                                       requirement_lines(capability.text, line.line_no),
                                       {"progress": "unbuilt" if line.id in waiting else "built",
-                                       "serves": group.serves}, capability.name)
-                    for group in found.groups for line in group.requirements}, found.retired, [
-                        job for group in found.groups for job in group.serves]
+                                       "serves": titled.serves}, capability.name)
+                    for titled in found.groups for line in titled.requirements}, found.retired, [
+                        job for titled in found.groups for job in titled.serves]
         return self.kept("requirements", path, read) or ({}, [], [])
 
     def mentions(self, text, alone=False):

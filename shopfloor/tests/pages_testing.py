@@ -139,10 +139,10 @@ def write(root):
     _file(lay.capability("kitchen"), "capability", "kitchen",
           (("title", "Kitchen"), ("language", "codified-2"), ("retired", "[g1, r1, g5, r5, g9, r9]"),
            ("unbuilt", "[r3]")),
-          "# Kitchen\n\n## Purpose\nWhat the kitchen does.\n\n## Behaviour\n### [g2] A drawer opened gives its spoon\n"
-          "serves: stir-soup\n- [r2] %s\n\n### [g3] A drawer is closed\n- [r3] When the person closes a drawer, the "
-          "kitchen service shall keep the drawer.\n- [r4] When the person locks a drawer, the kitchen service shall keep "
-          "the key.\n" % LINE)
+          "# Kitchen\n\n## Purpose\nWhat the kitchen does.\n\n## Behaviour\n### [r2] A drawer opened gives its spoon\n"
+          "%s\nserves: stir-soup\n\n### [r3] A drawer is closed\nWhen the person closes a drawer, the "
+          "kitchen service shall keep the drawer.\n\n### [r4] A drawer is locked\nWhen the person locks a drawer, the "
+          "kitchen service shall keep the key.\n" % LINE)
     lay.product.parent.mkdir(parents=True, exist_ok=True)
     lay.product.write_text('id = "ex.com/prod"\npurpose = "A meal."\nactors = ["the cook"]\n\n[jobs."stir-soup"]\n'
                            'actors = ["the cook"]\nstatement = "%s"\nneeds = []\n' % JOBS["stir-soup"])

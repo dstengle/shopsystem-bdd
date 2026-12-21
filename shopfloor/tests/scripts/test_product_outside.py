@@ -1,7 +1,7 @@
 """A job outside the product: unassigned from a bounded context that does not hold it, it is refused with the reason
 `job outside the product`, its name compared (product r97); one the bounded context holds is unassigned, an id out of
-the job id form among them (b988, r96). Its trace is refused so while no requirement group serves it,
-not one an item's group serves (r91)."""
+the job id form among them (b988, r96). Its trace is refused so while no requirement serves it,
+not one an item's requirement serves (r179)."""
 from pathlib import Path
 
 import product_drop
@@ -58,7 +58,7 @@ def test_a_bounded_context_is_dropped_once_the_undeclared_jobs_it_holds_are_unas
 
 @pytest.fixture
 def traced(tmp_path, monkeypatch):
-    """(reason, names) of the refused trace of a job no capability's group serves, in a folder holding `product`, the
+    """(reason, names) of the refused trace of a job no capability's requirement serves, in a folder holding `product`, the
     open items `items` each serving it."""
     monkeypatch.setattr(product_trace.spec_context, "load", lambda _root: None)
     monkeypatch.setattr(product_trace, "serving", lambda _ctx, job: [])
@@ -79,8 +79,8 @@ def traced(tmp_path, monkeypatch):
 def test_a_trace_of_an_unserved_job_says_whether_the_product_holds_it(traced):
     product = _product(["keep-notes"])
     assert traced(product, "nojob") == ("job outside the product", ["parameter:job"])
-    assert traced(product, "job/example.org/keep-notes")[0] == "job that no requirement group serves"
-    assert traced(product, "nojob", ["b1"]) == ("job that no requirement group serves", ["parameter:job", "item:b1"])
+    assert traced(product, "job/example.org/keep-notes")[0] == "job that no requirement serves"
+    assert traced(product, "nojob", ["b1"]) == ("job that no requirement serves", ["parameter:job", "item:b1"])
 
 
 def test_a_trace_of_an_unserved_job_with_no_product_file_is_refused_as_outside_the_product(traced):

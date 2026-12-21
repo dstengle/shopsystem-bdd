@@ -1,5 +1,5 @@
 """adapter_uses (b637): an adapter spec's `uses:` read, the provider operations a held contract declares, and the
-port operations it realises; the scenarios of checking r135, r136 drive the failing checks and product r35 the trace,
+port operations it realises; the scenarios of checking r135, r136 drive the failing checks and product r175 the trace,
 these the cases that pass."""
 import pathlib
 import shutil

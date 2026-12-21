@@ -657,7 +657,7 @@ nothing in `spec/` changes:
 <!-- docs: context docs/examples/notes-cli -->
 ```console
 $ shop spec trace keep-notes
-spec: job keep-notes is served by no requirement group; the item b1 holds one that serves it: trace it with --item b1
+spec: job keep-notes is served by no requirement; the item b1 holds one that serves it: trace it with --item b1
 $ shop spec check --item b1
 0 violations, 0 warnings, 0 unresolved references, 0 file problems
 $ shop spec trace clear-notes --item b1
