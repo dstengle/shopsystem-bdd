@@ -78,8 +78,8 @@ the item up. The rest of this page goes command by command.
   answers Claude Code in its protocol, its exit as the hook's.
 - **The outcome.** The last line on stderr is `outcome: <word>`: `done`, `returned`, `refused`, `passed`, `failed` or
   `broken`. Bad usage is `refused`, with the reason `bad usage`, and a crash is `broken`, with its traceback; `--help`
-  and a `--hook` command say nothing. A shell gate reads that line and so fails closed when a command crashes before it
-  answers:
+  (but for `shop features test`'s) and a `--hook` command say nothing. A shell gate reads that line and so fails
+  closed when a command crashes before it answers:
 
   ```bash
   shop spec check 2>&1 | grep -qx "outcome: passed"
@@ -2696,7 +2696,9 @@ Its outcome is `passed`, `failed` when a test failed
 or none was collected, or `broken` when pytest itself could not run (an interruption, an internal or a usage error);
 like every command it exits 0 but for `broken`. `--root <folder>`, given first, runs pytest in that folder, so a
 relative test path is the folder's. The batch brief gives each task's acceptance tests as this command, which holds no
-variable and names the task's worktree as its `--root`, so it runs as given from any folder.\
+variable and names the task's worktree as its `--root`, so it runs as given from any folder.
+`--help` runs nothing and prints the command's own guide, a few lines, its outcome `returned`; pytest's whole help is
+printed only when asked for after `--`: `shop features test -- --help`.\
 Synopsis: `shop features test [--root <folder>] [<pytest argument>...]`
 
 ```console

@@ -1,12 +1,15 @@
-"""A run of the scenarios (scenarios r96-r99, i1791): the tests the Givens describe, written into the scenario's
-repository (`prepare`), a test that breaks printing a line and raising an error, one that breaks at a step a scenario
+"""A run of the scenarios (scenarios r96-r99, i1791; with the guide, r105, i1462): the tests the Givens describe,
+written into the scenario's repository (`prepare`), a test that breaks printing a line and raising an error, one that breaks at a step a scenario
 of a feature whose step raises it, one whose verdict is `passed` an empty test, and an earlier test output kept by a
 run of the same command whose breaking test printed another line; and the Thens of what `shop features test` printed
 and of the one file it keeps in the scratch folder (`kept`). It is run by shop_run, not recorded for U17's check: that check
 takes every erring run as a refusal, and a run whose test breaks is a failed check (`failed`), which keeps its output."""
+import sys
+
 import shop_run
 from plumbing import layout
 
+W = sys.modules["shop_feature_file_tools_world"]     # loaded by feature_file_tools_handlers before this module
 ERROR = "the shelf is full"
 PRINTED, EARLIER = "a line this run printed", "a line the run before this one printed"
 MODULE = "test_shelf.py"
@@ -17,6 +20,8 @@ STEPS = ('from pytest_bdd import given, scenario, then, when\n\n\n@scenario("%s"
          '@when("%s")\ndef moved():\n    print("%s")\n    raise ValueError("%s")\n')
 BREAKS = 'def test_%s():\n    print("%s")\n    raise ValueError("%s")\n'
 PASSES = "def test_%s():\n    pass\n"
+GUIDE = "usage: shop features test "     # how the scenario guide begins (i1462)
+PYTEST_GUIDE = ("[file_or_dir]", "--maxfail")     # what the pytest guide holds
 
 
 def mine(step):
@@ -58,7 +63,31 @@ def prepare(step, w):
 
 
 def run(step):
-    return shop_run.run("features", "test", cwd=step.repo)
+    return shop_run.run("features", "test", *[code.strip("`") for code, _ in step.options or ()], cwd=step.repo)
+
+
+def guided(step):
+    """Whether the scenarios are run with the guide (r105, i1462)."""
+    return mine(step) and "--help" in step.context["result"].args
+
+
+def conforms(done):
+    """The scenario guide form: at most ten lines, the folder a run takes, that pytest runs with the plugin's pytest
+    plugin, that every other argument is pytest's, and how pytest's guide is asked for."""
+    assert len(done.stdout.splitlines()) <= 10, done.stdout
+    text = " ".join(done.stdout.split())
+    for part in ("--root <folder>", "pytest runs the scenarios and the tests of the bounded context",
+                 "the plugin's pytest plugin", "Every other argument is handed on to pytest", "only", "-- --help"):
+        assert part in text, (part, done.stdout)
+
+
+@W.own("ThenDoes", "conform", registry=False)     # the scenario guide's form, else the registry's handler
+def then_conforms(step):
+    if not guided(step):
+        return sys.modules["vocab"].lookup("ThenDoes", "conform")(step)
+    done = step.context["result"]
+    assert "Traceback" not in done.stderr, done.stderr
+    return conforms(done)
 
 
 def failed(done):
@@ -90,7 +119,9 @@ def _shown(step, w, np):
 
 def then(step, w, done):
     """A Then of what the run printed or keeps."""
-    if step.term in ("write", "keep"):
+    if guided(step):     # the scenario guide is returned: no test run
+        assert done.gave("returned") and done.stdout.startswith(GUIDE), (done.outcome, done.stdout[:300])
+    elif step.term in ("write", "keep"):
         text = kept(step).read_text()
         assert _passed(w) in text and (PRINTED in text or not done.gave("failed")), text
     elif step.term == "has":     # the test t1 has the test error t2: under the test's name
@@ -103,7 +134,9 @@ def then(step, w, done):
 
 def then_not(step, w, done):
     """A Then of what the run neither printed nor keeps."""
-    if step.term in ("write", "keep"):     # the earlier test output
+    if guided(step):     # the pytest guide: its usage and an option of pytest's own
+        assert not [part for part in PYTEST_GUIDE if part in done.stdout], done.stdout[:300]
+    elif step.term in ("write", "keep"):     # the earlier test output
         text = kept(step).read_text()
         assert EARLIER not in text and PRINTED in text, text
     elif step.term == "name":
