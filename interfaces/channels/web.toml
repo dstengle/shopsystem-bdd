@@ -1,7 +1,9 @@
 purpose = "The shop's pages in a web browser, served by `shop work open`."
 
+# `shop work open --work` prints the address of the page, another each time it is run.
 [[pages]]
 name = "work"
+address = "$SHOP_WORK_PAGE"
 
 # The whole of the page beside its menu and its search box. The page gives its columns no name and no role of their own,
 # so none is a place; the batch being built is told from the batches merged last by its heading, and its items from the
