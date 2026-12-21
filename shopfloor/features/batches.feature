@@ -3925,3 +3925,69 @@ Feature: Batches
     And the batches service keeps the task t2
     And the item i1 has the task t2
     And the task t2 follows the task t1
+
+  @r530
+  Scenario: A finished task's features its workspace's own generator rewrites are kept in a change of the batch
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a feature generator f1
+    And the workspace w1 has the feature generator f1
+    And a feature f2
+    And the feature generator f1 rewrites the feature f2
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service keeps the kept change k1
+    And the batch b1 has the kept change k1
+    And the kept change k1 touches the feature f2
+
+  @r531
+  Scenario: A finished task whose workspace's generator rewrites no feature changes no feature
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a feature generator f1
+    And the workspace w1 has the feature generator f1
+    And the feature generator f1 rewrites no feature
+    And a session s1
+    And a feature f2
+    And the workspace w1 holds the feature f2
+    When the session s1 finishes the task t1
+    Then the batches service does not change the feature f2
+
+  @r532
+  Scenario: A submitted batch's features its merged generator rewrites are kept in one change of the batch
+    Given a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a feature generator f1
+    And the workspace w1 has the feature generator f1
+    And a feature f2
+    And the feature generator f1 rewrites the feature f2
+    And a kept change k1
+    And the batch b1 has the kept change k1
+    And the kept change k1 touches the feature f2
+    And a kept change k2
+    And the batch b1 has the kept change k2
+    And the kept change k2 touches the feature f2
+    When the driver submits the batch b1
+    Then the batches service keeps one kept change of the batch b1 that touches the feature f2
+
+  @r533
+  Scenario: A submitted batch whose merged generator rewrites no feature changes no feature
+    Given a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a feature generator f1
+    And the workspace w1 has the feature generator f1
+    And the feature generator f1 rewrites no feature
+    And a feature f2
+    And the workspace w1 holds the feature f2
+    When the driver submits the batch b1
+    Then the batches service does not change the feature f2

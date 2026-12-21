@@ -208,3 +208,4 @@ module: execution
 - **finding text** (noun) → object finding text. What a review finding says after its title, its item and its place. Plural: finding texts.
 - **excerpt** (noun) → object excerpt. The line of a file a place names with a few lines on each side of it, as the branch of the batch holds the file. Plural: excerpts.
 - **later item** (noun) → object later item. An item that stands after another item in the backlog's rank order. Plural: later items.
+- **rewrite** (verb, state) → relation feature generator.rewrites. The feature generator a workspace has, run on the specification of the workspace, writes a feature the workspace holds otherwise than the workspace holds it. Forms: rewrites, rewritten. Frame: <feature generator> rewrites <feature>.

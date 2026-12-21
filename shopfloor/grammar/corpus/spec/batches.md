@@ -5025,3 +5025,83 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     follow#2(subject: x16, object: x17)
     keep(e2, subject: x15, object: x16)
 ```
+
+## r530
+From: b893 r530.
+
+```reading
+While a task of a batch is `running` and the feature generator of the workspace of the task rewrites a feature, when a session finishes the task, the batches service shall keep a kept change of the batch that touches the feature.
+shall [x7: service the batches service (constant)]
+  while [x1: task, x2: batch, x3: workspace, x4: feature generator, x5: feature]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    of(x4, x3)
+    rewrite(subject: x4, object: x5)
+  when [x6: session]
+    request(e1, batches.finish, subject: x6, object: x1)
+  response [x8: kept change]
+    of(x8, x2)
+    touch(subject: x8, object: x5)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r531
+From: b893 r531.
+
+```reading
+While a task of a batch is `running` and the feature generator of the workspace of the task rewrites no feature, when a session finishes the task, the batches service shall change no feature that the workspace holds.
+shall [x7: service the batches service (constant)]
+  while [x1: task, x2: batch, x3: workspace, x4: feature generator]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    of(x4, x3)
+    not [x5: feature]
+      rewrite(subject: x4, object: x5)
+  when [x6: session]
+    request(e1, batches.finish, subject: x6, object: x1)
+  response
+    not [x8: feature]
+      in(x8, x3)
+      change(e2, subject: x7, object: x8)
+```
+
+## r532
+From: b893 r532.
+
+```reading
+While the feature generator of a workspace of a batch rewrites a feature, when the driver submits the batch, the batches service shall keep one kept change of the batch that touches the feature.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: workspace, x2: batch, x3: feature generator, x4: feature]
+    of(x1, x2)
+    of(x3, x1)
+    rewrite(subject: x3, object: x4)
+  when
+    request(e1, batches.submit, subject: x5, object: x2)
+  response
+    count exactly 1 [x7: kept change]
+      of(x7, x2)
+      touch(subject: x7, object: x4)
+      scope
+        keep(e2, subject: x6, object: x7)
+```
+
+## r533
+From: b893 r533.
+
+```reading
+While the feature generator of a workspace of a batch rewrites no feature, when the driver submits the batch, the batches service shall change no feature that the workspace holds.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: workspace, x2: batch, x3: feature generator]
+    of(x1, x2)
+    of(x3, x1)
+    not [x4: feature]
+      rewrite(subject: x3, object: x4)
+  when
+    request(e1, batches.submit, subject: x5, object: x2)
+  response
+    not [x7: feature]
+      in(x7, x1)
+      change(e2, subject: x6, object: x7)
+```

@@ -175,6 +175,7 @@ object fix kind of kept change
 object feature generator kind of file
   relations: has → feature (many)
   attributes: responsiveness: responsive | unresponsive
+  relations: rewrites → feature (many)
 
 object corpus form kind of artifact
 

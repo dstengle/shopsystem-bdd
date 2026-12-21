@@ -1353,7 +1353,7 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     cmp(release(x1), before, release(x2))
     of(x5, x4)
     bind#2(subject: x3, object: x5)
-    rewrite(subject: x6, object: x4)
+    rewrite#2(subject: x6, object: x4)
     of(x7, x4)
     of(x8, x7)
     in(x8, x3)
@@ -1407,7 +1407,7 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     of(x7, x6)
     in(x7, x3)
     not [x8: upgrade step]
-      rewrite(subject: x8, object: x4)
+      rewrite#2(subject: x8, object: x4)
   if
     request(e1, upgrades.upgrade, subject: x9, object: x1)
   response
