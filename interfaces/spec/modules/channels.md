@@ -13,7 +13,7 @@ What a channel says fills each place of its pages, checked on a page as a browse
 ```model
 service channels
   operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, no browser
-  operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, no accessibility checker
+  operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, no accessibility checker, channel with no page
   operation check flows(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, channel with no flow
 
 object channel
@@ -29,6 +29,7 @@ object page
   relations: has → drawing (one, optional)
   relations: has → finding (many)
   relations: has → address (one)
+  relations: has → frame (many)
 
 object place
   relations: has → surface (one)
@@ -77,8 +78,11 @@ object waiver
 object finding
   attributes: certainty: definite | uncertain
   relations: has → standing rule (one)
+  relations: in → frame (one, optional)
 
 object accessibility checker
+  relations: runs → standing rule (many)
+  relations: runs in → frame (many)
 
 object flow
   relations: has → task (one)
@@ -87,6 +91,7 @@ object flow
   relations: begins at → page (one)
   relations: ends at → page (many)
   relations: reaches → page (many)
+  relations: finishes from → page (many)
 
 object task
   relations: has → task name (one)
@@ -100,4 +105,6 @@ object step
   relations: has → guard (one, optional)
 
 object guard kind of text
+
+object frame
 ```

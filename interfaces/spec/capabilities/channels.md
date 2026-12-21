@@ -7,7 +7,7 @@ group: service
 module: channels
 specifies: service channels
 language: codified-2
-retired: []
+retired: [r18]
 unbuilt: []
 ---
 
@@ -68,9 +68,6 @@ While an accessibility checker exists and a channel exists and the channel has a
 ### [r17] An uncertain finding is returned apart and is no fault
 While a page of a channel has a finding whose certainty is `uncertain`, when the person checks the standing rules of the channel, the channels service shall return the finding.
 
-### [r18] A waiver with no reason is a fault of the registry
-While an accessibility checker exists and a channel exists and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.
-
 ### [r19] A waiver that lets off nothing is reported as unused
 While the registry of a channel holds a waiver that waives no finding, when the person checks the standing rules of the channel, the channels service shall name the waiver.
 
@@ -112,4 +109,28 @@ If the person checks the flows of a channel that does not exist, then the channe
 
 ### [r32] The flows of a channel with no flow are not checked
 If the person checks the flows of a channel that has no flow, then the channels service shall refuse the request and name the channel.
+
+### [r33] A page a flow reaches and from which no done page can be reached is a fault
+While a channel exists and a flow of the channel reaches a page that the flow does not finish from and a step of the flow leaves the page, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.
+
+### [r40] A definite finding in a frame of a page is a fault that names the frame
+While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and the finding is in a frame and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the finding and name the frame.
+
+### [r34] An uncertain finding in a frame of a page names the frame
+While a page of a channel has a finding whose certainty is `uncertain` and the finding is in a frame, when the person checks the standing rules of the channel, the channels service shall return the finding and name the frame.
+
+### [r35] A frame the accessibility checker cannot run in is an uncertain finding
+While a page of a channel has a frame that no accessibility checker runs in, when the person checks the standing rules of the channel, the channels service shall return a finding whose certainty is `uncertain` and name the frame.
+
+### [r36] A standing rule that was not run is named
+While the registry of a channel holds a standing rule that no accessibility checker runs, when the person checks the standing rules of the channel, the channels service shall name the standing rule.
+
+### [r37] A standing rule that was run and found nothing is returned as one that holds
+While the registry of a channel holds a standing rule that an accessibility checker runs and no finding has the standing rule, when the person checks the standing rules of the channel, the channels service shall return the standing rule.
+
+### [r38] The standing rules of a channel with no page are not checked
+If the person checks the standing rules of a channel that has no page, then the channels service shall refuse the request and name the channel.
+
+### [r39] A waiver with no reason is a fault of the registry of a channel that has a page
+While an accessibility checker exists and a channel exists and the channel has a page and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.
 

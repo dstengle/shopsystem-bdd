@@ -61,12 +61,18 @@ requirements = [
   "channels#r15: When the person checks the standing rules of a channel, the channels service shall complete the request.",
   "channels#r16: While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the standing rule of the finding, name the page and name the finding.",
   "channels#r17: While a page of a channel has a finding whose certainty is `uncertain`, when the person checks the standing rules of the channel, the channels service shall return the finding.",
-  "channels#r18: While an accessibility checker exists and a channel exists and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.",
   "channels#r19: While the registry of a channel holds a waiver that waives no finding, when the person checks the standing rules of the channel, the channels service shall name the waiver.",
   "channels#r20: If the person checks the standing rules of a channel that does not exist, then the channels service shall refuse the request and name the channel.",
   "channels#r21: If the person checks the standing rules of a channel that has no registry, then the channels service shall refuse the request and name a registry.",
   "channels#r22: While a page of a channel has an address whose reachability is `not reachable`, if the person checks the standing rules of the channel, then the channels service shall refuse the request and name the address.",
   "channels#r23: While no accessibility checker exists, if the person checks the standing rules of a channel, then the channels service shall refuse the request and name an accessibility checker.",
+  "channels#r34: While a page of a channel has a finding whose certainty is `uncertain` and the finding is in a frame, when the person checks the standing rules of the channel, the channels service shall return the finding and name the frame.",
+  "channels#r35: While a page of a channel has a frame that no accessibility checker runs in, when the person checks the standing rules of the channel, the channels service shall return a finding whose certainty is `uncertain` and name the frame.",
+  "channels#r36: While the registry of a channel holds a standing rule that no accessibility checker runs, when the person checks the standing rules of the channel, the channels service shall name the standing rule.",
+  "channels#r37: While the registry of a channel holds a standing rule that an accessibility checker runs and no finding has the standing rule, when the person checks the standing rules of the channel, the channels service shall return the standing rule.",
+  "channels#r38: If the person checks the standing rules of a channel that has no page, then the channels service shall refuse the request and name the channel.",
+  "channels#r39: While an accessibility checker exists and a channel exists and the channel has a page and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.",
+  "channels#r40: While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and the finding is in a frame and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the finding and name the frame.",
 ]
 [operations."channels.check rules".parameters]
 channel = { option = "--channel", example = "channel-1" }
@@ -83,6 +89,7 @@ requirements = [
   "channels#r30: While a channel exists and a step of a flow of the channel enters a page that the channel does not have, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the page.",
   "channels#r31: If the person checks the flows of a channel that does not exist, then the channels service shall refuse the request and name the channel.",
   "channels#r32: If the person checks the flows of a channel that has no flow, then the channels service shall refuse the request and name the channel.",
+  "channels#r33: While a channel exists and a flow of the channel reaches a page that the flow does not finish from and a step of the flow leaves the page, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.",
 ]
 [operations."channels.check flows".parameters]
 channel = { option = "--channel", example = "channel-1" }
