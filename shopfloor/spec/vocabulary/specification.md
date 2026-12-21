@@ -649,3 +649,6 @@ module: specification
 - **test output** (noun) → object test output. The file in the scratch folder of a working tree that holds the whole of what the last run of the scenarios printed there, in place of the one the run before it kept. Plural: test outputs.
 - **break at** (verb, state) → relation test.breaks at. The step of its scenario that a test fails on, which a test of no scenario has not. Forms: breaks at, broken at. Frame: <test> breaks at <step>.
 - **earlier test output** (noun) → object earlier test output. The test output that a run of the scenarios before this one kept in the scratch folder of the same working tree. Plural: earlier test outputs.
+- **decision number** (attribute) → attribute design-decision.decision number. The `<nnnn>` that opens the name of the file of a design-decision, by which the design-decisions are ordered. Type: number.
+- **list** (verb, action) → operation decisions.list judgement decisions. A session asks for the design-decisions in force that are held by judgement, each with its id and its summary. Forms: lists, listed. Frame: <actor> lists the judgement decisions.
+- **read** (verb, action) → operation decisions.read. A session asks for the whole text of a design-decision by its id. Forms: reads, read. Frame: <actor> reads <design-decision>.

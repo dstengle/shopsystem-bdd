@@ -123,12 +123,13 @@ From: decision-tiers#r24, reworded in request words (0.38.0).
 
 ```reading
 If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.
-shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: request "the request the trigger makes" (indexical), x5: parameter summary (constant)]
+shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: request "the request the trigger makes" (indexical)]
   if [x2: design-decision]
     request(e1, decisions.enter, subject: x1, object: x2)
     noparam(e1, summary)
-  response
+  response [x5: summary]
     refuse(e2, subject: x3, object: x4)
+    of(x5, x2)
     name(e3, subject: x3, object: x5)
 ```
 
@@ -519,4 +520,66 @@ shall [x1: agent the person (constant), x4: service the decisions service (const
     cite(subject: x5, object: x3)
     keep(e2, subject: x4, object: x5)
     keep(e3, subject: x4, object: x2)
+```
+
+## r34
+From: i1782 r34.
+
+```reading
+When a session reads a design-decision, the decisions service shall return the design-decision.
+shall [x3: service the decisions service (constant)]
+  when [x1: session, x2: design-decision]
+    request(e1, decisions.read, subject: x1, object: x2)
+  response
+    return(e2, subject: x3, object: x2)
+```
+
+## r36
+From: i1782 r36.
+
+```reading
+While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the id of the design-decision and the summary of the design-decision.
+shall [x3: service the decisions service (constant)]
+  while [x1: design-decision]
+    tier(x1) = `judgement`
+    status(x1) = `accepted`
+  when [x2: session]
+    request(e1, decisions.list judgement decisions, subject: x2, the judgement decisions)
+  response [x4: id, x5: summary]
+    of(x4, x1)
+    return(e2, subject: x3, object: x4)
+    of(x5, x1)
+    return(e3, subject: x3, object: x5)
+```
+
+## r37
+From: i1782 r37.
+
+```reading
+When a session lists the judgement decisions, the decisions service shall return every design-decision whose tier is `judgement` and whose status is `accepted`, ordered by decision number, in ascending order.
+shall [x2: service the decisions service (constant)]
+  when [x1: session]
+    request(e1, decisions.list judgement decisions, subject: x1, the judgement decisions)
+  response
+    every [x3: design-decision]
+      tier(x3) = `judgement`
+      status(x3) = `accepted`
+      scope
+        return(e2, subject: x2, object: x3)
+        ordered(x3, decision number, ascending)
+```
+
+## r38
+From: i1782 r38.
+
+```reading
+If a session reads a design-decision that does not exist, then the decisions service shall refuse the request and name the design-decision.
+shall [x3: service the decisions service (constant), x4: request "the request the trigger makes" (indexical)]
+  if [x1: session, x2: design-decision]
+    not
+      exists(x2)
+    request(e1, decisions.read, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x2)
 ```

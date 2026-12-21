@@ -100,6 +100,8 @@ object design-decision kind of file
   relations: revises → term (many)
   relations: cites → design-decision (many)
   relations: names → external dependency (many)
+  attributes: decision number (number)
+  relations: has → summary (one)
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
@@ -401,6 +403,8 @@ service decisions
   operation rebuild(decisions index, audit (flag))  outcomes: done | failed → each failing design-decision
   operation amend(design-decision, enforcer, foundation)
     outcomes: done → the design-decision | refused: design-decision not in force, foundation that refers to no universal condition
+  operation list judgement decisions()  outcomes: returned
+  operation read(design-decision)  outcomes: returned → the design-decision | refused: design-decision that does not exist
 
 service records
   operation file(record, title, summary, text)  outcomes: done → the record | refused: text not a node id, record exceeding the file name limit

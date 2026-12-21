@@ -453,3 +453,134 @@ shall [x2: artifact the findings form (constant), x4: service the reviews servic
         name(e4, subject: x4, object: x6)
     name(e5, subject: x4, object: x7)
 ```
+
+## r25
+From: i1792 r25.
+
+```reading
+While a review of a batch holds a review finding and the review finding is `open`, when a session reads the findings of the batch, the reviews service shall return the review finding that conforms to the read object form and the finding text of the review finding.
+shall [x5: service the reviews service (constant), x6: artifact the read object form (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    in(x3, x1)
+    status(x3) = `open`
+  when [x4: session]
+    request(e1, reviews.read findings, subject: x4, the findings of: x2)
+  response [x7: finding text]
+    conforms(x3, x6)
+    return(e2, subject: x5, object: x3)
+    of(x7, x3)
+    return(e3, subject: x5, object: x7)
+```
+
+## r26
+From: i1792 r26.
+
+```reading
+While a review of a batch holds a review finding and the review finding is `open` and the review finding has a place and the place has an excerpt, when a session reads the findings of the batch, the reviews service shall return the excerpt of the place.
+shall [x7: service the reviews service (constant)]
+  while [x1: review, x2: batch, x3: review finding, x4: place, x5: excerpt]
+    of(x1, x2)
+    in(x3, x1)
+    status(x3) = `open`
+    of(x4, x3)
+    of(x5, x4)
+  when [x6: session]
+    request(e1, reviews.read findings, subject: x6, the findings of: x2)
+  response [x8: excerpt]
+    of(x8, x4)
+    return(e2, subject: x7, object: x8)
+```
+
+## r27
+From: i1792 r27.
+
+```reading
+While a review of a batch holds a review finding and the review finding is not `open`, when a session reads the findings of the batch, the reviews service shall not return the review finding.
+shall [x5: service the reviews service (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    in(x3, x1)
+    not
+      status(x3) = `open`
+  when [x4: session]
+    request(e1, reviews.read findings, subject: x4, the findings of: x2)
+  response
+    not
+      return(e2, subject: x5, object: x3)
+```
+
+## r28
+From: i1792 r28.
+
+```reading
+While a batch exists and no review of the batch holds a review finding whose status is `open`, when a session reads the findings of the batch, the reviews service shall return no review finding.
+shall [x5: service the reviews service (constant)]
+  while [x1: batch]
+    exists(x1)
+    not [x2: review, x3: review finding]
+      of(x2, x1)
+      status(x3) = `open`
+      in(x3, x2)
+  when [x4: session]
+    request(e1, reviews.read findings, subject: x4, the findings of: x1)
+  response
+    not [x6: review finding]
+      return(e2, subject: x5, object: x6)
+```
+
+## r29
+From: i1792 r29.
+
+```reading
+While a review of a batch holds a review finding, when a session reads the review finding from the batch, the reviews service shall return the review finding that conforms to the read object form and the finding text of the review finding.
+shall [x5: service the reviews service (constant), x6: artifact the read object form (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    in(x3, x1)
+  when [x4: session]
+    request(e1, reviews.read findings, subject: x4, object: x3, from: x2)
+  response [x7: finding text]
+    conforms(x3, x6)
+    return(e2, subject: x5, object: x3)
+    of(x7, x3)
+    return(e3, subject: x5, object: x7)
+```
+
+## r30
+From: i1792 r30.
+
+```reading
+While a review of a batch holds a review finding and the review finding has a place and the place has an excerpt, when a session reads the review finding from the batch, the reviews service shall return the excerpt of the place.
+shall [x7: service the reviews service (constant)]
+  while [x1: review, x2: batch, x3: review finding, x4: place, x5: excerpt]
+    of(x1, x2)
+    in(x3, x1)
+    of(x4, x3)
+    of(x5, x4)
+  when [x6: session]
+    request(e1, reviews.read findings, subject: x6, object: x3, from: x2)
+  response [x8: excerpt]
+    of(x8, x4)
+    return(e2, subject: x7, object: x8)
+```
+
+## r31
+From: i1792 r31.
+
+```reading
+While a batch exists and a review finding exists and no review of the batch holds the review finding, if a session reads the review finding from the batch, then the reviews service shall refuse the request and name the review finding and the `review finding outside the batch` reason.
+shall [x5: service the reviews service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `review finding outside the batch` (parameter)]
+  while [x1: batch, x2: review finding]
+    exists(x1)
+    exists(x2)
+    not [x3: review]
+      of(x3, x1)
+      in(x2, x3)
+  if [x4: session]
+    request(e1, reviews.read findings, subject: x4, object: x2, from: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+    name(e4, subject: x5, object: x7)
+```
