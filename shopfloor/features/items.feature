@@ -2541,3 +2541,133 @@ Feature: Items
     And the backlog service names the requirement r1
     And the backlog service names the construct c1
     And the backlog service names `v_s3`
+
+  @r185
+  Scenario: The items a shaped item depends on are laid in the order of their dependencies when it is readied
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And a term t1
+    And the item i1 holds the term t1
+    And a dependency d1
+    And the dependency d1 is on the item i1
+    And the dependency d1 exists
+    And a prerequisite p1
+    And the prerequisite p1 has the dependency d1
+    And the status of the prerequisite p1 is not `delivered`
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    And the prerequisite p1 holds the requirement r1
+    And a dependency d2
+    And the dependency d2 is on the prerequisite p1
+    And an item i2
+    And the item i2 has the dependency d2
+    And the status of the item i2 is `shaped`
+    And the item i2 meets this readiness bar
+    When the person readies the item i2
+    Then the backlog service sets the status of the item i2 to `ready`
+
+  @r186
+  Scenario: A shaped item whose port line supports a core line of an undelivered item it depends on is readied
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And a core line c1
+    And the prerequisite p1 holds the core line c1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the status of the item i1 is `shaped`
+    And a port line p2
+    And the item i1 holds the port line p2
+    And a requirement id r1
+    And the core line c1 has the requirement id r1
+    And the port line p2 supports the requirement id r1
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`
+
+  @r187
+  Scenario: An item that depends on an undelivered item that does not meet the readiness bar is refused naming that item (case 1)
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And the prerequisite p1 does not meet this readiness bar
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the status of the item i1 is `shaped`
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the prerequisite p1
+
+  @r187
+  Scenario: An item that depends on an undelivered item that does not meet the readiness bar is refused naming that item (case 2)
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And the prerequisite p1 does not meet this readiness bar
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the status of the item i1 is `ready`
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the prerequisite p1
+
+  @r188
+  Scenario: A line of an undelivered item that a readied item depends on is not named with an If line over it (case 1)
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And no requirement in the item i1 overrides a requirement in the prerequisite p1
+    And no requirement in the prerequisite p1 overrides a requirement in the item i1
+    And a requirement r2
+    And the prerequisite p1 holds the requirement r2
+    And a requirement r1
+    And the requirement r1 overrides the requirement r2
+    And the item i1 does not hold the requirement r2
+    When the person readies the item i1
+    Then the backlog service does not name the requirement r2
+
+  @r188
+  Scenario: A line of an undelivered item that a readied item depends on is not named with an If line over it (case 2)
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And no requirement in the item i1 overrides a requirement in the prerequisite p1
+    And no requirement in the prerequisite p1 overrides a requirement in the item i1
+    And a requirement r2
+    And the prerequisite p1 holds the requirement r2
+    And a requirement r1
+    And the requirement r1 overrides the requirement r2
+    And the item i1 does not hold the requirement r2
+    When the person readies the item i1
+    Then the backlog service does not name the requirement r2
+
+  @r189
+  Scenario: A shaped item whose requirement uses a term of an undelivered item it depends on is readied
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And a term t1
+    And the prerequisite p1 holds the term t1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`

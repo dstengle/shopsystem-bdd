@@ -2777,3 +2777,137 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
     name(e4, subject: x6, object: x4)
     name(e5, subject: x6, object: x8)
 ```
+
+## r185
+From: b1099 r185.
+
+```reading
+While an item is not `delivered` and the item holds a term and a dependency on the item exists and a prerequisite has the dependency and the prerequisite is not `delivered` and the prerequisite holds a requirement that uses the term and another item has a dependency on the prerequisite and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x8: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x9: agent the person (constant), x10: service the backlog service (constant)]
+  while [x1: item, x2: term, x3: dependency, x4: prerequisite, x5: requirement, x6: item, x7: dependency]
+    not
+      status(x1) = `delivered`
+    in(x2, x1)
+    on(x3, x1)
+    exists(x3)
+    of(x3, x4)
+    not
+      status(x4) = `delivered`
+    use(subject: x5, object: x2)
+    in(x5, x4)
+    distinct(x6, x4)
+    on(x7, x4)
+    of(x7, x6)
+    status(x6) = `shaped`
+    meet(subject: x6, object: x8)
+  when
+    request(e1, backlog.ready, subject: x9, object: x6)
+  response
+    initiates(e2, subject: x10, status(x6) = `ready`)
+```
+
+## r186
+From: b1099 r186.
+
+```reading
+While a prerequisite is not `delivered` and the prerequisite holds a core line and an item has a dependency on the prerequisite and the item is `shaped` and the item holds a port line and the port line supports the requirement id of the core line and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x7: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x9: service the backlog service (constant)]
+  while [x1: prerequisite, x2: core line, x3: item, x4: dependency, x5: port line, x6: requirement id]
+    not
+      status(x1) = `delivered`
+    in(x2, x1)
+    on(x4, x1)
+    of(x4, x3)
+    status(x3) = `shaped`
+    in(x5, x3)
+    of(x6, x2)
+    support(subject: x5, object: x6)
+    meet(subject: x3, object: x7)
+  when
+    request(e1, backlog.ready, subject: x8, object: x3)
+  response
+    initiates(e2, subject: x9, status(x3) = `ready`)
+```
+
+## r187
+From: b1099 r187.
+
+```reading
+While a prerequisite is not `delivered` and the prerequisite does not meet the readiness bar and an item has a dependency on the prerequisite and the status of the item is one of `shaped` or `ready`, if the person readies the item, then the backlog service shall refuse the request and name the prerequisite.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: prerequisite, x3: item, x4: dependency]
+    not
+      status(x1) = `delivered`
+    not
+      meet(subject: x1, object: x2)
+    on(x4, x1)
+    of(x4, x3)
+    or
+      case
+        status(x3) = `shaped`
+      case
+        status(x3) = `ready`
+  if
+    request(e1, backlog.ready, subject: x5, object: x3)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+```
+
+## r188
+From: b1099 r188.
+
+```reading
+While a prerequisite is not `delivered` and an item has a dependency on the prerequisite and the status of the item is one of `shaped` or `ready` and the item meets the readiness bar and no requirement in the item overrides a requirement in the prerequisite and no requirement in the prerequisite overrides a requirement in the item and a requirement overrides a requirement in the prerequisite and the item does not hold the requirement, when the person readies the item, the backlog service shall not name the requirement.
+shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x11: agent the person (constant), x12: service the backlog service (constant)]
+  while [x1: prerequisite, x2: item, x3: dependency, x9: requirement, x10: requirement]
+    not
+      status(x1) = `delivered`
+    on(x3, x1)
+    of(x3, x2)
+    or
+      case
+        status(x2) = `shaped`
+      case
+        status(x2) = `ready`
+    meet(subject: x2, object: x4)
+    not [x5: requirement, x6: requirement]
+      in(x5, x2)
+      in(x6, x1)
+      override(subject: x5, object: x6)
+    not [x7: requirement, x8: requirement]
+      in(x7, x1)
+      in(x8, x2)
+      override(subject: x7, object: x8)
+    in(x10, x1)
+    override(subject: x9, object: x10)
+    not
+      in(x10, x2)
+  when
+    request(e1, backlog.ready, subject: x11, object: x2)
+  response
+    not
+      name(e2, subject: x12, object: x10)
+```
+
+## r189
+From: b1099 r189.
+
+```reading
+While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite and the item is `shaped` and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x6: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x7: agent the person (constant), x8: service the backlog service (constant)]
+  while [x1: prerequisite, x2: term, x3: item, x4: dependency, x5: requirement]
+    not
+      status(x1) = `delivered`
+    in(x2, x1)
+    on(x4, x1)
+    of(x4, x3)
+    status(x3) = `shaped`
+    use(subject: x5, object: x2)
+    in(x5, x3)
+    meet(subject: x3, object: x6)
+  when
+    request(e1, backlog.ready, subject: x7, object: x3)
+  response
+    initiates(e2, subject: x8, status(x3) = `ready`)
+```

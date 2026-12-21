@@ -649,3 +649,62 @@ Feature: Parsing
     When the person parses the requirement r2
     Then the language service returns one logical form of the requirement r2
     And the language service completes this request
+
+  @r60
+  Scenario: The logical form of a requirement that uses a term of an undelivered item its item depends on is returned for its item
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And a term t1
+    And the prerequisite p1 holds the term t1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    And a logical form l1
+    And the requirement r1 has the logical form l1
+    And a logical form l2
+    And the requirement r1 has the logical form l2
+    When the person previews the requirement r1 for the item i1 with the logical form
+    Then the language service returns one logical form of the requirement r1
+    And the language service completes this request
+
+  @r61
+  Scenario: The items an item depends on are laid in the order of their dependencies when a requirement is previewed for it
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And a term t1
+    And the item i1 holds the term t1
+    And a dependency d1
+    And the dependency d1 is on the item i1
+    And the dependency d1 exists
+    And a prerequisite p1
+    And the prerequisite p1 has the dependency d1
+    And the status of the prerequisite p1 is not `delivered`
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    And the prerequisite p1 holds the requirement r1
+    And a dependency d2
+    And the dependency d2 is on the prerequisite p1
+    And an item i2
+    And the item i2 has the dependency d2
+    And a requirement r2
+    And the requirement r2 uses the term t1
+    When the person previews the requirement r2 for the item i2
+    Then the language service completes this request
+
+  @r62
+  Scenario: A requirement that uses a term of an undelivered item its item depends on is parsed for its item
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is not `delivered`
+    And a term t1
+    And the prerequisite p1 holds the term t1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    When the person previews the requirement r1 for the item i1
+    Then the language service completes this request

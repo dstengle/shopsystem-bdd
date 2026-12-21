@@ -222,3 +222,13 @@ the vocabulary file `spec/vocabulary/specification.md` holds:
   - **mailbox** (noun) → object mailbox. Where conversations are kept.
 the requirement `r1` holds "When the person shapes an item, the backlog service shall keep a transaction in a mailbox and complete the request."
 ```
+
+### [r62] A requirement that uses a term of an undelivered item its item depends on is parsed for its item
+While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item, the language service shall complete the request.
+
+### [r60] The logical form of a requirement that uses a term of an undelivered item its item depends on is returned for its item
+While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item with the logical form, the language service shall return one logical form of the requirement and complete the request.
+
+### [r61] The items an item depends on are laid in the order of their dependencies when a requirement is previewed for it
+While an item is not `delivered` and the item holds a term and a dependency on the item exists and a prerequisite has the dependency and the prerequisite is not `delivered` and the prerequisite holds a requirement that uses the term and another item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item, the language service shall complete the request.
+

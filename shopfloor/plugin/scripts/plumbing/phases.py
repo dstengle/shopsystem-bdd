@@ -8,7 +8,7 @@ import time
 # the phases of `work batch start`'s opening, each a name of the timings line batch_timings keeps of it
 PICK, COMPILE, PARSE, LAY = "pick and readiness checks", "grammar 4 compile", "line parse", "apply"
 FEATURES, CATALOGUES = "features and corpus written again", "catalogues and Composition"
-AHEAD = "grammar states prepared"
+AHEAD, WAIT = "grammar states prepared", "wait for a lock"
 CHECK, SCENARIOS, COMMIT = "item check", "applied scenarios run", "worktree and commit"
 
 _totals = {}

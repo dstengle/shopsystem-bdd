@@ -919,3 +919,73 @@ shall [x3: agent the person (constant), x5: thing `of-relation` (parameter), x6:
         return(e2, subject: x6, object: x7)
     complete(e3, subject: x6, object: x8)
 ```
+
+## r60
+From: b1099 r60.
+
+```reading
+While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item with the logical form, the language service shall return one logical form of the requirement and complete the request.
+shall [x5: agent the person (constant), x7: service the language service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: prerequisite, x2: term, x3: item, x4: dependency]
+    not
+      status(x1) = `delivered`
+    in(x2, x1)
+    on(x4, x1)
+    of(x4, x3)
+  when [x6: requirement]
+    use(subject: x6, object: x2)
+    request(e1, language.preview, subject: x5, object: x6, for: x3)
+    param(e1, logical form, on)
+  response
+    count exactly 1 [x8: logical form]
+      of(x8, x6)
+      scope
+        return(e2, subject: x7, object: x8)
+    complete(e3, subject: x7, object: x9)
+```
+
+## r61
+From: b1099 r61.
+
+```reading
+While an item is not `delivered` and the item holds a term and a dependency on the item exists and a prerequisite has the dependency and the prerequisite is not `delivered` and the prerequisite holds a requirement that uses the term and another item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item, the language service shall complete the request.
+shall [x8: agent the person (constant), x10: service the language service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: term, x3: dependency, x4: prerequisite, x5: requirement, x6: item, x7: dependency]
+    not
+      status(x1) = `delivered`
+    in(x2, x1)
+    on(x3, x1)
+    exists(x3)
+    of(x3, x4)
+    not
+      status(x4) = `delivered`
+    use(subject: x5, object: x2)
+    in(x5, x4)
+    distinct(x6, x4)
+    on(x7, x4)
+    of(x7, x6)
+  when [x9: requirement]
+    use(subject: x9, object: x2)
+    request(e1, language.preview, subject: x8, object: x9, for: x6)
+  response
+    complete(e2, subject: x10, object: x11)
+```
+
+## r62
+From: b1099 r62.
+
+```reading
+While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite, when the person previews a requirement that uses the term for the item, the language service shall complete the request.
+shall [x5: agent the person (constant), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: prerequisite, x2: term, x3: item, x4: dependency]
+    not
+      status(x1) = `delivered`
+    in(x2, x1)
+    on(x4, x1)
+    of(x4, x3)
+  when [x6: requirement]
+    use(subject: x6, object: x2)
+    request(e1, language.preview, subject: x5, object: x6, for: x3)
+  response
+    complete(e2, subject: x7, object: x8)
+```
