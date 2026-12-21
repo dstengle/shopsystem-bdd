@@ -1,1 +1,0 @@
-- `shop spec trace` speaks of the requirements that serve a job, where it spoke of requirement groups: a job nothing serves is refused as served by no requirement, and a capability's page draws each requirement under its own title (i1778).
