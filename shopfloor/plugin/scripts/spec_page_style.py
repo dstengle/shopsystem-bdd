@@ -4,13 +4,15 @@ one stylesheet, `CSS`, which every page links at `ADDRESS` (spec_page_shell) and
 font where this machine has it, nothing fetched from elsewhere; the palette; and the segmented progress bar, one segment
 for each item, green for delivered, blue for in a batch, grey for not started. Every page's own rules are here too, in
 place of those each page's module kept: the code of a Python file (spec_page_code), a capability's requirements
-(spec_page_capability), the front page (spec_page_front) and a search's (spec_page_search)."""
+(spec_page_capability), the front page (spec_page_front) and a search's (spec_page_search). A link is underlined, so told
+from the text beside it by more than its colour, but in a menu or a list of links alone, which has no such text (i1828)."""
 
 ADDRESS = "/style.css"      # the address of the stylesheet on the pages' server
 TYPE = "text/css; charset=utf-8"
 
 LAYOUT = """body{margin:0;background:#f4f5f8;color:#151a26;font:15px/1.55 Inter,system-ui,sans-serif;overflow-wrap:break-word}
-a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
+a{color:#1d4ed8;text-decoration:underline}:where(nav,.files li,.code .by) a{text-decoration:none}
+a:hover{text-decoration:underline}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
 nav.menu{flex:1 1 200px;max-width:232px;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
 nav.menu .home{font-size:17px;font-weight:700;color:#151a26;padding:0 12px 20px}

@@ -1,11 +1,14 @@
 """The look of every page (i1595, direction D): each links the one shared stylesheet (spec_page_style), which the pages'
 server gives and its policy lets load, and holds no style of its own; each holds the left menu, the shop's name over Work,
 Product, Requirements, Goals and Decisions, with the search box beside the page; and the stylesheet holds direction D's
-font, palette and segmented progress bar, in place of the rules the page modules kept of their own."""
+font, palette and segmented progress bar, in place of the rules the page modules kept of their own. A link in running
+text is underlined, so told from the text beside it by more than its colour; one of a menu or of a list of links alone is
+not (i1828)."""
 import re
 import threading
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+from types import SimpleNamespace
 
 import pages_front_testing as F
 import pytest
@@ -82,6 +85,38 @@ def test_the_stylesheet_holds_direction_d_s_font_palette_and_progress_bar():
         assert colour in css, colour
     assert re.search(r"\.bar\{[^}]*display:flex", css) and re.search(r"\.bar span\{[^}]*flex:1", css)
     assert re.search(r"(?:^|\})nav\.menu\{", css, re.MULTILINE)
+
+
+def decorations():
+    """[(selector, the text-decoration it gives)] of the stylesheet's rules that give one, in order."""
+    return [(selector.strip(), given) for selector, given in re.findall(
+        r"([^{}]+)\{[^{}]*text-decoration:([^;}]+)", spec_page_style.CSS)]
+
+
+def test_a_link_in_running_text_is_underlined():
+    assert dict(decorations())["a"] == "underline"
+
+
+def test_only_a_menu_s_and_a_list_s_links_alone_are_no_link_in_running_text():
+    plain = [selector for selector, given in decorations() if given == "none"]
+    assert plain == [":where(nav,.files li,.code .by) a", "nav.menu .m:hover"]
+    # as weak as the rule of every link and after it, so a link the mouse is over is underlined still
+    order = [selector for selector, _ in decorations()]
+    assert order.index("a") < order.index(plain[0]) and dict(decorations())["a:hover"] == "underline"
+
+
+def test_a_list_left_plain_holds_no_link_in_running_text(served):
+    pages = [served(path)[1] for path in PATHS]
+    menus = [held for page in pages for held in re.findall(r"<nav\b[^>]*>(.*?)</nav>", page, re.DOTALL)]
+    assert menus
+    writer = SimpleNamespace(link=lambda name, _: '<a href="/%s">%s</a>' % (name, name), shop=SimpleNamespace(
+        code=SimpleNamespace(changed=lambda _: ["scripts/a.py", "scripts/b.py"])))
+    files = spec_page_code.changed(writer, [SimpleNamespace(name="i1")], "its")
+    entries = re.findall(r"<li>(.*?)</li>", files, re.DOTALL)
+    assert '<section class="files">' in files and len(entries) == 2
+    for held in menus + entries:
+        beside = re.sub(r"<a\b[^>]*>.*?</a>", "", held, flags=re.DOTALL)
+        assert not re.sub(r"<[^>]*>", "", beside).strip(), held
 
 
 def test_no_page_module_keeps_style_rules_of_its_own():
