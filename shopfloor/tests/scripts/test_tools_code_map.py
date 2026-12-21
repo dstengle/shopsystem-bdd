@@ -4,9 +4,8 @@ import subprocess
 
 import pytest
 import shop_run
-from plumbing import layout, plugin_home
-
 import tools_code_map
+from plumbing import layout, plugin_home
 
 SCRIPT = plugin_home.script("tools")
 MAP = """# Code map
