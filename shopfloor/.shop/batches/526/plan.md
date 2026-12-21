@@ -15,7 +15,7 @@ pull_request:
 | task | item | status | branch |
 |---|---|---|---|
 | t1 | i1782 | running | shopfloor/batch-526-i1782 |
-| t2 | i1793 | running | shopfloor/batch-526-i1793 |
+| t2 | i1793 | done | shopfloor/batch-526-i1793 |
 | t3 | i1794 | running | shopfloor/batch-526-i1794 |
 | t4 | i1792 | running | shopfloor/batch-526-i1792 |
 
