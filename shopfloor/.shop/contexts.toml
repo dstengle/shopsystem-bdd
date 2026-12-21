@@ -2,4 +2,5 @@
 contexts = [
   "bounded-context/missingmass.io/shopsystem/messaging",
   "bounded-context/missingmass.io/shopsystem/evals",
+  "bounded-context/missingmass.io/shopsystem/interfaces",
 ]
