@@ -1,15 +1,14 @@
 """The reason `shop spec logic` gives for a clash of two lines on one trigger that both halt the request (fail it), or
 both change nothing, where only one of them also keeps a thing: it names the line that keeps it, in either order of
 the two lines, and the command never ends broken (i1794)."""
-import pathlib
 import shutil
 
 import pytest
 import shop_run
 import toolchain
-from plumbing import layout
+from plumbing import layout, plugin_home
 
-FIXTURE = pathlib.Path(__file__).with_name("fixtures") / "domain-model"
+FIXTURE = layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model"
 HALT = "If the person lists the notes, then the notes service shall fail the request%s."
 QUIET = "If the person lists the notes, then the notes service shall change nothing%s."
 KEEPS = " and keep a tag"
