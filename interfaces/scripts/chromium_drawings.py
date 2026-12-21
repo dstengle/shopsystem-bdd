@@ -1,6 +1,8 @@
 """The adapter of the port drawings: Playwright for Python with the headless Chromium shell, the page's accessibility tree
 read from the browser itself (Accessibility.getFullAXTree). requirements.txt pins the package and says how the browser
 is installed."""
+import contextlib
+
 from drawings import NoBrowser, Node, NotReachable
 
 BROWSER = "chromium"
@@ -12,27 +14,34 @@ LIBRARY = "error while loading shared libraries"
 
 class ChromiumDrawings:
     def draw(self, address):
+        with opened(address) as (page, _):
+            return tree(page.context.new_cdp_session(page).send("Accessibility.getFullAXTree")["nodes"])
+
+
+@contextlib.contextmanager
+def opened(address):
+    """(the Playwright page of the address as the browser draws it, the response it came in), the browser closed after."""
+    try:
+        from playwright.sync_api import Error, sync_playwright
+    except ImportError as error:
+        raise NoBrowser(BROWSER, PACKAGE, str(error)) from error
+    with sync_playwright() as playwright:
         try:
-            from playwright.sync_api import Error, sync_playwright
-        except ImportError as error:
-            raise NoBrowser(BROWSER, PACKAGE, str(error)) from error
-        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+        except Error as error:
+            raise NoBrowser(BROWSER, PACKAGE, said(error)) from error
+        try:
+            page = browser.new_page()
             try:
-                browser = playwright.chromium.launch()
+                response = page.goto(address)
             except Error as error:
-                raise NoBrowser(BROWSER, PACKAGE, _said(error)) from error
-            try:
-                page = browser.new_page()
-                try:
-                    page.goto(address)
-                except Error as error:
-                    raise NotReachable(_said(error)) from error
-                return tree(page.context.new_cdp_session(page).send("Accessibility.getFullAXTree")["nodes"])
-            finally:
-                browser.close()
+                raise NotReachable(said(error)) from error
+            yield page, response
+        finally:
+            browser.close()
 
 
-def _said(error):
+def said(error):
     """The one line of a Playwright error that says what is wrong: a library that is missing, else its first."""
     lines = error.message.splitlines()
     return next((line.strip() for line in lines if LIBRARY in line), lines[0] if lines else "")

@@ -4,6 +4,8 @@
 
     [[pages]]
     name = "work"
+    address = "http://127.0.0.1:8000/"     # where the page is served, for the check of the channel's standing rules; or
+                                           # "$<NAME>", the environment variable that says it, where it changes
 
     [[pages.places]]
     name = "work"
@@ -19,13 +21,14 @@
 """
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from surface_file import NAME
+from table_form import Malformed, held, named
 
 KEYS = {"purpose": str, "pages": list}
-PAGE_KEYS = {"name": str, "places": list}
+PAGE_KEYS = {"name": str, "address": str, "places": list}
 SOUGHT_KEYS = {"role": str, "label": str, "pattern": str}
 PLACE_KEYS = {"name": str, "surface": str, "elements": list, **SOUGHT_KEYS}
 ELEMENT_KEYS = {"element": str, **SOUGHT_KEYS}
@@ -33,10 +36,6 @@ ELEMENT_KEYS = {"element": str, **SOUGHT_KEYS}
 
 class NoChannel(Exception):
     """No channel of the name is kept."""
-
-
-class Malformed(Exception):
-    """The file kept is not of the channel form."""
 
 
 @dataclass(frozen=True)
@@ -47,9 +46,9 @@ class Sought:
     pattern: str | None = None
 
     def __str__(self):
-        named = "" if self.label is None else " named `%s`" % self.label
+        named_as = "" if self.label is None else " named `%s`" % self.label
         return "nothing of the role `%s`%s" % (
-            self.role, named if self.pattern is None else " whose name is of the pattern `%s`" % self.pattern)
+            self.role, named_as if self.pattern is None else " whose name is of the pattern `%s`" % self.pattern)
 
     def finds(self, node):
         if node.role != self.role:
@@ -71,6 +70,7 @@ class Place:
 class Channel:
     name: str
     pages: dict         # {page name: its places}
+    addresses: dict = field(default_factory=dict)       # {page name: its address as the file says it, or ""}
 
 
 def read(root, name):
@@ -82,25 +82,27 @@ def read(root, name):
         table = tomllib.loads(path.read_text(encoding="utf-8"))
     except ValueError as error:     # no TOML, or no UTF-8
         raise Malformed(str(error)) from error
-    _held(table, KEYS, "the channel", ("purpose",))
-    return Channel(name, _named(table.get("pages", []), "name", "page", _page))
+    held(table, KEYS, "the channel", ("purpose",))
+    pages = table.get("pages", [])
+    return Channel(name, named(pages, "name", "page", _page),
+                   {page["name"]: page.get("address", "").strip() for page in pages})
 
 
 def _page(table, what):
-    _held(table, PAGE_KEYS, what)
+    held(table, PAGE_KEYS, what)
     if not table.get("places"):
         raise Malformed("%s has no places" % what)
-    return tuple(_named(table["places"], "name", "place", _place).values())
+    return tuple(named(table["places"], "name", "place", _place).values())
 
 
 def _place(table, what):
-    _held(table, PLACE_KEYS, what, ("surface",))
+    held(table, PLACE_KEYS, what, ("surface",))
     return Place(table["name"], table["surface"], _sought(table, what),
-                 _named(table.get("elements", []), "element", "element", _element))
+                 named(table.get("elements", []), "element", "element", _element))
 
 
 def _element(table, what):
-    _held(table, ELEMENT_KEYS, what)
+    held(table, ELEMENT_KEYS, what)
     if "label" not in table and "pattern" not in table:
         raise Malformed("%s has no label and no pattern" % what)
     return _sought(table, what)
@@ -116,29 +118,3 @@ def _sought(table, what):
     except re.error as error:
         raise Malformed("the pattern of %s is no regular expression: %s" % (what, error)) from error
     return Sought(table["role"], table.get("label"), table.get("pattern"))
-
-
-def _named(tables, key, kind, read_one):
-    """{name: what `read_one` reads of its table}, each name said once."""
-    out = {}
-    for table in tables:
-        if not isinstance(table, dict):
-            raise Malformed("each %s is a table" % kind)
-        name = table.get(key)
-        if not isinstance(name, str) or not name.strip():
-            raise Malformed("a %s has no %s" % (kind, key))
-        if name in out:
-            raise Malformed("the %s `%s` is said twice" % (kind, name))
-        out[name] = read_one(table, "the %s `%s`" % (kind, name))
-    return out
-
-
-def _held(table, keys, what, needed=()):
-    for key, value in table.items():
-        if key not in keys:
-            raise Malformed("%s has no key %s" % (what, key))
-        if not isinstance(value, keys[key]):
-            raise Malformed("%s of %s is not a %s" % (key, what, keys[key].__name__))
-    for key in needed:
-        if not table.get(key, "").strip():
-            raise Malformed("%s has no %s" % (what, key))
