@@ -17,3 +17,4 @@ Lets the parts of a product's interface be specified and checked as its domain i
 | module | kind | capabilities |
 |---|---|---|
 | surfaces | module | surfaces |
+| channels | module | channels |

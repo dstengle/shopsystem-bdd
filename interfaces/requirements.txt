@@ -1,0 +1,6 @@
+# What `channels check` draws a page with. Once the package is installed, its browser, the headless Chromium shell:
+#   python3 -m playwright install --only-shell chromium
+# and the system library it needs that a small Debian lacks (libasound.so.2):
+#   apt-get install libasound2t64
+# (with no root: unpack that package into a folder and name its library folder in LD_LIBRARY_PATH).
+playwright==1.66.1

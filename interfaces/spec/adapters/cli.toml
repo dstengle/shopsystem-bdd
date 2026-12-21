@@ -1,9 +1,10 @@
-# The CLI adapter's contract of the surfaces service: each operation of the domain model with the command that requests
-# it and the option of each parameter, checked both ways against scripts/surfaces.py's argparse by `spec check`.
+# The CLI adapter's contract of the surfaces and channels services: each operation of the domain model with the command
+# that requests it and the option of each parameter, checked both ways against each program's argparse by `spec check`.
 adapter = "cli"
 
 [programs]
 surfaces = "scripts/surfaces.py"
+channels = "scripts/channels.py"
 
 [outcomes]
 passed = { exit = 0, content = "stdout" }
@@ -29,3 +30,21 @@ requirements = [
 ]
 [operations."surfaces.check".parameters]
 surface = { option = "--surface", example = "surface-1" }
+
+[operations."channels.check"]
+command = "channels check"
+requirements = [
+  "channels#r1: When the person checks a page with a channel and an address and a kind, the channels service shall complete the request.",
+  "channels#r2: While an element is in a surface state of the surface of a place of a page and the place has a drawing that does not hold the element, if the person checks the page with the kind of the surface state, then the channels service shall fail the check, name the element and name the place.",
+  "channels#r3: While a browser exists and an element is in a surface state of the surface of a place of a page and the place has no role that concerns the element, if the person checks the page with the kind of the surface state, then the channels service shall fail the check, name the element and name the place.",
+  "channels#r4: While a page exists and a browser exists and the page has a place that has no drawing, if the person checks the page, then the channels service shall fail the check and name the place.",
+  "channels#r5: If the person checks a page that does not exist, then the channels service shall refuse the request and name the page.",
+  "channels#r6: If the person checks a page with an address whose reachability is `not reachable`, then the channels service shall refuse the request and name the address.",
+  "channels#r7: While no browser exists, if the person checks a page, then the channels service shall refuse the request, name a browser and name the browser package of the browser.",
+  "channels#r8: If the person checks a page with a channel that does not exist, then the channels service shall refuse the request and name the channel.",
+]
+[operations."channels.check".parameters]
+page = { option = "--page", example = "page-1" }
+channel = { option = "--channel", example = "channel-1" }
+address = { option = "--address", example = "address-1" }
+kind = { option = "--kind", example = "a kind" }
