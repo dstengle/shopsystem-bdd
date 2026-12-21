@@ -2719,6 +2719,19 @@ Synopsis: `shop tools size [--python PYTHON] [--limit LIMIT]`
 $ shop tools size --limit 300
 ```
 
+### `shop tools code-map`
+
+Prints each row of the context's code map, `docs/reference/code-map.md` in the context folder, that contains any of the
+texts given, as written: a file name, part of one, or words of a concern. Each row is whole, in the map's order. Then
+each Python file whose path or file name is one of the texts and that no row describes, as `<path>: no row`. It prints
+`no row` when there is neither, and is refused, naming the map, where the context keeps none.\
+Synopsis: `shop tools code-map [--python PYTHON] [--root ROOT] lookup [lookup ...]`
+
+```console
+$ shop tools code-map tools_refs.py
+| `scripts/tools_refs.py` | `refs` |
+```
+
 ### `shop tools refs`
 
 Prints every reference to a name defined in the project, as `path:line`, following imports and aliases a text

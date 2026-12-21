@@ -128,7 +128,10 @@ class Layout:
     def modules_table(self):
         return self.shop / "modules.toml"
 
-    # the path kinds of the tracking and execution modules (b1024)
+    @property
+    def code_map(self):    # the row of each Python file with its concern (code-analysis r29-r33, i1783)
+        return self.folder / "docs" / "reference" / "code-map.md"
+
     @property
     def delivery(self):
         return self.shop / "delivery.toml"
@@ -164,7 +167,6 @@ class Layout:
         if (self.folder / FILE).is_file():
             shutil.copy2(self.folder / FILE, Path(into) / FILE)
 
-    # the path kinds of migrate and its upgrades (b1025)
     @property
     def plugin_version(self):
         """The file of the plugin release the context was last upgraded to (b1025)."""
@@ -185,11 +187,9 @@ class Layout:
         return [spec for spec in (located(folder) for folder in held if folder.is_dir()) if spec.index.is_file()]
 
     def capability(self, name):
-        """The capability file of the capability `name`."""
         return self.capabilities / ("%s.md" % name)
 
     def feature(self, name):
-        """The feature file of the capability `name`."""
         return self.features / ("%s.feature" % name)
 
     def relative(self, path):

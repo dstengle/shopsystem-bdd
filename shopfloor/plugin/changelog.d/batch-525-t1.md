@@ -1,0 +1,1 @@
+- `shop tools code-map <text>...` prints each row of the context's code map, `docs/reference/code-map.md`, that contains any of the texts, whole and in the map's order, and names a Python file that has no row as `<path>: no row` (i1783).
