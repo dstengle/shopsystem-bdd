@@ -12,7 +12,7 @@ What a channel says fills each place of its pages, checked on a page as a browse
 
 ```model
 service channels
-  operation check(page, channel, address, kind)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, no browser
+  operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, no browser
 
 object channel
   relations: has → page (many)

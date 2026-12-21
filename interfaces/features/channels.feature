@@ -25,7 +25,7 @@ Feature: Channels
     And the drawing d1 does not hold the element e1
     And the place p1 has the drawing d1
     And the kind of the surface state s1 is `filled`
-    When the person checks the page p2 with the kind ``filled``
+    When the person checks the page p2 with the kind `filled`
     Then the channels service fails this check
     And the channels service names the element e1
     And the channels service names the place p1
@@ -45,7 +45,7 @@ Feature: Channels
     And the surface state s1 holds the element e1
     And no role of the place p1 concerns the element e1
     And the kind of the surface state s1 is `filled`
-    When the person checks the page p2 with the kind ``filled``
+    When the person checks the page p2 with the kind `filled`
     Then the channels service fails this check
     And the channels service names the element e1
     And the channels service names the place p1
@@ -98,3 +98,96 @@ Feature: Channels
     When the person checks the page p1 with the channel c1
     Then the channels service refuses this request
     And the channels service names the channel c1
+
+  @r9
+  Scenario: A place whose surface has no filled state is a fault when its page is checked as filled
+    Given a place p2
+    And a page p1
+    And the page p1 has the place p2
+    And a surface s1
+    And the place p2 has the surface s1
+    And no surface state of the surface s1 whose kind is `filled` exists
+    When the person checks the page p1 with the kind `filled`
+    Then the channels service fails this check
+    And the channels service names the kind
+    And the channels service names the place p2
+
+  @r10
+  Scenario: A place whose surface says its filled state does not apply is a fault when its page is checked as filled
+    Given a place p1
+    And a page p2
+    And the page p2 has the place p1
+    And a surface s1
+    And the place p1 has the surface s1
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And a surface state s3
+    And the surface s1 has the surface state s3
+    And the kind of the surface state s3 is `filled`
+    And the applicability of the surface state s3 is `not applicable`
+    When the person checks the page p2 with the kind `filled`
+    Then the channels service fails this check
+    And the channels service names the kind
+    And the channels service names the place p1
+
+  @r11
+  Scenario: A place whose surface has no empty state is a fault when its page is checked as empty
+    Given a place p2
+    And a page p1
+    And the page p1 has the place p2
+    And a surface s1
+    And the place p2 has the surface s1
+    And no surface state of the surface s1 whose kind is `empty` exists
+    When the person checks the page p1 with the kind `empty`
+    Then the channels service fails this check
+    And the channels service names the kind
+    And the channels service names the place p2
+
+  @r12
+  Scenario: A place whose surface says its empty state does not apply is a fault when its page is checked as empty
+    Given a place p1
+    And a page p2
+    And the page p2 has the place p1
+    And a surface s1
+    And the place p1 has the surface s1
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And a surface state s3
+    And the surface s1 has the surface state s3
+    And the kind of the surface state s3 is `empty`
+    And the applicability of the surface state s3 is `not applicable`
+    When the person checks the page p2 with the kind `empty`
+    Then the channels service fails this check
+    And the channels service names the kind
+    And the channels service names the place p1
+
+  @r13
+  Scenario: A place whose surface has no refused state is a fault when its page is checked as refused
+    Given a place p2
+    And a page p1
+    And the page p1 has the place p2
+    And a surface s1
+    And the place p2 has the surface s1
+    And no surface state of the surface s1 whose kind is `refused` exists
+    When the person checks the page p1 with the kind `refused`
+    Then the channels service fails this check
+    And the channels service names the kind
+    And the channels service names the place p2
+
+  @r14
+  Scenario: A place whose surface says its refused state does not apply is a fault when its page is checked as refused
+    Given a place p1
+    And a page p2
+    And the page p2 has the place p1
+    And a surface s1
+    And the place p1 has the surface s1
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And a surface state s3
+    And the surface s1 has the surface state s3
+    And the kind of the surface state s3 is `refused`
+    And the applicability of the surface state s3 is `not applicable`
+    When the person checks the page p2 with the kind `refused`
+    Then the channels service fails this check
+    And the channels service names the kind
+    And the channels service names the place p1
