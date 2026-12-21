@@ -8,6 +8,7 @@ module: execution
 specifies: guarantees of a review
 language: codified-2
 retired: [g2, r2, g17, r17]
+unbuilt: [r25, r26, r27, r28, r29, r30, r31]
 ---
 
 # Review guarantees
@@ -94,3 +95,25 @@ While a reply conforms to the findings form, when a session reads the reply, the
 
 ### [r24] A reply read outside the findings form is refused, naming every slip in it
 While a reply does not conform to the findings form, if a session reads the reply, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.
+
+### [r25] A batch whose findings are read gives each open review finding whole with its text
+While a review of a batch holds a review finding and the review finding is `open`, when a session reads the findings of the batch, the reviews service shall return the review finding that conforms to the read object form and the finding text of the review finding.
+
+### [r26] A batch whose findings are read gives the excerpt of the place of each open review finding
+While a review of a batch holds a review finding and the review finding is `open` and the review finding has a place and the place has an excerpt, when a session reads the findings of the batch, the reviews service shall return the excerpt of the place.
+
+### [r27] A batch whose findings are read leaves out a review finding that is not open
+While a review of a batch holds a review finding and the review finding is not `open`, when a session reads the findings of the batch, the reviews service shall not return the review finding.
+
+### [r28] A batch with no open review finding gives none when its findings are read
+While a batch exists and no review of the batch holds a review finding whose status is `open`, when a session reads the findings of the batch, the reviews service shall return no review finding.
+
+### [r29] A review finding read from its batch is given whole with its text, open or not
+While a review of a batch holds a review finding, when a session reads the review finding from the batch, the reviews service shall return the review finding that conforms to the read object form and the finding text of the review finding.
+
+### [r30] A review finding read from its batch is given with the excerpt of its place
+While a review of a batch holds a review finding and the review finding has a place and the place has an excerpt, when a session reads the review finding from the batch, the reviews service shall return the excerpt of the place.
+
+### [r31] A review finding its batch does not hold is not read, naming the finding
+While a batch exists and a review finding exists and no review of the batch holds the review finding, if a session reads the review finding from the batch, then the reviews service shall refuse the request and name the review finding and the `review finding outside the batch` reason.
+
