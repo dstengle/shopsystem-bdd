@@ -69,7 +69,7 @@ def capability(node):
 # requirements added since the move whose scenarios an old capability's handlers take, as its moved ones' (b309);
 # one whose own capability has handlers of its own is not listed
 ADDED = {"consistency#r33": "design-model-check", "consistency#r34": "design-model-check",     # b418
-         **{"consistency#r%d" % n: "design-model-check" for n in (36, 50, *range(53, 70))},  # b543 b233 b192 i1229 i1298 i1344 b542 i1635 i1636
+         **{"consistency#r%d" % n: "design-model-check" for n in (36, 50, *range(53, 72))},  # b543 b233 b192 i1229 i1298 i1344 b542 i1635 i1636 i1810
          **{"consistency#r%d" % n: "design-model-check" for n in (37, 38, 39)},  # b545: a request followed
          "consistency#r40": "design-model-check",                                # b571: a request with none
          **{"consistency#r%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187
@@ -86,7 +86,7 @@ ADDED = {"consistency#r33": "design-model-check", "consistency#r34": "design-mod
          "items#r40": "readiness",                                               # b444: a construct uncatalogued
          "items#r41": "readiness", "items#r109": "readiness",                    # b477: a model line breaks a rule; b398
          "items#r53": "readiness", "items#r54": "readiness",                     # b516: universal conditions only
-         **{"items#r%d" % n: "readiness" for n in (178, 179, 180, 182, 183, 167, 168, 169, 170)},   # i1777: b333, b581, b845, i1426; i1668; i1685
+         **{"items#r%d" % n: "readiness" for n in (178, 179, 180, 182, 183, 167, 168, 169, 170, 190, 191)},   # i1777: b333, b581, b845, i1426; i1668; i1685
          **{"items#r%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 78, 166)},   # b654 (b790), b648, b688, b694, b705, b845, b1061; i1657
          **{"items#r%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127), 139, 140, 141, 147, 148, 149, *range(153, 166))},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214; i1611; i1621; i1631
          **{"checking#r%d" % n: "design-model-check" for n in (*range(52, 57), 253, 254)},    # i1816

@@ -18,9 +18,9 @@ The shown atoms are the findings:
       the other says more of); defining C in the controlled language decides it. (warning)
   L7  `forbid(A,B)`: a "shall not" line forbids what a "may" line permits, on one trigger (or none) in one
       consistent pre-state (I17). (warning)
-  L8  a codified-2 requirement each of whose Thens other requirements entail, each Then named with its premises (spec_entail).
-      (warning)
-  aside  `coded(A,B)` never `fit(A,B)`: a pair that shares a code no unification keeps one thing, set aside alone,
+  L8  a requirement each of whose Thens other requirements entail, each named with its premises (spec_entail). (warning)
+  L9  a requirement that relates a thing to itself or compares a value with itself, its words (spec_solve_self). (warning)
+  aside `coded(A,B)` never `fit(A,B)`: a pair that shares a code no unification keeps one thing, set aside alone,
       every other pair's findings kept. (warning)
 
 `run(root, capability=None, extra=None)` gives the findings (`capability` a capability's name, or a requirement's id
@@ -39,6 +39,7 @@ import spec_findings
 import spec_solve_invariant
 import spec_solve_pairs
 import spec_solve_precedence
+import spec_solve_self
 from plumbing import plugin_home
 from spec_lf_core import split
 from spec_solve_pairs import Finding
@@ -138,7 +139,7 @@ def run(root, capability=None, extra=None, entail=True):
     """The findings of the codified capabilities of the context at `root`, with drafted capability files `extra` laid
     over it (a draft replacing the capability of its name). The solve is always the whole context; `capability`
     keeps the findings that name one of its requirements; a requirement's id, those that name it. With `entail`
-    false, no L2 and no L8 (the readiness bar's, decision 0112). The pairs an If line decides in that scope ride
+    false, no L2, L8 or L9 (the readiness bar's, decision 0112). The pairs an If line decides in that scope ride
     beside them (spec_solve_precedence, i1298)."""
     requirement = capability if capability and "#" in capability else None
     capability = capability.rpartition("#")[0] if requirement else capability
@@ -153,7 +154,7 @@ def run(root, capability=None, extra=None, entail=True):
         found = [f for f in found if _names(f, scope)]
     if entail:
         found += l2(ctx.statements, scope) + [f for f in spec_solve_pairs.repeats(atoms) if _names(f, scope)]
-        found += spec_entail.findings(root, ctx, scope)
+        found += spec_entail.findings(root, ctx, scope) + spec_solve_self.findings(root, ctx, scope)
     if requirement is not None:
         found = [f for f in found if f.code == "L0" or requirement in {split(i) for i in f.ids}]
     if not done and scope:

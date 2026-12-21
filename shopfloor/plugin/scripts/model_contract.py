@@ -217,9 +217,10 @@ contract:
     entry not marked `Redefines:`) and v_t17 (an import of no pack).
   - logic [--json] [<capability> | <capability>#r<n>] runs the temporal check
     (spec_solve; L7, a "shall not" line that forbids what a "may" line
-    permits) and the entailment check (spec_entail: L8, a requirement each
-    of whose Thens other requirements entail) and prints its report, with its
-    exit code; given a requirement's id, the findings that name it.
+    permits), the entailment check (spec_entail: L8, a requirement each
+    of whose Thens other requirements entail) and the check of a thing
+    related to itself or a value compared with itself (spec_solve_self: L9,
+    with the words, a warning) and prints its report, with its exit code; given a requirement's id, the findings that name it.
   - explain <capability>#r<n> prints the requirement's id and line, then
     under "which also means:" each response other requirements force where
     its trigger, state and responses hold, with its premise (a universal

@@ -157,6 +157,7 @@ def cond(st, tree):
         cases.append(core.part("case", *cond(st, a[1])))
         st.close(cases)
         return [], [Box("or", (), tuple(cases))]
+    st.saying = tree
     rest = st.names.kind(name)[1]
     if rest == "Holds":
         return clause(st, nps.np(st, a[1]), a[2], a[0] == "PNeg")
@@ -197,6 +198,7 @@ def response(st, tree):
         if said == "May" and nps.args(one)[0] == "PNeg":
             spec_lf_read.note(st, 'the line says "may not", which reads as "is not allowed to" and as "is allowed not '
                                   'to": say "shall not", or say what it may do')
+        st.saying = one
         r, c = clause(st, doer, nps.args(one)[1], nps.args(one)[0] == "PNeg")
         refs, conds = refs + r, conds + c
         if act_name.endswith("_OneAct"):
@@ -213,7 +215,7 @@ def modal(st, modality):
 
 def necessity(st, tree):
     """(referents, conditions) of a necessity's one clause: "a session always follows a stage"."""
-    a = nps.args(tree)
+    a, st.saying = nps.args(tree), tree
     if st.names.kind(nps.fun(tree))[1] != "Nec":
         raise nps.unknown(tree)
     modal(st, MODALITY[a[0]])
@@ -264,7 +266,7 @@ def rule(st, tree):
         read("where", cond, nps.args(pre)[0])
         read("while", cond, nps.args(pre)[1])
     if name in ("When", "If"):
-        trig = a[1]
+        trig = st.saying = a[1]
         if spec_lf_reply.form_of(nps.fun(trig)):     # what the reply returned or refused with (i1228)
             read(name.lower(), lambda s, t: spec_lf_reply.trigger(s, t, clause), trig)
         elif st.names.kind(nps.fun(trig))[1] not in ("Event", "Request"):
