@@ -110,21 +110,24 @@ def head_of(brief_path, command=COMMAND):
     raise Refused("%s: %s has no Head: line; run shop work batch brief again" % (command, brief_path))
 
 
-def _run(command, *places, after=None):
-    """The completed run of a check in the first of `places`, its words read over them all (batch_command, b940); a
-    `TESTED` one once `after`, the wait for the test run beside it, returns (b1198)."""
-    if after and TESTED.search(command):
-        after()
+def _run(command, *places):
+    """The completed run of a check in the first of `places`, its words read over them all (batch_command, b940)."""
     ran, env = batch_command.read_check(shlex.split(command), *places)
     return batch_command.run(ran, places[0], env)
 
 
 def _all(commands, *places, after=None):
-    """{command: its completed run in the first of `places`}, every command started at once (b457), `_run`'s wait aside."""
+    """{command: its completed run in the first of `places`}, every command started at once (b457), but a `TESTED`
+    one, run once `after`, the wait for the test run beside them, returns (b1198)."""
     if not commands:
         return {}
+
+    def ran(command):
+        if after and TESTED.search(command):
+            after()
+        return _run(command, *places)
     with ThreadPoolExecutor(max_workers=len(commands)) as pool:
-        return dict(zip(commands, pool.map(lambda c: _run(c, *places, after=after), commands)))
+        return dict(zip(commands, pool.map(ran, commands)))
 
 
 def base_runs(root, batch, commands):
@@ -169,7 +172,7 @@ def runs(root, tree, batch, kept=None, after=None):
     """(the checks' commands, {command: [its outcome or exit code, the end of its output]} at the head, {command: its
     outcome or exit code} at the base); a check `kept` has from beside the submit's tests (batch_check_runs) not run again.
     The check of each kind of generated file the batch changed is among them (batch_brief_change, i1781). `after` is
-    `_run`'s wait, for the checks at the head alone."""
+    `_all`'s wait, for the checks at the head alone."""
     commands, kept = checks(root, tree, batch.forked_from), kept or {}
     commands += batch_brief_change.checks(tree, batch.forked_from, commands)
     with ThreadPoolExecutor(max_workers=1) as pool:     # the base's runs beside the head's
