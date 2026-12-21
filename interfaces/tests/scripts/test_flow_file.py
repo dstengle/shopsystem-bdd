@@ -1,0 +1,67 @@
+"""flow_file and flows_command: a flow that is not of the form is not checked, and says what is wrong; and how the search
+goes round a loop and takes what a surface offers."""
+import pytest
+from channels_world import CHANNEL, PAGE, SURFACE, World
+from flows_world import ABSENT, DONE, FLOW, OTHER, STEP, Flows, run_flows
+
+
+@pytest.fixture
+def flows(tmp_path):
+    return Flows(World(tmp_path))
+
+
+@pytest.mark.parametrize("said, planted, why", [
+    ('entry = "notes"\n', "", "the flow `tidy-up` has no entry"),
+    ('entry = "notes"\n', 'entry = "notes"\nstart = "notes"\n', "the flow `tidy-up` has no key start"),
+    ('done = ["removed"]\n', "", "done of the flow `tidy-up` is not a list of one or more page names"),
+    ('done = ["removed"]\n', "done = [1]\n", "done of the flow `tidy-up` is not a list of one or more page names"),
+    ('outcome = "The note is no longer kept."\n', "", "the task of the flow `tidy-up` has no outcome"),
+    ('leaves = "notes"\n', "", "the step `remove-it` has no leaves"),
+    ('operation = "notes.remove"\n', "", "the step `remove-it` has no operation"),
+    ('operation = "notes.remove"\n', 'operation = "notes.remove"\nguard = " "\n', "the step `remove-it` has no guard"),
+])
+def test_a_flow_of_another_form_is_not_checked(flows, said, planted, why):
+    text = flows.channel_text()
+    assert said in text
+    flows.world.write("channels", CHANNEL, text.replace(said, planted))
+    done = run_flows(flows.world.root)
+    assert (done.returncode, done.stdout) == (2, "")
+    assert "the channel `%s` is not of the channel form: %s" % (CHANNEL, why) in done.stderr
+
+
+def test_a_flow_with_no_steps_is_not_checked(flows):
+    flows.steps = []
+    assert flows.check().returncode == 2 and "the flow `%s` has no steps" % FLOW in flows.world.run.stderr
+
+
+def test_a_step_said_twice_is_not_checked(flows):
+    flows.steps *= 2
+    assert flows.check().returncode == 2 and "the step `%s` is said twice" % STEP in flows.world.run.stderr
+
+
+def test_a_loop_is_searched_once(flows):
+    flows.add(PAGE, OTHER)
+    flows.add(OTHER, PAGE)
+    assert flows.check().returncode == 0
+
+
+def test_a_page_reached_from_a_page_not_reached_is_not_reached(flows):
+    flows.steps[0]["leaves"] = OTHER
+    assert flows.check().returncode == 1
+    found = "\n".join(flows.world.faults())
+    assert "the page `%s` of the flow `%s` is not reached" % (DONE, FLOW) in found
+    assert "the page `%s` of the flow `%s` is not reached" % (OTHER, FLOW) in found
+
+
+def test_an_operation_offered_in_a_state_that_does_not_apply_is_not_offered(flows):
+    flows.world.states[1].update(offers=[ABSENT], applies=False, reason="The person always keeps a note.")
+    flows.steps[0]["operation"] = ABSENT
+    assert flows.check().returncode == 1
+    fault, = flows.world.faults()
+    assert "leaves the page `%s`, where no surface offers that operation" % PAGE in fault
+
+
+def test_a_page_left_whose_surface_does_not_exist_is_not_checked(flows):
+    flows.world.write("channels", CHANNEL, flows.channel_text())
+    done = run_flows(flows.world.root)
+    assert done.returncode == 2 and "the surface `%s` of the page `%s` does not exist" % (SURFACE, PAGE) in done.stderr

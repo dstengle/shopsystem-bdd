@@ -64,3 +64,45 @@ pattern = 'i\d+'
 element = "page"
 role = "text"
 label = "There is no batch being built."
+
+# The page of one item, at the address of the work page's server with the item's name as its path.
+[[pages]]
+name = "item"
+address = "$SHOP_ITEM_PAGE"
+
+# The head of the page, the one part every item's page has alike.
+[[pages.places]]
+name = "head"
+surface = "item-page"
+role = "banner"
+
+[[pages.places.elements]]
+element = "item"
+role = "text"
+pattern = 'i\d+'
+
+[[pages.places.elements]]
+element = "item.status"
+role = "text"
+pattern = 'idea|refined|shaped|ready|in-batch|needs-input|delivered|refused|withdrawn'
+
+[[pages.places.elements]]
+element = "title"
+role = "heading"
+pattern = '.+'
+
+[[flows]]
+name = "read-an-item-being-built"
+entry = "work"
+done = ["item"]
+
+[flows.task]
+name = "See what is being built and read one item of it"
+outcome = "The person has seen the batch being built and has one item of it open to read."
+
+[[flows.steps]]
+name = "open-the-item"
+leaves = "work"
+enters = "item"
+operation = "pages.open"
+guard = "A batch is being built."

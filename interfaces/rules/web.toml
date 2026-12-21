@@ -27,3 +27,13 @@ rules = [
 rule = "link-in-text-block"
 page = "work"
 reason = "The page tells a link from the text beside it by its colour alone; shopfloor, whose page it is, is to change it."
+
+[[waivers]]
+rule = "link-in-text-block"
+page = "item"
+reason = "The page tells a link from the text beside it by its colour alone; shopfloor, whose page it is, is to change it."
+
+[[waivers]]
+rule = "region"
+page = "item"
+reason = "The page has its fields and what names the item outside every landmark; shopfloor, whose page it is, is to change it."
