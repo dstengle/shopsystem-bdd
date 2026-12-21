@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173]
-unbuilt: []
+unbuilt: [r185, r186, r187, r188, r189]
 ---
 
 # Items
@@ -450,4 +450,19 @@ While an item is `shaped` and a requirement in the item joins no operation and t
 
 ### [r184] An item a requirement of which has no scenario is not readied, naming the requirement and its construct
 While an item is `shaped` and a requirement in the item has no scenario and the requirement uses a construct, if the person readies the item, then the backlog service shall refuse the request and name the requirement, the construct and `v_s3`.
+
+### [r185] The items a shaped item depends on are laid in the order of their dependencies when it is readied
+While an item is not `delivered` and the item holds a term and a dependency on the item exists and a prerequisite has the dependency and the prerequisite is not `delivered` and the prerequisite holds a requirement that uses the term and another item has a dependency on the prerequisite and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [r186] A shaped item whose port line supports a core line of an undelivered item it depends on is readied
+While a prerequisite is not `delivered` and the prerequisite holds a core line and an item has a dependency on the prerequisite and the item is `shaped` and the item holds a port line and the port line supports the requirement id of the core line and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [r187] An item that depends on an undelivered item that does not meet the readiness bar is refused naming that item
+While a prerequisite is not `delivered` and the prerequisite does not meet the readiness bar and an item has a dependency on the prerequisite and the status of the item is one of `shaped` or `ready`, if the person readies the item, then the backlog service shall refuse the request and name the prerequisite.
+
+### [r188] A line of an undelivered item that a readied item depends on is not named with an If line over it
+While a prerequisite is not `delivered` and an item has a dependency on the prerequisite and the status of the item is one of `shaped` or `ready` and the item meets the readiness bar and no requirement in the item overrides a requirement in the prerequisite and no requirement in the prerequisite overrides a requirement in the item and a requirement overrides a requirement in the prerequisite and the item does not hold the requirement, when the person readies the item, the backlog service shall not name the requirement.
+
+### [r189] A shaped item whose requirement uses a term of an undelivered item it depends on is readied
+While a prerequisite is not `delivered` and the prerequisite holds a term and an item has a dependency on the prerequisite and the item is `shaped` and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
