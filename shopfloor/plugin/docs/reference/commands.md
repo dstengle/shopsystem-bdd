@@ -732,6 +732,10 @@ or `in-review`, naming it; a batch `awaiting-merge` holds no other back. The bat
 item whose estimated change (from its size rating, its requirement lines and its model lines) would take the batch past
 it after the items picked before is left out and stays `ready`; the first item is picked whatever its estimate.
 
+It takes no second item of an epic while a ready item of another epic, or of no epic, that passes and fits is left,
+since two items of one epic mostly change the same files; when none is left it takes the items it passed over, in rank
+order, so a batch is never smaller for it.
+
 Its driving instruction says how the session runs the batch: by the graph runner, the one driver of a batch, and the
 whole request that starts it, the `shop work batch run <batch>` to run in the background and the path of
 its node runs' log.
@@ -1587,7 +1591,7 @@ Prints the flow: for each `started` epic in rank order it names each of its item
 or `ready` with its next step: `refine item`, `shape item`, `ready item` or `batch item`, and `ask the person` with the
 question of an idea a question is on, those first, together, so the person answers them at once. An item in no started epic (a draft or
 closed epic's, or one in no epic) is not in it; `shop work batch start` fills a batch from the highest-ranked started
-epic first, but builds an item only with its own go-ahead: starting an epic is no go-ahead. Writes nothing.\
+epic first, a second item of an epic only after the other epics' and the loose items, but builds an item only with its own go-ahead: starting an epic is no go-ahead. Writes nothing.\
 Synopsis: `shop work epic flow [--json]`
 
 #### `shop work epic follow-up`
