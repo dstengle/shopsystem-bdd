@@ -11,7 +11,7 @@ W = sys.modules["shop_work_queue_world"]
 Q = sys.modules["shop_requests_world"]
 
 
-GROUPS = {"g51", "g52", "g54", "g55", "g56"}     # context-requests' groups of b68 and b71, the only scenarios these steps are taken in
+GROUPS = {"r51", "r52", "r54", "r55", "r56"}     # context-requests' groups of b68 and b71, the only scenarios these steps are taken in
 
 
 def _ours(step):

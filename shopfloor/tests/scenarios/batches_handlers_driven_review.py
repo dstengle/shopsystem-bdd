@@ -195,7 +195,7 @@ def routed(step, operation):
     """The route's requests of `operation`, each of the scenario's own line alone."""
     found = world(step).get("routed")
     assert found is not None, step.text
-    line = "batches#r%s" % next(t[1:] for t in _tags(step) if t.startswith("g"))
+    line = "batches#%s" % next(t for t in _tags(step) if t.startswith("r"))
     held = [r for r in found["requests"] if r["operation"] == operation]
     assert held and all(r["lines"] == [line] and r["batch"] == _batch(step) for r in held), (step.text, found)
     return held

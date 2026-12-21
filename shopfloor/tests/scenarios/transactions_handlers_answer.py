@@ -13,7 +13,7 @@ from plumbing.shop_refused import Refused
 T = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/transactions_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in range(3, 9)}
+GROUPS = {"r%d" % n for n in range(3, 9)}
 REASON = "the use case is held by another bounded context"
 RESOLUTION = "notes#r1-r3 at 1.4.0"
 NOT = {"open": "accepted", "accepted": "open"}

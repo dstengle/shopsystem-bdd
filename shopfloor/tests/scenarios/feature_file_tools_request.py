@@ -7,7 +7,7 @@ pack) (`prepare`). The Thens read the feature `features generate` wrote: a given
 one code (the value in use, made up, given to the other thing and to the request), and the thing the operation makes
 brought in by the when step ("When the person enters a design-decision d1 ...") and by no given step (`then`); and a
 requirement that uses `reply-trigger` the example of it, every instance its steps mention brought in by a given or a
-when step (b724: `unbrought`), in g1 beside g2, the line whose response makes the request (`response-request`) and
+when step (b724: `unbrought`), in r1 beside r2, the line whose response makes the request (`response-request`) and
 whose doer is the requester (b728); with a requester, r1 that trigger with a response by another agent (`REPLIED`), a
 given step naming the requester (`REQUESTER`)."""
 import re
@@ -46,11 +46,11 @@ def prepare(step, w, kind, name, path):
     code = construct(w, kind)
     if code is None:
         return False
-    lines = "### [g1] %s\n- [r1] %s\n" % (code, example(code))
+    lines = "### [r1] %s\n%s\n" % (code, example(code))
     if code == "reply-trigger":     # the line that makes the request the reply is on, which gives its requester (b728)
         if any(v == "has" and pos and kind(w, o) == "requester" for v, _, o, pos in w["facts"]):
-            lines, w["requester"] = "### [g1] %s\n- [r1] %s\n" % (code, REPLIED), REQUESTER
-        lines += "\n### [g2] requesting\n- [r2] %s\n" % example("response-request")
+            lines, w["requester"] = "### [r1] %s\n%s\n" % (code, REPLIED), REQUESTER
+        lines += "\n### [r2] requesting\n%s\n" % example("response-request")
     shutil.copytree(CONTEXT, step.repo / "spec", dirs_exist_ok=True)
     cap = ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: the person\ngroup: service\nmodule: decisions\n"
            "specifies: service decisions\nlanguage: codified-2\nretired: []\n---\n\n# %s\n\n## Purpose\n\nSomething."
@@ -66,7 +66,7 @@ def mine(w):
 
 
 def steps(step, w):
-    """(the given steps, the when steps) of the feature's first scenario, g1's."""
+    """(the given steps, the when steps) of the feature's first scenario, r1's."""
     text = (step.repo / "features" / ("%s.feature" % w["request"])).read_text()
     givens, whens, now = [], [], None
     for line in text.split("\n  Scenario")[1].splitlines():

@@ -1,4 +1,4 @@
-"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r217;
+"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r216, r246;
 i1598-i1600, i1604, i1607), each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
 domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service, its objects note and tag), the
 notes module holding the group's model lines too (`WORLDS`), written at the When: an aggregate a1 (the note) that holds
@@ -40,7 +40,7 @@ WORLDS = {"r204": "aggregate note\n  holds: tag; shelf\n",
           "r214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
           "r215": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
           "r216": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
-          "r217": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
+          "r246": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
 TAGGED = "  @tag/presence/notes.archive\n"     # what the feature of notebook holds of d1 in g216 and g217
 STALE = """
   @tag/presence/notes.label
@@ -61,7 +61,7 @@ If the person archives a note that no tag holds, then the notes service shall re
 RULES = {"r204": "v_aggregate_undeclared", "r205": "v_aggregate_shared", "r206": "v_use_case_no_operation",
          "r207": "v_use_case_twice", "r208": "v_use_case_adds_unheld", "r209": "v_use_case_removes_unheld",
          "r211": "v_aggregate_rootless", "r212": "v_restates_derived",
-         "r213": "v_derived_unparsed", "r217": "v_s1"}
+         "r213": "v_derived_unparsed", "r246": "v_s1"}
 NAMES = {"r204": {"a1": "aggregate note", "e1": "shelf"},
          "r205": {"e1": "tag"},
          "r206": {"u1": "use case notes.shelve", "o1": ", notes.shelve"},
@@ -71,7 +71,7 @@ NAMES = {"r204": {"a1": "aggregate note", "e1": "shelf"},
          "r211": {"a1": "aggregate shelf"},
          "r212": {"r1": "notebook#r10", "d1": "tag/presence/notes.archive"},
          "r213": {"d1": "note/presence/notes.label"},
-         "r217": {"s1": "Refused when the person labels a note that no tag holds"}}
+         "r246": {"s1": "Refused when the person labels a note that no tag holds"}}
 
 
 def group(step):
@@ -108,11 +108,11 @@ def runs(step):
     if group(step) == "r212":
         notebook = lay.capability("notebook")
         notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + RESTATING)
-    if group(step) in ("r216", "r217"):
+    if group(step) in ("r216", "r246"):
         import features_generate
         text = features_generate.generate(step.repo, lay.capability("notebook"))
         assert text.count(TAGGED) == 1, text
-        lay.feature("notebook").write_text(text + (STALE if group(step) == "r217" else ""))
+        lay.feature("notebook").write_text(text + (STALE if group(step) == "r246" else ""))
     step.context["result"] = step.run("spec", "check")
 
 

@@ -175,7 +175,7 @@ SAID = {2: "shall lodge a design-decision on a shelf with a keeper (by",
 def shared(step):
     """True in consistency's g47, whose frames share their preposition (b756): the world `framed` builds, by group."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and Path(found.feature.filename).stem == "consistency" and "g47" in found.tags
+    return found is not None and Path(found.feature.filename).stem == "consistency" and "r47" in found.tags
 
 
 def framed(step):

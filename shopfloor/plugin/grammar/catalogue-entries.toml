@@ -114,27 +114,27 @@ since = "b123"
 changed = []
 
 [rules.v15m]
-purpose = "A group's given block holds only concrete example data; conditions belong in the requirement, where they are checked."
+purpose = "A requirement's given block holds only concrete example data; conditions belong in the requirement, where they are checked."
 since = "b123"
 changed = []
 
 [rules.v_s1]
-purpose = "Every scenario is generated from a group or from a requirement an aggregate's structure gives, so no test exists that the specification does not ask for."
+purpose = "Every scenario is generated from a requirement of a capability or from one an aggregate's structure gives, so no test exists that the specification does not ask for."
 since = "b123"
 changed = ["i1607"]
 
 [rules.v_s2]
-purpose = "A scenario tests one group, so a failing scenario points at one requirement."
+purpose = "A scenario tests one requirement, so a failing scenario points at it alone."
 since = "b123"
 changed = []
 
 [rules.v_s3]
-purpose = "Every group that a scenario can test has one, so no behaviour in the spec goes untested."
+purpose = "Every requirement that a scenario can test has one, so no behaviour in the spec goes untested."
 since = "b123"
 changed = []
 
 [rules.v_s4]
-purpose = "Every requirement of a codified capability belongs to exactly one group, so each is tested exactly once."
+purpose = "Every requirement of a codified capability stands under exactly one heading, so each is tested exactly once."
 since = "b123"
 changed = []
 
@@ -392,13 +392,13 @@ changed = []
 purpose = "Every capability serves some job, so the system holds no behaviour without a reason."
 since = "b123"
 changed = ["b643"]
-remedy = "expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)"
+remedy = "expected in a new bounded context until a requirement of the capability serves a job of the product (`shop work line <item> --serves <cap>#r<n> <job>`)"
 
 [rules.w_unserved_job]
 purpose = "Every job someone needs done is served by some capability, so no need is left unmet."
 since = "b123"
 changed = ["b643"]
-remedy = "expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)"
+remedy = "expected in a new bounded context until a requirement serves the job (`shop work line <item> --serves <cap>#r<n> <job>`)"
 
 [rules.w_seam_unused]
 purpose = "Declared seams are actually used, so the context map reflects real dependencies, not stale ones."
@@ -426,7 +426,7 @@ since = "b129"
 changed = []
 
 [rules.w_example]
-purpose = "Requirements state general rules; concrete example values belong in a group's given block."
+purpose = "Requirements state general rules; concrete example values belong in a requirement's given block."
 since = "b149"
 changed = []
 
@@ -949,7 +949,7 @@ since = "i1229"
 changed = []
 
 [rules.v_graph_undeclared]
-purpose = "Every requirement group's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it."
+purpose = "Every requirement's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it."
 since = "i1260"
 changed = []
 

@@ -30,7 +30,7 @@ from plumbing.shop_refused import Refused
 P = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in [*range(142, 148), *range(154, 159), 164, 165]}
+GROUPS = {"r%d" % n for n in [*range(142, 148), *range(154, 159), 164, 165]}
 JOB, USE_CASE, CONTEXT = "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
 SLICES = ("slice", "earlier slice", "later slice")

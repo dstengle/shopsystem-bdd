@@ -21,7 +21,7 @@ from vocab import handler
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g%d" % n for n in range(73, 81)} | {"r83"}
+GROUPS = {"r%d" % n for n in range(73, 81)} | {"r83"}
 KEPT = Path(".shop") / "contracts"
 SAYS = {"requirement": ["notebook#r1", "notebook#r2"], "term": ["note", "tag", "parameter"]}
 NONCONFORMING = "When the person adds a note, the notes service shall banana the note.\n"

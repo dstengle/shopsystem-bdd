@@ -1,6 +1,6 @@
 """feature-file-tools' capabilities of every, only, counts and two (b273): the lines of the collections review
 (.shop/records/2026-11-15-collections-review.md, its c1, c6, c7, c10, c11, c12, c15, c19, c20) said in the construct
-catalogue's context (`grammar/corpus/constructs/`), one group each, and what the scenario `features generate` writes of
+catalogue's context (`grammar/corpus/constructs/`), one requirement each, and what the scenario `features generate` writes of
 each must hold.
 
 `kind` picks the lines a scenario's Givens describe (`LINES`' key); `check` reads the feature back for its Then: a
@@ -106,7 +106,7 @@ LINES = {
 }
 
 
-# the constructs each group's world reads (b880): a Given that says another fails its scenario (`unread`)
+# the constructs each world reads (b880): a Given that says another fails its scenario (`unread`)
 READS = {"denied": ("and-condition", "no-noun", "every"), "excluded": ("no-noun", "every"),
          "negated": ("every", "not-condition"), "compared": ("every", "value-compare"),
          "capped": ("count", "holds-relation"), "ordered": ("order-by",),
@@ -114,12 +114,12 @@ READS = {"denied": ("and-condition", "no-noun", "every"), "excluded": ("no-noun"
          "owned-while": ("of-relation", "while"), "satisfy": ("every",), "noholds": ("no-noun", "holds-relation"),
          "boundary": (), "two": ("two",), "upper": (), "only": ("only",), "every": ("every",),
          "invariant": ("always-never", "every")}
-# the rows of the context a group's line needs beside the catalogue context's (i1702)
+# the rows of the context a world's line needs beside the catalogue context's (i1702)
 ROWS = {"invariant": "| file | of | session |  |\n"}
 
 
 def unread(w, name):
-    """The constructs a Given says the requirement or its precondition uses that the group `name` does not read."""
+    """The constructs a Given says the requirement or its precondition uses that the world `name` does not read."""
     used = {o.strip("`") for v, _, o, pos in w["facts"] if v == "use" and pos and str(o).startswith("`")}
     return sorted(used - set(READS[name]))
 
@@ -161,15 +161,14 @@ def kind(w, K):
     return None
 
 
-def groups(name):
-    """The groups of a capability of the lines `name` picks."""
-    return "\n".join("### [g%d] %s %d\n- [r%d] %s\n" % (k, name, k, k, line[0])
-                     for k, line in enumerate(LINES[name], 1))
+def requirements(name):
+    """The requirements of a capability of the lines `name` picks."""
+    return "\n".join("### [r%d] %s %d\n%s\n" % (k, name, k, line[0]) for k, line in enumerate(LINES[name], 1))
 
 
 def scenarios(text):
-    """[(group number, the scenario's text)] of a feature."""
-    parts = re.split(r"^  @g(\d+) ", text, flags=re.MULTILINE)[1:]
+    """[(requirement number, the scenario's text)] of a feature."""
+    parts = re.split(r"^  @r(\d+)$", text, flags=re.MULTILINE)[1:]
     return [(int(parts[k]), parts[k + 1]) for k in range(0, len(parts), 2)]
 
 
@@ -184,7 +183,7 @@ def introduced(text):
 
 
 def check(name, text, what):
-    """AssertionError naming the group and the pattern when a scenario of the feature lacks what `what` asks:
+    """AssertionError naming the requirement and the pattern when a scenario of the feature lacks what `what` asks:
     "counter-example", "satisfy", "boundary", "introduce" or "assert" (no step asserting what only allows)."""
     found = dict(scenarios(text))
     assert len(found) == len(LINES[name]), text

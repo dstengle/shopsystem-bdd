@@ -25,7 +25,7 @@ from plumbing.shop_refused import Refused
 P = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
-GROUPS = {"g%d" % n for n in [*range(125, 134), *range(136, 142), *range(159, 164)]}
+GROUPS = {"r%d" % n for n in [*range(125, 134), *range(136, 142), *range(159, 164)]}
 DECISION = "0301"
 SLICE, JOB, USE_CASE, CONTEXT = "s1", "keep-notes", "backlog.idea", "bounded-context/example.org/notes"
 ITEM = "i1"

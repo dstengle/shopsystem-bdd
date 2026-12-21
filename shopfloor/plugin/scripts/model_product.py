@@ -15,7 +15,7 @@ group serves; `job_reaches(J, Q)` of each requirement of J's trace of its own (a
 reaches left out, b637), and `job_reaches_context(J, B)` of this bounded
 context when the trace holds a requirement and of each provider of an adapter spec in it (decision 0143).
 A product file not of the product form `unformed_product(F, Why)` of its path and product_store's reason, which
-w_unformed_product reads, so that the check names it and completes (r124, b695); nothing else read of it. The trace is derived only when a job has a serving group."""
+w_unformed_product reads, so that the check names it and completes (r124, b695); nothing else read of it. The trace is derived only when a job has a serving requirement."""
 import re
 
 import product_store
@@ -82,7 +82,7 @@ class ProductReading:
             self.node(self.qualify(job, "job"), "job")
         self.read_actors(product.get("contexts", {}).get(here) or next(
             (e for c, e in product.get("contexts", {}).items() if bare(c) == here), {}))
-        served = {name(j) for g in self.groups.values() for j in g.serves}
+        served = {name(j) for jobs in self.served.values() for j in jobs}
         for job in sorted(served):
             self.fact("served_here", job)
         if served:

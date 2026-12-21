@@ -1,4 +1,4 @@
-"""Handlers of checking's rules held of a requirement no requirement group has (r234-r238, i1761), each a
+"""Handlers of checking's rules held of a requirement no requirement group has (r248-r252, i1761), each a
 `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is
 checking_handlers_ungrouped's, written at the When: the domain-model fixture whose notebook (the capability c1) has every
 requirement under its own heading and whose feature (f1) is generated from it, in which nothing violates a rule, then one
@@ -22,12 +22,12 @@ def _ungrouped():
     folder the handlers were loaded from (a task's worktree or the base checkout)."""
     return next(m for m in list(sys.modules.values())
                 if (getattr(m, "__file__", None) or "").endswith("checking_handlers_ungrouped.py"))
-RULES = {"r234": "v_s1", "r235": "v_s2", "r236": "v_s3", "r237": "v_s4", "r238": "v_graph_undeclared"}
+RULES = {"r248": "v_s1", "r249": "v_s2", "r250": "v_s3", "r251": "v_s4", "r252": "v_graph_undeclared"}
 ADDED = "A note is kept by hand"
-NAMES = {"r234": {"s1": "notebook.feature:%s" % ADDED},
-         "r235": {"s1": "notebook.feature:A note that carries a tag is archived when it is filed"},
-         "r236": {"r1": "notebook#r6"},
-         "r238": {"r1": "notebook#r1", "o1": "notes.add"}}
+NAMES = {"r248": {"s1": "notebook.feature:%s" % ADDED},
+         "r249": {"s1": "notebook.feature:A note that carries a tag is archived when it is filed"},
+         "r250": {"r1": "notebook#r6"},
+         "r252": {"r1": "notebook#r1", "o1": "notes.add"}}
 UNTAGGED = "\n  Scenario: %s\n    Given a note n1\n" % ADDED
 
 
@@ -38,11 +38,11 @@ def swapped(path, pattern, text):
     path.write_text(found)
 
 
-CHANGES = {"r234": lambda cap, feature: feature.write_text(feature.read_text().rstrip("\n") + "\n" + UNTAGGED),
-           "r235": lambda cap, feature: swapped(feature, r"^  @r2$", "  @r2 @r3"),
-           "r236": lambda cap, feature: swapped(feature, r"^  @r6\n.*?(?=^  @|\Z)", ""),
-           "r237": lambda cap, feature: None,
-           "r238": lambda cap, feature: swapped(cap, r"^serves: keep-notes$", "serves: keep-notes\ngraph: notes.add")}
+CHANGES = {"r248": lambda cap, feature: feature.write_text(feature.read_text().rstrip("\n") + "\n" + UNTAGGED),
+           "r249": lambda cap, feature: swapped(feature, r"^  @r2$", "  @r2 @r3"),
+           "r250": lambda cap, feature: swapped(feature, r"^  @r6\n.*?(?=^  @|\Z)", ""),
+           "r251": lambda cap, feature: None,
+           "r252": lambda cap, feature: swapped(cap, r"^serves: keep-notes$", "serves: keep-notes\ngraph: notes.add")}
 
 
 def group(step):
@@ -113,7 +113,7 @@ def then_names(step):
 def then_returns_none(step):
     """`does not return the requirement r2`, one that violates `v_s4`: no requirement has a row under it, and the check
     of the whole specification ended with nothing found."""
-    if not ran(step) or group(step) != "r237":
+    if not ran(step) or group(step) != "r251":
         return False
     assert rows(step) == [], step.context["result"].stdout
     counted(step, 0)

@@ -207,7 +207,7 @@ warning w_unreached_sub  a subdomain of a job held here whose trace reaches no b
     find-notes, note-keeping
     keep-notes, note-keeping
 warning w_unserved_job  a job nothing serves  (3)
-  remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
+  remedy: expected in a new bounded context until a requirement serves the job (`shop work line <item> --serves <cap>#r<n> <job>`)
     job/example.org/notes/notes-cli/clear-notes
     job/example.org/notes/notes-cli/find-notes
     job/example.org/notes/notes-cli/keep-notes

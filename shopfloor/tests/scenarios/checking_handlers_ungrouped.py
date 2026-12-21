@@ -1,4 +1,4 @@
-"""Handlers of checking's capability with a requirement no requirement group has (r232, i1759), each a
+"""Handlers of checking's capability with a requirement no requirement group has (r247, i1759), each a
 `work_queue_world.local` that takes only a step of its scenario (`mine`). The world is the domain-model
 fixture (tests/scripts/fixtures/domain-model/) written at the When: the capability c1 its notebook, its first
 requirement given a `serves:` line, and its feature generated again. The When runs `spec check`; the Thens read its exit and its output."""
@@ -11,7 +11,7 @@ from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
-GROUPS = {"r232"}
+GROUPS = {"r247"}
 NAME = "notebook"
 
 

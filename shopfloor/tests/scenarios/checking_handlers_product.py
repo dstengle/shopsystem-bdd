@@ -1,13 +1,13 @@
-"""Handlers of checking's product check (r114-r123, b643; r181, b682; decisions 0140-0144), each a `work_queue_world.local` that
+"""Handlers of checking's product check (r114-r241, b643; r181, b682; decisions 0140-0144), each a `work_queue_world.local` that
 takes only a step of a scenario of one of its groups (`mine`). The Givens are taken as said; the world each group's
 scenario needs is written at the When over the domain-model fixture (tests/scripts/fixtures/domain-model/, the
 bounded context `example.org/fixture/domain-model`): the product file `.shop/product/product.toml` (product_store's
 `render`) holding the job `keep-notes` (j1), its need `file-notes` (n1), the product actor `the note keeper` (p1)
 played here by the person (by no actor here of r161), the subdomain `note-taking` (s1) and another bounded context `example.org/fixture/other`
 (b1), as each group's line says (of r180, which addresses no subdomain while this one addresses s1); notebook's g1 serving the job when a group serves it here. Of the capabilities'
-groups (r120-r122): notebook's g2 serving the job, whose r2 asks the notes service to archive a note, so the job
+groups (r120-r243): notebook's g2 serving the job, whose r2 asks the notes service to archive a note, so the job
 reaches `shelf` (product_handlers_trace's, on a request to archive a note: c2, r120); checking_handlers_port's driven
-port `stock-port` (c2, r121); a guarantees capability `rules` (c2, r122); and, so that `w_unserved_cap` is seen live,
+port `stock-port` (c2, r121); a guarantees capability `rules` (c2, r243); and, so that `w_unserved_cap` is seen live,
 `drawer`, which no job's trace reaches. The When runs `spec check`; the Thens read its exit and the rows under the
 rule the group's line is about (`RULES`). A product not of the product form (r124) has `jobs = ["keep-notes"]`, and
 "this product" is named by the product file's path. The third-party provider (t1, r181) is the bounded context
@@ -26,9 +26,9 @@ FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 REL = ".shop/product/product.toml"
 CONTEXT, OTHER = "example.org/fixture/domain-model", "example.org/fixture/other"
 JOB, NEED, ACTOR, SUBDOMAIN = "keep-notes", "file-notes", "the note keeper", "note-taking"
-RULES = {"r114": "w_unheld_job", "r115": "w_unserved_job", "r116": "w_untriggered_actor", "r117": "v_need_cycle",
-         "r118": "w_unaddressed_sub", "r119": "w_unreached_sub", "r123": "v_job_elsewhere",
-         "r120": "w_unserved_cap", "r121": "w_unserved_cap", "r122": "w_unserved_cap", "r124": "w_unformed_product",
+RULES = {"r114": "w_unheld_job", "r242": "w_unserved_job", "r116": "w_untriggered_actor", "r117": "v_need_cycle",
+         "r118": "w_unaddressed_sub", "r119": "w_unreached_sub", "r241": "v_job_elsewhere",
+         "r120": "w_unserved_cap", "r121": "w_unserved_cap", "r243": "w_unserved_cap", "r124": "w_unformed_product",
          "r161": "w_unplayed_actor", "r180": "w_unaddressing_ctx", "r181": "w_core_provider"}
 SAYS = {"job": JOB, "need": NEED, "product actor": ACTOR, "subdomain": SUBDOMAIN, "bounded context": OTHER,
         "third-party provider": OTHER, "core subdomain": SUBDOMAIN}
@@ -104,7 +104,7 @@ def product(group):
                                       "tagging": {"type": "supporting", "serves": []}},
                 "contexts": {OTHER: {"addresses": [SUBDOMAIN, "tagging"]},
                              CONTEXT: {"addresses": [SUBDOMAIN], "shop": "example.org/fixture/shop"}}}
-    if group == "r123":
+    if group == "r241":
         return {**out, "contexts": {OTHER: {"addresses": [], "jobs": [JOB]}}}
     here = {"addresses": [], "jobs": [JOB]}
     if group == "r116":
@@ -114,7 +114,7 @@ def product(group):
         jobs[JOB]["actors"] = [ACTOR]
     if group == "r119":
         out["subdomains"] = {SUBDOMAIN: {"type": "core", "serves": [JOB]}}
-    return {**out, "contexts": {CONTEXT: here}} if group in ("r115", "r116", "r119", "r161") else None
+    return {**out, "contexts": {CONTEXT: here}} if group in ("r242", "r116", "r119", "r161") else None
 
 
 def capability(spec, name, line, group="service"):
@@ -125,7 +125,7 @@ def capability(spec, name, line, group="service"):
 
 
 def build(step, group):
-    """The world the group's line needs, written into the repository; the capability c2 stands for (r120-r122)."""
+    """The world the group's line needs, written into the repository; the capability c2 stands for (r120-r243)."""
     repo, T = step.repo, _module("product_handlers_trace.py")
     for part in ("spec", "features"):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
@@ -134,7 +134,7 @@ def build(step, group):
                                                        repr(str(plugin_home.SCRIPTS))))
     spec = repo / "spec"
     notebook = spec / "capabilities" / "notebook.md"
-    if group in ("r119", "r121", "r122", "r123"):
+    if group in ("r119", "r121", "r243", "r241"):
         T.serve(notebook, 1, JOB)
     said = None
     if group == "r120":
@@ -153,7 +153,7 @@ def build(step, group):
         index.write_text(index.read_text().replace("| notes | core | notebook |\n",
                                                    "| notes | core | notebook |\n| stock | port | stock-port |\n"))
         said = "stock-port"
-    elif group == "r122":
+    elif group == "r243":
         capability(spec, "rules", LISTS, "guarantees")
         said = "rules"
     if said:

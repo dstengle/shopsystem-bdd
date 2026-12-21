@@ -3,7 +3,7 @@ short title of each item it mentions beside the item's id at its first mention o
 is retired"`, a title over 60 characters cut to its first 59 and an ellipsis; a later mention left bare) and the
 number of items of each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`),
 not their titles; each context request's quoted short title beside its id (`q14 "Requests go through one shared
-tool"`, items r116, b17); the quoted group title of each requirement `<capability>#r<n>` beside it (items r113, b17);
+tool"`, items r116, b17); the quoted requirement title of each requirement `<capability>#r<n>` beside it (items r181, b17);
 an id no item or batch has, an id already followed by a title (a double quote or an opening parenthesis after it) or
 inside a batch's label already given (`(2 items: b870, b880)`) and an id inside a longer word (a branch
 `batch-245-b870`, a path `.shop/backlog/b870.md`) left as written, and so each id inside a code span (between
@@ -95,9 +95,9 @@ def code_parts(message):
 
 
 def _requirements(root, message, known):
-    """`known` with the quoted group title of each requirement `<capability>#r<n>` the message mentions."""
+    """`known` with the quoted requirement title of each requirement `<capability>#r<n>` the message mentions."""
     for capability, line in REQUIREMENT.findall(message):
-        title = conversation_requests.group_title(root, capability, line)
+        title = conversation_requests.requirement_title(root, capability, line)
         if title:
             known["%s#%s" % (capability, line)] = '"%s"' % title
     return known

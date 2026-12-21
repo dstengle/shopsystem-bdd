@@ -8,7 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2, g59, r59, r1, r3, r9, r10, r11, r12, r13, r17, r18, r19, r22, r23, r24, r25, r28, r29, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45, r46, r48, r47, r49, r50, r51, r58, r61, r60]
-unbuilt: [r62, r63, r64, r65, r66, r67, r68, r69, r70, r71, r72, r73, r74, r75, r76, r77, r78, r79, r80, r81, r82, r83, r84, r85, r86, r87, r88, r89, r90, r91, r92, r93, r94, r95]
+unbuilt: []
 ---
 
 # Scenarios

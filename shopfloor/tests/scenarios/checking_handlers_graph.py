@@ -1,13 +1,12 @@
-"""Handlers of checking's scenarios of graph declarations and the groups that join them (r197, r199, r200; i1260),
-each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`mine`). The world is
+"""Handlers of checking's scenarios of graph declarations and the twice declared and the undeclared operation (r199, r200; i1260),
+each a `work_queue_world.local` that takes only a step of a scenario of one of them (`mine`). The world is
 the domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service), written at the When with
-the group's graph lines (`WORLDS`): in g197 the notebook's group g1 (the requirement group r1) joins `notes.add`
-(the operation o1) by its `graph:` line, and no element declares that operation's graph; in g199 the notes module
-declares the graph of `notes.add` twice (the graph declarations g1 and g2); in g200 it declares the graph of
+the scenario's graph lines (`WORLDS`): in r199 the notes module
+declares the graph of `notes.add` twice (the graph declarations g1 and g2); in r200 it declares the graph of
 `notes.shelve` (g1), an operation the notes service does not declare (o1).
 
 The Givens say only what the world is; the When runs `spec check`; the Thens read its exit and the rows it printed
-under the group's rule (`RULES`): each thing named, bound by `NAMES`, is in one of its rows."""
+under the scenario's rule (`RULES`): each thing named, bound by `NAMES`, is in one of its rows."""
 import shutil
 import sys
 from pathlib import Path
@@ -19,11 +18,10 @@ FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtu
 CAPABILITY, HEADING, FENCE = "notebook", "### [r1] A note added is filed\n", "```model\n"
 DECLARED, UNDECLARED = "notes.add", "notes.shelve"
 DECLARATION = "g%d" % 1     # the step's graph declaration g1, a name the groups upgrade leaves (i1776)
-RULES = {"r197": "v_graph_undeclared", "r199": "v_graph_twice", "r200": "v_graph_no_operation"}
-NAMES = {"r197": {"r1": "%s#r1" % CAPABILITY, "o1": DECLARED},
-         "r199": {"o1": DECLARED},
+RULES = {"r199": "v_graph_twice", "r200": "v_graph_no_operation"}
+NAMES = {"r199": {"o1": DECLARED},
          "r200": {DECLARATION: "graph %s" % UNDECLARED, "o1": UNDECLARED}}
-WORLDS = {"r197": ((), (DECLARED,)), "r199": ((DECLARED, DECLARED), ()), "r200": ((UNDECLARED,), ())}
+WORLDS = {"r199": (DECLARED, DECLARED), "r200": (UNDECLARED,)}
 
 
 def group(step):
@@ -40,9 +38,9 @@ def given(step):
     step.context["graph"] = group(step)
 
 
-def build(step, declared, joined):
+def build(step, declared, joined=()):
     """The fixture's spec; each of `declared` a `graph <op>` element of the notes module, each of `joined` on the
-    notebook's group g1's `graph:` line."""
+    `graph:` line of the notebook's r1 (checking_handlers_nodes')."""
     import spec_modules
     lay = layout.located(step.repo)
     shutil.copytree(FIXTURE.spec, lay.spec, dirs_exist_ok=True)
@@ -58,7 +56,7 @@ def build(step, declared, joined):
 def runs(step):
     if group(step) is None or step.term != "`spec check`":
         return False
-    build(step, *WORLDS[group(step)])
+    build(step, WORLDS[group(step)])
     step.context["result"] = step.run("spec", "check")
 
 
@@ -86,7 +84,7 @@ def then_fails(step):
 
 
 def then_names(step):
-    """`the specification service names the requirement group r1` (and the operation o1, the graph declaration g1):
+    """`the specification service names the operation o1` (or the graph declaration g1):
     the row under the rule holds what the name is bound to."""
     if not ran(step) or step.term not in ("name", "names"):
         return False
