@@ -3,7 +3,8 @@ batch's last review, one of whose later parents is on the batch's base, as a dri
 conflicts with the base after a clean review.
 
 `work batch review` takes a batch `awaiting-merge` whose branch holds one (`resubmit`): the features its generator now
-writes otherwise are written again (batch_features, batches r532), the tests run in the batch's worktree, the branch is pushed, and the batch is `in-review` again with the pull request it has, committed on the base;
+writes otherwise are written again (batch_features, batches r532), the tests run in the batch's worktree, the branch
+is pushed, and the batch is `in-review` again with the pull request it has, committed on the base;
 one whose branch holds none is refused, naming the batch. `work batch brief` then reads the re-review's range, from
 the last review's head, as only the base merges (`section`)."""
 import shutil
@@ -64,7 +65,7 @@ def resubmit(root, batch, command, tests_pass):
         items = [t.item for t in batch.tasks if backlog_items.find(root, t.item).status == "in-batch"]
         with batch_features.keeping(tree, batch.name, items, batch.name, command):     # the merged generator's (r532)
             with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
-                tests_pass(root, tree, "%s: %s" % (command, batch.name))
+                tests_pass(root, tree, "%s: %s" % (command, batch.name), of=(batch.name, "submit"))
             push(root, remote(root, batch.base), batch.branch, command)
     except BaseException:
         if made:

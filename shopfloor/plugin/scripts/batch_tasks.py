@@ -8,13 +8,11 @@ those of an item it depends on, before it sets the task `done`. `park` sets an i
 and its task back to `pending`, its branch kept and its worktree removed, nothing taken out of any other workspace;
 a worktree with uncommitted changes is refused unless `--discard` (plan 4 review, S2). A path is used as a worktree
 only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each change is one commit of the batch file
-(and the item) on the base branch, made under the lock. The checks shared with
-`work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
-change `.shop/`; `done`, once its worktree is as it wants, runs every check of the change (batch_finish's `held`) and
-refuses once, naming what each that failed names, with its reason (r440, r444): batch_finish's, batch_kept's (a feature
-touched, a requirement joined), batch_changelog's (r437), the tests the change reaches (r367), naming each
-scenario that broke and its failure, backlog_chore's, the specification's rules (batch_violations, r526), the lint
-(batch_lint, r438) and the audit (batch_audit, r443)."""
+(and the item) on the base branch, made under the lock. The checks shared with `work batch review` are here: the lines
+commit and the tests, and from batch_commits uncited commits and commits that change `.shop/`; `done`, once its worktree
+is as it wants, runs every check of the change (batch_finish's `held`) and refuses once, naming what each that failed
+names, with its reason (r440, r444): batch_finish's, batch_kept's, batch_changelog's (r437), the tests the change
+reaches (r367), backlog_chore's, batch_violations' (r526), batch_lint's (r438) and batch_audit's (r443)."""
 import shlex
 from pathlib import Path
 
@@ -27,6 +25,7 @@ import batch_audit
 import batch_changelog
 import batch_command
 import batch_corrections
+import batch_failures
 import batch_features
 import batch_finish
 import batch_fix
@@ -72,12 +71,11 @@ def lines_commit(root, batch, task, last=False):
 
 
 def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None, args=()):
-    """`[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`) run in `tree`, the
-    plugin's scripts on PYTHONPATH (D12), its leading words read by batch_command's rule over `tree`, the `workspace`
-    the tests stand for and `root` (batches r77, r209, r427, r435, reviews r6, b449, b940); with `strict` false, an
-    unbuilt scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`, batches r19); the test files `unreached`
-    left out of collection by the pytest plugin (batch_reach, b456); `extra` more of the run's environment
-    (batch_laid's, b488); `args` given after its words (batch_rerun's ids, b474)."""
+    """`[batch] tests` of `.shop/delivery.toml` (default `TESTS`) run in `tree`, the plugin's scripts on PYTHONPATH
+    (D12), its leading words read by batch_command's rule over `tree`, the `workspace` the tests stand for and `root`
+    (batches r77, r209, r427, r435, reviews r6, b449, b940); with `strict` false, an unbuilt scenario that passes in
+    `tree` is no failure (`spec_unbuilt.NONSTRICT`, batches r19); the test files `unreached` not collected (batch_reach,
+    b456); `extra` more of the run's environment (batch_laid's, b488); `args` after its words (batch_rerun's, b474)."""
     words = shlex.split(delivery(root).get("batch", {}).get("tests", TESTS))
     ran, env = batch_command.read(words, tree, workspace, root)
     ran += list(args) if ran else []
@@ -93,15 +91,18 @@ def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None,
 
 
 def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None, extra=None,
-               alone=False):
+               alone=False, of=None):
     """The ids of the failed tests that succeeded alone (`alone`, b1188), else refused when the tests do not hold
     (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
     (batch_rerun, b474), and only a whole run's failures are run alone (review-1 f1); `extra` more of the run's
-    environment (batch_serial's). A task's run (a `key`, not `alone`) that names failed tests is refused with the
-    `breaking scenario` reason, naming each and its failure (r367); a review's, those that broke alone too (r30)."""
-    def run(args):
-        return run_tests(root, tree, strict, workspace, unreached, extra=extra, args=args)
+    environment. A task's run (a `key`, not `alone`) that names failed tests is refused with the `breaking scenario`
+    reason, naming each and its failure (r367); a review's, those that broke alone too (r30). Of a run `of` (batch,
+    operation), each failed test is kept, and where it passes later (batch_failures, r534)."""
+    def run(args, env=None):
+        return run_tests(root, tree, strict, workspace, unreached, extra={**(extra or {}), **(env or {})}, args=args)
+    run = batch_failures.watched(root, tree, run) if of else run
     command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
+    batch_failures.keep(root, tree, of, done)
     passed, again = batch_rerun.tried_alone(root, key, run, done) if alone and key and whole else ([], None)
     if not passed and not outcome_read.holds(done):
         out = done.stdout + done.stderr
@@ -233,7 +234,7 @@ def reached_pass(root, batch, task, tree, since, head, ids, said):
     with batch_timings.timed(root, batch.name, "done", task.task) as run:
         run["parallelism"] = batch_serial.done(root, tree, skipped, lambda args: run_tests(
             root, tree, False, tree, skipped, args=args), TESTS)        # no worker for a few tests (b1195)
-        tests_pass(root, tree, said, strict=False, workspace=tree, unreached=skipped,
+        tests_pass(root, tree, said, strict=False, workspace=tree, unreached=skipped, of=(batch.name, "finish"),
                    key="%s-%s" % (batch.name, task.task), extra=batch_serial.env(run["parallelism"]))   # r19
 
 
@@ -277,8 +278,7 @@ def refuse_loose(root, batch, tasks, command):
 
 def park(root, name, item_name, question, discard=False):
     """`in-batch` -> `needs-input` (D15): the question under `## Question`, a note naming the branch; its task back to
-    `pending`, its worktree removed and its branch kept. Refused while the worktree has uncommitted changes, unless
-    `discard`."""
+    `pending`, its worktree removed, its branch kept. Refused over uncommitted changes, unless `discard`."""
     question = backlog_moves.text_line(question, "question")
     with locked(root):
         batch = building(root, name, "work batch park")

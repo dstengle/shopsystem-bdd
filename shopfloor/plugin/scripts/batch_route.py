@@ -26,6 +26,7 @@ import batch_findings
 import batch_plan
 import batch_route_build
 import batch_route_conclude  # noqa: F401  registers the refused concludes' and mends' decisions (r381, r382, r451-r454)
+import batch_route_failures  # noqa: F401  registers the kept test failures' decisions (r534, r535, reviews r40-r42)
 import batch_route_resume  # noqa: F401  registers the resumed batch's running tasks' decisions (r370, r396-r398)
 import batch_route_review  # noqa: F401  registers the submit, brief, review, conclude and correct lines' decisions
 import domain_model
