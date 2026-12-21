@@ -531,6 +531,8 @@ stateDiagram-v2
 | path module | One of the two Python files every other Python file gets its file paths from: `scripts/plumbing/layout.py`, the bounded context's layout, and `scripts/plumbing/plugin_home.py`, the plugin's home. |
 | peer |  |
 | perfect | "has" before the participle of an action verb, saying that an agent has done the action, as in "the batch has published a pull request". |
+| piece | One thing written into an item in one request: a requirement, a retirement, a model line, a relation row, a term, a given block, a universal condition, an upstream entry, a capability, an operation table or any other, a change or a removal of one of them among them. |
+| piece parameter | One thing the request that writes a piece into an item gives beside the piece and the item, as the title of a requirement or the capability that a term goes into. |
 | pip installation | How one analysis tool is installed with pip, as `tools install` runs it: `<interpreter> -m pip install <package>`. |
 | place | The file and line a review finding says it is at, held by a proposed change when the line is in a hunk of the change to that file, the context lines of the hunk among them. |
 | plain title | A few words of what an item is, no longer than the plain title limit, that the person or a session gives the item for the pages to show in place of its title. |

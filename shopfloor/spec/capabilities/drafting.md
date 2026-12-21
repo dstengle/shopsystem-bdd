@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118, r157, r65, r148, r71, r92, r93, r96, r97, r138, r140, r141, r155, r156, r158, r164]
-unbuilt: []
+unbuilt: [r176]
 ---
 
 # Drafting
@@ -459,4 +459,7 @@ While an item holds a requirement, when the person drafts the item with a given 
 
 ### [r175] A line that retires a requirement is kept as a requirement with its own title
 While a capability has a requirement, when the person drafts an item with the requirement id of the requirement and a requirement, the drafting service shall keep the item that holds a requirement that retires the requirement id and keep the item that holds a requirement that has a requirement title.
+
+### [r176] A piece written into an item with a parameter the piece does not use is refused naming the parameter
+If the person writes a piece into an item with a piece parameter that the piece does not use, then the drafting service shall refuse the request and name the piece parameter.
 

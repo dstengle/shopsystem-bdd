@@ -2376,3 +2376,19 @@ shall [x3: agent the person (constant), x7: service the drafting service (consta
     in(x9, x4)
     keep(e3, subject: x7, object: x4)
 ```
+
+## r176
+From: b510 r176.
+
+```reading
+If the person writes a piece into an item with a piece parameter that the piece does not use, then the drafting service shall refuse the request and name the piece parameter.
+shall [x1: agent the person (constant), x5: service the drafting service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: piece, x3: item, x4: piece parameter]
+    not
+      use#3(subject: x2, object: x4)
+    request(e1, drafting.write piece, subject: x1, object: x2, into: x3)
+    param(e1, piece parameter, x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x4)
+```

@@ -3224,3 +3224,12 @@ requirements = [
 [operations."reviews.read findings".parameters]
 batch = { positional = 1, example = "batch-12" }
 "review finding" = { option = "--finding", example = "f2" }
+
+[operations."drafting.write piece"]
+command = "work line"
+cli-only = { options = ["--term", "--group"] }
+requirements = [
+  "drafting#r176: If the person writes a piece into an item with a piece parameter that the piece does not use, then the drafting service shall refuse the request and name the piece parameter.",
+]
+[operations."drafting.write piece".parameters]
+item = { positional = 1 }
