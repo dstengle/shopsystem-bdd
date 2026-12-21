@@ -1,0 +1,16 @@
+[operations."surfaces.check"]
+command = "surfaces check"
+requirements = [
+  "surfaces#r1: When the person checks a surface, the surfaces service shall complete the request.",
+  "surfaces#r2: While a surface exists and the domain model of the surface is `readable` and a surface state of the surface shows an object that the domain model does not hold, if the person checks the surface, then the surfaces service shall fail the check and name the object.",
+  "surfaces#r3: While a surface exists and the domain model of the surface is `readable` and a surface state of the surface shows an attribute that the domain model does not hold, if the person checks the surface, then the surfaces service shall fail the check and name the attribute.",
+  "surfaces#r4: While a surface exists and the domain model of the surface is `readable` and a surface state of the surface offers an operation that the domain model does not hold, if the person checks the surface, then the surfaces service shall fail the check and name the operation.",
+  "surfaces#r5: While a surface exists and the domain model of the surface is `readable` and the surface has no surface state whose kind is `filled`, if the person checks the surface, then the surfaces service shall fail the check and name a surface state whose kind is `filled`.",
+  "surfaces#r6: While a surface exists and the domain model of the surface is `readable` and the surface has no surface state whose kind is `empty`, if the person checks the surface, then the surfaces service shall fail the check and name a surface state whose kind is `empty`.",
+  "surfaces#r7: While a surface exists and the domain model of the surface is `readable` and a surface state of the surface offers an operation and the operation has a refusal and the surface has no surface state whose kind is `refused` that concerns the operation, if the person checks the surface, then the surfaces service shall fail the check, name the operation and name a surface state whose kind is `refused`.",
+  "surfaces#r8: While a surface exists and the domain model of the surface is `readable` and a surface state of the surface is `not applicable` and the surface state has no reason, if the person checks the surface, then the surfaces service shall fail the check and name the surface state.",
+  "surfaces#r9: If the person checks a surface that does not exist, then the surfaces service shall refuse the request and name the surface.",
+  "surfaces#r10: While a surface exists and the surface has no domain model whose legibility is `readable`, if the person checks the surface, then the surfaces service shall refuse the request and name the bounded context of the surface.",
+]
+[operations."surfaces.check".parameters]
+surface = { option = "--surface", example = "surface-1" }
