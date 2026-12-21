@@ -1760,6 +1760,22 @@ shall [x2: agent the person (constant), x3: agent the driver (constant)]
     request(e2, batches.brief, subject: x3, object: x1)
 ```
 
+## r332
+Retires: r270. From: i1373 r332.
+
+```reading
+If the implementers service refuses the request to correct a review finding that cites an item with an open question, then the driver shall park the item with the open question.
+shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: review finding, x4: item, x5: open question]
+    cite#2(subject: x3, object: x4)
+    request(x2, implementers.correct, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x5)
+  response
+    request(e2, batches.park, subject: x6, object: x4)
+    param(e2, question, x5)
+```
+
 ## r333
 From: i1381 r333.
 
@@ -5116,22 +5132,6 @@ shall [x1: service the settlers service (constant), x6: agent the driver (consta
     param(e2, answer, x5)
 ```
 
-## r537
-From: i1820 r537.
-
-```reading
-When the settlers service completes the request to settle an open question on a review finding and returns an answer, the driver shall correct the review finding with the answer.
-shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
-  when [x2: request, x3: open question, x4: review finding, x5: answer]
-    on(x3, x4)
-    request(x2, settlers.settle, object: x3)
-    complete(e1, subject: x1, object: x2)
-    result(x2, x5)
-  response
-    request(e2, implementers.correct, subject: x6, object: x4)
-    param(e2, answer, x5)
-```
-
 ## r538
 From: i1815 r538.
 
@@ -5140,24 +5140,6 @@ If the settlers service refuses the request to settle an open question on a task
 shall [x1: service the settlers service (constant), x7: agent the driver (constant)]
   if [x2: request, x3: open question, x4: task, x5: item, x6: prior change]
     of(x4, x5)
-    on(x3, x4)
-    request(x2, settlers.settle, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    result(x2, x6)
-  response
-    request(e2, batches.park, subject: x7, object: x5)
-    param(e2, question, x3)
-    name(e3, subject: x7, object: x6)
-```
-
-## r539
-From: i1820 r539.
-
-```reading
-If the settlers service refuses the request to settle an open question on a review finding that cites an item with a prior change, then the driver shall park the item with the open question and name the prior change.
-shall [x1: service the settlers service (constant), x7: agent the driver (constant)]
-  if [x2: request, x3: open question, x4: review finding, x5: item, x6: prior change]
-    cite#2(subject: x4, object: x5)
     on(x3, x4)
     request(x2, settlers.settle, object: x3)
     refuse(e1, subject: x1, object: x2)
@@ -5186,24 +5168,6 @@ shall [x1: service the settlers service (constant), x6: agent the driver (consta
     name(e3, subject: x6, object: x7)
 ```
 
-## r541
-From: i1820 r541.
-
-```reading
-If the settlers service refuses the request to settle an open question on a review finding that cites an item with the `answer for the person to give` reason, then the driver shall park the item with the open question and name the `answer for the person to give` reason.
-shall [x1: service the settlers service (constant), x6: agent the driver (constant), x7: reason `answer for the person to give` (parameter)]
-  if [x2: request, x3: open question, x4: review finding, x5: item]
-    cite#2(subject: x4, object: x5)
-    on(x3, x4)
-    request(x2, settlers.settle, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    reason(x2, "answer for the person to give")
-  response
-    request(e2, batches.park, subject: x6, object: x5)
-    param(e2, question, x3)
-    name(e3, subject: x6, object: x7)
-```
-
 ## r542
 From: i1815 r542.
 
@@ -5212,22 +5176,6 @@ If the settlers service fails the request to settle an open question on a task o
 shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
   if [x2: request, x3: open question, x4: task, x5: item]
     of(x4, x5)
-    on(x3, x4)
-    request(x2, settlers.settle, object: x3)
-    fail(e1, subject: x1, object: x2)
-  response
-    request(e2, batches.park, subject: x6, object: x5)
-    param(e2, question, x3)
-```
-
-## r543
-From: i1820 r543.
-
-```reading
-If the settlers service fails the request to settle an open question on a review finding that cites an item, then the driver shall park the item with the open question.
-shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
-  if [x2: request, x3: open question, x4: review finding, x5: item]
-    cite#2(subject: x4, object: x5)
     on(x3, x4)
     request(x2, settlers.settle, object: x3)
     fail(e1, subject: x1, object: x2)
@@ -5255,32 +5203,6 @@ shall [x1: service the settlers service (constant), x7: service the batches serv
     keep(e3, subject: x7, object: x6)
     of(x6, x4)
     keep(e4, subject: x7, object: x4)
-```
-
-## r545
-From: i1820 r545.
-
-```reading
-While a batch has a task of an item and a review finding on the proposed change of the batch cites the item, when the settlers service completes the request to settle an open question on the review finding and returns an answer, the batches service shall keep the open question on the item, keep the answer on the item and keep the task that has the answer.
-shall [x6: service the settlers service (constant), x10: service the batches service (constant)]
-  while [x1: batch, x2: task, x3: item, x4: review finding, x5: proposed change]
-    of(x2, x3)
-    of(x2, x1)
-    of(x5, x1)
-    on(x4, x5)
-    cite#2(subject: x4, object: x3)
-  when [x7: request, x8: open question, x9: answer]
-    on(x8, x4)
-    request(x7, settlers.settle, object: x8)
-    complete(e1, subject: x6, object: x7)
-    result(x7, x9)
-  response
-    on(x8, x3)
-    keep(e2, subject: x10, object: x8)
-    on(x9, x3)
-    keep(e3, subject: x10, object: x9)
-    of(x9, x2)
-    keep(e4, subject: x10, object: x2)
 ```
 
 ## r546
@@ -5389,73 +5311,4 @@ shall [x4: service the implementers service (constant), x7: agent the driver (co
   response
     request(e2, batches.park, subject: x7, object: x2)
     param(e2, question, x6)
-```
-
-## r552
-Retires: r332. From: i1820 r552.
-
-```reading
-While a batch has a task of an item and the task has no answer and a review finding on the proposed change of the batch cites the item, if the implementers service refuses the request to correct the review finding with an open question, then the driver shall settle the open question.
-shall [x7: service the implementers service (constant), x10: agent the driver (constant)]
-  while [x1: batch, x2: task, x3: item, x5: review finding, x6: proposed change]
-    of(x2, x3)
-    of(x2, x1)
-    not [x4: answer]
-      of(x4, x2)
-    of(x6, x1)
-    on(x5, x6)
-    cite#2(subject: x5, object: x3)
-  if [x8: request, x9: open question]
-    request(x8, implementers.correct, object: x5)
-    refuse(e1, subject: x7, object: x8)
-    result(x8, x9)
-  response
-    request(e2, settlers.settle, subject: x10, object: x9)
-```
-
-## r553
-From: i1820 r553.
-
-```reading
-While a batch has a task of an item and the task has an answer and a review finding on the proposed change of the batch cites the item, if the implementers service refuses the request to correct the review finding with an open question, then the driver shall park the item with the open question.
-shall [x7: service the implementers service (constant), x10: agent the driver (constant)]
-  while [x1: batch, x2: task, x3: item, x4: answer, x5: review finding, x6: proposed change]
-    of(x2, x3)
-    of(x2, x1)
-    of(x4, x2)
-    of(x6, x1)
-    on(x5, x6)
-    cite#2(subject: x5, object: x3)
-  if [x8: request, x9: open question]
-    request(x8, implementers.correct, object: x5)
-    refuse(e1, subject: x7, object: x8)
-    result(x8, x9)
-  response
-    request(e2, batches.park, subject: x10, object: x3)
-    param(e2, question, x9)
-```
-
-## r554
-From: i1820 r554.
-
-```reading
-While an item has a task, when the driver settles an open question on a review finding that cites the item, the settlers service shall change no item that does not have the task and change no specification and no file in the workspace of the task.
-shall [x3: agent the driver (constant), x6: service the settlers service (constant)]
-  while [x1: item, x2: task]
-    of(x2, x1)
-  when [x4: open question, x5: review finding]
-    cite#2(subject: x5, object: x1)
-    on(x4, x5)
-    request(e1, settlers.settle, subject: x3, object: x4)
-  response
-    not [x7: item]
-      not
-        of(x2, x7)
-      change(e2, subject: x6, object: x7)
-    not [x8: specification]
-      change(e3, subject: x6, object: x8)
-    not [x9: file, x10: workspace]
-      of(x10, x2)
-      in(x9, x10)
-      change(e4, subject: x6, object: x9)
 ```
