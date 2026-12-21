@@ -54,6 +54,7 @@ class Writer:
         self.shop, self.page = shop, page
         self.statements = self.requirement = None   # of a capability's page (spec_page_capability): the job statements of
         self.around = around                        # the product, and the requirement being written
+        self.later = ""         # of an item's note being written: the notes after it (spec_page_notes)
 
     def link(self, mention, artifact, shown=None, at=None, **marks):
         """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`; `at`,
@@ -87,7 +88,7 @@ class Writer:
     def said(self, text, alone=False):
         """`text` escaped, each mention of another artifact a link."""
         out, at = [], 0
-        for start, end, found in self.shop.mentions(text, alone):
+        for start, end, found in self.shop.mentions(text, alone, self.later):
             if found.name != self.page.artifact.name:
                 inside = start == end       # a number inside a range, which no word writes (spec_mention_lists)
                 out += [html.escape(text[at:start]), ", " * inside + self.link(
@@ -235,8 +236,8 @@ class Noting:
     def __init__(self):
         self.noted = []
 
-    def mentions(self, text, alone=False):
-        found = candidates(text, alone)
+    def mentions(self, text, alone=False, later=""):
+        found = candidates(text, alone, later)
         self.noted += [found] if found else []
         return []
 
@@ -247,7 +248,7 @@ def noted(artifact):
     writer = Writer(noting, Page(artifact.name, artifact))
     writer.fields(head)
     writer.inline(artifact.title if titled else "")
-    writer.blocks(body, holds)
+    spec_page_notes.blocks(writer, body, holds)
     return noting.noted
 
 

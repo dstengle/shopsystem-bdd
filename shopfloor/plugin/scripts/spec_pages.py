@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 import spec_mention_lists
 import spec_read
+import spec_renumbering
 import spec_unbuilt
 from plumbing import layout, shop_files
 from spec_code_files import FILE, Code
@@ -44,8 +45,6 @@ MENTIONS += [re.compile(r"(?<![\w#-])%s(?:#|\s+)r%s(?![\w#]|-\w)" % (SLUG, N)),
              re.compile(r"(?<![\w#-])(?P<said>%s)\s+capability\b" % SLUG),
              re.compile(r"(?<![\w./#~-])(?:(?:[\w.-]+/)+[\w.-]*\w|[\w.-]+\.py)(?![\w/-]|\.\w)")]     # a path
 IDS = re.compile(r"(?<![\w/#-])%s" % ID)
-PAIR = r"%s#[a-z]%s\s*->\s*(?=%s#)" % (SLUG, N, SLUG)     # of a renumbering: the old number and its arrow
-RENUMBERED = re.compile(r"\brenumbered\b[^:\n]*:\s*((?:%s%s#[a-z]%s(?:,\s*)?)+)" % (PAIR, SLUG, N))
 
 
 @dataclass
@@ -264,17 +263,17 @@ class Shop:
                         job for titled in found.groups for job in titled.serves]
         return self.kept("requirements", path, read) or ({}, [], [])
 
-    def mentions(self, text, alone=False):
+    def mentions(self, text, alone=False, later=""):
         """[(start, end, artifact)] of each artifact mention of `text` that identifies an artifact, in order, the
         longest of those that start at one place; with `alone`, a text that is a capability's name alone is one too.
-        An id of another context identifies nothing here, nor does any name in it."""
-        return identified(candidates(text, alone), self.find)
+        An id of another context identifies nothing here, nor does any name in it. `later` as `candidates` reads it."""
+        return identified(candidates(text, alone, later), self.find)
 
 
-def candidates(text, alone=False):
+def candidates(text, alone=False, later=""):
     """[(start, end, name, whether it is an id)] of each place of `text` that is in the form of an artifact mention,
-    whatever the shop holds, in order, the longest first of those that start at one place; an old number, left of an
-    arrow in a note of a renumbering (`renumbered by ...: a#r1 -> a#r4, ...`), is none (i1577)."""
+    whatever the shop holds, in order, the longest first of those that start at one place; an old number of
+    an item's renumbering is none (spec_renumbering), `later` being the item's notes after `text`."""
     said = text.strip()
     if alone and re.fullmatch(SLUG, said):
         at = text.index(said)
@@ -284,7 +283,7 @@ def candidates(text, alone=False):
         for m in form.finditer(text):
             start, end = m.span("said") if "said" in form.groupindex else m.span()
             spans.append((start, end, text[start:end], False))
-    old = {note.start(1) + pair.start() for note in RENUMBERED.finditer(text) for pair in re.finditer(PAIR, note[1])}
+    old = spec_renumbering.old_numbers(text, later)
     return sorted((s for s in spans if s[0] not in old), key=lambda s: (s[0], -s[1]))
 
 

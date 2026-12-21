@@ -15,7 +15,9 @@ or an accepted transaction it serves;
 each other is left out first and named (batch_go_ahead),
 before the review limit and the bar. Starting an epic is no go-ahead (r241-r243 retired), but epic rank still orders
 the pick: the ready items of each `started` epic come first, the highest-ranked epic's first (an unranked one after
-the ranked), each epic's in rank order; then the other ready items, in rank order (`by_epic`)."""
+the ranked), each epic's in rank order; then the other ready items, in rank order (`by_epic`). Over that order the pick
+takes no second item of an epic while an item of another epic, or of none, that passes and fits is left, since two
+items of one epic mostly change the same files; then it takes the items passed over, in order (`taking`, i1800)."""
 import copy
 from collections import namedtuple
 
@@ -55,6 +57,35 @@ def _blocked(item, by_name, picked):
     chosen = {i.name for i in picked}
     return any(d not in chosen and (by_name[d].status if d in by_name else "missing") != "delivered"
                for d in item.depends_on)
+
+
+def _fresh(root):
+    """The test whether an item is of no epic that one of the items picked is of; an item in no epic is one of its
+    own (i1800)."""
+    epic_of = {name: found.name for found in epic.epics(root) for name in found.items}
+
+    def fresh(item, picked):
+        return epic_of.get(item.name, item.name) not in {epic_of.get(i.name, i.name) for i in picked}
+    return fresh
+
+
+def taking(root, ready, by_name, picked):
+    """The `ready` items in the order the pick tries them (i1800, batches r527-r529), each once, read off `picked` as
+    the caller fills it: going over them in order, each that is not blocked and whose epic no picked item is of; with
+    none of those left, the first of the items passed over, then again. A blocked item is tried once it is not."""
+    left, fresh = list(ready), _fresh(root)
+    while True:
+        before = len(left)
+        for item in list(left):
+            if fresh(item, picked) and not _blocked(item, by_name, picked):
+                left.remove(item)
+                yield item
+        if len(left) == before:
+            passed = next((i for i in left if not _blocked(i, by_name, picked)), None)
+            if passed is None:
+                return
+            left.remove(passed)
+            yield passed
 
 
 def _waiting(root, items):
@@ -140,25 +171,19 @@ def pick(root, size=None):
     by_name = {i.name: i for i in everything}
     ready = by_epic(root, next((its for state, its in backlog_view.ordered(everything) if state == "ready"), []))
     ready, held = batch_go_ahead.split(root, ready)     # the person's go-ahead, before the limit and the bar (i1632)
-    state, done, review_limit = _State(root, everything), set(), batch_estimate.limit(root)
+    state, review_limit = _State(root, everything), batch_estimate.limit(root)
     state.left_out.extend(held)
-    while len(state.picked) < size:
-        before = len(done)
-        for item in ready:
-            if len(state.picked) >= size:
-                break
-            if item.name in done or _blocked(item, by_name, state.picked):
-                continue
-            done.add(item.name)
-            _tried(root, item, state, review_limit, not state.picked)
-        if len(done) == before:
+    for item in taking(root, ready, by_name, state.picked):
+        _tried(root, item, state, review_limit, not state.picked)
+        if len(state.picked) >= size:
             break
     return state.result(state.picked)
 
 
 def again(root, kept, over, size=None):
-    """The Pick of the items left out for the review limit (`over`, in rank order) tried again after the items kept
-    (`kept`, renumbered) once an item picked before them was given back at opening (b883, batches r447): each picked
+    """The Pick of the items left out for the review limit (`over`, in the order the pick tried them) tried again after
+    the items kept (`kept`, renumbered) once an item picked before them was given back at opening (b883, batches
+    r447), those of an epic no picked item is of first here too (i1800): each picked
     whose estimate, added to the kept items' and those picked before it here, is within the limit and which the bar
     passes laid over them, up to `batch_size` with the kept. An item that depends on one not `delivered` is not
     picked: its workspace would be made from that item's task branch, which this pick does not lay. `picked` holds the
@@ -167,7 +192,10 @@ def again(root, kept, over, size=None):
     everything = backlog_items.items(root)
     state, review_limit = _State(root, everything, kept), batch_estimate.limit(root)
     by_name = {i.name: i for i in everything}
-    for item in over:
+    left, fresh = list(over), _fresh(root)
+    while left:
+        item = next((i for i in left if fresh(i, state.picked)), left[0])
+        left.remove(item)
         if len(state.picked) >= size:
             state.left_out.append((item, ["the batch is full: %d items" % size]))
             continue

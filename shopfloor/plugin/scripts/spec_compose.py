@@ -1,4 +1,4 @@
-"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32, r34, r35, r44, r45, r50): the
+"""A requirement composed from a line form (composition r1-r3, r6-r12, r17-r20, r22, r24, r26-r29, r31, r32, r34, r35, r44, r45, r49, r50): the
 form's flat slots (spec_compose_form's `SLOTS`), each the words of one element of the domain model or a list of them, built into a
 tree of grammar 4 by spec_rgl's and spec_rgl_np's funs, linearised, and read back by spec_language, so the line
 returned is one the language reads and its tree the one the line parses to.
@@ -6,7 +6,7 @@ returned is one the language reads and its tree the one the line parses to.
 The condition, or two joined by "and", is spec_compose_condition's; the trigger an actor the model declares or a kind
 of agent by its noun, an operation's verb and the object its frame takes, with parameters of the operation and without
 others (spec_compose_request); the response a service and its act: the verb of an operation or of the request pack
-(return, keep, refuse) and its objects, or, by the setting slots, an attribute of a thing set to a value. The
+(return, keep; refuse is refused, naming the refusal slot, `no_refusal_verb`) and its objects, or, by the setting slots, an attribute of a thing set to a value. The
 trigger's act and the response's each have a slot for the second object a verb's frame takes after a fixed word
 ("joins an item to an epic"), with the determiner and the clause slots of the other things. The negation slot negates
 that act, and the second act slots join another to it. The refusal slots take the act's place: an If line whose service refuses the request and names things, and the reason if
@@ -23,7 +23,7 @@ import spec_lf
 import spec_rgl
 from plumbing.shop_refused import Refused
 from spec_compose_condition import Condition
-from spec_compose_facts import ANY, REASON, REQUEST, held_of
+from spec_compose_facts import ANY, REASON, REFUSE, REQUEST, held_of
 from spec_compose_form import (
     NEGATION,
     NOT,
@@ -52,6 +52,7 @@ class Builder(Condition):
     def response(self, frames):
         """(the service, [each list of (polarity, its subject's kind, verb phrase) of its acts the slots give])."""
         service = self.pick(RESPONSE[0], self.services)
+        self.no_refusal_verb()
         if self.names(REFUSAL):
             self.none((NEGATION, *RESPONSE[1:], *SETTING, *SECOND))
             return service, [self.refusal(service, frames)]
@@ -62,7 +63,7 @@ class Builder(Condition):
             first = [(pol, "agent", self.setting(service))]
         else:
             first = [(pol, f.subject, (f.fun, *args))
-                     for f, args in self.act(RESPONSE[1:], service, self.responds, response=True)]
+                     for f, args in self.act(RESPONSE[1:], service, self.answers, response=True)]
         if not self.names(SECOND):
             return service, [[act] for act in first]
         second = [("PPos", f.subject, (f.fun, *args))
@@ -74,6 +75,14 @@ class Builder(Condition):
         verb = RESPONSE[1]
         if held_of([f.verb for f in self.frames("action", self.responds)], self.text(verb)) is not None:
             refuse(verb, self.text(verb), [], (SECOND[0], "an act beside a setting is the second act, its verb in"))
+
+    def no_refusal_verb(self):
+        """Refuse as the response verb, refused naming the refusal slot, which composes the If line."""
+        verb = RESPONSE[1]
+        if held_of([REFUSE], self.text(verb)) is not None:
+            raise Refused('the form slot %s holds "%s"; a refusal is given by the form slot %s, what it names, in place '
+                          "of the response's verb and object" % (verb, REFUSE, REFUSAL[0]),
+                          reason="refusal verb in a response slot", names=["form slot:" + REFUSAL[0]])
 
     def setting(self, service):
         """"set the T of x to v"."""

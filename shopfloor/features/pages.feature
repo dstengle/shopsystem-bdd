@@ -1096,3 +1096,25 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service returns the page p1
     And the page p1 holds the job statement j2
+
+  @r94
+  Scenario: A number a later note of an item's renumbering has as an old number is no link on the page of the item
+    Given a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And an old number o1
+    And an artifact name a1
+    And the old number o1 stands for the artifact name a1
+    And the shaping note s1 holds the old number o1
+    And a shaping note s2
+    And the item i1 has the shaping note s2
+    And an old number o2
+    And the old number o2 stands for the artifact name a1
+    And the shaping note s2 holds the old number o2
+    And the shaping note s1 precedes the shaping note s2
+    And an artifact name a2
+    And the artifact name a2 identifies the item i1
+    And a link l1
+    And the link l1 is for the old number o2
+    When the person opens the artifact name a2
+    Then the pages service does not return the link l1

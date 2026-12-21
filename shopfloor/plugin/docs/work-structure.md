@@ -440,6 +440,7 @@ stateDiagram-v2
 | judge | The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. |
 | judgement |  |
 | kept change | One git commit on a branch, with its message and its change. |
+| later item | An item that stands after another item in the backlog's rank order. |
 | later slice | A slice that has an earlier slice, run in a goal run only once each of its earlier slices is closed. |
 | layout file | The file `context.toml` of a context folder, which says where the bounded context keeps its spec, features, tests, code and shop directory, each entry optional. |
 | layout path | A file path of the bounded context or of the plugin that a Python file under `scripts`, `hooks` or `tests` builds where it uses it: a layout folder name (`spec`, `features`, `tests`, `.shop`, `scripts` and the folders under them) joined onto a root, or a root taken from the current directory or from `__file__`, never a subcommand's name. |
@@ -498,7 +499,7 @@ stateDiagram-v2
 | object | The noun phrase a verb takes after it, or the kind a frame names after its verb. |
 | observation | Something a review or a session noticed that is kept for later in place of being fixed now, an entry of `.shop/records/observations.md` with its id and its date. |
 | old modules folder | The folder `spec/model/` of a repository, which held its model files before 0.47.0. |
-| old number | The number `<capability>#r<n>` that a requirement of an item had as a draft, written left of the arrow in a note of the item's renumbering, as `product#r75` in `renumbered: product#r75 -> product#r88`, while the number right of the arrow is an artifact mention. |
+| old number | The number `<capability>#r<n>` that a requirement of an item had as a draft, written left of the arrow in a note of the item's renumbering, as `product#r75` in `renumbered: product#r75 -> product#r88`, or right of the arrow in such a note when a later note of the item's renumbering has it left of its arrow, as `product#r88` once `renumbered: product#r88 -> product#r92` follows, while any other number right of the arrow is an artifact mention. |
 | old program name | The old name of a program of the plugin, `work`, `spec`, `model`, `measure`, `migrate`, `tools` or `features`, by which a line of an instructions file runs it with a subcommand `shop` has, in place of `shop <name>`, the line being no output a program printed. |
 | old-layout directory | A directory of the old system's layout at the root of a repository: `decisions/`, `work/`, `records/`, `docs/superpowers/plans/`, `docs/superpowers/specs/`, `docs/superpowers/requests/` or `adrs/`. |
 | open question | The question an implementer's reply asks in refusing its request with the `open question` reason, which the item the request was about is parked with. |
@@ -585,6 +586,7 @@ stateDiagram-v2
 | refusal | A response in which a tool refuses a command. |
 | refusal reason slot | The form slot of a line form that gives the reason the refusal of its requirement names, any text that is no word of the vocabulary, which a line form may leave without an element. |
 | refusal slot | The form slot of a line form that makes its requirement an If line whose service refuses the request and names a thing and the reason: the If condition and the thing the refusal names. |
+| refusal verb | The verb refuse of the request pack, which a response slot of a line form holds when a session gives refuse as the verb of the response. |
 | refused | The graph run ended at a refusal, with its reason. |
 | refused conclude | A refusal of the request to conclude a review of a batch, counted among the batch's refusals in a row with the reason of its latest refusal, that latest one among them: a conclude done starts the count again. |
 | refused finish | A refusal of the request to finish a task, counted among the task's refusals in a row with the reason of its latest refusal, that latest one among them: a refusal with another reason or a finish done starts the count again. |

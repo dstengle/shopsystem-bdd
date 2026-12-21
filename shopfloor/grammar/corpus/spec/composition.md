@@ -781,6 +781,23 @@ shall [x4: agent the person (constant), x5: service the specification service (c
         return(e2, subject: x5, object: x6)
 ```
 
+## r49
+From: i1766 r49.
+
+```reading
+While the response slot of a line form holds a refusal verb, if the person composes the line form, then the specification service shall refuse the request and name the refusal slot of the line form.
+shall [x4: agent the person (constant), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: line form, x2: response slot, x3: refusal verb]
+    of(x2, x1)
+    in(x3, x2)
+  if
+    request(e1, specification.compose, subject: x4, object: x1)
+  response [x7: refusal slot]
+    refuse(e2, subject: x5, object: x6)
+    of(x7, x1)
+    name(e3, subject: x5, object: x7)
+```
+
 ## r50
 From: i1767 r50.
 

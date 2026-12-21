@@ -81,6 +81,11 @@ been renamed or retired since.
 - `shop work ready` and `shop spec logic` no longer break on two clashing lines that both fail the request, or both change nothing, when only the first of them also keeps a thing: the clash names both lines and says which one keeps it (i1794).
 - **A batch's review findings are read whole in one call** (i1792). `shop work batch read-findings <batch>` gives each open review finding with its grade, triage, status, item, place, review and text, and the lines at its place with three on each side, as the batch's branch holds the file; `--finding f<n>` gives that one, open or not, and one the batch does not hold is refused, naming it. The prompt of a correction and the skill `building-a-batch` name it.
 - `shop work batch start` opens a batch whose items add to the vocabulary faster: a line keeps its parse when a relation is added before those it reads, the lines of an applied item are parsed side by side, and the grammar states the pick checks are prepared side by side, ahead of the opening once a batch is merged (i1797).
+- On the shop's pages, a number that an item renumbered more than once no longer has is no link on the item's page and gives no link back on the page of the requirement that has the number now.
+- A line form with `refuse` as its `response verb` is refused, naming the `refusal object` slot, by `shop spec compose` and `shop work line`: a refusal is composed through the refusal slots, to "If ..., then ... shall refuse the request and name ..." (composition r49, i1766).
+- `shop work batch start` takes no second item of an epic while a ready item of another epic, or of no epic, that
+  passes and fits is left, so the tasks of a batch change different files more often; then it takes the items it passed
+  over, in rank order, so a batch is never smaller for it.
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 

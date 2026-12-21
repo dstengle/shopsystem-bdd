@@ -21,6 +21,7 @@ import spec_rgl_ops
 import spec_value_kinds
 
 REQUEST = "request"     # the request pack's kind: a response's "the request" is the one the trigger makes
+REFUSE = "refuse"       # its verb: a service refuses a request
 REASON = "reason"       # its kind: a refusal names one by a code
 ANY = "any text that is no word of the vocabulary"     # what a slot of a code accepts
 
@@ -207,6 +208,10 @@ class Facts:
     def responds(self, verb, after):
         return not verb.term.element or verb.term.element in self.vocab.operations
 
+    def answers(self, verb, after):
+        """Whether the response verb's slot takes a frame: one a response does, but refuse, the refusal slots' (r49)."""
+        return verb.term.term != REFUSE and self.responds(verb, after)
+
     def own(self, service, frames):
         """Those of `frames` whose verb is of an operation of `service`, or of no operation; all of them with no service
         given."""
@@ -265,7 +270,7 @@ class Facts:
     def refusing(self, service):
         """(the frame a service refuses the request by, the frame it names a thing by), None without them both."""
         mine = self.acting(self.services if service is None else [service], self.responds)
-        refuse = next((f for f in mine if f.verb == "refuse" and f.object == REQUEST), None)
+        refuse = next((f for f in mine if f.verb == REFUSE and f.object == REQUEST), None)
         name = next((f for f in mine if f.verb == "name" and f.object == "thing"), None)
         return (refuse, name) if refuse and name and REASON in self.vocab.kinds else None
 

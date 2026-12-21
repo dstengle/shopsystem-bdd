@@ -26,8 +26,17 @@ def test_an_empty_form_lists_every_slot_in_the_line_s_order(root):  # noqa: F811
         "trigger actor", "trigger verb", "response service", "response verb"}   # a verb may take no object
     assert slots["trigger verb"].accepts == ["rest", "show", "start"]
     assert slots["trigger object"].accepts == ["roadmap"]
-    assert {"return", "refuse", "show"} <= set(slots["response verb"].accepts)
+    assert {"return", "show"} <= set(slots["response verb"].accepts)
+    assert "refuse" not in slots["response verb"].accepts       # a refusal is the refusal slots' (r49, i1766)
     assert set(VALUES) <= set(slots["condition value"].accepts)
+
+
+@pytest.mark.parametrize("verb", ["rests", None])
+def test_a_refusal_of_the_response_verb_does_not_name_refuse(root, verb):  # noqa: F811
+    with pytest.raises(Refused) as why:
+        composed(root, response_verb=verb)
+    assert "form slot:response verb" in why.value.names
+    assert not [name for name in why.value.names if name.endswith(":refuse")]
 
 
 @pytest.mark.parametrize("form, slot, accepts, necessity", [
