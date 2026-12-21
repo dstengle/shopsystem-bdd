@@ -1127,3 +1127,102 @@ shall [x2: agent the person (constant), x3: service the scenarios service (const
     not
       name(e4, subject: x3, object: x6)
 ```
+
+## r100
+From: i1807 r100.
+
+```reading
+While a requirement of a capability uses `only` and `one`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement that has a counter-example and keep a step that uses `one`.
+shall [x3: thing `only` (constant), x4: thing `one` (parameter), x5: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when [x6: feature]
+    of(x6, x2)
+    request(e1, scenarios.generate, subject: x5, object: x6)
+  response [x8: scenario, x9: counter-example, x10: step]
+    of(x8, x1)
+    of(x9, x8)
+    keep(e2, subject: x7, object: x8)
+    use(subject: x10, object: x4)
+    keep(e3, subject: x7, object: x10)
+```
+
+## r101
+From: b1198 r101.
+
+```reading
+While the feature of a capability has a check result for the head of this repository and this repository holds no uncommitted change, when the person generates the feature of the capability with the audit, the scenarios service shall return the check result.
+shall [x4: repository "the repository the request is made in" (indexical), x7: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: capability, x2: feature, x3: check result, x5: head]
+    of(x2, x1)
+    of(x5, x4)
+    for(x3, x5)
+    of(x3, x2)
+    not [x6: uncommitted change]
+      in(x6, x4)
+  when
+    request(e1, scenarios.generate, subject: x7, object: x2)
+    param(e1, audit, on)
+  response
+    return(e2, subject: x8, object: x3)
+```
+
+## r102
+From: b1198 r102.
+
+```reading
+While the feature of a capability has a check result and this repository holds an uncommitted change, when the person generates the feature of the capability with the audit, the scenarios service shall not return the check result.
+shall [x4: repository "the repository the request is made in" (indexical), x6: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: capability, x2: feature, x3: check result, x5: uncommitted change]
+    of(x2, x1)
+    of(x3, x2)
+    in(x5, x4)
+  when
+    request(e1, scenarios.generate, subject: x6, object: x2)
+    param(e1, audit, on)
+  response
+    not
+      return(e2, subject: x7, object: x3)
+```
+
+## r103
+From: b1198 r103.
+
+```reading
+While the feature of a capability has no check result for the head of this repository, when the person generates the feature of the capability with the audit, the scenarios service shall not return a check result.
+shall [x4: repository "the repository the request is made in" (indexical), x6: agent the person (constant), x7: service the scenarios service (constant)]
+  while [x1: capability, x2: feature]
+    of(x2, x1)
+    not [x3: check result, x5: head]
+      of(x5, x4)
+      for(x3, x5)
+      of(x3, x2)
+  when
+    request(e1, scenarios.generate, subject: x6, object: x2)
+    param(e1, audit, on)
+  response
+    not [x8: check result]
+      return(e2, subject: x7, object: x8)
+```
+
+## r104
+From: b1198 r104.
+
+```reading
+While this repository holds no uncommitted change, when the person generates the feature of a capability with the audit, the scenarios service shall keep a check result for the head of this repository that the feature has.
+shall [x1: repository "the repository the request is made in" (indexical), x3: agent the person (constant), x6: service the scenarios service (constant)]
+  while
+    not [x2: uncommitted change]
+      in(x2, x1)
+  when [x4: capability, x5: feature]
+    of(x5, x4)
+    request(e1, scenarios.generate, subject: x3, object: x5)
+    param(e1, audit, on)
+  response [x7: check result, x8: head]
+    of(x8, x1)
+    for(x7, x8)
+    of(x7, x5)
+    keep(e2, subject: x6, object: x7)
+```

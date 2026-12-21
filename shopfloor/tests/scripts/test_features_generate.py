@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import check_results
 import cpu_budget
 import shop_run
 import toolchain
@@ -265,6 +266,8 @@ def test_check_on_the_live_repo_is_fast_and_clean():
     suite's parallel load, which inflates both alike, does not count against it (b420, b574); the checked-in
     features may differ until layer 4 regenerates them."""
     toolchain.require()
+    # a result kept for this commit would answer in place of the audit timed (b1198)
+    shutil.rmtree(check_results.folder(REPO, check_results.head(REPO) or "none"), ignore_errors=True)
     done, used = cpu_budget.holds(lambda: features(REPO, "generate", "--check"), 5)
     assert done.returncode == 0 or "differs: " in done.stdout, done.stdout + done.stderr
     assert "Traceback" not in done.stderr

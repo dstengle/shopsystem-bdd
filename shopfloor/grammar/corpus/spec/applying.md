@@ -894,12 +894,17 @@ shall [x1: domain model "the domain model of this bounded context" (indexical), 
       of(x2, x10)
       scope
         keep(e2, subject: x9, object: x10)
-    every [x11: model value]
-      of(x11, x2)
+    count exactly 1 [x11: member line]
+      in(x2, x1)
+      of(x2, x11)
       scope
         keep(e3, subject: x9, object: x11)
+    every [x12: model value]
+      of(x12, x2)
+      scope
+        keep(e4, subject: x9, object: x12)
     of(x6, x2)
-    keep(e4, subject: x9, object: x2)
+    keep(e5, subject: x9, object: x2)
 ```
 
 ## r81

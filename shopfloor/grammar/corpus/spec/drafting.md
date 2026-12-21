@@ -495,6 +495,11 @@ shall [x4: agent the person (constant), x6: service the drafting service (consta
       of(x7, x3)
       scope
         keep(e2, subject: x6, object: x7)
+    count exactly 1 [x8: operation table]
+      in(x3, x1)
+      of(x8, x3)
+      scope
+        keep(e3, subject: x6, object: x8)
 ```
 
 ## r34

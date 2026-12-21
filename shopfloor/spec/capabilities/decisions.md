@@ -131,3 +131,12 @@ When a session lists the judgement decisions, the decisions service shall return
 ### [r38] Reading a design-decision that does not exist is refused, naming it
 If a session reads a design-decision that does not exist, then the decisions service shall refuse the request and name the design-decision.
 
+### [r39] The test of a check decision that passed at the same commit is not run again, its verdict given
+While the tier of a design-decision is `check` and a test enforces the design-decision and the test has a check result for the head of this repository and this repository holds no uncommitted change, when the person rebuilds the decisions index with the audit, the decisions service shall return the verdict of the test and keep no test run that selects the test.
+
+### [r40] The test of a check decision is run while a change is uncommitted
+While the tier of a design-decision is `check` and a test enforces the design-decision and this repository holds an uncommitted change, when the person rebuilds the decisions index with the audit, the decisions service shall keep a test run that selects the test and return the verdict of the test.
+
+### [r41] The test of a check decision that has not passed at the commit is run
+While the tier of a design-decision is `check` and a test enforces the design-decision and the test has no check result for the head of this repository, when the person rebuilds the decisions index with the audit, the decisions service shall keep a test run that selects the test and return the verdict of the test.
+

@@ -2,14 +2,13 @@
 spec_rgl, spec_rgl_np and spec_rgl_rel, the funs of a template told by their names (`Names`).
 
 A determiner gives a referent's reading: "a" and a bare plural a referent of the part (a bare plural in a response
-"every"), "every" an `every` box, "no" (and "nothing") a `not` box, "only" an `only` box, a count ("at least
-two", "one") a `count` box (call 4, I15); "the" binds by R2 and R11
-(spec_lf_read), else is a referent of the part marked definite and the line refused. An actor and a code are one
-referent of the line, a code a constant when it is a word of the context and a parameter when it is not (call 7);
-"this K" the run's own K, an indexical (call 6). "the K of x" (R2, b221), "the T of x", "its T" and "the K T" are one
-functional image of x, "its" bound to the subject of its clause; a row's modifier, "has", "holds" and "whose" are `rel`
-atoms, an attribute's value an `attr` atom; a relative clause restricts its noun by its frame's atom, with its
-polarity.
+"every"), "every" an `every` box, "no" (and "nothing") a `not` box, "only" an `only` box, a count ("at least two",
+"one") a `count` box (call 4, I15), "only one K" both side by side (i1807); "the" binds by R2 and R11 (spec_lf_read),
+else is a referent of the part marked definite and the line refused. An actor and a code are one referent of the line,
+a code a constant when it is a word of the context and a parameter when it is not (call 7); "this K" the run's own K,
+an indexical (call 6). "the K of x" (R2, b221), "the T of x", "its T" and "the K T" are one functional image of x,
+"its" bound to the subject of its clause; a row's modifier, "has", "holds" and "whose" are `rel` atoms, an attribute's
+value an `attr` atom; a relative clause restricts its noun by its frame's atom, with its polarity.
 """
 import re
 import sys
@@ -106,8 +105,9 @@ def np(st, tree):
             return np(st, a[0])
         if rest == "Only":
             found = np(st, a[0])
-            found.quant = "only"
-            return found
+            counted = [np(st, a[0])] if getattr(found, "count", None) else []     # "only one K" (i1807), of its own K
+            found.quant, found.count = "only", None
+            return NPList("and", [found] + counted) if counted else found
         if rest in ("And", "Or"):
             return NPList(rest.lower(), members(st, a[0]))
         if rest in ("NamedAnd", "SetTo"):     # options (b240)

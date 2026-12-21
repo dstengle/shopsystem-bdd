@@ -583,3 +583,74 @@ shall [x3: service the decisions service (constant), x4: request "the request th
     refuse(e2, subject: x3, object: x4)
     name(e3, subject: x3, object: x2)
 ```
+
+## r39
+From: b1198 r39.
+
+```reading
+While the tier of a design-decision is `check` and a test enforces the design-decision and the test has a check result for the head of this repository and this repository holds no uncommitted change, when the person rebuilds the decisions index with the audit, the decisions service shall return the verdict of the test and keep no test run that selects the test.
+shall [x4: repository "the repository the request is made in" (indexical), x7: agent the person (constant), x9: service the decisions service (constant)]
+  while [x1: design-decision, x2: test, x3: check result, x5: head]
+    tier(x1) = `check`
+    enforce(subject: x2, object: x1)
+    of(x5, x4)
+    for(x3, x5)
+    of(x3, x2)
+    not [x6: uncommitted change]
+      in(x6, x4)
+  when [x8: decisions index]
+    of(x8, x4)
+    request(e1, decisions.rebuild, subject: x7, object: x8)
+    param(e1, audit, on)
+  response [x10: verdict]
+    verdict(x2) = x10
+    return(e2, subject: x9, object: x10)
+    not [x11: test run]
+      select(subject: x11, object: x2)
+      keep(e3, subject: x9, object: x11)
+```
+
+## r40
+From: b1198 r40.
+
+```reading
+While the tier of a design-decision is `check` and a test enforces the design-decision and this repository holds an uncommitted change, when the person rebuilds the decisions index with the audit, the decisions service shall keep a test run that selects the test and return the verdict of the test.
+shall [x3: repository "the repository the request is made in" (indexical), x5: agent the person (constant), x7: service the decisions service (constant)]
+  while [x1: design-decision, x2: test, x4: uncommitted change]
+    tier(x1) = `check`
+    enforce(subject: x2, object: x1)
+    in(x4, x3)
+  when [x6: decisions index]
+    of(x6, x3)
+    request(e1, decisions.rebuild, subject: x5, object: x6)
+    param(e1, audit, on)
+  response [x8: test run, x9: verdict]
+    select(subject: x8, object: x2)
+    keep(e2, subject: x7, object: x8)
+    verdict(x2) = x9
+    return(e3, subject: x7, object: x9)
+```
+
+## r41
+From: b1198 r41.
+
+```reading
+While the tier of a design-decision is `check` and a test enforces the design-decision and the test has no check result for the head of this repository, when the person rebuilds the decisions index with the audit, the decisions service shall keep a test run that selects the test and return the verdict of the test.
+shall [x4: repository "the repository the request is made in" (indexical), x6: agent the person (constant), x8: service the decisions service (constant)]
+  while [x1: design-decision, x2: test]
+    tier(x1) = `check`
+    enforce(subject: x2, object: x1)
+    not [x3: check result, x5: head]
+      of(x5, x4)
+      for(x3, x5)
+      of(x3, x2)
+  when [x7: decisions index]
+    of(x7, x4)
+    request(e1, decisions.rebuild, subject: x6, object: x7)
+    param(e1, audit, on)
+  response [x9: test run, x10: verdict]
+    select(subject: x9, object: x2)
+    keep(e2, subject: x8, object: x9)
+    verdict(x2) = x10
+    return(e3, subject: x8, object: x10)
+```

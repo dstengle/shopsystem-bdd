@@ -48,6 +48,17 @@ def live_logic():
     return spec_solve.run(REPO)
 
 
+@pytest.fixture(scope="session")
+def live_check():
+    """What `spec check --json` finds in the live repository, run once for the suite (b1198): every test that asks for it
+    is of the xdist group `model_check`, so one worker runs them all."""
+    import json
+
+    import shop_run
+    toolchain.require()
+    return json.loads(shop_run.run("spec", "check", "--json", cwd=REPO).stdout)["content"]
+
+
 def expected(finding):
     """The why of a known open finding (`EXPECTED`), or None."""
     return EXPECTED.get(" ".join([finding.code] + list(finding.ids)))

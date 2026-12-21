@@ -126,8 +126,10 @@ def signature(w, box):
 
 
 # --- the steps --------------------------------------------------------------------------------------------------
-def cn(r, box):
-    """The `K_CN` tree of the counted K: its row's modifier innermost, then each attribute and state of it."""
+def cn(r, box, brought=False):
+    """The `K_CN` tree of the counted K: its row's modifier innermost, then each attribute, state and row to a thing it
+    has or holds ("a member line that has the attribute a1", i1807); what a restriction says of another thing alone
+    ("of the operation in the item") left out when a Given said it (`brought`), else a TraceError."""
     y = box.refs[0]
     K = spec_rgl.kid(y.kind)
     tree, mods = (K + "_UseN", (K + "_n",)), []
@@ -150,6 +152,13 @@ def cn(r, box):
             vp = (fun,) + tuple(r.arg(x[1], k) for x, k in zip([x for x in roles[1:] if len(x) == 2], slots))
             mods.append(lambda cn, s=subject, p=p, vp=vp: spec_rgl_rel.rel_cn(
                 y.kind, s, cn, (spec_rgl.kid(s) + "_Rel", p, vp)))
+        elif item.pred == "rel" and item.args[2] == y and item.args[0] in ("of", "in"):
+            _, _, x, vp = r.row(item.args, p)      # "y has x", "y holds x": its verb phrase
+            s = next(k for k in r.vocab.ancestors(y.kind) if x[0] == spec_rgl.kid(k) + "_One")
+            mods.append(lambda cn, s=s, p=p, vp=vp: spec_rgl_rel.rel_cn(
+                y.kind, s, cn, (spec_rgl.kid(s) + "_Rel", p, vp)))
+        elif brought and item.pred == "rel" and y not in item.args:
+            continue
         else:
             raise _trace("no step of the number of %ss there" % y.kind)
     for mod in mods:       # "lines of the stage whose outcome is `accepted`": a clause after the noun (b437)

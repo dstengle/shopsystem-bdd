@@ -236,7 +236,7 @@ class Reader:
             elif item.op == "every" and pos:     # two members and a counter-example (b273)
                 out += counter.each(self, item)
             else:
-                out += boxes.acts(self, item, pos)
+                out += boxes.acts(self, item, pos, body)
         return out
 
     def does(self, atom, pos, a=()):

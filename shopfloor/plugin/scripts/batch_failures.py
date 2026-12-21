@@ -11,6 +11,9 @@ plugin (work_items, the file `$SHOPSYSTEM_PASSED_REPORT` names) which tests pass
 holds passed each, so `[batch] tests` without the plugin has its runs alone read too. Only a pass that changes what a
 kept failure says is written: the first on the commit it broke on, else the first on another.
 
+The whole run of a submit is told the tests that did not pass too (`$SHOPSYSTEM_UNPASSED_REPORT`), and its verdicts are
+kept for the commit it ran on (check_results, reviews r43, b1198) where the worktree had no uncommitted change.
+
 `listed` reads them back for `shop measure list failures`. The git dir is one for every bounded context of a shop, so
 each line names its context's folder, and a context reads its own. A file that cannot be written leaves the line out,
 never failing the command; a line that does not read is passed over."""
@@ -19,11 +22,13 @@ import tempfile
 from pathlib import Path
 
 import batch_rerun
+import check_results
 import outcome_read
 from batch_git import common_dir, git, offset
 
 FILE = "shopsystem-bdd/test-failures.jsonl"
 ENV = "SHOPSYSTEM_PASSED_REPORT"      # work_items' PASSED_REPORT
+UNPASSED = "SHOPSYSTEM_UNPASSED_REPORT"      # work_items' UNPASSED_REPORT
 SAME, ANOTHER, NONE = "same commit", "another commit", "no commit"      # the later pass of a test failure
 
 
@@ -89,19 +94,30 @@ def keep(root, tree, of, done):
                         "error": error_line(output, test), "commit": commit} for test in broke])
 
 
-def watched(root, tree, run):
-    """`run(args, env)`, a run of a batch's tests in `tree`, as a run of `args` that keeps the later passes it tells."""
+def watched(root, tree, run, submit=False):
+    """`run(args, env)`, a run of a batch's tests in `tree`, as a run of `args` that keeps the later passes it tells
+    and, the whole run (no `args`) of a `submit`, its verdicts for the commit of `tree`."""
     def ran(args):
+        commit = check_results.head(tree) if submit and not args else None
         with tempfile.TemporaryDirectory() as own:
-            report = Path(own) / "passed"
-            command, done = run(args, {ENV: str(report)})
+            report, others = Path(own) / "passed", Path(own) / "unpassed"
+            command, done = run(args, {ENV: str(report), UNPASSED: str(others)})
             said = report.read_text(encoding="utf-8").splitlines() if report.is_file() else []
+            if commit and report.is_file() and others.is_file() and check_results.head(tree) == commit:
+                _verdicts(tree, commit, said, others.read_text(encoding="utf-8").splitlines(), done)
         if outcome_read.holds(done):
             said += list(args)
         _passed(root, tree, {batch_rerun.collected(t) for t in said} - set(
             batch_rerun.failed(done.stdout + done.stderr)))
         return command, done
     return ran
+
+
+def _verdicts(tree, commit, passed, unpassed, done):
+    """The verdicts of the whole run `done` kept for `commit`; a test its output names failed, as in its teardown, did
+    not pass."""
+    bad = {batch_rerun.collected(t) for t in unpassed} | set(batch_rerun.failed(done.stdout + done.stderr))
+    check_results.keep_tests(tree, commit, {batch_rerun.collected(t) for t in passed} - bad, bad)
 
 
 def _passed(root, tree, tests):

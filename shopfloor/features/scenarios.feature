@@ -982,3 +982,66 @@ Feature: Scenarios
     Then the scenarios service returns the number of tests whose verdict is `passed`
     And the scenarios service keeps the test output t3
     And the scenarios service does not name the test output t3
+
+  @r100
+  Scenario: generation checks the only and the count of exactly 1 of a requirement that says only one K, in the scenario of its requirement
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `only`
+    And the requirement r1 uses `one`
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service keeps the scenario s1
+    And the requirement r1 has the scenario s1
+    And the scenario s1 has the counter-example c2
+    And the scenarios service keeps the step s2
+    And the step s2 uses `one`
+
+  @r101
+  Scenario: A feature audited again at the same commit is answered from the audit kept, not made again
+    Given a feature f1
+    And a capability c1
+    And the capability c1 has the feature f1
+    And a head h1
+    And this repository has the head h1
+    And a check result c2
+    And the check result c2 is for the head h1
+    And the feature f1 has the check result c2
+    And this repository holds no uncommitted change
+    When the person generates the feature f1 with the audit
+    Then the scenarios service returns the check result c2
+
+  @r102
+  Scenario: A feature is audited anew while a change is uncommitted
+    Given a feature f1
+    And a capability c1
+    And the capability c1 has the feature f1
+    And a check result c2
+    And the feature f1 has the check result c2
+    And an uncommitted change u1
+    And this repository holds the uncommitted change u1
+    When the person generates the feature f1 with the audit
+    Then the scenarios service does not return the check result c2
+
+  @r103
+  Scenario: A feature is audited anew at a commit no audit of it is kept for
+    Given a feature f1
+    And a capability c1
+    And the capability c1 has the feature f1
+    And no check result of the feature f1 is for a head of this repository
+    When the person generates the feature f1 with the audit
+    Then the scenarios service does not return a check result
+
+  @r104
+  Scenario: An audit of a feature that holds is kept for the commit it was made at
+    Given this repository holds no uncommitted change
+    And a feature f1
+    And a capability c1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1 with the audit
+    Then this repository has the head h1
+    And the scenarios service keeps the check result c2
+    And the check result c2 is for the head h1
+    And the feature f1 has the check result c2

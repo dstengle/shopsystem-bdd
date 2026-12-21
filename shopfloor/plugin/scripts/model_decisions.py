@@ -2,7 +2,8 @@
 and requirements, and `model decisions --check`'s runs of each `check` decision's tests (plan 6, D2, D5): one pytest
 run a decision, in the repository, under the project's interpreter, with the repository's `addopts` cleared and
 nothing of its own written; a run holds when pytest exits 0 having passed a test and skipped, xfailed, xpassed or
-deselected none (review S1). Standard library only."""
+deselected none (review S1). A test that a submit's whole test run passed at the same commit is not run again while no
+change is uncommitted: its verdict stands (check_results, decisions r39-r41, b1198)."""
 
 import os
 import re
@@ -11,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+import check_results
 from model_parse import as_list, decision_files, frontmatter
 from plumbing.shop_refused import Refused
 from tools_env import project_python
@@ -99,6 +101,7 @@ class Ran:
     tail: str
     timeout: int | None = None
     refused: str | None = None     # why a run that exits 0, or is never started, does not hold
+    commit: str | None = None      # the commit at which a kept test run passed a test of it, not run again here
 
     @property
     def holds(self):
@@ -111,18 +114,23 @@ class Ran:
         return f"timed out after {self.timeout} s" if self.code is None else f"exit {self.code}"
 
 
-def run(root, decision, timeout=TIMEOUT):
+def run(root, decision, timeout=TIMEOUT, commit=None):
     """The decision's tests, run alone under the project's interpreter: no bytecode, no cache, the repository's addopts
-    cleared; an entry that is not a test of the repository is not run; an interpreter with no pytest refused (b942)."""
+    cleared; an entry that is not a test of the repository is not run; an interpreter with no pytest refused (b942).
+    A test that the test run kept for `commit` passed is not run (r39)."""
     if not decision.tests:
         return Ran(decision, None, "names no test")
     bad = [t for t in decision.tests if not of_repository(root, t)]
     if bad:
         return Ran(decision, None, "", refused=f"not a test of this repository: {bad[0]}")
+    kept = check_results.passed(root, commit, decision.tests)
+    left, at = [t for t in decision.tests if t not in kept], commit if kept else None
+    if not left:
+        return Ran(decision, 0, "", commit=at)
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     python = project_python(str(root))[0]
-    cmd = [python, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", *decision.tests]
+    cmd = [python, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", *left]
     try:
         done = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired as e:
@@ -130,7 +138,7 @@ def run(root, decision, timeout=TIMEOUT):
         return Ran(decision, None, tail(out), timeout)
     if done.returncode == 1 and not done.stdout and done.stderr.rstrip().endswith(": No module named pytest"):
         raise Refused("the decisions' tests could not run: no pytest in %s" % python)
-    return Ran(decision, done.returncode, tail(done.stdout + done.stderr), refused=unrun(done))
+    return Ran(decision, done.returncode, tail(done.stdout + done.stderr), refused=unrun(done), commit=at)
 
 
 def unrun(done):
@@ -154,8 +162,9 @@ def check_tests(root, timeout=TIMEOUT):
     """Every `check` decision's run, WORKERS at a time, in file order."""
     root = Path(root)
     found = [d for d in decisions(root) if d.runs]
+    commit = check_results.head(root) if found else None     # None while a change is uncommitted (r40)
     with ThreadPoolExecutor(WORKERS) as pool:
-        return list(pool.map(lambda d: run(root, d, timeout), found))
+        return list(pool.map(lambda d: run(root, d, timeout, commit), found))
 
 
 def report(ran):
@@ -164,7 +173,8 @@ def report(ran):
     for r in ran:
         head = f"{r.decision.rel} ({r.decision.ident}): "
         if r.holds:
-            lines.append(f"holds    {head}{', '.join(r.decision.tests)}")
+            at = f" (passed at commit {r.commit[:12]})" if r.commit else ""
+            lines.append(f"holds    {head}{', '.join(r.decision.tests)}{at}")
             continue
         if not r.decision.tests:
             lines.append(f"failing  {head}names no test")

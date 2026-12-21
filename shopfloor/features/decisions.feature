@@ -351,3 +351,52 @@ Feature: Decisions
     When the session s1 reads the design-decision d1
     Then the decisions service refuses this request
     And the decisions service names the design-decision d1
+
+  @r39
+  Scenario: The test of a check decision that passed at the same commit is not run again, its verdict given
+    Given a design-decision d1
+    And the tier of the design-decision d1 is `check`
+    And a test t1
+    And the test t1 enforces the design-decision d1
+    And a head h1
+    And this repository has the head h1
+    And a check result c1
+    And the check result c1 is for the head h1
+    And the test t1 has the check result c1
+    And this repository holds no uncommitted change
+    And a decisions index d2
+    And this repository has the decisions index d2
+    And a test run t2
+    And the test run t2 selects the test t1
+    When the person rebuilds the decisions index d2 with the audit
+    Then the decisions service returns the verdict of the test t1
+    And the decisions service does not keep the test run t2
+
+  @r40
+  Scenario: The test of a check decision is run while a change is uncommitted
+    Given a design-decision d1
+    And the tier of the design-decision d1 is `check`
+    And a test t1
+    And the test t1 enforces the design-decision d1
+    And an uncommitted change u1
+    And this repository holds the uncommitted change u1
+    And a decisions index d2
+    And this repository has the decisions index d2
+    When the person rebuilds the decisions index d2 with the audit
+    Then the decisions service keeps the test run t2
+    And the test run t2 selects the test t1
+    And the decisions service returns the verdict of the test t1
+
+  @r41
+  Scenario: The test of a check decision that has not passed at the commit is run
+    Given a design-decision d1
+    And the tier of the design-decision d1 is `check`
+    And a test t1
+    And the test t1 enforces the design-decision d1
+    And no check result of the test t1 is for a head of this repository
+    And a decisions index d2
+    And this repository has the decisions index d2
+    When the person rebuilds the decisions index d2 with the audit
+    Then the decisions service keeps the test run t2
+    And the test run t2 selects the test t1
+    And the decisions service returns the verdict of the test t1

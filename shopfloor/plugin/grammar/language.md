@@ -362,6 +362,27 @@ shall [x1: agent the person (constant), x2: service the work service (constant)]
         return(e2, subject: x2, object: x3)
 ```
 
+"only one K" says both R5 and R7: an `only` box and beside it a `count` box of exactly 1, each over a K of its own with
+the same restrictor and the same act, so an act on a K outside the restrictor breaks the line and so does a second K.
+Unlike "only" alone it obliges the act, of one K. Its scenario has the counter-example of the "only" and checks the
+count.
+
+```reading
+When the person opens the board, the work service shall return only one stage whose status is `done`.
+shall [x1: agent the person (constant), x2: service the work service (constant)]
+  when
+    request(e1, work.open, subject: x1, the board)
+  response
+    only [x3: stage]
+      status(x3) = `done`
+      scope
+        return(e2, subject: x2, object: x3)
+    count exactly 1 [x4: stage]
+      status(x4) = `done`
+      scope
+        return(e3, subject: x2, object: x4)
+```
+
 ## R8. "its" binds to the subject of its clause, or the line is refused
 
 "its K" (a row `K | of | S`) and "its T" (an attribute) are the image of the subject of the clause they are in. The
