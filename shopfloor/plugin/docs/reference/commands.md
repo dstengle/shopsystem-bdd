@@ -2624,7 +2624,11 @@ none deprecated
 
 Runs the scenarios by pytest with the plugin's pytest plugin (`-p work_items`, so a scenario of an `unbuilt:` id is a
 strict xfail) and the plugin's scripts on `PYTHONPATH`, by the interpreter that runs `shop`; every argument after `test`
-is pytest's (`-q`, `-m "r1 or r2"`), and its output is pytest's. Its outcome is `passed`, `failed` when a test failed
+is pytest's (`-q`, `-m "r1 or r2"`). It prints how many tests passed and nothing else; when tests broke, it prints each
+one's name, the step of its scenario it broke at and its error, then how many failed and passed and the file that keeps
+all that pytest printed: `.shop/scratch/features-test/output.txt` of the context, which the next run there replaces.
+When pytest itself could not run, or was asked only to list the tests (`--collect-only`), it prints what pytest printed.
+Its outcome is `passed`, `failed` when a test failed
 or none was collected, or `broken` when pytest itself could not run (an interruption, an internal or a usage error);
 like every command it exits 0 but for `broken`. `--root <folder>`, given first, runs pytest in that folder, so a
 relative test path is the folder's. The batch brief gives each task's acceptance tests as this command, which holds no
@@ -2633,9 +2637,19 @@ Synopsis: `shop features test [--root <folder>] [<pytest argument>...]`
 
 ```console
 $ shop features test tests/scenarios/test_notes.py
-...                                                                      [100%]
-3 passed in 0.52s
+3 passed
 outcome: passed
+```
+
+A run with a test that breaks:
+
+```text
+tests/scenarios/test_notes.py::test_a_note_is_kept
+  step: Then the note n1 is kept
+  error: AssertionError: no note n1
+1 failed, 2 passed
+output: /home/me/notes/.shop/scratch/features-test/output.txt
+outcome: failed
 ```
 
 ## shop tools: the grammar tools and code analysis
@@ -2717,6 +2731,19 @@ Synopsis: `shop tools size [--python PYTHON] [--limit LIMIT]`
 
 ```console
 $ shop tools size --limit 300
+```
+
+### `shop tools code-map`
+
+Prints each row of the context's code map, `docs/reference/code-map.md` in the context folder, that contains any of the
+texts given, as written: a file name, part of one, or words of a concern. Each row is whole, in the map's order. Then
+each Python file whose path or file name is one of the texts and that no row describes, as `<path>: no row`. It prints
+`no row` when there is neither, and is refused, naming the map, where the context keeps none.\
+Synopsis: `shop tools code-map [--python PYTHON] [--root ROOT] lookup [lookup ...]`
+
+```console
+$ shop tools code-map tools_refs.py
+| `scripts/tools_refs.py` | `refs` |
 ```
 
 ### `shop tools refs`

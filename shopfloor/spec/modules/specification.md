@@ -133,6 +133,8 @@ object test
   attributes: verdict: passed | failed
   relations: executes → function (many); enforces → design-decision (many)
   relations: reads → file (many)
+  relations: has → test error (one, optional)
+  relations: breaks at → step (one, optional)
 
 object violation
   relations: has → violation detail (one)
@@ -409,6 +411,7 @@ service records
 service scenarios
   operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature
   operation audit(feature)  outcomes: passed | failed → each step with no handler | refused: bounded context with no step vocabulary
+  operation run(context folder, test argument)  outcomes: passed → the number of tests | failed → each test that breaks, the test output
 
 object adapter contract kind of file
   relations: holds → operation (many)
@@ -1111,4 +1114,12 @@ object model attribute kind of element
   relations: has → model value (many)
 
 object model value kind of element
+
+object test argument kind of code
+
+object test error kind of text
+
+object test output kind of file
+
+object earlier test output kind of file
 ```

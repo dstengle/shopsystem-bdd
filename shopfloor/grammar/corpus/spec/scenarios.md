@@ -1052,3 +1052,78 @@ shall [x3: agent the person (constant), x5: service the scenarios service (const
     of(x8, x2)
     keep(e3, subject: x5, object: x8)
 ```
+
+## r96
+From: i1791 r96.
+
+```reading
+While a test breaks, if the person runs the scenarios, then the scenarios service shall fail the check, name the test and the test error of the test, return the number of tests whose verdict is `passed`, keep a test output, name the test output and not return the test output.
+shall [x2: agent the person (constant), x3: service the scenarios service (constant), x4: check "the check the trigger makes" (indexical)]
+  while [x1: test]
+    break#2(subject: x1)
+  if
+    request(e1, scenarios.run, subject: x2, the scenarios)
+  response [x5: test error, x6: number, x8: test output]
+    fail(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x1)
+    of(x5, x1)
+    name(e4, subject: x3, object: x5)
+    number x6 of [x7: test]
+      verdict(x7) = `passed`
+    return(e5, subject: x3, object: x6)
+    keep(e6, subject: x3, object: x8)
+    name(e7, subject: x3, object: x8)
+    not
+      return(e8, subject: x3, object: x8)
+```
+
+## r97
+From: i1791 r97.
+
+```reading
+While a test breaks at a step, if the person runs the scenarios, then the scenarios service shall name the test and the step.
+shall [x3: agent the person (constant), x4: service the scenarios service (constant)]
+  while [x1: test, x2: step]
+    break at(subject: x1, object: x2)
+  if
+    request(e1, scenarios.run, subject: x3, the scenarios)
+  response
+    name(e2, subject: x4, object: x1)
+    name(e3, subject: x4, object: x2)
+```
+
+## r98
+From: i1791 r98.
+
+```reading
+While a test breaks and an earlier test output exists, if the person runs the scenarios, then the scenarios service shall not keep the earlier test output.
+shall [x3: agent the person (constant), x4: service the scenarios service (constant)]
+  while [x1: test, x2: earlier test output]
+    break#2(subject: x1)
+    exists(x2)
+  if
+    request(e1, scenarios.run, subject: x3, the scenarios)
+  response
+    not
+      keep(e2, subject: x4, object: x2)
+```
+
+## r99
+From: i1791 r99.
+
+```reading
+While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.
+shall [x2: agent the person (constant), x3: service the scenarios service (constant)]
+  while
+    not [x1: test]
+      break#2(subject: x1)
+  when
+    request(e1, scenarios.run, subject: x2, the scenarios)
+  response [x4: number, x6: test output]
+    number x4 of [x5: test]
+      verdict(x5) = `passed`
+    return(e2, subject: x3, object: x4)
+    keep(e3, subject: x3, object: x6)
+    not
+      name(e4, subject: x3, object: x6)
+```

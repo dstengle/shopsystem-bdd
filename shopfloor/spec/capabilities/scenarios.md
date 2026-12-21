@@ -302,3 +302,15 @@ While a requirement of a capability uses `always-never` and `every`, when the pe
 ### [r95] A requirement is generated as a scenario tagged with its id and titled with its own title
 While a capability has a requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario that has the requirement title of the requirement and the requirement tag of the requirement.
 
+### [r96] Scenarios run with a breaking test fail, giving the test, its error, how many passed and the file that keeps the output, not the output
+While a test breaks, if the person runs the scenarios, then the scenarios service shall fail the check, name the test and the test error of the test, return the number of tests whose verdict is `passed`, keep a test output, name the test output and not return the test output.
+
+### [r97] Scenarios run with a test that breaks at a step name the step
+While a test breaks at a step, if the person runs the scenarios, then the scenarios service shall name the test and the step.
+
+### [r98] The output of a run of the scenarios takes the place of the earlier run's
+While a test breaks and an earlier test output exists, if the person runs the scenarios, then the scenarios service shall not keep the earlier test output.
+
+### [r99] Scenarios run with no breaking test give how many passed alone
+While no test breaks, when the person runs the scenarios, the scenarios service shall return the number of tests whose verdict is `passed`, keep a test output and not name the test output.
+

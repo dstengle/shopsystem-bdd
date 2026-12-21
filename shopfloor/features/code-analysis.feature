@@ -320,3 +320,76 @@ Feature: Code analysis
     And the code analysis service returns the line count l1
     And the code analysis service fails this check
     And the code analysis service names the Python file p1
+
+  @r29
+  Scenario: A search of the code map with several lookup texts gives a row that contains any of them
+    Given a lookup text l2
+    And a lookup l1
+    And the lookup l1 holds the lookup text l2
+    And a lookup text l3
+    And the lookup l1 holds the lookup text l3
+    And a code map row c1
+    And the code map row c1 contains the lookup text l3
+    And a session s1
+    When the session s1 searches this code map with the lookup l1
+    Then the code analysis service returns the code map row c1
+
+  @r30
+  Scenario: A search of the code map that finds nothing says so and is no refusal
+    Given a code map c1
+    And the code map c1 exists
+    And a lookup l1
+    And a code map row contains no lookup text in the lookup l1
+    And a session s1
+    When the session s1 searches the code map c1 with the lookup l1
+    Then the code analysis service returns `no row`
+    And the code analysis service completes this request
+
+  @r31
+  Scenario: A Python file the code map holds no row for is named as without one
+    Given a lookup text l2
+    And a Python file p1
+    And the lookup text l2 identifies the Python file p1
+    And a lookup l1
+    And the lookup l1 holds the lookup text l2
+    And a code map c1
+    And the code map c1 exists
+    And no code map row describes the Python file p1
+    And a session s1
+    When the session s1 searches the code map c1 with the lookup l1
+    Then the code analysis service returns the Python file p1
+    And the code analysis service returns `no row`
+
+  @r32
+  Scenario: The code map is not searched where the context keeps none
+    Given no code map exists
+    And a session s1
+    And a lookup l1
+    When the session s1 searches this code map with the lookup l1
+    Then the code analysis service refuses this request
+    And the code analysis service names this code map
+
+  @r33
+  Scenario: A search of the code map gives each row that contains the lookup text, whole and in the order of the map
+    Given a session s1
+    And a lookup l1
+    And a code map row c1
+    And a lookup text l2
+    And the lookup l1 holds the lookup text l2
+    And the code map row c1 contains the lookup text l2
+    And the row number of the code map row c1 is `2`
+    And a code map row c2
+    And a lookup text l3
+    And the lookup l1 holds the lookup text l3
+    And the code map row c2 contains the lookup text l3
+    And the row number of the code map row c2 is `3`
+    And a code map row c3
+    And a lookup text l4
+    And the lookup l1 holds the lookup text l4
+    And the code map row c3 contains the lookup text l4
+    And the row number of the code map row c3 is `1`
+    When the session s1 searches this code map with the lookup l1
+    Then the code analysis service returns the code map row c1
+    And the code analysis service returns the code map row c2
+    And the code analysis service returns the code map row c3
+    And the code analysis service returns every code map row, ordered by row number, in ascending order

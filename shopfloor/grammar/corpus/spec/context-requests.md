@@ -71,7 +71,7 @@ If the person raises a context request with a text that does not identify this b
 shall [x1: agent the person (constant), x4: bounded context "the bounded context the request is made in" (indexical), x5: service the context requests service (constant), x6: request "the request the trigger makes" (indexical)]
   if [x2: context request, x3: text]
     not
-      identify(subject: x3, object: x4)
+      identify#2(subject: x3, object: x4)
     request(e1, context requests.raise, subject: x1, object: x2)
     param(e1, text, x3)
   response
