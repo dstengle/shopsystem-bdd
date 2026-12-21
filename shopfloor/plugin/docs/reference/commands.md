@@ -2127,7 +2127,7 @@ item." A thing is "a" thing where the line first names it and "the" thing after.
 | `trigger verb` | an operation's verb, in its base form, that the actor is a subject of, or a verb of no operation that takes nothing after it (the request pack's `start`, "when a session starts") |
 | `trigger object` | a thing the verb's frame takes; left out where the verb takes none |
 | `response service` | a service the domain model declares |
-| `response verb` | an operation's verb, or one of the request pack's (`return`, `keep`, `refuse`), that the service is a subject of |
+| `response verb` | an operation's verb, or one of the request pack's (`return`, `keep`), that the service is a subject of; `refuse` is refused, naming `refusal object`, the slot that gives a refusal |
 | `response object` | a thing the verb's frame takes; left out where the verb takes none |
 
 More slots, all optional, give the constructs a line may use beside these:

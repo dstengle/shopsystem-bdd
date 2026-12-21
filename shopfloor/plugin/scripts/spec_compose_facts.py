@@ -208,6 +208,10 @@ class Facts:
     def responds(self, verb, after):
         return not verb.term.element or verb.term.element in self.vocab.operations
 
+    def answers(self, verb, after):
+        """Whether the response verb's slot takes a frame: one a response does, but refuse, the refusal slots' (r49)."""
+        return verb.term.term != REFUSE and self.responds(verb, after)
+
     def own(self, service, frames):
         """Those of `frames` whose verb is of an operation of `service`, or of no operation; all of them with no service
         given."""

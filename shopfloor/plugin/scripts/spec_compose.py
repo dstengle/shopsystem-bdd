@@ -63,7 +63,7 @@ class Builder(Condition):
             first = [(pol, "agent", self.setting(service))]
         else:
             first = [(pol, f.subject, (f.fun, *args))
-                     for f, args in self.act(RESPONSE[1:], service, self.responds, response=True)]
+                     for f, args in self.act(RESPONSE[1:], service, self.answers, response=True)]
         if not self.names(SECOND):
             return service, [[act] for act in first]
         second = [("PPos", f.subject, (f.fun, *args))
