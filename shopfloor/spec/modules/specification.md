@@ -138,6 +138,8 @@ object text
   relations: holds → mention list (many)
   relations: has → artifact field (many)
   relations: has → connection (many)
+  relations: has → text part (many)
+  relations: fits in → answer limit (many)
 
 object test
   attributes: verdict: passed | failed
@@ -885,6 +887,8 @@ service pages
   operation open work page(work page)  outcomes: returned → the page
   operation read data(work page)  outcomes: returned → the data object
   operation read artifact data(artifact name)  outcomes: returned → the artifact data object | refused: artifact name that identifies no text
+  operation read listing(artifact listing, search phrase, text part)  outcomes: returned → the artifact listing | refused: artifact listing that does not exist, text part outside the artifact listing
+  operation show(text, text part)  outcomes: returned → the text | refused: text that does not exist, text part outside the text
 
 object artifact mention
   relations: identifies → text (one, optional)
@@ -1241,4 +1245,24 @@ use case specification.read product: reads product
 use case specification.read settings file: reads settings file
 
 use case specification.read index file: reads index file
+
+object text part
+  relations: has → next part (one, optional)
+
+object next part
+
+object part notice
+  relations: for → next part (one)
+
+object artifact listing
+  relations: has → text part (many); holds → listing entry (many)
+  relations: fits in → answer limit (many)
+
+object first part kind of text part
+
+object listing entry kind of text
+
+use case pages.show: reads text
+
+use case pages.read listing: reads artifact listing
 ```

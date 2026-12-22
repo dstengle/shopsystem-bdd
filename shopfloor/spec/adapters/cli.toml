@@ -3486,3 +3486,34 @@ title = { positional = 1 }
 note = { option = "--note" }
 origin = { option = "--origin", example = "quote-1" }
 provenance = { option = "--provenance", example = "self" }
+
+[operations."pages.show"]
+command = "work show"
+requirements = [
+  "pages#r124: While a text does not fit in the answer limit, when the person shows the words of the text without a text part, the pages service shall return the first part of the text and a part notice for the next part of the first part.",
+  "pages#r125: While a text part of a text has a next part, when the person shows the words of the text with the text part, the pages service shall return a part notice for the next part.",
+  "text/whole/pages.show: When the person shows the words of a text without a text part, the pages service shall return the text.",
+  "text/part/pages.show/text-part: When the person shows the words of a text with a text part of the text, the pages service shall return the text part.",
+  "text/absence/pages.show/text: If the person shows the words of a text that does not exist, then the pages service shall refuse the request and name the text.",
+  "text/absence/pages.show/text-part: If the person shows the words of a text with a text part that the text does not have, then the pages service shall refuse the request and name the text part.",
+]
+[operations."pages.show".parameters]
+text = { positional = 1, example = "epic-1" }
+"text part" = { option = "--part", example = "2" }
+
+[operations."pages.read listing"]
+command = "work listing"
+requirements = [
+  "pages#r126: While an artifact listing does not fit in the answer limit, when the person reads the artifact listing without a text part, the pages service shall return the first part of the artifact listing and a part notice for the next part of the first part.",
+  "pages#r127: While a text part of an artifact listing has a next part, when the person reads the artifact listing with the text part, the pages service shall return a part notice for the next part.",
+  "pages#r128: While an artifact listing holds a listing entry that a search phrase matches, when the person reads the artifact listing with the search phrase, the pages service shall return the listing entry.",
+  "pages#r129: While an artifact listing holds a listing entry that a search phrase does not match, when the person reads the artifact listing with the search phrase, the pages service shall not return the listing entry.",
+  "artifact-listing/whole/pages.read-listing: When the person reads an artifact listing without a search phrase and a text part, the pages service shall return the artifact listing.",
+  "artifact-listing/part/pages.read-listing/text-part: When the person reads an artifact listing with a text part of the artifact listing, the pages service shall return the text part.",
+  "artifact-listing/absence/pages.read-listing/artifact-listing: If the person reads an artifact listing that does not exist, then the pages service shall refuse the request and name the artifact listing.",
+  "artifact-listing/absence/pages.read-listing/text-part: If the person reads an artifact listing with a text part that the artifact listing does not have, then the pages service shall refuse the request and name the text part.",
+]
+[operations."pages.read listing".parameters]
+"artifact listing" = { positional = 1, example = "quotes" }
+"search phrase" = { option = "--search", example = "backlog" }
+"text part" = { option = "--part", example = "2" }
