@@ -2537,6 +2537,19 @@ $ shop spec mark slice add-a-note --mode involved
 the slice add-a-note is marked, involved
 ```
 
+### `shop spec mark requirement`
+
+Marks a requirement as built: takes its id out of the `unbuilt:` line of its capability's file, in the context folder
+the command runs in (`shop spec --root <folder>` for another working tree), and commits nothing, so the change goes
+into the commit that makes its scenario pass. A requirement built already, and an id no requirement has, are each
+refused naming the id.\
+Synopsis: `shop spec mark requirement <capability>#r<n>`
+
+```console
+$ shop spec mark requirement notes#r3
+the requirement notes#r3 is built
+```
+
 ### `shop spec unmark slice`
 
 Takes back the mark of a slice, kept as `mark = "unmarked"`, in one commit. A slice the product does not hold is
