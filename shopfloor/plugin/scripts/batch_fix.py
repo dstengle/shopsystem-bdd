@@ -4,9 +4,11 @@ a fix-now finding is fixed by commits on its item's branch, in its task's worktr
 cites an open finding of its item, or, while the batch's last whole-suite run is kept failed (batch_rerun, under the
 batch's name), an in-batch item, the fix of the task the failure belongs to (b703, reviews r14); and every open
 finding has a commit. An amendment `work batch amend` applied is such a commit, but no correction of the finding
-(`corrections`, i1820): it lays the lines a correction is still to build. `work batch resume` gives each open
+(`corrections`, i1820) until the finding's correction completes (`completed`), which may leave no commit of its own: it
+lays the lines a correction is still to build. `work batch resume` gives each open
 finding's task its worktree back (`trees`) and prints where to fix it (`said`)."""
 import backlog_items
+import batch_corrections
 import batch_findings
 import batch_rerun
 from batch_commits import NOT_REWRITTEN
@@ -39,6 +41,11 @@ def _last_head(root, batch):
     return done[-1].head if done else None
 
 
+def completed(root, batch, finding):
+    """The correction of `finding` (its id) kept as completed since the last review (batch_corrections, i1820)."""
+    batch_corrections.complete(root, batch.name, finding, _last_head(root, batch))
+
+
 def _branch(batch, finding):
     return next((t.branch for t in batch.tasks if t.item == finding.item), None)
 
@@ -64,10 +71,12 @@ def _amendments(root, since, branch):
 
 
 def corrections(root, batch):
-    """`for_finding` without the amendments: the commits that correct each open finding."""
+    """The commits that correct each open finding: `for_finding`, without the amendments while the finding's correction
+    has not completed."""
     since, found = _last_head(root, batch), for_finding(root, batch)
+    completed = batch_corrections.completed(root, batch.name, since)
     for finding in batch_findings.open_findings(root, batch.name):
-        if found[finding.fid]:
+        if found[finding.fid] and finding.fid not in completed:
             amended = _amendments(root, since, _branch(batch, finding))
             found[finding.fid] = [c for c in found[finding.fid] if c.split()[0] not in amended]
     return found

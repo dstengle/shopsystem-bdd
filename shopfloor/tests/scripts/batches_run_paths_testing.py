@@ -119,7 +119,8 @@ class World(Stops, Stubs):
     lines commit, and the path's script: the refusals each task's finish gives first (`refusals`, {task: [(reason,
     names)]}), the question each item's build asks (`asks`, {item: question}), or, `on` "correct", its finding's
     correction, the answer a settler gives it
-    (`answers`, {item: answer}; it fails to settle any other), amending the items of `amends`, asked again by the items of `again`, and the
+    (`answers`, {item: answer}; it fails to settle any other), amending the items of `amends`, the correction of those of
+    `settled` then making no commit, asked again by the items of `again`, and the
     fix-now findings each review round leaves ([[item]]); a review round past the last is clean. Each item holds one
     requirement line, so its task is built (batches r398), never finished with nothing to build (r370). `breaks`
     submits are refused for a scenario of no item's that breaks (`broken`), the run stops at `stop`, the tasks start
@@ -127,14 +128,14 @@ class World(Stops, Stubs):
     outside the findings form."""
 
     def __init__(self, folder, items=("i1", "i2"), refusals=None, asks=None, rounds=(), breaks=0, stop=None,
-                 status="running", shared=False, unformed=0, answers=None, again=(), on="build", amends=()):
+                 status="running", shared=False, unformed=0, answers=None, again=(), on="build", amends=(), settled=()):
         self.lay = context(folder)
         self.root = self.lay.folder
         # its own lists, which its finishes empty: the cases of one node share the path they are given
         self.refusals = {task: list(queued) for task, queued in (refusals or {}).items()}
         self.asks, self.rounds = asks or {}, list(rounds)
         self.answers, self.again, self.on, self.amends = answers or {}, again, on, amends
-        self.lock, self.calls, self.reviews = threading.RLock(), [], 0
+        self.lock, self.calls, self.reviews, self.settled = threading.RLock(), [], 0, settled
         self.breaks, self.unformed = breaks, unformed
         self.stop = stop and dataclasses.replace(stop)      # its count its own
         test = self.lay.scenario_test("batches")       # of a capability no item holds a line of
@@ -264,7 +265,7 @@ class World(Stops, Stubs):
         elif "cites no item of the batch" in prompt or "- kept change citing no item: kept change:" in prompt:
             self.amend(branch, re.search(r"The commit (\S+) on|kept change citing no item: kept change:(\S+)",
                                          prompt).group(1, 2), item)
-        else:
+        elif not (finding and item in self.settled):
             trailers = ["Item: %s" % item] + (["Finding: %s" % finding.group(1)] if finding else [])
             self.commit(branch, item, "%s %d\n" % (self.calls[-1], len(self.calls)), *trailers)
         return "Built and committed.\n\n%s" % json.dumps({"outcome": "done"})

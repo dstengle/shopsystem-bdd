@@ -126,7 +126,8 @@ been renamed or retired since.
   question and its answer are kept in the item's notes. The item is parked only when the answer is yours to give, when
   a change outside the item must come first (the question names it), when the settler fails, or when its task already
   had a question settled in the batch. When the settler amended the item, its task is finished again before the batch is
-  submitted, and the amendment's own commit does not count as the finding's correction.
+  submitted, and the amendment's own commit does not count as the finding's correction until that correction completes,
+  which may need no further commit.
 - **A settled question never stops the batch** (i1834). When the settler of a task's question amends an item, `shop work batch run` finishes again each done task that the amendment set running, once the amended item's own task is finished; before, the run ended with no exit. `shop work batch amend` refused for an uncommitted change in the workspace of an item that depends on the amended one names that item and the `uncommitted change in a dependent workspace` reason, and the question's item is parked with it. A settler that breaks, times out or refuses with no reason has its item parked with the question, and the rest of the batch goes on.
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
