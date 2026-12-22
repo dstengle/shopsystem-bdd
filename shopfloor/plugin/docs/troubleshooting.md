@@ -458,7 +458,9 @@ cost              | 8.45
 ```
 
 Cost is in US dollars at the dated price table in `scripts/measure_cost.py`. You can set your own prices under
-`[prices]` in `.shop/delivery.toml`.
+`[prices]` in `.shop/delivery.toml`. A model with no price is listed as unpriced and left out of the cost. A `cost
+difference` line says the cost measured of the agents' sessions is over 5 percent from the cost Claude Code gave for
+them, with both figures: check the price of the model they ran on.
 
 Next: [writing requirements](writing-requirements.md) for the rules behind these refusals,
 [recipes](recipes.md) for the everyday fixes, or the [command reference](reference/commands.md).

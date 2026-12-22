@@ -4,12 +4,15 @@ it, cache writes priced by their time to live, and a model with a second rate fo
 transcript carries tokens and the model, never dollars: a request of a model with no price (an Opus 4 before 4.6,
 or a Sonnet 4 or Haiku 4 other than 4.6 and 4.5, which the table does not state) costs None and is named, never
 guessed (0018). Standard library only."""
+import re
+
 import batch_git
 from plumbing.shop_files import Refused as WorkRefused
 from plumbing.transcripts import Refused, number
 
 AS_OF = "2026-10-06"
 PRICES = {
+    "claude-opus-5-6": (4.0, 20.0, 0.20),     # added 2026-12-21, as Claude Code's own cost of its sessions gives it
     "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-opus-5": (5.0, 25.0, 0.50),
     "claude-opus-4-8": (5.0, 25.0, 0.50), "claude-opus-4-7": (5.0, 25.0, 0.50), "claude-opus-4-6": (5.0, 25.0, 0.50),
     "claude-sonnet-5-5": (2.0, 10.0, 0.20), "claude-sonnet-5": (2.0, 10.0, 0.20), "claude-sonnet-4-6": (3.0, 15.0, 0.30),
@@ -19,6 +22,7 @@ PRICES = {
 # {model key: (prompt tokens, price)}: a request whose prompt (new input, cache writes and reads) is over that many
 # tokens is priced so, when the table's price of the key is its own (an override of the key sets both).
 LONG = {"claude-haiku-5-5": (100_000, (0.50, 2.50, 0.05))}
+DATED = re.compile(r"-\d{8}\Z")      # the date after a model's name in its dated id
 WRITE_5M = 1.25
 WRITE_1H = 2.0
 FIELDS = ("input", "output", "cache_read")
@@ -65,12 +69,12 @@ def prices(root):
 
 
 def price_of(model, table, prompt=0):
-    """The price of `model` for a prompt of `prompt` tokens: that of the longest key it starts with (a dated id still
-    matches), its LONG rate over that key's prompt, or None."""
-    keys = [k for k in table if model and model.startswith(k)]
-    if not keys:
+    """The price of `model` for a prompt of `prompt` tokens: that of the key it is, else of the key it is a dated id of
+    (the key and `-<yyyymmdd>`), its LONG rate over that key's prompt, or None: a further version of a key
+    (claude-opus-5-9 of claude-opus-5) is another model, never priced as it (measurement r38, i1833)."""
+    key = model if model in table else DATED.sub("", model or "")
+    if key not in table:
         return None
-    key = max(keys, key=len)
     tier = LONG.get(key)
     if tier and prompt > tier[0] and table[key] == PRICES.get(key):
         return tier[1]

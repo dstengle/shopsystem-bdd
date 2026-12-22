@@ -22,7 +22,9 @@ contract:
     <dir> for another), the review findings by grade, the defects traced to
     their items and the knobs it ran with. Cost is computed from a dated price
     table (.shop/delivery.toml [prices."<model>"] over it); a model with no
-    price is named, never guessed. Not written over without --replace.
+    price is named, never guessed, a further version of a priced one too. The
+    cost of the agents' sessions over 5 percent from the cost their node runs
+    give is said, with both. Not written over without --replace.
   - defect <item> --says TEXT records a fault found after the merge at
     .shop/batches/<n>/defect-<k>.md, against the delivered item and its merged
     batch, and commits it alone; measure batch counts it. Anything else is
