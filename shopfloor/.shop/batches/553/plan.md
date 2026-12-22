@@ -14,9 +14,9 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1859 | pending | shopfloor/batch-553-i1859 |
-| t2 | i1886 | pending | shopfloor/batch-553-i1886 |
-| t3 | i1888 | pending | shopfloor/batch-553-i1888 |
+| t1 | i1859 | running | shopfloor/batch-553-i1859 |
+| t2 | i1886 | running | shopfloor/batch-553-i1886 |
+| t3 | i1888 | running | shopfloor/batch-553-i1888 |
 
 ## Plan
 
