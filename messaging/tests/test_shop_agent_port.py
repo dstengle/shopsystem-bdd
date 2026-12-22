@@ -58,9 +58,24 @@ def test_the_shop_s_conversation_graph_runs_the_message_with_its_handoff_in_the_
     given = a_handoff(tmp_path)
     line = port.command(repository, "Tag it", given, {})
     assert line == ["python3", str(repository / "plugin" / "scripts" / "shop"), "work", "converse",
-                    "--message", "Tag it", "--handoff", port.handoff_text(given), "--json"]
+                    "--message=Tag it", "--handoff=" + port.handoff_text(given), "--json"]
     assert "The release is planned" in port.handoff_text(given)
     assert not hasattr(port, "PERMISSION_MODE")
+
+
+@pytest.mark.parametrize("text", ["--help", "-v"])
+def test_a_message_and_a_handoff_that_start_with_a_dash_are_no_options(port, tmp_path, monkeypatch, text):
+    monkeypatch.setattr(port, "handoff_text", lambda handoff: text)
+    line = port.command(tmp_path, text, None, {})
+    assert line[-3:] == ["--message=" + text, "--handoff=" + text, "--json"]
+
+
+def test_the_graph_run_is_given_no_standard_input(port, tmp_path, monkeypatch):
+    repository = a_shop(tmp_path, {"outcome": "done", "content": {"conversation answer": "Tagged"}})
+    run, given = port.subprocess.run, []
+    monkeypatch.setattr(port.subprocess, "run", lambda *args, **options: given.append(options) or run(*args, **options))
+    port.answer(repository, "Tag it", None, environ={})
+    assert [options.get("stdin") for options in given] == [port.subprocess.DEVNULL]
 
 
 def a_shop(tmp_path, said):

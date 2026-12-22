@@ -4,8 +4,8 @@ a fresh agent run, a folder `agent-runs/<n>/` of the folder it is given (the run
 `handoff.json`, the handoff, `message.txt`, the message, and once answered `answer.txt`, the answer it returns. An
 agent run answers one message and is never resumed or held for another.
 
-Its adapter hands the message to the shop's conversation graph (i13): `shop work converse --message <the message>
---handoff <the handoff as text> --json`, the shop's own plugin (`plugin/scripts/shop` of its repository) run in the
+Its adapter hands the message to the shop's conversation graph (i13): `shop work converse --message=<the message>
+--handoff=<the handoff as text> --json`, the shop's own plugin (`plugin/scripts/shop` of its repository) run in the
 shop's repository, takes it forward through the graph runner, and the `conversation answer` of its response (outcome
 done) is the answer; any other outcome or exit is an AgentError naming the command. `MESSAGING_AGENT` replaces the
 whole command line, given the handoff and the message as text on its stdin, the message last, its stdout the answer.
@@ -53,11 +53,12 @@ def told(environ=None):
 
 def command(repository, message, handoff, environ=None):
     """The shop agent's command line: `MESSAGING_AGENT` where it is set, whole, else the shop's conversation graph run
-    by the shop's own plugin in `repository` on the message and its handoff as text."""
+    by the shop's own plugin in `repository` on the message and its handoff as text, each joined to its option, so
+    that one starting with a dash is not read as an option."""
     if told(environ):
         return agent.command(environ)
     return (["python3", str(Path(repository).joinpath(*SHOP))] + CONVERSE
-            + ["--message", message, "--handoff", handoff_text(handoff), "--json"])
+            + ["--message=" + message, "--handoff=" + handoff_text(handoff), "--json"])
 
 
 def handoff_text(handoff):
@@ -100,9 +101,9 @@ def answer(repository, message, handoff, home=None, environ=None):
     (run / HANDOFF).write_text(json.dumps(dataclasses.asdict(handoff) if handoff is not None else None) + "\n")
     (run / MESSAGE).write_text(message)
     line, plain = command(repository, message, handoff, environ), told(environ)
+    given = {"input": brief(handoff, message)} if plain else {"stdin": subprocess.DEVNULL}
     try:
-        done = subprocess.run(line, input=brief(handoff, message) if plain else None, capture_output=True,
-                              text=True, cwd=repository)
+        done = subprocess.run(line, capture_output=True, text=True, cwd=repository, **given)
     except OSError as error:
         raise agent.AgentError("%s did not start: %s" % (agent.named(line), error)) from error
     text = done.stdout.strip() if plain else _conversation_answer(line, done)
