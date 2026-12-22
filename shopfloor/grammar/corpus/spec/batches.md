@@ -5316,3 +5316,141 @@ shall [x8: agent the driver (constant), x9: service the batches service (constan
       of(x11, x12)
       keep(e4, subject: x9, object: x11)
 ```
+
+## r559
+From: i1834 r559.
+
+```reading
+While a prerequisite in a batch is `in-batch` and an item in the batch has a dependency on the prerequisite and the item is `in-batch` and a task of the item is `done`, when the person amends the prerequisite, the batches service shall set the status of the task to `running` and keep a reopened task of the item that waits for the prerequisite.
+shall [x6: agent the person (constant), x7: service the batches service (constant)]
+  while [x1: prerequisite, x2: batch, x3: item, x4: dependency, x5: task]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    in(x3, x2)
+    on(x4, x1)
+    of(x4, x3)
+    status(x3) = `in-batch`
+    of(x5, x3)
+    status(x5) = `done`
+  when
+    request(e1, batches.amend, subject: x6, object: x1)
+  response [x8: reopened task]
+    initiates(e2, subject: x7, status(x5) = `running`)
+    of(x8, x3)
+    wait for(subject: x8, object: x1)
+    keep(e3, subject: x7, object: x8)
+```
+
+## r560
+From: i1834 r560.
+
+```reading
+While a reopened task of an item in a batch is `running` and the reopened task waits for a prerequisite, when the batches service completes the request to finish a task of the prerequisite, the driver shall finish the reopened task.
+shall [x5: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: reopened task, x2: item, x3: batch, x4: prerequisite]
+    in(x2, x3)
+    of(x1, x2)
+    status(x1) = `running`
+    wait for(subject: x1, object: x4)
+  when [x6: request, x7: task]
+    of(x7, x4)
+    request(x6, batches.finish, object: x7)
+    complete(e1, subject: x5, object: x6)
+  response
+    request(e2, batches.finish, subject: x8, object: x1)
+```
+
+## r561
+From: i1834 r561.
+
+```reading
+While a prerequisite in a batch is `in-batch` and an item in the batch has a dependency on the prerequisite and the item is `in-batch` and the workspace of a task of the item holds an uncommitted change, if the person amends the prerequisite, then the batches service shall refuse the request, name the item and change nothing.
+shall [x8: agent the person (constant), x9: service the batches service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: prerequisite, x2: batch, x3: item, x4: dependency, x5: task, x6: workspace, x7: uncommitted change]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    in(x3, x2)
+    on(x4, x1)
+    of(x4, x3)
+    status(x3) = `in-batch`
+    of(x5, x3)
+    of(x6, x5)
+    in(x7, x6)
+  if
+    request(e1, batches.amend, subject: x8, object: x1)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x3)
+    not [x11: thing]
+      change(e4, subject: x9, object: x11)
+```
+
+## r562
+From: i1834 r562.
+
+```reading
+If the batches service refuses the request to amend an item with the `uncommitted change in a dependent workspace` reason, then the settlers service shall refuse the request to settle an open question on a task of the item and name the `uncommitted change in a dependent workspace` reason.
+shall [x1: service the batches service (constant), x4: service the settlers service (constant), x8: reason `uncommitted change in a dependent workspace` (parameter)]
+  if [x2: request, x3: item]
+    request(x2, batches.amend, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "uncommitted change in a dependent workspace")
+  response [x5: request, x6: open question, x7: task]
+    of(x7, x3)
+    on(x6, x7)
+    request(x5, settlers.settle, object: x6)
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x8)
+```
+
+## r563
+From: i1834 r563.
+
+```reading
+If the settlers service refuses the request to settle an open question on a task of an item with the `uncommitted change in a dependent workspace` reason, then the driver shall park the item with the open question and name the `uncommitted change in a dependent workspace` reason.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant), x7: reason `uncommitted change in a dependent workspace` (parameter)]
+  if [x2: request, x3: open question, x4: task, x5: item]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "uncommitted change in a dependent workspace")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+    name(e3, subject: x6, object: x7)
+```
+
+## r564
+From: i1834 r564.
+
+```reading
+If the settlers service refuses the request to settle an open question on a task of an item with the `settler ending with no outcome` reason, then the driver shall park the item with the open question.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: open question, x4: task, x5: item]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "settler ending with no outcome")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+```
+
+## r565
+From: i1834 r565.
+
+```reading
+If the settlers service refuses the request to settle an open question on a task of an item with the `refusal with no reason` reason, then the driver shall park the item with the open question.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: open question, x4: task, x5: item]
+    of(x4, x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "refusal with no reason")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+```

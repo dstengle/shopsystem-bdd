@@ -28,5 +28,5 @@ service shop agent
   operation answer(conversation message, conversation handoff)  outcomes: done → the conversation answer | failed
 
 service settlers
-  operation settle(open question) by the driver  outcomes: done → the answer | failed | refused: prior change, answer for the person to give
+  operation settle(open question) by the driver  outcomes: done → the answer | failed | refused: prior change, answer for the person to give, uncommitted change in a dependent workspace, settler ending with no outcome, refusal with no reason
 ```
