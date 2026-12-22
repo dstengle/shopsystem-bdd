@@ -683,3 +683,11 @@ module: specification
 - **read** (verb, action) → operation decisions.read short name. A session asks for the whole text of a design-decision by its short name. Forms: reads, read. Frame: <actor> reads <short name>.
 - **audience** (attribute) → attribute design-decision.audience. Whom a design-decision says it is for, a field of its frontmatter.
 - **any code** (noun) → value design-decision.audience any code. A design-decision that bears on whatever code a task writes, so that a review brief gives its summary whether or not an item refers to it.
+- **contract table** (noun) → object contract table. A table of an adapter contract with its rows, under the name the adapter contract gives it, as the operation table of one operation. Plural: contract tables.
+- **read** (verb, action) → operation specification.read capability. A session asks for the whole text of a capability, or for the part it names: a section, as its purpose, its terms or its implementation, or the requirements that hold the words of a search phrase. Forms: reads, read. Frame: <actor> reads <capability>.
+- **read** (verb, action) → operation specification.read module. A session asks for the whole text of a module, or for the part it names: a section, as its purpose, or an element, an object, a service or a relation by its name. Forms: reads, read. Frame: <actor> reads <module>.
+- **read** (verb, action) → operation specification.read terms. A session asks for the terms of a module, each with its whole vocabulary entry. Forms: reads, read. Frame: <actor> reads the terms of <module>.
+- **read** (verb, action) → operation specification.read adapter contract. A session asks for the whole text of an adapter contract, or for the contract table it names. Forms: reads, read. Frame: <actor> reads <adapter contract>.
+- **read** (verb, action) → operation specification.read product. A session asks for the whole of what is declared of the product. Forms: reads, read. Frame: <actor> reads <product>.
+- **read** (verb, action) → operation specification.read settings file. A session asks for the whole text of the settings file. Forms: reads, read. Frame: <actor> reads <settings file>.
+- **read** (verb, action) → operation specification.read index file. A session asks for the whole text of the index file. Forms: reads, read. Frame: <actor> reads <index file>.

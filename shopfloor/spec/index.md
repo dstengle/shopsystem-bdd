@@ -49,7 +49,7 @@ with a `## Moved` table naming each id's new one (`spec/moves.json`).
 
 | module | kind | capabilities |
 |---|---|---|
-| specification | module | decisions, checking, consistency, records, scenarios, parsing, product, applying, graphs, pages, aggregates, work-structure, context-runs, composition |
+| specification | module | decisions, checking, consistency, records, scenarios, parsing, product, applying, graphs, pages, aggregates, work-structure, context-runs, composition, specification-reading |
 | tracking | module | items, drafting, context-requests, request-watch, quotes, directives, shaping-guarantees, epics, handoffs |
 | execution | module | batches, reviews, review-guarantees, shop, shop-conversations |
 | measurement | module | measurement, trials |
