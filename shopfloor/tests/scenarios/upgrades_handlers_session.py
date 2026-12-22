@@ -5,10 +5,7 @@ gives it, and by each name a Given says it does not have, another context folder
 SessionStart hook of hooks.json then runs in the shop's top level, in c1 and in the other context folder, each with a
 cache of its own (`XDG_CACHE_HOME`) that holds the plugin notice p1. The Thens read what each run told the person, the
 `systemMessage` of the hook's JSON, and the plugin notices its cache holds."""
-import json
-import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -65,13 +62,9 @@ def notices(cache):
 
 def starts(step, folder, cache):
     """What the first SessionStart hook tells the person in `folder`, "" when it tells them nothing."""
-    root = M.ours(step)[0]
-    command = json.loads((root / "hooks/hooks.json").read_text())["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-    done = subprocess.run(command, shell=True, cwd=folder, capture_output=True, text=True,
-                          env=dict(os.environ, CLAUDE_PLUGIN_ROOT=str(root), XDG_CACHE_HOME=str(cache), **M.WHO))
+    done = step.context["done"] = M.hook(step, "SessionStart", folder, cache)
     assert (done.returncode, done.stderr) == (0, ""), done
-    step.context["done"] = done
-    return json.loads(done.stdout)["systemMessage"] if done.stdout.startswith("{") else ""
+    return done.told
 
 
 @local("WhenRuns")
