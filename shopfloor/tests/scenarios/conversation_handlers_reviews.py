@@ -106,3 +106,12 @@ def noticed(step):
 
 for _template in ("GivenK", "GivenK_A", "GivenDoes", "GivenDoesNot"):
     local(_template)(given)
+
+
+def untaken(step):
+    """The registry's key of `the review notice r1 falls on today`, which `features vocab --check` reads: what is left
+    when `noticed` does not take the step."""
+    raise AssertionError("no handler of this scenario's feature took the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoes", "fall")(untaken)
