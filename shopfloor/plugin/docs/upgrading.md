@@ -61,6 +61,21 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.87 to 0.88
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**The work page is an app (0.88.0).** `shop work open --work` opens a page built with MUI, shipped built in the plugin: nothing is to be installed. What it shows is also at `/work.json`.
+
+**The agents that build and fix a batch may run npm (0.88.0).** They may run `npm ci --ignore-scripts` and `npm run` alone; look at any change of a lock file before you merge a batch. No other agent has npm.
+
+**A question no longer ends an item's part in a batch (0.88.0).** Another agent settles it first, and may change the item's own lines; the question and its answer are kept in the item's notes. An item is parked when the answer is yours to give.
+
+**New warnings of `shop spec check` (0.88.0).** `w_interface_word` names a requirement that uses a word of an interface, and `shop spec logic` warns of a line that relates a thing to itself; neither refuses.
+
+**A context may have its tests run by the batches of others (0.88.0).** `[context_checks]` in `.shop/delivery.toml` says which paths they check.
+
 ## From 0.86 to 0.87
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
