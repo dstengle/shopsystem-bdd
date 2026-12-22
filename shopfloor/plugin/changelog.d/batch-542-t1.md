@@ -1,0 +1,1 @@
+- A batch run no longer stops where an item is parked after its amendment reopened the task of an item that depends on it: that task is finished again, and `shop work batch done` takes the amendment's commit on its branch. A task an amendment set running is finished only once no other correction of its item is under way (i1842).

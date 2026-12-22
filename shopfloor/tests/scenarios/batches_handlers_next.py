@@ -43,7 +43,7 @@ def has_brief(step):
 @first("GivenDoes", "cite")
 def none_cites(step):
     """`no kept change cites the item i1`: its task's branch holds no commit after the batch's lines commit."""
-    if not (step.subject or "").startswith("no "):
+    if not (step.subject or "").startswith("no ") or step.text.startswith("no review finding "):      # r570's
         return False
     kind, name = parts(step)[-1]
     assert kind == "item", step.text

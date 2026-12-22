@@ -34,16 +34,21 @@ def uncited(root, since, branch, names, own=False):
 def unmergeable(root, since, branch, names, batch):
     """The commits `work batch done` refuses (batches r346): each of the branch's own commits, on its first-parent
     line, that cites none of `names`, never one merged in from another task's branch, and any commit, its own or
-    merged in, that cites a parked item of `batch` (plan 4 rulings, Q2)."""
+    merged in, that cites a parked item of `batch` (plan 4 rulings, Q2), but an amendment (its `Applied:` trailer) that
+    cites one of `names` beside it: it applied that item's lines again, as `work batch amend` does on the branch of a
+    dependent of the amended item, and holds nothing of the parked one's work (r569, i1842)."""
     own = uncited(root, since, branch, names, own=True)
     parked = {t.item for t in batch.tasks if backlog_items.find(root, t.item).status != "in-batch"} - set(names)
-    out = git(root, "log", "--format=%h%x00%s%x00%(trailers:key=Item,valueonly,separator=%x2c)%x1e",
+    out = git(root, "log", "--format=%h%x00%s%x00%(trailers:key=Item,valueonly,separator=%x2c)%x00"
+              "%(trailers:key=Applied,valueonly,separator=%x2c)%x1e",
               "%s..%s" % (since, branch)).stdout
     for entry in filter(str.strip, out.split("\x1e")):
-        sha, subject, cited = entry.strip("\n").split("\x00")
-        found = '%s "%s"' % (sha, subject)
-        if parked & {c.strip() for c in cited.split(",")} and not any(o.startswith(sha) for o in own):
-            own.append(found)
+        sha, subject, cited, applied = entry.strip("\n").split("\x00")
+        cited = {c.strip() for c in cited.split(",")}
+        if applied.strip() and cited & set(names):
+            continue
+        if parked & cited and not any(o.startswith(sha) for o in own):
+            own.append('%s "%s"' % (sha, subject))
     return own
 
 

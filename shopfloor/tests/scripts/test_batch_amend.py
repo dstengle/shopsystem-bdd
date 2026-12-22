@@ -1,6 +1,7 @@
 """`work batch amend` (batches r81-r83, b460; r198, b874): an in-batch item's lines changed by `work line` applied
 again on its task's branch alone, a new id renumbered past the other items', a line applied before with the same text
-kept built, the batch's branch left as it was."""
+kept built, the batch's branch left as it was; a dependent's
+reopened task finished once the item is parked (i1842)."""
 import re
 
 import backlog_items
@@ -80,3 +81,26 @@ def test_an_amend_puts_back_what_its_task_started_from(started):  # noqa: F811
     rid = re.search(r"\[(r\d+)\] .*\n%s" % re.escape(THIRD), item).group(1)
     assert re.search(r"### \[%s\] .*\n%s" % (rid, re.escape(THIRD)), task) and task.count("### [r") == git(
         started, "show", "batch-1:%s" % CAP).count("### [r") + 1, task
+
+
+def test_a_dependents_reopened_task_finishes_once_the_amended_item_is_parked(started, batch_outside):  # noqa: F811
+    """r569 (i1842): the amendment on the dependent's branch cites the parked item beside the dependent, and is no change
+    of the parked item's; a merge of the parked item's branch is still refused (test_batch_tasks)."""
+    path = backlog_items.rel_of(started, "b2")
+    text = (started / path).read_text()
+    assert "depends_on: []" in text, text
+    (started / path).write_text(text.replace("depends_on: []", "depends_on: [b1]"))
+    git(started, "commit", "-q", "-am", "b2 depends on b1")
+    resumed(started)
+    for task, item, rid in (("t1", "b1", "r5"), ("t2", "b2", "r6")):
+        build(started, task, item, [rid])
+        assert work(started, "batch", "done", "batch-1", task).returncode == 0
+    assert work(started, "line", "b1", "--reword", "work-queue#r5", THIRD).returncode == 0
+    for args in (("amend", "b1"), ("park", "batch-1", "b1", "--question", "Which?")):
+        done = work(started, "batch", *args)
+        assert done.returncode == 0, done.stderr
+    assert "Waits-For: b1" in git(started, "log", "-1", "--format=%B", "batch-1-b2")
+    assert batch_plan.task(batch_plan.find(started, "batch-1"), "t2").status == "running"
+    for args in (("done", "batch-1", "t2"), ("review", "batch-1")):
+        done = work(started, "batch", *args)
+        assert done.returncode == 0, done.stderr

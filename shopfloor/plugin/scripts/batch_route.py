@@ -33,7 +33,7 @@ import batch_route_conclude  # noqa: F401  registers the refused concludes' and 
 import batch_route_failures  # noqa: F401  registers the kept test failures' decisions (r534, r535, reviews r40-r42)
 import batch_route_resume  # noqa: F401  registers the resumed batch's running tasks' decisions (r370, r396-r398)
 import batch_route_review  # noqa: F401  registers the submit, brief, review, conclude and correct lines' decisions
-import batch_route_settle  # noqa: F401  registers the open question lines' decisions (r536-r545, r548-r551, r557, r558)
+import batch_route_settle  # noqa: F401  registers the open question and reopened tasks' decisions (r536-r573)
 import batch_route_watched  # noqa: F401  registers the breaking context checks' decisions (r566, r567)
 import domain_model
 from plumbing.domain_envelope import Response

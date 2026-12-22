@@ -5,6 +5,7 @@ item parked at the third (r343, r339); a concluded review corrects its open `fix
 resumed batch does once its every task is done (r412), or, leaving none open, ends the run done at its exit node (r287)."""
 from types import SimpleNamespace
 
+import batch_corrections
 import batch_queries
 import batch_refusals
 import batch_route
@@ -51,16 +52,24 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
                                             "answer": None}]
 
 
-def test_a_corrected_finding_finishes_a_reopened_task_before_the_batch_is_submitted(tmp_path):
+def test_a_corrected_finding_finishes_a_reopened_task_before_the_batch_is_submitted(monkeypatch, tmp_path):
     """i1820: an amendment made as the finding's question was settled leaves the task running, which a submit refuses."""
-    b = batch("building", "b1", "b2")
+    b, still = batch("building", "b1", "b2"), []
+    monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: still)
     run = batch_route_build.Run(tmp_path, b, b.tasks[1], "b2", finding="f1")
-    assert decide("batches#r555", run) and decide("batches#r556", run) is None
+    assert decide("batches#r555", run) and decide("batches#r570", run) is None
     b.tasks[1].status = "running"
     assert decide("batches#r555", run) is None
-    made = decide("batches#r556", run)
+    made = decide("batches#r570", run)
     assert made == [{"operation": "batches.finish", "batch": "batch-1", "task": "t2", "item": "b2"}]
     assert batch_route.checked(made, batch_route._operations(plugin_home.PLACE))
+    monkeypatch.setattr(batch_corrections, "kept", lambda root, name: ["f1", "f2", "f3"])
+    still[:] = [SimpleNamespace(fid="f3", item="b1"), SimpleNamespace(fid="f4", item="b2")]
+    assert decide("batches#r570", run) == made       # another item's correction, and a finding with none kept
+    still.append(SimpleNamespace(fid="f2", item="b2"))
+    assert decide("batches#r570", run) is None       # r570 (i1842): its other finding's correction is under way
+    still[:] = [SimpleNamespace(fid="f1", item="b2")]
+    assert decide("batches#r570", run) is None       # the finding itself is not corrected
 
 
 def test_a_refused_submit_repairs_the_tasks_work_batch_next_names(monkeypatch, tmp_path):

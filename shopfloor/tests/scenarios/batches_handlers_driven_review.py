@@ -1,14 +1,14 @@
-"""Handlers of batches' transition lines of the review flow (r267, r271, r288, r312, r555, r556, i1246, i1285,
-i1316, i1342, i1630, i1820), and r339's and r342's Givens: a reply of a node (the batches service's submit or park, the reviews
+"""Handlers of batches' transition lines of the review flow (r267, r271, r288, r312, r555, r570, i1246, i1285,
+i1316, i1342, i1630, i1820, i1842), and r339's and r342's Givens: a reply of a node (the batches service's submit or park, the reviews
 service's review or conclusion, an implementer's correction) and the driver's next request.
 The When leaves batches_world's batch as the reply does, through the batch's own commands (`work batch review` the
 submit, `brief` and the reviewer's reply saved at its findings file the review, `reviewed` the conclusion, a commit
 citing the finding the correction, `park` the park). Of a line batches.run's routing decisions
-take (r267, r271, r312, r555, r556, decision 0193), it then runs `work batch route <batch> --from <node> --outcome done
+take (r267, r271, r312, r555, r570, decision 0193), it then runs `work batch route <batch> --from <node> --outcome done
 --reply <file> --json`, the reply the node's own (the reviewer's reply, the conclusion's or the park's envelope, the
 implementer's report), and the Thens read the route's requests, each of the scenario's own line (`routed`); of the
 correction's status (r288), `work batch status --json`, the Then reading its review findings. The task of a corrected
-finding is `running` where the Given says so, set in the plan once the review is concluded, as an amendment sets it (r556).
+finding is `running` where the Given says so, set in the plan once the review is concluded, as an amendment sets it (r570).
 A correction refused with an open question: batches_handlers_open_finding. A submit refused: a kept change on the task's
 branch that cites no item, `work batch review` refused naming it, then `work batch route` (r342, r339,
 batches_handlers_route_review's When and Thens)."""
@@ -22,7 +22,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"r267", "r271", "r288", "r312", "r339", "r342", "r555", "r556"}
+GROUPS = {"r267", "r271", "r288", "r312", "r339", "r342", "r555", "r570"}
 QUESTION = "Which of the two readings does the finding mean?"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
 ROUTED = {"review": "reviews.review", "conclude": "reviews.conclude", "correct": "implementers.correct",
@@ -81,8 +81,8 @@ for _key in FACTS:
 @first("GivenK_A", "task")
 def given_task_status(step):
     """`the status of the task t1 is `running``: the status its batch is routed with, the batch reviewed before (r555,
-    r556)."""
-    if not mine(step) or not {"r555", "r556"} & _tags(step):
+    r570)."""
+    if not mine(step) or not {"r555", "r570"} & _tags(step):
         return False
     world(step)["task"] = (step.names[-1], step.values[-1].strip("`"))
     return None
@@ -171,7 +171,7 @@ def _shape(step):
 def replies(step):
     """`the batches service completes the request to submit the batch b1 and returns a proposed change p1`, `the
     reviews service completes the request to conclude the review r3`: the batch left as the reply leaves it, then the
-    node run routed (`work batch route`, r267, r271, r312, r555, r556), else the batch read by `work batch status --json`."""
+    node run routed (`work batch route`, r267, r271, r312, r555, r570), else the batch read by `work batch status --json`."""
     if not mine(step):
         return False
     _shape(step)
@@ -187,7 +187,8 @@ def replies(step):
             if status == "corrected":
                 _corrected(step, n, _fid(step, name))
         if step.term == "complete" and request == "correct":
-            _corrected(step, n)
+            if "status" not in world(step):      # else corrected above, as its Given says (r570)
+                _corrected(step, n)
             if "task" in world(step):
                 _set_task(step, n)
             reply = T.outside(step) / "corrected.json"
@@ -199,7 +200,7 @@ def replies(step):
         refused = _run(step, "review", n, ok=step.term == "complete")
         if step.term == "refuse":
             world(step)["refusal"] = refused.stdout + refused.stderr
-    if {"r267", "r271", "r312", "r555", "r556"} & _tags(step):
+    if {"r267", "r271", "r312", "r555", "r570"} & _tags(step):
         found = {"correct": ["--finding", "f1"], "park": ["--item", _item(step)]}.get(request, [])
         done = _run(step, "route", n, "--from", ROUTED[request], "--outcome", "done", "--reply", str(reply), *found,
                     "--json")
@@ -247,7 +248,7 @@ def submits(step):
 @first("ThenDoes", "finish")
 def finishes(step):
     """`the driver finishes the task t1`: its finding corrected, the route requested the finish of the task an amendment
-    set running, and no submit, which its running task would refuse (r556)."""
+    set running, and no submit, which its running task would refuse (r570)."""
     if not mine(step):
         return False
     held = routed(step, "batches.finish")

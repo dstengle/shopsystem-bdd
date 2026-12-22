@@ -1,5 +1,5 @@
-"""batch_waiting (batches r559, r560, i1834): what a reopened task waits for, read off its branch's head, and which are
-ready once a task is finished: one that waits for two amended items only once both are finished, and none whose branch
+"""batch_waiting (batches r559, r560, r569, i1834, i1842): what a reopened task waits for, read off its branch's head, and which are
+ready once a task is finished or its item parked: one that waits for two amended items only once both are finished, and none whose branch
 a later commit moved on, that was still being built when the amendment came, or that is done."""
 import batch_waiting
 from backlog_testing import git, item_text
@@ -44,6 +44,18 @@ def test_a_task_waiting_for_two_items_is_ready_once_both_are_finished(tmp_path):
     assert batch_waiting.ready(tmp_path, batch, "i2") == [third]
     third.status = "done"
     assert batch_waiting.ready(tmp_path, batch, "i2") == []
+
+
+def test_a_task_waiting_for_a_parked_item_is_ready_once_no_other_it_waits_for_is_being_built(tmp_path):
+    batch = batch_of(tmp_path, ["i1", "i2", "i3"])
+    _, second, third = batch.tasks
+    amended(tmp_path, third, "i1")
+    amended(tmp_path, third, "i2")
+    parked = layout.located(tmp_path).backlog / "i1.md"
+    parked.write_text(item_text("i1", title="Item i1", status="needs-input"))
+    assert batch_waiting.ready(tmp_path, batch, "i1") == []
+    second.status = "done"
+    assert batch_waiting.ready(tmp_path, batch, "i1") == [third]
 
 
 def test_a_task_an_agent_has_waits_for_nothing(tmp_path):
