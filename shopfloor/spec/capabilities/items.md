@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86, r111, r110, r205, r107]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86, r111, r110, r205, r107, r176]
+unbuilt: [r253]
 ---
 
 # Items
@@ -412,9 +412,6 @@ While an item is `shaped` and the item holds an operation and the domain model d
 ### [r174] The backlog gives each item not yet delivered under its epic
 While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.
 
-### [r176] An item whose specification with its lines laid in holds a violation other than v_graph_unbound is not readied, naming the rule and the violation detail; a graph node binding is left to the batch
-While an item is `shaped` and the specification of the item holds a violation of a rule and the cause of the violation is not `unbound graph node`, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
-
 ### [r177] An item is not readied while a capability is still in requirement groups, naming the capability
 While an item is `shaped` and a requirement group has a requirement of a capability, if the person readies the item, then the backlog service shall refuse the request and name the capability.
 
@@ -633,4 +630,7 @@ While a session works in a shop folder and a record context records the shop fol
 
 ### [r252] A message a session displays is unchanged for a batch it mentions with the context name of a bounded context that holds no such batch
 While a session works in a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and another context folder that holds no batch has a context name and the batch mention has the context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and not change the message.
+
+### [r253] An item whose specification with its lines laid in holds a violation is not readied, naming the rule and the violation detail; a graph node binding missing, or left of an operation the item retires, is the batch's
+While an item is `shaped` and the specification of the item holds a violation of a rule and the cause of the violation is not `unbound graph node` or `node binding of a retired operation`, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
 

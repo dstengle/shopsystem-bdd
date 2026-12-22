@@ -542,6 +542,7 @@ stateDiagram-v2
 | no commit | The test has not passed since it broke. |
 | node | A thing of the design model that `spec` gives an id, such as a capability, a requirement or a design-decision. |
 | node binding | What runs one graph node of an operation's graph, kept in the graph adapter contract spec/adapters/graph.toml: the script command or the plugin agent the node runs, with the grants of the agent's headless claude -p. |
+| node binding of a retired operation | The violation is one of `v_graph_binding_no_operation` or `v_graph_binding_unrequested`: the graph adapter contract holds a node binding for an operation that the item retires. |
 | node cost | The sum of the costs that the node runs of the run log of a batch give for its agents. |
 | node run | One request of a graph node's operation in a run of a graph, with the thing it acts on, its outcome and its cost. |
 | node setting | The setting of a settings file that gives the graph nodes of one operation their own plugin agent, agent model or agent effort, in place of what their agent role gives. |
@@ -778,7 +779,7 @@ stateDiagram-v2
 | source item | An item that another item came from, as one it was split from or follows up. |
 | spec folder | The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. |
 | specification | The bounded context's model, vocabulary, requirements and decisions. |
-| specification content | The violation is neither an unbound graph node nor a group of another item: the lines, model or vocabulary of the specification break it. |
+| specification content | The violation is neither an unbound graph node, a node binding of a retired operation nor a requirement of another item: the lines, model or vocabulary of the specification break it. |
 | stage directory | The directory `.shop/work/<initiative>/runs/<work-item>/` of a work-item's stages. |
 | stage row | The figures a measurement gives for one logged stage: its work-item, stage, agent, session and turns. |
 | start-up | The work of the session that started a batch, from the batch's start to its dispatch of the batch's driver, or to the batch's build when it dispatched no driver. |

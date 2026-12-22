@@ -582,9 +582,7 @@ module: specification
 - **ended** (adjective) → value context run.status ended. The context run has completed or refused the request to run its transaction.
 - **context run** (noun) → object context run. One run of the context service's graph on a transaction the bounded context receives, from receiving the transaction until the run ends. Plural: context runs.
 - **status** (attribute) → attribute context run.status. Whether a context run still runs its transaction or has ended.
-- **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, a requirement group of another item of the batch with no scenario, or the lines, model or vocabulary of the specification.
 - **unbound graph node** (noun) → value violation.cause unbound graph node. The violation is one of `v_graph_unbound`: a graph member line requests an operation that has no node binding in the graph adapter contract.
-- **specification content** (noun) → value violation.cause specification content. The violation is neither an unbound graph node nor a group of another item: the lines, model or vocabulary of the specification break it.
 - **mode** (attribute) → attribute job.mode. Whether the goal run of a job and each slice run it starts is involved or delegated, delegated unless the person chooses involved.
 - **involved** (adjective) → value job.mode involved. A job whose goal run has each call that is the person's wait for them.
 - **delegated** (adjective) → value job.mode delegated. A job whose goal run has the system make each call that is the person's and keep it as a design-decision with its reasons.
@@ -727,3 +725,6 @@ module: specification
 - **name and title** (noun) → value listing entry.closeness name and title. The artifact name and the artifact title of the artifact hold between them each word of the search phrase, and neither is the search phrase.
 - **words** (noun) → value listing entry.closeness words. Each word of the search phrase is found only with the words of the artifact counted beside its artifact name and its artifact title.
 - **mark** (verb, action) → operation specification.mark requirement. A session marks a requirement as built: its id is taken out of the `unbuilt:` line of its capability in the working tree the request is made in. Forms: marks, marked. Frame: <actor> marks <requirement id>.
+- **cause** (attribute) → attribute violation.cause. What a violation of the laid specification is found for: an operation of a graph line with no node binding, a node binding of an operation the item retires, a requirement of another item of the batch with no scenario, or the lines, model or vocabulary of the specification.
+- **node binding of a retired operation** (noun) → value violation.cause node binding of a retired operation. The violation is one of `v_graph_binding_no_operation` or `v_graph_binding_unrequested`: the graph adapter contract holds a node binding for an operation that the item retires.
+- **specification content** (noun) → value violation.cause specification content. The violation is neither an unbound graph node, a node binding of a retired operation nor a requirement of another item: the lines, model or vocabulary of the specification break it.
