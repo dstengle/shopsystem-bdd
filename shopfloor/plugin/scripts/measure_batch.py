@@ -147,6 +147,7 @@ def _figures(root, name, sessions_dir):
             "session_time_seconds": seconds, "session_time": measure_cost.duration(seconds),
             "tokens": {k: sum(s[k] for s in sessions) for k in measure_cost.KINDS},
             "cost": cost, "unpriced": unpriced, "prices_as_of": measure_cost.AS_OF,
+            "cost_difference": measure_batch_graph.cost_difference(runs, sessions),      # i1833
             "cost_by_role": measure_batch_sessions.roles_of(sessions),
             **timed, "test_time": measure_cost.duration(timed["test_time_seconds"]),
             "opening_time": None if timed["opening_time_seconds"] is None

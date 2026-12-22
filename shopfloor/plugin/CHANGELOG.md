@@ -113,6 +113,14 @@ been renamed or retired since.
   printed only when asked for after `--`: `shop features test -- --help` (i1462).
 - `shop work split` gives each item only the `graph:`, `serves:`, `retired:` and `retires:` entries of the requirements it holds, so `shop work ready` no longer refuses the two items for each other's entries (i1821).
 - `shop measure list failures` counts a later pass on a commit of the same content as `same commit`, and counts a test as passed later only where the run's own report says it passed, never one skipped or failed as expected (i1829).
+- **A batch submitted again takes off the change of an item parked since its last submit.** `shop work batch review` reverts the merge an earlier review made of the item's branch and takes its changelog entry out of the changelog, before it merges the items still in the batch; the item's own branch is kept for its return. Where another item's change needs the parked one's, the review is refused, naming both items and the files.
+- A link on the shop's pages is underlined, so it is told from the text beside it by more than its colour; the links of a menu and of a list of links alone stay as they were (i1828).
+- **`shop measure batch` prices each model as itself, and checks its cost against what the agents' runs gave** (i1833).
+  Claude Opus 5.6 has its price in the plugin's table (4, 20 and 0.20 dollars per million input, output and cache-read
+  tokens); it was priced as Claude Opus 5, about half too much. A model name takes the price of a key it is, or is with
+  a date after it; a further version with no price of its own is listed as unpriced and left out of the cost. When the
+  cost measured of a batch's agents is over 5 percent from the cost their node runs give, the measurement says so with
+  both figures. A `[prices."claude-opus-5-6"]` table in `.shop/delivery.toml` at those prices can be removed.
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 

@@ -36,6 +36,30 @@ def test_roles_by_operation_and_the_first_start(tmp_path):
     assert measure_batch_graph.driver(runs) == "graph runner"
 
 
+def test_the_cost_difference_is_said_over_5_percent_either_way(tmp_path):
+    """measurement r35, r39 (i1833): each session at the most its node runs give, a mend's cost being the running total
+    of the session it resumed; a session of no node run left out, and a cost of none counted as 0."""
+    rows = [dict(entry("implementers.build", "s1"), cost=1.0), dict(entry("reviews.review", "s2"), cost=0.8),
+            dict(entry("reviews.mend", "s2"), cost=1.0), dict(entry("implementers.repair", "s3"), cost=None)]
+    log(tmp_path, *(json.dumps(r) + "\n" for r in rows))
+    runs = measure_batch_graph.read(tmp_path, "batch-1")
+
+    def apart(cost):
+        return measure_batch_graph.cost_difference(runs, [
+            {"session": "s1", "cost": 1.0}, {"session": "s2", "cost": cost}, {"session": "s3", "cost": None},
+            {"session": "starter", "cost": 9.0}])
+    assert apart(1.0) is None and apart(1.1) is None and apart(0.9) is None       # 5 percent does not exceed it
+    assert apart(1.2) == {"percent": 10.0, "agent_cost": 2.2, "node_cost": 2.0}
+    assert apart(0.8) == {"percent": -10.0, "agent_cost": 1.8, "node_cost": 2.0}
+
+
+def test_no_cost_difference_without_a_node_cost(tmp_path):
+    assert measure_batch_graph.cost_difference(None, [{"session": "s1", "cost": 1.0}]) is None
+    log(tmp_path, json.dumps(entry("implementers.build", "s1")) + "\n")
+    runs = measure_batch_graph.read(tmp_path, "batch-1")
+    assert measure_batch_graph.cost_difference(runs, [{"session": "s1", "cost": 1.0}]) is None
+
+
 def test_no_run_log_is_the_workflow(tmp_path):
     runs = measure_batch_graph.read(tmp_path, "batch-1")
     assert runs is None and measure_batch_graph.driver(runs) == "workflow"

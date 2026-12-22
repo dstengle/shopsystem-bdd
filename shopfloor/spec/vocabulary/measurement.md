@@ -77,3 +77,15 @@ module: measurement
 - **test report** (noun) → object test report. The file in which a test run says which of its tests passed. Plural: test reports.
 - **confirm** (verb, state) → relation test report.confirms. The test report says that the test passed, which it says of no test that was skipped or that failed as expected. Forms: confirms, confirmed. Frame: <test report> confirms <test>.
 - **same commit** (noun) → value test failure.later pass same commit. The test passed later on the kept change it broke on or on one that matches it, so the failure is no fault.
+- **model name** (noun) → object model name. The name by which a request of a session of a batch says the model it ran on, as `claude-opus-5-6`. Plural: model names.
+- **pricing** (attribute) → attribute model name.pricing. Whether the requests of a model name have a price to count their cost by.
+- **priced** (adjective) → value model name.pricing priced. The model name has a price of its own, or is a dated id of a model name that has one.
+- **unpriced** (adjective) → value model name.pricing unpriced. The model name has no price of its own and is no dated id of a model name that has one, so its requests are left out of the cost.
+- **dated id** (noun) → object dated id. A model name that is another model name and a date after it. Plural: dated ids.
+- **further version** (noun) → object further version. A model name that is another model name and a further version number after it, as `claude-opus-5-6` is of `claude-opus-5`. Plural: further versions.
+- **price** (noun) → object price. The dollars per million input, output and cache-read tokens of a model name, from the price table of the plugin or a settings file. Plural: prices.
+- **agent cost** (noun) → object agent cost. The cost of the sessions of the agents of a batch, as a measurement counts it from their tokens and prices.
+- **node cost** (noun) → object node cost. The sum of the costs that the node runs of the run log of a batch give for its agents.
+- **cost difference** (noun) → object cost difference. How far the agent cost of a batch is from its node cost, above or below, in percent of the node cost.
+- **cost tolerance** (noun) → object cost tolerance. The percent a cost difference may reach before a measurement says it.
+- **exceed** (verb, state) → relation cost difference.exceeds. A cost difference is more percent than a cost tolerance. Forms: exceeds, exceeded. Frame: <cost difference> exceeds <cost tolerance>.

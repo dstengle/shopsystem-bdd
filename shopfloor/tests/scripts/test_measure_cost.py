@@ -1,4 +1,4 @@
-"""The price of a request (telemetry, plan 7 D5): by its model's longest key, cache writes by their time to live, zero
+"""The price of a request (telemetry, plan 7 D5): by its model's name or the name before its date, cache writes by their time to live, zero
 usage free, an unpriced model never guessed, and `.shop/delivery.toml`'s `[prices]` over the table."""
 from types import SimpleNamespace
 
@@ -20,10 +20,19 @@ def test_a_request_is_priced_by_its_model():
     assert measure_cost.cost(request(input_tokens=M), measure_cost.PRICES) == pytest.approx(4.0)
 
 
-def test_a_dated_model_takes_the_longest_key():
+def test_a_dated_model_takes_the_price_of_the_name_before_its_date():
     table = measure_cost.PRICES
     assert measure_cost.price_of("claude-opus-5-5-20261001", table) == table["claude-opus-5-5"]
-    assert measure_cost.price_of("claude-opus-5-1", table) == table["claude-opus-5"]
+    assert measure_cost.price_of("claude-opus-5-20261001", table) == table["claude-opus-5"]
+    dated = dict(table, **{"claude-opus-5-5-20261001": (1.0, 2.0, 0.1)})
+    assert measure_cost.price_of("claude-opus-5-5-20261001", dated) == (1.0, 2.0, 0.1)
+
+
+@pytest.mark.parametrize("model", ["claude-opus-5-1", "claude-opus-5-9", "claude-opus-5-9-20261201", "claude-opus-55",
+                                   "claude-opus-5-5-2026", None])
+def test_a_further_version_is_not_priced_as_the_model_its_name_begins_with(model):
+    """measurement r38 (i1833)."""
+    assert measure_cost.price_of(model, measure_cost.PRICES) is None
 
 
 def test_one_hour_cache_writes_cost_twice_the_input():

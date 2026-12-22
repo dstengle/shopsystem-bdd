@@ -16,14 +16,17 @@ from plumbing.transcripts import moment
 ROLES = {"implementers.build": "implementing", "implementers.repair": "implementing",
          "implementers.look at": "implementing", "settlers.settle": "implementing",
          "implementers.correct": "fixing", "reviews.review": "review", "reviews.mend": "review"}
+TOLERANCE = 5     # the percent the agent cost may be from the node cost before a measurement says so
 
 
 class Runs:
     """The node runs of a run log: each agent session's role (`roles`), the start of the first node run (`first`, or
-    None) and the sessions of the review node runs in the order they ran (`reviews`)."""
+    None), the sessions of the review node runs in the order they ran (`reviews`) and the cost its node runs give each
+    agent session (`costs`): the most any of them gives, since the cost of a session resumed (a review's mend) is its
+    running total, the earlier node run's cost in it."""
 
     def __init__(self, entries):
-        self.roles, self.reviews, self.first = {}, [], None
+        self.roles, self.reviews, self.first, self.costs = {}, [], None, {}
         for entry in entries:
             at = moment(entry["start"], langgraph_log.LOG_FILE) if entry.get("start") else None
             if at and (self.first is None or at < self.first):
@@ -31,6 +34,7 @@ class Runs:
             session, role = entry.get("session"), ROLES.get(entry.get("operation"))
             if session and role:
                 self.roles[session] = role
+                self.costs[session] = max(self.costs.get(session, 0.0), entry.get("cost") or 0.0)
                 if role == "review" and session not in self.reviews:      # a mend goes on in its review's session
                     self.reviews.append(session)
 
@@ -49,6 +53,20 @@ def read(root, batch):
         if isinstance(entry, dict):
             entries.append(entry)
     return Runs(entries)
+
+
+def cost_difference(runs, sessions):
+    """How far the cost measured of the agents' sessions (`agent_cost`, of the entries of `sessions` a node run is of)
+    is from the cost their node runs give (`node_cost`): `percent` of the node cost, under 0 when below it; None when
+    it is no more than TOLERANCE either way, or no node run gives a cost (measurement r35, r39, i1833)."""
+    node = sum(runs.costs.values()) if runs else 0
+    if not node:
+        return None
+    agent = sum(s["cost"] or 0 for s in sessions if s["session"] in runs.costs)
+    percent = 100 * (agent - node) / node
+    if round(abs(percent), 6) <= TOLERANCE:
+        return None
+    return {"percent": round(percent, 2), "agent_cost": round(agent, 6), "node_cost": round(node, 6)}
 
 
 def driver(runs):

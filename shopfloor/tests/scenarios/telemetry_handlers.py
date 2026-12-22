@@ -38,6 +38,7 @@ B = shared("shop_backlog_world", "backlog_world.py")
 T = shared("shop_batches_world", "batches_world.py")
 S = shared("shop_telemetry_sessions_world", "telemetry_sessions_world.py")
 R = shared("shop_telemetry_runs_world", "telemetry_runs_world.py")     # i1474
+P = shared("shop_telemetry_prices_world", "telemetry_prices_world.py")     # i1833
 local = W.local
 MEASUREMENTS = ".shop/records/measurements/"
 

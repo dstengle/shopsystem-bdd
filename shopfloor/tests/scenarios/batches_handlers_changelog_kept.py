@@ -1,4 +1,4 @@
-"""Handlers of batches' r385 (i1435), first in their keys' chains: a batch's workspace kept by a refused submit holds a
+"""Handlers of batches' r553 (i1435), first in their keys' chains: a batch's workspace kept by a refused submit holds a
 changelog its gather wrote, each task's changelog entry (batches_handlers_changelog's, committed on its branch) merged
 there, written into the changelog and removed; a kept change of a task the workspace does not hold, a commit on the
 task's branch made after, changes its entry's text. The When is `work batch review`; the Thens read `batch-1` as it was
@@ -15,7 +15,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 C = next(m for m in list(sys.modules.values())       # loaded before this module (vocab's sorted glob)
           if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_changelog.py"))
-GROUPS = {"r385"}
+GROUPS = {"r553"}
 
 
 def mine(step):

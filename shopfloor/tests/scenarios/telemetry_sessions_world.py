@@ -28,7 +28,8 @@ def _testing():
 
 def wanted(step):
     given = step.context.get("given", {})
-    return bool(given.get("digression") or given.get("review wait") or given.get("node run") or given.get("run log"))
+    return bool(given.get("digression") or given.get("review wait") or given.get("node run") or given.get("run log")
+                or sys.modules["shop_telemetry_prices_world"].wanted(step))
 
 
 @contextlib.contextmanager
@@ -71,6 +72,7 @@ def write(step, T, W, name):
         kept["digression"][part] = (session, count)
     testing.write_session(project, STARTER, testing.store_rows(STARTER, [_iso(s) for s in starter]))
     sys.modules["shop_telemetry_runs_world"].write(step, sys.modules[__name__], project, batch)     # i1474
+    sys.modules["shop_telemetry_prices_world"].write(step, sys.modules[__name__], project, batch)     # i1833
     head = T.git(step, "rev-parse", batch).strip()
     rng = "%s..%s" % (batch_plan.find(step.repo, batch).forked_from, head)
     for k, part in enumerate(sorted(given.get("review wait", {})), 1):

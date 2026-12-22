@@ -584,3 +584,96 @@ Feature: Measurement
     When the person lists the failures
     Then the later pass of the test failure t1 is `no commit`
     And the measurement service returns the test failure t1
+
+  @r35
+  Scenario: A batch whose measured agent cost is within 5 percent of the cost its node runs give says no difference
+    Given a cost difference c1
+    And the cost difference c1 does not exceed `5`
+    And a batch b1
+    And the batch b1 has the cost difference c1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the measurement service does not return the cost difference c1
+
+  @r36
+  Scenario: A session of Claude Opus 5.6 is priced at the price of Claude Opus 5.6
+    Given the model name `claude-opus-5-6` holds:
+      """
+      {"input": 4.0, "output": 20.0, "cache_read": 0.20}
+      """
+    And a price p1
+    And a model name m1
+    And the model name m1 has the price p1
+    And a batch b1
+    And the batch b1 has the model name m1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m2
+    And the batch b1 has the measurement m2
+    And the measurement service returns the cost c1
+    And the cost c1 is at the price p1
+
+  @r37
+  Scenario: A model name that is a priced one and a date after it is priced as that one
+    Given the model name `claude-opus-5-6` holds:
+      """
+      {"input": 4.0, "output": 20.0, "cache_read": 0.20}
+      """
+    And the dated id `claude-opus-5-6-20261201` holds:
+      """
+      {}
+      """
+    And a dated id d1
+    And a model name m1
+    And the model name m1 has the dated id d1
+    And a batch b1
+    And the batch b1 has the dated id d1
+    And the dated id d1 has no price
+    And a price p1
+    And the model name m1 has the price p1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m2
+    And the batch b1 has the measurement m2
+    And the measurement service returns the cost c1
+    And the cost c1 is at the price p1
+
+  @r38
+  Scenario: A further version of a priced model, with no price of its own, is said to be unpriced and not priced as that model
+    Given the model name `claude-opus-5` holds:
+      """
+      {"input": 5.0, "output": 25.0, "cache_read": 0.50}
+      """
+    And the further version `claude-opus-5-9` holds:
+      """
+      {}
+      """
+    And a further version f1
+    And a model name m1
+    And the model name m1 has the further version f1
+    And a batch b1
+    And the batch b1 has the further version f1
+    And the further version f1 has no price
+    And a price p1
+    And the model name m1 has the price p1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m2
+    And the batch b1 has the measurement m2
+    And the pricing of the further version f1 is `unpriced`
+    And the measurement service returns the further version f1
+
+  @r39
+  Scenario: A batch whose measured agent cost differs by over 5 percent from the cost its node runs give says both
+    Given a cost difference c1
+    And the cost difference c1 exceeds `5`
+    And a batch b1
+    And the batch b1 has the cost difference c1
+    And an agent cost a1
+    And the batch b1 has the agent cost a1
+    And a node cost n1
+    And the batch b1 has the node cost n1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the measurement service returns the cost difference c1
+    And the measurement service returns the agent cost a1
+    And the measurement service returns the node cost n1

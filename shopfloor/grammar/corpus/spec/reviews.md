@@ -780,3 +780,112 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
     of(x7, x4)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r44
+From: i1838 r44.
+
+```reading
+While the status of an item in a batch is `needs-input` and a kept change cites the item and the workspace of a task of the item holds the kept change and the workspace of the batch holds the kept change, when the person submits the batch, the batches service shall keep a workspace of the batch that does not hold the kept change and keep the branch of the workspace of the task.
+shall [x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: kept change, x4: task, x5: workspace, x6: workspace]
+    in(x1, x2)
+    status(x1) = `needs-input`
+    cite(subject: x3, object: x1)
+    of(x4, x1)
+    of(x5, x4)
+    in(x3, x5)
+    of(x6, x2)
+    in(x3, x6)
+  when
+    request(e1, batches.submit, subject: x7, object: x2)
+  response [x9: workspace, x10: branch]
+    of(x9, x2)
+    not
+      in(x3, x9)
+    keep(e2, subject: x8, object: x9)
+    of(x10, x5)
+    keep(e3, subject: x8, object: x10)
+```
+
+## r45
+From: i1838 r45.
+
+```reading
+While the status of an item in a batch is `needs-input` and a task of the item has a changelog entry and the workspace of the batch holds a changelog that holds the changelog entry, when the person submits the batch, the batches service shall keep a changelog that does not hold the changelog entry.
+shall [x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: task, x4: changelog entry, x5: workspace, x6: changelog]
+    in(x1, x2)
+    status(x1) = `needs-input`
+    of(x3, x1)
+    of(x4, x3)
+    of(x5, x2)
+    in(x4, x6)
+    in(x6, x5)
+  when
+    request(e1, batches.submit, subject: x7, object: x2)
+  response [x9: changelog]
+    not
+      in(x4, x9)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r46
+From: i1838 r46.
+
+```reading
+While the status of an item in a batch is `needs-input` and a kept change cites the item and the workspace of the batch holds the kept change and another item in the batch is `in-batch` and another kept change cites the item and the workspace of the batch holds the kept change and no kept change conflicts with a kept change, when the person submits the batch, the batches service shall keep a workspace of the batch that holds the kept change.
+shall [x9: agent the person (constant), x10: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: kept change, x4: workspace, x5: item, x6: kept change]
+    in(x1, x2)
+    status(x1) = `needs-input`
+    cite(subject: x3, object: x1)
+    of(x4, x2)
+    in(x3, x4)
+    distinct(x5, x1)
+    in(x5, x2)
+    status(x5) = `in-batch`
+    distinct(x6, x3)
+    cite(subject: x6, object: x5)
+    in(x6, x4)
+    not [x7: kept change, x8: kept change]
+      conflict(subject: x7, with: x8)
+  when
+    request(e1, batches.submit, subject: x9, object: x2)
+  response [x11: workspace]
+    of(x11, x2)
+    in(x6, x11)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r47
+From: i1838 r47.
+
+```reading
+While an item in a batch is `in-batch` and a kept change cites the item and the workspace of the batch holds the kept change and the kept change conflicts with another kept change that the workspace of the batch holds and the kept change cites another item in the batch and the status of the item is `needs-input`, if the person submits the batch, then the batches service shall refuse the request and name the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.
+shall [x7: agent the person (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x12: reason `conflicting kept change` (parameter)]
+  while [x1: item, x2: batch, x3: kept change, x4: workspace, x5: kept change, x6: item]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    cite(subject: x3, object: x1)
+    of(x4, x2)
+    in(x3, x4)
+    distinct(x5, x3)
+    in(x5, x4)
+    conflict(subject: x3, with: x5)
+    distinct(x6, x1)
+    in(x6, x2)
+    cite(subject: x5, object: x6)
+    status(x6) = `needs-input`
+  if
+    request(e1, batches.submit, subject: x7, object: x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    every [x10: item, x11: kept change]
+      in(x10, x2)
+      conflict(subject: x11, with: x5)
+      cite(subject: x11, object: x10)
+      scope
+        name(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x12)
+```

@@ -1,8 +1,8 @@
-"""Handlers of batches' scenarios of a task's changelog entry (r295, r296, b1185), each taking only a step of a scenario
+"""Handlers of batches' scenarios of a task's changelog entry (r552, r296, b1185), each taking only a step of a scenario
 of one of their groups (`mine`), first in its key's chain. A task that has a changelog entry is given an item of its
 own (the world's `i93` the first's, `i94` and on the others'), and once the batch is made its branch holds a commit
 citing that item that adds its entry, `batch-1-t<k>.md` in the changelog entries' folder (plugin_home's, in the
-scenario's repository), its text naming the entry. Under `work batch review` (g295) the Thens read `batch-1` as it
+scenario's repository), its text naming the entry. Under `work batch review` (g552) the Thens read `batch-1` as it
 was pushed: its changelog holds each entry's text under `## Unreleased`, and the entries' folder holds none of the
 batch's. Under `work batch done` (g296) the kept change that touches the entry is that commit, beside the chore's own
 file."""
@@ -13,7 +13,7 @@ from plumbing import plugin_home
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"r295", "r296", "r385"}
+GROUPS = {"r552", "r296", "r553"}
 
 
 def mine(step):
@@ -93,7 +93,7 @@ def given_chore_passes(step):
 
 def _own_items(step):
     """Before the batch is made: each task that has a changelog entry, past the first, given an item of its own."""
-    if not mine(step) or "r295" not in _tags(step):
+    if not mine(step) or "r552" not in _tags(step):
         return
     tasks = step.context["given"]["task"]
     batch = next(iter(step.context["given"]["batch"]))
