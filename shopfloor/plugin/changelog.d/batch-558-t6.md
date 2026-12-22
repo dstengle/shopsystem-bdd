@@ -1,1 +1,0 @@
-- `shop spec mark requirement <capability>#r<n>` marks a requirement as built: it takes the id out of its capability's `unbuilt:` line in the working tree, committing nothing, and refuses, naming the id, a requirement built already or an id no requirement has; the `batch-implementer` agent now uses it in place of editing the capability file (checking r266-r268, i1869).

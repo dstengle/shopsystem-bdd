@@ -1,1 +1,0 @@
-- `shop work listing shop --search "<words>"` searches the whole shop in the terminal, as `shop work open --search` does in the browser: each artifact found with its name, its kind, its title and the words around the first hit, the best match first, or `no matches`. Both searches now find records and measurements too (i1867).
