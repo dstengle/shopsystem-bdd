@@ -1,4 +1,4 @@
-"""`work converse --message <text> --handoff <text>` (shop-conversations r2, r3, r5-r27, i1711, i1871, i1874): a message
+"""`work converse --message <text> --handoff <text>` (shop-conversations r2, r3, r5-r29, i1711, i1871, i1874): a message
 of a conversation with the shop taken forward by the shop's conversation graph, shop.converse, run in the shop's own
 process as context.run's and product.run's are. The message is routed first with the conversation's handoff
 (`routed`): the route rule that matches it gives its conversation route (conversation_routes), else the shop agent

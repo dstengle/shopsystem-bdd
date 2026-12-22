@@ -1,8 +1,12 @@
-"""The build node of the shop's conversation graph (shop-conversations r20, r23-r27, i1874, decision 0221): the items
-the shop agent picked for a conversation message are each given their go-ahead, since an opening takes only items that
-have it, then a batch is opened and its run started, detached (`built`). The shop does this itself, in the conversation
-run's own process: no agent of the graph runs a batch command, and nothing here waits for, drives, reviews or merges a
-batch.
+"""The build node of the shop's conversation graph (shop-conversations r20, r23-r29, i1874, i1888, decision 0221): the
+items the shop agent picked for a conversation message are each given their go-ahead, since an opening takes only items
+that have it, then a batch is opened and its run started, detached (`built`). The shop does this itself, in the
+conversation run's own process: no agent of the graph runs a batch command, and nothing here waits for, drives, reviews
+or merges a batch.
+
+No batch is opened where its run could not go on, the graph library missing (r28), nor where no item picked is `ready`
+(r29), as it would build other items alone: the answer names the library and the command that installs it, or each item
+with its status and asks what to do, or both (`_unable`).
 
 `built` gives the conversation answer with the batch it is about and what it names. A batch opened is answered with the
 items it holds, which are every ready item with a go-ahead and not only those picked; a picked one it does not hold is
@@ -14,13 +18,16 @@ import sys
 from pathlib import Path
 
 import backlog_items
+import batch_instruction
 import batch_start
+import graph_library
 from backlog_go_ahead import set_go_ahead
 from batch_plan import BESIDE
 from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
 RUN = "batch-run.txt"
+UNREADY = "no item asked for is ready"
 
 
 def built(root, names, kept):
@@ -30,6 +37,9 @@ def built(root, names, kept):
     try:
         for name in names:
             granted.append(set_go_ahead(root, name, "granted").name)
+        unable = _unable(root, granted)
+        if unable:
+            return unable
         batch, pick = batch_start.start(root)
     except Refused as why:
         return _refused(why, granted)
@@ -54,6 +64,26 @@ def start_run(root, batch, kept):
     with (Path(kept) / RUN).open("w", encoding="utf-8") as out:
         return subprocess.Popen(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                                 start_new_session=True)
+
+
+def _unable(root, granted):
+    """The answer where no batch is to be opened for the items picked (see the module), else None."""
+    items = [backlog_items.find(root, name) for name in granted]
+    missing, unready = not graph_library.installed(), all(item.status != "ready" for item in items)
+    if not (missing or unready):
+        return None
+    said, names = [], ["item:%s" % name for name in granted]
+    if missing:
+        said.append("I opened no batch: %s." % batch_instruction.lacking())
+        names += graph_library.NAMES
+    if unready:
+        said.append("\n".join(["I opened no batch, as nothing you asked me to build is ready:",
+                               *("- %s is %s" % (backlog_items.label(item), item.status) for item in items)]))
+    said.append(_go_aheads(granted).strip())
+    if unready:         # last, so that it is the question the conversation leaves open
+        said.append("What do you want me to do with %s?" % ("them" if len(items) > 1 else "it"))
+    return {"conversation answer": "\n\n".join(said), "names": names,
+            "reason": graph_library.MISSING if missing else UNREADY}
 
 
 def _why(root, name, pick):

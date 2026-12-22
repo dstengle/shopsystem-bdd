@@ -1604,7 +1604,10 @@ What happens next depends on the route:
   items, without waiting for the run; it never merges a batch. The run's output is kept as `batch-run.txt` in the
   folder above. The batch holds every ready item with a go-ahead, not only the ones named. While another batch is
   being built or in review, the answer names that batch and none is started; when no batch can be opened, it gives the
-  reason. `--json` gives the `batch`, its items as `names`, and the `reason`.
+  reason. No batch is opened when none of the items named is `ready`: the answer gives the status of each and asks what
+  to do. Nor is one when the graph library, LangGraph, is missing: the answer names it and the command that installs it.
+  `--json` gives the `batch`, its items as `names`, and the `reason`; when no batch is opened for either of these two,
+  `names` holds the items asked for, and the graph library when it is missing.
 - Any other: a fresh `shopfloor:shop-agent` answers the message, acting on the shop as it asks.
 
 Each agent runs headless in the shop's repository with the grants the graph adapter contract gives it (the plugin's

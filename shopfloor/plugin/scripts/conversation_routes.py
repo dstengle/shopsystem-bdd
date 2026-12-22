@@ -77,8 +77,11 @@ BUILDING = (r"(?:build(?:ing)?\b|(?:(?:re)?start|batch)(?:ing)? " + BUILT      #
 OTHER = r"(?:(?!building\b|batching\b|\w*thing\b)\w+ing\b|(?:the|an?) (?:analysis|research|review|release)\b)"
 EITHER = words(r"\bor\b")       # a question of two choices: an assent alone does not say which
 OFFERED = words(".*" + OFFER + " " + BUILDING)      # an offer to build
-SETTLED = words(r"(?:(?:merg|hold|drop|promot|shap|refin|keep|fil|add|writ|mov|clos|releas|remov|withdraw|park|commit"
-                r"|push|updat|renam|record|review|analy[sz]|research)\w*\b|carry(?:ing)? out\b|(?:re)?start(?:ing)? "
+# not `move on to i7` or `push i7 through`, which may offer to build, as `move the note` does not
+ONWARD = r"(?! (?:to|[ib]\d+|them|it)\b|.*\b(?:on|ahead|forward|through|along)\b)"
+SETTLED = words(r"(?:(?:merg|hold|drop|promot|shap|refin|keep|fil|add|writ|clos|releas|remov|withdraw|park|commit"
+                r"|updat|renam|record|review|analy[sz]|research)\w*\b|(?:mov|push)\w*\b" + ONWARD
+                + r"|carry(?:ing)? out (?:the (?:proposal|recommendation)s?\b|" + OTHER + r")|(?:re)?start(?:ing)? "
                 + OTHER + ")")      # the verbs known to offer no building; any other may, in words no rule knows
 THING = words(r"(?:[ib]|batch-|directive-|epic-)\d+\b")     # one more thing the verb before it is about
 BUILDS = words(r"\b(?:build\w*|kick\w*|launch\w*|run|running|implement\w*|started|going)\b"
