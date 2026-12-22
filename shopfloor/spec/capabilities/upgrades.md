@@ -8,6 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62, g78, r78, g79, r79]
+unbuilt: [r88, r89, r94, r95, r96, r97]
 ---
 
 # Upgrades
@@ -1141,6 +1142,57 @@ While the release of this repository is before the release of the plugin and a t
 
 ### [r87] A query on a plugin of 0.86.0 or later offers a repository of 0.85.x the requirement groups upgrade step, keyed 0.86.0
 While the release of the plugin is not before `0.86.0` and the release of this repository is not before `0.85.0` and the release of this repository is before `0.86.0` and a requirement group of a capability has a requirement, when the person queries this repository, the upgrades service shall return the release of this repository and an upgrade step whose release is `0.86.0`.
+
+### [r88] An upgrade links an item to each quote its notes name, the notes unchanged
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shop directory of this repository holds the quote, when the person upgrades this repository, the upgrades service shall keep the item that refers to the quote and not change the shaping note.
+
+### [r89] An upgrade links an item to each decision its notes name, the notes unchanged
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and this decisions index holds an index entry of the design-decision, when the person upgrades this repository, the upgrades service shall keep the item that refers to the design-decision and not change the shaping note.
+
+```given
+the tracked file `.shop/backlog/i1.md` holds:
+  # Notes print
+
+  ## Notes
+
+  As decision 0001 says.
+the tracked file `.shop/backlog/i2.md` holds:
+  # Notes sort
+
+  ## Notes
+
+  As design-decision/a-note-is-kept says.
+```
+
+### [r94] An upgrade run again adds no second link to a quote
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shaping note mentions one quote and the item has one shaping note and the item refers to the quote and the item refers to one quote, when the person upgrades this repository, the upgrades service shall keep an item that refers to one quote and not change the shaping note.
+
+### [r95] An upgrade run again adds no second link to a decision
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and the shaping note mentions one design-decision and the item has one shaping note and the item refers to the design-decision and the item refers to one design-decision, when the person upgrades this repository, the upgrades service shall keep an item that refers to one design-decision and not change the shaping note.
+
+### [r96] An upgrade links an item once to a quote its note names more than once
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shaping note mentions one quote and the item has one shaping note and the shop directory of this repository holds the quote and the item refers to no quote, when the person upgrades this repository, the upgrades service shall keep an item that refers to one quote.
+
+```given
+the tracked file `.shop/backlog/i1.md` holds:
+  # Notes print
+
+  ## Notes
+
+  The person: quote-1. Settled with quote-1.
+```
+
+### [r97] An upgrade links an item once to a decision its note names more than once
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and the shaping note mentions one design-decision and the item has one shaping note and this decisions index holds an index entry of the design-decision and the item refers to no design-decision, when the person upgrades this repository, the upgrades service shall keep an item that refers to one design-decision.
+
+```given
+the tracked file `.shop/backlog/i1.md` holds:
+  # Notes print
+
+  ## Notes
+
+  As decision 0001 says, design-decision/a-note-is-kept.
+```
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
