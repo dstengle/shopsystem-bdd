@@ -328,24 +328,6 @@ Feature: Channels
     And the flow f1 has the task t1
     And the channels service names the page p1
 
-  @r28
-  Scenario: A step whose operation the page it leaves does not offer is a fault
-    Given a channel c1
-    And the channel c1 exists
-    And a flow f1
-    And the channel c1 has the flow f1
-    And a step s1
-    And the flow f1 has the step s1
-    And a page p1
-    And the step s1 leaves the page p1
-    And an operation o1
-    And no surface state of a surface of a place of the page p1 offers the operation o1
-    And the step s1 has the operation o1
-    When the person checks the flows of the channel c1
-    Then the channels service fails this check
-    And the channels service names the step s1
-    And the channels service names the operation o1
-
   @r29
   Scenario: A step from a page the channel does not have is a fault
     Given a channel c1
@@ -509,3 +491,58 @@ Feature: Channels
     Then the channels service fails this check
     And the channels service names the finding f1
     And the channels service names the frame f2
+
+  @r43
+  Scenario: A page of a flow whose surface does not exist is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 has the page p1
+    And a surface s1
+    And a place p2
+    And the place p2 has the surface s1
+    And the surface s1 does not exist
+    And the page p1 has the place p2
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the surface s1
+    And the channels service names the page p1
+
+  @r44
+  Scenario: A page of a flow whose surface cannot be read is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 has the page p1
+    And a place p2
+    And the page p1 has the place p2
+    And a surface s1
+    And the place p2 has the surface s1
+    And the surface s1 exists
+    And the surface s1 does not conform to the surface form
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the surface s1
+    And the channels service names the page p1
+
+  @r45
+  Scenario: A step whose operation the page it leaves offers in no surface state that applies is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a step s1
+    And the flow f1 has the step s1
+    And a page p1
+    And the step s1 leaves the page p1
+    And the page p1 has no place
+    And an operation o1
+    And the step s1 has the operation o1
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the step s1
+    And the channels service names the operation o1
