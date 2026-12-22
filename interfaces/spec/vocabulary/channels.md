@@ -52,3 +52,4 @@ module: channels
 - **frame** (noun) → object frame. A document a page holds inside it, such as that of an iframe, on which the accessibility rules are run as on the page itself.
 - **run** (verb, state) → relation accessibility checker.runs. A standing rule is one the checker checks on the pages of a channel, as a rule from a remark is not. Forms: runs, run. Frame: <accessibility checker> runs <standing rule>.
 - **run** (verb, state) → relation accessibility checker.runs in. A frame is one the checker can check its rules in. Forms: runs, run. Frame: <accessibility checker> runs in <frame>.
+- **path** (noun) → object path. The name of a frame by where it is: the selector of each frame that holds it, outermost first, then its own, as axe-core writes a nested frame.

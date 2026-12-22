@@ -107,4 +107,8 @@ object step
 object guard kind of text
 
 object frame
+  relations: in → frame (one, optional)
+  relations: has → path (one)
+
+object path kind of text
 ```

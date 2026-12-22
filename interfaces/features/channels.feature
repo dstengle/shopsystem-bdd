@@ -546,3 +546,20 @@ Feature: Channels
     Then the channels service fails this check
     And the channels service names the step s1
     And the channels service names the operation o1
+
+  @r47
+  Scenario: A frame inside another frame that the accessibility checker cannot run in is named by its path
+    Given a page p1
+    And a channel c1
+    And the channel c1 has the page p1
+    And a frame f1
+    And the page p1 has the frame f1
+    And a frame f2
+    And the frame f1 holds the frame f2
+    And the page p1 has the frame f2
+    And no accessibility checker runs in the frame f2
+    When the person checks the standing rules of the channel c1
+    Then the channels service returns the finding f3
+    And the certainty of the finding f3 is `uncertain`
+    And the channels service names the path p2
+    And the frame f2 has the path p2
