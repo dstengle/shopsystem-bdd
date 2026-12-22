@@ -1,9 +1,25 @@
-import { createTheme } from '@mui/material/styles'
+import { createTheme, type SimplePaletteColorOptions } from '@mui/material/styles'
+
+/** What a status of prioritized work means to the person, each a colour of the theme: the ground and its text. */
+interface MeaningColours {
+  waiting: SimplePaletteColorOptions
+  ready: SimplePaletteColorOptions
+  needsPerson: SimplePaletteColorOptions
+}
+
+declare module '@mui/material/styles' {
+  interface Palette extends MeaningColours {}
+  interface PaletteOptions extends MeaningColours {}
+}
+
+declare module '@mui/material/Chip' {
+  interface ChipPropsColorOverrides extends Record<keyof MeaningColours, true> {}
+}
 
 /**
  * The look of the shop's pages, the one place that states a colour. Its light colours, type and corners are those of
  * plugin/scripts/spec_page_style.py; the dark ones are the same hues on a dark ground. The browser's setting picks
- * light or dark.
+ * light or dark. The colours of `MeaningColours` are on trial: they are changed here alone.
  */
 export const theme = createTheme({
   cssVariables: true,
@@ -14,6 +30,9 @@ export const theme = createTheme({
         success: { main: '#2c8a4b' },
         info: { main: '#4f74e8' },
         warning: { light: '#fdecc8', main: '#5c3c00' },
+        waiting: { main: '#dfe2ea', contrastText: '#424a5c' },
+        ready: { main: '#cdeed8', contrastText: '#17502b' },
+        needsPerson: { main: '#fdecc8', contrastText: '#5c3c00' },
         background: { default: '#f4f5f8', paper: '#ffffff' },
         text: { primary: '#151a26', secondary: '#4a5264' },
         divider: '#dfe2ea',
@@ -25,6 +44,9 @@ export const theme = createTheme({
         success: { main: '#6cc48a' },
         info: { main: '#8ba4f3' },
         warning: { main: '#fdecc8', dark: '#5c3c00' },
+        waiting: { main: '#424a5c', contrastText: '#f4f5f8' },
+        ready: { main: '#1f5a35', contrastText: '#cdeed8' },
+        needsPerson: { main: '#5c3c00', contrastText: '#fdecc8' },
         background: { default: '#151a26', paper: '#1e2534' },
         text: { primary: '#f4f5f8', secondary: '#b7bdcb' },
         divider: '#424a5c',

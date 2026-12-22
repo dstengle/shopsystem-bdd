@@ -13,11 +13,19 @@ import type { BatchBeingBuilt, MergedBatch, StartedEpic, WorkPageData } from './
 
 const FOLDED = 30
 
+interface ColumnProps {
+  heading: string
+  /** whether it comes first where the columns stand one under another */
+  firstWhenStacked?: boolean
+  children: ReactNode
+}
+
 /** A column of the page, a region named by its heading. */
-function Column({ heading, children }: { heading: string; children: ReactNode }) {
+function Column({ heading, firstWhenStacked = false, children }: ColumnProps) {
   const id = useId()
+  const order = firstWhenStacked ? { xs: -1, lg: 0 } : undefined
   return (
-    <Stack component="section" aria-labelledby={id} spacing={1.5} sx={{ minWidth: 0 }}>
+    <Stack component="section" aria-labelledby={id} spacing={1.5} sx={{ minWidth: 0, order }}>
       <Typography id={id} variant="h2">
         {heading}
       </Typography>
@@ -121,7 +129,10 @@ function Waiting() {
   return <Skeleton variant="rounded" height={160} />
 }
 
-/** The three columns of the work page (decision 0224), side by side where there is room; `data` null while it loads. */
+/**
+ * The three columns of the work page (decision 0224), side by side where there is room, else one under another with
+ * what is being built first (decision 0234); `data` null while it loads.
+ */
 export function WorkColumns({ data }: { data: WorkPageData | null }) {
   return (
     <Box
@@ -137,7 +148,7 @@ export function WorkColumns({ data }: { data: WorkPageData | null }) {
           <>
             <Cards none="No item is ready or shaped.">
               {data.prioritized.map(({ name, title, status }) => (
-                <ItemCard key={name} name={name} title={title} status={status} />
+                <ItemCard key={name} name={name} title={title} status={status} byMeaning />
               ))}
             </Cards>
             <Typography variant="h2">Up next</Typography>
@@ -152,7 +163,7 @@ export function WorkColumns({ data }: { data: WorkPageData | null }) {
           <Waiting />
         )}
       </Column>
-      <Column heading="Being built">
+      <Column heading="Being built" firstWhenStacked>
         {!data && <Waiting />}
         {data?.building.length === 0 && (
           <Typography color="textSecondary">There is no batch being built.</Typography>
