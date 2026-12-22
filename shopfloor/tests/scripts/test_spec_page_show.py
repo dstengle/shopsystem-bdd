@@ -70,7 +70,8 @@ def test_an_answer_in_json_is_within_the_limit(shop):
     shortened, a notice naming the command of the whole."""
     lay = layout.default(shop)
     lines = lay.epics / "17.md"     # within the limit as it is, over it in JSON
-    lines.write_text(P.LONG["epic-16"](lay).read_text().replace("epic-16", "epic-17").split("## Goal")[0] + '"\n' * 13000)
+    head = P.LONG["epic-16"](lay).read_text().replace("epic-16", "epic-17").split("## Goal")[0]
+    lines.write_text(head + "## Goal\n\n" + '"\n' * 13000)      # an epic as its form is: the shop is the other tests' too
     assert len(work(shop, "show", "epic-17").stdout) == len(lines.read_text()) < P.LIMIT
     for words, text in ((("show", "epic-17"), lines.read_text()),
                         (("show", "batch-14/review-1"), P.LONG["batch-14/review-1"](lay).read_text()),
@@ -87,8 +88,9 @@ def test_an_answer_in_json_is_within_the_limit(shop):
     (notice,), quote = json.loads(said)["notices"], json.loads(said)["content"]["quote"]
     assert len(said) <= P.LIMIT and notice["names"] == ["text part:shop work show quote-15 --part 1"]
     assert (quote["name"], quote["date"]) == ("quote-15", "2026-12-11") and quote["messages"][0]["text"].endswith("…")
-    for name in ("i11", "quote-5"):     # the fields of an item hold none of its notes, so they fit
-        assert json.loads(work(shop, "show", name, "--json").stdout)["notices"] == []
+    for name in ("i11", "quote-1000"):    # the fields of an item hold none of its notes, so they fit
+        said = json.loads(work(shop, "show", name, "--json").stdout)
+        assert (said["outcome"], said["notices"]) == ("returned", [])
 
 
 def test_an_item_is_given_as_its_fields_in_json_and_as_its_view_in_parts(shop):
