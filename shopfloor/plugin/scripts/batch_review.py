@@ -4,12 +4,13 @@ D11): the batch published as one pull request, each refusal naming the reason su
 Under the lock: every task of an `in-batch` item must be `done`, and every commit on their branches since the lines
 commit must cite its item (or an earlier in-batch item, whose branch it merged) and leave `.shop/` alone. Then, in the
 batch's worktree, the specification is rebuilt from the batch's base with every in-batch item applied in task order,
-in one commit citing them (batch_rebuild, reviews r17-r20, b874: a parked item applied nowhere), each in-batch item's
+in one commit citing them (batch_rebuild, reviews r17-r20, b874: a parked item applied nowhere), the merge an earlier
+submit made of an item parked since taken off with its changelog entry (batch_parked, reviews r44-r47, i1838), each in-batch item's
 branch is merged into `batch-<n>` with `--no-ff` in task order, each after the ones before, the paths the apply writes
 kept as the rebuild holds them with what the task changed there after its last apply, a change that does not merge
 refused naming the path (batch_merge) (a parked item's branch never is, so its commits stay out; one that does not
 merge but that a later item's branch holds is merged through it: `_merge_all`, reviews r22, b72), the tasks'
-changelog entries written into the changelog and removed (batch_changelog, batches r295), the features the merged
+changelog entries written into the changelog and removed (batch_changelog, batches r552), the features the merged
 generator writes otherwise written again in one commit (batch_features, batches r532, b893), a group of the merged
 specification with no scenario refused (batch_scenarioless, reviews r35, i1702), and one that violates any rule
 (batch_violations, reviews r36, i1704), the tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
@@ -34,6 +35,7 @@ import batch_check_runs
 import batch_features
 import batch_fix
 import batch_merge
+import batch_parked
 import batch_plan
 import batch_queries
 import batch_rebuild
@@ -221,6 +223,7 @@ def _review(root, name):
         try:
             owned = batch_rebuild.rebuild(root, tree, batch, list({i.name: i for _, i in mine}.values()),
                                           [(t.branch, item_ids(root, i)) for t, i in mine], COMMAND)   # r17-r20
+            batch_parked.take_off(root, tree, batch, mine, owned, COMMAND)      # r44-r47, i1838
             _merge_all(root, tree, batch, mine, owned)
             batch_changelog.gather(tree, batch.name, [t for t, _ in mine], [i.name for _, i in mine])  # b1185
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)

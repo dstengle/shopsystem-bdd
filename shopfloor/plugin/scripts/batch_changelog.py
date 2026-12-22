@@ -1,4 +1,4 @@
-"""The changelog entries of a batch's tasks (batches r295, r296, b1185): a task whose change a user would notice commits
+"""The changelog entries of a batch's tasks (batches r552, r296, b1185): a task whose change a user would notice commits
 its line as a file of its own, `batch-<n>-t<k>.md` in the changelog entries' folder beside the changelog
 (`plugin/changelog.d/` in shopfloor's tree, plugin_home's), never the changelog itself, so no two task branches
 conflict on the changelog's `## Unreleased` heading. `work batch review` writes every entry of the batch's tasks, in
@@ -8,7 +8,8 @@ chore's commit touch its task's own entry beside the chore's files (`entry`), an
 retired name (plugin_retired), naming the name and the entry with its reason (`refuse_retired`, r437). A task's
 change to its entry after its batch's workspace gathered it (a kept workspace, merging the task's branch again) is a
 merge's modify/delete conflict there: the merge takes it into the changelog in place of the text gathered, and keeps no
-entry (`regathered`, batches r385)."""
+entry (`regathered`, batches r553). The entry of an item parked after a submit gathered it is taken out of the
+changelog again at the next submit (`taken_out`, reviews r45)."""
 import re
 import subprocess
 from pathlib import Path
@@ -82,6 +83,27 @@ def gather(tree, batch, tasks, items):
     return True
 
 
+def taken_out(tree, batch, task):
+    """The changelog entry of the parked item's `task` of `batch` taken out of the changelog's `## Unreleased` in `tree`,
+    as the last of its texts on the task's branch that is there, committed citing the item; whether it was there."""
+    path, rel = changelog(tree), entry(tree, batch.name, task.task)
+    text = path.read_text() if path.is_file() else ""
+    at = text.find(HEADING)
+    if at < 0:
+        return False
+    texts = git(tree, "log", "--full-history", "--format=%H", "%s..%s" % (batch.forked_from, task.branch), "--", rel)
+    for sha in texts.stdout.split():
+        done = subprocess.run(["git", "show", "%s:./%s" % (sha, rel)], cwd=tree, capture_output=True, text=True)
+        said = done.stdout.strip("\n") if done.returncode == 0 else ""
+        found = re.compile(r"(?m)^%s(?:\n|\Z)" % re.escape(said)).search(text, at) if said else None
+        if found:
+            path.write_text(text[:found.start()] + text[found.end():])
+            git(tree, "commit", "-q", "-m", "%s: the changelog entry of %s, parked, taken out of the changelog\n\n"
+                "Item: %s" % (batch.name, task.item, task.item), "--", path.relative_to(tree).as_posix())
+            return True
+    return False
+
+
 def _staged(there, stage, path):
     done = subprocess.run(["git", "show", ":%d:%s" % (stage, path)], cwd=there, capture_output=True, text=True)
     return done.stdout if done.returncode == 0 else None
@@ -91,7 +113,7 @@ def regathered(tree, paths):
     """Of `paths` (git's, relative to the top level of the worktree of the context folder `tree`, left in conflict by
     a merge), each changelog entry the worktree's branch removed and the merged branch changed settled: its text the
     branch changed written into the changelog in place of the text gathered (at the end of `## Unreleased` when that
-    text is not there), the entry removed, both staged (batches r385). The paths left in conflict."""
+    text is not there), the entry removed, both staged (batches r553). The paths left in conflict."""
     there = layout.top_level(tree)
     entries, left = Path(folder(tree)).resolve(), []
     for path in paths:
