@@ -951,6 +951,8 @@ object nothing waits on the person kind of text
 
 object work page kind of page
   relations: has → work list (many)
+  relations: has → data object (one, optional)
+  relations: has → front end (one)
 
 object no batch being built kind of text
 
@@ -1173,4 +1175,8 @@ object work list
 object data object
 
 object data object form kind of artifact
+
+object front end
+
+object work not read kind of text
 ```

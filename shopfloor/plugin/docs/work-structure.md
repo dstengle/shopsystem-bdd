@@ -388,6 +388,7 @@ stateDiagram-v2
 | foundation | An id that a design-decision names under its `rests_on` as what it rests on, such as the universal condition it routes. |
 | fragment | A requirement that stops where a frame of its verb needs another word, as in "When a session writes". |
 | frame | One `Frame:` of a verb's entry: the kinds its subject, object and recipient take. |
+| front end | The app that the browser of the person runs to show the work page from its data object, kept already built in the plugin, so that a user of the plugin needs no Node. |
 | front page | The page of the whole shop, of no one artifact: the product, its jobs, the capabilities, the work in flight and the batches merged last. |
 | frozen notice | The file `.shop/work/FROZEN.md`, which says that the queue of plugin 0.30 is frozen. |
 | frozen request | A request of plugin 0.30 under `.shop/work/requests/`. |

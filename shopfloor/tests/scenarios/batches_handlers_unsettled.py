@@ -1,10 +1,10 @@
-"""Handlers of batches' lines of a settled question that never stops its batch (r559-r565, i1834), first in their keys'
+"""Handlers of batches' lines of a settled question that never stops its batch (r559-r565, i1834, r569, i1842), first in their keys'
 chains. The world is batches_world's batch of two items, one depending on the other: the scenario's prerequisite `p1` is
 the item file `b9`, an item no Given names a dependency of `b2` where the scenario needs one (r562).
 
 r559, r561: `work batch amend` run for real on the prerequisite, its lines changed on main (batches_handlers_amend's
 `_change`), the dependent's task `done`, or its worktree holding a file not committed. r560: that amendment run, then
-the prerequisite's task `done` and its finish routed by `work batch route`. r562: the amendment refused for real, and
+the prerequisite's task `done` and its finish routed by `work batch route`; r569: its park instead. r562: the amendment refused for real, and
 what holds the settler to say so: its definition, its prompt and its reply schema. r563-r565: the settler's reply
 routed (batches_handlers_open_question's `settles`), that of a settler ending with no outcome, or refusing with no
 reason, being the one the graph's own node run gives in its place, its `claude` stood in for."""
@@ -23,7 +23,7 @@ import langgraph_runtime
 from plumbing import plugin_home
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-MINE = {"r559", "r560", "r561", "r562", "r563", "r564", "r565"}
+MINE = {"r559", "r560", "r561", "r562", "r563", "r564", "r565", "r569"}
 LOOSE = "uncommitted change in a dependent workspace"
 ENDLESS, UNREASONED = "settler ending with no outcome", "refusal with no reason"
 PREREQUISITE, DEPENDENT = "i9", "i2"
@@ -78,7 +78,7 @@ def with_status(step):
     """`the status of the prerequisite p1 is in-batch`, `of the task t1 is done`: as the When builds them."""
 
 
-@first("GivenDoes", "settle", "amend", "finish", "on", "has", "holds", "wait", "wait for")
+@first("GivenDoes", "settle", "amend", "finish", "park", "on", "has", "holds", "wait", "wait for")
 def related(step):
     """How the scenario's things stand to one another, as the When builds them."""
 
@@ -141,19 +141,25 @@ def amends(step):
 
 
 def finished(step):
-    """r560: the dependent's task reopened by an amendment of the prerequisite, whose own task is then finished: that
-    finish routed."""
+    """The dependent's task reopened by an amendment of the prerequisite, whose own task is then finished (r560), or
+    which is then parked (r569): that finish or park routed."""
     build(step, PREREQUISITE, "i1")
     said = amend(step, PREREQUISITE)
     assert said["outcome"] == "done", said
     batch = batch_plan.find(step.repo, world(step)["batch"])
-    own = next(t for t in batch.tasks if t.item == world(step)["prerequisite"])
-    own.status = "done"
-    batch_plan.commit(step.repo, batch, [], "work batch done: the amended item's task")
-    reply = T.outside(step) / "finish-reply.json"
-    reply.write_text(json.dumps({"outcome": "done", "content": "%s done" % own.task, "errors": []}))
-    done = T.run_batch(step, "route", batch.name, "--from", "batches.finish", "--outcome", "done", "--reply",
-                       str(reply), "--task", own.task, "--json")
+    own = task_of(step, world(step)["prerequisite"])
+    reply = T.outside(step) / "reply.json"
+    if tag(step) == "r569":
+        node, about = "batches.park", ("--item", own.item)
+        reply.write_text(T.run_batch(step, "park", batch.name, own.item, "--question", "Which?", "--json").stdout)
+        assert backlog_items.find(step.repo, own.item).status == "needs-input", reply.read_text()
+    else:
+        node, about = "batches.finish", ("--task", own.task)
+        next(t for t in batch.tasks if t.task == own.task).status = "done"
+        batch_plan.commit(step.repo, batch, [], "work batch done: the amended item's task")
+        reply.write_text(json.dumps({"outcome": "done", "content": "%s done" % own.task, "errors": []}))
+    done = T.run_batch(step, "route", batch.name, "--from", node, "--outcome", "done", "--reply", str(reply), *about,
+                       "--json")
     assert done.stdout, (step.text, done.stderr)
     world(step)["response"] = json.loads(done.stdout)
 
@@ -196,8 +202,8 @@ def settled(step):
 
 @first("WhenHappens", "refuse", "complete")
 def replies(step):
-    """The finish of the prerequisite's task (r560), the amendment refused (r562), or the settler's refusal routed."""
-    if tag(step) == "r560":
+    """The finish of the prerequisite's task (r560) or its park (r569), the amendment refused (r562), or the settler's refusal routed."""
+    if tag(step) in ("r560", "r569"):
         finished(step)
     elif tag(step) == "r562":
         build(step, "i1", DEPENDENT)
@@ -280,4 +286,4 @@ def finishes(step):
     w = world(step)
     task = task_of(step, w["dependent"])
     assert requests(step) == [{"operation": "batches.finish", "batch": w["batch"], "task": task.task,
-                               "item": w["dependent"], "lines": ["batches#r560"]}], (step.text, w["response"])
+                               "item": w["dependent"], "lines": ["batches#%s" % tag(step)]}], (step.text, w["response"])

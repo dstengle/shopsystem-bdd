@@ -1,6 +1,6 @@
 """The routing decisions of batches.run's submit, brief, review, conclude and correct lines (decision 0193,
 i1381, i1820, batches r267, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r373, r402-r404, r412, r460,
-r461, r555, r556, i1361, i1397, i1403, i1417, i1483, i1486, i1490, i1560): one function a transition line,
+r461, r555, r570, i1361, i1397, i1403, i1417, i1483, i1486, i1490, i1560): one function a transition line,
 registered with batch_route_build's `decides`. A refused submit's repairs are named through batch_queries: every task
 of the later of two conflicting tasks' item, with the files and the earlier task's branch (r341), and only the task whose own kept change cites no item, with that kept change and its
 branch (r342), or, when no task has it of its own, every task whose branch holds it: one whose own line merges
@@ -13,8 +13,8 @@ the scenario breaks, as `work batch review` ran it there (batch_broken's `alone`
 task's own, the last task, with the batch's branch (r461), and the run ends refused, naming each scenario, at the second
 refusal in a row (r373). A concluded review's open `fix now` findings no commit cites are corrected (r312), as a resumed
 batch's are once its every task is done (r412), or the last task finished (r402) or an item parked (r403), but the ones whose correction is under way: every correction requested is kept (batch_corrections, r404), the one thing routing
-writes. The end of one submits the batch (r555), or first finishes its item's task where an amendment, made as its open
-question was settled, set that running (r556). A concluded review that leaves none open ends the run done (r287)."""
+writes. The end of one submits the batch (r555), or first finishes its item's task an amendment set running, once no
+other correction of the item is under way (r570). A concluded review that leaves none open ends the run done (r287)."""
 import batch_broken
 import batch_corrections
 import batch_findings
@@ -102,11 +102,12 @@ def submit_corrected(run):
     return [request("batches.submit", batch=run.batch.name)] if run.task.status == "done" else None
 
 
-@decides("implementers.correct", "done", "batches#r556", "batches.finish", precondition=True)
+@decides("implementers.correct", "done", "batches#r570", "batches.finish", precondition=True)
 def finish_corrected(run):
-    """r556: one whose item's task an amendment set `running` has it finished, which submits the batch (r400)."""
-    return [request("batches.finish", batch=run.batch.name, task=run.task.task,
-                    item=run.task.item)] if run.task.status == "running" else None
+    """r570: one whose item's task an amendment set `running` has it finished, no other agent correcting in its tree."""
+    if run.task.status != "running" or batch_queries.correcting(run.root, run.batch, run.task.item, run.finding):
+        return None
+    return [request("batches.finish", batch=run.batch.name, task=run.task.task, item=run.task.item)]
 
 
 @decides("batches.submit", "refused", "batches#r511", None)

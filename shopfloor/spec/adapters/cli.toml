@@ -2920,6 +2920,8 @@ requirements = [
   "pages#r83: While an item is `ready` and another item is `shaped`, when the person opens the work page, the pages service shall return the item whose status is `shaped` that the item whose status is `ready` precedes.",
   "pages#r86: While a batch holds an item whose status is `delivered` and a batch that precedes the batch holds an item whose status is `delivered`, when the person opens the work page, the pages service shall return the item in the batch that the item precedes.",
   "pages#r89: While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered` and a kept change merges the branch of the batch, when the person opens the work page, the pages service shall return a link for the item, the title of the item, a link for the batch and the merge date of the kept change.",
+  "pages#r102: When the person opens the work page, the pages service shall return the front end of the work page.",
+  "pages#r103: While the work page has no data object, if the person opens the work page, then the pages service shall return a page that holds `work not read`.",
 ]
 [operations."pages.open work page".parameters]
 "work page" = { option = "--work", flag = true }

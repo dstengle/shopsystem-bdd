@@ -5,11 +5,12 @@ tasks whose branch holds a kept change citing their item, or whose item holds no
 (`built`, `nothing_to_build`), whether a task's branch holds an amendment citing its item (`amended`),
 the first two tasks whose branches conflict (`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
 whose branch holds a kept change no task has of its own that cites no item of the batch (`held_uncited`), the task whose
-branch a merge on a task's own line merges (`merged_task`), whether every item of the batch is parked (`parked`) and
-whether every task is done (`all_done`)."""
+branch a merge on a task's own line merges (`merged_task`), whether a correction of an item's findings is still to come
+(`correcting`), whether every item of the batch is parked (`parked`) and whether every task is done (`all_done`)."""
 import backlog_chore
 import backlog_items
 import batch_commits
+import batch_corrections
 import batch_findings
 import batch_fix
 import batch_git
@@ -41,6 +42,13 @@ def unfixed(root, batch):
     amendment's not counted until the finding's correction completed (i1820)."""
     cited = batch_fix.corrections(root, batch)
     return [f for f in batch_findings.open_findings(root, batch.name) if not cited.get(f.fid)]
+
+
+def correcting(root, batch, item, finding):
+    """Whether the review finding `finding` (its id) is still open, or a correction of another open finding on `item` is
+    under way (r570): one is where it is kept, which it is until the batch is resumed, and its finding still open."""
+    still = {f.fid for f in unfixed(root, batch) if f.item == item}
+    return finding in still or bool(still & set(batch_corrections.kept(root, batch.name)))
 
 
 def _citing(root, since, branch, item):

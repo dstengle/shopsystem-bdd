@@ -74,12 +74,4 @@ FRONT = """.purpose{font-size:1.2rem;line-height:1.5}.jobs,.shown{list-style:non
 SEARCH = """.found{list-style:none;padding:0}.found li{margin:.4rem 0}h2{font-size:1.15rem}
 """
 
-WORK = """.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
-.column{background:#f4f5f8;border-radius:12px;padding:12px 14px;min-width:0}
-.column h2{font-size:1.05rem;margin:.3rem 0 .8rem}
-.cards{list-style:none;padding:0;margin:0}.cards .card{padding:10px 12px;margin:0 0 8px;border-radius:8px}
-.cards .title{display:block;color:#151a26}.cards small{display:block;color:#4a5264;margin-top:4px}
-@media (max-width:900px){.board{grid-template-columns:1fr}}
-"""
-
-CSS = LAYOUT + TEXT + CODE + CAPABILITY + FRONT + SEARCH + WORK
+CSS = LAYOUT + TEXT + CODE + CAPABILITY + FRONT + SEARCH
