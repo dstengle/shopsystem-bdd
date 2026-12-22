@@ -1,0 +1,1 @@
+- The plugin ships the licences of the packages its built front end holds, `web/licenses.md`, written by the build with each package's name, version and licence text and named by `THIRD_PARTY_NOTICES.md` (i1850).
