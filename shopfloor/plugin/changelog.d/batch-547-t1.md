@@ -1,1 +1,0 @@
-- `work converse` routes a message of a conversation with the shop before it is answered: rules settle a clear message by its words or by the question the conversation leaves open, and the new `message-router` agent, which reads only, judges the rest; `--json` gives the `conversation route`. The shop agent still answers every message, whatever its route (i1871).
