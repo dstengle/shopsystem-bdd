@@ -1,4 +1,4 @@
-"""batch_route_settle and what a settler's node is given (i1815, i1820, batches r536-r545, r548-r551, r557, r558): every request of its
+"""batch_route_settle and what a settler's node is given (i1815, i1820, batches r536-r545, r548-r551, r557, r558, r571-r573): every request of its
 decisions holding what its operation takes in the domain model, a task's answer its own batch's alone, a question or an
 answer of several lines kept as one, a settler's reply read (with its report where it names no answer), its reply schema
 and prompt, the prompt of the repair that follows it, and the question handed to the route command."""
@@ -73,11 +73,15 @@ def test_a_settler_s_node_run_takes_the_lines_of_a_finding_or_of_a_task_never_bo
         assert batch_route.checked(decide(line, run), operations), line
 
 
-@pytest.mark.parametrize("finding", [None, "f3"])
-def test_a_settler_that_settles_nothing_parks_the_item_whatever_its_question_is_on(run, finding):
-    """i1834, i1820: a settler of a finding's question ends in the same ways, and must not end the run either."""
+@pytest.mark.parametrize("finding, lines, others", [
+    (None, ("r563", "r564", "r565"), ("r571", "r572", "r573")),
+    ("f3", ("r571", "r572", "r573"), ("r563", "r564", "r565"))])
+def test_a_settler_that_settles_nothing_parks_the_item_whatever_its_question_is_on(run, finding, lines, others):
+    """i1834, i1820, i1842: a settler of a finding's question ends in the same ways, each by its own line, and must not
+    end the run either."""
     run.asked, run.finding = "Which one?", finding
-    asked = [decide(line, run)[0]["question"] for line in ("r563", "r564", "r565")]
+    asked = [decide(line, run)[0]["question"] for line in lines]
+    assert [decide(line, run) for line in others] == [None] * 3
     assert asked == ["Which one? (%s)" % batch_route_settle.LOOSE, "Which one?", "Which one?"]
 
 

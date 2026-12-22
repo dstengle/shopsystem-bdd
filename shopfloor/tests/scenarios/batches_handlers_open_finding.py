@@ -1,8 +1,10 @@
-"""Handlers of batches' lines of an open question on a review finding (r537, r539, r541, r543, r545, r554, r557, r558, i1820;
+"""Handlers of batches' lines of an open question on a review finding (r537, r539, r541, r543, r545, r554, r557, r558, i1820, r571-r573,
+i1842;
 one on a task: batches_handlers_open_question, whose replies and kept notes these share), first in their keys' chains.
 A When of a reply runs `work batch route <batch> --from <operation> --outcome <outcome> --reply <file> --finding f1
 --json` over batches_world's batch: an implementer's refused correction asking the scenario's question (r557, r558), or
-a settler's reply to it, given as `--open-question` with its task (r537-r545). The finding, f1, is the `fix now` one of
+a settler's reply to it, given as `--open-question` with its task (r537-r545, r571-r573; of a settler that ends with no
+outcome or refuses with no reason, the reply the graph's own node run gives, batches_handlers_unsettled's). The finding, f1, is the `fix now` one of
 a review recorded on the batch (`reviewed`: `work batch review`, `brief`, the reviewer's reply citing the item,
 `reviewed`). A task that has an answer has it from a question settled on it before the When. The Thens read the next
 requests, each made by the scenario's own line, the item on the base, and what the settler's node is given (r554)."""
@@ -14,7 +16,7 @@ from pathlib import Path
 import batch_plan
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-MINE = {"r537", "r539", "r541", "r543", "r545", "r557", "r558", "r554"}
+MINE = {"r537", "r539", "r541", "r543", "r545", "r557", "r558", "r554", "r571", "r572", "r573"}
 CORRECT, SETTLE = "implementers.correct", "settlers.settle"
 FINDING = "f1"
 
@@ -23,6 +25,12 @@ def shared():
     """batches_handlers_open_question, loaded after this module: read when a step runs."""
     return next(m for m in list(sys.modules.values())
                 if str(getattr(m, "__file__", None)).endswith("/batches_handlers_open_question.py"))
+
+
+def unsettled():
+    """batches_handlers_unsettled, loaded after this module too."""
+    return next(m for m in list(sys.modules.values())
+                if str(getattr(m, "__file__", None)).endswith("/batches_handlers_unsettled.py"))
 
 
 def _scenario(step):
@@ -163,6 +171,12 @@ def replies(step):
     elif q.PERSON in step.text:
         w["why"] = q.PERSON
         w["response"] = settles(step, "refused", {"reason": q.PERSON}, w["asked"])
+    elif unsettled().LOOSE in step.text:
+        w["why"] = unsettled().LOOSE
+        w["response"] = settles(step, "refused", {"reason": w["why"]}, w["asked"])
+    elif any(reason in step.text for reason in unsettled().FINALS):
+        given = unsettled().given_by_the_run(next(f for r, f in unsettled().FINALS.items() if r in step.text))
+        w["response"] = settles(step, given["outcome"], json.loads(given["text"] or "{}"), w["asked"])
     else:
         w["why"] = q.CHANGE % "p1"
         w["response"] = settles(step, "refused", {"reason": "prior change", "prior_change": w["why"]}, w["asked"])
@@ -182,9 +196,9 @@ def settled(step):
 def parks(step):
     """One park of the item the finding cites, its question the implementer's own, with why it was not settled where the
     settler said."""
-    w, person = world(step), shared().PERSON
+    w, alone = world(step), (shared().PERSON, unsettled().LOOSE)
     [made] = shared().requests(step)
-    why = {None: "", person: " (%s)" % person}.get(w.get("why"), " (prior change: %s)" % w.get("why"))
+    why = "" if w.get("why") is None else " (%s%s)" % ("" if w["why"] in alone else "prior change: ", w["why"])
     assert made == {"operation": "batches.park", "batch": w["batch"], "item": B.ident(step.names[0]),
                     "question": w["asked"] + why, "lines": [line(step)]}, (step.text, made)
 

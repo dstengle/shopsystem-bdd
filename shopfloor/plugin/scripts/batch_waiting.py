@@ -1,7 +1,7 @@
-"""The reopened tasks of a batch (batches r559, r560, i1834): a `done` task of an item that depends on an amended item, set
-`running` again by `work batch amend`, which waits for the amended item's own task to be finished before it is finished
-again. What it waits for is kept on its own branch, in the amendment's commit there, as a `Waits-For: <item>` trailer
-(`TRAILER`), so that it stands or falls with the amendment. A commit made on the branch after it, as a repair's, takes
+"""The reopened tasks of a batch (batches r559, r560, r569, i1834, i1842): a `done` task of an item that depends on an
+amended item, set `running` again by `work batch amend`, which waits for the amended item's own task to be finished, or that item parked,
+before it is finished again. What it waits for is kept on its own branch, in the amendment's commit there, as a
+`Waits-For: <item>` trailer (`TRAILER`), so that it stands or falls with the amendment. A commit made on the branch after it, as a repair's, takes
 the task out of its wait: an agent has the task then, and its own finish follows. A dependent's task still being built
 when the amendment comes is no reopened task: its implementer's finish follows, so its commit has no such trailer."""
 import batch_queries
@@ -27,8 +27,8 @@ def waits_for(root, batch, task):
 
 
 def ready(root, batch, item):
-    """The reopened tasks the finish of the task of `item` was waited for by, in plan order: each waits for the item
-    and for no other whose own task, of an item still `in-batch`, is not finished."""
+    """The reopened tasks that waited for `item`, its task now finished or itself parked, in plan order: each waits
+    for it and for no other whose own task, of an item still `in-batch`, is not finished."""
     held = batch_queries.tasks(root, batch)
     unfinished = {t.item for t in held if t.status != "done"} - {item}
     waits = [(t, waits_for(root, batch, t)) for t in held if t.item != item]
