@@ -1,5 +1,5 @@
-"""The work page's front end (i1844) beside what Python holds of it: its types are those the pages' adapter contract
-states, its menu the one of the pages Python writes; and the built app the server answers, run on a shop with something
+"""The work page's front end (i1844) beside what Python holds of it: its types, an artifact's among them, are those the
+pages' adapter contract states, its menu the one of the pages Python writes; and the built app the server answers, run on a shop with something
 in every list, links what `shop work open --work --json` links."""
 import re
 import tomllib
@@ -11,7 +11,7 @@ import spec_page_work
 from plumbing import layout, plugin_home
 
 SOURCES = F.WEB / "src"
-NAMES = {"string": "string", "null": "null"}
+NAMES = {"string": "string", "integer": "number", "null": "null"}
 
 
 def _type(schema):
@@ -31,7 +31,7 @@ def test_the_types_of_the_data_are_those_the_contract_states():
     stated = ["export interface %s {\n%s}\n" % (name, "".join(
         "  %s: %s\n" % (key, _type(held)) for key, held in schema["properties"].items()))
         for name, schema in contract["components"]["schemas"].items()]
-    written = (SOURCES / "workPageData.ts").read_text()
+    written = "".join((SOURCES / name).read_text() for name in ("workPageData.ts", "artifactData.ts"))
     assert re.findall(r"^export interface .*?^}\n", written, re.DOTALL | re.MULTILINE) == stated
 
 

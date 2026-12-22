@@ -58,7 +58,7 @@ def holds(page):
 
 
 def test_every_page_has_one_search_box_that_the_policy_lets_ask(served):
-    for path in ["/", "/i1", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/?search=", "/?search=drawer",
+    for path in ["/", "/epic-6", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/?search=", "/?search=drawer",
                  "/?search=zebra", "/no/such/page"]:
         _, page, headers = served(path)
         assert len(holds(page)) == 1 and "<script" not in page, path
@@ -67,17 +67,17 @@ def test_every_page_has_one_search_box_that_the_policy_lets_ask(served):
 
 
 def test_every_page_links_the_front_page_by_the_shop_s_name_before_its_search_box(served, shop):
-    for path in ["/", "/i1", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/epic-12",
+    for path in ["/", "/epic-6", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/epic-12",
                  "/utensils/spoon.py", "/?search=", "/?search=drawer", "/?search=zebra", "/no/such/page"]:
         page = served(path)[1]
         assert HOME.findall(page) == [("/", "Kitchen")], path
         content = page.index("<h1>" if "<h1>" in page else "<p>")
         assert HOME.search(page).start() < BOX.search(page).start() < content, path
-    assert "<h1>prod</h1>" in served(HOME.search(served("/i1")[1]).group(1))[1]
+    assert "<h1>prod</h1>" in served(HOME.search(served("/epic-6")[1]).group(1))[1]
     assert HOME.findall(served("/i1", "elsewhere.example")[1]) == [("/", "This shop")]     # another host is told no name
     index = layout.default(shop).index
     index.write_text(index.read_text().replace("# Kitchen", "# Pots & <pans>"))
-    assert HOME.findall(served("/i1")[1]) == [("/", "Pots &amp; &lt;pans&gt;")]
+    assert HOME.findall(served("/epic-6")[1]) == [("/", "Pots &amp; &lt;pans&gt;")]
 
 
 def test_a_few_words_lead_from_any_page_to_the_requirement_and_its_item(served):

@@ -305,3 +305,35 @@ Feature: Shop conversations
     And the shop service returns the conversation answer c3
     And the conversation answer c3 holds the reason r2
     And the shop service does not start the run of the batch b1
+
+  @r28
+  Scenario: A conversation message to build where the graph library is missing opens no batch and is answered with the library and its installation
+    Given the presence of `langgraph` is `missing`
+    And a conversation message c1
+    And the shop service picks the items of the conversation message c1
+    And the person takes forward the conversation message c1
+    When the shop agent completes the request to pick the items of the conversation message c1 and returns an item i1
+    Then the shop service completes the request to take forward the conversation message c1
+    And the shop service returns the conversation answer c2
+    And the shop service names `langgraph`
+    And the shop service names the installation i2
+    And this toolchain has the installation i2
+    And the shop service does not open a batch
+
+  @r29
+  Scenario: A conversation message to build no item of which is ready opens no batch and is answered with the status of each and a question
+    Given a conversation message c1
+    And an item i1
+    And the conversation message c1 asks for the item i1
+    And the conversation message c1 asks for no item
+    And the shop service picks the items of the conversation message c1
+    And a question q1
+    And a conversation answer c2
+    And the person takes forward the conversation message c1
+    When the shop agent completes the request to pick the items of the conversation message c1 and returns the item i1
+    Then the shop service completes the request to take forward the conversation message c1
+    And the shop service returns the conversation answer c2
+    And the conversation answer c2 holds the question q1
+    And the shop service names the item i1
+    And the shop service names the status of the item i1
+    And the shop service does not open a batch

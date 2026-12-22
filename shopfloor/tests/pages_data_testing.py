@@ -91,7 +91,7 @@ def asked(root, path, method="GET", host=None):
             serving.shutdown()
 
 
-TYPES = {"object": dict, "array": list, "string": str, "null": type(None)}
+TYPES = {"object": dict, "array": list, "string": str, "integer": int, "null": type(None)}
 WORDS = {"$ref", "type", "properties", "required", "additionalProperties", "items", "enum", "description"}
 
 

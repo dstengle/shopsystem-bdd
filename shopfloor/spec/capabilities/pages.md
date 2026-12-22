@@ -8,7 +8,6 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48]
-unbuilt: []
 ---
 
 # Pages
@@ -256,4 +255,22 @@ When the person opens the work page, the pages service shall return the front en
 
 ### [r103] The work page says so when its data cannot be read
 While the work page has no data object, if the person opens the work page, then the pages service shall return a page that holds `work not read`.
+
+### [r104] The data of an artifact gives its kind, its name, its title, all its fields and its text, in the one form, changing nothing
+When the person reads the data of an artifact name that identifies a text, the pages service shall change nothing, return an artifact data object that conforms to the artifact data form and return the text, the artifact name, the artifact kind of the text, the artifact title of the text and every artifact field of the text.
+
+### [r105] The data of an artifact that has a status gives its status
+While a text has an artifact status, when the person reads the data of an artifact name that identifies the text, the pages service shall return the artifact status.
+
+### [r106] The data of a name of nothing the shop holds is refused
+If the person reads the data of an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
+
+### [r107] The data of an item gives where it came from, the chain of origins back to the first
+While an item has an origin, when the person reads the data of an artifact name that identifies the item, the pages service shall return the origin of the item and every origin that the origin leads back to.
+
+### [r108] The data of an artifact gives each connection with its kind and the name, kind, title and status of the connected thing
+While a text has a connection, when the person reads the data of an artifact name that identifies the text, the pages service shall return the connection, the connection kind of the connection, the artifact name of the connection, the artifact kind of the connection, the artifact title of the connection and every artifact status of the connection.
+
+### [r123] The page of an item is answered with the front end the plugin holds
+When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.
 

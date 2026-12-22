@@ -4,10 +4,11 @@ the files when it is asked for (spec_page_html), so it is as they stand then, wh
 one page to the next, and a link is the address of the other
 artifact's page here; the address `/` is the front page's (spec_page_front, i1555), with a search phrase in its query
 the page of that search (spec_page_search, i1558), which the search box of every page asks for, with `work` in it the
-work page's, whose front end is answered as the plugin holds it built, with its files at addresses of their own and a
-policy that lets its script run (spec_page_app, i1844), and at an address of its own the shared stylesheet
-(spec_page_style, i1595), which every page Python writes links, and at another the data of the work page as JSON
-(spec_page_work_data, i1843), in the form the pages' adapter contract states. The server answers a read (GET, HEAD) and
+work page's; that page and an item's (i1859) are answered with the front end as the plugin holds it built, with its
+files at addresses of their own and a policy that lets its script run (spec_page_app, i1844). At an address of its own
+is the shared stylesheet (spec_page_style, i1595), which every page Python writes links, and at two others, as JSON in
+the form the pages' adapter contract states, the data of the work page (spec_page_work_data, i1843) and that of any
+artifact (spec_page_artifact_data, i1859). The server answers a read (GET, HEAD) and
 nothing else, and only one that asks this machine by name, so that no site the browser has open reads the shop through
 it."""
 import json
@@ -15,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import spec_page_app
+import spec_page_artifact_data
 import spec_page_front
 import spec_page_html
 import spec_page_search
@@ -42,8 +44,9 @@ def handler(root):
             if asked.path == spec_page_work_data.ADDRESS:
                 return self.answer(200, json.dumps(spec_page_work_data.gathered(names.shop())), spec_page_work_data.TYPE)
             name, query = unquote(asked.path)[1:], parse_qs(asked.query, keep_blank_values=True)
-            app = spec_page_app.asset(asked.path) if name else (
-                spec_page_app.page() if WORK in query and SEARCH not in query else None)
+            if asked.path == spec_page_artifact_data.ADDRESS:
+                return self.data(query.get("name", [""])[0])
+            app = spec_page_app.asset(asked.path) or (spec_page_app.page() if self.moved(name, query) else None)
             if app:
                 return self.answer(200, *app, policy=spec_page_app.POLICY)
             try:
@@ -52,6 +55,21 @@ def handler(root):
                 return self.answer(404, spec_page_search.missing(name, why, names.shop()).html)
 
         do_HEAD = do_GET
+
+        def data(self, name):
+            """Answers the data of the artifact `name`, or its refusal."""
+            try:
+                status, found = 200, spec_page_artifact_data.gathered(names, name)
+            except Refused as why:
+                status, found = 404, spec_page_artifact_data.refused(name, why)
+            return self.answer(status, json.dumps(found), spec_page_artifact_data.TYPE)
+
+        def moved(self, name, query):
+            """Whether the page asked for is one the front end draws: the work page's, or an item's."""
+            if not name:
+                return WORK in query and SEARCH not in query
+            found = names.shop().readable(name)
+            return found is not None and found.kind == "item"
 
         def page(self, name, query):
             if name:

@@ -34,13 +34,17 @@ function Search() {
 }
 
 interface FrameProps {
-  shop: string
-  heading: string
+  /** what the shop calls itself, once it is read */
+  shop?: string
+  /** the page's heading, where the page does not give its own */
+  heading?: string
+  /** the address of the menu's entry the page is */
+  here?: string
   children: ReactNode
 }
 
 /** What stands around a page: the menu, beside it where there is room and else opened by a button, its heading and the search. */
-export function Frame({ shop, heading, children }: FrameProps) {
+export function Frame({ shop = 'This shop', heading, here, children }: FrameProps) {
   const [open, setOpen] = useState(false)
   const paper = { sx: { width: MENU_WIDTH, boxSizing: 'border-box' } }
   return (
@@ -50,10 +54,10 @@ export function Frame({ shop, heading, children }: FrameProps) {
         slotProps={{ paper }}
         sx={{ display: { xs: 'none', md: 'block' }, width: MENU_WIDTH, flexShrink: 0 }}
       >
-        <Menu shop={shop} />
+        <Menu shop={shop} here={here} />
       </Drawer>
       <Drawer open={open} onClose={() => setOpen(false)} slotProps={{ paper }} sx={{ display: { md: 'none' } }}>
-        <Menu shop={shop} />
+        <Menu shop={shop} here={here} />
       </Drawer>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <AppBar position="static" color="transparent" elevation={0}>
@@ -66,9 +70,9 @@ export function Frame({ shop, heading, children }: FrameProps) {
             >
               <MenuIcon />
             </IconButton>
-            <Typography variant="h1" sx={{ flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' }}>
-              {heading}
-            </Typography>
+            <Box sx={{ flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' }}>
+              {heading && <Typography variant="h1">{heading}</Typography>}
+            </Box>
             <Search />
           </Toolbar>
         </AppBar>

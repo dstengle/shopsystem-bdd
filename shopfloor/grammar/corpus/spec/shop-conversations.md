@@ -430,3 +430,53 @@ shall [x3: service the batches service (constant), x6: service the shop service 
     not
       request(e4, shop.start run, subject: x6, the run of: x5)
 ```
+
+## r28
+From: i1888 r28.
+
+```reading
+While `langgraph` is `missing`, if the shop agent completes the request to pick the items of a conversation message and returns an item, then the shop service shall complete the request to take forward the conversation message, return a conversation answer, name `langgraph` and the installation of the toolchain and not open a batch.
+shall [x1: graph library `langgraph` (constant), x2: service the shop agent (constant), x6: service the shop service (constant), x9: toolchain "the toolchain of this repository" (indexical)]
+  while
+    presence(x1) = `missing`
+  if [x3: request, x4: conversation message, x5: item]
+    request(x3, shop agent.pick items, the items of: x4)
+    complete(e1, subject: x2, object: x3)
+    result(x3, x5)
+  response [x7: request, x8: conversation answer, x10: installation]
+    request(x7, shop.converse, object: x4)
+    complete(e2, subject: x6, object: x7)
+    return(e3, subject: x6, object: x8)
+    name(e4, subject: x6, object: x1)
+    of(x10, x9)
+    name(e5, subject: x6, object: x10)
+    not [x11: batch]
+      request(e6, batches.open, subject: x6, object: x11)
+```
+
+## r29
+From: i1888 r29.
+
+```reading
+While a conversation message asks for an item and the conversation message asks for no item whose status is `ready`, if the shop agent completes the request to pick the items of the conversation message and returns the item, then the shop service shall complete the request to take forward the conversation message, return a conversation answer that holds a question, name the item and the status of the item and not open a batch.
+shall [x4: service the shop agent (constant), x6: service the shop service (constant)]
+  while [x1: conversation message, x2: item]
+    ask for(subject: x1, object: x2)
+    not [x3: item]
+      status(x3) = `ready`
+      ask for(subject: x1, object: x3)
+  if [x5: request]
+    request(x5, shop agent.pick items, the items of: x1)
+    complete(e1, subject: x4, object: x5)
+    result(x5, x2)
+  response [x7: request, x8: conversation answer, x9: question, x10: status]
+    request(x7, shop.converse, object: x1)
+    complete(e2, subject: x6, object: x7)
+    in(x9, x8)
+    return(e3, subject: x6, object: x8)
+    name(e4, subject: x6, object: x2)
+    status(x2) = x10
+    name(e5, subject: x6, object: x10)
+    not [x11: batch]
+      request(e6, batches.open, subject: x6, object: x11)
+```
