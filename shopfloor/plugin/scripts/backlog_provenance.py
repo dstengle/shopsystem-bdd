@@ -49,7 +49,7 @@ def known(items):
 
 def of(root, item):
     """The provenance of one item, reading only the items its origin leads back through."""
-    import backlog_items     # which reads the values from here
+    import backlog_items  # which reads the values from here
     read = {item.name: item}
 
     def held(name):
