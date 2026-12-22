@@ -141,7 +141,7 @@ def test_every_implementer_prompt_names_what_its_node_s_grants_allow():
                                ("implementers.repair", submit), ("implementers.correct", None)):
         said = filled(operation, {"review finding": "f3"}, because)
         assert lp.PROMPT_TOOLS in said, operation
-    assert "one python3 or git command a call" in lp.PROMPT_TOOLS and "no cd" in lp.PROMPT_TOOLS
+    assert "one python3, git or npm command a call" in lp.PROMPT_TOOLS and "no cd" in lp.PROMPT_TOOLS
     assert "Read, Grep and Glob" in lp.PROMPT_TOOLS and "Edit and Write" in lp.PROMPT_TOOLS
     assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"
 

@@ -37,6 +37,9 @@ def test_an_environment_s_own_cache_rate_is_kept(monkeypatch):
     assert langgraph_nodes.agent_env()["FORCE_PROMPT_CACHING_5M"] == "0"
 
 
+NPM = ("Bash(npm ci --ignore-scripts:*)", "Bash(npm run:*)")     # on the locked packages alone (decision 0232)
+
+
 def test_implementer_nodes_are_granted_the_read_only_lookups_and_nothing_that_writes():
     """graph-runner r26, decision 0199: the build, repair and correct nodes of this context's graph adapter
     contract grant grep, sed -n and head, the reviewer node its reading tools and those alone (i1469)."""
@@ -45,7 +48,11 @@ def test_implementer_nodes_are_granted_the_read_only_lookups_and_nothing_that_wr
         tools = langgraph_target.grants(nodes[operation])["allowed tools"]
         assert set(lp.READ_ONLY) <= set(tools), operation
         assert not [t for t in tools if t.startswith("Bash(") and t not in lp.READ_ONLY
-                    and t not in ("Bash(python3:*)", "Bash(git:*)")], (operation, tools)
+                    and t not in ("Bash(python3:*)", "Bash(git:*)", *NPM)], (operation, tools)
+        assert set(NPM) <= set(tools), operation
+    for operation, node in nodes.items():       # npm nowhere else (decision 0232)
+        if operation not in ("implementers.build", "implementers.repair", "implementers.correct"):
+            assert "npm" not in str(node.get("allowed_tools", "")), operation
     assert langgraph_target.grants(nodes["reviews.review"])["allowed tools"] == [
         "Read", "Glob", "Grep", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 

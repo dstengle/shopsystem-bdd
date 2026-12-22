@@ -55,6 +55,8 @@
           "Write",
           "Bash(python3:*)",
           "Bash(git:*)",
+          "Bash(npm ci --ignore-scripts:*)",
+          "Bash(npm run:*)",
           "Bash(grep:*)",
           "Bash(sed -n:*)",
           "Bash(head:*)"
@@ -78,6 +80,8 @@
           "Write",
           "Bash(python3:*)",
           "Bash(git:*)",
+          "Bash(npm ci --ignore-scripts:*)",
+          "Bash(npm run:*)",
           "Bash(grep:*)",
           "Bash(sed -n:*)",
           "Bash(head:*)"
@@ -219,6 +223,8 @@
           "Write",
           "Bash(python3:*)",
           "Bash(git:*)",
+          "Bash(npm ci --ignore-scripts:*)",
+          "Bash(npm run:*)",
           "Bash(grep:*)",
           "Bash(sed -n:*)",
           "Bash(head:*)"

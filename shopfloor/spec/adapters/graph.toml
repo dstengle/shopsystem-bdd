@@ -106,26 +106,27 @@ command = "work batch run"
 command = "measure defect"
 
 # batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there, and the
-# read-only lookups grep, sed -n and head, nothing that writes (decision 0199)
+# read-only lookups grep, sed -n and head, nothing that writes; and npm, on the
+# locked packages alone with no install script (decision 0232)
 [nodes."implementers.build"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)",
+                 "Bash(npm ci --ignore-scripts:*)", "Bash(npm run:*)", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 role = "implementer"
 
 [nodes."implementers.repair"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)",
+                 "Bash(npm ci --ignore-scripts:*)", "Bash(npm run:*)", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 role = "fixer"
 
 [nodes."implementers.correct"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)",
+                 "Bash(npm ci --ignore-scripts:*)", "Bash(npm run:*)", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 role = "fixer"
 
 # batches.run: the settler of an open question on a task (i1815), which corrects and amends the task's item through

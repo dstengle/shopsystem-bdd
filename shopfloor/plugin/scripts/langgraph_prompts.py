@@ -35,13 +35,15 @@ PROMPT_SLICES = (     # the slice rule (graph-runner r29), an implementer's in P
     "-B or -C context, or files_with_matches first), then Read only those lines with offset and limit; never Read a "
     "whole file over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
 PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419)
-    "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
+    "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3, git or npm command a "
     "call, or the read-only lookups your grants name below; no compound command (no &&, ;, | or a subshell) but one "
     "joining those lookups, and no cd (give absolute paths, and git -C <folder>); files read with the Read, Grep and "
     "Glob tools or those lookups and written with Edit and Write, never ls, cat, cp or another shell command your "
     "grants do not name. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
     "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
     "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. "
+    "npm runs as `npm ci --ignore-scripts --prefix <folder>` and `npm run <script> --prefix <folder>` alone: never add a package or change a "
+    "version, a package you miss is your open question. "
     + PROMPT_SLICES)
 READ_ONLY = {"Read": "Read", "Grep": "Grep", "Glob": "Glob", "Bash(grep:*)": "grep", "Bash(sed -n:*)": "sed -n",
              "Bash(head:*)": "head"}     # each agent tool the runtime knows to only read files (decision 0199, f1):
