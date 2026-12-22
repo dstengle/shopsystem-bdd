@@ -1,12 +1,11 @@
 """Handlers of the scenario of features/pages.feature on an item's notes (i1731, r90): the shop of pages_testing with the
 item `i1` given several shaping notes, one line each under its `## Notes`, and `shop work open i1 --json` run. Its page
-has a note entry for each shaping note, in the order they are written, and its HTML a block of its own for each."""
-import html
+has a note entry for each shaping note, in the order they are written, and the front end shows a paragraph for each."""
 import json
 import sys
 
+import front_end_testing
 import pages_testing as P
-import spec_page_html
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
@@ -51,14 +50,15 @@ def then_returns(step):
 @local("ThenDoesNot")
 def then_entries(step):
     """The page has a note entry for each shaping note of the item, apart from the others and in their order: the
-    first precedes every other and none precedes itself; its HTML shows each as a block of its own, in that order."""
+    first precedes every other and none precedes itself; the page the front end draws shows each as a paragraph of its
+    own, in that order."""
     if not mine(step):
         return False
     entries = page(step)["notes"]
     assert [entry["text"] for entry in entries] == NOTES, (step.text, entries)
-    blocks = [block.partition("</p>")[0] for block in spec_page_html.opened(step.repo, "i1").html.split(
-        '<p class="note">')[1:]]
-    assert len(blocks) == len(NOTES), (step.text, blocks)
-    for block, note in zip(blocks, NOTES):
-        assert block.startswith(html.escape(note.partition(" quote-5")[0])), (step.text, block, note)
+    if "drawn" not in step.context:
+        with front_end_testing.served(step.repo) as address:
+            step.context["drawn"] = front_end_testing.drawn(address + "/i1")["paragraphs"]
+    shown = step.context["drawn"]
+    assert [said for said in shown if any(note in said for note in NOTES)] == NOTES, (step.text, shown)
     return None

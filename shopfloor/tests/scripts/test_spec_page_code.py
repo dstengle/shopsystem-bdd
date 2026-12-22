@@ -49,7 +49,8 @@ def test_the_links_lead_from_a_block_of_code_to_the_person_s_words_and_back(shop
         (["i1"], ["3", "4"], ["a = &#x27;&lt;i&gt;&#x27;", "b = 20"])]
     item = opened(shop, page.links[0]["opens"])
     said = [link["opens"] for link in item.links]
-    assert "quote-5" in said and "utensils/spoon.py" in said and "<details>" not in item.html
+    assert "quote-5" in said and "utensils/spoon.py" in said
+    assert "Python files" in opened(shop, "kitchen#r2").html and "<details>" not in opened(shop, "kitchen#r2").html
 
 
 def test_an_item_beside_a_passage_is_titled_by_its_plain_title(shop):
@@ -110,7 +111,8 @@ def test_a_long_list_of_files_is_folded(shop):
     for n in range(spec_page_code.FOLD):
         P.code(shop, "many/m%d.py" % n, "M = %d" % n)
     P.commit(shop, "i1")
-    assert "<details><summary>%d Python files</summary>" % (spec_page_code.FOLD + 1) in opened(shop, "i1").html
+    assert "<details><summary>%d Python files</summary>" % (spec_page_code.FOLD + 1) in opened(
+        shop, "kitchen#r2").html      # i1 brought it
 
 
 def test_a_byte_that_is_not_utf_8_is_shown(shop):

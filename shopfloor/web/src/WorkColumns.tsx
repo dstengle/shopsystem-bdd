@@ -1,17 +1,15 @@
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Link from '@mui/material/Link'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { Children, useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { Cards } from './Cards.tsx'
 import { ItemCard } from './ItemCard.tsx'
 import { StatusChip } from './StatusChip.tsx'
 import type { BatchBeingBuilt, MergedBatch, StartedEpic, WorkPageData } from './workPageData.ts'
-
-const FOLDED = 30
 
 interface ColumnProps {
   heading: string
@@ -31,25 +29,6 @@ function Column({ heading, firstWhenStacked = false, children }: ColumnProps) {
       </Typography>
       {children}
     </Stack>
-  )
-}
-
-/** A list of cards, those past the first `FOLDED` folded under a button; or, with none, the words `none`. */
-function Cards({ none, children }: { none: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  const cards = Children.toArray(children)
-  if (cards.length === 0) return <Typography color="textSecondary">{none}</Typography>
-  return (
-    <>
-      <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-        {open ? cards : cards.slice(0, FOLDED)}
-      </Stack>
-      {cards.length > FOLDED && (
-        <Button aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Show fewer' : `${cards.length - FOLDED} more`}
-        </Button>
-      )}
-    </>
   )
 }
 

@@ -73,7 +73,7 @@ def test_the_ids_and_statuses_of_any_other_table_are_kept_whole(shop):
     assert "quote-5" in " ".join(kept(opened(shop, "epic-6")))
 
 
-@pytest.mark.parametrize("name", ["i1", "design-decision/drawers-are-oiled", "kitchen"])
+@pytest.mark.parametrize("name", ["quote-5", "design-decision/drawers-are-oiled", "kitchen"])
 def test_the_id_among_the_fields_of_a_page_is_kept_whole(shop, name):
     page = opened(shop, name)
     ident = re.search(r"^id: (.+)$", page.artifact.text, re.MULTILINE).group(1)
@@ -105,8 +105,10 @@ def test_the_plural_of_a_kind(kind, several):
     assert spec_page_names.plural(kind) == several
 
 
-def test_the_heading_of_the_batches_that_name_an_item(shop):
-    page = opened(shop, "i1").html
+def test_the_heading_of_the_batches_that_name_an_artifact(shop):
+    plan = layout.default(shop).batches / "4" / "plan.md"
+    plan.write_text(plan.read_text() + "\nAsked for in quote-5.\n")
+    page = opened(shop, "quote-5").html
     assert "<h3>batches</h3>" in page and "batchs" not in page
 
 

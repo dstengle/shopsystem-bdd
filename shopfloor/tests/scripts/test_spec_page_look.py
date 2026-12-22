@@ -19,7 +19,7 @@ import spec_page_search
 import spec_page_server
 import spec_page_style
 
-PATHS = ["/", "/i1", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/?search=", "/?search=drawer",
+PATHS = ["/", "/epic-6", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/?search=", "/?search=drawer",
          "/?search=zebra", "/no/such/page"]
 MENU = re.compile(r'<nav class="menu" aria-label="Shop">(.*?)</nav>', re.DOTALL)
 ENTRY = re.compile(r'<a class="m" href="([^"]+)"><svg aria-hidden="true"[^>]*>.*?</svg>([^<]+)</a>')

@@ -4,7 +4,7 @@ holds and each Python file its commits changed, and apart from them a link back 
 Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), of an epic spec_page_epic's (i1575), of a batch spec_page_batch's (i1625),
 what stands below the line of a requirement spec_page_requirement's (i1557); the HTML around it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's
 files use it: frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written,
-every character of it escaped, so that a file's own HTML is read and never run."""
+every character of it escaped, so that a file's own HTML is read and never run. An item's page has no HTML here: the front end draws it from its data (spec_page_artifact_data, i1859)."""
 import html
 import re
 from dataclasses import dataclass, field
@@ -248,7 +248,7 @@ def noted(artifact):
     writer = Writer(noting, Page(artifact.name, artifact))
     writer.fields(head)
     writer.inline(artifact.title if titled else "")
-    spec_page_notes.blocks(writer, body, holds)
+    spec_page_notes.read(writer, body, holds)
     return noting.noted
 
 
@@ -289,10 +289,12 @@ def opened(root, name, names=None):
         shown = {"epic": spec_page_epic, "batch": spec_page_batch}.get(artifact.kind, spec_page_capability).main(writer, head, body)
     else:
         out += [writer.fields(head)] if head else []
-        shown = spec_page_code.code(writer) if python else spec_page_notes.blocks(writer, body, holds)
+        shown = spec_page_code.code(writer) if python else spec_page_notes.read(writer, body, holds)
+    if artifact.kind == "item":     # its links and what is told of it alone: the front end draws its page (i1859)
+        spec_page_code.changed(writer, [artifact], "its")
+        return made
     out.append("<main>\n%s\n</main>" % shown)
     out += spec_page_requirement.below(writer, name)
-    out += [spec_page_code.changed(writer, [artifact], "its")] if artifact.kind == "item" else []
     out += [back(below)] if (below := spec_page_epic.unlisted(made)) else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out), shop=shop)
     return made

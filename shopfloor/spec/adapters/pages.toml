@@ -20,6 +20,27 @@ content."application/json".schema."$ref" = "#/components/schemas/WorkPageData"
 [paths."/work.json".get.responses."403"]
 description = "The request names a host other than this machine."
 
+[paths."/artifact.json".get]
+operationId = "pages.read artifact data"
+summary = "What the page of one artifact shows, as the files are when it is asked for."
+
+[[paths."/artifact.json".get.parameters]]
+name = "name"
+in = "query"
+required = true
+schema = { type = "string", description = "The artifact name, as i12 or kitchen#r2." }
+
+[paths."/artifact.json".get.responses."200"]
+description = "The data of the artifact."
+content."application/json".schema."$ref" = "#/components/schemas/ArtifactData"
+
+[paths."/artifact.json".get.responses."403"]
+description = "The request names a host other than this machine."
+
+[paths."/artifact.json".get.responses."404"]
+description = "The name identifies nothing the shop holds."
+content."application/json".schema."$ref" = "#/components/schemas/ArtifactRefused"
+
 [components.schemas.WorkPageData]
 type = "object"
 additionalProperties = false
@@ -105,3 +126,85 @@ required = ["name", "title", "merge_date"]
 name = { type = "string", description = "The batch's artifact name, as batch-3." }
 title = { type = "string" }
 merge_date = { type = ["string", "null"], description = "The day the batch was merged, as 2026-02-06; null where no commit holds its merge." }
+
+[components.schemas.ArtifactData]
+type = "object"
+additionalProperties = false
+required = ["shop", "name", "opens", "kind", "title", "status", "fields", "origins", "connections", "text", "mentions"]
+
+[components.schemas.ArtifactData.properties]
+shop = { type = "string", description = "What the shop calls itself, as every page's menu names it." }
+name = { type = "string", description = "The artifact name asked for." }
+opens = { type = "string", description = "The one artifact name its page is kept under." }
+kind = { type = "string", description = "Its artifact kind, as item or design-decision." }
+title = { type = "string" }
+status = { type = ["string", "null"], description = "Its status; null where it has none." }
+fields = { type = "array", items = { "$ref" = "#/components/schemas/ArtifactField" }, description = "Every field it has beside its kind, title and status, in its file's order." }
+origins = { type = "array", items = { "$ref" = "#/components/schemas/Origin" }, description = "What an item came from, then each thing that leads back to, the nearest first." }
+connections = { type = "array", items = { "$ref" = "#/components/schemas/Connection" }, description = "What it is connected to, those of one connection kind together." }
+text = { type = "string", description = "Its whole text, as its file has it." }
+mentions = { type = "array", items = { "$ref" = "#/components/schemas/Mention" }, description = "Each place of its text that names another artifact, in order." }
+
+[components.schemas.ArtifactField]
+type = "object"
+additionalProperties = false
+required = ["name", "values"]
+
+[components.schemas.ArtifactField.properties]
+name = { type = "string", description = "The field's name, as size." }
+values = { type = "array", items = { "$ref" = "#/components/schemas/FieldValue" }, description = "Its values, none where it is empty." }
+
+[components.schemas.FieldValue]
+type = "object"
+additionalProperties = false
+required = ["said", "opens"]
+
+[components.schemas.FieldValue.properties]
+said = { type = "string" }
+opens = { type = ["string", "null"], description = "The artifact name of what the value names; null where it names none." }
+
+[components.schemas.Origin]
+type = "object"
+additionalProperties = false
+required = ["name", "kind", "title", "status", "opens"]
+
+[components.schemas.Origin.properties]
+name = { type = "string", description = "The id of the thing, as quote-3 or a report's address." }
+kind = { type = "string", description = "The kind of the thing, as quote, report or item." }
+title = { type = "string", description = "Its title; its name where it has none or can no longer be read." }
+status = { type = ["string", "null"] }
+opens = { type = ["string", "null"], description = "The artifact name its page opens by; null where it has no page here." }
+
+[components.schemas.Connection]
+type = "object"
+additionalProperties = false
+required = ["connection", "name", "kind", "title", "status", "opens", "items"]
+
+[components.schemas.Connection.properties]
+connection = { type = "string", description = "The connection kind, as quotes or waits for." }
+name = { type = "string", description = "The connected thing's artifact name, or a report's address." }
+kind = { type = "string", description = "The connected thing's kind." }
+title = { type = "string", description = "The title the pages show it by; its name where it has none." }
+status = { type = ["string", "null"], description = "Its status; null where it has none." }
+opens = { type = ["string", "null"], description = "The artifact name its page opens by; null where it has no page here." }
+items = { type = "array", items = { "$ref" = "#/components/schemas/Item" }, description = "The items of a batch's tasks, in their order; none of a thing of another kind." }
+
+[components.schemas.Mention]
+type = "object"
+additionalProperties = false
+required = ["start", "end", "opens", "shown"]
+
+[components.schemas.Mention.properties]
+start = { type = "integer", description = "Where in the text it starts, in characters (Unicode code points)." }
+end = { type = "integer", description = "Where it ends; its start for a number inside a range, which no word of the text writes." }
+opens = { type = "string", description = "The artifact name of what it names." }
+shown = { type = "string", description = "What a page shows of it." }
+
+[components.schemas.ArtifactRefused]
+type = "object"
+additionalProperties = false
+required = ["refused", "name"]
+
+[components.schemas.ArtifactRefused.properties]
+refused = { type = "string", description = "Why, in words." }
+name = { type = "string", description = "The artifact name asked for." }

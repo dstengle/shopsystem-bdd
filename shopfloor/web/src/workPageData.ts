@@ -1,6 +1,6 @@
 /**
  * The data object of the work page, as the pages' adapter contract states it (spec/adapters/pages.toml): an interface
- * for each of its schemas. tests/web/test_work_page_data.py fails when the two differ, saying what is to stand here.
+ * for each of its schemas. tests/web/test_work_page_app.py fails when the two differ, saying what is to stand here.
  */
 export interface WorkPageData {
   shop: string

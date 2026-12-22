@@ -1257,6 +1257,15 @@ name, with its title, and each review of that batch; it shows its scenario with 
 it and a link for each Python file its item's commits changed. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
 link for each item the last commit of those lines cites in its `Item:` line; a block whose commits cite no item, or that
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.
+
+The page of an item is an app, as the work page is. From the top it has its kind, its name and its status, its title,
+and all its fields when `All fields` is opened; the chain of what it came from, the first origin first; what it is
+connected to, by kind (its quotes, design-decisions, epics, batches and requirements, what it waits for and what waits
+for it, and last what only names it); and its text. A link chosen there opens beside the page, which stays as it was,
+or from the bottom of a narrow screen, with the same header and its own connections, one thing at a time; `Open its
+page` leads to the thing's own page. The page's address keeps what is open beside it, so the back button and a copied
+link work.
+
 The first page takes a few seconds in a large shop, as every artifact is read once. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
 until you interrupt it; each page is made from the files when it is asked for, and nothing is written. A name of
 nothing the shop holds is no link, and opening one is refused, naming it; in the browser the page then holds the name in
@@ -1278,7 +1287,9 @@ product is told that no product is described yet, and has the rest there.
 
 The server also gives what the work page shows as one JSON object, with none of its layout, at the address `/work.json`:
 the prioritized items, the started epics with their items still to deliver, the batches being built, the work completed
-and the batches merged last, each list in the page's order. A program that shows the work reads it there.\
+and the batches merged last, each list in the page's order. A program that shows the work reads it there. What the page of any artifact shows is
+at `/artifact.json?name=<artifact name>`: its kind, title, status, fields and text, the chain an item came from, its
+connections, and each place its text names another artifact; a name of nothing is answered 404, naming it.\
 Synopsis: `shop work open [--search SEARCH] [--json] [name]`
 
 - `--search`: the search phrase, the words or the name to look for in every artifact, in place of a name to open.
