@@ -11,7 +11,6 @@ import tomllib
 import pages_artifact_testing as A
 import pages_data_testing as T
 import pages_testing as P
-import spec_page_artifact_data
 from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
@@ -151,6 +150,7 @@ def then_does(step):
     """Each data object conforms to the form the pages' contract states; each request is refused, naming the name."""
     if not mine(step):
         return False
+    import spec_page_artifact_data  # imported when run, so an audit by an earlier plugin loads this file
     refused = step.term in ("refuse", "name")
     this = layout.located(sys.modules["vocab"].vocab4.requested.ROOT)       # this context, not the shop served
     contract = tomllib.loads((this.adapter_contracts / "pages.toml").read_text())

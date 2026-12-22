@@ -11,7 +11,6 @@ from urllib.parse import quote
 import batch_findings
 import pages_data_testing as T
 import pages_testing as P
-import spec_page_artifact_data
 from plumbing import layout
 
 ITEM = "i20"
@@ -100,6 +99,7 @@ def write(root):
 
 
 def address(name):
+    import spec_page_artifact_data  # imported when run, so an audit by an earlier plugin loads this file
     return "%s?name=%s" % (spec_page_artifact_data.ADDRESS, quote(name, safe=""))
 
 
