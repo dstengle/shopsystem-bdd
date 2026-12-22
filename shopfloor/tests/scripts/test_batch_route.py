@@ -170,6 +170,6 @@ def test_a_refused_build_repair_or_correction_parks_with_the_implementers_questi
         run = batch_route_build.Run(tmp_path, b, b.tasks[0], reasons=asked[0], names=asked[1])
         assert decide(line, run) == [{"operation": "batches.park", "batch": "batch-1", "item": "b1",
                                       "question": "Which one?"}]
-    run = batch_route_build.Run(tmp_path, b, item="b1", finding="f1", reasons=asked[0], names=asked[1])
-    assert decide("batches#r332", run) == [{"operation": "batches.park", "batch": "batch-1", "item": "b1",
+    run = batch_route_build.Run(tmp_path, b, b.tasks[0], "b1", finding="f1", reasons=asked[0], names=asked[1])
+    assert decide("batches#r558", run) == [{"operation": "batches.park", "batch": "batch-1", "item": "b1",
                                             "question": "Which one?"}]

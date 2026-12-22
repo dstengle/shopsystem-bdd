@@ -1,7 +1,7 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
-batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r332, r337, r348,
+batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r337, r348,
 r354, r356-r358, r361-r366, r400, r401, r411, r413, r432, r441, r445, r465, r472, r504, r522; a resumed batch's running tasks are
-batch_route_resume's, a task's open question batch_route_settle's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
+batch_route_resume's, an open question batch_route_settle's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
 `request` naming every thing its operation takes, or None where its line's precondition does not hold; an exit line
@@ -159,13 +159,6 @@ def finish_built(run):
 def finish_repaired(run):
     """r261: a task repaired is finished again."""
     return [request("batches.finish", batch=run.batch.name, **_task(run))]
-
-
-@decides("implementers.correct", "refused", "batches#r332", "batches.park", reason="open question")
-def park_uncorrected(run):
-    """r332: the item a review finding cites, whose correction is refused with an open question, is parked with the
-    question."""
-    return [request("batches.park", batch=run.batch.name, item=run.item, question=question(run))]
 
 
 def _failed(run, names):

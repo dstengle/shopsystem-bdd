@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368, g135, r135, g141, r141, g143, r143, g144, r144, g147, r147, g148, r148, g150, r150, g153, r153, g158, r158, g159, r159, g161, r161, g162, r162, g163, r163, g165, r165, g244, r244, g423, r423, g420, r420, g421, r421, g422, r422, g455, r455, g456, r456, g457, r457, g466, r466, g469, r469, g241, r241, g242, r242, g243, r243, g168, r168, g194, r194, g224, r224, g447, r447, g448, r448, g449, r449, g478, r478, g479, r479, g480, r480, g481, r481, g482, r482, g483, r483, g484, r484, g491, r491, g446, r446, g500, r500, g444, r444, g340, r340, g283, r283, g505, r505, g516, r516, g517, r517, r375, r377, r518, r330, r331, r295, r385]
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368, g135, r135, g141, r141, g143, r143, g144, r144, g147, r147, g148, r148, g150, r150, g153, r153, g158, r158, g159, r159, g161, r161, g162, r162, g163, r163, g165, r165, g244, r244, g423, r423, g420, r420, g421, r421, g422, r422, g455, r455, g456, r456, g457, r457, g466, r466, g469, r469, g241, r241, g242, r242, g243, r243, g168, r168, g194, r194, g224, r224, g447, r447, g448, r448, g449, r449, g478, r478, g479, r479, g480, r480, g481, r481, g482, r482, g483, r483, g484, r484, g491, r491, g446, r446, g500, r500, g444, r444, g340, r340, g283, r283, g505, r505, g516, r516, g517, r517, r375, r377, r518, r330, r331, r295, r385, r332, r269]
 unbuilt: []
 ---
 
@@ -196,10 +196,6 @@ graph: batches.run
 When the reviews service completes the request to review a proposed change and returns a review, the driver shall conclude the review.
 graph: batches.run
 
-### [r269] A batch whose finding is corrected is submitted again
-When the implementers service completes the request to correct a review finding on the proposed change of a batch, the driver shall submit the batch.
-graph: batches.run
-
 ### [r271] A building batch whose last item is parked is abandoned
 While a batch is `building` and the status of every item in the batch is `needs-input`, when the batches service completes the request to park an item in the batch, the driver shall abandon the batch.
 graph: batches.run
@@ -305,10 +301,6 @@ graph: batches.run
 
 ### [r326] A batch run in review has its review brief written
 While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.
-graph: batches.run
-
-### [r332] An item whose finding's correction is refused with an open question is parked with that question
-If the implementers service refuses the request to correct a review finding that cites an item with an open question, then the driver shall park the item with the open question.
 graph: batches.run
 
 ### [r333] A node run routed on a transition to an exit node returns the exit node, which ends the run
@@ -811,6 +803,45 @@ While an item in a batch is `in-batch` and a task of the item has a changelog en
 
 ### [r553] A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, while its item is in the batch
 While an item in a batch is `in-batch` and a workspace of the batch holds a changelog that holds the changelog entry of a task of the item and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+
+### [r557] An open question a finding's correction is refused with is settled, where the task of its item has no answer yet
+While a batch has a task of an item and the task has no answer and a review finding on the proposed change of the batch cites the item, if the implementers service refuses the request to correct the review finding with an open question, then the driver shall settle the open question.
+graph: batches.run
+
+### [r558] An item whose finding's correction is refused with a second open question on its task is parked with that question
+While a batch has a task of an item and the task has an answer and a review finding on the proposed change of the batch cites the item, if the implementers service refuses the request to correct the review finding with an open question, then the driver shall park the item with the open question.
+graph: batches.run
+
+### [r537] A review finding whose open question is settled is corrected with the answer
+When the settlers service completes the request to settle an open question on a review finding and returns an answer, the driver shall correct the review finding with the answer.
+graph: batches.run
+
+### [r539] An item whose finding's open question needs a change outside the item first is parked with the question, naming that change
+If the settlers service refuses the request to settle an open question on a review finding that cites an item with a prior change, then the driver shall park the item with the open question and name the prior change.
+graph: batches.run
+
+### [r541] An item whose finding's open question is the person's to answer is parked with the question, naming that reason
+If the settlers service refuses the request to settle an open question on a review finding that cites an item with the `answer for the person to give` reason, then the driver shall park the item with the open question and name the `answer for the person to give` reason.
+graph: batches.run
+
+### [r543] An item whose finding's open question the settler fails to settle is parked with the question
+If the settlers service fails the request to settle an open question on a review finding that cites an item, then the driver shall park the item with the open question.
+graph: batches.run
+
+### [r545] An open question settled on a review finding is kept on the item it cites with the answer
+While a batch has a task of an item and a review finding on the proposed change of the batch cites the item, when the settlers service completes the request to settle an open question on the review finding and returns an answer, the batches service shall keep the open question on the item, keep the answer on the item and keep the task that has the answer.
+graph: batches.run
+
+### [r554] A settler given an open question on a review finding changes no other item, no specification and no code
+While an item has a task, when the driver settles an open question on a review finding that cites the item, the settlers service shall change no item that does not have the task and change no specification and no file in the workspace of the task.
+
+### [r555] A batch whose finding is corrected is submitted again, the task of its item done
+While a batch has a task of an item and the task is `done` and a review finding on the proposed change of the batch cites the item, when the implementers service completes the request to correct the review finding, the driver shall submit the batch.
+graph: batches.run
+
+### [r556] A task an amendment set running again is finished once its item's finding is corrected
+While a batch has a task of an item and the task is `running` and a review finding on the proposed change of the batch cites the item, when the implementers service completes the request to correct the review finding, the driver shall finish the task.
+graph: batches.run
 
 ### [r559] Each done task of an item that depends on an amended item is set running again, waiting for it
 While a prerequisite in a batch is `in-batch` and an item in the batch has a dependency on the prerequisite and the item is `in-batch` and a task of the item is `done`, when the person amends the prerequisite, the batches service shall set the status of the task to `running` and keep a reopened task of the item that waits for the prerequisite.

@@ -97,6 +97,39 @@ def test_a_second_question_on_a_task_parks_its_item(source, tmp_path):
     assert status(world, "i2") == "needs-input" and world.batch().status == "awaiting-merge"
 
 
+def test_a_question_on_a_finding_settled_has_the_finding_corrected(source, tmp_path):
+    """i1820: the correction's question settled and kept on the item, the same finding corrected with the answer."""
+    world = World(tmp_path, ["i1"], rounds=[["i1"]], asks={"i1": "Which reading is meant?"},
+                  answers={"i1": "The first."}, on="correct")
+    outcome(run(source, world), "done")
+    assert ran(world, "correct", "settle", "repair", "batch park") == ["correct f1", "settle t1", "correct f1"]
+    assert status(world, "i1") == "in-batch" and world.batch().status == "awaiting-merge"
+    assert 'settled on %s t1: asked "Which reading is meant?"; answered "The first."' % BATCH in find(
+        world.root, "i1").sections["Notes"]
+
+
+def test_a_settler_amending_the_item_of_a_finding_has_its_task_finished_before_the_batch_is_submitted(source, tmp_path):
+    """i1820: the amendment sets the done task running, so the corrected finding's task is finished again, then the batch
+    submitted once a round, up to awaiting-merge."""
+    world = World(tmp_path, ["i1", "i2"], rounds=[["i1"]], asks={"i1": "Which reading is meant?"},
+                  answers={"i1": "The first."}, on="correct", amends=("i1",))
+    outcome(run(source, world), "done")
+    assert ran(world, "correct", "settle", "repair") == ["correct f1", "settle t1", "correct f1"]
+    after = world.calls[len(world.calls) - 1 - world.calls[::-1].index("correct f1"):]
+    assert [c for c in after if c.startswith(("batch done", "batch review "))] == [
+        "batch done %s t1" % BATCH, "batch review %s" % BATCH]
+    assert status(world, "i1") == "in-batch" and world.batch().status == "awaiting-merge"
+
+
+def test_a_second_question_on_a_finding_parks_its_item(source, tmp_path):
+    """i1820: the correction that asks again once its task has an answer is not settled again."""
+    world = World(tmp_path, ["i1", "i2"], rounds=[["i2"]], asks={"i2": "Which reading is meant?"},
+                  answers={"i2": "The first."}, again=("i2",), on="correct")
+    outcome(run(source, world), "done")
+    assert ran(world, "correct", "settle") == ["correct f1", "settle t2", "correct f1"]
+    assert status(world, "i2") == "needs-input" and world.batch().status == "awaiting-merge"
+
+
 def test_every_item_parked_abandons_the_batch(source, tmp_path):
     world = World(tmp_path, ["i1"], asks={"i1": "Which reading is meant?"})
     outcome(run(source, world), "refused", "batch abandoned")

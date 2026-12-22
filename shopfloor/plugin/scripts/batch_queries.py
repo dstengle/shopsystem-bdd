@@ -37,8 +37,9 @@ def all_done(batch, held):
 
 
 def unfixed(root, batch):
-    """The open `fix now` findings with no commit on their item's branch citing them since the last review."""
-    cited = batch_fix.for_finding(root, batch)
+    """The open `fix now` findings with no commit on their item's branch citing them since the last review, an
+    amendment's not counted (i1820)."""
+    cited = batch_fix.corrections(root, batch)
     return [f for f in batch_findings.open_findings(root, batch.name) if not cited.get(f.fid)]
 
 
