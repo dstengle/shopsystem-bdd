@@ -1,9 +1,11 @@
 """Whose batch a message mentions (items r248, r249, r251, r252, i1895). Batch numbers are a bounded context's own, so
 a batch mention is given the items of one context's batch only: named with a context name (`messaging/batch-24`,
 `messaging's batch-24`), of the context the shop file lists by that name; named alone, of the context folder the session
-works in. Where neither is plain (alone in a shop folder that is no context folder, or a name the shop file lists no
-context by) it has no label, a wrong one being worse than none. And the folder a session works in (`works_in`),
-which the MessageDisplay hook and the SessionStart names hook ask. Standard library only."""
+works in. A word before an apostrophe that the shop file lists no context by (`it's batch-24`) is no context name, so
+the batch is named alone. Where neither is plain (alone in a shop folder that is no context folder, or
+`other/batch-24` of a name the shop file does not list) it has no label, a wrong one being worse than none. And the
+folder a session works in (`works_in`), which the MessageDisplay hook and the SessionStart names hook ask. Standard
+library only."""
 import re
 from pathlib import Path
 
@@ -21,10 +23,17 @@ def works_in(cwd):
     return Path(cwd) if layout.holds_context(cwd) else layout.top_level(cwd)
 
 
-def owner(message, start):
-    """The name that owns the id at `start` of the message, as `messaging` of `messaging's batch-24`, or None."""
+def listed(folder):
+    """{context name: context folder} of the shop file at the top level of `folder`'s repository, {} with none."""
+    top = layout.top_level(folder)
+    return shop_layout.listed(top) if top is not None else {}
+
+
+def owner(folder, message, start):
+    """The context name that owns the id at `start` of the message, as `messaging` of `messaging's batch-24`, or None:
+    a word the shop file lists no context by (`it's batch-24`, `today's batch-24`) is no context name."""
     found = OWNER.search(message[max(0, start - NEAR):start])
-    return found.group(1) if found else None
+    return found.group(1) if found and found.group(1) in listed(folder) else None
 
 
 def label(root, name):
@@ -47,6 +56,5 @@ def context_of(folder, name):
     alone (None); None when neither is plain."""
     if name is None:
         return None if bare(folder) else Path(folder).resolve()
-    top = layout.top_level(folder)
-    found = shop_layout.listed(top).get(name) if top is not None else None
+    found = listed(folder).get(name)
     return found.resolve() if found is not None and layout.holds_context(found) else None

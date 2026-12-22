@@ -109,11 +109,25 @@ def shop(backlog_repo):
     ("messaging\u2019s **batch-7** merged", "messaging\u2019s **batch-7 (1 item: b3)** merged"),
     ("batch-7, messaging's batch-7, own/batch-7 and messaging/batch-7",
      "batch-7 (1 item: b1), messaging's batch-7 (1 item: b3), own/batch-7 and messaging/batch-7"),
-    ("batch-8, own's batch-8, other's batch-7 and other/batch-7", None),
+    ("batch-8, own's batch-8 and other/batch-7", None),
+    ("other's batch-7 merged", "other's batch-7 (1 item: b1) merged"),
+    ("It's batch-7 that waits", "It's batch-7 (1 item: b1) that waits"),
+    ("today\u2019s batch-7 and messaging's batch-7",
+     "today\u2019s batch-7 (1 item: b1) and messaging's batch-7 (1 item: b3)"),
+    ("the 'messaging' batch-7", "the 'messaging' batch-7 (1 item: b3)"),
     ("the branch messaging/batch-7-b3 and the path messaging/batch-7/plan", None),
     ("messaging/batch-7 (1 item: b3)", None), ("`messaging/batch-7`", None)])
 def test_a_batch_is_given_the_items_of_the_context_its_mention_speaks_of(shop, message, shown):
     assert conversation_display.display(shop / "own", message) == (shown or message)
+
+
+@pytest.mark.parametrize("before", ["It's", "today\u2019s", "the person's", "the 'shopfloor'"])
+def test_a_word_with_an_apostrophe_is_no_context_name_where_there_is_no_shop_file(named, before):
+    assert conversation_display.display(named, before + " batch-7") == before + " batch-7 (2 items: b1, b2)"
+
+
+def test_a_word_that_is_no_context_name_leaves_a_batch_in_a_shop_folder_as_written(shop):
+    assert conversation_display.display(shop, "It's batch-7") == "It's batch-7"
 
 
 def test_the_hook_displays_for_the_context_the_session_works_in(shop):
