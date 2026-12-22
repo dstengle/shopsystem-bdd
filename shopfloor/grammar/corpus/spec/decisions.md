@@ -534,24 +534,6 @@ shall [x3: service the decisions service (constant)]
     return(e2, subject: x3, object: x2)
 ```
 
-## r36
-From: i1782 r36.
-
-```reading
-While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the id of the design-decision and the summary of the design-decision.
-shall [x3: service the decisions service (constant)]
-  while [x1: design-decision]
-    tier(x1) = `judgement`
-    status(x1) = `accepted`
-  when [x2: session]
-    request(e1, decisions.list judgement decisions, subject: x2, the judgement decisions)
-  response [x4: id, x5: summary]
-    of(x4, x1)
-    return(e2, subject: x3, object: x4)
-    of(x5, x1)
-    return(e3, subject: x3, object: x5)
-```
-
 ## r37
 From: i1782 r37.
 
@@ -653,4 +635,64 @@ shall [x4: repository "the repository the request is made in" (indexical), x6: a
     keep(e2, subject: x8, object: x9)
     verdict(x2) = x10
     return(e3, subject: x8, object: x10)
+```
+
+## r42
+From: i1860 r42.
+
+```reading
+When a session reads a short name that identifies a design-decision, the decisions service shall return the design-decision.
+shall [x4: service the decisions service (constant)]
+  when [x1: session, x2: short name, x3: design-decision]
+    identify#5(subject: x2, object: x3)
+    request(e1, decisions.read short name, subject: x1, object: x2)
+  response
+    return(e2, subject: x4, object: x3)
+```
+
+## r43
+Retires: r36. From: i1860 r43.
+
+```reading
+While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the short name of the design-decision and the summary of the design-decision.
+shall [x3: service the decisions service (constant)]
+  while [x1: design-decision]
+    tier(x1) = `judgement`
+    status(x1) = `accepted`
+  when [x2: session]
+    request(e1, decisions.list judgement decisions, subject: x2, the judgement decisions)
+  response [x4: short name, x5: summary]
+    of(x4, x1)
+    return(e2, subject: x3, object: x4)
+    of(x5, x1)
+    return(e3, subject: x3, object: x5)
+```
+
+## r44
+From: i1860 r44.
+
+```reading
+When a session lists the judgement decisions, the decisions service shall return a judgement list that does not exceed the answer limit.
+shall [x2: service the decisions service (constant), x4: agent the answer limit (constant)]
+  when [x1: session]
+    request(e1, decisions.list judgement decisions, subject: x1, the judgement decisions)
+  response [x3: judgement list]
+    not
+      exceed#5(subject: x3, object: x4)
+    return(e2, subject: x2, object: x3)
+```
+
+## r45
+From: i1860 r45.
+
+```reading
+If a session reads a short name that identifies no design-decision, then the decisions service shall refuse the request and name the short name.
+shall [x4: service the decisions service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x1: session, x2: short name]
+    not [x3: design-decision]
+      identify#5(subject: x2, object: x3)
+    request(e1, decisions.read short name, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
 ```

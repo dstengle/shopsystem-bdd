@@ -1879,7 +1879,7 @@ shall [x3: agent the person (constant), x5: service the backlog service (constan
     distinct(x6, x1)
     of(x7, x6)
     of(x8, x1)
-    exceed#6(subject: x7, object: x8)
+    exceed#7(subject: x7, object: x8)
     keep(e2, subject: x5, object: x6)
 ```
 
@@ -2119,7 +2119,7 @@ From: i1621 r148.
 If the person describes an item with a plain title that exceeds the plain title limit, then the backlog service shall refuse the request and name the plain title and the plain title limit.
 shall [x1: agent the person (constant), x4: agent the plain title limit (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
   if [x2: item, x3: plain title]
-    exceed#7(subject: x3, object: x4)
+    exceed#8(subject: x3, object: x4)
     request(e1, backlog.describe, subject: x1, object: x2)
     param(e1, plain title, x3)
   response

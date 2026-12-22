@@ -105,6 +105,7 @@ object design-decision kind of file
   relations: names → external dependency (many)
   attributes: decision number (number)
   relations: has → summary (one)
+  relations: has → short name (one)
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
@@ -415,6 +416,7 @@ service decisions
     outcomes: done → the design-decision | refused: design-decision not in force, foundation that refers to no universal condition
   operation list judgement decisions()  outcomes: returned
   operation read(design-decision)  outcomes: returned → the design-decision | refused: design-decision that does not exist
+  operation read short name(short name)  outcomes: returned → the design-decision | refused: short name that identifies no design-decision
 
 service records
   operation file(record, title, summary, text)  outcomes: done → the record | refused: text not a node id, record exceeding the file name limit
@@ -1181,4 +1183,12 @@ object data object form kind of artifact
 object front end
 
 object work not read kind of text
+
+object short name kind of text
+  relations: identifies → design-decision (one, optional)
+
+object judgement list kind of text
+  relations: exceeds → answer limit (many)
+
+object answer limit
 ```

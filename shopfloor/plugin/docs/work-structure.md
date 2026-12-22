@@ -454,6 +454,7 @@ stateDiagram-v2
 | joint precondition | The preconditions of two requirements read as one, which holds in each state in which both hold, whatever an invariant says, and which two requirements whose preconditions contradict each other lack. |
 | judge | The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. |
 | judgement |  |
+| judgement list | The whole answer a session is given when it lists the judgement decisions. |
 | kept change | One git commit on a branch, with its message and its change. |
 | later item | An item that stands after another item in the backlog's rank order. |
 | later slice | A slice that has an earlier slice, run in a goal run only once each of its earlier slices is closed. |
@@ -717,6 +718,7 @@ stateDiagram-v2
 | shop directory | The directory `.shop/` of a repository. |
 | shop file | The file `shop.toml` of a shop folder, which lists each bounded context of the shop by its name and its context folder. |
 | shop folder | The top-level folder of a repository, which holds its shop file and is the one context folder of the repository when no shop file lists a context folder. |
+| short name | The last part of the id of a design-decision, as `final-layout`, without the kind and the context path that come before it. |
 | short title | The title of an item as a session displays it beside the item's id: the whole title when it has 60 characters or fewer, else its first 59 characters and an ellipsis. |
 | signal | A count that tells how a batch went beyond its cost and time: review findings per item by grade, fix rounds, parked items, refused done runs by reason, defects after the merge, flaky tests, changed lines and stalls. |
 | size limit | The number of lines `tools size` allows a Python file. |
