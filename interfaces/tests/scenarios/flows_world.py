@@ -23,6 +23,7 @@ class Flows:
         self.kept = True
         self.entry, self.done = PAGE, [DONE]
         self.steps = [self.step(STEP, PAGE, DONE)]
+        self.added = []             # the names of the steps a scenario adds to that one
         self.placed = True          # does the page `notes` have its place?
         self.surface_kept = True    # does the surface of the page `notes` exist?
         self.surface_formed = True  # and is it of the surface form?
@@ -33,7 +34,8 @@ class Flows:
         return {"name": name, "leaves": leaves, "enters": enters, "operation": operation}
 
     def add(self, leaves, enters):
-        self.steps.append(self.step("step-%d" % (len(self.steps) + 1), leaves, enters))
+        self.added.append("step-%d" % (len(self.steps) + 1))
+        self.steps.append(self.step(self.added[-1], leaves, enters))
 
     def pages(self):
         """The pages the flow has."""

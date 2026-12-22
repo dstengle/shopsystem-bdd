@@ -78,7 +78,8 @@ def flow_ends_at(world, flows, p):
 
 @given(parsers.re(r"the flow f\d+ has the step (?P<s>s\d+)"))
 def flow_has_step(world, flows, s):
-    assert flows.steps[0]["name"] == world.named[s]
+    """And no other step but those the scenario's own lines before this one added."""
+    assert [step["name"] for step in flows.steps] == [world.named[s], *flows.added]
 
 
 @given(parsers.re(r"the step s\d+ leaves the page (?P<p>p\d+)"))
