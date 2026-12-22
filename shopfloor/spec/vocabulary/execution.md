@@ -216,3 +216,20 @@ module: execution
 - **wait for** (verb, state) → relation reopened task.waits for. A reopened task is finished again only once the task of the amended prerequisite is finished. Forms: waits for, waited for. Frame: <reopened task> waits for <prerequisite>.
 - **context check** (noun) → object context check. A setting of a bounded context that says which paths of other bounded contexts of its shop its tests check, each a folder or a file glob under the shop folder, with the test invocation that runs the tests that check them. Plural: context checks.
 - **watch** (verb, state) → relation context check.watches. A file lies in a folder, or matches a file glob, that a context check gives. Forms: watches, watched. Frame: <context check> watches <file>.
+- **route rule** (noun) → object route rule. A rule that routes a clear conversation message: it names the words of a message, or of the question its conversation handoff leaves open, that tell the conversation route of the message with no judgement. Plural: route rules.
+- **conversation route** (noun) → object conversation route. The one way the conversation graph of the shop takes a conversation message forward, named by its destination. Plural: conversation routes.
+- **destination** (attribute) → attribute conversation route.destination. The node of the conversation graph of the shop a conversation route leads to, whose work the answer node does until that node is built.
+- **recall** (noun) → value conversation route.destination recall. The message asks about the state of the shop.
+- **keep** (noun) → value conversation route.destination keep. The message gives an idea, a correction or a standing direction to keep.
+- **discuss** (noun) → value conversation route.destination discuss. The message asks why, how or what, or says how the system should be.
+- **decide** (noun) → value conversation route.destination decide. The message answers the question, or assents to the proposal, that the conversation handoff leaves open.
+- **shape** (noun) → value conversation route.destination shape. The message asks for items to be shaped.
+- **build** (noun) → value conversation route.destination build. The message asks for items to be built, or assents to a proposal that names building (decision 0221).
+- **investigate** (noun) → value conversation route.destination investigate. The message asks for an analysis or research.
+- **reports** (noun) → value conversation route.destination reports. The message is about the reports users of the product file.
+- **release** (noun) → value conversation route.destination release. The message asks for a release.
+- **session** (noun) → value conversation route.destination session. The message picks up or writes a handoff, or stops or holds the work of the shop.
+- **ask** (noun) → value conversation route.destination ask. The message needs a question put to the person before it is taken forward.
+- **answer** (noun) → value conversation route.destination answer. No other destination can be told for the message, so the shop agent answers it.
+- **match** (verb, state) → relation route rule.matches. The conversation message, read with the question its conversation handoff leaves open, holds the words the route rule names. Forms: matches, matched. Frame: <route rule> matches <conversation message>.
+- **route** (verb, action) → operation shop.route. The shop tells by its route rules, with the conversation handoff of its conversation, which conversation route a conversation message takes, and leaves the message to the judgement of the shop agent where no route rule matches it. Forms: routes, routed. Frame: <actor> routes <conversation message>.
