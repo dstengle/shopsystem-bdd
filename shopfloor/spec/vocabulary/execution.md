@@ -212,3 +212,5 @@ module: execution
 - **settler** (noun) → object settler. The agent role of the agent that settles an open question of an implementer. Plural: settlers.
 - **prior change** (noun) → object prior change. The change outside an item that must be made first, before an open question on a task of the item can be settled, which the settler names. Plural: prior changes.
 - **match** (verb, state) → relation kept change.matches. Two commits have the same content, their git trees being the same, whatever their ids. Forms: matches, matched. Frame: <kept change> matches <kept change>.
+- **reopened task** (noun) → object reopened task. A done task of an item that depends on a prerequisite, set running again when the prerequisite is amended, until it is finished again. Plural: reopened tasks.
+- **wait for** (verb, state) → relation reopened task.waits for. A reopened task is finished again only once the task of the amended prerequisite is finished. Forms: waits for, waited for. Frame: <reopened task> waits for <prerequisite>.

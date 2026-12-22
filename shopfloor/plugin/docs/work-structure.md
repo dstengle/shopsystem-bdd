@@ -621,6 +621,7 @@ stateDiagram-v2
 | release | A section of CHANGELOG.md, named by the version it shipped, as `0.31.0`, that a catalogue entry from before items were tracked mentions in place of an item, while a new or changed catalogue entry mentions an item. |
 | release note | The note of the next release, holding each item delivered since the newest release tag. |
 | remedy | What a warning that a new bounded context expects at its stage is cleared by, printed beside the rule's row, as "expected until a requirement group serves the job". |
+| reopened task | A done task of an item that depends on a prerequisite, set running again when the prerequisite is amended, until it is finished again. |
 | repair | The agent of the node run repairs a task that failed or whose branch conflicts. |
 | replacement | The scenario that a scenario tagged `@deprecated` names after `Deprecated for:`. |
 | replied operation | The operation of the request a reply trigger is on, as finish in "If the batches service refuses the request to finish a task with the `scenario breaks` reason", whose refusal outcomes hold the reasons a replied reason may name. |
