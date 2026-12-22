@@ -1,9 +1,12 @@
 """shop_converse's bindings of the shop agent (i1711, i1714, i1871), the node graph.toml binds and the plugin's own: its
 answer bypasses permissions with no allow-list, so its node run denies no tool call (shop-conversations r7, r9, r10),
-its judge may only read (r8); and the route read off the judging agent's reply."""
+its judge may only read (r8); the route read off the judging agent's reply; and the conversation run kept in the
+shop's store (conversation_runs), its node runs that failed included."""
 import json
 import subprocess
 
+import conversation_runs
+import langgraph_log
 import langgraph_target
 import pytest
 import shop_converse
@@ -51,3 +54,23 @@ def test_the_judges_route_is_the_last_line_of_its_reply(tmp_path):
 def test_a_reply_that_names_no_route_fails_the_judgement(tmp_path, reply):
     with pytest.raises(Refused):
         judged(tmp_path, reply)
+
+
+def test_a_conversation_run_keeps_its_node_runs_that_failed_too(tmp_path, monkeypatch):
+    monkeypatch.setitem(langgraph_log.RUN_LOG, "folder", None)
+    run = conversation_runs.opened(tmp_path, "Hm.", "Before.")
+    with pytest.raises(Refused):
+        judged(tmp_path, "I cannot tell.")
+    conversation_runs.keep_route(run, "answer")
+    kept, = conversation_runs.kept(tmp_path)
+    assert (kept["conversation message"], kept["conversation handoff"]) == ("Hm.", "Before.")
+    assert kept["conversation route"] == "answer"
+    assert [(one["operation"], one["outcome"], one["reason"]) for one in kept["node runs"]] == [
+        (shop_converse.JUDGE, "failed", "no route named")]
+
+
+def test_each_conversation_run_is_kept_apart(tmp_path, monkeypatch):
+    monkeypatch.setitem(langgraph_log.RUN_LOG, "folder", None)
+    for message in ("One.", "One.", "Two."):
+        conversation_runs.opened(tmp_path, message, "")
+    assert sorted(one["conversation message"] for one in conversation_runs.kept(tmp_path)) == ["One.", "One.", "Two."]

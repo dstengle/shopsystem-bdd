@@ -1560,8 +1560,10 @@ the shop's conversation graph runs on the message with the conversation's handof
 settle the clear ones by their words, or by the question the handoff leaves open, and a fresh
 `shopfloor:message-router`, which reads only, judges the rest. The route is one of `recall`, `keep`, `discuss`,
 `decide`, `shape`, `build`, `investigate`, `reports`, `release`, `session` and `ask`, or `answer` when it cannot be
-told; `--json` gives it as `conversation route`. Whatever the route, the shop agent then answers the message, a fresh
-`shopfloor:shop-agent` run headless in the shop's repository with the grants the graph adapter contract gives it (the
+told; `--json` gives it as `conversation route`. Each run is kept in a folder of its own under
+`.shop/scratch/conversation-runs/`, never committed: `run.json` holds the message, its handoff and its route, written
+before the message is answered, and `node-runs.jsonl` a line for each agent run. Whatever the
+route, the shop agent then answers the message, a fresh `shopfloor:shop-agent` run headless in the shop's repository with the grants the graph adapter contract gives it (the
 plugin's own, `bypassPermissions`, where the contract binds none). It prints the shop agent's answer, the conversation
 answer messaging posts in the conversation. When the shop agent fails to answer, the command fails, naming the
 conversation message.\
