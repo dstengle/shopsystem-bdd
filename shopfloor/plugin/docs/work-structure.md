@@ -509,6 +509,7 @@ stateDiagram-v2
 | look at failure | A batch step that asks the driver to look at the scenarios that broke a submit when they are of no task's item, with no task to fix named. |
 | lookup | The one or more lookup texts a session searches the code map for in one request. |
 | lookup text | A text a session searches the code map for: a file name, part of one, or words of a concern. |
+| matched passage | The words of an artifact around the first place in them where a word of the search phrase stands, which an artifact whose artifact name and artifact title alone hold the search phrase lacks. |
 | measurement | A record under `.shop/records/measurements/` of the figures of one batch, of one earlier delivery or of a trial, written by `measure` or by the trial. |
 | member | A thing that a collection holds, as a file is a member of a workspace, and that an order said after the collection is of. |
 | member line | A line indented under an element's line in the domain model, an attribute, a relation, a lifecycle or an operation that the element holds. |
@@ -529,6 +530,7 @@ stateDiagram-v2
 | module | One part of this bounded context's domain model, a file `spec/modules/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). |
 | modules folder | The folder `spec/modules/` of a repository, which holds its model files (decision 0155). |
 | monitor |  |
+| name and title | The artifact name and the artifact title of the artifact hold between them each word of the search phrase, and neither is the search phrase. |
 | need | A job that a job needs done first, named by its id. |
 | needs-input |  |
 | negated indefinite | "does not" before a verb whose object has "a" or "an", as in "an item does not hold a commit". |
@@ -864,8 +866,11 @@ stateDiagram-v2
 | warning |  |
 | when step | A step of a scenario that opens with `When`, or with `And` or `But` under one. |
 | whole | Reading a thing with no part of it named gives the thing. |
+| whole name | The search phrase is the artifact name of the artifact. |
+| whole title | The search phrase is the artifact title of the artifact and not its artifact name. |
 | withheld | An item with no go-ahead of its own, as every item is until the person gives it one. |
 | word | The written form of a term, as `list`, that entries of several modules may share. |
+| words | Each word of the search phrase is found only with the words of the artifact counted beside its artifact name and its artifact title. |
 | work list | One of the lists that the work page shows, with its entries in their order: the prioritized items, the started epics with their items still to deliver, the batches being built with their items, the work completed, and the batches merged last. |
 | work object | An object of the domain model that the work structure draws as a part of the work: a product, a job, a slice, a use case, a bounded context, an epic, an item, a batch, a task, a context request, a quote, a directive, a design-decision, a record, a handoff, a report or a question. |
 | work page | The page of the work in flight in the shop, of no one artifact: the batch being built with each of its items, and the batches merged last. |
