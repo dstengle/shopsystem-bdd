@@ -24,6 +24,7 @@ class Flows:
         self.entry, self.done = PAGE, [DONE]
         self.steps = [self.step(STEP, PAGE, DONE)]
         self.surface_kept = True    # does the surface of the page `notes` exist?
+        self.surface_formed = True  # and is it of the surface form?
         self.checked = False
 
     @staticmethod
@@ -50,7 +51,7 @@ class Flows:
     def check(self):
         self.world.write("surfaces", BESIDE, self.world.surface())
         if self.surface_kept:
-            self.world.write("surfaces", SURFACE, self.world.surface())
+            self.world.write("surfaces", SURFACE, self.world.surface() if self.surface_formed else "purpose = ")
         self.world.write("channels", CHANNEL, self.channel_text())
         self.checked = True
         self.world.run = run_flows(self.world.root, self.world.channel)

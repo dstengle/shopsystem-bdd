@@ -111,6 +111,16 @@ def surface_does_not_exist(flows):
     flows.surface_kept = False
 
 
+@given(parsers.re(r"the surface s\d+ exists"))
+def surface_exists(flows):
+    assert flows.surface_kept
+
+
+@given(parsers.re(r"the surface s\d+ does not conform to the surface form"))
+def surface_does_not_conform(flows):
+    flows.surface_formed = False
+
+
 @when(parsers.re(r"the person checks the flows of the channel c\d+"))
 def check_flows(flows):
     flows.check()

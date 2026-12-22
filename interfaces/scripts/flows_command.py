@@ -14,14 +14,13 @@ class Refused(Exception):
 def check(root, name):
     try:
         channel = _kept(root, name)
-        pages = dict.fromkeys(page for flow in channel.flows for page in flow.pages() if page in channel.pages)
-        offers, found = {}, []
-        for page in pages:
-            offers[page], unread = _offers(root, page, channel.pages[page])
-            found += unread
     except Refused as error:
         print("channels check flows: %s" % error, file=sys.stderr)
         return 2
+    offers, found = {}, []
+    for page in dict.fromkeys(page for flow in channel.flows for page in flow.pages() if page in channel.pages):
+        offers[page], unread = _offers(root, page, channel.pages[page])
+        found += unread
     found += [fault for flow in channel.flows for fault in faults(flow, channel.pages, offers)]
     print("the flows of the channel `%s` have %s" % (name, "faults:" if found else "no fault"))
     for fault in found:
@@ -31,8 +30,8 @@ def check(root, name):
 
 def faults(flow, pages, offers):
     """Each fault of the flow, a line each; none when it passes. `pages` are those the channel has, `offers` the
-    operations offered on each of them that a step leaves, None where a surface of the page is not there to say them: the
-    missing surface is the fault, and no step is held to it."""
+    operations offered on each of them that a step leaves, None where a surface of the page does not exist or cannot be
+    read: that is the fault, and no step that leaves the page is held to what it offers."""
     return _of_pages(flow) + [fault for step in flow.steps for fault in _of_step(step, flow, pages, offers)]
 
 
@@ -97,8 +96,8 @@ def _kept(root, name):
 
 
 def _offers(root, page, places):
-    """The operations the surfaces in the places offer, each in a state that applies, or None where one of the surfaces is
-    not there; and the fault of each such surface."""
+    """The operations the surfaces in the places offer, each in a state that applies, or None where one of the surfaces does
+    not exist or cannot be read; and the fault of each such surface."""
     surfaces, unread = [], []
     for name in dict.fromkeys(place.surface for place in places):
         try:
@@ -106,7 +105,7 @@ def _offers(root, page, places):
         except surface_file.NoSurface:
             unread.append("the surface `%s` of the page `%s` does not exist" % (name, page))
         except surface_file.Malformed as error:
-            raise Refused("a surface of the page `%s` is not of the surface form: %s" % (page, error)) from error
+            unread.append("the surface `%s` of the page `%s` is not of the surface form: %s" % (name, page, error))
     if unread:
         return None, unread
     return {name for surface in surfaces for state in surface.states if state.applies for name in state.offers}, []
