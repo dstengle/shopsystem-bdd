@@ -116,7 +116,7 @@ def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
     brief = str(batch_route_build.batch_driver.path(tmp_path, "batch-1"))
     assert decide("batches#r362", run) == [{"operation": "implementers.repair", "batch": "batch-1", "task": "t1",
                                             "item": "b1", "file": ["src/a.py"], "branch": "batch-1-b1",
-                                            "kept change": "abc1234", "scenario": [], "failure": [],
+                                            "kept change": "abc1234", "scenario": [], "failure": [], "test": [],
                                             "refused finish": 2, "batch brief": brief, "answer": None}]
     broke = batch_route_build.Run(tmp_path, b, b.tasks[0], reasons=["breaking scenario"],
                                   names=["scenario:t.py::s", "failure:E  assert 1 == 2"])

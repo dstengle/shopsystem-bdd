@@ -6,7 +6,8 @@ vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unres
 `named_twice(T, Why)` (v_t20), `misfit(T, Why)` (v_t22), `unnamed_relation(R, Why)` (w_unnamed_relation,
 spec_relation_phrases), `unnamed_object`, `location_definition`, `unseen_id_form` and `unrevised_term(T, Why)` (the
 w_ warnings of spec_term_drift, i1682) and `retired_import(C, P)` (v_t21), `interface_word(Q, W)` of each interface
-word a parsed requirement uses and `specifies_pages(C)` (spec_interface_words, i1803), and
+word a parsed requirement uses that spells no element of the model and `specifies_pages(C)`
+(spec_interface_words, i1803), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
 whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
 each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration and `node_binding(B, O)` of each node binding (model_graphs); the facts of the aggregates and the use cases (domain_model_aggregates) and
@@ -144,7 +145,8 @@ class DomainReading:
         for name, *args in self._lines.facts(ident, form):
             self.fact(name, *args)
         data = frontmatter(path.read_text())[0]
-        for word in spec_interface_words.used(uses(form)):     # w_interface_word, w_pages_interface_words (i1803)
+        own = spec_interface_words.spelled(domain_model.load(self.root))     # the context's own words (i1837)
+        for word in spec_interface_words.used(uses(form), own):     # w_interface_word, w_pages_interface_words (i1803)
             self.fact("interface_word", ident, word)
         if data.get("specifies") == spec_interface_words.PAGES:
             self.fact("specifies_pages", ident.partition("#")[0])

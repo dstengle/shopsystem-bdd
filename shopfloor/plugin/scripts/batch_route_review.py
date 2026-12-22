@@ -119,7 +119,7 @@ def _refusals(run):
     return batch_refusals.kept(run.root, batch_refusals.submit_key(run.batch.name))
 
 
-def _repairing(run):
+def repairing(run):
     """Whether the batch's submit is refused at most twice in a row (r341, r342): its repairs hold."""
     return _refusals(run)["count"] < batch_refusals.PARK_AT
 
@@ -134,7 +134,7 @@ def repair_conflicting(run):
     """r341: while the batch's submit is refused at most twice in a row, every task of the later of two conflicting
     tasks' item is repaired with the files they conflict on and the earlier task's branch, its kept change the later
     task's branch's."""
-    clash = _conflict(run) if _repairing(run) else None
+    clash = _conflict(run) if repairing(run) else None
     if clash is None:
         return None
     later, earlier, files = clash
@@ -148,14 +148,14 @@ def repair_uncited(run):
     """r342: while the batch's submit is refused at most twice in a row, only the task whose own kept change cites no
     item is repaired, with that kept change, its short sha, and the task's branch; a task whose branch merged it is
     not."""
-    bare = batch_queries.uncited(run.root, run.batch, batch_queries.tasks(run.root, run.batch)) if _repairing(
+    bare = batch_queries.uncited(run.root, run.batch, batch_queries.tasks(run.root, run.batch)) if repairing(
         run) else None
     if not bare:
         return None
     return [repair(run, t, file=[], branch=t.branch, kept_change=kept.split()[0]) for t, kept in bare]
 
 
-def _park(run, items):
+def park(run, items):
     """The items `items` parked, each with the reason the batch's submit was refused three times in a row."""
     found = _refusals(run)
     why = found["reason"] or "; ".join(run.reasons)
@@ -168,17 +168,17 @@ def _park(run, items):
 def park_conflicting(run):
     """r343: the later of two conflicting tasks' item is parked, naming the reason, when the batch's submit is refused
     a third time in a row."""
-    clash = None if _repairing(run) else _conflict(run)
-    return _park(run, [clash[0].item]) if clash else None
+    clash = None if repairing(run) else _conflict(run)
+    return park(run, [clash[0].item]) if clash else None
 
 
 @decides("batches.submit", "refused", "batches#r339", "batches.park", reason=UNCITED, precondition=True)
 def park_uncited(run):
     """r339: the item of the task whose own kept change cites no item is parked, naming the reason, when the batch's
     submit is refused a third time in a row."""
-    bare = None if _repairing(run) else batch_queries.uncited(run.root, run.batch,
+    bare = None if repairing(run) else batch_queries.uncited(run.root, run.batch,
                                                                 batch_queries.tasks(run.root, run.batch))
-    return _park(run, [t.item for t, _ in bare]) if bare else None
+    return park(run, [t.item for t, _ in bare]) if bare else None
 
 
 def _held(run):
@@ -189,7 +189,7 @@ def _held(run):
 def _repairs(run, through):
     """The repairs of every task `_held` gives: `through`, of one whose own line merges another task's branch, with that
     branch (r359), else, of one whose line merges none, with its own (r360)."""
-    bare = _held(run) if _repairing(run) else None
+    bare = _held(run) if repairing(run) else None
     held = batch_queries.tasks(run.root, run.batch)
     found = []
     for t, kept in bare or []:
@@ -220,8 +220,8 @@ def repair_held_uncited(run):
 def park_held_uncited(run):
     """r351: the item of every task whose branch holds a kept change that no task has of its own and that cites no
     item of the batch is parked, naming the reason, when the batch's submit is refused a third time in a row."""
-    bare = None if _repairing(run) else _held(run)
-    return _park(run, [t.item for t, _ in bare]) if bare else None
+    bare = None if repairing(run) else _held(run)
+    return park(run, [t.item for t, _ in bare]) if bare else None
 
 
 def _broken(run):

@@ -5626,3 +5626,68 @@ shall [x1: service the settlers service (constant), x6: agent the driver (consta
     request(e2, batches.park, subject: x6, object: x5)
     param(e2, question, x3)
 ```
+
+## r566
+From: i1840 r566.
+
+```reading
+While a batch has at most two refused submits and no scenario breaks in the workspace of the batch and an item in the batch is `in-batch` and a kept change of a task of the item touches a file and a context check watches the file and a test of the context check breaks, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair the task with the file and the test and the batch brief of the batch.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x5: item, x6: kept change, x7: task, x8: file, x9: context check, x10: test]
+    count at most 2 [x2: refused submit]
+      scope
+        of(x2, x1)
+    not [x3: scenario, x4: workspace]
+      of(x4, x1)
+      break#2(subject: x3, in: x4)
+    in(x5, x1)
+    status(x5) = `in-batch`
+    of(x7, x5)
+    of(x6, x7)
+    touch(subject: x6, object: x8)
+    watch(subject: x9, object: x8)
+    of(x10, x9)
+    break#2(subject: x10)
+  if [x12: request]
+    request(x12, batches.submit, object: x1)
+    refuse(e1, subject: x11, object: x12)
+    reason(x12, "breaking scenario")
+  response [x14: batch brief]
+    of(x14, x1)
+    request(e2, implementers.repair, subject: x13, object: x7)
+    param(e2, file, x8)
+    param(e2, test, x10)
+    param(e2, batch brief, x14)
+```
+
+## r567
+From: i1840 r567.
+
+```reading
+While a batch has at least three refused submits and a refused submit of the batch has a reason and no scenario breaks in the workspace of the batch and an item in the batch is `in-batch` and a kept change of a task of the item touches a file and a context check watches the file and a test of the context check breaks, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall park the item and name the reason.
+shall [x13: service the batches service (constant), x15: agent the driver (constant)]
+  while [x1: batch, x3: refused submit, x4: reason, x7: item, x8: kept change, x9: task, x10: file, x11: context check, x12: test]
+    count at least 3 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    not [x5: scenario, x6: workspace]
+      of(x6, x1)
+      break#2(subject: x5, in: x6)
+    in(x7, x1)
+    status(x7) = `in-batch`
+    of(x9, x7)
+    of(x8, x9)
+    touch(subject: x8, object: x10)
+    watch(subject: x11, object: x10)
+    of(x12, x11)
+    break#2(subject: x12)
+  if [x14: request]
+    request(x14, batches.submit, object: x1)
+    refuse(e1, subject: x13, object: x14)
+    reason(x14, "breaking scenario")
+  response
+    request(e2, batches.park, subject: x15, object: x7)
+    name(e3, subject: x15, object: x4)
+```

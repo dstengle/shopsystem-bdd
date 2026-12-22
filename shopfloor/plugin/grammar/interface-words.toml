@@ -2,6 +2,7 @@
 # check` looks for in each requirement line (scripts/spec_interface_words.py), as the warning w_interface_word, or in
 # a capability that specifies the pages service as the one count w_pages_interface_words. Change the list here: a word
 # in the singular, or the verb of an act as its vocabulary entry writes it. A word of several words is written whole.
+# A word the context's own domain model declares, as an object, an attribute or an operation, is not looked for there.
 
 # Looked for in the nouns of a line, alone or in a longer noun: `page` is in `front page` and `link` in `link back`.
 # The verb `link` is no part of an interface, so "the person links an item" uses none.

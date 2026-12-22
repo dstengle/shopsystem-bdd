@@ -4380,3 +4380,61 @@ Feature: Batches
     And the open question o1 is on the task t1
     When the settlers service refuses the request to settle the open question o1 with the `refusal with no reason` reason
     Then the driver parks the item i1 with the open question o1
+
+  @r566
+  Scenario: The task whose kept change touches the file a context check watches is repaired with the file and the breaking test, while the batch's submit is refused at most twice in a row
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a refused submit r3
+    And the batch b1 has the refused submit r3
+    And no scenario breaks in a workspace of the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a context check c1
+    And the context check c1 watches the file f1
+    And a test t2
+    And the context check c1 has the test t2
+    And the test t2 breaks
+    And the driver submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the file f1 and the test t2 and the batch brief b2
+
+  @r567
+  Scenario: The item whose kept change touches the file a context check watches is parked, naming the reason, when the batch's submit is refused a third time in a row for a breaking test of the context check
+    Given a refused submit r4
+    And a batch b1
+    And the batch b1 has the refused submit r4
+    And a refused submit r5
+    And the batch b1 has the refused submit r5
+    And a refused submit r1
+    And the batch b1 has the refused submit r1
+    And a reason r2
+    And the refused submit r1 has the reason r2
+    And no scenario breaks in a workspace of the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a context check c1
+    And the context check c1 watches the file f1
+    And a test t2
+    And the context check c1 has the test t2
+    And the test t2 breaks
+    And the driver submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the driver parks the item i1
+    And the driver names the reason r2

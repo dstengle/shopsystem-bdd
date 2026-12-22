@@ -70,6 +70,7 @@ object requirement kind of text
   relations: has → scenario (many)
   relations: has → self-relation | self-comparison (many)
   relations: uses → interface word (many)
+  relations: borrows → interface word (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -1142,6 +1143,7 @@ object self-relation kind of text
 object self-comparison kind of text
 
 object interface word kind of word
+  relations: spells → element (many)
 
 object interface word list kind of file
   relations: holds → interface word (many)

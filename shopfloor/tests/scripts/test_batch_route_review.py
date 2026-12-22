@@ -32,7 +32,7 @@ def test_every_member_line_of_batches_run_has_a_routing_decision():
 def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     operations = batch_route._operations(plugin_home.PLACE)
     assert operations["implementers.repair"] == ["task", "file", "branch", "kept change", "scenario", "failure",
-                                                 "refused finish", "batch brief", "answer"]
+                                                 "refused finish", "batch brief", "answer", "test"]
     assert operations["reviews.conclude"] == ["review", "batch"]
     b = batch("building", "b1", "b2", pr="https://x/pull/1")
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)

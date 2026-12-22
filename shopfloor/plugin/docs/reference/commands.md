@@ -926,6 +926,11 @@ request. The batch goes `in-review`. A merged specification that has a requireme
 `v_s3`) is refused before the tests run, naming each one and `v_s3`.\
 Synopsis: `shop work batch review batch`
 
+In a shop of several bounded contexts, each may say in its settings file which paths of the others its tests check (the
+setting `context_checks.<name>`, below). Where the batch changes a file under such a path, that check's tests run after
+the batch's own, in the batch's worktree; one that breaks refuses the submit with the `breaking scenario` reason,
+naming the context, the files and each test. With no such file changed nothing more runs.
+
 On a second round it also checks that each fix commit cites an open finding (`Finding: f<k>`) and each open finding
 has one.
 
@@ -1062,7 +1067,7 @@ batch-35 abandoned
 
 Sets one setting of `.shop/delivery.toml` in its own table, every comment and other key kept, and commits it. The
 settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`,
-`review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge`, `settler` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
+`review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge`, `settler` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`), `nodes.<service>.<operation>` (such a table for one node of a compiled graph) and `context_checks.<name>` (a check of other bounded contexts of the shop, a table of `watches` and `tests`); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
 Synopsis: `shop work settings set setting value`
 
 - `value`: a TOML value (`7`, `["a", "b"]`, `{ input = 3.0, output = 15.0, cache_read = 0.3 }`); a text setting's may
@@ -1071,6 +1076,15 @@ Synopsis: `shop work settings set setting value`
 ```console
 $ shop work settings set review.size 1500
 .shop/delivery.toml: review.size = 1500
+```
+
+A context check's `watches` lists folders or file globs from the top level of the repository (`*` stays within one
+folder, `**/` goes below), and its `tests` is the command that runs the tests that check them, from the context's own
+folder. The command prints pytest's short summary, which names each test that broke:
+
+```toml
+[context_checks]
+pages = { watches = ["shopfloor/plugin/scripts/spec_page*.py"], tests = "python3 -m pytest -q tests/scenarios/test_pages.py" }
 ```
 
 #### `shop work context keep`
@@ -1779,6 +1793,8 @@ design-decision lists under its `revises:` field whose entry was last committed 
 There it also warns of each requirement whose nouns or verbs use an interface word, as `page`, `button` or `click`,
 naming the requirement and the word (`w_interface_word`); those of a capability that specifies the pages service are
 given as one number (`w_pages_interface_words`). The words are listed in the plugin's `grammar/interface-words.toml`.
+A word the context's own domain model declares, as an object, an attribute or an operation, is a word of its domain and
+neither named nor counted; a word only an imported pack brings still is.
 With `--item`, only the item's own requirements are named.
 
 ```console

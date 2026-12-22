@@ -7,7 +7,8 @@ implementers.build is asked as its build brief; implementers.repair as its `repa
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
 through a merge of another task's branch to merge again, or failed tests, by the refusal's reason), failed tests of no
 item with each one's failure and the batch brief (batches r460), those the tasks break together in words of its own
-(`PROMPT_TOGETHER`, r461, i1560); implementers.correct as its `fix` of the finding, which says how a lost worktree is
+(`PROMPT_TOGETHER`, r461, i1560), and the tests of another context's context check as its `watched` (r566, i1840);
+implementers.correct as its `fix` of the finding, which says how a lost worktree is
 made again; settlers.settle as its `question` and the repair that follows it as its `answered`, with the question and
 its answer (batches r536, r548, r549, i1815), the settler's own ending `PROMPT_SETTLER`, one on a review finding naming
 it (`PROMPT_ON`, r557) and the correction that follows its `fix` with both (`PROMPT_ANSWERED`, r537, i1820); each its
@@ -111,6 +112,12 @@ PROMPTS = {
     "failed": (
         "The whole-suite run of work batch review failed on {branch}: fix the failed tests {failed}, commits ending "
         "with `Item: {item}`."),
+    "watched": (     # a test of another bounded context's (batches r566, i1840)
+        "The change on {branch} touches {files}, which another bounded context of this shop checks, and breaks its tests "
+        "{tests}, each named from the top level of the repository. See them fail in your worktree: run them from that "
+        "context's folder, as `[context_checks]` of its settings file says. Fix your own change so that they hold, "
+        "changing nothing in that context's folder, commits ending with `Item: {item}`; where the tests themselves must "
+        "change, ask that as your question."),
     "correct": (
         "A review of {batch}'s pull request left finding {finding} open on item {item}{about}. Its full text is in the "
         "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). One call reads it whole, "
@@ -233,6 +240,8 @@ def prompt_settled(things, request, reason):
     settled, own, named = PROMPT_SETTLED.get(reason, "failed"), "%s-%s" % (things["batch"], things["item"]), things["branch"]
     if settled == "kept" and named and named != own:     # another task's branch (r359)
         settled = "remerge"
+    if settled == "failed" and request.get("test"):     # a context check's (r566)
+        settled = "watched"
     together = settled == "failed" and named and named == things["batch"]     # the batch's branch, its name (r461)
     branch = own if settled in ("merge", "remerge") or together else named
     if settled == "failed":     # the request's own tests: its task is asked for no other task's
@@ -240,8 +249,8 @@ def prompt_settled(things, request, reason):
                       else things["failed"])
     what = (PROMPT_TOGETHER if together else PROMPTS[settled]).format(**dict(
         things, merge=named, branch=branch, files=", ".join(request.get("file") or []),
-        kept=request.get("kept change", "")))
-    if settled == "failed" and request.get("failure"):
+        kept=request.get("kept change", ""), tests=json.dumps(list(request.get("test") or []))))
+    if settled in ("failed", "watched") and request.get("failure"):
         what += PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
         what += PROMPT_FAILURES.format(failures="\n\n".join(request["failure"]))
     return branch, what

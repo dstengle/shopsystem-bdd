@@ -889,3 +889,100 @@ shall [x7: agent the person (constant), x8: service the batches service (constan
         name(e4, subject: x8, object: x10)
     name(e5, subject: x8, object: x12)
 ```
+
+## r48
+From: i1840 r48.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and no test of the context check breaks, when the person submits the batch, the batches service shall keep a test run of the batch that selects every test of the context check, keep a proposed change of the batch and set the status of the batch to `in-review`.
+shall [x11: agent the person (constant), x12: service the batches service (constant)]
+  while [x1: batch, x3: shop file, x4: context folder, x5: settings file, x6: context check, x7: kept change, x8: workspace, x9: file]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    in(x5, x4)
+    in(x4, x3)
+    in(x6, x5)
+    of(x8, x1)
+    in(x7, x8)
+    touch(subject: x7, object: x9)
+    watch(subject: x6, object: x9)
+    not [x10: test]
+      of(x10, x6)
+      break#2(subject: x10)
+  when
+    request(e1, batches.submit, subject: x11, object: x1)
+  response [x13: test run, x15: proposed change]
+    of(x13, x1)
+    every [x14: test]
+      of(x14, x6)
+      scope
+        select(subject: x13, object: x14)
+    keep(e2, subject: x12, object: x13)
+    of(x15, x1)
+    keep(e3, subject: x12, object: x15)
+    initiates(e4, subject: x12, status(x1) = `in-review`)
+```
+
+## r49
+From: i1840 r49.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and no kept change in the workspace of the batch touches a file that the context check watches, when the person submits the batch, the batches service shall not keep a test run of the batch that selects a test of the context check.
+shall [x10: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: batch, x3: shop file, x4: context folder, x5: settings file, x6: context check]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    in(x5, x4)
+    in(x4, x3)
+    in(x6, x5)
+    not [x7: kept change, x8: workspace, x9: file]
+      of(x8, x1)
+      in(x7, x8)
+      watch(subject: x6, object: x9)
+      touch(subject: x7, object: x9)
+  when
+    request(e1, batches.submit, subject: x10, object: x1)
+  response
+    not [x12: test run, x13: test]
+      of(x12, x1)
+      of(x13, x6)
+      select(subject: x12, object: x13)
+      keep(e2, subject: x11, object: x12)
+```
+
+## r50
+From: i1840 r50.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
+shall [x12: agent the person (constant), x13: service the batches service (constant), x14: request "the request the trigger makes" (indexical), x15: reason `breaking scenario` (parameter)]
+  while [x1: batch, x3: shop file, x4: context folder, x5: settings file, x6: context name, x7: context check, x8: kept change, x9: workspace, x10: file, x11: test]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    in(x5, x4)
+    in(x4, x3)
+    of(x6, x4)
+    in(x7, x5)
+    of(x9, x1)
+    in(x8, x9)
+    touch(subject: x8, object: x10)
+    watch(subject: x7, object: x10)
+    of(x11, x7)
+    break#2(subject: x11)
+  if
+    request(e1, batches.submit, subject: x12, object: x1)
+  response
+    refuse(e2, subject: x13, object: x14)
+    name(e3, subject: x13, object: x6)
+    name(e4, subject: x13, object: x11)
+    name(e5, subject: x13, object: x15)
+```
