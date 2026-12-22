@@ -3,13 +3,15 @@ read from the browser itself (Accessibility.getFullAXTree). requirements.txt pin
 is installed."""
 import contextlib
 
-from drawings import NoBrowser, Node, NotReachable
+from drawings import NoBrowser, Node, NotLoaded, NotReachable
 
 BROWSER = "chromium"
 PACKAGE = "playwright"
 ROLES = {"RootWebArea": "document", "StaticText": "text", "image": "img"}     # Chromium's names for the port's
 LEFT_OUT = "InlineTextBox"      # each line a run of text is laid out in: its text again
 LIBRARY = "error while loading shared libraries"
+WITHIN = 30_000     # the milliseconds an address is given to answer and its page to finish loading
+BLANK = "about:blank"       # what a new page is at until an address answers
 
 
 class ChromiumDrawings:
@@ -23,6 +25,7 @@ def opened(address):
     """(the Playwright page of the address as the browser draws it, the response it came in), the browser closed after."""
     try:
         from playwright.sync_api import Error, sync_playwright
+        from playwright.sync_api import TimeoutError as TimedOut
     except ImportError as error:
         raise NoBrowser(BROWSER, PACKAGE, str(error)) from error
     with sync_playwright() as playwright:
@@ -33,9 +36,10 @@ def opened(address):
         try:
             page = browser.new_page()
             try:
-                response = page.goto(address)
+                response = page.goto(address, timeout=WITHIN)
             except Error as error:
-                raise NotReachable(said(error)) from error
+                answered = isinstance(error, TimedOut) and page.url != BLANK
+                raise (NotLoaded if answered else NotReachable)(said(error)) from error
             yield page, response
         finally:
             browser.close()

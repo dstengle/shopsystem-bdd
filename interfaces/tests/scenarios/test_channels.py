@@ -51,6 +51,16 @@ def address_does_not_answer(world, a):
     world.drawings.answers = False
 
 
+@given(parsers.re(r"the reachability of the address (?P<a>a\d+) is `reachable`"))
+def address_answers(world, a):
+    assert world.drawings.answers
+
+
+@given(parsers.re(r"the loading of the address (?P<a>a\d+) is `not loaded`"))
+def page_does_not_finish_loading(world, a):
+    world.drawings.loads = False
+
+
 @given(parsers.re(r"the page (?P<p>p\d+) has the place (?P<q>p\d+)"))
 def page_has_place(world, p, q):
     assert 'name = "%s"' % world.named[q] in world.channel_text()
@@ -176,6 +186,16 @@ def names_the_kind(world):
 @then(parsers.re(r"the channels service names the (?P<kind>page|address|channel) (?P<n>[pac]\d+)"))
 def names_in_the_reason(world, kind, n):
     assert "the %s `%s`" % (kind, world.named[n]) in world.why()
+
+
+@then(parsers.re(r"the channels service names the reachability of the address (?P<a>a\d+)"))
+def names_the_reachability(world, a):
+    assert "the address `%s` answers" % world.named[a] in world.why()
+
+
+@then(parsers.re(r"the channels service names the loading of the address (?P<a>a\d+)"))
+def names_the_loading(world, a):
+    assert "its page does not finish loading" in world.why()
 
 
 @then(parsers.re(r"the channels service names the browser (?P<b>b\d+)"))
