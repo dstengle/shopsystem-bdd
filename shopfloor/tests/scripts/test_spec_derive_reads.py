@@ -47,6 +47,24 @@ def test_an_element_the_operation_does_not_take_is_read_by_what_has_it(tmp_path)
                                        "request and name the note." % SHALL}
 
 
+def test_an_operation_that_takes_only_what_the_element_links_to_gives_a_part(tmp_path):
+    found = _reads(tmp_path, "read(tag)  outcomes: returned → every note", "note", "<actor> reads the notes")
+    assert found == {
+        "note/whole/notes.read": "When the person reads the notes without a tag, %s return every note." % SHALL,
+        "note/part/notes.read/tag":
+            "When the person reads the notes with a tag, %s return every note that carries the tag." % SHALL}
+
+
+def test_a_part_of_an_element_read_by_what_has_it_says_both(tmp_path):
+    found = _reads(tmp_path, "read(memo, tag)  outcomes: returned → every note", "note", "<actor> reads the notes of <memo>",
+                   "object memo\n  relations: holds → note (many)\n")
+    assert found == {
+        "note/whole/notes.read":
+            "When the person reads the notes of a memo without a tag, %s return every note in the memo." % SHALL,
+        "note/part/notes.read/tag": "When the person reads the notes of a memo with a tag, %s return every note in the memo "
+                                    "that carries the tag." % SHALL}
+
+
 @pytest.mark.parametrize("operation", [
     "read(note)  outcomes: returned → the note | refused: not a draft note",      # no thing or part that is not there
     "read(note, reminder (flag))  outcomes: returned → the note"])      # a flag is no part of the note
