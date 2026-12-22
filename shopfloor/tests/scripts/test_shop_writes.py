@@ -1,12 +1,14 @@
 """Two requests that write one shop at the same moment both keep what they wrote (shop_writes, i1893): eight ideas noted
 at once are eight items, eight notes on one item at once are eight notes, the product's actors declared at once are all
-kept, a command that only reads and a review's tests hold none of them back, and a context's two
+kept, decisions the threads of a run write at once each have a number and a row, a command that only reads and a review's tests hold none of them back, and a context's two
 locks are taken in one order."""
 import re
 import subprocess
 import threading
+from concurrent import futures
 
 import batch_git
+import decision_write
 import pytest
 import shop_run
 import shop_writes
@@ -53,6 +55,23 @@ def test_product_actors_declared_at_once_are_all_kept(backlog_repo):
     lay = layout.located(backlog_repo)
     text = git(backlog_repo, "show", "HEAD:%s" % lay.relative(lay.product))
     assert all("the actor %s" % name in text for name in "abcd"), text
+
+
+def test_decisions_written_at_once_by_the_threads_of_a_run_each_have_a_number_and_a_row(backlog_repo):
+    ready = threading.Barrier(AT_ONCE)
+
+    def write(k):
+        ready.wait(30)
+        return decision_write.write(backlog_repo, "Decide %d" % k, summary="Decided %d." % k, tier="judgement",
+                                    wording="So it is.")
+    with futures.ThreadPoolExecutor(AT_ONCE) as pool:
+        written = list(pool.map(write, range(AT_ONCE)))
+    names = sorted(rel.rpartition("/")[2] for rel in written)
+    assert [int(name.split("-")[0]) for name in names] == list(range(1, AT_ONCE + 1)), names
+    lay = layout.located(backlog_repo)
+    index = git(backlog_repo, "show", "HEAD:%s" % lay.relative(lay.decisions / "index.md"))
+    assert all("Decided %d." % k in index for k in range(AT_ONCE)), index
+    assert git(backlog_repo, "status", "--porcelain") == ""
 
 
 def test_a_write_waits_for_a_batch_command_and_a_reading_does_not(backlog_repo):
