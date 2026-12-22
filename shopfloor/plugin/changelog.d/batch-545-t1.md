@@ -1,0 +1,1 @@
+- The work page tells the status of a prioritized item by the chip's colour as well as its word (ready to be built, waiting, or needing you; the colours are a trial), and on a narrow screen, where the columns stand one under another, Being built comes first (i1852).
