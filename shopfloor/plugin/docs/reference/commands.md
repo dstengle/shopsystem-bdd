@@ -117,9 +117,10 @@ the item up. The rest of this page goes command by command.
 #### `shop work idea`
 
 Writes a new item in `idea` and commits it.\
-Synopsis: `shop work idea [--provenance {own,peer,product}] [--note NOTE] title`
+Synopsis: `shop work idea [--provenance {own,peer,product}] [--note NOTE] [--origin ORIGIN] title`
 
 - `--note`: a line under the item's `## Notes`.
+- `--origin`: the one thing the item came from, by its id, as [`shop work link origin`](#shop-work-link-origin) takes it.
 - `--provenance`: who it is for: `own` (the default), `peer` or `product`.
 
 Writes `.shop/backlog/i<n>.md`, numbered after the highest item id of either form (`i<n>`, or the `b<n>` an item
@@ -524,6 +525,21 @@ $ shop work link decision --item b250 --decision final-layout
 b250 "work show prints the status of an item" refers to the design-decision design-decision/final-layout
 ```
 
+#### `shop work link origin`
+
+Gives an item its origin, the one thing it came from, in place of any it had: the item's header names it under
+`origin:`, in one commit of the item. The origin is a quote (`quote-<n>`), a report (its issue's URL), a review finding
+(`batch-<n>/f<m>`), a batch (`batch-<n>`), an observation (`observation/<id>`), a request (`q<n>`), a job or a slice of the
+product (`job/<id>`, `slice/<id>`) or another item (`i<n>`); a record is none. An item that is `in-batch`, `delivered`,
+`refused` or `withdrawn` is refused, named, and so is an item or an origin that does not exist. A split, a follow-up, a
+report taken in and an accepted request give the item they write its origin themselves.\
+Synopsis: `shop work link origin --item ITEM --origin ORIGIN`
+
+```console
+$ shop work link origin --item b250 --origin quote-20
+b250 "work show prints the status of an item" has the origin quote-20
+```
+
 #### `shop work link request`
 
 Names the job-thread a request kept with none is part of: the request's record names it under `part_of:`, in one
@@ -681,7 +697,9 @@ $ shop work backlog
 
 Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.
 Of an item it gives every link by type: those its header holds, and, when there is one, `depended on by`, `merged into`,
-`epic` and `batches`, each worked out from what holds the item; `--json` gives them under `links`.\
+`epic` and `batches`, each worked out from what holds the item; `--json` gives them under `links`. It gives the item's
+origin too, and when that origin leads back to others, a `chain` line: an item leads to its own origin, a review finding
+to the item it is about, back to where the work began.\
 Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>` or `directive-<n>`.
 
 ```console
@@ -693,6 +711,7 @@ b250 "work show prints the status of an item"
   urgency: medium-urgency
   size: small
   capability: -
+  origin: quote-20
   depends on: -
   derives from: -
   quotes: quote-20

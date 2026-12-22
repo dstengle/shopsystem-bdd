@@ -42,15 +42,16 @@ def text_line(text, what):
     return text
 
 
-def idea(root, title, provenance="own", note=None):
-    """Write a new item that is `idea` and commit it (r1); adding an idea starts no work."""
+def idea(root, title, provenance="own", note=None, origin=None):
+    """Write a new item that is `idea` and commit it (r1); adding an idea starts no work. `origin` is the id of what
+    the item came from, as backlog_origin's `reference` gives it, which the caller has found to exist (i1878)."""
     title = one_line(title, "title")
     if provenance not in PROVENANCES:
         raise Refused("the provenance %s is not one of %s" % (provenance, ", ".join(PROVENANCES)))
     sections = {"Notes": text_line(note, "note")} if note is not None else {}
     name = next_name(root)
     item = Item(name=name, ident="item/%s/%s" % (shop_files.context_path(root), name), title=title, status="idea",
-                provenance=provenance, sections=sections)
+                provenance=provenance, origin=origin, sections=sections)
     commit(root, item, "work idea: %s idea" % label(item))
     return item
 

@@ -1,7 +1,7 @@
 """Context requests' job-thread (i1662): a job-thread a Given names, `job-thread/ex.com/prod/<name>`; `work link
 request` run on the request a Given wrote, naming that job-thread (r63); and the Then that a request has the
 job-thread, read from its record's `part_of`, or, after a raise refused for want of one (r62), that the run wrote no
-request; and the Then that an item refers to the request it was taken in from (r64). Each a `local` of work_queue_world's table, taken only in a scenario of the requests' features."""
+request; and the Then that an item refers to the request it was taken in from (r64) and has it as its origin (r65). Each a `local` of work_queue_world's table, taken only in a scenario of the requests' features."""
 import re
 import sys
 
@@ -28,6 +28,31 @@ def thread_of(step, name):
 def given_job_thread(step):
     """a job-thread j1: `job-thread/ex.com/prod/j1`, by which a refusal or a record names it."""
     step.context.setdefault("says", {})[step.names[0]] = THREADS % step.names[0]
+
+
+@handler("GivenK", "origin")
+def given_origin(step):
+    """an origin o1: what a raised request comes from, given as its `--source`, by which a refusal names it (i1878)."""
+
+
+@W.local("ThenDoes")
+def item_has_origin(step):
+    """`the origin o1 names the context request c1` and `the item i1 has the origin o1` (r65): the item the run wrote
+    has, under `origin:`, the request it was taken in from, by the name of the request's record."""
+    if not _ours(step) or not ((step.subject or "").startswith("the origin ") or step.term == "has" and step.nps
+                               and step.nps[-1].startswith("the origin ")):
+        return False
+    done, B = step.context["result"], sys.modules["shop_backlog_world"]
+    assert done.returncode == 0, (step.text, done.stdout, done.stderr)
+    named = step.context.setdefault("origin_names", {})
+    if step.subject.startswith("the origin "):
+        named[step.names[0]] = _module("requests_handlers").path_of(step, step.names[-1]).stem
+        rel = next(r for r in B.changed(step) if B.is_item_file(r))
+        wanted = named[step.names[0]]
+    else:
+        rel, wanted = B.bind_written(step, step.names[0]), named[step.names[-1]]
+    assert W.field(step.repo / rel, "origin") == wanted, (step.text, wanted, W.field(step.repo / rel, "origin"))
+    return None
 
 
 @handler("WhenRuns", "`work link request`")
