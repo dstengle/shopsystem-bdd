@@ -164,21 +164,6 @@ shall [x7: dispatch `pr-reviewer` (constant)]
         request(e2, reviews.review, subject: x7, object: x3)
 ```
 
-## r11
-Retires: r2. From: b597 r11.
-
-```reading
-While the tier of a design-decision is `judgement` and the design-decision is `accepted`, when `pr-reviewer` reviews a proposed change, `pr-reviewer` shall review the design-decision.
-shall [x2: dispatch `pr-reviewer` (constant)]
-  while [x1: design-decision]
-    tier(x1) = `judgement`
-    status(x1) = `accepted`
-  when [x3: proposed change]
-    request(e1, reviews.review, subject: x2, object: x3)
-  response
-    request(e2, reviews.review, subject: x2, object: x1)
-```
-
 ## r12
 From: b597 r12.
 
@@ -583,4 +568,19 @@ shall [x5: service the reviews service (constant), x6: request "the request the 
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
     name(e4, subject: x5, object: x7)
+```
+
+## r32
+Retires: r11. From: i1861 r32.
+
+```reading
+While a review brief holds a design-decision and the design-decision is `accepted`, when `pr-reviewer` reviews a proposed change, `pr-reviewer` shall review the design-decision.
+shall [x3: dispatch `pr-reviewer` (constant)]
+  while [x1: review brief, x2: design-decision]
+    in(x2, x1)
+    status(x2) = `accepted`
+  when [x4: proposed change]
+    request(e1, reviews.review, subject: x3, object: x4)
+  response
+    request(e2, reviews.review, subject: x3, object: x2)
 ```

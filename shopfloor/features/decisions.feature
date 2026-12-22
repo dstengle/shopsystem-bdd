@@ -425,3 +425,19 @@ Feature: Decisions
     When the session s1 reads the short name s2
     Then the decisions service refuses this request
     And the decisions service names the short name s2
+
+  @r46
+  Scenario: A design-decision entered for any code says so
+    Given a design-decision d1
+    When the person enters the design-decision d1 with the audience `any code`
+    Then the decisions service keeps the design-decision d2
+    And the audience of the design-decision d2 is `any code`
+    And the decisions service keeps this decisions index
+
+  @r47
+  Scenario: An accepted design-decision amended to be for any code says so
+    Given a design-decision d1
+    And the status of the design-decision d1 is `accepted`
+    When the person amends the design-decision d1 with the audience `any code`
+    Then the decisions service sets the audience of the design-decision d1 to `any code`
+    And the decisions service keeps this decisions index

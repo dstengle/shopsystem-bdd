@@ -206,6 +206,7 @@ stateDiagram-v2
 | answer | No other destination can be told for the message, so the shop agent answers it. |
 | answer | The answer to a question on a work-item, a capability-proposal, a glossary-proposal or a request, written in it in its answerer's words. |
 | antecedent | What a definite noun phrase refers back to: an earlier noun phrase, a functional relation or a declared indexical. |
+| any code | A design-decision that bears on whatever code a task writes, so that a review brief gives its summary whether or not an item refers to it. |
 | arrow | A line of a flowchart that draws one work relation, from its work object to the work object it links to, labelled with the relation's phrase. |
 | artifact |  |
 | artifact kind | The word for what an artifact is: item, batch, review, quote, epic, directive, handoff, design-decision, capability, requirement or Python file. |

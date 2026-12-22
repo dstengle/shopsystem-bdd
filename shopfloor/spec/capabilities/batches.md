@@ -896,3 +896,15 @@ graph: batches.run
 If the settlers service refuses the request to settle an open question on a review finding that cites an item with the `refusal with no reason` reason, then the driver shall park the item with the open question.
 graph: batches.run
 
+### [r574] A batch brief holds the whole text of each design-decision an item of the batch is linked to
+While an item is `ready` and the item meets the readiness bar and the item refers to a design-decision, when the person opens a batch, the batches service shall keep a batch brief that holds the design-decision.
+
+### [r575] A review brief holds each design-decision an item of the batch is linked to
+While a batch is `in-review` and the batch has a head and an item in the batch is `in-batch` and the item refers to a design-decision, when the driver briefs the batch, the batches service shall keep a review brief that holds the design-decision.
+
+### [r576] A review brief holds the summary of each accepted judgement decision that is for any code
+While a batch is `in-review` and the batch has a head and the tier of a design-decision is `judgement` and the status of the design-decision is `accepted` and the audience of the design-decision is `any code`, when the driver briefs the batch, the batches service shall keep a review brief that holds the summary of the design-decision.
+
+### [r577] A review brief holds no summary of a judgement decision that is not for any code and that no item of the batch is linked to
+While a batch is `in-review` and the batch has a head and the tier of a design-decision is `judgement` and the audience of the design-decision is not `any code` and no item in the batch refers to the design-decision, when the driver briefs the batch, the batches service shall not keep a review brief that holds the summary of the design-decision.
+
