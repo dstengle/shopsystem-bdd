@@ -928,8 +928,10 @@ Synopsis: `shop work batch review batch`
 
 In a shop of several bounded contexts, each may say in its settings file which paths of the others its tests check (the
 setting `context_checks.<name>`, below). Where the batch changes a file under such a path, that check's tests run after
-the batch's own, in the batch's worktree; one that breaks refuses the submit with the `breaking scenario` reason,
-naming the context, the files and each test. With no such file changed nothing more runs.
+the batch's own, in the batch's worktree. The tests that break are run again once, alone: when they all pass, the
+submit goes on and prints each as `succeeded alone: <test>`; one that breaks again refuses it with the
+`breaking scenario` reason, naming the context, the files and each such test. Every test that broke is kept
+(`shop measure list failures`). With no such file changed nothing more runs.
 
 On a second round it also checks that each fix commit cites an open finding (`Finding: f<k>`) and each open finding
 has one.

@@ -143,6 +143,8 @@ object test
   relations: breaks at → step (one, optional)
   relations: passes later on → kept change (many)
   relations: has → check result (many)
+  relations: succeeds alone in → workspace (many)
+  relations: breaks alone in → workspace (many)
 
 object violation
   relations: has → violation detail (one)
