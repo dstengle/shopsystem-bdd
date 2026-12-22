@@ -308,20 +308,6 @@ Feature: Decisions
     When the session s1 reads the design-decision d1
     Then the decisions service returns the design-decision d1
 
-  @r36
-  Scenario: Listing the judgement decisions gives the id and the summary of each accepted one
-    Given a design-decision d1
-    And the tier of the design-decision d1 is `judgement`
-    And the status of the design-decision d1 is `accepted`
-    And a session s1
-    And an id i1
-    And the design-decision d1 has the id i1
-    And a summary s2
-    And the design-decision d1 has the summary s2
-    When the session s1 lists the judgement decisions
-    Then the decisions service returns the id i1
-    And the decisions service returns the summary s2
-
   @r37
   Scenario: Listing the judgement decisions gives them in the order of their numbers
     Given a session s1
@@ -400,3 +386,42 @@ Feature: Decisions
     Then the decisions service keeps the test run t2
     And the test run t2 selects the test t1
     And the decisions service returns the verdict of the test t1
+
+  @r42
+  Scenario: Reading a design-decision by its short name gives its whole text
+    Given a short name s2
+    And a design-decision d1
+    And the short name s2 identifies the design-decision d1
+    And a session s1
+    When the session s1 reads the short name s2
+    Then the decisions service returns the design-decision d1
+
+  @r43
+  Scenario: Listing the judgement decisions gives the short name and the summary of each accepted one
+    Given a design-decision d1
+    And the tier of the design-decision d1 is `judgement`
+    And the status of the design-decision d1 is `accepted`
+    And a session s1
+    And a short name s2
+    And the design-decision d1 has the short name s2
+    And a summary s3
+    And the design-decision d1 has the summary s3
+    When the session s1 lists the judgement decisions
+    Then the decisions service returns the short name s2
+    And the decisions service returns the summary s3
+
+  @r44
+  Scenario: The list of the judgement decisions is short enough for an agent to see whole
+    Given a session s1
+    When the session s1 lists the judgement decisions
+    Then the decisions service returns the judgement list j1
+    And the judgement list j1 does not exceed the answer limit
+
+  @r45
+  Scenario: Reading a short name that fits no design-decision is refused, naming it
+    Given a short name s2
+    And the short name s2 identifies no design-decision
+    And a session s1
+    When the session s1 reads the short name s2
+    Then the decisions service refuses this request
+    And the decisions service names the short name s2

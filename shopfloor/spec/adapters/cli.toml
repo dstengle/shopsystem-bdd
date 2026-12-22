@@ -3230,8 +3230,9 @@ requirements = [
 [operations."decisions.list judgement decisions"]
 command = "spec list decisions"
 requirements = [
-  "decisions#r36: While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the id of the design-decision and the summary of the design-decision.",
   "decisions#r37: When a session lists the judgement decisions, the decisions service shall return every design-decision whose tier is `judgement` and whose status is `accepted`, ordered by decision number, in ascending order.",
+  "decisions#r43: While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the short name of the design-decision and the summary of the design-decision.",
+  "decisions#r44: When a session lists the judgement decisions, the decisions service shall return a judgement list that does not exceed the answer limit.",
 ]
 
 [operations."decisions.read"]
@@ -3292,3 +3293,12 @@ requirements = [
 "context folder" = { option = "--root", example = "." }
 "test argument" = { positional = 1, repeat = true, example = "-q" }
 guide = { option = "--help", flag = true }
+
+[operations."decisions.read short name"]
+command = "spec read decision"
+requirements = [
+  "decisions#r42: When a session reads a short name that identifies a design-decision, the decisions service shall return the design-decision.",
+  "decisions#r45: If a session reads a short name that identifies no design-decision, then the decisions service shall refuse the request and name the short name.",
+]
+[operations."decisions.read short name".parameters]
+"short name" = { positional = 1, repeat = true, example = "final-layout" }

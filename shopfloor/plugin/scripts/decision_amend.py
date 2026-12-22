@@ -14,14 +14,21 @@ from plumbing import shop_files
 KEYS = ("enforced_by", "verified_by", "rests_on", "supersedes", "source")    # the lists' order in a decision's head
 
 
-def found(root, ref, parameter=None):
+def short_name(ident):
+    """The short name of a design-decision: the last part of its id, without its kind and context path."""
+    return str(ident).rsplit("/", 1)[-1]
+
+
+def found(root, ref, parameter=None, short=False):
     """(path, its path relative to the root, its frontmatter) of the one decision `ref` names by its id, its path or
-    its number; none, or more than one, refused naming the parameter, or with none given the design-decision itself."""
+    its number, or with `short` by its short name; none, or more than one, refused naming the parameter, or with
+    none given the design-decision itself."""
     hits = []
     for path in decision_files(root):
         data, _ = shop_files.frontmatter(shop_files.read(path, root))
         rel = path.relative_to(root).as_posix()
-        if ref in (data.get("id"), rel, path.name, path.stem) or path.name.startswith(ref + "-"):
+        if ref in (data.get("id"), rel, path.name, path.stem) or (ref.isdigit() and path.name.startswith(ref + "-")) \
+                or (short and ref == short_name(data.get("id"))):
             hits.append((path, rel, data))
     if len(hits) != 1:
         raise shop_files.Refused("%s names %s design-decision" % ("{names} " + ref if parameter else "{names}",

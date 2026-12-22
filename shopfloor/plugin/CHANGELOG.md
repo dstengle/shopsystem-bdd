@@ -73,6 +73,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop spec list decisions` prints each design-decision by its short name, the last part of its id, in place of the whole id, so that an agent is shown the whole list, and `--json` gives `short_name` in place of `id`; `shop spec read decision` takes a short name beside an id, a path and a number.
+
 ## 0.88.0: a work page built with MUI, batches that open faster, and questions settled without stopping a batch
 
 - The agents that build, repair and correct a batch's tasks may run `npm ci --ignore-scripts` and `npm run`, so a batch can build a front end; they add no package, and no other agent has npm.
