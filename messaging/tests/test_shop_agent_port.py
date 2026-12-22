@@ -1,5 +1,6 @@
-"""The shop agent's first adapter (scripts/shop_agent.py): the agent program runs in the shop's repository, a fresh
-agent run each message, given the handoff and the message, the message last; a failure names the agent program."""
+"""The shop agent's adapter (scripts/shop_agent.py): the shop's conversation graph (`shop work converse`) runs in the
+shop's repository, a fresh agent run each message, given the message and its handoff, and its conversation answer is
+the answer; a failure names the command. `MESSAGING_AGENT` replaces the whole command line, given the brief on stdin."""
 import shlex
 import sys
 from pathlib import Path
@@ -52,15 +53,59 @@ def test_each_message_gets_an_agent_run_of_its_own(port, tmp_path):
     assert (port.message_of(first.run), port.message_of(second.run)) == ("one", "two")
 
 
-def test_claude_code_runs_bypassing_permissions_with_no_allow_list(port):
-    line = port.command({})
-    assert line == list(port.agent.AGENT) + ["--permission-mode", "bypassPermissions"]
-    assert "--allowedTools" not in line
-    assert not hasattr(port, "TOOLS")
+def test_the_shop_s_conversation_graph_runs_the_message_with_its_handoff_in_the_shop_s_repository(port, tmp_path):
+    repository = tmp_path / "shop-repository"
+    given = a_handoff(tmp_path)
+    line = port.command(repository, "Tag it", given, {})
+    assert line == ["python3", str(repository / "plugin" / "scripts" / "shop"), "work", "converse",
+                    "--message=Tag it", "--handoff=" + port.handoff_text(given), "--json"]
+    assert "The release is planned" in port.handoff_text(given)
+    assert not hasattr(port, "PERMISSION_MODE")
 
 
-def test_messaging_agent_replaces_the_whole_command_line(port):
-    assert port.command(told("print('a')")) == [sys.executable, "-c", "print('a')"]
+@pytest.mark.parametrize("text", ["--help", "-v"])
+def test_a_message_and_a_handoff_that_start_with_a_dash_are_no_options(port, tmp_path, monkeypatch, text):
+    monkeypatch.setattr(port, "handoff_text", lambda handoff: text)
+    line = port.command(tmp_path, text, None, {})
+    assert line[-3:] == ["--message=" + text, "--handoff=" + text, "--json"]
+
+
+def test_the_graph_run_is_given_no_standard_input(port, tmp_path, monkeypatch):
+    repository = a_shop(tmp_path, {"outcome": "done", "content": {"conversation answer": "Tagged"}})
+    run, given = port.subprocess.run, []
+    monkeypatch.setattr(port.subprocess, "run", lambda *args, **options: given.append(options) or run(*args, **options))
+    port.answer(repository, "Tag it", None, environ={})
+    assert [options.get("stdin") for options in given] == [port.subprocess.DEVNULL]
+
+
+def a_shop(tmp_path, said):
+    """A shop's repository whose `shop` prints `said` as its JSON response and the arguments it was given."""
+    repository = tmp_path / "shop-repository"
+    (repository / "plugin" / "scripts").mkdir(parents=True)
+    (repository / "plugin" / "scripts" / "shop").write_text(
+        "import json, os, sys\nsaid = %r\nsaid.setdefault('content', {})['argv'] = sys.argv[1:]\n"
+        "said['content']['cwd'] = os.getcwd()\nprint(json.dumps(said))\nsys.exit(0 if said['outcome'] == 'done' else 1)\n"
+        % (said,))
+    return repository
+
+
+def test_the_conversation_answer_of_the_graph_run_is_the_agent_run_s_answer(port, tmp_path):
+    repository = a_shop(tmp_path, {"outcome": "done", "content": {"conversation answer": "Tagged"}})
+    found = port.answer(repository, "Tag it", None, environ={})
+    assert found.text == "Tagged"
+    assert port.answer_of(found.run) == "Tagged" and port.message_of(found.run) == "Tag it"
+
+
+def test_a_graph_run_that_does_not_answer_is_named_and_keeps_no_answer(port, tmp_path):
+    repository = a_shop(tmp_path, {"outcome": "failed", "errors": [{"reason": "no agent", "names": []}]})
+    with pytest.raises(port.agent.AgentError) as failed:
+        port.answer(repository, "Tag it", None, environ={})
+    assert "work converse" in str(failed.value) and "no agent" in str(failed.value)
+    assert port.answer_of(repository / port.FOLDER / "1") is None
+
+
+def test_messaging_agent_replaces_the_whole_command_line(port, tmp_path):
+    assert port.command(tmp_path, "m", None, told("print('a')")) == [sys.executable, "-c", "print('a')"]
 
 
 def test_the_plain_agent_of_other_conversations_is_unchanged(port):
