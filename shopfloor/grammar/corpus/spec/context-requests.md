@@ -1047,3 +1047,22 @@ shall [x1: agent the person (constant), x4: service the context requests service
     of(x3, x2)
     keep(e2, subject: x4, object: x2)
 ```
+
+## r64
+From: i1858 r64.
+
+```reading
+While a context request is `open` and every request line in the context request is `accepted`, when the person accepts the context request, the context requests service shall keep an item that refers to the context request.
+shall [x3: agent the person (constant), x4: service the context requests service (constant)]
+  while [x1: context request]
+    status(x1) = `open`
+    every [x2: request line]
+      in(x2, x1)
+      scope
+        line outcome(x2) = `accepted`
+  when
+    request(e1, context requests.accept, subject: x3, object: x1)
+  response [x5: item]
+    refer#8(subject: x5, to: x1)
+    keep(e2, subject: x4, object: x5)
+```

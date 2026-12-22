@@ -90,9 +90,10 @@ the item up. The rest of this page goes command by command.
   tracked file. A chore's check, `[batch] tests` and the tutorial's steps hold when the command exits 0 and leaves no
   `refused`, `failed` or `broken` outcome unread on stderr: `shop A && grep b` does not hold when A is refused. A check that expects a refusal reads it:
   `shop ... 2>&1 | grep -qx "outcome: refused"`.
-- **`--root`.** `shop work` and `shop spec` take `--root <dir>` before the subcommand (default: the current directory).
-  `shop features generate` and `shop features vocab` take it before or after. `shop features` takes `--dir` for its feature files,
-  `shop tools` takes `--python` for the project's interpreter.
+- **`--root`.** Every subcommand of `shop` takes `--root <dir>`, the context folder it works from, before the subcommand
+  or after it (default: the current directory): `shop --root notes spec check` and `shop spec check --root notes` are the
+  same. Two different folders given are refused, each named. What follows `--` is another program's and is left as it is.
+  `shop features` takes `--dir` for its feature files, `shop tools` takes `--python` for the project's interpreter.
 - **Commits.** A `shop work` command that changes a file commits it, alone, with a message that starts with the command
   (`work shape: b250 ... idea -> shaped`), then pushes the branch to its remote. The product commands of `shop spec`
   (`product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`, `plays`, `unassign` and `drop`) do the same
@@ -491,13 +492,36 @@ b250 "work show prints the status of an item" belongs to items
 
 Links an item to a report, a fault or a wish a user filed as an issue of the plugin's repository: the item names the
 report under `reports:`, in one commit of the item, and a comment on the issue names the item. A side that names the
-other already is left as it is; an item that does not exist is refused, named. The report is its issue's URL, or its
-number on the plugin's repository.\
+other already is left as it is; an item or a report that does not exist is refused, named. The report is its issue's
+URL, or its number on the plugin's repository.\
 Synopsis: `shop work link report --item ITEM --report REPORT`
 
 ```console
 $ shop work link report --item b250 --report 12
 b250 "work show prints the status of an item" refers to the report https://github.com/dstengle/shopfloor/issues/12
+```
+
+#### `shop work link quote`
+
+Links an item to a quote: the item's header names it under `quotes:`, in one commit of the item. A quote the item names
+already is left as it is; an item or a quote that does not exist is refused, named.\
+Synopsis: `shop work link quote --item ITEM --quote QUOTE`
+
+```console
+$ shop work link quote --item b250 --quote quote-20
+b250 "work show prints the status of an item" refers to the quote quote-20
+```
+
+#### `shop work link decision`
+
+Links an item to a design-decision, given by its short name, its number or its id: the item's header names it under
+`decisions:`, by its short name, in one commit of the item. An item or a design-decision that does not exist is refused,
+named.\
+Synopsis: `shop work link decision --item ITEM --decision DECISION`
+
+```console
+$ shop work link decision --item b250 --decision final-layout
+b250 "work show prints the status of an item" refers to the design-decision design-decision/final-layout
 ```
 
 #### `shop work link request`
@@ -514,8 +538,9 @@ q12 is part of job-thread/evals
 #### `shop work unlink`
 
 Takes the link between an item and a report back out of both: the item no longer names the report, in one commit of
-the item, and a comment on the issue says the item is unlinked.\
-Synopsis: `shop work unlink --item ITEM --report REPORT`
+the item, and a comment on the issue says the item is unlinked. With `--quote` or `--decision`, takes the item's link to
+that quote or design-decision out of the item's header, in one commit of the item.\
+Synopsis: `shop work unlink --item ITEM (--report REPORT | --quote QUOTE | --decision DECISION)`
 
 ```console
 $ shop work unlink --item b250 --report 12
@@ -654,7 +679,9 @@ $ shop work backlog
 
 #### `shop work show`
 
-Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.\
+Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.
+Of an item it gives every link by type: those its header holds, and, when there is one, `depended on by`, `merged into`,
+`epic` and `batches`, each worked out from what holds the item; `--json` gives them under `links`.\
 Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>` or `directive-<n>`.
 
 ```console
@@ -667,7 +694,11 @@ b250 "work show prints the status of an item"
   size: small
   capability: -
   depends on: -
+  derives from: -
+  quotes: quote-20
+  decisions: -
   reports: -
+  requests: -
 
 ## Notes
 
@@ -2721,7 +2752,7 @@ all that pytest printed: `.shop/scratch/features-test/output.txt` of the context
 When pytest itself could not run, or was asked only to list the tests (`--collect-only`), it prints what pytest printed.
 Its outcome is `passed`, `failed` when a test failed
 or none was collected, or `broken` when pytest itself could not run (an interruption, an internal or a usage error);
-like every command it exits 0 but for `broken`. `--root <folder>`, given first, runs pytest in that folder, so a
+like every command it exits 0 but for `broken`. `--root <folder>`, given before any `--`, runs pytest in that folder, so a
 relative test path is the folder's. The batch brief gives each task's acceptance tests as this command, which holds no
 variable and names the task's worktree as its `--root`, so it runs as given from any folder.
 `--help` runs nothing and prints the command's own guide, a few lines, its outcome `returned`; pytest's whole help is

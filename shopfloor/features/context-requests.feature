@@ -763,3 +763,14 @@ Feature: Context requests
     When the person links the context request c1 to the job-thread j1
     Then the context request c1 has the job-thread j1
     And the context requests service keeps the context request c1
+
+  @r64
+  Scenario: An item taken in from a context request names the context request
+    Given a context request c1
+    And the status of the context request c1 is `open`
+    And a request line r1
+    And the context request c1 holds the request line r1
+    And the line outcome of the request line r1 is `accepted`
+    When the person accepts the context request c1
+    Then the context requests service keeps the item i1
+    And the item i1 refers to the context request c1

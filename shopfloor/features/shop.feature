@@ -342,3 +342,25 @@ Feature: Shop
     And the shop service returns the settings file s2
     And the shop service returns the plugin version file p1
     And the shop service returns the scratch folder s3
+
+  @r34
+  Scenario: A context folder given after any subcommand of a plugin tool is the one the plugin tool works from
+    Given a context folder c1
+    And a plugin tool p1
+    And the plugin tool p1 has the context folder c1
+    When the person runs the plugin tool p1 without a context folder
+    Then the shop service locates the context folder c2
+    And the plugin tool p1 has the context folder c2
+    And the shop service completes this request
+
+  @r35
+  Scenario: Two different context folders given before and after the plugin tool's subcommand are refused
+    Given a context folder c1
+    And a plugin tool p1
+    And the plugin tool p1 has the context folder c1
+    And a context folder c2
+    When the person runs the plugin tool p1 with the context folder c2
+    Then the shop service refuses this request
+    And the shop service names the context folder c2
+    And the shop service names the context folder c3
+    And the plugin tool p1 has the context folder c3

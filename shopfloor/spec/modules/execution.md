@@ -160,7 +160,7 @@ service shop
   operation inspect(shop)  outcomes: passed | failed
   operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form, shop file of a shop folder with no context
   operation locate contexts(shop folder)  outcomes: returned → every context folder
-  operation run(plugin tool, context folder)  outcomes: done
+  operation run(plugin tool, context folder)  outcomes: done | refused: two context folders given
   operation converse(conversation message, conversation handoff) by the person  outcomes: done → the conversation answer | failed
 
 actor the driver kind of agent
@@ -305,6 +305,7 @@ object refused conclude
   relations: has → reason (one)
 
 object plugin tool
+  relations: has → context folder (one, optional)
 
 object chore check kind of text
   relations: holds → workspace (many)

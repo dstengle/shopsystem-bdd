@@ -2,9 +2,11 @@
 """`shop`, the plugin's one command: `shop <command> <args>` runs the plugin's command of that name with the same
 arguments, its output and exit unchanged, and with no notice of the command's old name.
 
-`shop --root <folder> <command> <args>` runs it with that context folder (shop r24, i1450): work, spec, and the
-subcommands of tools and features that read one (tools check and size, features generate and vocab) take it as
-`<command> --root <folder> <args>`; measure, migrate and every other subcommand of tools and features, which read no
+`shop --root <folder> <command> <args>` runs it with that context folder (shop r24, i1450), and so does `--root
+<folder>` anywhere after the command, its subcommand included (r34, i1868); different folders given are refused, each
+named (r35), and what follows `--` is left as it is. work, spec, and the subcommands of tools and features that read
+one (tools check and size, features generate and vocab) take it as `<command> --root <folder> <args>`, features test
+as `test --root <folder> <args>`; measure, migrate and every other subcommand of tools and features, which read no
 `--root`, are run from the folder."""
 import argparse
 import os
@@ -13,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import adapter_cli_respond
 from plumbing import plugin_home
+from plumbing.shop_refused import Refused
 
 HERE = str(plugin_home.SCRIPTS)
 COMMANDS = {
@@ -30,7 +33,7 @@ def parser():
     made = argparse.ArgumentParser(
         prog="shop", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=f"commands:\n{listing}\n\n'shop <command> --help' prints a command's own help.")
-    made.add_argument("--root", help="the context folder the command works from")
+    made.add_argument("--root", help="the context folder the command works from, given here or after the command")
     made.add_argument("command", choices=list(COMMANDS), metavar="command", help="one of: " + ", ".join(COMMANDS))
     made.add_argument("args", nargs=argparse.REMAINDER, help="the command's own arguments")
     return made
@@ -45,11 +48,47 @@ def rooted(argv):
     return None, argv
 
 
+def rooted_after(rest):
+    """Each context folder given after the command's name, before its subcommand or after it, and `rest` without them.
+    What follows `--` is another program's (features test's and tools map's pytest arguments) and is left as it is, as
+    is a `--root` with no value, which the command refuses."""
+    cut = rest.index("--") if "--" in rest else len(rest)
+    found, kept, words = [], [], iter(rest[:cut])
+    for word in words:
+        if word == "--root":
+            value = next(words, None)
+            if value is None:
+                kept.append(word)
+            else:
+                found.append(value)
+        elif word.startswith("--root="):
+            found.append(word[len("--root="):])
+        else:
+            kept.append(word)
+    return found, kept + rest[cut:]
+
+
+def different(given):
+    """The context folders given, each folder once, as it was first given."""
+    folders = {}
+    for folder in given:
+        folders.setdefault(os.path.realpath(folder), folder)
+    return list(folders.values())
+
+
+def refuse(folders):
+    """The refusal of a request given different context folders, naming each (r35)."""
+    raise Refused("two context folders given: --root %s" % " and --root ".join(folders),
+                  reason="two context folders given", names=["context folder:%s" % f for f in folders])
+
+
 def passed_on(root, command, rest):
     """The command's own arguments with the context folder `root` given as it reads one: after its name where it
-    takes `--root`, else none, the command being run from the folder (`moved`)."""
+    takes `--root`, else none, the command being run from the folder (`moved`); features test's, first after `test`."""
     if root is None or moved(command, rest):
         return rest
+    if tests(command, rest):
+        return ["test", "--root", root, *rest[1:]]
     return ["--root", root, *rest]
 
 
@@ -68,11 +107,18 @@ def subcommand(rest):
     return None
 
 
+def tests(command, rest):
+    """Whether this is `features test`, no option before `test`: it reads a `--root` given first after it."""
+    return command == "features" and rest[:1] == ["test"]
+
+
 def moved(command, rest):
     """Whether the command reads no `--root`, so is run from the context folder: measure, migrate, and each
-    subcommand of features and tools but those of ROOTED (i1450 f1)."""
+    subcommand of features and tools but those of ROOTED (i1450 f1) and features test (`tests`)."""
     if command in ("measure", "migrate"):
         return True
+    if tests(command, rest):
+        return False
     named = subcommand(rest)
     return command in ROOTED and named is not None and named not in ROOTED[command]
 
@@ -80,12 +126,18 @@ def moved(command, rest):
 def main(argv):
     root, argv = rooted(argv)
     if argv and argv[0] in COMMANDS:
-        if root is not None and moved(argv[0], argv[1:]):
+        after, rest = rooted_after(argv[1:])
+        given = different(([] if root is None else [root]) + after)
+        if len(given) > 1:
+            as_json = "--json" in rest[:rest.index("--") if "--" in rest else None]
+            return adapter_cli_respond.respond("shop", lambda args: refuse(given), argparse.Namespace(json=as_json))
+        root = given[0] if given else None
+        if root is not None and moved(argv[0], rest):
             if not os.path.isdir(root):
                 parser().error(f"--root {root}: no such folder")
             os.chdir(root)
         os.environ[adapter_cli_respond.BY_SHOP] = "1"
-        os.execv(sys.executable, [sys.executable, os.path.join(HERE, argv[0]), *passed_on(root, argv[0], argv[1:])])
+        os.execv(sys.executable, [sys.executable, os.path.join(HERE, argv[0]), *passed_on(root, argv[0], rest)])
     parser().parse_args(([] if root is None else ["--root", root]) + argv)
     parser().error("a command is due")
 

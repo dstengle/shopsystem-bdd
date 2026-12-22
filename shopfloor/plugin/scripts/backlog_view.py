@@ -12,6 +12,7 @@ hand."""
 import json
 
 import backlog_items
+import backlog_links
 import backlog_upcoming
 import batch_plan
 
@@ -139,20 +140,18 @@ def as_json(root):
 
 
 def show(args):
-    """`work show b<n>`: the item, its label first; with --json one object `{"item": {...}}`."""
-    item = backlog_items.find(args.root, args.target)
+    """`work show b<n>`: the item, its label first, and every link of it by type (backlog_links); with --json one object
+    `{"item": {...}}`, its links under `links`."""
+    item, items = backlog_items.find(args.root, args.target), backlog_items.items(args.root)
+    links = backlog_links.by_type(args.root, item, items)
     if args.json:
-        items = backlog_items.items(args.root)
-        print(json.dumps({"item": row_json(item, {i.name: i for i in items},
-                                         rank_of(item, items), args.root)}))
+        row = row_json(item, {i.name: i for i in items}, rank_of(item, items), args.root)
+        print(json.dumps({"item": dict(row, links={k.replace(" ", "_"): v for k, v in links.items()})}))
         return 0
     print(backlog_items.label(item))
     for key in ("status", "provenance", *backlog_items.RATINGS, "capability"):     # its capability: items r126
         print("  %s: %s" % (key, getattr(item, key) or "-"))
-    by_name = {i.name: i for i in backlog_items.items(args.root)}
-    print("  depends on: %s" % (", ".join(backlog_items.label(by_name[n]) if n in by_name else "%s (missing)" % n
-                                          for n in item.depends_on) or "-"))
-    print("  reports: %s" % (", ".join(item.reports) or "-"))     # each report the item refers to (items r86)
+    print("\n".join(backlog_links.shown(links, items)))     # every link, by type (items r205-r209)
     for key in backlog_items.DESCRIBED:     # its plain title and its benefit, once described (items r149)
         if getattr(item, key):
             print("  %s: %s" % (key.replace("_", " "), getattr(item, key)))

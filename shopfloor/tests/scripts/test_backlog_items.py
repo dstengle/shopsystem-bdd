@@ -124,7 +124,7 @@ def test_find_refuses_a_missing_item(backlog_repo):
 def test_request_lines_round_trip_and_a_malformed_one_is_refused():
     """b6: `request_lines: [<cap>#r<n>=<k>, ...]`, the request line each requirement of the item came from."""
     item = backlog_items.Item(name="b3", ident="item/ex.com/prod/ctx/b3", title="T", status="shaped",
-                              provenance="peer", request="q1", request_lines={"work-queue#r5": 1, "intake#r9": 3})
+                              provenance="peer", requests=("q1",), request_lines={"work-queue#r5": 1, "intake#r9": 3})
     text = backlog_items.render(item)
     assert "request_lines: [work-queue#r5=1, intake#r9=3]\n" in text
     assert backlog_items.parse(text, "b3.md") == item
