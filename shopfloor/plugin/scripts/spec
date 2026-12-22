@@ -150,6 +150,8 @@ def main(argv=None):
                **__import__("decision_read").COMMANDS,
                **__import__("spec_derive_cli").COMMANDS, **__import__("spec_compose_cli").COMMANDS,
                **__import__("spec_graph_render").COMMANDS, **__import__("shipped_graph").COMMANDS}[args.cmd]
+    if args.cmd in ("publish", "obtain") or args.cmd == "decisions" and not args.check:      # they write the shop
+        handler = __import__("shop_writes").alone(handler, args.root)
     return respond("spec", handler, args, checks=args.cmd in ("check", "logic"))
 
 

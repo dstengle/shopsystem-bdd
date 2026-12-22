@@ -179,6 +179,7 @@ def ready(root, name):
     import backlog_lines
     import backlog_scratch
     import readiness_bar
+    import shop_writes
     import spec_grouped
     warnings = []
 
@@ -207,7 +208,8 @@ def ready(root, name):
     def again(fresh):
         if fresh.sections.get("Requirements") != checked:
             check(fresh)
-    item = move(root, name, "work ready", again)
+    with shop_writes.held(root):      # from the item read again to its commit, never while the bar runs (i1893)
+        item = move(root, name, "work ready", again)
     if item.go_ahead == "granted":      # what the next pick checks, as a go-ahead given after it starts it (i1814)
         import batch_warm
         batch_warm.start(Path(root).resolve())      # detached, never waited on

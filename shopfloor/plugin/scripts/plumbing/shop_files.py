@@ -81,7 +81,8 @@ def committed(root, rels, message, write, empty=False):
     """Make the change `write` makes to the files `rels` (relative to `root`), then commit them, and only them, on the
     current branch; with `empty`, the commit is made though they did not change. A repository git cannot commit in is
     refused before anything is written, and a commit that fails puts the files back as they were. The commit and its
-    push hold the repository's shared lock (repo_lock), the writing before them does not."""
+    push hold the repository's shared lock (repo_lock), the writing before them does not: the caller holds its
+    context's lock from before the reading the write rests on (shop_writes)."""
     git(root, "rev-parse", "--is-inside-work-tree")
     refuse_task_branch(root)
     refuse_no_identity(root)

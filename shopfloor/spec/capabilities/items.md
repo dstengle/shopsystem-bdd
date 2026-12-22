@@ -622,3 +622,6 @@ When the person shows an item, the backlog service shall return the title of the
 ### [r246] An item a new line of which has a scenario that passes before the item is built is not readied, the line named
 While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a scratch copy of the item, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the scenario.
 
+### [r247] Two ideas noted at once are both kept, each under an item id of its own
+While a concurrent change touches an item and the item has an item id, when the person notes an idea, the backlog service shall keep the concurrent change and keep another item that has a different item id.
+

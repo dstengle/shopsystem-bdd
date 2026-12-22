@@ -42,6 +42,7 @@ import shop_contexts
 import shop_converse
 import shop_inspect
 import shop_locate
+import shop_writes
 import spec_page_cli
 import spec_page_show
 from adapter_cli_respond import prepare, respond
@@ -195,7 +196,8 @@ def main(argv=None):
                **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_converse.COMMANDS,
                **shop_inspect.COMMANDS, **shop_locate.COMMANDS, **spec_page_cli.COMMANDS,
                **spec_page_show.COMMANDS}[args.cmd]
-    return respond("work", handler, args, names=getattr(handler, "parameters", None))
+    names = getattr(handler, "parameters", None)
+    return respond("work", handler if shop_writes.free(args) else shop_writes.alone(handler, args.root), args, names=names)
 
 
 if __name__ == "__main__":

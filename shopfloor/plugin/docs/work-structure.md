@@ -287,6 +287,7 @@ stateDiagram-v2
 | compiled grammar | The PGF file a context's grammar compiles to from its sources. |
 | compiled graph | The file the langgraph target writes from the graph of `batches.run`, read from the specification at the base revision of a batch, which the graph runner runs to take the batch through that graph. |
 | compiler | What the specification service compiles the parsed requirement lines of a specification with, which has a compile target for each output it writes from them. |
+| concurrent change | A kept change that another request, under way at the same moment as a request, commits to a file of this bounded context. |
 | condition container slot | The form slot of a line form that makes its condition a relation between two things read from the member's side: the thing that holds the condition's thing, as an epic in 'an item is in an epic'. |
 | condition member slot | The form slot of a line form that makes its condition a relation between two things read from the container's side: the thing the condition's thing holds, as an item in 'an epic holds an item'. |
 | condition negation slot | The form slot of a line form that makes the condition of its requirement a negated condition, one that does not hold. |
