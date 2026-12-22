@@ -978,6 +978,16 @@ purpose = "A node binding of the graph adapter contract is for an operation some
 since = "i1413"
 changed = []
 
+[rules.v_graph_reason_unrouted]
+purpose = "Every reason an operation a graph's node runs can refuse with is taken by a routing decision that gives a next request or an exit, or is named in the graph adapter contract as one that ends the run, so no refusal ends a run with nothing routed."
+since = "i1841"
+changed = []
+
+[rules.v_graph_ending_unexplained]
+purpose = "A refusal reason named as one that ends the run says why it does, so an ending is a choice someone can check, never a reason left out."
+since = "i1841"
+changed = []
+
 [rules.v_aggregate_undeclared]
 purpose = "Each part an aggregate holds is an element the domain model declares, so the aggregate holds nothing the model does not say."
 since = "i1598"

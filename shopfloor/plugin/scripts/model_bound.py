@@ -12,7 +12,8 @@ Of a line Q (`line_facts`): `port_line(Q)` when its capability's module is a dri
 `on_reply(Q, K, O)` of each outcome kind K its trigger's reply is, to the request of O it names ("When the stock
 service completes the request to reserve a note": reply-trigger, b724), or `on_reason(Q, O, R)` of a refusal on one
 reason R ("If the stock service refuses the request to reserve a note with the `no stock` reason": reply-reason,
-i1229);
+i1229); of a refusal with no such reason, for v_graph_reason_unrouted (i1841), `on_refused_thing(Q, O, K)` of the thing
+K it refuses with ("with an open question"), or `on_any_refusal(Q, O)` where the line has no While clause;
 `denies(Q, O, K)` of each outcome kind K its response says the service never gives to the request of O its trigger
 makes ("... shall not refuse the request": refused). model.lp joins them on the model's `op_object(O, Obj)`: a core
 line on an outcome handles it, a core line on a reply of the outcome's kind to the request of its operation handles it
@@ -68,6 +69,16 @@ def _replied(atom, ref):
     return atom.pred == "request" and atom.args[0] == ref
 
 
+def _refusal_said(ident, o, request, said, form):
+    """What a trigger on a refusal of `o` with no replied reason says it is on: `on_refused_thing(Q, O, K)` of the
+    thing K it refuses with ("with an open question"), else `on_any_refusal(Q, O)` where the line has no While."""
+    things = [r.args[2].kind for r in said if r.pred == "rel" and r.args[0] == spec_lf_reply.WORD
+              and r.args[1] == request and isinstance(r.args[2], Ref)]
+    if things:
+        return [("on_refused_thing", ident, o, kind) for kind in things]
+    return [] if any(p.op == "while" for p in form.parts) else [("on_any_refusal", ident, o)]
+
+
 def line_facts(lines, ident, form, port):
     """The facts of one parsed line: `lines` model_domain_lines' Lines (its `obj`), `port` whether its capability's
     module is a driven port."""
@@ -87,6 +98,8 @@ def line_facts(lines, ident, form, port):
             for r in (r for r in said if _replied(r, role[-1])):
                 out += [("on_reason", ident, r.args[1], x) for x in reasons]     # its refusal on a reason (i1229)
                 out += [("on_reply", ident, k, r.args[1]) for k in VERBS[a.args[1]] if not reasons]
+                if a.args[1] == "refuse" and not reasons:
+                    out += _refusal_said(ident, r.args[1], role[-1], said, form)     # i1841
     requested = [a.args[1] for a in said if a.pred == "request" and not isinstance(a.args[0], Ref)]
     response = [a for p in form.parts if p.op == "response" for a in _negated(p.body)]
     for a, negated in response:

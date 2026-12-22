@@ -63,6 +63,19 @@ def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp
 
 
 
+def test_a_node_binding_names_its_run_endings(tmp_path):
+    """checking r261-r263 (i1841): a node binding's `endings`, each refusal reason's why a text, an empty one read for
+    `spec check` to name; endings out of their form refused naming the binding's line."""
+    ok = '[nodes."notes.add"]\ncommand = "notes add"\n'
+    assert refused_line(tmp_path, ok + 'endings = "no text"\n') == "1"
+    assert refused_line(tmp_path, ok + '[nodes."notes.add".endings]\n"no text" = 1\n') == "1"
+    lay = layout.located(tmp_path)
+    (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
+        ok + '[nodes."notes.add".endings]\n"no text" = "it is asked again"\n"no pen" = ""\n')
+    assert langgraph_target.contract(tmp_path)["nodes"]["notes.add"]["endings"] == {
+        "no text": "it is asked again", "no pen": ""}
+
+
 def test_a_node_binding_names_the_agent_role_its_agent_model_is_of(tmp_path):
     """graph-runner r30, r38 (i1453): a plugin agent's `role`, one of agent_models' roles, runs it on that role's
     model, a role the settings do not hold on its default; a command's role, or a role no agent role is, refused naming
