@@ -3581,3 +3581,47 @@ Feature: Items
     And the backlog service returns the dependency d4
     And the backlog service returns the dependency d5
     And the backlog service does not return the dependency d6
+
+  @r246
+  Scenario: An item a new line of which has a scenario that passes before the item is built is not readied, the line named (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And no graph declaration holds the requirement r1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a scratch copy s2
+    And the item i1 has the scratch copy s2
+    And the scenario s1 succeeds in the scratch copy s2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r1
+    And the backlog service names the scenario s1
+
+  @r246
+  Scenario: An item a new line of which has a scenario that passes before the item is built is not readied, the line named (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And no graph declaration holds the requirement r1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a scratch copy s2
+    And the item i1 has the scratch copy s2
+    And the scenario s1 succeeds in the scratch copy s2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r1
+    And the backlog service names the scenario s1

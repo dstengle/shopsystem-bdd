@@ -218,6 +218,7 @@ stateDiagram-v2
 | artifact mention | An artifact name written in the words or in a field of an artifact other than a Python file, whose text may name made-up artifacts as examples, and other than an old number. |
 | artifact name | The name by which the person opens, or a text mentions, an artifact of the shop: an item (`i1521`), a batch (`batch-379`), a review of a batch, a quote (`quote-268`), an epic, a directive, a handoff, a design-decision by its id or as `decision 0192`, a capability, a requirement as `<capability>#r<n>`, which for a retired requirement id identifies the retired requirement in its last words, or a Python file by its path (`plugin/scripts/spec_solve.py`). |
 | artifact name | The name by which the person opens or shows, or a text mentions, an artifact of the shop: an item (`i1521`), a batch (`batch-379`), a review of a batch (`batch-379/review-1`), a quote (`quote-268`), an epic, a directive, a handoff, a record by its id or by its date and slug, a measurement of a batch among them (`2026-12-22-batch-543`), a design-decision by its id or as `decision 0192`, a capability, a requirement as `<capability>#r<n>`, which for a retired requirement id identifies the retired requirement in its last words, or a Python file by its path (`plugin/scripts/spec_solve.py`). |
+| artifact page | The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a design-decision or a record. |
 | artifact status | The status of an artifact as its file gives it, which an artifact such as a quote lacks. |
 | artifact title | The words that title an artifact: the title of an item, an epic, a design-decision or a capability, the group title of a requirement, the first words of a quote or a directive, else its artifact name, as the path of a Python file. |
 | artifact title | The words that title an artifact: the title of an item, an epic, a record, a design-decision or a capability, the group title of a requirement, the first words of a quote or a directive, else its artifact name, as the path of a Python file. |
@@ -410,7 +411,7 @@ stateDiagram-v2
 | foundation | An id that a design-decision names under its `rests_on` as what it rests on, such as the universal condition it routes. |
 | fragment | A requirement that stops where a frame of its verb needs another word, as in "When a session writes". |
 | frame | One `Frame:` of a verb's entry: the kinds its subject, object and recipient take. |
-| front end | The app that the browser of the person runs to show the work page from its data object, or the page of an item from its artifact data object, kept already built in the plugin, so that a user of the plugin needs no Node. |
+| front end | The app that the browser of the person runs to show the work page from its data object, or an artifact page from its artifact data object, kept already built in the plugin, so that a user of the plugin needs no Node. |
 | front page | The page of the whole shop, of no one artifact: the product, its jobs, the capabilities, the work in flight and the batches merged last. |
 | frozen notice | The file `.shop/work/FROZEN.md`, which says that the queue of plugin 0.30 is frozen. |
 | frozen request | A request of plugin 0.30 under `.shop/work/requests/`. |
@@ -472,7 +473,6 @@ stateDiagram-v2
 | issue host | The host a batch's proposed change is submitted to for its review and merge, and a context request's issue posted on, reached through a driven port whose adapter decides the mechanism. |
 | item | A piece of work this bounded context may do, kept as one file of the backlog, `.shop/backlog/i<n>.md`, with its requirement lines or its chore, its provenance and its ratings, named by its id `i<n>` (an earlier item's `b<n>`) and its title. |
 | item id | The id `b<n>` that names an item in the backlog and in a message, as against the `id` field of its frontmatter. |
-| item page | The page of an item. |
 | job | A job to be done of the person, a product actor, held by the product above its bounded contexts: slices of work go toward it, and a capability of a bounded context serves it (decision 0216). |
 | job statement | What a job is for, as one sentence of the job statement form. |
 | job-thread | The thread of work of the product that a request between bounded contexts is part of, named `job-thread/<name>`. |
@@ -720,6 +720,7 @@ stateDiagram-v2
 | scenario outline | A Scenario Outline of a feature file, with its Examples tables. |
 | scenario title | The text after `Scenario:` that names a scenario. |
 | scenarios call | A `scenarios(<path>, ...)` call of a test module. |
+| scratch copy | A workspace the backlog service makes as it readies an item, the item applied to its specification and nothing of the item built in it, and takes away afterwards. |
 | scratch folder | The folder `.shop/scratch/` of a repository, where the plugin writes files it keeps only while it works and never commits. |
 | search box | The part of a page in which the person writes a search phrase and asks for what it matches. |
 | search phrase | The words, or the artifact name, that the person looks for in the artifacts of the shop. |

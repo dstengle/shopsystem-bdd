@@ -347,3 +347,4 @@ module: tracking
 - **derive** (verb, state) → relation item.derives from. An item of an earlier release names another item as the one it came from, until an upgrade makes that item its origin. Forms: derives, derived. Frame: <item> derives from <item>.
 - **source item** (noun) → object source item. An item that another item came from, as one it was split from or follows up. Plural: source items.
 - **opening note** (noun) → object opening note. The first shaping note of an item, written when the item was noted or first refined. Plural: opening notes.
+- **scratch copy** (noun) → object scratch copy. A workspace the backlog service makes as it readies an item, the item applied to its specification and nothing of the item built in it, and takes away afterwards. Plural: scratch copies.
