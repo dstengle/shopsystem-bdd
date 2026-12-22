@@ -1,4 +1,4 @@
-"""The handlers of features/shop-conversations.feature (shop-conversations r2, r3, r5-r27, i1711, i1871, i1874): each
+"""The handlers of features/shop-conversations.feature (shop-conversations r2, r3, r5-r29, i1711, i1871, i1874): each
 When runs `work converse` in the world's repository on a conversation message with its conversation handoff, its shop
 agent a stand-in `claude` first on the PATH (`STAND_IN`), which keeps the words of each of its runs and replies by the
 operation its prompt asks for: answering and shaping give `ANSWER`, judging the route the Givens name (`JUDGED` where

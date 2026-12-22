@@ -53,6 +53,9 @@ def test_a_go_ahead_takes_the_route_of_the_proposal_it_answers():
     ("Shall I shape i7 and batch it?", None),
     ("Shall I merge batch-546 and batch-547?", "decide"),
     ("The runner failed to start. Shall I drop directive-3?", "decide"),
+    ("Shall I move the note to the backlog?", "decide"),
+    ("Shall I push the branch?", "decide"),
+    ("Shall I carry out the analysis?", "decide"),
 ])
 def test_a_go_ahead_builds_only_where_building_is_what_is_offered(message, handoff, destination):
     assert route(message, handoff) == destination
@@ -62,9 +65,14 @@ def test_a_go_ahead_builds_only_where_building_is_what_is_offered(message, hando
     "i7 is ready. Shall I just batch it?", "Shall I kick off i7?", "Shall I run the next batch?",
     "Shall I get i7 started?", "Ready to kick off i7?", "Shall I set i7 going?", "Shall I put i7 through?",
     "Shall I add i7 to the batch?", "Shall I merge batch-547 and kick off i7?",
-    "Shall I merge batch-547? Shall I run i7?", "I propose to build i7.\n\nShall I carry out the proposal?"])
+    "Shall I merge batch-547? Shall I run i7?", "I propose to build i7.\n\nShall I carry out the proposal?",
+    "i7 is ready. Shall I move on to i7?", "i7 is ready. Shall I move on to it?", "Shall I move to i7?",
+    "Shall I move ahead with i7?", "i7 is ready. Shall I push i7 through?", "Shall I push through i7 and i8?",
+    "Shall I push ahead with the next one?", "i7 is ready. Shall I carry out i7?", "Shall I carry out the item?",
+    "i7 is ready. Shall I carry out the work?", "Shall I merge batch-547 and move on to i7?"])
 def test_an_offer_to_build_in_words_no_rule_knows_is_never_settled_as_decide(offer):
-    """batch-547's review 3 f8: answered `Yes`, such an offer builds or is left to the judging agent (i1874)."""
+    """batch-547's review 3 f8 and batch-551's review 1 f2: answered `Yes`, such an offer builds or is left to the
+    judging agent (i1874, i1888)."""
     assert route("Yes", "The shop: here is where we are.\n\n" + offer) in ("build", None)
 
 
