@@ -25,9 +25,8 @@ service shapers
   operation remedy(item)  outcomes: done → the item | failed
 
 service shop agent
-  operation answer(conversation message, conversation handoff)  outcomes: done → the conversation answer | failed
+  operation answer(conversation message, conversation handoff, conversation route)  outcomes: done → the conversation answer | failed
   operation judge(conversation message, conversation handoff)  outcomes: done → the conversation route | failed
-  operation shape items(conversation message, conversation handoff)  outcomes: done → the conversation answer | failed
   operation pick items(conversation message, conversation handoff)  outcomes: done → every item | failed | refused: question
 
 service settlers
