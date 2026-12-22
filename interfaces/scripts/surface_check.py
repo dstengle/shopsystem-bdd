@@ -3,7 +3,8 @@
 
 def faults(surface, model):
     """Each fault of the surface, a line each; none when it passes."""
-    return _absent(surface, model) + _unsaid(surface, model) + _unreasoned(surface) + _offering(surface)
+    return (_absent(surface, model) + _unsaid(surface, model) + _unreasoned(surface) + _showing(surface)
+            + _offering(surface))
 
 
 def _unreasoned(surface):
@@ -12,11 +13,23 @@ def _unreasoned(surface):
             for state in surface.states if not state.applies and not state.reason]
 
 
+def _showing(surface):
+    """Each state said not to apply that shows an object or an attribute, with every one it shows."""
+    return ["%s is said not to apply and shows %s"
+            % (_named(state), ", ".join("the %s `%s`" % (_shown(name), name) for name in state.shows))
+            for state in surface.states if not state.applies and state.shows]
+
+
 def _offering(surface):
     """Each state said not to apply that offers an operation, with every one it offers."""
     return ["%s is said not to apply and offers %s"
             % (_named(state), ", ".join("the operation `%s`" % name for name in state.offers))
             for state in surface.states if not state.applies and state.offers]
+
+
+def _shown(name):
+    """What a name a state shows is of: an attribute is named as <object>.<attribute>."""
+    return "attribute" if "." in name else "object"
 
 
 def _named(state):
@@ -39,7 +52,8 @@ def _absent(surface, model):
     """Each object and attribute a state shows and operation it offers that the domain model does not hold."""
     out = []
     for state in surface.states:
-        named = [("attribute", n, model.attributes) if "." in n else ("object", n, model.objects) for n in state.shows]
+        held_of = {"object": model.objects, "attribute": model.attributes}
+        named = [(_shown(n), n, held_of[_shown(n)]) for n in state.shows]
         named += [("operation", n, model.operations) for n in state.offers]
         out += ["the %s `%s` is not in the domain model of `%s` (surface state `%s`)"
                 % (what, name, surface.context, state.kind) for what, name, held in named if name not in held]

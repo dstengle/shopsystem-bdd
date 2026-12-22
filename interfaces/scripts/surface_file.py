@@ -11,7 +11,7 @@
     [[states]]
     kind = "refused"
     concerns = "pages.open"                # the operation that was refused
-    applies = false                        # said not to apply, with its reason
+    applies = false                        # said not to apply, with its reason: it shows and offers nothing
     reason = "<why>"
 """
 import re
