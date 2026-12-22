@@ -2229,23 +2229,6 @@ Feature: Items
     And the epic e1 holds the item i1
     And the backlog service returns the epic e1
 
-  @r176
-  Scenario: An item whose specification with its lines laid in holds a violation other than v_graph_unbound is not readied, naming the rule and the violation detail; a graph node binding is left to the batch
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a specification s1
-    And the item i1 has the specification s1
-    And a violation v1
-    And a rule r1
-    And the rule r1 has the violation v1
-    And the specification s1 holds the violation v1
-    And the cause of the violation v1 is not `unbound graph node`
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the rule r1
-    And the backlog service names the violation detail v2
-    And the violation v1 has the violation detail v2
-
   @r177
   Scenario: An item is not readied while a capability is still in requirement groups, naming the capability
     Given an item i1
@@ -3721,3 +3704,21 @@ Feature: Items
     When the session s1 displays the message m1
     Then the backlog service returns the message m1
     And the backlog service does not change the message m1
+
+  @r253
+  Scenario: An item whose specification with its lines laid in holds a violation is not readied, naming the rule and the violation detail; a graph node binding missing, or left of an operation the item retires, is the batch's
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a specification s1
+    And the item i1 has the specification s1
+    And a violation v1
+    And a rule r1
+    And the rule r1 has the violation v1
+    And the specification s1 holds the violation v1
+    And the cause of the violation v1 is not `unbound graph node`
+    And the cause of the violation v1 is not `node binding of a retired operation`
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the rule r1
+    And the backlog service names the violation detail v2
+    And the violation v1 has the violation detail v2

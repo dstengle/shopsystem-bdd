@@ -2500,28 +2500,6 @@ shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded
     return(e3, subject: x5, object: x1)
 ```
 
-## r176
-Retires: r175. From: i1713 r176.
-
-```reading
-While an item is `shaped` and the specification of the item holds a violation of a rule and the cause of the violation is not `unbound graph node`, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
-shall [x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: specification, x3: violation, x4: rule]
-    status(x1) = `shaped`
-    of(x2, x1)
-    of(x3, x4)
-    in(x3, x2)
-    not
-      cause(x3) = `unbound graph node`
-  if
-    request(e1, backlog.ready, subject: x5, object: x1)
-  response [x8: violation detail]
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x4)
-    of(x8, x3)
-    name(e4, subject: x6, object: x8)
-```
-
 ## r177
 From: i1769 r177.
 
@@ -3983,4 +3961,28 @@ shall [x10: service the backlog service (constant)]
     return(e2, subject: x10, object: x9)
     not
       change(e3, subject: x10, object: x9)
+```
+
+## r253
+Retires: r176. From: i1898 r253.
+
+```reading
+While an item is `shaped` and the specification of the item holds a violation of a rule and the cause of the violation is not `unbound graph node` or `node binding of a retired operation`, if the person readies the item, then the backlog service shall refuse the request and name the rule and the violation detail of the violation.
+shall [x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: specification, x3: violation, x4: rule]
+    status(x1) = `shaped`
+    of(x2, x1)
+    of(x3, x4)
+    in(x3, x2)
+    not
+      cause(x3) = `unbound graph node`
+    not
+      cause(x3) = `node binding of a retired operation`
+  if
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response [x8: violation detail]
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+    of(x8, x3)
+    name(e4, subject: x6, object: x8)
 ```
