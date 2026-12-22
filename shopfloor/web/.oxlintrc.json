@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "jsx-a11y", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "max-lines": ["error", { "max": 300 }],
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "react/rules-of-hooks": "error"
+  }
+}
