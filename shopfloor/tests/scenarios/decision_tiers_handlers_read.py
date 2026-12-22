@@ -185,6 +185,13 @@ def within_the_limit(step):
     return None
 
 
+def untaken(step):
+    raise AssertionError("no decision scenario takes the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoesNot", "exceed")(untaken)     # the key `features vocab --check` reads
+
+
 @W.local("ThenDoes")
 def summary_named(step):
     """`the design-decision d1 has the summary s1` after a refusal that names s1 (r9): the summary is the one d1 was
