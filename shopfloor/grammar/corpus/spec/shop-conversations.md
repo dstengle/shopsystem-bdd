@@ -104,53 +104,6 @@ shall [x1: service the shop agent (constant), x4: service the shop service (cons
     keep(e4, subject: x4, object: x7)
 ```
 
-## r12
-Retires: r7. From: i1874 r12.
-
-```reading
-While a route rule matches a conversation message and the route rule has a conversation route and the destination of the conversation route is not `shape` or `build`, when the shop service completes the request to route the conversation message, the shop service shall answer the conversation message with the conversation handoff of the conversation message and keep a node run that denies no tool call.
-shall [x4: service the shop service (constant)]
-  while [x1: route rule, x2: conversation message, x3: conversation route]
-    match#2(subject: x1, object: x2)
-    of(x3, x1)
-    not
-      destination(x3) = `shape`
-    not
-      destination(x3) = `build`
-  when [x5: request]
-    request(x5, shop.route, object: x2)
-    complete(e1, subject: x4, object: x5)
-  response [x6: conversation handoff, x7: node run]
-    of(x6, x2)
-    request(e2, shop agent.answer, subject: x4, object: x2)
-    param(e2, conversation handoff, x6)
-    not [x8: tool call]
-      deny(subject: x7, object: x8)
-    keep(e3, subject: x4, object: x7)
-```
-
-## r13
-From: i1874 r13.
-
-```reading
-While a route rule matches a conversation message and the route rule has a conversation route whose destination is `shape`, when the shop service completes the request to route the conversation message, the shop service shall shape the items of the conversation message with the conversation handoff of the conversation message and keep a node run that denies no tool call.
-shall [x4: service the shop service (constant)]
-  while [x1: route rule, x2: conversation message, x3: conversation route]
-    match#2(subject: x1, object: x2)
-    destination(x3) = `shape`
-    of(x3, x1)
-  when [x5: request]
-    request(x5, shop.route, object: x2)
-    complete(e1, subject: x4, object: x5)
-  response [x6: conversation handoff, x7: node run]
-    of(x6, x2)
-    request(e2, shop agent.shape items, subject: x4, the items of: x2)
-    param(e2, conversation handoff, x6)
-    not [x8: tool call]
-      deny(subject: x7, object: x8)
-    keep(e3, subject: x4, object: x7)
-```
-
 ## r14
 From: i1874 r14.
 
@@ -175,51 +128,6 @@ shall [x4: service the shop service (constant)]
     keep(e3, subject: x4, object: x7)
 ```
 
-## r15
-Retires: r9. From: i1874 r15.
-
-```reading
-When the shop agent completes the request to judge a conversation message and returns a conversation route whose destination is not `shape` and whose destination is not `build`, the shop service shall keep the conversation route, answer the conversation message with the conversation handoff of the conversation message and keep a node run that denies no tool call.
-shall [x1: service the shop agent (constant), x5: service the shop service (constant)]
-  when [x2: request, x3: conversation message, x4: conversation route]
-    request(x2, shop agent.judge, object: x3)
-    complete(e1, subject: x1, object: x2)
-    not
-      destination(x4) = `shape`
-    not
-      destination(x4) = `build`
-    result(x2, x4)
-  response [x6: conversation handoff, x7: node run]
-    keep(e2, subject: x5, object: x4)
-    of(x6, x3)
-    request(e3, shop agent.answer, subject: x5, object: x3)
-    param(e3, conversation handoff, x6)
-    not [x8: tool call]
-      deny(subject: x7, object: x8)
-    keep(e4, subject: x5, object: x7)
-```
-
-## r16
-From: i1874 r16.
-
-```reading
-When the shop agent completes the request to judge a conversation message and returns a conversation route whose destination is `shape`, the shop service shall keep the conversation route, shape the items of the conversation message with the conversation handoff of the conversation message and keep a node run that denies no tool call.
-shall [x1: service the shop agent (constant), x5: service the shop service (constant)]
-  when [x2: request, x3: conversation message, x4: conversation route]
-    request(x2, shop agent.judge, object: x3)
-    complete(e1, subject: x1, object: x2)
-    destination(x4) = `shape`
-    result(x2, x4)
-  response [x6: conversation handoff, x7: node run]
-    keep(e2, subject: x5, object: x4)
-    of(x6, x3)
-    request(e3, shop agent.shape items, subject: x5, the items of: x3)
-    param(e3, conversation handoff, x6)
-    not [x8: tool call]
-      deny(subject: x7, object: x8)
-    keep(e4, subject: x5, object: x7)
-```
-
 ## r17
 From: i1874 r17.
 
@@ -241,37 +149,6 @@ shall [x1: service the shop agent (constant), x5: service the shop service (cons
       scope
         deny(subject: x7, object: x8)
     keep(e4, subject: x5, object: x7)
-```
-
-## r18
-From: i1874 r18.
-
-```reading
-When the shop agent completes the request to shape the items of a conversation message and returns a conversation answer, the shop service shall complete the request to take forward the conversation message and return the conversation answer.
-shall [x1: service the shop agent (constant), x5: service the shop service (constant)]
-  when [x2: request, x3: conversation message, x4: conversation answer]
-    request(x2, shop agent.shape items, the items of: x3)
-    complete(e1, subject: x1, object: x2)
-    result(x2, x4)
-  response [x6: request]
-    request(x6, shop.converse, object: x3)
-    complete(e2, subject: x5, object: x6)
-    return(e3, subject: x5, object: x4)
-```
-
-## r19
-From: i1874 r19.
-
-```reading
-If the shop agent fails the request to shape the items of a conversation message, then the shop service shall fail the request to take forward the conversation message and name the conversation message.
-shall [x1: service the shop agent (constant), x4: service the shop service (constant)]
-  if [x2: request, x3: conversation message]
-    request(x2, shop agent.shape items, the items of: x3)
-    fail(e1, subject: x1, object: x2)
-  response [x5: request]
-    request(x5, shop.converse, object: x3)
-    fail(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x3)
 ```
 
 ## r20
@@ -479,4 +356,57 @@ shall [x4: service the shop agent (constant), x6: service the shop service (cons
     name(e5, subject: x6, object: x10)
     not [x11: batch]
       request(e6, batches.open, subject: x6, object: x11)
+```
+
+## r30
+Retires: r12. From: i1872 r30.
+
+```reading
+While a route rule matches a conversation message and the route rule has a conversation route whose destination is not `build`, when the shop service completes the request to route the conversation message, the shop service shall answer the conversation message with the conversation route and the conversation handoff of the conversation message and keep a node run that denies every tool call that the conversation route does not permit.
+shall [x4: service the shop service (constant)]
+  while [x1: route rule, x2: conversation message, x3: conversation route]
+    match#2(subject: x1, object: x2)
+    not
+      destination(x3) = `build`
+    of(x3, x1)
+  when [x5: request]
+    request(x5, shop.route, object: x2)
+    complete(e1, subject: x4, object: x5)
+  response [x6: conversation handoff, x7: node run]
+    of(x6, x2)
+    request(e2, shop agent.answer, subject: x4, object: x2)
+    param(e2, conversation route, x3)
+    param(e2, conversation handoff, x6)
+    every [x8: tool call]
+      not
+        permit(subject: x3, object: x8)
+      scope
+        deny(subject: x7, object: x8)
+    keep(e3, subject: x4, object: x7)
+```
+
+## r31
+Retires: r15. From: i1872 r31.
+
+```reading
+When the shop agent completes the request to judge a conversation message and returns a conversation route whose destination is not `build`, the shop service shall keep the conversation route, answer the conversation message with the conversation route and the conversation handoff of the conversation message and keep a node run that denies every tool call that the conversation route does not permit.
+shall [x1: service the shop agent (constant), x5: service the shop service (constant)]
+  when [x2: request, x3: conversation message, x4: conversation route]
+    request(x2, shop agent.judge, object: x3)
+    complete(e1, subject: x1, object: x2)
+    not
+      destination(x4) = `build`
+    result(x2, x4)
+  response [x6: conversation handoff, x7: node run]
+    keep(e2, subject: x5, object: x4)
+    of(x6, x3)
+    request(e3, shop agent.answer, subject: x5, object: x3)
+    param(e3, conversation route, x4)
+    param(e3, conversation handoff, x6)
+    every [x8: tool call]
+      not
+        permit(subject: x4, object: x8)
+      scope
+        deny(subject: x7, object: x8)
+    keep(e4, subject: x5, object: x7)
 ```

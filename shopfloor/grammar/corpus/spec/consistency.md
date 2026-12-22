@@ -136,7 +136,7 @@ shall [x5: agent the person (constant), x6: specification "the specification of 
     of(x1, x2)
     distinct(x4, x1)
     of(x4, x2)
-    permit(subject: x4, object: x3)
+    permit#2(subject: x4, object: x3)
     forbid(subject: x1, object: x3)
   when
     request(e1, specification.examine, subject: x5, object: x6)
@@ -1006,7 +1006,7 @@ From: b192 r54.
 While a requirement permits an act and the requirement uses `count` and the requirement has no zero count and another requirement forbids the act, when the person examines this specification, the specification service shall return `L7`.
 shall [x3: thing `count` (constant), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: agent `L7` (constant)]
   while [x1: requirement, x2: act, x5: requirement]
-    permit(subject: x1, object: x2)
+    permit#2(subject: x1, object: x2)
     use(subject: x1, object: x3)
     not [x4: zero count]
       of(x4, x1)
