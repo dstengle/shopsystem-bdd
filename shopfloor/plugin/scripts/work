@@ -6,7 +6,7 @@ Write a design-decision under spec/decisions/ with `work decision` (capability d
 record, a design's folder or a plan in it under .shop/records/ with `work record`, and an observation with
 `work observe` (capability records).
 Open any of them as a page in the browser with `work open`, or print it with `work show`; `work listing` lists the quotes,
-the handoffs or the records (capability pages).
+the handoffs, the records or the whole shop, and searches them (capability pages).
 Plugin 0.30's queue of initiatives and work-items is frozen under .shop/work/ and read as files (workflow simplification
 plan 9)."""
 import argparse

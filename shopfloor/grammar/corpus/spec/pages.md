@@ -1828,3 +1828,60 @@ shall [x1: agent the person (constant), x12: service the pages service (constant
     of(x14, x13)
     return(e2, subject: x12, object: x14)
 ```
+
+## r131
+From: i1867 r131.
+
+```reading
+While a search phrase matches a text, when the person reads the shop listing with the search phrase, the pages service shall return the artifact kind of the text, the artifact title of the text, every matched passage of the text and a listing entry for the text.
+shall [x3: agent the person (constant), x4: artifact listing the shop listing (constant), x5: service the pages service (constant)]
+  while [x1: search phrase, x2: text]
+    match#4(subject: x1, object: x2)
+  when
+    request(e1, pages.read listing, subject: x3, object: x4)
+    param(e1, search phrase, x1)
+  response [x6: artifact kind, x7: artifact title, x9: listing entry]
+    of(x6, x2)
+    return(e2, subject: x5, object: x6)
+    of(x7, x2)
+    return(e3, subject: x5, object: x7)
+    every [x8: matched passage]
+      of(x8, x2)
+      scope
+        return(e4, subject: x5, object: x8)
+    for(x9, x2)
+    return(e5, subject: x5, object: x9)
+```
+
+## r132
+From: i1867 r132.
+
+```reading
+When the person reads the shop listing with a search phrase, the pages service shall return every listing entry that the search phrase matches, ordered by closeness, in ascending order.
+shall [x1: agent the person (constant), x2: artifact listing the shop listing (constant), x4: service the pages service (constant)]
+  when [x3: search phrase]
+    request(e1, pages.read listing, subject: x1, object: x2)
+    param(e1, search phrase, x3)
+  response
+    every [x5: listing entry]
+      match#4(subject: x3, object: x5)
+      scope
+        return(e2, subject: x4, object: x5)
+        ordered(x5, closeness, ascending)
+```
+
+## r133
+From: i1867 r133.
+
+```reading
+While a search phrase matches no text, when the person reads the shop listing with the search phrase, the pages service shall return `no matches`.
+shall [x3: agent the person (constant), x4: artifact listing the shop listing (constant), x5: service the pages service (constant), x6: text `no matches` (constant)]
+  while [x1: search phrase]
+    not [x2: text]
+      match#4(subject: x1, object: x2)
+  when
+    request(e1, pages.read listing, subject: x3, object: x4)
+    param(e1, search phrase, x1)
+  response
+    return(e2, subject: x5, object: x6)
+```

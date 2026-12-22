@@ -293,3 +293,12 @@ While an artifact listing holds a listing entry that a search phrase does not ma
 ### [r130] The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds
 When the person opens an artifact name that identifies a batch, a review, an epic, a quote, a directive, a handoff, a design-decision, a record or an item, the pages service shall return the front end of the artifact page.
 
+### [r131] A search of the whole shop gives each artifact found, with its kind, its title and the words around the hit
+While a search phrase matches a text, when the person reads the shop listing with the search phrase, the pages service shall return the artifact kind of the text, the artifact title of the text, every matched passage of the text and a listing entry for the text.
+
+### [r132] A search of the whole shop gives the best match first
+When the person reads the shop listing with a search phrase, the pages service shall return every listing entry that the search phrase matches, ordered by closeness, in ascending order.
+
+### [r133] A search of the whole shop that matches nothing says so
+While a search phrase matches no text, when the person reads the shop listing with the search phrase, the pages service shall return `no matches`.
+

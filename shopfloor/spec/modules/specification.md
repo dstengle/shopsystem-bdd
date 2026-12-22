@@ -140,6 +140,7 @@ object text
   relations: has → connection (many)
   relations: has → text part (many)
   relations: fits in → answer limit (many)
+  relations: has → matched passage (one, optional)
 
 object test
   attributes: verdict: passed | failed
@@ -1258,6 +1259,8 @@ object artifact listing
 object first part kind of text part
 
 object listing entry kind of text
+  attributes: closeness: whole name < whole title < name and title < words
+  relations: for → text (one)
 
 use case pages.show: reads text
 
@@ -1265,4 +1268,8 @@ use case pages.read listing: reads artifact listing
 
 object artifact page kind of page
   relations: has → front end (one)
+
+object shop listing kind of artifact listing
+
+object matched passage
 ```

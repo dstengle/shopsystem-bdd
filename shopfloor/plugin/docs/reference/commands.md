@@ -763,8 +763,14 @@ While an item is `shaped`, when the person shows the item, the backlog service s
 
 Lists the quotes, the handoffs or the records of the shop, the newest first: a line for each, with the name `shop work
 show` takes, its date and its first words. The measurements of batches are among the records. Writes nothing.\
-Synopsis: `shop work listing [--search PHRASE] [--part N] [--json] listing`, where the listing is `quotes`, `handoffs` or
-`records`.
+Synopsis: `shop work listing [--search PHRASE] [--part N] [--json] listing`, where the listing is `quotes`, `handoffs`,
+`records` or `shop`.
+
+The listing `shop` is of every artifact of the shop: items, epics, batches, reviews, quotes, directives, handoffs,
+decisions, records, capabilities, requirements and Python files, each with its name, its kind and its title. With
+`--search` it is the search of `shop work open --search` answered in the terminal: the best match first (what the phrase
+names, then what it titles, then those whose name and title hold the words, then the others), each with the words around
+the first place where one stands in its text, or `no matches`.
 
 - `--search`: list only those whose name, title and text hold all of these words, in any order, in capitals or not.
 - `--part`: the part to give of a listing too long for one answer, as for `shop work show`.

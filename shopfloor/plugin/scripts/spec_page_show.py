@@ -1,8 +1,9 @@
-"""`shop work show <artifact name>` and `shop work listing <quotes|handoffs|records>` (capability pages, i1865), which
+"""`shop work show <artifact name>` and `shop work listing <quotes|handoffs|records|shop>` (capability pages, i1865), which
 print in the terminal what the pages open in the browser, by the same names (`Shop.find`, spec_pages). `show` gives the
 whole text of an artifact, or what `view` prints of one that has a view of its own (an item, a request, a quote, a
 directive); `listing` a line for each artifact of its kind, the newest first: its name, its date and its first words, or
-with `--search` for those alone that the search phrase matches. Either is given in parts when it is too long for one
+with `--search` for those alone that the search phrase matches; `listing shop` one for each artifact of the shop, of
+whatever kind (spec_page_shop_listing, i1867). Either is given in parts when it is too long for one
 answer (spec_text_parts), `--part` naming one; with `--json` the part is the content, but for a view, whose fields
 are given when no part is asked for, the long ones cut and a notice saying so where they pass the limit (i1892)."""
 import argparse
@@ -18,7 +19,7 @@ from plumbing import shop_files
 from plumbing.domain_envelope import Response
 from plumbing.shop_refused import Refused
 
-LISTINGS = ("quotes", "handoffs", "records")
+LISTINGS = ("quotes", "handoffs", "records", "shop")
 
 
 def given(args, text, *words):
@@ -104,7 +105,12 @@ def cmd_listing(args):
         raise Refused("there is no listing {names}: give one of %s" % ", ".join(LISTINGS), reason="no such listing",
                       names=["artifact listing:%s" % args.listing])
     import spec_pages
-    lines = entries(spec_pages.Shop(args.root), args.listing, args.search)
+    shop = spec_pages.Shop(args.root)
+    if args.listing == "shop":
+        import spec_page_shop_listing
+        lines = spec_page_shop_listing.entries(shop, args.search)
+    else:
+        lines = entries(shop, args.listing, args.search)
     searched = [] if args.search is None else ["--search", args.search]
     return given(args, "".join(line + "\n" for line in lines), "listing", args.listing, *searched)
 
@@ -117,7 +123,8 @@ def add_part(parser):
 
 def add_parser(sub):
     p = sub.add_parser("listing", help="the quotes, the handoffs or the records of the shop, the newest first, each with "
-                                       "its name, its date and its first words")
+                                       "its name, its date and its first words; or the whole shop, each artifact with "
+                                       "its name, its kind and its title, searched with --search, the best match first")
     p.add_argument("listing", help="what to list: %s" % ", ".join(LISTINGS))
     p.add_argument("--search", metavar="PHRASE", help="list only those whose name, title and text hold these words")
     add_part(p)
