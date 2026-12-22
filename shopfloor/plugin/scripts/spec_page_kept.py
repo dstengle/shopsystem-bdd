@@ -26,7 +26,7 @@ def _folder(root):
     return _base() / hashlib.sha256(os.fsencode(Path(root).resolve())).hexdigest()[:32]
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _made_by(by):
     """What tells one state of the code of the modules `by` from another."""
     return hashlib.sha256(b"\0".join(plugin_home.script(name).read_bytes() for name in by)).hexdigest()
