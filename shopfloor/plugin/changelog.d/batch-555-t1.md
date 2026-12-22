@@ -1,1 +1,0 @@
-- The page of an item draws where it came from as steps, says who raised it beside its status, titles a batch by its items and breaks no word of a table; its first page after `shop work open` starts opens in a few seconds in a large shop, what is slow to read being kept from one start to the next, and a file that is not UTF-8 no longer spoils the pages of what names it (i1890).
