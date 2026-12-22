@@ -1,0 +1,21 @@
+---
+id: batch/missingmass.io/shopsystem/interfaces/batch-11
+kind: batch
+status: building
+base: main
+forked_from: 6edb05926eae271a8158b8f7cd8b5cc31e5508d7
+branch: interfaces/batch-11
+pull_request:
+---
+
+# batch-11
+
+## Tasks
+
+| task | item | status | branch |
+|---|---|---|---|
+| t1 | i23 | pending | interfaces/batch-11-i23 |
+
+## Plan
+
+One task for each item: each builds its item's requirement lines, whose generated scenarios are its acceptance tests.
