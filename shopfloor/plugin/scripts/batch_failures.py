@@ -107,18 +107,19 @@ def error_line(output, test):
     return batch_rerun.failure(output, test).partition("\n")[0].strip()
 
 
-def keep(root, tree, of, done):
+def keep(root, tree, of, done, prefix=""):
     """Each test the run `done` names failed kept as a test failure of `of`, (batch, operation), on `tree`'s commit; none
-    of a run of no batch's (`of` None), nor of one that holds."""
+    of a run of no batch's (`of` None), nor of one that holds. A test of another context's (batch_watched) is named with
+    the `prefix` of its context folder, here and in `watched`."""
     output = done.stdout + done.stderr
     broke = batch_rerun.failed(output) if of and not outcome_read.holds(done) else []
     if broke:
         head = _head(tree)
-        _append(root, [{"kept": "failure", "batch": of[0], "operation": of[1], "test": test,
+        _append(root, [{"kept": "failure", "batch": of[0], "operation": of[1], "test": prefix + test,
                         "error": error_line(output, test), **head} for test in broke])
 
 
-def watched(root, tree, run, submit=False):
+def watched(root, tree, run, submit=False, prefix=""):
     """`run(args, env)`, a run of a batch's tests in `tree`, as a run of `args` that keeps the later passes it tells
     and, the whole run (no `args`) of a `submit`, its verdicts for the commit of `tree`."""
     def ran(args):
@@ -129,8 +130,8 @@ def watched(root, tree, run, submit=False):
             said = report.read_text(encoding="utf-8").splitlines() if report.is_file() else []
             if commit and report.is_file() and others.is_file() and check_results.head(tree) == commit:
                 _verdicts(tree, commit, said, others.read_text(encoding="utf-8").splitlines(), done)
-        _passed(root, tree, {batch_rerun.collected(t) for t in said} - set(
-            batch_rerun.failed(done.stdout + done.stderr)))
+        _passed(root, tree, {prefix + t for t in {batch_rerun.collected(t) for t in said} - set(
+            batch_rerun.failed(done.stdout + done.stderr))})
         return command, done
     return ran
 

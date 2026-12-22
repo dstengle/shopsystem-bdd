@@ -2,9 +2,10 @@
 table (toml_edit: every comment and other key kept) and committed. The delivery settings form is the settings the
 plugin reads there, each under its table and of its type (`FORM`): `base`, `batch_size`, `batch.push`, `batch.tests`,
 `batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules`, `prices.<model>`,
-`agents.<role>`, the agent model of an agent role or a table of its agent model, effort and plugin agent, and
+`agents.<role>`, the agent model of an agent role or a table of its agent model, effort and plugin agent,
 `nodes.<service>.<operation>`, a node setting, such a table for a graph node that runs a plugin agent (agent_models,
-i1224, i1459); a setting named otherwise is refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
+i1224, i1459), and `context_checks.<name>`, a context check, which paths of the shop's other contexts this one's tests
+check and what runs those tests (batch_watched, i1840); a setting named otherwise is refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
 a settings file's text outside the form; `code_rules`, the code rules a settings file holds (b1206): `layout` and
 `size`, the plugin's rules for its own code, which it applies to a context only where its settings name them."""
 import math
@@ -43,6 +44,19 @@ def _price(v):
                     and (isinstance(x, int) or math.isfinite(x)) for x in v.values()))
 
 
+CONTEXT_CHECKS = "context_checks"
+CONTEXT_CHECK = ("a table of watches, a list of folders or file globs below the top level of the repository, and tests, "
+                 "a command")
+
+
+def is_context_check(v):
+    """Whether `v` is a context check (batch_watched, i1840): its `watches`, one or more relative paths that stay below
+    the top level, and its `tests`, a command of a word or more."""
+    return (isinstance(v, dict) and set(v) == {"watches", "tests"} and _texts(v["watches"]) and bool(v["watches"])
+            and all(w.strip() and not w.startswith("/") and ".." not in w.split("/") for w in v["watches"])
+            and _text(v["tests"]) and bool(v["tests"].strip()))
+
+
 # each setting: (its table, its key) -> (what its value is, the check of it)
 FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of 1 or more", _count),
         (("batch",), "push"): ("a text", _text), (("batch",), "tests"): ("a text", _text),
@@ -53,10 +67,12 @@ FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of
 PRICE = ("a table of %s, finite numbers of 0 or more" % ", ".join(FIELDS), _price)
 NODE = (NODE_FORM, node_conforms)
 BARE = (conforms,)     # the checks of a setting whose value may be given as its bare name
-OPEN = {"prices": PRICE, "nodes": NODE}     # the tables whose keys the person names: a model, an operation
+# the tables whose keys the person names: a model, an operation, a context check
+OPEN = {"prices": PRICE, "nodes": NODE, CONTEXT_CHECKS: (CONTEXT_CHECK, is_context_check)}
 NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules",
-         "review.size", "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS), "nodes.<service>.<operation>"]
-TABLES = ("batch", "review", "code", "prices", "agents", "nodes")
+         "review.size", "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS), "nodes.<service>.<operation>",
+         "%s.<name>" % CONTEXT_CHECKS]
+TABLES = ("batch", "review", "code", "prices", "agents", "nodes", CONTEXT_CHECKS)
 
 
 def code_rules(data):

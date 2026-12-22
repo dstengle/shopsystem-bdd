@@ -11,6 +11,7 @@ import backlog_items
 import batch_corrections
 import batch_findings
 import batch_rerun
+import batch_watched
 from batch_commits import NOT_REWRITTEN
 from batch_git import git, is_tree, tree_for, tree_path
 from plumbing.shop_files import Refused
@@ -98,7 +99,8 @@ def check(root, batch, mine, command):
     still = batch_findings.open_findings(root, batch.name)
     allowed = {f.fid for f in still}
     named = ", ".join("%s (%s)" % (f.fid, f.item) for f in sorted(still, key=lambda f: int(f.fid[1:])))
-    broken = bool(batch_rerun.kept(root, batch.name))      # a refused submit's fix cites its item (b703)
+    # a refused submit's fix cites its item (b703), one of a context check's test too (i1840)
+    broken = bool(batch_rerun.kept(root, batch.name) or batch_watched.kept(root, batch))
     items = {item.name for _, item in mine}
     for task, item in mine:
         fixes = _item_fixes(root, since, task.branch, items) if broken else set()
