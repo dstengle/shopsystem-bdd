@@ -1,9 +1,11 @@
-"""shop_converse's bindings of the shop agent (i1711, i1714, i1871), the node graph.toml binds and the plugin's own: its
-answer bypasses permissions with no allow-list, so its node run denies no tool call (shop-conversations r7, r9, r10),
-its judge may only read (r8); the route read off the judging agent's reply; and the conversation run kept in the
+"""shop_converse's bindings of the shop agent (i1711, i1714, i1871, i1874), the node graph.toml binds and the plugin's
+own: its answer and its shaping bypass permissions with no allow-list, so their node runs deny no tool call
+(shop-conversations r10, r12, r13, r15, r16), its judge and its pick may only read (r8, r14, r17); the route read off
+the judging agent's reply, and the items or the question off the picking one's; and the conversation run kept in the
 shop's store (conversation_runs), its node runs that failed included."""
 import json
 import subprocess
+from types import SimpleNamespace
 
 import conversation_runs
 import langgraph_log
@@ -54,6 +56,47 @@ def test_the_judges_route_is_the_last_line_of_its_reply(tmp_path):
 def test_a_reply_that_names_no_route_fails_the_judgement(tmp_path, reply):
     with pytest.raises(Refused):
         judged(tmp_path, reply)
+
+
+def test_the_shop_agents_shaping_is_bound_as_its_answer_and_its_pick_as_its_judge():
+    """shop-conversations r13, r14, r16, r17."""
+    assert not {"Edit", "Write", "Bash"} & set(shop_converse.READS)
+    for operation in (shop_converse.SHAPE, shop_converse.PICK):
+        for binding in (bound(operation), shop_converse.PLUGINS[operation]):
+            if operation == shop_converse.SHAPE:
+                held(binding)
+            else:
+                assert (binding["agent"], binding["permission_mode"]) == ("item-picker", "dontAsk")
+                assert binding["allowed_tools"] == shop_converse.READS
+    assert "\ntools: Read, Glob, Grep\n" in (plugin_home.AGENTS / "item-picker.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def backlog(tmp_path, monkeypatch):
+    """A backlog that holds i7 and i8 alone."""
+    def find(_root, name):
+        if name not in ("i7", "i8"):
+            raise Refused("there is no item %s" % name)
+        return SimpleNamespace(name=name)
+    monkeypatch.setattr(shop_converse.backlog_items, "find", find)
+    return tmp_path
+
+
+@pytest.mark.parametrize("reply, items", [
+    ("They are.\n\nitems: i7, i8", ["i7", "i8"]), ("**items: `i7`**", ["i7"]), ("items: i7, i7.", ["i7"])])
+def test_the_picked_items_are_the_last_line_of_the_reply(backlog, reply, items):
+    assert shop_converse.picked(backlog, reply) == items
+
+
+def test_a_question_of_the_picking_agent_is_the_persons_to_answer(backlog):
+    with pytest.raises(shop_converse.Asked, match="^Which one:\ni7 or i8\\?$"):
+        shop_converse.picked(backlog, "Two fit.\n\nquestion: Which one:\ni7 or i8?")
+
+
+@pytest.mark.parametrize("reply", ["I cannot tell.", "items:", "items: i9", "items: i7 and more", "items: i7\nor not"])
+def test_a_reply_that_picks_no_item_of_the_backlog_fails_the_pick(backlog, reply):
+    with pytest.raises(ValueError):
+        shop_converse.picked(backlog, reply)
 
 
 def test_a_conversation_run_keeps_its_node_runs_that_failed_too(tmp_path, monkeypatch):

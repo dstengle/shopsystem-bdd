@@ -192,12 +192,29 @@ role = "reviewer"
 # shop.converse: the shop agent answers a conversation message (shop_converse, i1711), a fresh agent run headless in
 # the context folder that acts on the shop as the message asks, through `shop work ...`. It runs bypassing
 # permissions, with no allow-list, as every session of the shop runs now: no one is there to approve a tool call, so
-# a denied one fails the conversation's work (shop-conversations r7, r9, r10, i1714); permissions are not part of
+# a denied one fails the conversation's work (shop-conversations r10, r12, r15, i1714); permissions are not part of
 # messaging yet
 [nodes."shop agent.answer"]
 agent = "shop-agent"
 permission_mode = "bypassPermissions"
 role = "judge"
+
+# the items a message is about, shaped by the same agent with the same grants (shop-conversations r13, r16, i1874)
+[nodes."shop agent.shape items"]
+agent = "shop-agent"
+permission_mode = "bypassPermissions"
+role = "shaper"
+
+# the items a message asks to be built, picked by an agent that reads only (shop-conversations r14, r17, i1874)
+[nodes."shop agent.pick items"]
+agent = "item-picker"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep"]
+role = "judge"
+
+# the run of the batch opened for them, started detached by the run's own process (conversation_build, r23)
+[nodes."shop.start run"]
+command = "work converse"
 
 # shop.route: the message routed first by the route rules, in the run's own process (conversation_routes, i1871)
 [nodes."shop.route"]

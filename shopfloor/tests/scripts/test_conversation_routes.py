@@ -58,8 +58,23 @@ def test_a_go_ahead_builds_only_where_building_is_what_is_offered(message, hando
     assert route(message, handoff) == destination
 
 
+@pytest.mark.parametrize("offer", [
+    "i7 is ready. Shall I just batch it?", "Shall I kick off i7?", "Shall I run the next batch?",
+    "Shall I get i7 started?", "Ready to kick off i7?", "Shall I set i7 going?", "Shall I put i7 through?",
+    "Shall I add i7 to the batch?", "Shall I merge batch-547 and kick off i7?",
+    "Shall I merge batch-547? Shall I run i7?", "I propose to build i7.\n\nShall I carry out the proposal?"])
+def test_an_offer_to_build_in_words_no_rule_knows_is_never_settled_as_decide(offer):
+    """batch-547's review 3 f8: answered `Yes`, such an offer builds or is left to the judging agent (i1874)."""
+    assert route("Yes", "The shop: here is where we are.\n\n" + offer) in ("build", None)
+
+
+def test_a_choice_of_what_to_build_is_left_to_the_agent():
+    assert route("Let's go with i7", "Which shall I build next, i7 or i8?") is None
+    assert route("Let's go with the blue one", "Which theme do you like?") == "decide"
+
+
 @pytest.mark.parametrize("message, handoff", [
-    ("Go ahead", ""),                                                       # nothing is left open
+    ("Go ahead", ""),                                                      # nothing is left open
     ("Go ahead", "Shall I drop directive-3?\n\nIt is dropped."),            # nor is it any more
     ("Yes", "Shall I build i7 or shape i8?"),                               # which of the two
     ("Go ahead", "Did the batch pass?"),                                    # building named, not proposed
