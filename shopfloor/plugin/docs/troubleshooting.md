@@ -200,6 +200,18 @@ The item came in from a request, and the request still has a line with no outcom
 request: it gives the line its outcome (accepted, a counter-proposal, or another outcome) with you. An item doesn't
 get built while its asker is still waiting on an answer.
 
+### A scenario that passes before the item is built
+
+```text
+work ready: b258 "work show prints the status" holds a line whose scenario passes before it is built:
+  items#r31: its scenario "An item shown gives its status" passes on the lay, before the item is built
+```
+
+The item meets the readiness bar, but the behaviour its new line asks for is there already, or the line says too
+little to tell it from what is there. The session runs the scenarios of the item's new lines on a scratch copy to find
+this out while the item is being shaped, not when its batch opens. Say what is to be different, and the session rewords
+the line; if it only says again what a delivered line says, it replaces that line or is taken out.
+
 ## Opening a batch is refused
 
 When you ask the session to build what's ready (`shop work batch start`), it checks a few things before it writes
