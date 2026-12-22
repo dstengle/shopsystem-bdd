@@ -91,7 +91,7 @@ ADDED = {"consistency#r33": "design-model-check", "consistency#r34": "design-mod
          **{"items#r%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127), 139, 140, 141, 147, 148, 149, *range(153, 166))},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214; i1611; i1621; i1631
          **{"checking#r%d" % n: "design-model-check" for n in (*range(52, 57), 253, 254)},    # i1816
          "checking#r63": "design-model-check", "consistency#r52": "design-model-check",    # b538: senses; b319
-         **{"reviews#r%d" % n: "batches" for n in (9, 24, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 39, 40, 41, 42, 43)},  # b492: a base merge resubmitted; i1270, i1372; i1367, i1418; i1421; i1434; i1702; i1704; i1706; b1196; b1198
+         **{"reviews#r%d" % n: "batches" for n in (9, 24, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47)},  # b492: a base merge resubmitted; i1270, i1372; i1367, i1418; i1421; i1434; i1702; i1704; i1706; b1196; b1198; i1838
          "reviews#r11": "batches", "reviews#r12": "batches",    # b69: a batch reopened with the person's finding
          **{"reviews#r%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22, 23)},  # b600, b703; b874, b983: a rebuild; b72
          **{"context-requests#r%d" % n: "requests" for n in (51, 52, 54, 55, 56)},    # b68: a thread out of step; b71
