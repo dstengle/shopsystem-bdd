@@ -20,7 +20,7 @@ from adapter_cli_respond import prepare, respond
 from plumbing import layout
 from plumbing.migrate_layout import Plan, plan_ids, plan_moves
 from plumbing.migrate_write import check_moves, top_level, uncommitted, write
-from upgrades import migrate_init
+from upgrades import migrate_init, migrate_upgrade_session
 from upgrades.migrate_ledger import plan_ledger
 from upgrades.migrate_spec import (
     plan_capabilities,
@@ -67,7 +67,8 @@ def main(argv=None):
     r = sub.add_parser("run", help="make every mechanical change, or none, and commit nothing")
     r.add_argument("--context", required=True, help="<owner/product/context>")
     s = sub.add_parser("status", help="print the plugin versions and each pending upgrade step")
-    s.add_argument("--hook", action="store_true", help="print what a session is told at its start, and exit 0")
+    s.add_argument("--hook", action="store_true", help="print what a session and the person are told at its start, "
+                   "and exit 0")
     sub.add_parser("upgrade", help="apply each pending upgrade step, commit them in one commit and push it")
     i = sub.add_parser("init", help="found a new bounded context here: write its spec/, .shop/, features/ and "
                        "tests/scenarios/ scaffold and commit it")
@@ -76,8 +77,10 @@ def main(argv=None):
     i.add_argument("--purpose", help="the context purpose: what the bounded context is for, in a sentence or two, "
                    "written under the index file's ## Purpose")
     args = prepare(ap).parse_args(argv)
+    if getattr(args, "hook", False):
+        return respond("migrate", lambda args: migrate_upgrade_session.run(), args)
     if args.cmd == "status":
-        return respond("migrate", lambda args: run_upgrade(args.cmd, args.hook), args)
+        return respond("migrate", lambda args: run_upgrade(args.cmd), args)
     if args.cmd == "upgrade":
         return respond("migrate", shop_writes.alone(lambda args: run_upgrade(args.cmd), layout.context_folder()), args)
     if args.cmd == "init":

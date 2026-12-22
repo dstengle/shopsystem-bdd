@@ -1,6 +1,6 @@
 """`migrate status` and `migrate upgrade` (migration-tools g14-g29): the repository's plugin version, the plugin's,
-the upgrade steps between them, what a session is told at its start, and the upgrade, all of it in one commit or none
-of it, with what a step leaves for a session to write printed and in the commit message."""
+the upgrade steps between them, and the upgrade, all of it in one commit or none of it, with what a step leaves for a
+session to write printed and in the commit message."""
 import json
 import re
 import subprocess
@@ -9,7 +9,7 @@ import types
 
 import batch_plan
 import spec_modules
-from plumbing import layout, plugin_home, shop_files, shop_layout
+from plumbing import layout, plugin_home, shop_files
 from plumbing.migrate_write import check_moves, context_root, git, uncommitted
 
 from upgrades import (
@@ -28,14 +28,12 @@ from upgrades import (
     migrate_upgrade_links,
     migrate_upgrade_modules,
     migrate_upgrade_modules_folder,
-    migrate_upgrade_notice,
     migrate_upgrade_origins,
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
     migrate_upgrade_values,
 )
 
-SCRIPTS = plugin_home.SCRIPTS
 UNRECORDED = "0.23.1"
 BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
 BATCH = 500  # paths a `git add` stages at once: one process per batch, not one per file
@@ -135,23 +133,6 @@ def status(root):
     for step in pending(root):
         print("pending upgrade step " + step_line(step))
     return 0
-
-
-def session_text(root):
-    """What a session is told at its start (r22-r24, r28, r65, r66): with no .shop/, the next step; else behind or ahead."""
-    if not layout.located(root).shop.is_dir():
-        return ("This repository is not set up for the shopfloor plugin. Tell the person the next step: say \"Set up "
-                "this repository for the plugin\" to have this session set it up, or type /tutorial for the tutorial.\n")
-    if held := no_version(root):
-        return "Tell the person that %s.\n" % refusal(held, root)
-    here, there = repository_version(root), plugin_version()
-    if number(here) > number(there):
-        return ("This repository is on plugin version %s, above the plugin's %s: tell the person to update the plugin.\n"
-                % (here, there))
-    steps = pending(root)     # told what a query returns (r66)
-    if not steps:
-        return ""
-    return migrate_upgrade_notice.offer(here, there, [step_line(s) for s in steps], SCRIPTS / "shop")
 
 
 def apply(root, changes):
@@ -285,16 +266,11 @@ def upgrade(root):
     return 0
 
 
-def run(command, hook=False):
-    """`migrate status` (with `hook`, the session's text, always exit 0) or `migrate upgrade`."""
+def run(command):
+    """`migrate status` or `migrate upgrade`; what a session's start says is migrate_upgrade_session's."""
     here = layout.start_folder()
     root = context_root(here)
     if root is None:
-        if hook:
-            return 0
         print("migrate could not find a git repository at %s" % here, file=sys.stderr)
         return 1
-    if hook:
-        sys.stdout.write(session_text(shop_layout.recorded(root)))     # a shop folder: its record context's (b1020)
-        return 0
     return {"status": status, "upgrade": upgrade}[command](root)
