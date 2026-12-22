@@ -24,8 +24,8 @@ import batch_rerun
 import batch_review
 import batch_tasks
 from backlog_testing import git
-from batch_testing import commit_on
 from batch_route_review import BREAKING, CONFLICTING, UNCITED
+from batch_testing import commit_on
 
 BATCH = "batch-1"
 URL = "https://github.com/ex/ctx/pull/1"
