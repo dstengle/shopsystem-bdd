@@ -42,7 +42,7 @@ class Amending(World):
 
 class Refusing(World):
     """The settler refuses with what `refusal` holds."""
-    refusal = {}
+    refusal = None
 
     def agent(self, agent, prompt):
         said = super().agent(agent, prompt)

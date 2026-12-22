@@ -17,11 +17,10 @@ from pathlib import Path
 import backlog_items
 import batch_git
 import batch_plan
-import batch_waiting
 import langgraph_nodes
 import langgraph_reply
 import langgraph_runtime
-from plumbing import layout, plugin_home
+from plumbing import plugin_home
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
 MINE = {"r559", "r560", "r561", "r562", "r563", "r564", "r565"}
@@ -224,6 +223,7 @@ def waits(step):
     if tag(step) == "r562":
         assert task_of(step, w["prerequisite"]).task == T.task_id(step, T.named(step, "task")[0]), step.text
         return
+    import batch_waiting  # here, not above: the vocabulary's audit loads this file beside scripts that may not hold it
     batch, task = batch_plan.find(step.repo, w["batch"]), task_of(step, w["dependent"])
     assert batch_waiting.waits_for(step.repo, batch, task) == [w["prerequisite"]], step.text
     assert batch_waiting.waits_for(step.repo, batch, task_of(step, w["prerequisite"])) == [], step.text
