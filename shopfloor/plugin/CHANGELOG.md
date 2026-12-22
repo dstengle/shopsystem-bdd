@@ -74,6 +74,7 @@ been renamed or retired since.
 ## Unreleased
 
 - `shop spec list decisions` prints each design-decision by its short name, the last part of its id, in place of the whole id, so that an agent is shown the whole list, and `--json` gives `short_name` in place of `id`; `shop spec read decision` takes a short name beside an id, a path and a number.
+- The work page tells the status of a prioritized item by the chip's colour as well as its word (ready to be built, waiting, or needing you; the colours are a trial), and on a narrow screen, where the columns stand one under another, Being built comes first (i1852).
 
 ## 0.88.0: a work page built with MUI, batches that open faster, and questions settled without stopping a batch
 
