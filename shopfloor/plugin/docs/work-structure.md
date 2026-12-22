@@ -186,6 +186,7 @@ stateDiagram-v2
 | adapter decision | A design-decision of an adapter spec on a mechanism it uses, such as a transport, a retry, a store, a timer or polling (decision 0124). |
 | adapter spec | The specification of one adapter of a driven port, kept nested in its bounded context's spec, with its own index of kind adapter, its realisation lines, its providers' contracts and its adapter decisions, read with its parent's driven port and neither a module of the parent's domain model nor a bounded context of its own (decision 0123). |
 | adjective |  |
+| agent cost | The cost of the sessions of the agents of a batch, as a measurement counts it from their tokens and prices. |
 | agent effort | How much an agent thinks before it acts, one of the levels low, medium, high, xhigh and max that the settings give an agent role or a node setting. |
 | agent model | The model an agent of an agent role runs on, the setting value of the agent role. |
 | agent object | A model object that the domain model declares a kind of agent, as session, which a trigger slot of a line form may hold by its noun as the actor of the trigger, composed with a. |
@@ -299,10 +300,13 @@ stateDiagram-v2
 | correct | The agent of the node run corrects a review finding. |
 | correction | The driver's request to an implementer to correct a review finding, kept from the request until the batch is resumed. |
 | cost | What the tokens of a role cost. |
+| cost difference | How far the agent cost of a batch is from its node cost, above or below, in percent of the node cost. |
+| cost tolerance | The percent a cost difference may reach before a measurement says it. |
 | count | "at least", "at most", "exactly", "more than" or "fewer than" before a number and a noun. |
 | counter-example | The Givens and a Then of a scenario that a program doing the act of its requirement to too many things fails: a thing that does not meet a restriction of the requirement, with a Then that the act is not done to it or that the relation does not hold of it, or, of an upper bound, one thing more than the upper bound, with a Then that the act is done to no more things than the upper bound. |
 | coupling | What ties one module of the domain model to another: each word the other borrows for the module's elements, each element the other's model names of the module's and each requirement of the other that says a word of the module. |
 | coverage map | What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. |
+| dated id | A model name that is another model name and a date after it. |
 | Decision |  |
 | decision ledger | The old system's ledger of decisions, the file `spec/decisions.md`. |
 | decisions index | The generated file `spec/decisions/index.md`. |
@@ -385,6 +389,7 @@ stateDiagram-v2
 | frozen notice | The file `.shop/work/FROZEN.md`, which says that the queue of plugin 0.30 is frozen. |
 | frozen request | A request of plugin 0.30 under `.shop/work/requests/`. |
 | function | A function or method of a Python file. |
+| further version | A model name that is another model name and a further version number after it, as `claude-opus-5-6` is of `claude-opus-5`. |
 | gap | One operation outcome, with its refusal reason when it has one, of an operation that the member requirements of a graph declaration request and that no member requirement handles or replies to, which a compile names beside the graph. |
 | git identity | The author name and email git commits with, from `git config user.name` and `git config user.email` or the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` variables. |
 | given block | The fenced `given` block of a requirement group, the example data its scenario starts from. |
@@ -483,6 +488,7 @@ stateDiagram-v2
 | model attribute | An attribute that an object of the domain model declares on an `attributes:` member line, with its type or its values. |
 | model file | A file `spec/modules/<x>.md` of the domain model, declaring one part of it. |
 | model line | A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the module of one of its capabilities until its batch applies it to `spec/modules/<module>.md`. |
+| model name | The name by which a request of a session of a batch says the model it ran on, as `claude-opus-5-6`. |
 | model object | An element the domain model declares with an `object` line, as `object term`, which a vocabulary entry whose part of speech is noun is to name. |
 | model operation | An element the domain model declares with an `operation` line of a model service, whose verb a response slot of a line form may hold. |
 | model service | An element the domain model declares with a `service` line, which a response slot of a line form may hold. |
@@ -498,6 +504,7 @@ stateDiagram-v2
 | no commit | The test has not passed since it broke. |
 | node | A thing of the design model that `spec` gives an id, such as a capability, a requirement or a design-decision. |
 | node binding | What runs one graph node of an operation's graph, kept in the graph adapter contract spec/adapters/graph.toml: the script command or the plugin agent the node runs, with the grants of the agent's headless claude -p. |
+| node cost | The sum of the costs that the node runs of the run log of a batch give for its agents. |
 | node run | One request of a graph node's operation in a run of a graph, with the thing it acts on, its outcome and its cost. |
 | node setting | The setting of a settings file that gives the graph nodes of one operation their own plugin agent, agent model or agent effort, in place of what their agent role gives. |
 | note entry | A part of the page of an item that shows one shaping note of the item apart from its other shaping notes. |
@@ -561,6 +568,7 @@ stateDiagram-v2
 | prerequisite | An item that another item has a dependency on. |
 | presence | Removing a thing the aggregate does not hold is refused, the thing named. |
 | present | A bounded context whose operations a command line requests, each given a table in the CLI adapter's contract or withheld from it. |
+| price | The dollars per million input, output and cache-read tokens of a model name, from the price table of the plugin or a settings file. |
 | prior change | The change outside an item that must be made first, before an open question on a task of the item can be settled, which the settler names. |
 | product | What the bounded contexts of one product id are built for, with its purpose, its actors and its jobs to be done. |
 | product actor | One who is served by the product, as `the developer`, whom each bounded context calls by a term of its own. |

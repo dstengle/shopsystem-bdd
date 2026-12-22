@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g4, r4, g8, r8, g1, r1, g12, r12, r29]
-unbuilt: []
+unbuilt: [r36, r37, r38, r39, r35]
 ---
 
 # Measurement
@@ -133,6 +133,40 @@ While a test failure has a test and the test passes later on no kept change and 
 
 ### [r34] A failed test whose later run wrote no report is listed as not passed since
 While a test failure has a test and the test passes later on no kept change and a test run selects the test and the test run has no test report, when the person lists the failures, the measurement service shall return the test failure whose later pass is `no commit`.
+
+### [r36] A session of Claude Opus 5.6 is priced at the price of Claude Opus 5.6
+While a batch has a model name that has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return a cost at the price.
+
+```given
+the model name `claude-opus-5-6` holds:
+  {"input": 4.0, "output": 20.0, "cache_read": 0.20}
+```
+
+### [r37] A model name that is a priced one and a date after it is priced as that one
+While a batch has a dated id of a model name and the dated id has no price and the model name has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return a cost at the price.
+
+```given
+the model name `claude-opus-5-6` holds:
+  {"input": 4.0, "output": 20.0, "cache_read": 0.20}
+the dated id `claude-opus-5-6-20261201` holds:
+  {}
+```
+
+### [r38] A further version of a priced model, with no price of its own, is said to be unpriced and not priced as that model
+While a batch has a further version of a model name and the further version has no price and the model name has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the further version whose pricing is `unpriced`.
+
+```given
+the model name `claude-opus-5` holds:
+  {"input": 5.0, "output": 25.0, "cache_read": 0.50}
+the further version `claude-opus-5-9` holds:
+  {}
+```
+
+### [r39] A batch whose measured agent cost differs by over 5 percent from the cost its node runs give says both
+While a batch has a cost difference that exceeds the `5` cost tolerance, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the cost difference, the agent cost of the batch and the node cost of the batch.
+
+### [r35] A batch whose measured agent cost is within 5 percent of the cost its node runs give says no difference
+While a batch has a cost difference that does not exceed the `5` cost tolerance, when the person measures the batch, the measurement service shall keep a measurement of the batch and not return the cost difference.
 
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.
