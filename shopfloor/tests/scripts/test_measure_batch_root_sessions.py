@@ -40,7 +40,7 @@ def test_a_batch_of_a_context_below_the_top_is_measured_from_the_tops_sessions(m
     """The merged batch's repository is its own git top; its top is taken as the folder above it, which holds the only
     transcripts: the cost is above 0."""
     top = merged.resolve().parent
-    monkeypatch.setattr(layout, "top_level", lambda start: top)
+    monkeypatch.setattr(layout, "top_level", lambda _start: top)
     write_session(measure_batch_read.project_dir(top), "m", store_rows("m", [times(merged)[1]]))
     found = measure_batch.figures_of(str(merged), "batch-1")
     assert found["sessions_from"] == str(measure_batch_read.project_dir(top))
