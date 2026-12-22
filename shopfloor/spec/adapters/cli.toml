@@ -3344,3 +3344,74 @@ requirements = [
 enforcer = { option = "--enforced-by", repeat = true }
 foundation = { option = "--rests-on", repeat = true }
 audience = { option = "--audience", example = "any code" }
+
+[operations."specification.read capability"]
+command = "spec read capability"
+requirements = [
+  "specification-reading#r1: When a session reads a capability without a section and a search phrase, the specification service shall return the capability.",
+  "specification-reading#r2: When a session reads a capability with a section of the capability, the specification service shall return the section.",
+  "specification-reading#r3: While a search phrase matches a requirement of a capability, when a session reads the capability with the search phrase, the specification service shall return the requirement.",
+  "specification-reading#r4: While a capability has a requirement that a search phrase does not match, when a session reads the capability with the search phrase, the specification service shall not return the requirement.",
+  "specification-reading#r5: If a session reads a capability that does not exist, then the specification service shall refuse the request and name the capability.",
+  "specification-reading#r6: If a session reads a capability with a section that the capability does not have, then the specification service shall refuse the request and name the section.",
+]
+[operations."specification.read capability".parameters]
+capability = { positional = 1, example = "decisions" }
+section = { option = "--section", example = "Purpose" }
+"search phrase" = { option = "--words", example = "design-decision tier" }
+
+[operations."specification.read module"]
+command = "spec read module"
+requirements = [
+  "specification-reading#r7: When a session reads a module without a section and an element, the specification service shall return the module.",
+  "specification-reading#r8: When a session reads a module with a section of the module, the specification service shall return the section.",
+  "specification-reading#r9: When a session reads a module with an element in the module, the specification service shall return the element.",
+  "specification-reading#r10: If a session reads a module that does not exist, then the specification service shall refuse the request and name the module.",
+  "specification-reading#r11: If a session reads a module with a section that the module does not have, then the specification service shall refuse the request and name the section.",
+  "specification-reading#r12: If a session reads a module with an element that the module does not hold, then the specification service shall refuse the request and name the element.",
+]
+[operations."specification.read module".parameters]
+module = { positional = 1, example = "tracking" }
+section = { option = "--section", example = "Purpose" }
+element = { option = "--element", example = "item" }
+
+[operations."specification.read terms"]
+command = "spec read terms"
+requirements = [
+  "specification-reading#r13: When a session reads the terms of a module, the specification service shall return every term in the module.",
+  "specification-reading#r14: If a session reads the terms of a module that does not exist, then the specification service shall refuse the request and name the module.",
+]
+[operations."specification.read terms".parameters]
+module = { positional = 1, example = "tracking" }
+
+[operations."specification.read adapter contract"]
+command = "spec read adapter-contract"
+requirements = [
+  "specification-reading#r15: When a session reads an adapter contract without a contract table, the specification service shall return the adapter contract.",
+  "specification-reading#r16: When a session reads an adapter contract with a contract table in the adapter contract, the specification service shall return the contract table.",
+  "specification-reading#r17: If a session reads an adapter contract that does not exist, then the specification service shall refuse the request and name the adapter contract.",
+  "specification-reading#r18: If a session reads an adapter contract with a contract table that the adapter contract does not hold, then the specification service shall refuse the request and name the contract table.",
+]
+[operations."specification.read adapter contract".parameters]
+"adapter contract" = { positional = 1, example = "cli" }
+"contract table" = { option = "--table", example = "operations.decisions.read" }
+
+[operations."specification.read product"]
+command = "spec read product"
+requirements = [
+  "specification-reading#r19: When a session reads a product, the specification service shall return the product.",
+  "specification-reading#r20: If a session reads a product that does not exist, then the specification service shall refuse the request and name the product.",
+]
+
+[operations."specification.read settings file"]
+command = "spec read settings"
+requirements = [
+  "specification-reading#r21: When a session reads a settings file, the specification service shall return the settings file.",
+  "specification-reading#r22: If a session reads a settings file that does not exist, then the specification service shall refuse the request and name the settings file.",
+]
+
+[operations."specification.read index file"]
+command = "spec read index"
+requirements = [
+  "specification-reading#r23: When a session reads an index file, the specification service shall return the index file.",
+]
