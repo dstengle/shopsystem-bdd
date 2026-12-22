@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | i1838 | done | shopfloor/batch-536-i1838 |
 | t2 | i1828 | done | shopfloor/batch-536-i1828 |
-| t3 | i1833 | running | shopfloor/batch-536-i1833 |
+| t3 | i1833 | done | shopfloor/batch-536-i1833 |
 
 ## Plan
 
