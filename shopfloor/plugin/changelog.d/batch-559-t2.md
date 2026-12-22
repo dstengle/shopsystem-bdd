@@ -1,0 +1,1 @@
+- On a narrow screen the keyboard and a screen reader go through the work page in the order it shows, Being built first, no longer through Prioritized work before it (i1876).
