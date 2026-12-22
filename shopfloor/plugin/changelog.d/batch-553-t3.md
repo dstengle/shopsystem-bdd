@@ -1,1 +1,0 @@
-- A message to build, in a conversation with the shop, opens no batch when LangGraph is missing, and is answered with the command that installs it; nor when none of the items it asks for is ready, and is answered with the status of each and a question. A "yes" to an offer to move on to, push through or carry out an item is no longer taken as a mere decision (i1888).

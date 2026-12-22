@@ -88,6 +88,8 @@ been renamed or retired since.
   gives: the thing returned whole, a part of it returned, and each thing or part that is not there refused by its name. They
   get no scenario, `shop spec annotate` lists them in the adapter contract, and a requirement that restates one fails
   `shop spec check` (`v_restates_derived`).
+- The page of an item is an app built with MUI, as the work page is: one header that opens to all its fields, the chain of what it came from, what it is connected to by kind, with its requirements, its Python files and what names it behind `More connections`, and its text, the notes and the requirements closed at first with their count. A connected thing opens in a panel beside the page, from the bottom on a narrow screen, with the same header and its own connections; the address keeps it, so the back button and a copied link work. The data of any artifact's page is at `/artifact.json?name=<artifact name>` (i1859).
+- A message to build, in a conversation with the shop, opens no batch when LangGraph is missing, and is answered with the command that installs it; nor when none of the items it asks for is ready, and is answered with the status of each and a question. A "yes" to an offer to move on to, push through or carry out an item is no longer taken as a mere decision (i1888).
 
 ## 0.88.0: a work page built with MUI, batches that open faster, and questions settled without stopping a batch
 
