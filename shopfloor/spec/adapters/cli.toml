@@ -34,7 +34,6 @@ VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
 SHOPSYSTEM_WORK_GH = "the issue host port: the gh program context requests and batches call"
 SHOPSYSTEM_PUSH_TIMEOUT = "the shared store port: how long a push may take"
 SHOPSYSTEM_TRANSACTION_POLL = "product.run: the seconds a slice's run waits between two reads of its transaction's state"
-SHOPSYSTEM_CONVERSATION_MESSAGE = "work converse, to the agents it runs: the conversation message their session replies to, which the SessionStart hook reads"
 
 [operations."language.parse"]
 command = "spec parse"
