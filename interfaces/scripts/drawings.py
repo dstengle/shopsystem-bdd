@@ -1,5 +1,6 @@
 """The port the channels service has a page drawn behind: `draw(address)` gives the drawing of the page served at the
-address, its accessibility tree as a Node, or raises NoBrowser or NotReachable. Its adapter is chromium_drawings.
+address, its accessibility tree as a Node, or raises NoBrowser, NotReachable or NotLoaded. Its adapter is
+chromium_drawings.
 
 A role is an ARIA role (`link`, `heading`, `main`), the whole page's is `document`, and a run of text is of the role
 `text`, its name the text."""
@@ -17,6 +18,10 @@ class NoBrowser(Exception):
 
 class NotReachable(Exception):
     """The address does not answer."""
+
+
+class NotLoaded(Exception):
+    """The address answers, and its page does not finish loading within the time given."""
 
 
 @dataclass(frozen=True)

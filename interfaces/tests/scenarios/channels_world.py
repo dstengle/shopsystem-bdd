@@ -6,7 +6,7 @@ import io
 from types import SimpleNamespace
 
 import channels
-from drawings import NoBrowser, Node, NotReachable
+from drawings import NoBrowser, Node, NotLoaded, NotReachable
 from surfaces_world import toml
 
 CHANNEL, PAGE, PLACE, SURFACE = "web", "notes", "list", "note-list"
@@ -21,10 +21,11 @@ DRAWN = {
 
 
 class FakeDrawings:
-    """The port: a browser that is there or not, and one page, served at an address that answers or not."""
+    """The port: a browser that is there or not, and one page, served at an address that answers or not, which finishes
+    loading or not."""
 
     def __init__(self):
-        self.browser = self.answers = True
+        self.browser = self.answers = self.loads = True
         self.page = None
         self.asked = []
 
@@ -34,6 +35,8 @@ class FakeDrawings:
             raise NoBrowser(BROWSER, PACKAGE, "not found")
         if not self.answers:
             raise NotReachable("connection refused")
+        if not self.loads:
+            raise NotLoaded("too slow")
         return self.page
 
 

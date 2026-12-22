@@ -52,6 +52,11 @@ def each_page_answers(world):
     assert world.drawings.answers
 
 
+@given(parsers.re(r"no page of the channel c\d+ has an address whose loading is `not loaded`"))
+def each_page_loads(world):
+    assert world.drawings.loads
+
+
 @given(parsers.re(r"the channel c\d+ has the registry r\d+"))
 def channel_has_registry(rules):
     assert rules.kept
