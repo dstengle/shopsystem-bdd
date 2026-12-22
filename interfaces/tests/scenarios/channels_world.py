@@ -47,6 +47,7 @@ class World:
         self.inside = {name: node for name, (_, node) in DRAWN.items()}     # what is drawn in the place
         self.outside = [Node("link", "Home")]                               # and beside it
         self.place_drawn = True
+        self.paged = True                                                   # does the channel have its page?
         self.channel = CHANNEL
         self.page = PAGE
         self.named = {}     # what a scenario's names (p1, e1, c1) stand for
@@ -65,7 +66,9 @@ class World:
         return "\n".join(out) + "\n"
 
     def channel_text(self):
-        out = ['purpose = "The notes, in a browser."', "[[pages]]", 'name = "%s"' % PAGE,
+        if not self.paged:
+            return 'purpose = "The notes, in a browser."\n'
+        out =['purpose = "The notes, in a browser."', "[[pages]]", 'name = "%s"' % PAGE,
                'address = "%s"' % ADDRESS, "[[pages.places]]",
                'name = "%s"' % PLACE, 'surface = "%s"' % SURFACE, 'role = "main"']
         for name, said in self.said.items():

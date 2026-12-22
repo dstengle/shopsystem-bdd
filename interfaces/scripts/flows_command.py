@@ -1,6 +1,6 @@
-"""`channels check flows`: the graph of the pages and steps of each flow of a channel searched from its entry page, with no
-browser. On stdout, the result and `- ` each fault. It gives the exit: 0 passed, 1 failed, 2 refused, with why on
-stderr."""
+"""`channels check flows`: the graph of the pages and steps of each flow of a channel searched from its entry page, and
+back from its done pages, with no browser. On stdout, the result and `- ` each fault. It gives the exit: 0 passed,
+1 failed, 2 refused, with why on stderr."""
 import sys
 
 import channel_file
@@ -43,18 +43,29 @@ def _of_step(step, flow, pages, offers):
 
 def reached(flow):
     """The pages got to from the entry page by the steps, the entry page among them, whatever the guard of a step."""
-    found, ahead = {flow.entry}, [flow.entry]
+    return _search([flow.entry], [(step.leaves, step.enters) for step in flow.steps])
+
+
+def finishing(flow):
+    """The pages a done page can be got to from by the steps, the done pages among them, whatever the guard of a step."""
+    return _search(flow.done, [(step.enters, step.leaves) for step in flow.steps])
+
+
+def _search(starts, ways):
+    """The pages got to from those of `starts`, these among them, by `ways`, each a page and the page after it."""
+    found, ahead = set(starts), list(starts)
     while ahead:
         page = ahead.pop()
-        after = {step.enters for step in flow.steps if step.leaves == page} - found
+        after = {to for at, to in ways if at == page} - found
         found |= after
         ahead += after
     return found
 
 
 def _of_pages(flow):
-    """Each page not reached, a done page among them with the task it leaves unfinished, and each dead end."""
-    out, got_to, left = [], reached(flow), {step.leaves for step in flow.steps}
+    """Each page not reached, a done page among them with the task it leaves unfinished, each dead end, and each other page
+    reached from which no done page can be."""
+    out, got_to, finish, left = [], reached(flow), finishing(flow), {step.leaves for step in flow.steps}
     for page in flow.pages():
         if page not in got_to:
             out.append("the page `%s` of the flow `%s` is not reached from its entry page `%s`%s" % (
@@ -62,6 +73,9 @@ def _of_pages(flow):
                 ": it is a done page, so the task `%s` cannot be finished there" % flow.task if page in flow.done else ""))
         if page not in flow.done and page not in left:
             out.append("the page `%s` of the flow `%s` is a dead end: no step leaves it, and it is no done page"
+                       % (page, flow.name))
+        if page in got_to and page in left and page not in finish:
+            out.append("the page `%s` of the flow `%s` cannot be finished from: no done page can be reached from it"
                        % (page, flow.name))
     return out
 

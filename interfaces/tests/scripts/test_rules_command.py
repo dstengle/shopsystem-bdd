@@ -2,7 +2,7 @@
 import channels
 import pytest
 from channels_world import ADDRESS, CHANNEL, World
-from rules_world import OTHER, Rules, run_rules
+from rules_world import FRAME, OTHER, Rules, run_rules
 
 
 @pytest.fixture
@@ -43,6 +43,29 @@ def test_an_uncertain_finding_is_given_beside_the_faults_and_when_waived(rules):
     assert rules.lines("unused: ") == []
 
 
+def test_a_rule_with_a_finding_is_not_said_to_hold_though_it_is_waived_or_uncertain(rules):
+    rules.find(True)
+    rules.waive(reason="The person said so.")
+    rules.find(False, OTHER)
+    assert rules.check().returncode == 0 and rules.lines("holds: ") == []
+
+
+def test_where_no_rule_is_run_none_is_said_to_hold(rules):
+    rules.world.write("channels", CHANNEL, rules.world.channel_text())
+    rules.world.write("rules", CHANNEL, '[[rules]]\nid = "one-way-back"\nholds = "One."\nquote = "quote-1"\n')
+    done = run_rules(rules.world.root, rules.checker)
+    assert done.returncode == 0 and "hold" not in done.stdout
+    assert done.stdout.startswith("no standing rule of the channel `web` was run\nnot run: ")
+
+
+def test_the_rules_are_not_said_to_hold_in_a_frame_they_were_not_run_in(rules):
+    rules.checker.closed.append(FRAME)
+    head, *_ = rules.check().stdout.splitlines()
+    assert head.endswith("hold on each of its pages, but for the frames they were not run in")
+    assert rules.lines("uncertain: ") == ["each standing rule in the frame `iframe.advert` of the page `notes`: the "
+                                          "accessibility checker cannot run in it"]
+
+
 def with_address(rules, line):
     rules.world.write("rules", CHANNEL, rules.text())
     rules.world.write("channels", CHANNEL, rules.world.channel_text().replace('address = "%s"' % ADDRESS, line))
@@ -64,6 +87,16 @@ def test_a_page_with_no_address_is_not_checked(rules, monkeypatch, line, why):
     done = with_address(rules, line)
     assert (done.returncode, done.stdout) == (2, "") and why in done.stderr
     assert rules.checker.asked == []
+
+
+@pytest.mark.parametrize("exists, why", [
+    (True, "the channel `web` has no page"),
+    (False, "there is no accessibility checker `auditor`"),
+])
+def test_a_channel_with_no_page_is_refused_and_for_no_checker_first(rules, exists, why):
+    rules.world.paged, rules.checker.exists = False, exists
+    done = rules.check()
+    assert (done.returncode, done.stdout) == (2, "") and why in done.stderr
 
 
 def test_the_check_of_one_page_still_needs_each_of_its_options(capsys):
