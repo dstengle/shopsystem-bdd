@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
-retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197, r57]
-unbuilt: []
+retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197, r57, r256, r257, r255]
+unbuilt: [r258, r259, r260]
 ---
 
 # Checking
@@ -691,14 +691,14 @@ While a catalogue entry mentions an item and the status of the item is not `deli
 ### [r254] A catalogue entry that names an item in a batch is not named by the check
 While a catalogue entry mentions an item whose status is `in-batch`, when the person validates this specification, the specification service shall not name the catalogue entry.
 
-### [r256] A requirement whose words name a part of an interface is a warning
-While the interface word list holds an interface word and a requirement of a capability uses the interface word and the capability does not specify the pages service, when the person validates this specification, the specification service shall name the requirement and the interface word and complete the request.
+### [r258] A requirement that uses an interface word the domain model does not declare is a warning
+While the interface word list holds an interface word and the interface word spells no element and a requirement of a capability uses the interface word and the capability does not specify the pages service, when the person validates this specification, the specification service shall name the requirement and the interface word, not name an interface word that spells an element and complete the request.
 
-### [r257] A check for an item names each requirement of the item whose words name a part of an interface
-While the interface word list holds an interface word and an item holds a requirement that uses the interface word and no capability that specifies the pages service has the requirement, when the person validates this specification with the item, the specification service shall name the requirement and the interface word and complete the request.
+### [r259] A check for an item names each requirement of the item that uses an interface word the domain model does not declare
+While the interface word list holds an interface word and the interface word spells no element and an item holds a requirement that uses the interface word and no capability that specifies the pages service has the requirement, when the person validates this specification with the item, the specification service shall name the requirement and the interface word, not name an interface word that spells an element and complete the request.
 
-### [r255] The requirements of the pages capability that name a part of an interface are given as one count
-While a capability specifies the pages service and the interface word list holds an interface word and a requirement of the capability uses the interface word, when the person validates this specification, the specification service shall return the number of requirements of the capability that use an interface word, not name the requirement and complete the request.
+### [r260] The requirements of the pages capability that use an interface word the domain model does not declare are given as one count
+While a capability specifies the pages service and the interface word list holds an interface word and a requirement of the capability borrows the interface word, when the person validates this specification, the specification service shall return the number of requirements of the capability that borrow an interface word, not name the requirement and complete the request.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

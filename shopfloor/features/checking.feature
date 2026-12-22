@@ -2243,52 +2243,62 @@ Feature: Checking
     When the person validates this specification
     Then the specification service does not name the catalogue entry c1
 
-  @r255
-  Scenario: The requirements of the pages capability that name a part of an interface are given as one count
+  @r258
+  Scenario: A requirement that uses an interface word the domain model does not declare is a warning
+    Given an interface word i1
+    And this interface word list holds the interface word i1
+    And the interface word i1 spells no element
+    And a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses the interface word i1
+    And the capability c1 does not specify the pages service
+    And an interface word i2
+    And an element e1
+    And the interface word i2 spells the element e1
+    When the person validates this specification
+    Then the specification service names the requirement r1
+    And the specification service names the interface word i1
+    And the specification service does not name the interface word i2
+    And the specification service completes this request
+
+  @r259
+  Scenario: A check for an item names each requirement of the item that uses an interface word the domain model does not declare
+    Given an interface word i1
+    And this interface word list holds the interface word i1
+    And the interface word i1 spells no element
+    And a requirement r1
+    And the requirement r1 uses the interface word i1
+    And an item i2
+    And the item i2 holds the requirement r1
+    And no capability specifies the pages service
+    And an interface word i3
+    And an element e1
+    And the interface word i3 spells the element e1
+    When the person validates this specification with the item i2
+    Then the specification service names the requirement r1
+    And the specification service names the interface word i1
+    And the specification service does not name the interface word i3
+    And the specification service completes this request
+
+  @r260
+  Scenario: The requirements of the pages capability that use an interface word the domain model does not declare are given as one count
     Given a capability c1
     And the capability c1 specifies the pages service
     And an interface word i1
     And this interface word list holds the interface word i1
     And a requirement r1
     And the capability c1 has the requirement r1
-    And the requirement r1 uses the interface word i1
+    And the requirement r1 borrows the interface word i1
     And a requirement r2
     And an interface word i2
     And the capability c1 has the requirement r2
-    And the requirement r2 uses the interface word i2
+    And the requirement r2 borrows the interface word i2
     And a requirement r3
     And an interface word i3
     And the capability c1 has the requirement r3
-    And the requirement r3 uses the interface word i3
+    And the requirement r3 borrows the interface word i3
     When the person validates this specification
-    Then the specification service returns the number of requirements of the capability c1 that use the interface word i4
+    Then the specification service returns the number of requirements of the capability c1 that borrow the interface word i4
     And the specification service does not name the requirement r1
-    And the specification service completes this request
-
-  @r256
-  Scenario: A requirement whose words name a part of an interface is a warning
-    Given an interface word i1
-    And this interface word list holds the interface word i1
-    And a requirement r1
-    And a capability c1
-    And the capability c1 has the requirement r1
-    And the requirement r1 uses the interface word i1
-    And the capability c1 does not specify the pages service
-    When the person validates this specification
-    Then the specification service names the requirement r1
-    And the specification service names the interface word i1
-    And the specification service completes this request
-
-  @r257
-  Scenario: A check for an item names each requirement of the item whose words name a part of an interface
-    Given an interface word i1
-    And this interface word list holds the interface word i1
-    And a requirement r1
-    And the requirement r1 uses the interface word i1
-    And an item i2
-    And the item i2 holds the requirement r1
-    And no capability specifies the pages service
-    When the person validates this specification with the item i2
-    Then the specification service names the requirement r1
-    And the specification service names the interface word i1
     And the specification service completes this request
