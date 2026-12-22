@@ -66,10 +66,11 @@ def as_dict(steps):
 
 
 def follow_up(root, title, source):
-    """(the follow-up written as an idea, the epic it joined or None): the item it follows up named in its note."""
+    """(the follow-up written as an idea, the epic it joined or None): the item it follows up is its origin (r47),
+    named in its note too."""
     backlog_items.find(root, source)        # refused when there is no such item
     holder = epic.holding(root, source)
-    item = backlog_moves.idea(root, title, note="A follow-up of %s." % source)
+    item = backlog_moves.idea(root, title, note="A follow-up of %s." % source, origin=source)
     if holder is None or holder.status == "closed":
         return item, None
     return item, epic.join(root, item.name, holder.name)

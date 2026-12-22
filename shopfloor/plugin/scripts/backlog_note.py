@@ -17,7 +17,8 @@ def with_note(item, note):
         item.sections = {"Notes": note, **item.sections}
 
 
-def _open(item, command):
+def refuse_closed(item, command):
+    """An item that is not open refused, naming it and the states `command` takes."""
     if item.status not in OPEN:
         raise Refused("%s: %s is %s; %s takes an item that is %s" % (command, label(item), item.status, command,
                                                                     ", ".join(OPEN[:-1]) + " or " + OPEN[-1]))
@@ -27,7 +28,7 @@ def note(root, name, text):
     """A line under ## Notes of an item that is open (items#r38); a closed one refused, naming it (items#r39)."""
     from backlog_moves import text_line
     item = find(root, name)
-    _open(item, "work annotate")
+    refuse_closed(item, "work annotate")
     with_note(item, text_line(text, "note"))
     commit(root, item, "work annotate: %s" % label(item))
     return item
@@ -38,7 +39,7 @@ def merge(root, name, into, reason):
     refused, naming it (items#r34), and a successor that is the item itself or closed refused, naming it."""
     from backlog_moves import text_line
     item = find(root, name)
-    _open(item, "work merge")
+    refuse_closed(item, "work merge")
     reason = text_line(reason, "reason")
     successor = find(root, into)
     if successor.name == item.name:

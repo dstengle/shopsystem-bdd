@@ -7,6 +7,10 @@ from plumbing.shop_files import Refused
 
 ITEM = r"[ib][1-9]\d*"     # an item's id: of the item id form, i<n>, or of the earlier one, b<n> (b1097)
 ISSUE = r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*"     # a report's issue (decision 0175)
+# the forms of an item's origin beside those two, the one thing it came from (backlog_origin, i1878)
+QUOTE, REQUEST, BATCH = r"quote-[1-9]\d*", r"q[1-9]\d*", r"batch-[1-9]\d*"
+FINDING, OBSERVATION, PRODUCT = BATCH + r"/f[1-9]\d*", r"observation/[\w./-]+", r"(?:job|slice)/[\w./-]+"
+ORIGIN = f"{QUOTE}|{REQUEST}|{BATCH}|{FINDING}|{OBSERVATION}|{PRODUCT}|{ITEM}|{ISSUE}"
 # {the item's field: (its key in the header, the form of an id, what a refusal says it is not)}
 LINKS = {"origins": ("derives_from", ITEM, "i<n> or b<n>"), "requests": ("request", r"q[1-9]\d*", "q<n>"),
          "quotes": ("quotes", r"quote-[1-9]\d*", "a list of quote-<n>"),
@@ -28,6 +32,14 @@ def links(data, rel):
             raise Refused("%s: %s %r is not %s" % (rel, key, value, said))
         out[name] = tuple(found)
     return out
+
+
+def origin(data, rel):
+    """The id under `origin:` in the header `data`, or None; a value of no origin's form refused."""
+    value = data.get("origin")
+    if value is not None and not (isinstance(value, str) and re.fullmatch(ORIGIN, value)):
+        raise Refused("%s: origin %r is not the id of what an item comes from" % (rel, value))
+    return value
 
 
 def line(item, name):

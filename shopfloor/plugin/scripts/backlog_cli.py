@@ -26,6 +26,8 @@ def add_parsers(sub):
     p.add_argument("title")
     p.add_argument("--provenance", default="own", choices=backlog_items.PROVENANCES)
     p.add_argument("--note", help="a line under the item's ## Notes")
+    p.add_argument("--origin", help="the one thing the item came from, by its id: a quote, a report, a review finding "
+                   "(batch-<n>/f<m>), a batch, an observation, a request, a job, a slice or another item")
     p = sub.add_parser("backlog", help="every item of the backlog, a table a state, in rank order, with what each waits on")
     p.add_argument("--json", action="store_true", help="print one JSON object instead of tables")
     p = sub.add_parser("shape", help="move an item that is idea to shaped")
@@ -90,8 +92,9 @@ def add_parsers(sub):
 
 def cmd_idea(args):
     import backlog_moves
-    item = backlog_moves.idea(args.root, args.title, args.provenance, args.note)
-    return moved(item)
+    import backlog_origin
+    origin = backlog_origin.reference(args.root, args.origin) if args.origin is not None else None
+    return moved(backlog_moves.idea(args.root, args.title, args.provenance, args.note, origin))
 
 
 def moved(item):

@@ -42,17 +42,36 @@ def said(name):
     return PARAMETERS[name[0]]
 
 
+def has_origin(step):
+    """`the origin o1 names the item i1`, then `the follow-up f1 has the origin o1` (r47): the follow-up's header, read
+    back, has under `origin:` the item it was noted from."""
+    assert E.outcome(step) == "done", (step.text, step.context["result"].stderr)
+    world = E.world(step)
+    if (step.subject or "").startswith("the origin "):
+        world["origin"] = step.names[-1]
+        follow = next(iter(world["follow_ups"]))
+    else:
+        follow = step.names[0]
+    found = E.backlog_items.find(step.repo, E.said_item(step, follow)).origin
+    assert found == E.item_name(world["origin"]), (step.text, found)
+
+
 @local("ThenDoes")
 def then_does(step):
     """refuses, names, keeps (write), sets the status of, has, holds, precedes."""
     if not E.mine(step):
         return False
+    if "the origin " in step.text:
+        return has_origin(step)
     if step.term == "refuse":
         refused(step)
     elif step.term == "name":
         name = step.names[0] if step.names else re.search(r"`--(\w+)`", step.nps[0]).group(1)[0] + "1"
         assert re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(said(name)), refused(step)), (step.text,
                                                                                           step.context["result"].stderr)
+    elif step.term == "write" and step.names[0].startswith("f"):     # a follow-up in no epic: its item's file (r47)
+        rel = E.backlog_items.rel_of(step.repo, E.said_item(step, step.names[0]))
+        assert rel in W.committed(step.repo), (step.text, W.committed(step.repo))
     elif step.term == "write":
         kept(step, step.names[0])
     elif step.term == "set":

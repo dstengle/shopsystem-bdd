@@ -4,12 +4,13 @@ exchange (request_gh, `$SHOPSYSTEM_WORK_GH`; decision 0175): the item names it b
 (backlog_items), and the report's record names the item by a comment on its issue whose mark says `linked` or
 `unlinked` and the item's id, the last such comment of the item saying which holds (`refers`). An item that does
 not exist is refused, naming it, before the issue is read (r85). A quote or a design-decision an item is linked to or
-unlinked from is backlog_links' own. `work link request` names the job-thread of a
+unlinked from is backlog_links' own, an item's origin backlog_origin's. `work link request` names the job-thread of a
 request kept with none (request_moves.link_thread, context-requests r63)."""
 import json
 import re
 
 import backlog_links
+import backlog_origin
 import request_gh
 from backlog_header import ISSUE
 from backlog_items import Refused, commit, find, label
@@ -55,7 +56,7 @@ def _post(root, item, url, step, command):
     request_gh.comment(root, url, body, command)
 
 
-def _comments(root, url, command):
+def comments(root, url, command):
     """The comments of the report's issue; a report the issue host has no issue of refused, naming it (r199). Any other
     failure of the host is its own refusal."""
     try:
@@ -73,7 +74,7 @@ def link(root, name, report):
     item = find(root, name)
     url = reference(report, command)
     shop_files.refuse_task_branch(root)
-    if not refers(_comments(root, url, command), item.ident):
+    if not refers(comments(root, url, command), item.ident):
         _post(root, item, url, "linked", command)
     if url not in item.reports:
         item.reports = item.reports + (url,)
@@ -108,6 +109,7 @@ def add_parsers(sub):
     q.add_argument("request", help="the request, q<n>")
     q.add_argument("--thread", required=True, help="the job-thread, job-thread/<name>")
     backlog_links.add_parsers(what)
+    backlog_origin.add_parser(what)
     p = sub.add_parser("unlink", help="take the link between an item and a report out of both, or the item's link to a "
                        "quote or a design-decision out of the item")
     p.add_argument("--item", required=True, help="the item, b<n>")
@@ -120,6 +122,8 @@ def add_parsers(sub):
 def cmd_link(args):
     if args.link in backlog_links.FIELDS:
         return backlog_links.cmd_link(args)
+    if args.link == "origin":
+        return backlog_origin.cmd_link(args)
     if args.link == "request":      # `work link request` (context-requests r63, i1662)
         import request_moves
         request_moves.link_thread(args.root, args.request, args.thread)
