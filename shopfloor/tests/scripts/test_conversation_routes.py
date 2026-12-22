@@ -43,6 +43,16 @@ def test_a_go_ahead_takes_the_route_of_the_proposal_it_answers():
     ("Shall I build i7?", "build"),
     ("I propose to start i7 and i8. Is that right?", "build"),
     ("Do you want me to start the next batch now?", "build"),
+    ("i7 and i8 are ready. Shall I start them?", "build"),
+    ("Shall I batch i7 and i8?", "build"),
+    ("I propose batching them. Is that right?", "build"),
+    ("i7 is ready. Shall I start it?", None),               # started or batched, but the rules cannot tell what
+    ("Shall I start on i7?", None),
+    ("Shall I batch it?", None),
+    ("Shall I merge batch-547 and start it?", None),
+    ("Shall I shape i7 and batch it?", None),
+    ("Shall I merge batch-546 and batch-547?", "decide"),
+    ("The runner failed to start. Shall I drop directive-3?", "decide"),
 ])
 def test_a_go_ahead_builds_only_where_building_is_what_is_offered(message, handoff, destination):
     assert route(message, handoff) == destination

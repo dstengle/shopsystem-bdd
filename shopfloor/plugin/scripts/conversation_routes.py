@@ -68,14 +68,18 @@ DIRECTION = words(LEAD + r"(?:from now on\b|you have my permission to\b)")      
 ASSENT = words(r"(?:(?:yes|okay|ok|sure),? *)?(?:please )?(?:yes|okay|ok|sure|go ahead|proceed|do it|i approve|approved"
                r"|go with (?:the |your )?recommendations?)?(?: as (?:you )?proposed| with (?:it|that))?")
 OFFER = r"\b(?:(?:shall|should|may|can) (?:i|we)|want me to|i propose(?: to| that we| we)?)\b"
-BUILT = r"(?:(?:a|the|another)(?: new| next)? batch|(?:epic|slice|batch)[- ]?\d+|[ib]\d+|the [\w-]+ (?:slice|epic))"
-BUILDING = (r"(?:build(?:ing)?\b|(?:re)?start(?:ing)? " + BUILT      # the verb of an offer to build, and what it starts
-            + r"(?= (?:on|of|for|with|now|next|and)\b| *[?.,;:]| *$))")
+BUILT = (r"(?:(?:a|the|another)(?: new| next)? batch|(?:epic|slice|batch)[- ]?\d+|[ib]\d+|them"
+         r"|the [\w-]+ (?:slice|epic))")
+BUILDING = (r"(?:build(?:ing)?\b|(?:(?:re)?start|batch)(?:ing)? " + BUILT      # the verb of an offer to build, and what
+            + r"(?= (?:on|of|for|with|now|next|and)\b| *[?.,;:]| *$))")        # it starts or batches
+OTHER = r"(?:(?!building\b|batching\b|\w*thing\b)\w+ing\b|(?:the|an?) (?:analysis|research|review|release)\b)"
+UNTOLD = (OFFER + r"(?:.*\b(?:re)?start(?:ing)?\b(?! " + OTHER + ")"        # an offer to start what is not clearly
+          + r"|(?:.*\b(?:and|then))?(?: (?:now|also|then))? batch(?:ing)?\b(?!-?\d))")     # OTHER work, or to batch
 NAMED = r"\b(?:build|building|batch|start)\b"       # words that may name building, where nothing is clearly offered
 ONE = r"(?!.*\bor\b)"           # a question of two choices: an assent alone does not say which
 ANSWERS = [
     Rule("build", ASSENT, words(ONE + ".*" + OFFER + " " + BUILDING)),
-    Rule("decide", ASSENT, words(ONE + r"(?!.*\b(?:" + BUILDING + r"|a (?:new )?batch\b))"
+    Rule("decide", ASSENT, words(ONE + r"(?!.*\b(?:" + BUILDING + r"|a (?:new )?batch\b)|.*" + UNTOLD + ")"
                                  + "(?:.*" + OFFER + "|(?!.*" + NAMED + "))")),
     Rule("decide", words(r"no|no,? (?:thanks|leave it|not now)"), words("")),
     Rule("decide", words(r"(?:let'?s go with|go with) [\w' -]+|i think [\w' -]+ is the way to go"), words("")),
