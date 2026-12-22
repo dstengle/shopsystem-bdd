@@ -12,7 +12,6 @@ from channels_world import run
 from chromium_drawings import ChromiumDrawings
 from flow_file import Step
 from flows_world import run_flows
-from shop_models import ShopModels
 from test_web_channel import FILLED, ROOT, opened, written
 
 OPEN = "pages.open"
@@ -50,9 +49,9 @@ def test_a_planted_fault_is_found(channel, step, more, done, found):
     assert flows_command.faults(planted, channel.pages, {"work": {OPEN}}) == found
 
 
-def test_the_surface_of_the_item_page_passes():
+def test_the_surface_of_the_item_page_passes(real_model):
     surface = surface_file.read(ROOT, "item-page")
-    assert surface_check.faults(surface, ShopModels(ROOT).read(surface.context)) == []
+    assert surface_check.faults(surface, real_model(surface.context)) == []
 
 
 @pytest.mark.parametrize("item", ["i1", "i2", "i3"])
