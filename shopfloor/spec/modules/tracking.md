@@ -82,6 +82,7 @@ object message
   relations: mentions → requirement (many)
   relations: holds → code span (many)
   relations: holds → code block (many)
+  relations: holds → batch mention (many)
 
 object dependency kind of text
   relations: on → item (many)
@@ -428,4 +429,8 @@ object opening note kind of shaping note
 object scratch copy kind of workspace
 
 object concurrent change kind of kept change
+
+object batch mention
+  relations: mentions → batch (many)
+  relations: has → context name (one, optional)
 ```

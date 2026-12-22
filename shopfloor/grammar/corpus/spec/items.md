@@ -1504,29 +1504,6 @@ shall [x5: service the backlog service (constant)]
         return(e3, subject: x5, object: x6)
 ```
 
-## r107
-Retires: r104. From: b1169 r107.
-
-```reading
-While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
-shall [x5: service the backlog service (constant)]
-  while [x1: batch, x2: item]
-    in(x2, x1)
-  when [x3: session, x4: message]
-    mention#3(subject: x4, object: x1)
-    request(e1, backlog.display, subject: x3, object: x4)
-  response [x6: item id, x8: number]
-    return(e2, subject: x5, object: x4)
-    of(x6, x2)
-    return(e3, subject: x5, object: x6)
-    not [x7: title]
-      of(x7, x2)
-      return(e4, subject: x5, object: x7)
-    number x8 of [x9: item]
-      in(x9, x1)
-    return(e5, subject: x5, object: x8)
-```
-
 ## r108
 From: b168 r108.
 
@@ -3901,4 +3878,109 @@ shall [x4: agent the person (constant), x6: service the backlog service (constan
     distinct(x8, x3)
     of(x8, x7)
     keep(e3, subject: x6, object: x7)
+```
+
+## r248
+From: i1895 r248.
+
+```reading
+While a context folder has a context name and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and the batch mention has the context name, when a session displays a message that holds the batch mention, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
+shall [x8: service the backlog service (constant)]
+  while [x1: context folder, x2: context name, x3: batch, x4: item, x5: batch mention]
+    of(x2, x1)
+    in(x3, x1)
+    in(x4, x3)
+    mention#6(subject: x5, object: x3)
+    of(x2, x5)
+  when [x6: session, x7: message]
+    in(x5, x7)
+    request(e1, backlog.display, subject: x6, object: x7)
+  response [x9: item id, x11: number]
+    return(e2, subject: x8, object: x7)
+    of(x9, x4)
+    return(e3, subject: x8, object: x9)
+    not [x10: title]
+      of(x10, x4)
+      return(e4, subject: x8, object: x10)
+    number x11 of [x12: item]
+      in(x12, x3)
+    return(e5, subject: x8, object: x11)
+```
+
+## r249
+Retires: r107. From: i1895 r249.
+
+```reading
+While a session works in a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and the batch mention has no context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
+shall [x8: service the backlog service (constant)]
+  while [x1: session, x2: context folder, x3: batch, x4: item, x5: batch mention]
+    work(subject: x1, in: x2)
+    in(x3, x2)
+    in(x4, x3)
+    mention#6(subject: x5, object: x3)
+    not [x6: context name]
+      of(x6, x5)
+  when [x7: message]
+    in(x5, x7)
+    request(e1, backlog.display, subject: x1, object: x7)
+  response [x9: item id, x11: number]
+    return(e2, subject: x8, object: x7)
+    of(x9, x4)
+    return(e3, subject: x8, object: x9)
+    not [x10: title]
+      of(x10, x4)
+      return(e4, subject: x8, object: x10)
+    number x11 of [x12: item]
+      in(x12, x3)
+    return(e5, subject: x8, object: x11)
+```
+
+## r251
+From: i1895 r251.
+
+```reading
+While a session works in a shop folder and a record context records the shop folder and the shop folder holds a shop file that holds a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and the batch mention has no context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and not change the message.
+shall [x11: service the backlog service (constant)]
+  while [x1: session, x2: shop folder, x3: record context, x4: shop file, x5: context folder, x6: batch, x7: item, x8: batch mention]
+    work(subject: x1, in: x2)
+    record(subject: x3, object: x2)
+    in(x5, x4)
+    in(x4, x2)
+    in(x6, x5)
+    in(x7, x6)
+    mention#6(subject: x8, object: x6)
+    not [x9: context name]
+      of(x9, x8)
+  when [x10: message]
+    in(x8, x10)
+    request(e1, backlog.display, subject: x1, object: x10)
+  response
+    return(e2, subject: x11, object: x10)
+    not
+      change(e3, subject: x11, object: x10)
+```
+
+## r252
+From: i1895 r252.
+
+```reading
+While a session works in a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and another context folder that holds no batch has a context name and the batch mention has the context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and not change the message.
+shall [x10: service the backlog service (constant)]
+  while [x1: session, x2: context folder, x3: batch, x4: item, x5: batch mention, x6: context folder, x8: context name]
+    work(subject: x1, in: x2)
+    in(x3, x2)
+    in(x4, x3)
+    mention#6(subject: x5, object: x3)
+    distinct(x6, x2)
+    not [x7: batch]
+      in(x7, x6)
+    of(x8, x6)
+    of(x8, x5)
+  when [x9: message]
+    in(x5, x9)
+    request(e1, backlog.display, subject: x1, object: x9)
+  response
+    return(e2, subject: x10, object: x9)
+    not
+      change(e3, subject: x10, object: x9)
 ```

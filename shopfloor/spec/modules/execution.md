@@ -213,6 +213,7 @@ object context folder kind of file
   relations: holds → repository (many)
   relations: has → context name (one, optional)
   relations: holds → settings file (one, optional)
+  relations: holds → batch (many)
 
 object layout file kind of file
   relations: has → spec folder (one)

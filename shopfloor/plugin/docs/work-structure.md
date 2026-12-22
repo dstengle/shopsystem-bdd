@@ -239,6 +239,7 @@ stateDiagram-v2
 | batch | Ready items built together on one branch and closed by its pull request, named `batch-<n>`, kept as the directory `.shop/batches/<n>/`. |
 | batch brief | The brief `work batch start` writes for the one fresh agent that runs the batch: the batch, its tasks and worktrees, the skill it follows, the rules and the lessons, and where it stops. |
 | batch item |  |
+| batch mention | A place in a message where the id of a batch stands, alone or with the context name of a bounded context, as in `batch-24`, `messaging/batch-24` and `messaging's batch-24`. |
 | batch plan | The file `.shop/batches/<n>/plan.md`, with a batch's tasks and their statuses. |
 | batch rule | A rule of a bounded context's own setup that every agent running a batch follows, kept as one entry of the setting `[batch] rules` of `.shop/delivery.toml` and never in the plugin's code. |
 | batch step | What a batch needs done next, as the batches service says it to the driver: its instruction and the task, brief, review folder, findings file or finding it is about. |

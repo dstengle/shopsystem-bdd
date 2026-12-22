@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86, r111, r110, r205]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86, r111, r110, r205, r107]
+unbuilt: [r248, r249, r251, r252]
 ---
 
 # Items
@@ -261,9 +261,6 @@ While an item does not exist, when a session displays a message that mentions th
 
 ### [r106] A message a session displays gives the short title of each item it mentions after its first mention only
 While an item exists and a message holds a first mention of the item, when a session displays the message, the backlog service shall return the message and one short title of the item that follows the first mention.
-
-### [r107] A message a session displays gives the number of items and the item id of each item of a batch it mentions, not their titles
-While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
 
 ### [r108] An item's term that violates a rule is named though a term already in the specification violates the rule alike
 While an item is `shaped` and a term in the item violates a rule and a module holds a different term that violates the rule, if the person readies the item, then the backlog service shall refuse the request and name the term and the rule.
@@ -624,4 +621,16 @@ While the status of an item is one of `shaped` or `ready` and the item meets the
 
 ### [r247] Two ideas noted at once are both kept, each under an item id of its own
 While a concurrent change touches an item and the item has an item id, when the person notes an idea, the backlog service shall keep the concurrent change and keep another item that has a different item id.
+
+### [r248] A message a session displays gives a batch it mentions with a context name the items of that bounded context's batch
+While a context folder has a context name and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and the batch mention has the context name, when a session displays a message that holds the batch mention, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
+
+### [r249] A message a session displays gives a batch it mentions with no context name the items of the batch of the context the session works in
+While a session works in a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and the batch mention has no context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
+
+### [r251] A message a session displays in a shop folder is unchanged for a batch it mentions with no context name
+While a session works in a shop folder and a record context records the shop folder and the shop folder holds a shop file that holds a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and the batch mention has no context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and not change the message.
+
+### [r252] A message a session displays is unchanged for a batch it mentions with the context name of a bounded context that holds no such batch
+While a session works in a context folder and the context folder holds a batch and the batch holds an item and a batch mention mentions the batch and another context folder that holds no batch has a context name and the batch mention has the context name, when the session displays a message that holds the batch mention, the backlog service shall return the message and not change the message.
 
