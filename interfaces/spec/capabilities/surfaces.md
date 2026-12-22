@@ -8,7 +8,7 @@ module: surfaces
 specifies: service surfaces
 language: codified-2
 retired: [r7]
-unbuilt: [r13, r14]
+unbuilt: [r14]
 ---
 
 # Surfaces
