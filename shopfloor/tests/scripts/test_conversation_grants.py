@@ -67,6 +67,8 @@ def test_investigate_writes_in_the_scratch_folder_alone_and_decide_gives_no_go_a
     assert [tool for tool in grants["allowed_tools"] if tool.split("(")[0] in EDITS] == ["Edit(%s/**)" % scratch]
     assert "Write" in declared(grants["agent"])
     assert scratch in told and "work record" in told
+    # A trial filed six ideas: at most three, the most worth doing, are filed; the rest are named in the record
+    assert "at most three ideas" in told and "name the rest in the record" in told
     go_ahead = conversation_grants.shop("work go-ahead")[0]
     assert go_ahead not in conversation_grants.ROUTES["decide"][0]["allowed_tools"]
 

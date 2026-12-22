@@ -59,8 +59,8 @@ ROUTES = {      # {destination: (its grants, its instructions)}
               "Pick the items the message asks to be built."),
     "investigate": (reads("Edit(%s/**)" % SCRATCH, *shop("work record", "work idea"), agent="shop-agent"),
                     ("Investigate as asked. Write the body of your record in %s, the only place you may write, and "
-                     "keep it with work record --body <that file>; keep each intention it leads to as an idea; answer "
-                     "with what you found and the ideas." % SCRATCH)),
+                     "keep it with work record --body <that file>. File at most three ideas, the most worth doing, "
+                     "and name the rest in the record; answer with what you found and the ideas." % SCRATCH)),
     "reports": (FREE, "Take in or answer the open reports of the product's users, as the message asks."),
     "session": (reads(*shop("work directive")), ("Tell what is in flight and what waits on the person; where they "
                                                  "stop or hold the work, keep that as a directive.")),
