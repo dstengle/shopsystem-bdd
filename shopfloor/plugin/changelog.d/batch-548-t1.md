@@ -1,0 +1,1 @@
+- The design-decisions an item is linked to (`shop work link decision`) are given whole in the batch brief and the review brief, in place of the list of every judgement decision; `shop work decision --audience "any code"`, with `--amend` too, marks a decision that bears on whatever code is written, whose summary every review brief gives.

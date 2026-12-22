@@ -515,8 +515,8 @@ b250 "work show prints the status of an item" refers to the quote quote-20
 #### `shop work link decision`
 
 Links an item to a design-decision, given by its short name, its number or its id: the item's header names it under
-`decisions:`, by its short name, in one commit of the item. An item or a design-decision that does not exist is refused,
-named.\
+`decisions:`, by its short name, in one commit of the item. The batch brief and the review brief of the item's batch
+hold the whole text of each decision it names. An item or a design-decision that does not exist is refused, named.\
 Synopsis: `shop work link decision --item ITEM --decision DECISION`
 
 ```console
@@ -976,8 +976,9 @@ https://github.com/ex/ctx/pull/1
 #### `shop work batch brief`
 
 Writes the brief of the next review of a batch's pull request, for the `pr-reviewer` agent: the range, the items'
-lines, the judgement decisions, the rules and the `[review] checks` runs (with none given, the default checks, `shop tools size` only with the code
-rule `size`), each with its outcome beside the one at the batch's
+lines, the whole text of each design-decision an item refers to (`shop work link decision`), the summary of each accepted
+`judgement` decision for any code (`shop work decision --audience`), the rules and the `[review] checks` runs (with
+none given, the default checks, `shop tools size` only with the code rule `size`), each with its outcome beside the one at the batch's
 base (`Outcome: failed (base: passed)`), or its exit code when it says no outcome. A `shop tools check` among the checks is
 left out: `shop work batch done` ran it already. Nothing is committed.\
 Synopsis: `shop work batch brief batch`

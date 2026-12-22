@@ -1,6 +1,6 @@
 """`shop spec list decisions` and `shop spec read decision <short name>...` (decisions r34, r37, r38, r42-r45, i1782,
 i1860), both writing nothing: the operation decisions.list judgement decisions, the design-decisions in force held by
-judgement (`judgement`, which `work batch brief` gives its reviewer too), each its short name and its summary, in the
+judgement (`judgement`, of which a review brief gives those for any code), each its short name and its summary, in the
 order of their numbers, so that an agent is shown the whole list; and the operations decisions.read and decisions.read
 short name, the whole text of each design-decision asked for, by its short name, its id, its path or its number,
 refused naming each that does not exist, none of them printed."""
@@ -19,6 +19,7 @@ class Judgement(NamedTuple):
     rel: str
     ident: str
     summary: str
+    audience: str = ""      # whom it says it is for (r46), which batch_decisions reads
 
     @property
     def short_name(self):
@@ -39,7 +40,7 @@ def judgement(root):
         data, _ = shop_files.frontmatter(shop_files.read(path, root))
         if data.get("tier") == "judgement" and data.get("status") == "accepted":
             out.append(Judgement(path.relative_to(root).as_posix(), str(data.get("id")),
-                                 str(data.get("summary") or "").strip()))
+                                 str(data.get("summary") or "").strip(), str(data.get("audience") or "").strip()))
     return out
 
 

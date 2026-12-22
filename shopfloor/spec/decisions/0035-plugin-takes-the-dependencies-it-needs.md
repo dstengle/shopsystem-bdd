@@ -5,6 +5,7 @@ summary: "The plugin and its scripts take the dependencies they need (clingo, py
 date: 2026-10-19
 status: accepted
 tier: judgement
+audience: any code
 supersedes: design-decision/scripts-stdlib-only
 by: "the person, 2026-10-19"
 ---

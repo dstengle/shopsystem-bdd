@@ -386,8 +386,8 @@ $ shop work batch brief batch-34
 
 `shop work batch review` merged each task's branch into `batch-34`, ran the tests, pushed, and opened a draft pull
 request. (The URL is the stand-in gh's; on GitHub it's your repository's.) `shop work batch brief` wrote what the
-reviewer reads: the batch's own commits and diff, each item's lines, the `tier: judgement` design-decisions, and
-the runs of the repository's checks.
+reviewer reads: the batch's own commits and diff, each item's lines, the design-decisions the items refer
+to, the `tier: judgement` ones for any code, and the runs of the repository's checks.
 
 A fresh [`pr-reviewer`](../agents/pr-reviewer.md) agent reads the brief and replies with a findings file. Every
 finding gets a grade (Critical, Important, Minor) and a triage (fix now, observation, drop). Here is the one this

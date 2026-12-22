@@ -19,7 +19,8 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"r512", "r284", "r285", "r326"}
+DECIDED = ("r575", "r576", "r577")     # the brief's design-decisions, read by batches_handlers_decisions (i1861)
+GROUPS = {"r512", "r284", "r285", "r326", *DECIDED}
 
 
 def mine(step, *groups):
@@ -118,7 +119,7 @@ def _submitted(step):
 def briefs(step):
     """`the driver briefs the batch b1`: `work batch brief <batch> --json` on the batch in review, its content the
     path of the review brief it wrote."""
-    if not mine(step, "r512"):
+    if not mine(step, "r512", *DECIDED):
         return False
     n = _submitted(step)
     said = json.loads(_run(step, "brief", n, "--json").stdout)
