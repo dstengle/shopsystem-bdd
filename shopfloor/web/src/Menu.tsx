@@ -19,10 +19,9 @@ const ENTRIES = [
   { shown: 'Goals', to: '/#started-epics', Icon: FlagOutlined },
   { shown: 'Decisions', to: '/?search=decision', Icon: AccountTreeOutlined },
 ]
-const HERE = '/?work'
 
-/** The menu every page of the shop has: the shop's name, a link for the front page, over the entries. */
-export function Menu({ shop }: { shop: string }) {
+/** The menu every page has: the shop's name, a link for the front page, over the entries, the one at `here` marked. */
+export function Menu({ shop, here }: { shop: string; here?: string }) {
   return (
     <Box component="nav" aria-label="Shop" sx={{ px: 1, py: 3 }}>
       <Link href="/" variant="h3" color="textPrimary" underline="hover" sx={{ display: 'block', px: 2, pb: 1 }}>
@@ -34,8 +33,8 @@ export function Menu({ shop }: { shop: string }) {
             <ListItemButton
               component="a"
               href={to}
-              selected={to === HERE}
-              aria-current={to === HERE ? 'page' : undefined}
+              selected={to === here}
+              aria-current={to === here ? 'page' : undefined}
               sx={{ borderRadius: 1 }}
             >
               <ListItemIcon sx={{ minWidth: 36 }}>

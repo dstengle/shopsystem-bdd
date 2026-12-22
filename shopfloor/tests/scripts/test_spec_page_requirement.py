@@ -6,6 +6,7 @@ page is the capability's and still says what is in its place; and which test mod
 import re
 import subprocess
 
+import pages_artifact_testing as A
 import pages_testing as P
 import pytest
 import spec_page_html
@@ -144,7 +145,9 @@ def test_the_page_of_an_item_links_its_requirement_in_no_group(shop):
     ungrouped(shop)
     page = opened(shop, "i1")
     assert {"kitchen#r2", "kitchen#r5"} <= set(opens(page))
-    assert '<h4>[<a href="/kitchen%23r2">r2</a>] A drawer opened gives its spoon</h4>' in page.html
+    data = A.read(shop, "i1")[1]
+    said = [(data["text"][m["start"] - 1:m["end"] + 1], m["opens"]) for m in data["mentions"]]
+    assert ("[r2]", "kitchen#r2") in said and ("[r5]", "kitchen#r5") in said
 
 
 def test_the_words_of_a_requirement_in_no_group_are_those_the_file_last_held(shop):

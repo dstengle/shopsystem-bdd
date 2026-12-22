@@ -1,7 +1,8 @@
 """The notes of an item's page (i1731, pages r90): each line under the item's `## Notes` an entry of its own, in the
 order it is written, never one paragraph of every note run together; a list, a table, a fence or a quoted passage
-there an entry as a whole. `blocks(writer, body, holds)` gives the HTML of an item's body so, and notes each entry's
-text in the page's `notes`, for `--json`; of any other artifact, the body as spec_page_html writes it."""
+there an entry as a whole. `read(writer, body, holds)` reads an item's body so, its links noted by the writer and each
+entry's text in the page's `notes`, for `--json`; the front end draws them (i1859). Of any other artifact it gives the HTML of
+the body as spec_page_html writes it."""
 import spec_page_html as H
 
 NOTES = "## Notes"
@@ -39,18 +40,18 @@ def entries(lines):
     return out
 
 
-def blocks(writer, body, holds):
-    """The HTML of the body of the page's artifact, an item's notes each an entry of its own."""
+def read(writer, body, holds):
+    """The body of the page's artifact read by `writer`, which notes its links, an item's notes each an entry of its own;
+    the HTML of it, None of an item with notes."""
     found = section(body) if writer.page.artifact.kind == "item" else None
     if found is None:
         return writer.blocks(body, holds)
     start, end = found
     notes = entries(body[start + 1:end])
     writer.page.told["notes"] = [{"text": "\n".join(lines)} for lines in notes]
-    shown = [writer.blocks(body[:start + 1], {k: v for k, v in holds.items() if k < start})]
+    writer.blocks(body[:start + 1], {k: v for k, v in holds.items() if k < start})
     for n, lines in enumerate(notes):
         writer.later = "\n".join(line for note in notes[n + 1:] for line in note)     # what makes a number of it old
-        shown.append('<p class="note">%s</p>' % writer.inline(lines[0]) if H.starts(lines, 0) is None else
-                     '<div class="note">\n%s\n</div>' % writer.blocks(lines))
-    shown.append(writer.blocks(body[end:], {k - end: v for k, v in holds.items() if k >= end}))
-    return "\n".join(part for part in shown if part)
+        writer.blocks(lines)
+    writer.blocks(body[end:], {k - end: v for k, v in holds.items() if k >= end})
+    return None

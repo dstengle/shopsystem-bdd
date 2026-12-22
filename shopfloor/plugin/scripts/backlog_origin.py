@@ -108,11 +108,11 @@ def link(root, name, text):
     return item
 
 
-def _before(root, ident, by_name):
+def _before(root, ident, origin_of):
     """What the origin `ident` leads back to next: an item's own origin, the item a review finding cites, or None. One
     that is gone or does not read ends the chain, so that the item is still shown."""
     if re.fullmatch(ITEM, ident):
-        return by_name[ident].origin if ident in by_name else None
+        return origin_of(ident)
     if re.fullmatch(FINDING, ident):
         try:
             return getattr(_review_finding(root, ident), "item", None)
@@ -122,14 +122,19 @@ def _before(root, ident, by_name):
 
 
 def chain(root, item, every):
-    """The item's origin, then each thing it leads back to, in order, `every` the items of the backlog (r229-r231);
-    a chain that comes round to what it holds, or to the item, ends there, an origin that is the item itself
-    still shown."""
-    by_name = {i.name: i for i in every}
-    out, at = [], item.origin
-    while at and at not in out and (not out or at != item.name):
+    """The item's origin, then each thing it leads back to, in order, `every` the items of the backlog (r229-r231)."""
+    kept = {i.name: i.origin for i in every} | {item.name: item.origin}
+    return led_back(root, item.name, kept.get)
+
+
+def led_back(root, name, origin_of):
+    """The origin of the item `name`, then each thing it leads back to, in order, `origin_of(name)` the origin an item
+    has or None; a chain that comes round to what it holds, or to the item, ends there, an origin that is the item
+    itself still shown."""
+    out, at = [], origin_of(name)
+    while at and at not in out and (not out or at != name):
         out.append(at)
-        at = _before(root, at, by_name)
+        at = _before(root, at, origin_of)
     return out
 
 

@@ -4,9 +4,11 @@ word of an artifact's text is on its page, and a file's own HTML is shown and no
 this machine and nothing else, gives a file as it stands when it is asked for, and changes nothing. The links back
 (i1539) lead from a requirement to the item that brought it and the person's words, are of the files as they stand, and
 read again only what changed. Beside them, the mentions of a text: the longest name, an id of another context, a
-capability's bare name; and the lines an item holds."""
+capability's bare name; and the lines an item holds. The page of an item is the front end's (i1859): what it links is
+read off its data, and what it shows off the built app run."""
 import html
 import http.client
+import json
 import re
 import shutil
 import signal
@@ -14,6 +16,8 @@ import subprocess
 import threading
 from http.server import ThreadingHTTPServer
 
+import front_end_testing
+import pages_artifact_testing as A
 import pages_testing as P
 import pytest
 import shop_run
@@ -41,6 +45,7 @@ def served(shop):
 
         def read(path, method="GET", host=None):
             return asked(serving.server_port, path, method, host)
+        read.address = "http://127.0.0.1:%d" % serving.server_port
         yield read
         serving.shutdown()
 
@@ -54,6 +59,30 @@ def asked(port, path, method="GET", host=None):
 
 def links(page):
     return {html.unescape(said): to for to, said in re.findall(r'<a href="([^"]*)">([^<]*)</a>', page)}
+
+
+def item(read, name):
+    """The data of the item `name`, which `read(path)` answers for its page."""
+    status, given = read(A.address(name))
+    assert status == 200 and 'id="root"' in read("/" + name)[1], name
+    return json.loads(given)
+
+
+def item_links(data):
+    """{what a link of an item's page reads: its address}, of its connections and of what its text names."""
+    linked = [(each["name"], each["opens"]) for each in data["connections"]]
+    linked += [(each["shown"], each["opens"]) for each in data["mentions"]]
+    return {said: spec_page_html.address(opens) for said, opens in linked if opens}
+
+
+def item_back(data):
+    """{a kind as a page says it: the names of the item's connections of it}, of an item that names nothing itself."""
+    out = {}
+    for each in data["connections"]:
+        if each["kind"] == "Python file":      # what its own commits changed
+            continue
+        out.setdefault(spec_page_names.plural(each["kind"]), []).append(each["name"])
+    return out
 
 
 def words(text):
@@ -72,7 +101,8 @@ def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
         port, path = re.fullmatch(r"http://127\.0\.0\.1:(\d+)(/.*)", address).groups()
         seen = [asked(port, path)[1]]
         for name in ("batch-4", "i1", "quote-5"):
-            status, page = asked(port, links(seen[-1])[name])
+            linked = links(seen[-1]) if name != "quote-5" else item_links(item(lambda at: asked(port, at), "i1"))
+            status, page = asked(port, linked[name])
             assert status == 200, name
             seen.append(page)
     finally:
@@ -83,6 +113,8 @@ def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
 
 @pytest.mark.parametrize("held", P.HELD, ids=lambda h: h.name)
 def test_a_page_shows_every_word_of_its_artifact(held, shop, served):
+    if held.kind == "item":
+        return shows_every_word(held, served)
     status, page = served(spec_page_html.address(held.name))
     assert status == 200 and "%s</strong>" % held.name in page
     text = spec_pages.Shop(shop).find(held.name).text.replace("```text", "```")     # a fence's language is markup
@@ -92,10 +124,19 @@ def test_a_page_shows_every_word_of_its_artifact(held, shop, served):
     assert not set(words("%s %s %s" % (held.kind, held.title, held.status or ""))) - set(shown(page))
 
 
+def shows_every_word(held, served):
+    """The same of an item's page: its text and title drawn, its fields in the data its header opens to."""
+    data, drawn = item(served, held.name), front_end_testing.drawn(served.address + "/" + held.name)
+    fields = [said for field in data["fields"] for said in [field["name"], *(v["said"] for v in field["values"])]]
+    seen = set(words(" ".join([*drawn["pieces"], *fields])))
+    assert not set(words(data["text"])) - seen - {"kind", "status"}
+    assert not set(words("%s %s %s %s" % (held.name, held.kind, held.title, held.status))) - seen
+
+
 def test_the_html_of_a_file_is_shown_and_not_run(served):
     page = served("/quote-5")[1]
     assert "<script" not in page and "&lt;script&gt;alert(1)" in page
-    assert "<h1>The drawer opens &lt;quietly&gt;</h1>" in served("/i1")[1]
+    assert "The drawer opens <quietly>" in front_end_testing.drawn(served.address + "/i1")["headings"]
 
 
 def test_the_server_answers_a_read_of_this_machine_and_nothing_else(served):
@@ -115,7 +156,7 @@ def test_a_page_is_made_from_the_file_as_it_stands(shop, served):
     (lay.backlog / "i2.md").unlink()
     epic.write_text(epic.read_text().replace("[i1, b3]", "[i1]"))
     path.write_text(path.read_text().replace("Noted early.", "Noted again: see epic-6."))
-    assert links(served("/b3")[1]) == {"epic-6": "/epic-6"}
+    assert item_links(item(served, "b3")) == {"epic-6": "/epic-6"}
 
 
 def back(page):
@@ -127,9 +168,10 @@ def back(page):
 def test_the_links_alone_lead_from_a_requirement_to_the_person_s_words(served):
     page = served("/kitchen%23r2")[1]
     assert back(page) == {"items": ["i1", "i2"]} and "</a> The drawer opens &lt;quietly&gt;</li>" in page
-    item = served(links(page)["i1"])[1]
-    assert links(item)["r2"] == "/kitchen%23r2"
-    assert "the drawer should" in served(links(item)["quote-5"])[1]
+    assert links(page)["i1"] == "/i1"
+    linked = item_links(item(served, "i1"))
+    assert linked["r2"] == "/kitchen%23r2"
+    assert "the drawer should" in served(linked["quote-5"])[1]
 
 
 def test_the_page_of_a_capability_leads_into_its_requirements(shop, served):
@@ -158,28 +200,28 @@ def test_a_capability_opens_whatever_its_product_and_its_requirements(shop, serv
 
 def test_the_links_back_are_by_kind_apart_from_the_text(served):
     assert back(served("/quote-5")[1]) == {"items": ["i1", "i2"], "epics": ["epic-6"], "directives": ["directive-7"]}
-    assert "Named by" not in served("/i2")[1]
+    assert A.connected(item(served, "i2")) == {"quotes": ["quote-5"], "capabilities": ["kitchen"]}
 
 
 def test_a_requirement_of_no_known_item_still_opens(shop, served):
     path = layout.default(shop).backlog / "b3.md"
     path.write_text(path.read_text() + "\n## Requirements\n\n### kitchen\n\n- [r3] When it rains, it pours.\n")
     status, page = served("/kitchen%23r3")      # b3 is an idea: the id of its line is another's since
-    assert status == 200 and "Named by" not in page and "r3" not in links(served("/b3")[1])
+    assert status == 200 and "Named by" not in page and "r3" not in item_links(item(served, "b3"))
     path.write_text(path.read_text().replace("status: idea", "status: delivered"))
     assert back(served("/kitchen%23r3")[1]) == {"items": ["b3"]}
 
 
 def test_the_links_back_are_of_the_files_as_they_stand(shop, served):
     backlog = layout.default(shop).backlog
-    assert back(served("/b3")[1]) == {"items": ["i2"], "epics": ["epic-6"]}
+    assert item_back(item(served, "b3")) == {"items": ["i2"], "epics": ["epic-6"]}
     (backlog / "i99.md").write_text((backlog / "b3.md").read_text().replace("Noted early.", "As b3 says."))
-    assert back(served("/b3")[1]) == {"items": ["i2", "i99"], "epics": ["epic-6"]}
-    assert back(served("/i99")[1]) == {"items": ["i2"]}     # i2 named it before it was there
+    assert item_back(item(served, "b3")) == {"items": ["i2", "i99"], "epics": ["epic-6"]}
+    assert item_back(item(served, "i99")) == {"items": ["i2"]}     # i2 named it before it was there
     (backlog / "i2.md").unlink()
-    assert back(served("/b3")[1]) == {"items": ["i99"], "epics": ["epic-6"]}
+    assert item_back(item(served, "b3")) == {"items": ["i99"], "epics": ["epic-6"]}
     (backlog / "i99.md").write_bytes(b"\xff")       # a file that cannot be read names nothing
-    assert back(served("/b3")[1]) == {"epics": ["epic-6"]}
+    assert item_back(item(served, "b3")) == {"epics": ["epic-6"]}
 
 
 def test_what_an_artifact_names_is_read_again_only_when_its_file_changed(shop):
