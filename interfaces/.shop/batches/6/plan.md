@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/interfaces/batch-6
 kind: batch
-status: awaiting-merge
+status: merged
 base: main
 forked_from: fc7a6bee0dee645f14db4d458286a9c7c53e911b
 branch: interfaces/batch-6
