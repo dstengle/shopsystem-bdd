@@ -3883,3 +3883,22 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     name(e3, subject: x10, object: x3)
     name(e4, subject: x10, object: x6)
 ```
+
+## r247
+From: i1893 r247.
+
+```reading
+While a concurrent change touches an item and the item has an item id, when the person notes an idea, the backlog service shall keep the concurrent change and keep another item that has a different item id.
+shall [x4: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: concurrent change, x2: item, x3: item id]
+    touch(subject: x1, object: x2)
+    of(x3, x2)
+  when [x5: idea]
+    request(e1, backlog.note idea, subject: x4, object: x5)
+  response [x7: item, x8: item id]
+    keep(e2, subject: x6, object: x1)
+    distinct(x7, x2)
+    distinct(x8, x3)
+    of(x8, x7)
+    keep(e3, subject: x6, object: x7)
+```

@@ -3481,6 +3481,7 @@ requirements = [
   "items#r240: When a session notes an idea with the provenance `self`, the backlog service shall keep an item whose provenance is `self`.",
   "items#r241: When the person notes an idea without an origin and a provenance, the backlog service shall keep an item whose provenance is `not-known`.",
   "items#r242: If the person notes an idea with the provenance `product`, then the backlog service shall refuse the request and name the provenance.",
+  "items#r247: While a concurrent change touches an item and the item has an item id, when the person notes an idea, the backlog service shall keep the concurrent change and keep another item that has a different item id.",
 ]
 [operations."backlog.note idea".parameters]
 title = { positional = 1 }

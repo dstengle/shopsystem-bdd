@@ -178,6 +178,7 @@ object batch step
 object shop
   relations: holds → bounded context (many); has → product (one)
   relations: has → context configuration (one)
+  relations: has → context folder (many)
 
 object fix kind of kept change
 
