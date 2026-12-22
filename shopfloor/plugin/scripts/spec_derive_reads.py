@@ -2,7 +2,9 @@
 <element>`, what its operation line says already, as requirements in the grammar, by their `basis`:
 
 - `whole`: asked for with no other parameter, the element is returned;
-- `part`: a parameter takes another element that the element has a relation to: with one of it, that one is returned;
+- `part`: a parameter takes another element that the element has a relation to: with one of it, that one is returned, or,
+  of an operation that does not take the element read, the element that has the relation to it ("every note that carries
+  the tag");
 - `absence`: a reason of the operation's refusal says that a thing does not exist (`<thing> that does not exist`) or that
   a part is not in it (`<part> outside the <thing>`): refused, naming the thing or the part. Another reason gives none.
 
@@ -27,11 +29,12 @@ def _operation(model, ident):
 
 def _asked(words, op, case):
     """The thing the operation is asked for: the element read, or the kind of it a parameter takes; else what a parameter
-    takes that has the element; else None."""
+    takes that has the element; else None. What is only `of` the element has it not: a tag of a note is the note's."""
     taken = words.accepted(case.operation, case.element)
     if taken:
         return taken[0]
-    return next((t for p in op.parameters for t in p.targets if _relation(words, t, case.element)), None)
+    held = ((t, _relation(words, t, case.element)) for p in op.parameters for t in p.targets)
+    return next((t for t, rel in held if rel and rel.phrase != "of"), None)
 
 
 def _relation(words, whole, part):
@@ -66,9 +69,21 @@ def _whole(words, op, case, asked):
     asks = words.asks(case.operation, asked, without=others)
     if asked and words.accepted(case.operation, case.element):
         return asks, definite(words.noun(asked))
+    return asks, _returned(words, op, case, asked)
+
+
+def _returned(words, op, case, asked):
+    """The element read, of an operation that does not take it: "every term in the module", "every note"."""
     several = any(o.kind == "returned" and o.phrase.startswith(EVERY) for o in op.outcomes)
     noun = words.noun(case.element)
-    return asks, ("every " + noun if several else definite(noun)) + (_held(words, asked, case.element) if asked else "")
+    return ("every " + noun if several else definite(noun)) + (_held(words, asked, case.element) if asked else "")
+
+
+def _linked(words, element, target):
+    """What follows an element that links to the target: "that carries the tag", "in the folder"."""
+    rel = _relation(words, element, target)
+    verb, thing = words.verb(element, rel, target), definite(words.noun(target))
+    return " that %s %s" % (verb, thing) if verb else " %s %s" % (rel.phrase, thing)
 
 
 def _rules(words, op, case):
@@ -76,12 +91,15 @@ def _rules(words, op, case):
     ident, asked = case.operation, _asked(words, op, case)
     returns = "When %%s, %s shall return %%s." % words.service(op.service)
     yield "whole", "", returns % _whole(words, op, case, asked)
-    if words.accepted(ident, case.element):
-        for target in dict.fromkeys(t for p in op.parameters for t in p.targets):
-            if target not in (asked, case.element) and _relation(words, case.element, target):
-                yield "part", slug(target), returns % (
-                    words.asks(ident, asked, other=target, misfit=_held(words, case.element, target, asked)),
-                    definite(words.noun(target)))
+    taken = words.accepted(ident, case.element)
+    for target in dict.fromkeys(t for p in op.parameters for t in p.targets):
+        if target in (asked, case.element) or not _relation(words, case.element, target):
+            continue
+        misfit = _held(words, case.element, target, asked) if taken else ""
+        yield "part", slug(target), returns % (
+            words.asks(ident, asked, other=target, misfit=misfit),
+            definite(words.noun(target)) if taken else
+            _returned(words, op, case, asked) + _linked(words, case.element, target))
     for reason in [r for o in op.outcomes if o.kind == "refused" for r in o.reasons]:
         absent, outside = ABSENT.fullmatch(reason), OUTSIDE.fullmatch(reason)
         if not absent and not outside:
