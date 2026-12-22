@@ -35,7 +35,8 @@ def _totals(figures):
 
 def summary(figures):
     """The totals, the opening's phases (b876), the cost by role, the start-up, digressions and review waits (b1003), the review findings by grade, the defects and the knobs, as tables; then what
-    the totals leave out (unpriced requests) or that no transcript was found."""
+    the totals leave out (unpriced requests), a cost difference with both costs (i1833), or that no transcript was
+    found."""
     roles = figures.get("cost_by_role", {})
     defects = figures.get("defects", {})
     review, after = defects.get("review", {}), defects.get("after_merge", {})
@@ -62,6 +63,11 @@ def summary(figures):
     if figures.get("unpriced"):
         out.append("unpriced (left out of the cost, prices as of %s): %s\n" % (figures.get("prices_as_of"), ", ".join(
             "%s %d request%s" % (m, n, "" if n == 1 else "s") for m, n in figures["unpriced"].items())))
+    if figures.get("cost_difference"):
+        apart = figures["cost_difference"]
+        out.append("cost difference: %s percent %s: the agents' sessions cost %s as measured, %s as their node runs give "
+                   "it\n" % (abs(apart["percent"]), "above" if apart["percent"] > 0 else "below", apart["agent_cost"],
+                             apart["node_cost"]))
     if figures.get("unreadable_transcripts"):
         out.append(passed_over(figures) + "\n")
     where, sessions = figures.get("sessions_from"), figures.get("sessions", [])
