@@ -95,7 +95,7 @@ ADDED = {"consistency#r33": "design-model-check", "consistency#r34": "design-mod
          "reviews#r11": "batches", "reviews#r12": "batches",    # b69: a batch reopened with the person's finding
          **{"reviews#r%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22, 23)},  # b600, b703; b874, b983: a rebuild; b72
          **{"context-requests#r%d" % n: "requests" for n in (51, 52, 54, 55, 56)},    # b68: a thread out of step; b71
-         **{"context-requests#r%d" % n: "requests" for n in (57, 58, 59, 60)}, "context-requests#r61": "intake"}    # b42: a term proposal; b38
+         **{"context-requests#r%d" % n: "requests" for n in (57, 58, 59, 60, 64)}, "context-requests#r61": "intake"}    # b42: a term proposal; i1858; b38
 
 
 def origin(node):

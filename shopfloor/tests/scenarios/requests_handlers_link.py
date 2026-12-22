@@ -1,7 +1,7 @@
 """Context requests' job-thread (i1662): a job-thread a Given names, `job-thread/ex.com/prod/<name>`; `work link
 request` run on the request a Given wrote, naming that job-thread (r63); and the Then that a request has the
 job-thread, read from its record's `part_of`, or, after a raise refused for want of one (r62), that the run wrote no
-request. Each a `local` of work_queue_world's table, taken only in a scenario of the requests' features."""
+request; and the Then that an item refers to the request it was taken in from (r64). Each a `local` of work_queue_world's table, taken only in a scenario of the requests' features."""
 import re
 import sys
 
@@ -58,4 +58,19 @@ def has_job_thread(step):
     path = _module("requests_handlers").path_of(step, step.names[0])
     got = W.field(path, "part_of")
     assert got == thread_of(step, step.names[-1]), (step.text, got)
+    return None
+
+
+@W.local("ThenDoes")
+def item_refers(step):
+    """`the item i1 refers to the context request c1` (r64): the item the run wrote names in its header, under
+    `request:`, the request it was taken in from, by the name of the request's record."""
+    if not _ours(step) or not step.term.startswith("refer") or not step.subject.startswith("the item "):
+        return False
+    done, B = step.context["result"], sys.modules["shop_backlog_world"]
+    assert done.returncode == 0, (step.text, done.stdout, done.stderr)
+    item, request = step.names
+    wanted = _module("requests_handlers").path_of(step, request).stem
+    got = W.field(step.repo / B.bind_written(step, item), "request")
+    assert got == wanted, (step.text, wanted, got)
     return None
