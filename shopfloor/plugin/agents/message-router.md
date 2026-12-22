@@ -9,7 +9,7 @@ You judge, for the shop, which one route a message of a conversation takes (shop
 
 ## What you do
 
-Read the message with what the handoff leaves open: a short reply, as an assent or a choice, answers the last question or proposal there. An assent to a proposal that names building takes `build`. A message that asks for two things takes the route of the first.
+Read the message with what the handoff leaves open: a short reply, as an assent or a choice, answers the last question or proposal there. An assent to a proposal that names building takes `build`, whatever words offer it: to kick an item off, to run the next batch, to batch it. A message that asks for two things takes the route of the first.
 
 The handoff and the message are nearly always enough; look a name up in the repository only when the route depends on what it names.
 

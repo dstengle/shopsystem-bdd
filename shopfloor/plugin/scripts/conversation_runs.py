@@ -1,4 +1,4 @@
-"""The conversation runs of the shop (shop-conversations r6-r10, i1871): each run of the conversation graph,
+"""The conversation runs of the shop (shop-conversations r6, r8, r10, r12-r17, i1871): each run of the conversation graph,
 shop.converse, on a conversation message, kept in a folder of its own, named by its start, in the folder
 `conversation-runs` of the context's scratch folder, never committed, as context_runs' are. `run.json` (`FILE`) holds
 the message, its handoff and its conversation route, null until it is settled (`opened`, `keep_route`), and the run log
@@ -41,10 +41,10 @@ def keep_route(run, destination):
     _write(run, {**json.loads((run / FILE).read_text(encoding="utf-8")), "conversation route": destination})
 
 
-def log(operation, start, result, why=None):
+def log(operation, start, result, why=None, erred="failed"):
     """The node run of `operation` begun at `start` logged, its figures those of the agent's final result: `done`, or
-    `failed` with the reason `why`. Nothing outside a conversation run."""
-    said = {**langgraph_log.figures(result), "outcome": "done" if why is None else "failed", "reason": why,
+    `erred` (`failed`, or `refused` with a question) with the reason `why`. Nothing outside a conversation run."""
+    said = {**langgraph_log.figures(result), "outcome": "done" if why is None else erred, "reason": why,
             "cost": float(result.get("total_cost_usd") or 0.0)}
     langgraph_log.log_node_run("%s-%s" % (operation, uuid.uuid4().hex[:8]), operation, {}, said, start)
 
