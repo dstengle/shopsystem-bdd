@@ -7,6 +7,7 @@ runs the `shop spec read` form of the thing it names; a Then compares what was p
 import re
 import sys
 
+import spec_modules
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
@@ -102,7 +103,7 @@ def written(w, kind, name):
 
 def file_of(step, kind, name):
     lay = layout.located(step.repo)
-    return {"capability": lay.capability(name), "module": lay.spec / "modules" / (name + ".md"),
+    return {"capability": lay.capability(name), "module": spec_modules.path(step.repo, name),
             "adapter contract": lay.adapter_contracts / (name + ".toml"), "product": lay.product,
             "settings file": lay.delivery, "index file": lay.index}[kind]
 

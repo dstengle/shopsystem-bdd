@@ -131,9 +131,8 @@ def table_path(line):
         return None
     keys = []
     while data:
-        data = data[0] if isinstance(data, list) else data
-        for key, data in data.items():
-            keys.append(key)
+        [(key, data)] = (data[0] if isinstance(data, list) else data).items()     # a line opens one table
+        keys.append(key)
     return tuple(keys)
 
 
