@@ -18,7 +18,7 @@ SELECTOR = """(element, asked) => {
         axe.setup(document);
         try { return axe.utils.getSelector(element); } finally { axe.teardown(); }
     }
-    if (element.id) return name + "#" + CSS.escape(element.id);
+    if (element.id) return (asked.includes(name) ? "" : name) + "#" + CSS.escape(element.id);
     return element.hasAttribute(from) ? `${name}[${from}="${element.getAttribute(from)}"]` : name;
 }"""
 
@@ -42,17 +42,17 @@ class AxeChecker:
             try:
                 page.evaluate(script)
                 page.evaluate(ANY_ORIGIN)
-                not_asked = [path for frame in page.frames[1:] if (path := _put_in(frame, script, Error))]
+                frames = [put for frame in page.frames[1:] if (put := _put_in(frame, script, Error))]
                 found = page.evaluate("options => axe.run(options)", {
                     "runOnly": {"type": "rule", "values": list({*rules, FRAME_TESTED})}, "resultTypes": list(CERTAIN)})
             except Error as error:
                 raise NotRun(said(error)) from error
         nodes = [(rule, node["target"], certain) for kind, certain in CERTAIN.items() for rule in found[kind]
                  for node in rule["nodes"]]
+        no_answer = [tuple(_where([part]) for part in target) for rule, target, _ in nodes if rule["id"] == FRAME_TESTED]
         return (*(Finding(rule["id"], "%s: %s" % (rule["help"], _where(target[-1:])), certain, _where(target[:-1]))
                   for rule, target, certain in nodes if rule["id"] in rules),
-                *(not_run_in(_where(target)) for rule, target, _ in nodes if rule["id"] == FRAME_TESTED),
-                *(not_run_in(*path) for path in not_asked))
+                *(not_run_in(*path) for path in _not_run_in(frames, no_answer)))
 
     def _script(self):
         try:
@@ -63,17 +63,28 @@ class AxeChecker:
 
 
 def _put_in(frame, script, error):
-    """axe-core put in a frame, one it cannot be put in left without it; the path of one axe-core does not ask."""
+    """axe-core put in a frame, one it cannot be put in left without it: (the frame's path, does axe-core ask it?), None
+    for a frame the page has taken away."""
     try:
         element = frame.frame_element()
-        if element.evaluate("element => element.localName") not in ASKED:
-            return _path(frame)
-        if _loaded(frame, element):
+        asked, path = element.evaluate("element => element.localName") in ASKED, _path(frame)
+    except error:
+        return None
+    try:
+        if asked and _loaded(frame, element):
             frame.evaluate(script)
             frame.evaluate(ANY_ORIGIN)
     except error:
-        pass        # axe-core says that the frame gave no answer, unless the page has taken it away
-    return None
+        pass        # axe-core says that the frame gave no answer
+    return path, asked
+
+
+def _not_run_in(frames, no_answer):
+    """The path of each frame no rule was run in, once: one that gave no answer, one axe-core does not ask, and each
+    frame inside one of these, which axe-core does not reach."""
+    closed = {*no_answer, *(path for path, asked in frames if not asked)}
+    inside = (path for path, _ in frames if any(path[:end] in closed for end in range(1, len(path) + 1)))
+    return dict.fromkeys((*no_answer, *inside))
 
 
 def _path(frame):
