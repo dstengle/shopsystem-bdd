@@ -203,6 +203,7 @@ stateDiagram-v2
 | amendment | A kept change that work batch amend makes on the workspace of a task, applying an amended item's requirements again. |
 | analysis tool | A package `tools` probes and installs. |
 | another commit | The test passed later only on another kept change than the one it broke on. |
+| answer | No other destination can be told for the message, so the shop agent answers it. |
 | answer | The answer to a question on a work-item, a capability-proposal, a glossary-proposal or a request, written in it in its answerer's words. |
 | antecedent | What a definite noun phrase refers back to: an earlier noun phrase, a functional relation or a declared indexical. |
 | arrow | A line of a flowchart that draws one work relation, from its work object to the work object it links to, labelled with the relation's phrase. |
@@ -212,6 +213,7 @@ stateDiagram-v2
 | artifact name | The name by which the person opens, or a text mentions, an artifact of the shop: an item (`i1521`), a batch (`batch-379`), a review of a batch, a quote (`quote-268`), an epic, a directive, a handoff, a design-decision by its id or as `decision 0192`, a capability, a requirement as `<capability>#r<n>`, which for a retired requirement id identifies the retired requirement in its last words, or a Python file by its path (`plugin/scripts/spec_solve.py`). |
 | artifact status | The status of an artifact as its file gives it, which an artifact such as a quote lacks. |
 | artifact title | The words that title an artifact: the title of an item, an epic, a design-decision or a capability, the group title of a requirement, the first words of a quote or a directive, else its artifact name, as the path of a Python file. |
+| ask | The message needs a question put to the person before it is taken forward. |
 | ask the person |  |
 | asker |  |
 | assumed description | A description of a provider that is no published contract, written by hand with `assumed: true` and evidence only when its scenarios run against the provider (decision 0120). |
@@ -242,6 +244,7 @@ stateDiagram-v2
 | bounded context | A part of the product with its own domain model and language, kept with its spec, its work and its code: its modules' services offer its capabilities, its use cases are its contract, and its epics, use cases and items track its own work (decision 0216). |
 | branch | The git branch checked out in a repository. |
 | broken | The graph run ended with no operation outcome, as one whose node crashed. |
+| build | The message asks for items to be built, or assents to a proposal that names building (decision 0221). |
 | build | The agent of the node run builds a task. |
 | build task |  |
 | by-phrase | "by" and a noun phrase after a passive form, naming who does the action. |
@@ -298,6 +301,7 @@ stateDiagram-v2
 | conversation answer | The shop's answer to a conversation message, which messaging's shop agent port posts in the message's conversation. |
 | conversation handoff | What a run that takes forward a conversation message reads first of the message's conversation, within a budget of tokens, the rest of the conversation referenced and read on demand. |
 | conversation message | A message the person writes in a conversation with the shop, which messaging's shop agent port hands to the shop to answer. |
+| conversation route | The one way the conversation graph of the shop takes a conversation message forward, named by its destination. |
 | core line | A requirement of a capability that no driven port holds. |
 | core subdomain | A subdomain whose subdomain type is `core` (decision 0128). |
 | corpus | The files under `grammar/corpus/spec/` of a bounded context: each requirement of a capability with the logical form it is meant to have. |
@@ -312,6 +316,7 @@ stateDiagram-v2
 | coverage map | What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. |
 | data object | What the work page shows, as one JSON object with none of the page's layout, made from the files and the kept changes of this repository when the person asks for it and kept nowhere. |
 | dated id | A model name that is another model name and a date after it. |
+| decide | The message answers the question, or assents to the proposal, that the conversation handoff leaves open. |
 | Decision |  |
 | decision ledger | The old system's ledger of decisions, the file `spec/decisions.md`. |
 | decisions index | The generated file `spec/decisions/index.md`. |
@@ -331,6 +336,7 @@ stateDiagram-v2
 | determiner slot | The form slot of a line form beside a thing slot, which gives the determiner of the thing, a, the, no, every, another, different, one or two, and whose construct is the construct of the construct catalogue that says the thing with that determiner, as `no-noun` for no. |
 | digression | The work of a session the person started, inside a batch's window, that is not the start-up of the batch: work on something other than the batch while it runs, counted in no role of the batch. |
 | directive | A file under `.shop/directives/` that cites a quote of the person's words which every session follows until the directive is promoted or dropped. |
+| discuss | The message asks why, how or what, or says how the system should be. |
 | dispatch | A session another session starts with its Agent tool, and the transcript it leaves. |
 | dispatch description | The short text a session gives a dispatch it starts with its Agent tool, as `batch-229 t1 b1085`, which names the batch for a dispatch of the batch's own work. |
 | docstring | The text of a step between two lines of `"""` or of three backticks, in a feature file. |
@@ -448,6 +454,7 @@ stateDiagram-v2
 | intervening change | A kept change that another request commits to an item after a request of the backlog service has read the item and before that request keeps the item. |
 | intransitive verb | A verb whose frame takes nothing after it and names no operation of the domain model, as start in 'when a session starts', which a trigger slot of a line form may hold for a thing that acts with no operation of its own. |
 | invariant | A requirement or a universal condition that uses `always-never`, which says what always or never holds of a thing. |
+| investigate | The message asks for an analysis or research. |
 | issue host | The host a batch's proposed change is submitted to for its review and merge, and a context request's issue posted on, reached through a driven port whose adapter decides the mechanism. |
 | item | A piece of work this bounded context may do, kept as one file of the backlog, `.shop/backlog/i<n>.md`, with its requirement lines or its chore, its provenance and its ratings, named by its id `i<n>` (an earlier item's `b<n>`) and its title. |
 | item id | The id `b<n>` that names an item in the backlog and in a message, as against the `id` field of its frontmatter. |
@@ -458,6 +465,7 @@ stateDiagram-v2
 | judge | The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. |
 | judgement |  |
 | judgement list | The whole answer a session is given when it lists the judgement decisions. |
+| keep | The message gives an idea, a correction or a standing direction to keep. |
 | kept change | One git commit on a branch, with its message and its change. |
 | later item | An item that stands after another item in the backlog's rank order. |
 | later slice | A slice that has an earlier slice, run in a goal run only once each of its earlier slices is closed. |
@@ -604,6 +612,7 @@ stateDiagram-v2
 | readiness bar | The checks `work ready` makes of an item on a copy of `spec/` with the item applied to it: its request lines settled, its lines parsed, no L0 and no L1 of `model logic` naming them, their scenarios written by `features generate`, and the `check` design-decisions its capabilities rest on passing. |
 | reading rule | One rule of the language reference by which a line is read, R1 to R12, as a definite noun phrase that needs an antecedent. |
 | ready item |  |
+| recall | The message asks about the state of the shop. |
 | recipient | The noun phrase a verb takes after its object and a preposition, or the kind a frame names there. |
 | record | A report a session or an agent writes, an analysis, an investigation, a design or a plan, kept and never edited as a file under `.shop/records/` whose frontmatter id has a record kind. |
 | record context | The bounded context a shop file names as its record, whose shop directory keeps the quotes and directives said at its shop folder. |
@@ -626,6 +635,7 @@ stateDiagram-v2
 | relation row | A row of the `## Relations` table of a capability: from, word, to and cardinality. |
 | Relations |  |
 | relative clause slot | The form slot of a line form beside a thing slot, which gives a relative clause on the thing, an attribute of the thing and its value or a relation of the thing with another thing, and whose construct is the construct of the construct catalogue that says the clause, `rc-whose` for an attribute, `rc-subject` or `rc-object` for a relation. |
+| release | The message asks for a release. |
 | release | A section of CHANGELOG.md, named by the version it shipped, as `0.31.0`, that a catalogue entry from before items were tracked mentions in place of an item, while a new or changed catalogue entry mentions an item. |
 | release note | The note of the next release, holding each item delivered since the newest release tag. |
 | remedy | What a warning that a new bounded context expects at its stage is cleared by, printed beside the rule's row, as "expected until a requirement group serves the job". |
@@ -638,6 +648,7 @@ stateDiagram-v2
 | reply | The message a dispatch gives back to the session that started it. |
 | reply result | What a reply trigger says the reply returned or refused with, "and returns a K" after complete or return and "with a K" after refuse, as in "When the reviews service completes the request to review a proposed change and returns a review whose verdict is `approved`", which a requirement that uses `reply-result` says and its logical form keeps as `result(r, x)` with x of the kind the outcome yields, so that "the K" of a While or of a relative clause of the line names x and not the request the trigger makes. |
 | report | A fault or a wish that a user of the plugin files outside the backlog, kept by the report's own host, whose record names the items linked to it. |
+| reports | The message is about the reports users of the product file. |
 | request line | One proposed statement of a request, with its line outcome. |
 | requester | The agent that makes a request that a requirement says, in its trigger or as an act of its response, as the person in "When the person enters a design-decision". |
 | requirement | One codified statement of a capability, named `<capability>#r<n>`, that parses to one tree in the requirement grammar. |
@@ -671,6 +682,7 @@ stateDiagram-v2
 | root | The object an aggregate is named after, through which the things it holds are reached. |
 | round trip | One request of a session to its model and the reply. |
 | route | A way a design-decision is verified, named under its `verified_by`. |
+| route rule | A rule that routes a clear conversation message: it names the words of a message, or of the question its conversation handoff leaves open, that tell the conversation route of the message with no judgement. |
 | routing decision | A decision of the service of a graph declaration's operation, built as code and listed with the requirement it takes, which gives the next requests of a graph node's outcome as that requirement says. |
 | rule | A relation of `scripts/model.lp`, with its code and its plain label: a violation's or a warning's. |
 | rule block | A `Rule:` block of a feature file. |
@@ -700,6 +712,7 @@ stateDiagram-v2
 | self-relation | The words of a requirement that its logical form reads as a relation between a thing and the same thing, as "no task of the batch follows the task" where "the task" is read as the task that follows. |
 | sense | One entry of a term that has several entries, with its frames. |
 | service |  |
+| session | The message picks up or writes a handoff, or stops or holds the work of the shop. |
 | session | One Claude Code conversation with its own id and transcript: the person's, a stage or a dispatch. |
 | session row | The figures a measurement gives for one session: its tokens, round trips, tool uses, dispatches and compactions. |
 | session time | The time the sessions of a batch spent on it. |
@@ -708,6 +721,7 @@ stateDiagram-v2
 | setting value | The value a setting is given, of the type the plugin reads it as, as `7` for `batch_size`. |
 | settings file | The file `.shop/delivery.toml` of a bounded context, which holds its settings. |
 | settler | The agent role of the agent that settles an open question of an implementer. |
+| shape | The message asks for items to be shaped. |
 | shape item |  |
 | shaper | The agent role of the agent that shapes an item of a wave. |
 | shaping note | A paragraph under an item's `## Notes` that says what the item is to do, which `work shape` writes from its `--note` option. |

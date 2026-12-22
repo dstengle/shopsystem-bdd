@@ -162,6 +162,7 @@ service shop
   operation locate contexts(shop folder)  outcomes: returned → every context folder
   operation run(plugin tool, context folder)  outcomes: done | refused: two context folders given
   operation converse(conversation message, conversation handoff) by the person  outcomes: done → the conversation answer | failed
+  operation route(conversation message, conversation handoff)  outcomes: done
 
 actor the driver kind of agent
 
@@ -361,6 +362,8 @@ object merge date kind of text
 object pull request
 
 object conversation message kind of text
+  relations: has → conversation route (one, optional)
+  relations: has → conversation handoff (one, optional)
 
 object conversation handoff kind of text
 
@@ -384,4 +387,11 @@ object reopened task kind of task
 object context check kind of setting
   relations: watches → file (many)
   relations: has → test (many)
+
+object route rule kind of text
+  relations: matches → conversation message (many)
+  relations: has → conversation route (one)
+
+object conversation route
+  attributes: destination: recall | keep | discuss | decide | shape | build | investigate | reports | release | session | ask | answer
 ```
