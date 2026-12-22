@@ -1,7 +1,11 @@
+import { ThemeProvider } from '@mui/material/styles'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
+import { StatusChip } from './StatusChip.tsx'
+import { theme } from './theme.ts'
 import type { WorkPageData } from './workPageData.ts'
 
 const DATA: WorkPageData = {
@@ -56,10 +60,12 @@ async function shown(data: WorkPageData) {
   return { left: column('Prioritized work'), middle: column('Being built'), right: column('Work completed') }
 }
 
+const Themed = ({ children }: { children: ReactNode }) => <ThemeProvider theme={theme}>{children}</ThemeProvider>
+
 const names = (cards: HTMLElement[]) => cards.map((card) => within(card).queryAllByRole('link')[0]?.textContent)
 
-/** The grid columns the document's style rules give `element`, by the media condition each stands under. */
-function columnsByWidth(element: Element) {
+/** What the document's style rules give `element` for `property`, by the media condition each stands under. */
+function byWidth(element: Element, property: string) {
   const media = [...document.styleSheets]
     .flatMap((sheet) => [...sheet.cssRules])
     .filter((rule) => rule instanceof CSSMediaRule)
@@ -68,11 +74,13 @@ function columnsByWidth(element: Element) {
       [...rule.cssRules]
         .filter((inner) => inner instanceof CSSStyleRule)
         .filter((inner) => element.matches(inner.selectorText))
-        .map((inner) => [rule.media.mediaText, inner.style.getPropertyValue('grid-template-columns')])
-        .filter(([, columns]) => columns),
+        .map((inner) => [rule.media.mediaText, inner.style.getPropertyValue(property)])
+        .filter(([, value]) => value),
     ),
   )
 }
+
+const columnsByWidth = (element: Element) => byWidth(element, 'grid-template-columns')
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -92,6 +100,29 @@ test('the page is three columns, left to right', async () => {
     '(min-width: 0px)': 'minmax(0px, 1fr)',
     '(min-width: 1200px)': 'repeat(3, minmax(0px, 1fr))',
   })
+})
+
+test('under the width of three columns Being built comes first', async () => {
+  await shown(DATA)
+  const [prioritized, built, completed] = within(screen.getByRole('main')).getAllByRole('region')
+  expect(byWidth(built, 'order')).toEqual({ '(min-width: 0px)': '-1', '(min-width: 1200px)': '0' })
+  expect(byWidth(prioritized, 'order')).toEqual({})
+  expect(byWidth(completed, 'order')).toEqual({})
+})
+
+test('the chip of a prioritized item has the colour of what its status means to the person, its word kept', async () => {
+  const { left, middle } = await shown(DATA)
+  // the list holds no item that needs the person yet, so that chip is drawn by itself
+  const alone = within(render(<StatusChip status="needs-input" byMeaning />, { wrapper: Themed }).container)
+  const chip = (word: string, place = left) => place.getByText(word).parentElement!
+  const chips = [chip('ready'), chip('shaped'), chip('needs-input', alone)]
+  expect(chips[0]).toHaveClass('MuiChip-filled', 'MuiChip-colorReady')
+  expect(chips[1]).toHaveClass('MuiChip-filled', 'MuiChip-colorWaiting')
+  expect(chips[2]).toHaveClass('MuiChip-filled', 'MuiChip-colorNeedsPerson')
+  expect(new Set(chips.map((each) => getComputedStyle(each).backgroundColor)).size).toBe(3)
+  for (const word of ['building', 'in-review', 'in-batch']) {
+    expect(chip(word, middle)).toHaveClass('MuiChip-outlined', 'MuiChip-colorPrimary')
+  }
 })
 
 test('the left column gives the prioritized items, then each started epic with its items still to deliver', async () => {
