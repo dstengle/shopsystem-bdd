@@ -192,8 +192,20 @@ role = "reviewer"
 # shop.converse: the shop agent answers a conversation message (shop_converse, i1711), a fresh agent run headless in
 # the context folder that acts on the shop as the message asks, through `shop work ...`. It runs bypassing
 # permissions, with no allow-list, as every session of the shop runs now: no one is there to approve a tool call, so
-# a denied one fails the conversation's work (shop-conversations r4, i1714); permissions are not part of messaging yet
+# a denied one fails the conversation's work (shop-conversations r7, r9, r10, i1714); permissions are not part of
+# messaging yet
 [nodes."shop agent.answer"]
 agent = "shop-agent"
 permission_mode = "bypassPermissions"
+role = "judge"
+
+# shop.route: the message routed first by the route rules, in the run's own process (conversation_routes, i1871)
+[nodes."shop.route"]
+command = "work converse"
+
+# the route of a message no route rule settles, judged by an agent that reads only (shop-conversations r8)
+[nodes."shop agent.judge"]
+agent = "message-router"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep"]
 role = "judge"

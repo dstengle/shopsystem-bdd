@@ -152,6 +152,7 @@ Claude picks these up from what you type. You never have to name one.
 | `shopfloor:transaction-shaper` | Writes, shapes and readies the items that serve a transaction a bounded context received; dispatched by a context's run, not for general use. |
 | `shopfloor:slice-designer` | Decides the behaviour of a delegated slice's entry use case and keeps it as a design-decision; dispatched by a slice run, not for general use. |
 | `shopfloor:shop-agent` | Answers a message you write in a conversation with the shop, acting on the shop as it asks; dispatched by `work converse` for messaging, not for general use. |
+| `shopfloor:message-router` | Names the route a message of a conversation with the shop takes where no rule settles it; it changes nothing; dispatched by `work converse`, not for general use. |
 | `shopfloor:pr-reviewer` | Reviews a batch's pull request once, and replies with graded findings; it changes nothing. |
 | `shopfloor:architecture-reviewer` | Reviews the shape of the code, only when you ask for it; it changes nothing. |
 | `shopfloor:trial-runner` | Runs one trial of a plugin command on a target and records what it measured. |

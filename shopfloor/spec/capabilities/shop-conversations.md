@@ -8,7 +8,7 @@ module: execution
 specifies: service batches
 language: codified-2
 retired: [g1, r1, r4]
-unbuilt: [r5, r6, r7, r8, r9, r10]
+unbuilt: []
 ---
 
 # Shop conversations

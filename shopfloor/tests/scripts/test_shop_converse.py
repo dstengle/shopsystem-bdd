@@ -1,9 +1,18 @@
-"""shop_converse's binding of the shop agent's answer (i1711, i1714): the node graph.toml binds, and the plugin's own
-binding of it, run the shop agent bypassing permissions with no allow-list, so its node run denies no tool call
-(shop-conversations r4)."""
+"""shop_converse's bindings of the shop agent (i1711, i1714, i1871), the node graph.toml binds and the plugin's own: its
+answer bypasses permissions with no allow-list, so its node run denies no tool call (shop-conversations r7, r9, r10),
+its judge may only read (r8); and the route read off the judging agent's reply."""
+import json
+import subprocess
+
 import langgraph_target
+import pytest
 import shop_converse
 from plumbing import layout, plugin_home
+from plumbing.shop_refused import Refused
+
+
+def bound(operation):
+    return langgraph_target.contract(layout.of(plugin_home.HOME).folder)["nodes"][operation]
 
 
 def held(binding):
@@ -13,5 +22,32 @@ def held(binding):
 
 
 def test_the_shop_agents_answer_is_bound_to_deny_no_tool_call():
-    held(langgraph_target.contract(layout.of(plugin_home.HOME).folder)["nodes"][shop_converse.ANSWER])
-    held(shop_converse.PLUGINS)
+    held(bound(shop_converse.ANSWER))
+    held(shop_converse.PLUGINS[shop_converse.ANSWER])
+
+
+def test_the_shop_agents_judge_is_bound_to_read_only():
+    """shop-conversations r8: no tool that writes granted, nor declared by its agent."""
+    for binding in (bound(shop_converse.JUDGE), shop_converse.PLUGINS[shop_converse.JUDGE]):
+        assert binding["agent"] == "message-router"
+        assert binding["permission_mode"] == "dontAsk"
+        assert binding["allowed_tools"] == ["Read", "Glob", "Grep"]
+    assert "\ntools: Read, Glob, Grep\n" in (plugin_home.AGENTS / "message-router.md").read_text(encoding="utf-8")
+
+
+def judged(tmp_path, reply):
+    """What judge gives of an agent whose reply is the text."""
+    def run(args, **_):
+        return subprocess.CompletedProcess(args, 0, json.dumps({"result": reply}), "")
+    return shop_converse.judge(tmp_path, "Hm.", "", run)
+
+
+def test_the_judges_route_is_the_last_line_of_its_reply(tmp_path):
+    assert judged(tmp_path, "It asks why.\n\nroute: discuss") == "discuss"
+    assert judged(tmp_path, "**route: `Shape`**") == "shape"
+
+
+@pytest.mark.parametrize("reply", ["I cannot tell.", "route: elsewhere", "route: keep\nor perhaps not", ""])
+def test_a_reply_that_names_no_route_fails_the_judgement(tmp_path, reply):
+    with pytest.raises(Refused):
+        judged(tmp_path, reply)
