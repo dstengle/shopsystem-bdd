@@ -4,16 +4,16 @@ the task's repairs cannot reach ends in a question, not in round after round of 
 
 A refusal's reason is its first line, the tests command it ran left out (a focused run adds the kept ids to it, so the
 same failure would read as another reason), with the tests its run failed (batch_rerun's kept ids), sorted. The count is kept with
-the reason in the git dir, `<git common dir>/shopsystem-bdd/refused/<key>`, never committed: a refusal with the same
-reason as the one kept counts one more, a refusal with another reason starts the count again at one, and a finish
-done forgets it. `work batch done` itself keeps it (`finishing`, batches r291, r292, i1340), so any driver reads the
-count."""
+the reason in the git dir, `<git common dir>/shopsystem-bdd/refused/<the context's place>/<key>` (batch_git's `place`,
+i1870), never committed: a refusal with the same reason as the one kept counts one more, a refusal
+with another reason starts the count again at one, and a finish done forgets it. `work batch done`
+itself keeps it (`finishing`, batches r291, r292, i1340), so any driver reads the count."""
 import json
 import re
 from contextlib import contextmanager
 
 import batch_rerun
-from batch_git import common_dir
+from batch_git import common_dir, place
 from plumbing.shop_files import Refused
 
 PARK_AT = 3         # the refusals in a row for one reason at which the task's item is parked
@@ -32,7 +32,7 @@ def reason(refusal, failed=()):
 
 
 def where(root, key):
-    return common_dir(root) / "shopsystem-bdd" / "refused" / key
+    return common_dir(root) / "shopsystem-bdd" / "refused" / place(root) / key
 
 
 def kept(root, key):
