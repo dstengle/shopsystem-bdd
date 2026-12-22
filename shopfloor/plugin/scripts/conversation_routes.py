@@ -59,7 +59,7 @@ RULES = [Rule(destination, words(LEAD + pattern)) for destination, pattern in (
     ("investigate", r"(?:analy[sz]e|research)\b"),
     ("investigate", r"why did batch-\d+ (?:cost|take)\b"),
     ("discuss", r"what (?:is|does) the term\b"),
-    ("discuss", r"(?:how|why) (?:is|are|does|do|would|should) (?!you\b)"),
+    ("discuss", r"(?:why (?:is|are)|(?:how|why) (?:does|do|would|should)) (?!you\b)"),  # `how is` may ask the state
 )]
 
 ASSENT = words(r"(?:(?:yes|okay|ok|sure),? *)?(?:please )?(?:yes|okay|ok|sure|go ahead|proceed|do it|i approve|approved"

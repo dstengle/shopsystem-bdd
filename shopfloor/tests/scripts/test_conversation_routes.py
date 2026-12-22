@@ -41,6 +41,9 @@ def test_a_go_ahead_takes_the_route_of_the_proposal_it_answers():
     ("Please do the 0.77.0 release. Please also start a research item on ui specification.", ""),
     ("Start i7 and shape i8", ""),
     ("Start i7. Remember that I am away tomorrow.", ""),
+    ("How is batch-547 going?", ""),                                        # the shop's state, or how a thing works
+    ("How are the batches doing?", ""),
+    ("How is the release going?", ""),
     ("", BUILD),
     ("...", BUILD),
 ])
