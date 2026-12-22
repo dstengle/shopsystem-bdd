@@ -356,6 +356,9 @@ Synopsis: `shop work ready name`
 The bar applies the item's lines to a temporary copy of `spec/` and the construct catalogue and checks that they
 parse (using no construct the catalogue has no entry of), that `shop spec logic` finds
 no clash naming them, and that `shop features generate` writes their scenarios. A line from a request must be settled.
+Last, the item's lines are applied in a temporary worktree and the scenarios of its new lines are run there: a line
+that retires no other and has a scenario that passes before the item is built is refused, the line and the scenario
+named.
 A ready item goes into the next batch once the person gives it the go-ahead (`shop work go-ahead`).
 
 ```console
