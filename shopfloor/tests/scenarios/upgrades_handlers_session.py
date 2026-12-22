@@ -78,7 +78,8 @@ def starts(step, folder, cache):
 def runs(step):
     if not mine(step):
         return False
-    from upgrades import migrate_upgrade_session     # imported here: the audit loads this file over a base without it
+    # imported here: the audit loads this file over a base without it
+    from upgrades import migrate_upgrade_session
     written(step)
     before = givens(step, r"^the release of the plugin notice p1 is `([\d.]+)`$")
     step.context["told"] = []
