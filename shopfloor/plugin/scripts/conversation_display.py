@@ -66,7 +66,7 @@ def display(folder, message):
             return written
         batch = batch_plan.is_batch(ident)
         if batch:
-            context = context or conversation_mentions.owner(message, match.start())
+            context = context or conversation_mentions.owner(folder, message, match.start())
             of = conversation_mentions.context_of(folder, context)
         else:
             of = root
