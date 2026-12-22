@@ -8,7 +8,7 @@ module: tracking
 specifies: object directive, service conversation: give, promote, drop
 language: codified-2
 retired: [g2, r2, g6, r6, r11, r12]
-unbuilt: [r15, r16, r17, r18, r19]
+unbuilt: []
 ---
 
 # Directives

@@ -314,7 +314,8 @@ words.
 
 **The count at session start.** When any directive is live, a session starts with their words and a line such as
 `3 directives are live: tell the person this number in your first reply.`, so Claude's first reply tells you how many
-are live. When more than ten are live, or one is older than 7 days, it also offers you a review.
+are live. When more than ten are live, or one is older than 7 days, it also offers you a review, once a day at most. An
+answer in a conversation with the shop offers it only when your message asks about your directives.
 
 **Tidying them.** Type "Review my directives" ([reviewing-directives](../skills/reviewing-directives/SKILL.md)). Claude
 proposes for each to promote it (to a backlog item, a design-decision or `CLAUDE.md`), keep it live, or drop it with a

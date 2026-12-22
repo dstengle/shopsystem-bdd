@@ -1,0 +1,1 @@
+- The review of your directives is offered once a day at most when a session starts, and an answer in a conversation with the shop offers it only when your message asks about your directives (i1896).

@@ -1587,7 +1587,11 @@ Synopsis: `shop work directives [--all] [--hook]`
 - `--hook`: the SessionStart hook's form: the live directives' words under one line telling the session to follow
   them and pass them on in every brief, then their number for the session to tell the person, and an offer of the
   directive review (the skill `shopfloor:reviewing-directives`) when more than ten are live or one is older than
-  7 days, naming those; nothing when none is live. See [Hooks](#hooks).
+  7 days, naming those; nothing when none is live. The review is offered once a day at most: the day is kept under
+  `${XDG_CACHE_HOME:-~/.cache}/shopsystem-bdd/directive-reviews/`, outside the repository. A session that answers a
+  message of a conversation (`shop work converse`) is told to offer it only when the message asks about the
+  directives, whatever was offered that day. With `--json` the offer is left out and no day is kept. See
+  [Hooks](#hooks).
 
 #### `shop work promote`
 
@@ -3281,7 +3285,7 @@ fails a session: any error exits 0 silently.
 |---|---|---|
 | a session starts | `shop migrate status --hook` | tells you, by a message of its own, of each context of the shop on a release before the plugin's, wherever in the shop the session starts: that an upgrade is needed, at each start until it is run, or, once for each release, that nothing is to be done; tells the session of each pending `shop migrate upgrade`; nothing when every context is current |
 | a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
-| a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days; nothing with none |
+| a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days, once a day at most, and in a conversation only when the message asks about the directives; nothing with none |
 | a session starts | `conversation_hook handoff` | prints the newest open handoff (`shop work handoff --hook`), with a line telling the session to start from it and take it up with `shop work handoff --taken handoff-<n>`; nothing with none open |
 | a session starts | `request_hook watch` | prints each request waiting on the other side, and the line to start `shop work watch --forward` with the Monitor tool; nothing with none |
 | Claude shows a message | `conversation_hook display` | gives each item id the message mentions its short title and each batch id its number of items and their ids, at the id's first mention (`shop work display --hook`), on the screen only: the transcript and what Claude reads keep the message as written; nothing when no id is known |
