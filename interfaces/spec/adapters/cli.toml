@@ -33,31 +33,6 @@ requirements = [
 [operations."surfaces.check".parameters]
 surface = { option = "--surface", example = "surface-1" }
 
-[operations."channels.check"]
-command = "channels check"
-requirements = [
-  "channels#r1: When the person checks a page with a channel and an address and a kind, the channels service shall complete the request.",
-  "channels#r2: While an element is in a surface state of the surface of a place of a page and the place has a drawing that does not hold the element, if the person checks the page with the kind of the surface state, then the channels service shall fail the check, name the element and name the place.",
-  "channels#r3: While a browser exists and an element is in a surface state of the surface of a place of a page and the place has no role that concerns the element, if the person checks the page with the kind of the surface state, then the channels service shall fail the check, name the element and name the place.",
-  "channels#r4: While a page exists and a browser exists and the page has a place that has no drawing, if the person checks the page, then the channels service shall fail the check and name the place.",
-  "channels#r5: If the person checks a page that does not exist, then the channels service shall refuse the request and name the page.",
-  "channels#r6: If the person checks a page with an address whose reachability is `not reachable`, then the channels service shall refuse the request and name the address.",
-  "channels#r7: While no browser exists, if the person checks a page, then the channels service shall refuse the request, name a browser and name the browser package of the browser.",
-  "channels#r8: If the person checks a page with a channel that does not exist, then the channels service shall refuse the request and name the channel.",
-  "channels#r9: While a page has a place and the surface of the place has no surface state whose kind is `filled`, if the person checks the page with the kind `filled`, then the channels service shall fail the check, name the kind and name the place.",
-  "channels#r10: While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `filled` is `not applicable`, if the person checks the page with the kind `filled`, then the channels service shall fail the check, name the kind and name the place.",
-  "channels#r11: While a page has a place and the surface of the place has no surface state whose kind is `empty`, if the person checks the page with the kind `empty`, then the channels service shall fail the check, name the kind and name the place.",
-  "channels#r12: While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `empty` is `not applicable`, if the person checks the page with the kind `empty`, then the channels service shall fail the check, name the kind and name the place.",
-  "channels#r13: While a page has a place and the surface of the place has no surface state whose kind is `refused`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.",
-  "channels#r14: While the surface of a place of a page has a surface state and every surface state of the surface whose kind is `refused` is `not applicable`, if the person checks the page with the kind `refused`, then the channels service shall fail the check, name the kind and name the place.",
-  "channels#r46: If the person checks a page with an address whose reachability is `reachable` and whose loading is `not loaded`, then the channels service shall refuse the request, name the address, name the reachability of the address and name the loading of the address.",
-]
-[operations."channels.check".parameters]
-page = { option = "--page", example = "page-1" }
-channel = { option = "--channel", example = "channel-1" }
-address = { option = "--address", example = "address-1" }
-kind = { option = "--kind", example = "a kind" }
-
 [operations."channels.check rules"]
 command = "channels check rules"
 requirements = [

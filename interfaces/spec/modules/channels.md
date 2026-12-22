@@ -12,7 +12,6 @@ What a channel says fills each place of its pages, checked on a page as a browse
 
 ```model
 service channels
-  operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, address that is not loaded, no browser
   operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, address that is not loaded, no accessibility checker, channel with no page
   operation check flows(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, channel with no flow
 
@@ -24,38 +23,9 @@ object channel
 
 object channel name kind of text
 
-object page
-  relations: has → place (many)
-  relations: has → drawing (one, optional)
-  relations: has → finding (many)
-  relations: has → address (one)
-  relations: has → frame (many)
-
-object place
-  relations: has → surface (one)
-  relations: has → role (many)
-  relations: has → drawing (one, optional)
-
-object element
-  relations: in → surface state (many)
-
-object role
-  relations: concerns → element (one)
-  relations: has → accessible name (one)
-
-object accessible name kind of text
-
-object drawing
-  relations: holds → element (many)
-
 object address kind of text
   attributes: reachability: reachable | not reachable
   attributes: loading: loaded | not loaded
-
-object browser
-  relations: has → browser package (one)
-
-object browser package
 
 object registry
   relations: holds → standing rule (many)
@@ -112,4 +82,13 @@ object frame
   relations: has → path (one)
 
 object path kind of text
+
+object page
+  relations: has → place (many)
+  relations: has → finding (many)
+  relations: has → address (one)
+  relations: has → frame (many)
+
+object place
+  relations: has → surface (one)
 ```
