@@ -42,8 +42,8 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
   upstream (context-requests r61), so it settles the other lines in the same turn; `work turn` then passes the turn
   to the asker (`awaiting-asker`), the counter-proposal having no outcome, and posts it on the issue.
 - A session's `accepted` is a proposal of acceptance; no item is written before the person's `work accept`
-  (requests r39), which writes the `shaped` item with `request: q<n>` and `asked_by: <the request's asker>`, its
-  provenance read off the asker (this context's own asker: `own`; a `product/` id: `product`; any other: `peer`).
+  (requests r39), which writes the `shaped` item with `request: q<n>` and `asked_by: <the request's asker>`, the
+  request its origin, from which its provenance is worked out (`other-bounded-context`).
 - The request lines of an item are the lines of its request whose line outcome is not `rewritten`: a rewritten line is
   no longer the item's, its counter-proposal is. So every request line of the item is settled once each is `accepted`,
   `refused` or `withdrawn`.

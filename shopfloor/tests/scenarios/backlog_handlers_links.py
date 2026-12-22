@@ -1,5 +1,5 @@
-"""items r194-r209 (i1858): the links of an item by type, each handler taking only a step of these scenarios (`mine`),
-first in its key's chain. The Givens are kept as facts and written at the When: a quote `quote-<n>`, a design-decision
+"""items r194-r209 and r245 (i1858, i1880): the links of an item by type, each handler taking only a step of these
+scenarios (`mine`), first in its key's chain. The Givens are kept as facts and written at the When: a quote `quote-<n>`, a design-decision
 `decided-<name>`, a report an issue of the stand-in gh (backlog_handlers_reports), a context request `q<n>`, a
 prerequisite or the item a dependency is on an item of its own number (`ALIAS`), a batch its plan. What an item holds
 is in its header; what holds an item is written in the epic, the plan, the item that depends on it or, of a merged
@@ -13,7 +13,7 @@ from plumbing import layout
 
 W, B, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"r%d" % n for n in range(194, 210)}
+GROUPS = {"r%d" % n for n in (*range(194, 210), 245)}
 CONTEXT = "ex.com/prod/ctx"
 ALIAS = {"prerequisite": 50, "dependency": 60}     # past the scenario's own items
 QUOTE = ("---\nid: quote/%s/quote-%s\nkind: quote\nsession: s1\nmessage: m1\ndate: 2026-10-20\n---\n\n# quote-%s\n\n"
@@ -82,14 +82,14 @@ def given_absent(step):
     facts(step)["absent"].add(parts(step)[0])
 
 
-@first("GivenDoes", "has", "have", "on", "refer", "refers", "derive", "derives", "hold", "holds", "replace", "replaces")
+@first("GivenDoes", "has", "have", "on", "refer", "refers", "hold", "holds", "replace", "replaces")
 def given_holds(step):
     """What the things hold of each other, written at the When."""
     subject, thing = parts(step)
     facts(step)["held"].append((step.term.rstrip("s"), subject, thing))
 
 
-@first("GivenDoesNot", "has", "have", "refer", "refers", "derive", "derives", "hold", "holds")
+@first("GivenDoesNot", "has", "have", "refer", "refers", "hold", "holds")
 def given_not_held(step):
     """A counter-example: the thing is there, and the item (the batch) does not hold it."""
 
@@ -157,9 +157,8 @@ def _write_items(step):
             continue
         fields = {}
         for verb, one, thing in held:
-            if one == (k, name) and k == "item" and verb in ("refer", "derive", "ha"):
-                key = {"derive": "derives_from", "ha": "depends_on"}.get(verb) or {**HEADER, "context request": "request"}[
-                    thing[0]]
+            if one == (k, name) and k == "item" and verb in ("refer", "ha"):
+                key = "depends_on" if verb == "ha" else {**HEADER, "context request": "request"}[thing[0]]
                 if thing[0] == "title":
                     continue
                 fields.setdefault(key, []).append(ident(step, *(_on(step, thing) if verb == "ha" else thing)))
@@ -285,10 +284,10 @@ def returns(step):
         item = next(one[1] for one, thing in _related(step, "item", "title") if thing[1] == name)
         assert _done(step).splitlines()[0] == '%s "%s"' % (B.ident(item), B.title_of(step, item)), step.text
         return
-    if k == "item":
-        key = "depended on by" if _related(step, "dependency", "prerequisite") else "derives from"
-    else:
-        key = FIELD[k]
+    if step.nps[0].startswith("the provenance of "):     # of an item that came from nothing, not known
+        assert shown(step).get("provenance") == "not-known", (step.text, _done(step))
+        return
+    key = "depended on by" if k == "item" else FIELD[k]
     wanted = ident(step, *(_on(step, (k, name)) if k == "dependency" else (k, name)))
     at = r"(?<![\w-])%s(?![\w-])" % re.escape(wanted)
     if step.template == "ThenPrintsNot":

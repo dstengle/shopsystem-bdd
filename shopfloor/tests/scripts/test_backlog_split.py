@@ -45,7 +45,7 @@ def test_split_moves_the_line_with_its_group_given_and_retirement(backlog_repo):
     assert "- [r7] The first line." in old.sections["Requirements"]
     assert new.sections["Requirements"] == ('### notes\n\nretired: [r1]\nretires: [r8 r1]\n\n#### [g3] Two lines\n'
                                             '- [r8] The second line.\n\n```given\nthe file `a` holds "1"\n```')
-    assert (new.derives_from, new.status, new.value) == ("b1", "shaped", "high-value")
+    assert (new.origin, new.status, new.value) == ("b1", "shaped", "high-value")
     assert sorted(git(backlog_repo, "show", "--name-only", "--format=", "HEAD").split()) == [
         backlog_items.rel_of(backlog_repo, "b1"), backlog_items.rel_of(backlog_repo, "i2")]
 

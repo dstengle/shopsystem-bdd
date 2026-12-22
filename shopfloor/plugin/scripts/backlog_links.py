@@ -1,6 +1,6 @@
 """An item's links by type (items r194-r209, i1858). Its header holds each link that is the item's own: the quotes and
 the design-decisions `shop work link quote` and `shop work link decision` give it, written here, beside its reports
-(backlog_reports), the requests it was taken in from, the items it depends on and those it derives from. A link that
+(backlog_reports), the requests it was taken in from and the items it depends on. A link that
 something else holds is worked out from there and never kept in the item: the items that depend on it, the item it was
 merged into (its `## Withdrawn`, which `work merge` writes), its epic and its batches."""
 import re
@@ -17,7 +17,7 @@ SAID = {"quote": "quote", "decision": "design-decision"}
 PREFIX = "design-decision/"
 MERGED = re.compile(r'Merged into ([ib][1-9]\d*) "')     # as backlog_note.merge writes it
 WORKED_OUT = ("depended on by", "merged into", "epic", "batches")
-OF_ITEMS = ("depends on", "derives from", "depended on by", "merged into")
+OF_ITEMS = ("depends on", "depended on by", "merged into")
 
 
 def reference(root, kind, text):
@@ -58,10 +58,10 @@ def unlink(root, name, kind, text):
 
 def by_type(root, item, every):
     """{type: ids} of every link of the item, `every` the items of the backlog: those its header holds, then those
-    worked out from what holds the item (each `work show` gives, items r205-r209)."""
+    worked out from what holds the item (each `work show` gives, items r206-r209, r245)."""
     merged = MERGED.match(item.sections.get("Withdrawn") or "") if item.status == "withdrawn" else None
     held_in = epic.holding(root, item.name)
-    return {"depends on": list(item.depends_on), "derives from": list(item.origins), "quotes": list(item.quotes),
+    return {"depends on": list(item.depends_on), "quotes": list(item.quotes),
             "decisions": list(item.decisions), "reports": list(item.reports), "requests": list(item.requests),
             "depended on by": [i.name for i in every if item.name in i.depends_on],
             "merged into": [merged.group(1)] if merged else [], "epic": [held_in.name] if held_in else [],

@@ -1,4 +1,4 @@
-"""items' rank order (r111, b29): `the item i3 follows the item i1` (does not follow) read off the tables `work
+"""items' rank order (r243, b29): `the item i3 follows the item i1` (does not follow) read off the tables `work
 backlog` printed: the item stands after the other in the same state's table (tracking's verb follow)."""
 import sys
 

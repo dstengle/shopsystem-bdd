@@ -442,7 +442,7 @@ A delivered one, [`b55`](https://github.com/dstengle/shopsystem-bdd/blob/main/sh
 id: item/missingmass.io/shopsystem/shopsystem-bdd/b55
 kind: item
 status: delivered
-provenance: own
+provenance: not-known
 value: high-value
 urgency: high-urgency
 size: small
@@ -509,13 +509,13 @@ $ shop work backlog
 
 | rank | item | title | provenance | value | urgency | size | score | waiting on |
 |---|---|---|---|---|---|---|---|---|
-| 1 | b65 | An item with no notes is groomed before it is shaped | own | high-value | medium-urgency | small | 5.00 | - |
+| 1 | b65 | An item with no notes is groomed before it is shaped | not-known | high-value | medium-urgency | small | 5.00 | - |
 ...
-| 15 | b44 | Commands for the file forms b41 left written by hand | own | medium-value | medium-urgency | medium | 2.00 | - |
+| 15 | b44 | Commands for the file forms b41 left written by hand | not-known | medium-value | medium-urgency | medium | 2.00 | - |
 ...
 ## withdrawn (41)
 ...
-| 9 | b151 | This repository's glossary in 4.0 (plan) | own | high-value | high-urgency | medium | 3.00 | blocked by b145 "One refusal path (plan)" (withdrawn) |
+| 9 | b151 | This repository's glossary in 4.0 (plan) | not-known | high-value | high-urgency | medium | 3.00 | blocked by b145 "One refusal path (plan)" (withdrawn) |
 ```
 
 Read more: [`shop work backlog`](reference/commands.md#shop-work-backlog) and [`shop work

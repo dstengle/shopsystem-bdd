@@ -478,11 +478,11 @@ $ shop work backlog
 
 | rank | item | title | provenance | value | urgency | size | score | waiting on |
 |---|---|---|---|---|---|---|---|---|
-| 1 | b250 | Items carry labels | own | medium-value | low-urgency | small | 3.00 | - |
+| 1 | b250 | Items carry labels | not-known | medium-value | low-urgency | small | 3.00 | - |
 
 ## shaped (30)
 ...
-| 30 | b251 | work backlog shows labels | own | - | - | - | - | blocked by b250 "Items carry labels" (ready) |
+| 30 | b251 | work backlog shows labels | not-known | - | - | - | - | blocked by b250 "Items carry labels" (ready) |
 ```
 
 Each state is a table, ranked by score (value and urgency over size). **Waiting on** says why an item can't move:

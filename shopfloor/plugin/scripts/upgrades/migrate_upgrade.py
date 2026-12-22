@@ -29,6 +29,7 @@ from upgrades import (
     migrate_upgrade_modules,
     migrate_upgrade_modules_folder,
     migrate_upgrade_notice,
+    migrate_upgrade_origins,
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
     migrate_upgrade_values,
@@ -79,7 +80,8 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
          *migrate_upgrade_adapters.STEPS,
          ("0.53.0", migrate_upgrade_gates.NAME, migrate_upgrade_gates.WHAT, migrate_upgrade_gates),
          ("0.86.0", migrate_upgrade_groups.NAME, migrate_upgrade_groups.WHAT, migrate_upgrade_groups),
-         ("0.89.0", migrate_upgrade_links.NAME, migrate_upgrade_links.WHAT, migrate_upgrade_links)]
+         ("0.89.0", migrate_upgrade_links.NAME, migrate_upgrade_links.WHAT, migrate_upgrade_links),
+         ("0.89.0", migrate_upgrade_origins.NAME, migrate_upgrade_origins.WHAT, migrate_upgrade_origins)]
 
 
 def number(version):
@@ -125,8 +127,7 @@ def step_line(step):
 
 
 def status(root):
-    held = no_version(root)
-    if held:
+    if held := no_version(root):
         print(refusal(held, root), file=sys.stderr)
         return 1
     print("the repository's plugin version: %s" % repository_version(root))
@@ -141,8 +142,7 @@ def session_text(root):
     if not layout.located(root).shop.is_dir():
         return ("This repository is not set up for the shopfloor plugin. Tell the person the next step: say \"Set up "
                 "this repository for the plugin\" to have this session set it up, or type /tutorial for the tutorial.\n")
-    held = no_version(root)
-    if held:
+    if held := no_version(root):
         return "Tell the person that %s.\n" % refusal(held, root)
     here, there = repository_version(root), plugin_version()
     if number(here) > number(there):

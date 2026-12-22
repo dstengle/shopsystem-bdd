@@ -13,7 +13,7 @@ RATED = {"value": "medium-value", "urgency": "medium-urgency", "size": "medium"}
 
 def item(name="b1", **fields):
     return backlog_items.Item(name=name, ident="item/x/" + name, title="T " + name,
-                              status=fields.pop("status", "shaped"), provenance=fields.pop("provenance", "own"), **fields)
+                              status=fields.pop("status", "shaped"), provenance=fields.pop("provenance", "not-known"), **fields)
 
 
 def rows(stdout):
@@ -40,9 +40,9 @@ def test_a_higher_score_ranks_first():
     assert [i.name for i in found[0][1]] == ["b2", "b1"]
 
 
-def test_a_rated_peer_item_ranks_by_its_score_and_an_unrated_one_ahead_of_every_own_item():
+def test_a_rated_item_from_outside_ranks_by_its_score_and_an_unrated_one_ahead_of_every_other_item():
     low = dict(RATED, value="low-value", urgency="low-urgency", size="large")
-    found = backlog_view.ordered([item("b1", **dict(RATED, value="high-value")), item("b2", provenance="peer", **low),
+    found = backlog_view.ordered([item("b1", **dict(RATED, value="high-value")), item("b2", origin="q1", **low),
                                   item("b3", provenance="product"), item("b4")])
     assert [i.name for i in found[0][1]] == ["b3", "b1", "b2", "b4"]
 
@@ -65,7 +65,7 @@ def test_every_column_of_a_row(backlog_repo):
         "## needs-input (1)\n\n"
         "| rank | item | title | provenance | value | urgency | size | score | waiting on |\n"
         "|---|---|---|---|---|---|---|---|---|\n"
-        "| 1 | b4 | Fix the parser | own | high-value | medium-urgency | small | 5.00 | "
+        "| 1 | b4 | Fix the parser | not-known | high-value | medium-urgency | small | 5.00 | "
         "question: Which reading holds, the first or the second? |\n")
 
 

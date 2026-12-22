@@ -1,7 +1,7 @@
 """`work accept` (capability requests, r39, r40): the upstream's person accepts a request whose lines proposed are all
 settled with one accepted, and the request becomes an item of the backlog. The item is written `shaped`, titled by the
-request, asked by its asker, its provenance read off the asker (`own`, `product`, `peer`), with each accepted line in
-its `## Requirements` under the capability (and group) its `work outcome accepted` named; the request is `accepted`,
+request, asked by its asker, the request its origin, which says its provenance, with each accepted line in its
+`## Requirements` under the capability (and group) its `work outcome accepted` named; the request is `accepted`,
 in the upstream's turn. The request and the item are one commit, and the acceptance is posted on its issue after it
 (b36)."""
 from pathlib import Path
@@ -70,7 +70,7 @@ def accept(root, ident):
     name = next_name(root)
     item = Item(name=name, ident="item/%s/%s" % (shop_files.context_path(root), name),
                 title=one_line(intake_moves.title_of(text), "request's title"), status="shaped",
-                provenance=intake_moves.provenance_of(root, asker), requests=(ident,), asked_by=asker,
+                provenance=None, requests=(ident,), asked_by=asker,
                 origin=ident,
                 sections={"Notes": "taken in from request %s" % intake_moves.named(ident, text)})
     _write_lines(root, item, accepted)
