@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle", "pages.read data", "shop.route", "shop agent.judge", "shop.start run", "shop agent.shape items", "shop agent.pick items"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle", "pages.read data", "shop.route", "shop agent.judge", "shop.start run", "shop agent.shape items", "shop agent.pick items", "pages.read artifact data"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2807,6 +2807,7 @@ requirements = [
   "pages#r91: While a capability has a requirement and the requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.",
   "pages#r93: While a requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.",
   "pages#r94: While a shaping note of an item holds an old number that stands for an artifact name and the shaping note precedes another shaping note of the item that holds an old number that stands for the artifact name, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.",
+  "pages#r123: When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }

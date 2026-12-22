@@ -1319,3 +1319,110 @@ Feature: Pages
     When the person opens this work page
     Then the pages service returns the page p1
     And the page p1 holds `work not read`
+
+  @r104
+  Scenario: The data of an artifact gives its kind, its name, its title, all its fields and its text, in the one form, changing nothing
+    Given an artifact name a1
+    And a text t1
+    And the artifact name a1 identifies the text t1
+    And an artifact kind a2
+    And the text t1 has the artifact kind a2
+    And an artifact title a3
+    And the text t1 has the artifact title a3
+    And an artifact field a5
+    And the text t1 has the artifact field a5
+    And an artifact field a6
+    And the text t1 has the artifact field a6
+    And an artifact field a7
+    And the text t1 does not have the artifact field a7
+    When the person reads the data of the artifact name a1
+    Then the pages service changes nothing
+    And the pages service returns the artifact data object a4
+    And the artifact data object a4 conforms to the artifact data form
+    And the pages service returns the text t1
+    And the pages service returns the artifact name a1
+    And the pages service returns the artifact kind a2
+    And the pages service returns the artifact title a3
+    And the pages service returns the artifact field a5
+    And the pages service returns the artifact field a6
+    And the pages service does not return the artifact field a7
+
+  @r105
+  Scenario: The data of an artifact that has a status gives its status
+    Given an artifact status a1
+    And a text t1
+    And the text t1 has the artifact status a1
+    And an artifact name a2
+    And the artifact name a2 identifies the text t1
+    When the person reads the data of the artifact name a2
+    Then the pages service returns the artifact status a1
+
+  @r106
+  Scenario: The data of a name of nothing the shop holds is refused
+    Given an artifact name a1
+    And the artifact name a1 identifies no text
+    When the person reads the data of the artifact name a1
+    Then the pages service refuses this request
+    And the pages service names the artifact name a1
+
+  @r107
+  Scenario: The data of an item gives where it came from, the chain of origins back to the first
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And an artifact name a1
+    And the artifact name a1 identifies the item i1
+    And an origin o2
+    And the item i1 has the origin o2
+    And an origin o3
+    And the origin o2 leads back to the origin o3
+    And an origin o4
+    And the origin o2 leads back to the origin o4
+    And an origin o5
+    And the origin o2 does not lead back to the origin o5
+    When the person reads the data of the artifact name a1
+    Then the pages service returns the origin o2
+    And the pages service returns the origin o3
+    And the pages service returns the origin o4
+    And the pages service does not return the origin o5
+
+  @r108
+  Scenario: The data of an artifact gives each connection with its kind and the name, kind, title and status of the connected thing
+    Given a connection c1
+    And a text t1
+    And the text t1 has the connection c1
+    And an artifact name a1
+    And the artifact name a1 identifies the text t1
+    And a connection kind c2
+    And the connection c1 has the connection kind c2
+    And an artifact name a2
+    And the connection c1 has the artifact name a2
+    And an artifact kind a3
+    And the connection c1 has the artifact kind a3
+    And an artifact title a4
+    And the connection c1 has the artifact title a4
+    And an artifact status a5
+    And the connection c1 has the artifact status a5
+    And an artifact status a6
+    And the connection c1 has the artifact status a6
+    And an artifact status a7
+    And the connection c1 does not have the artifact status a7
+    When the person reads the data of the artifact name a1
+    Then the pages service returns the connection c1
+    And the pages service returns the connection kind c2
+    And the pages service returns the artifact name a2
+    And the pages service returns the artifact kind a3
+    And the pages service returns the artifact title a4
+    And the pages service returns the artifact status a5
+    And the pages service returns the artifact status a6
+    And the pages service does not return the artifact status a7
+
+  @r123
+  Scenario: The page of an item is answered with the front end the plugin holds
+    Given an artifact name a1
+    And an item i1
+    And the artifact name a1 identifies the item i1
+    And a front end f1
+    And this item page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1

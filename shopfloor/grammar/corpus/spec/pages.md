@@ -1585,3 +1585,120 @@ shall [x1: work page "the work page of the shop the request is made in" (indexic
     in(x6, x5)
     return(e2, subject: x4, object: x5)
 ```
+
+## r104
+From: i1859 r104.
+
+```reading
+When the person reads the data of an artifact name that identifies a text, the pages service shall change nothing, return an artifact data object that conforms to the artifact data form and return the text, the artifact name, the artifact kind of the text, the artifact title of the text and every artifact field of the text.
+shall [x1: agent the person (constant), x4: service the pages service (constant), x7: artifact the artifact data form (constant)]
+  when [x2: artifact name, x3: text]
+    identify#3(subject: x2, object: x3)
+    request(e1, pages.read artifact data, subject: x1, the data of: x2)
+  response [x6: artifact data object, x8: artifact kind, x9: artifact title]
+    not [x5: thing]
+      change(e2, subject: x4, object: x5)
+    conforms(x6, x7)
+    return(e3, subject: x4, object: x6)
+    return(e4, subject: x4, object: x3)
+    return(e5, subject: x4, object: x2)
+    of(x8, x3)
+    return(e6, subject: x4, object: x8)
+    of(x9, x3)
+    return(e7, subject: x4, object: x9)
+    every [x10: artifact field]
+      of(x10, x3)
+      scope
+        return(e8, subject: x4, object: x10)
+```
+
+## r105
+From: i1859 r105.
+
+```reading
+While a text has an artifact status, when the person reads the data of an artifact name that identifies the text, the pages service shall return the artifact status.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: text, x2: artifact status]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#3(subject: x4, object: x1)
+    request(e1, pages.read artifact data, subject: x3, the data of: x4)
+  response
+    return(e2, subject: x5, object: x2)
+```
+
+## r106
+From: i1859 r106.
+
+```reading
+If the person reads the data of an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
+shall [x1: agent the person (constant), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: artifact name]
+    not [x3: text]
+      identify#3(subject: x2, object: x3)
+    request(e1, pages.read artifact data, subject: x1, the data of: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r107
+From: i1859 r107.
+
+```reading
+While an item has an origin, when the person reads the data of an artifact name that identifies the item, the pages service shall return the origin of the item and every origin that the origin leads back to.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: item, x2: origin]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#3(subject: x4, object: x1)
+    request(e1, pages.read artifact data, subject: x3, the data of: x4)
+  response [x6: origin]
+    of(x6, x1)
+    return(e2, subject: x5, object: x6)
+    every [x7: origin]
+      lead back(subject: x6, to: x7)
+      scope
+        return(e3, subject: x5, object: x7)
+```
+
+## r108
+From: i1859 r108.
+
+```reading
+While a text has a connection, when the person reads the data of an artifact name that identifies the text, the pages service shall return the connection, the connection kind of the connection, the artifact name of the connection, the artifact kind of the connection, the artifact title of the connection and every artifact status of the connection.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: text, x2: connection]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#3(subject: x4, object: x1)
+    request(e1, pages.read artifact data, subject: x3, the data of: x4)
+  response [x6: connection kind, x7: artifact name, x8: artifact kind, x9: artifact title]
+    return(e2, subject: x5, object: x2)
+    of(x6, x2)
+    return(e3, subject: x5, object: x6)
+    of(x7, x2)
+    return(e4, subject: x5, object: x7)
+    of(x8, x2)
+    return(e5, subject: x5, object: x8)
+    of(x9, x2)
+    return(e6, subject: x5, object: x9)
+    every [x10: artifact status]
+      of(x10, x2)
+      scope
+        return(e7, subject: x5, object: x10)
+```
+
+## r123
+From: i1859 r123.
+
+```reading
+When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.
+shall [x1: agent the person (constant), x4: service the pages service (constant), x5: item page "the page of the item that the request opens" (indexical)]
+  when [x2: artifact name, x3: item]
+    identify#3(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x6: front end]
+    of(x6, x5)
+    return(e2, subject: x4, object: x6)
+```
