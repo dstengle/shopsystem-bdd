@@ -33,8 +33,7 @@ def first(template, term):
 
 
 def given(step):
-    """A Given of the shop, its batches and the message: read from the scenario's texts at the When (`world`)."""
-    return None
+    """A Given of the shop, its batches and the message: read from the scenario's texts at the When (`displays`)."""
 
 
 for _kind in KINDS:
