@@ -74,7 +74,6 @@ def linked(step):
         P.world(step)["percent"] = OVER if step.template == "GivenDoes" else WITHIN
     elif step.text.startswith("the batch ") and kind_of(step.nps[-1]) in P.MODELS:
         P.world(step)["has"] = kind_of(step.nps[-1])
-    return None
 
 
 def implementer(step):
@@ -82,6 +81,13 @@ def implementer(step):
     [found] = [s for s in figures(step)["sessions"] if s["agent"] == P.AGENT]
     assert found["requests"] == P.REQUESTS, (step.text, found)
     return found
+
+
+@handler("ThenDoes", "at")
+def at(step):
+    """`the cost c1 is at the price p1`."""
+    assert mine(step) and [kind_of(np) for np in (step.subject, *step.nps)] == ["cost", "price"], step.text
+    at_price(step)
 
 
 def at_price(step):
@@ -103,14 +109,12 @@ def is_unpriced(step):
     assert "%s %d requests" % (version, P.REQUESTS) in step.context["world"].record().read_text(), step.text
 
 
-@local("ThenK_A")
+@handler("ThenK_A", "model name")
 def pricing(step):
     """`the pricing of the further version f1 is `unpriced``, whose kind is that of the model name it is a kind of."""
-    if not step.text.startswith("the pricing of the further version "):
-        return False
+    assert mine(step) and step.text.startswith("the pricing of the further version "), step.text
     assert step.values[0].strip("`") == "unpriced", step.text
     is_unpriced(step)
-    return None
 
 
 def difference(step, kind):
@@ -128,15 +132,17 @@ def difference(step, kind):
 @local("ThenPrints")
 @local("ThenDoes")
 def returned(step):
-    """`the measurement service returns the cost c1`, `the cost c1 is at the price p1`, `... returns the further version
-    f1`, `... returns the cost difference c1`, `the agent cost a1`, `the node cost n1`; `... keeps the measurement m1`,
-    `the batch b1 has the measurement m1`: the record of the scenario's batch."""
+    """`the measurement service returns the cost c1`, `... returns the further version f1`, `... returns the cost
+    difference c1`, `the agent cost a1`, `the node cost n1`; `... keeps the measurement m1`, `the batch b1 has the
+    measurement m1`: the record of the scenario's batch."""
+    if step.term == "at":
+        return False        # the registry's, `at`
     kind = kind_of(step.nps[0]) if step.nps else None
     if kind == "measurement":
         batch = figures(step)["batch"]
         assert step.context["world"].written() == [step.context["world"].record().name], step.text
         assert step.context["world"].record().name.endswith("-%s.md" % batch), (step.text, batch)
-    elif kind in ("cost", "price"):
+    elif kind == "cost":
         at_price(step)
     elif kind == "further version":
         is_unpriced(step)
