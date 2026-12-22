@@ -145,6 +145,8 @@ MEANT = {
     "scripts/test_batch_reach.py::test_the_plugin_leaves_unreached_tests_out": "pytest",
     "scripts/test_batch_ahead.py::test_only_the_state_of_all_together_is_left_once_each_item_was_readied":
         "counts the processes batch_ahead starts, each passed on as it is; it starts none of its own",
+    "scripts/test_spec_page_first_data.py::started":
+        "notes the logs of git the pages read, each run passed on as it is; it starts none of its own",
     "scripts/test_work_items_unreached.py::run": "pytest",
     "scripts/test_features_test.py::_run": "asserts the outcome line shop features test says last on stderr, and the exit",
     "scripts/test_worlds_response.py::scenario": "pytest",
