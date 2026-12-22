@@ -1,13 +1,15 @@
-"""The route rules of the shop's conversation graph (shop-conversations r5-r7, i1871, decision 0221): which conversation
-route a message takes where its words, or the question its conversation handoff leaves open, make it clear.
+"""The route rules of the shop's conversation graph (shop-conversations r5, r6, r12-r14, i1871, i1874, decision 0221):
+which conversation route a message takes where its words, or the question its handoff leaves open, make it clear.
 
 A rule is a destination, the words a clause of the message starts with and, for an answer, the words of the open
 question it answers. The rules match only a clear message: every clause of each sentence is one a rule names, or
 only leads to one (`go ahead and`), and all of them name one destination; a message that asks for two things, or adds
 words no rule knows, is matched by none and left to the shop agent's judgement (`matching`). A mistaken rule is
-worse than none, so a rule is kept narrow. The question left open is the handoff's last paragraph, where it asks
-something (`open_question`)."""
+worse than none, so a rule is kept narrow: an assent decides only where all that is offered is known to be no building
+(`settles`), so that an offer to build in words no rule knows is left to the agent. The question left open is the
+handoff's last paragraph, where it asks something (`open_question`)."""
 import re
+from collections.abc import Callable
 from typing import NamedTuple
 
 ANSWER = "answer"
@@ -30,7 +32,7 @@ DESTINATIONS = {        # each destination and what its message does, as the voc
 class Rule(NamedTuple):
     destination: str
     words: re.Pattern           # what a clause of the message starts with; of an answer, the whole message
-    question: re.Pattern = None     # of an answer: what the open question holds
+    question: Callable = None       # of an answer: whether the open question, read in its handoff, is one it answers
 
 
 def words(pattern):
@@ -73,16 +75,36 @@ BUILT = (r"(?:(?:a|the|another)(?: new| next)? batch|(?:epic|slice|batch)[- ]?\d
 BUILDING = (r"(?:build(?:ing)?\b|(?:(?:re)?start|batch)(?:ing)? " + BUILT      # the verb of an offer to build, and what
             + r"(?= (?:on|of|for|with|now|next|and)\b| *[?.,;:]| *$))")        # it starts or batches
 OTHER = r"(?:(?!building\b|batching\b|\w*thing\b)\w+ing\b|(?:the|an?) (?:analysis|research|review|release)\b)"
-UNTOLD = (OFFER + r"(?:.*\b(?:re)?start(?:ing)?\b(?! " + OTHER + ")"        # an offer to start what is not clearly
-          + r"|(?:.*\b(?:and|then))?(?: (?:now|also|then))? batch(?:ing)?\b(?!-?\d))")     # OTHER work, or to batch
-NAMED = r"\b(?:build|building|batch|start)\b"       # words that may name building, where nothing is clearly offered
-ONE = r"(?!.*\bor\b)"           # a question of two choices: an assent alone does not say which
+EITHER = words(r"\bor\b")       # a question of two choices: an assent alone does not say which
+OFFERED = words(".*" + OFFER + " " + BUILDING)      # an offer to build
+SETTLED = words(r"(?:(?:merg|hold|drop|promot|shap|refin|keep|fil|add|writ|mov|clos|releas|remov|withdraw|park|commit"
+                r"|push|updat|renam|record|review|analy[sz]|research)\w*\b|carry(?:ing)? out\b|(?:re)?start(?:ing)? "
+                + OTHER + ")")      # the verbs known to offer no building; any other may, in words no rule knows
+THING = words(r"(?:[ib]|batch-|directive-|epic-)\d+\b")     # one more thing the verb before it is about
+BUILDS = words(r"\b(?:build\w*|kick\w*|launch\w*|run|running|implement\w*|started|going)\b"
+               r"|(?<!hold the )(?<!merge the )\bbatch(?:ing)?\b(?!-\d)")       # what may name building beside it
+NAMED = words(r"\b(?:build|building|batch|start)\b")
+
+
+def settles(question, handoff):
+    """Whether an assent to the question only decides: it offers something, and every thing it offers is known to be no
+    building; so is the proposal its handoff made before, where it offers to carry that out."""
+    offers = re.split(OFFER, question, flags=re.IGNORECASE)[1:]
+    if not offers or EITHER.search(question) or any(BUILDS.search(offer) for offer in offers):
+        return False
+    if re.search(r"\bcarry(?:ing)? out\b", question, re.IGNORECASE) and NAMED.search(handoff):
+        return False
+    parts = [[p.strip() for p in re.split(r",|\band\b|\bthen\b", offer) if p.strip()] for offer in offers]
+    return all(some and SETTLED.match(some[0]) and all(SETTLED.match(p) or THING.match(p) for p in some[1:])
+               for some in parts)
+
+
 ANSWERS = [
-    Rule("build", ASSENT, words(ONE + ".*" + OFFER + " " + BUILDING)),
-    Rule("decide", ASSENT, words(ONE + r"(?!.*\b(?:" + BUILDING + r"|a (?:new )?batch\b)|.*" + UNTOLD + ")"
-                                 + "(?:.*" + OFFER + "|(?!.*" + NAMED + "))")),
-    Rule("decide", words(r"no|no,? (?:thanks|leave it|not now)"), words("")),
-    Rule("decide", words(r"(?:let'?s go with|go with) [\w' -]+|i think [\w' -]+ is the way to go"), words("")),
+    Rule("build", ASSENT, lambda question, _handoff: OFFERED.match(question) and not EITHER.search(question)),
+    Rule("decide", ASSENT, settles),
+    Rule("decide", words(r"no|no,? (?:thanks|leave it|not now)"), lambda *_: True),
+    Rule("decide", words(r"(?:let'?s go with|go with) [\w' -]+|i think [\w' -]+ is the way to go"),
+         lambda question, _handoff: not BUILDS.search(question)),       # else the choice may be of what to build
 ]
 
 
@@ -110,7 +132,7 @@ def matching(message, handoff=""):
     reply = said.rstrip(".!")
     if question and reply:
         for rule in ANSWERS:
-            if rule.words.fullmatch(reply) and rule.question.match(question):
+            if rule.words.fullmatch(reply) and rule.question(question, handoff):
                 return rule
     found = [sentence_rules(sentence) for sentence in sentences(said)]
     named = [rule for rules, _ in found for rule in rules]

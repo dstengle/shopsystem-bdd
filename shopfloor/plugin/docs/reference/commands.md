@@ -1582,11 +1582,24 @@ settle the clear ones by their words, or by the question the handoff leaves open
 `decide`, `shape`, `build`, `investigate`, `reports`, `release`, `session` and `ask`, or `answer` when it cannot be
 told; `--json` gives it as `conversation route`. Each run is kept in a folder of its own under
 `.shop/scratch/conversation-runs/`, never committed: `run.json` holds the message, its handoff and its route, written
-before the message is answered, and `node-runs.jsonl` a line for each agent run. Whatever the
-route, the shop agent then answers the message, a fresh `shopfloor:shop-agent` run headless in the shop's repository with the grants the graph adapter contract gives it (the
-plugin's own, `bypassPermissions`, where the contract binds none). It prints the shop agent's answer, the conversation
-answer messaging posts in the conversation. When the shop agent fails to answer, the command fails, naming the
-conversation message.\
+before the message is taken further, and `node-runs.jsonl` a line for each agent run.
+
+What happens next depends on the route:
+
+- `shape`: a fresh `shopfloor:shop-agent` shapes the items the message is about and answers with what became ready, or
+  with its one question.
+- `build`: a fresh `shopfloor:item-picker`, which reads only, names the items the message asks to be built, or asks
+  which. The command gives each its go-ahead, opens a batch, starts the batch's run and answers with the batch and its
+  items, without waiting for the run; it never merges a batch. The run's output is kept as `batch-run.txt` in the
+  folder above. The batch holds every ready item with a go-ahead, not only the ones named. While another batch is
+  being built or in review, the answer names that batch and none is started; when no batch can be opened, it gives the
+  reason. `--json` gives the `batch`, its items as `names`, and the `reason`.
+- Any other: a fresh `shopfloor:shop-agent` answers the message, acting on the shop as it asks.
+
+Each agent runs headless in the shop's repository with the grants the graph adapter contract gives it (the plugin's
+own where the contract binds none: `bypassPermissions` for `shop-agent`). The command prints the conversation answer,
+which messaging posts in the conversation. When an agent fails to answer, to shape or to pick, the command fails,
+naming the conversation message.\
 Synopsis: `shop work converse --message MESSAGE [--handoff HANDOFF]`
 
 - `--message`: the conversation message, as the person wrote it.
