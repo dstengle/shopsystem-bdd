@@ -1377,3 +1377,182 @@ shall [x7: agent the person (constant), x9: service the pages service (constant)
       for(x10, x6)
       return(e2, subject: x9, object: x10)
 ```
+
+## r95
+From: i1843 r95.
+
+```reading
+When the person reads the data of the work page, the pages service shall change nothing, return a data object that conforms to the data object form and return every work list of the work page.
+shall [x1: agent the person (constant), x2: work page "the work page of the shop the request is made in" (indexical), x3: service the pages service (constant), x6: artifact the data object form (constant)]
+  when
+    request(e1, pages.read data, subject: x1, the data of: x2)
+  response [x5: data object]
+    not [x4: thing]
+      change(e2, subject: x3, object: x4)
+    conforms(x5, x6)
+    return(e3, subject: x3, object: x5)
+    every [x7: work list]
+      of(x7, x2)
+      scope
+        return(e4, subject: x3, object: x7)
+```
+
+## r96
+From: i1843 r96.
+
+```reading
+While a work list of the work page holds an item and the item precedes an item in the work list, when the person reads the data of the work page, the pages service shall return the item that the item precedes.
+shall [x2: work page "the work page of the shop the request is made in" (indexical), x5: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: work list, x3: item, x4: item]
+    of(x1, x2)
+    in(x3, x1)
+    in(x4, x1)
+    precede#4(subject: x3, object: x4)
+  when
+    request(e1, pages.read data, subject: x5, the data of: x2)
+  response
+    precede#4(subject: x3, object: x4)
+    return(e2, subject: x6, object: x4)
+```
+
+## r97
+From: i1843 r97.
+
+```reading
+While an item is one of `ready` or `shaped`, when the person reads the data of the work page, the pages service shall return the item, the title of the item, the status of the item and every epic that holds the item.
+shall [x2: agent the person (constant), x3: work page "the work page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `shaped`
+  when
+    request(e1, pages.read data, subject: x2, the data of: x3)
+  response [x5: title, x6: status]
+    return(e2, subject: x4, object: x1)
+    of(x5, x1)
+    return(e3, subject: x4, object: x5)
+    status(x1) = x6
+    return(e4, subject: x4, object: x6)
+    every [x7: epic]
+      in(x1, x7)
+      scope
+        return(e5, subject: x4, object: x7)
+```
+
+## r98
+From: i1843 r98.
+
+```reading
+While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person reads the data of the work page, the pages service shall return the epic, the title of the epic, the item, the title of the item and the status of the item.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: epic, x2: item]
+    status(x1) = `started`
+    in(x2, x1)
+    not
+      status(x2) = `delivered`
+    not
+      status(x2) = `refused`
+    not
+      status(x2) = `withdrawn`
+  when
+    request(e1, pages.read data, subject: x3, the data of: x4)
+  response [x6: title, x7: title, x8: status]
+    return(e2, subject: x5, object: x1)
+    of(x6, x1)
+    return(e3, subject: x5, object: x6)
+    return(e4, subject: x5, object: x2)
+    of(x7, x2)
+    return(e5, subject: x5, object: x7)
+    status(x2) = x8
+    return(e6, subject: x5, object: x8)
+```
+
+## r99
+From: i1843 r99.
+
+```reading
+While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person reads the data of the work page, the pages service shall return the batch, the artifact title of the batch, the status of the batch, every proposed change of the batch, every item in the batch, the title of every item in the batch and the status of every item in the batch.
+shall [x2: agent the person (constant), x3: work page "the work page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: batch]
+    not
+      status(x1) = `merged`
+    not
+      status(x1) = `abandoned`
+  when
+    request(e1, pages.read data, subject: x2, the data of: x3)
+  response [x5: artifact title, x6: status]
+    return(e2, subject: x4, object: x1)
+    of(x5, x1)
+    return(e3, subject: x4, object: x5)
+    status(x1) = x6
+    return(e4, subject: x4, object: x6)
+    every [x7: proposed change]
+      of(x7, x1)
+      scope
+        return(e5, subject: x4, object: x7)
+    every [x8: item]
+      in(x8, x1)
+      scope
+        return(e6, subject: x4, object: x8)
+    every [x9: item]
+      in(x9, x1)
+      scope [x10: title]
+        of(x10, x9)
+        return(e7, subject: x4, object: x10)
+    every [x11: item]
+      in(x11, x1)
+      scope [x12: status]
+        status(x11) = x12
+        return(e8, subject: x4, object: x12)
+```
+
+## r100
+From: i1843 r100.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person reads the data of the work page, the pages service shall return the item, the title of the item, the batch and every merge date of the batch.
+shall [x4: agent the person (constant), x5: work page "the work page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: batch, x3: item]
+    status(x1) = `merged`
+    count fewer than 5 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+    in(x3, x1)
+    status(x3) = `delivered`
+  when
+    request(e1, pages.read data, subject: x4, the data of: x5)
+  response [x7: title]
+    return(e2, subject: x6, object: x3)
+    of(x7, x3)
+    return(e3, subject: x6, object: x7)
+    return(e4, subject: x6, object: x1)
+    every [x8: merge date]
+      of(x8, x1)
+      scope
+        return(e5, subject: x6, object: x8)
+```
+
+## r101
+From: i1843 r101.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than three batches, when the person reads the data of the work page, the pages service shall return the batch, the artifact title of the batch and every merge date of the batch.
+shall [x3: agent the person (constant), x4: work page "the work page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: batch]
+    status(x1) = `merged`
+    count fewer than 3 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+  when
+    request(e1, pages.read data, subject: x3, the data of: x4)
+  response [x6: artifact title]
+    return(e2, subject: x5, object: x1)
+    of(x6, x1)
+    return(e3, subject: x5, object: x6)
+    every [x7: merge date]
+      of(x7, x1)
+      scope
+        return(e4, subject: x5, object: x7)
+```

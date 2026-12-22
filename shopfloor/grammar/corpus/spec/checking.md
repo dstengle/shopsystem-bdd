@@ -3528,3 +3528,72 @@ shall [x2: service the pages service (constant), x3: interface word list "the in
       name(e3, subject: x8, object: x5)
     complete(e4, subject: x8, object: x12)
 ```
+
+## r261
+From: i1841 r261.
+
+```reading
+While a graph declaration holds a requirement that requests an operation and an adapter contract holds a node binding for the operation and the operation has an operation outcome that has a replied reason and no routing decision of the graph declaration takes the operation outcome and the node binding has no run ending for the replied reason, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
+shall [x10: agent the person (constant), x11: specification "the specification of this bounded context" (indexical), x12: service the specification service (constant), x13: check "the check the trigger makes" (indexical)]
+  while [x1: graph declaration, x2: requirement, x3: operation, x4: adapter contract, x5: node binding, x6: operation outcome, x7: replied reason]
+    request(subject: x2, object: x3)
+    in(x2, x1)
+    for(x5, x3)
+    in(x5, x4)
+    of(x7, x6)
+    of(x6, x3)
+    not [x8: routing decision]
+      of(x8, x1)
+      take#7(subject: x8, object: x6)
+    not [x9: run ending]
+      for(x9, x7)
+      of(x9, x5)
+  if
+    request(e1, specification.check, subject: x10, object: x11)
+  response
+    fail(e2, subject: x12, object: x13)
+    name(e3, subject: x12, object: x3)
+    name(e4, subject: x12, object: x7)
+```
+
+## r262
+From: i1841 r262.
+
+```reading
+While an adapter contract holds a node binding for an operation and the operation has an operation outcome that has a replied reason and the node binding has a run ending for the replied reason and the run ending has an ending rationale, when the person validates this specification, the specification service shall not name the replied reason.
+shall [x8: agent the person (constant), x9: specification "the specification of this bounded context" (indexical), x10: service the specification service (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: operation outcome, x5: replied reason, x6: run ending, x7: ending rationale]
+    for(x2, x3)
+    in(x2, x1)
+    of(x5, x4)
+    of(x4, x3)
+    for(x6, x5)
+    of(x6, x2)
+    of(x7, x6)
+  when
+    request(e1, specification.check, subject: x8, object: x9)
+  response
+    not
+      name(e2, subject: x10, object: x5)
+```
+
+## r263
+From: i1841 r263.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has a run ending for a replied reason and the run ending has no ending rationale, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
+shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: check "the check the trigger makes" (indexical)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: run ending, x5: replied reason]
+    for(x2, x3)
+    in(x2, x1)
+    for(x4, x5)
+    of(x4, x2)
+    not [x6: ending rationale]
+      of(x6, x4)
+  if
+    request(e1, specification.check, subject: x7, object: x8)
+  response
+    fail(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x3)
+    name(e4, subject: x9, object: x5)
+```

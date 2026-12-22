@@ -781,6 +781,7 @@ object trigger referent kind of referent
 
 object routing decision
   relations: takes → requirement (one)
+  relations: takes → operation outcome (many)
 
 object langgraph target kind of compile target
 
@@ -796,6 +797,7 @@ object node binding
   relations: has → agent role (one, optional)
   relations: grants → agent tool (many)
   relations: has → plugin agent (one, optional)
+  relations: has → run ending (many)
 
 object option kind of code
 
@@ -863,6 +865,7 @@ service pages
   operation open front page(front page)  outcomes: returned → the page
   operation search(search phrase)  outcomes: returned → the page
   operation open work page(work page)  outcomes: returned → the page
+  operation read data(work page)  outcomes: returned → the data object
 
 object artifact mention
   relations: identifies → text (one, optional)
@@ -947,6 +950,7 @@ object use case name kind of text
 object nothing waits on the person kind of text
 
 object work page kind of page
+  relations: has → work list (many)
 
 object no batch being built kind of text
 
@@ -1156,4 +1160,17 @@ object scenario guide kind of text
 object scenario guide form kind of artifact
 
 object pytest guide kind of text
+
+object run ending
+  relations: for → replied reason (one)
+  relations: has → ending rationale (one, optional)
+
+object ending rationale kind of text
+
+object work list
+  relations: holds → item | epic | batch (many)
+
+object data object
+
+object data object form kind of artifact
 ```

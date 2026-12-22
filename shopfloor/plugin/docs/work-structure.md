@@ -307,6 +307,7 @@ stateDiagram-v2
 | counter-example | The Givens and a Then of a scenario that a program doing the act of its requirement to too many things fails: a thing that does not meet a restriction of the requirement, with a Then that the act is not done to it or that the relation does not hold of it, or, of an upper bound, one thing more than the upper bound, with a Then that the act is done to no more things than the upper bound. |
 | coupling | What ties one module of the domain model to another: each word the other borrows for the module's elements, each element the other's model names of the module's and each requirement of the other that says a word of the module. |
 | coverage map | What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. |
+| data object | What the work page shows, as one JSON object with none of the page's layout, made from the files and the kept changes of this repository when the person asks for it and kept nowhere. |
 | dated id | A model name that is another model name and a date after it. |
 | Decision |  |
 | decision ledger | The old system's ledger of decisions, the file `spec/decisions.md`. |
@@ -344,6 +345,7 @@ stateDiagram-v2
 | earlier test output | The test output that a run of the scenarios before this one kept in the scratch folder of the same working tree. |
 | element | One thing the domain model declares, an object, an attribute, a value, a relation, a service, an operation, an event or an actor, which a vocabulary entry names after its arrow. |
 | element form | The form that the model line of an element says its text conforms to. |
+| ending rationale | The text of a run ending that says why its refusal reason ends the run by intent. |
 | enforcer | A test or a requirement id that a design-decision names under its `enforced_by` as what holds it. |
 | entry | One step of a request's conversation, posted on its issue. |
 | entry node | The graph node of a compiled graph for the operation whose graph declaration the graph is compiled from, which holds the outcomes of the operation as the graph's exits. |
@@ -668,6 +670,7 @@ stateDiagram-v2
 | rule | A relation of `scripts/model.lp`, with its code and its plain label: a violation's or a warning's. |
 | rule block | A `Rule:` block of a feature file. |
 | rule catalogue | The generated file `grammar/rules.md`, one entry a rule. |
+| run ending | A refusal reason of a node binding's operation that is named, in the graph adapter contract, as one that ends the run of the graph by intent, no routing decision taking it. |
 | run log | The file in which the graph runner, as it runs the graph of a batch, keeps each node run of the batch, with its operation, its cost and its agent's session. |
 | runner | The agent role of the agent that makes the requests about the batch for the driver, as advancing the batch and concluding a review. |
 | saga | A job's coordination that is a long-running process with two state-changing requests or more to other bounded contexts, each compensated by an operation when a later one fails. |
@@ -814,6 +817,7 @@ stateDiagram-v2
 | when step | A step of a scenario that opens with `When`, or with `And` or `But` under one. |
 | withheld | An item with no go-ahead of its own, as every item is until the person gives it one. |
 | word | The written form of a term, as `list`, that entries of several modules may share. |
+| work list | One of the lists that the work page shows, with its entries in their order: the prioritized items, the started epics with their items still to deliver, the batches being built with their items, the work completed, and the batches merged last. |
 | work object | An object of the domain model that the work structure draws as a part of the work: a product, a job, a slice, a use case, a bounded context, an epic, an item, a batch, a task, a context request, a quote, a directive, a design-decision, a record, a handoff, a report or a question. |
 | work page | The page of the work in flight in the shop, of no one artifact: the batch being built with each of its items, and the batches merged last. |
 | work relation | A relation of the domain model from one work object to another work object that is declared, not derived. |

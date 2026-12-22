@@ -1118,3 +1118,190 @@ Feature: Pages
     And the link l1 is for the old number o2
     When the person opens the artifact name a2
     Then the pages service does not return the link l1
+
+  @r95
+  Scenario: The data of the work page conforms to its form and gives every list of the page, changing nothing
+    Given a work list w1
+    And this work page has the work list w1
+    And a work list w2
+    And this work page has the work list w2
+    And a work list w3
+    And this work page does not have the work list w3
+    When the person reads the data of this work page
+    Then the pages service changes nothing
+    And the pages service returns the data object d1
+    And the data object d1 conforms to the data object form
+    And the pages service returns the work list w1
+    And the pages service returns the work list w2
+    And the pages service does not return the work list w3
+
+  @r96
+  Scenario: The data of the work page gives the items of each list in the order the page has them
+    Given a work list w1
+    And this work page has the work list w1
+    And an item i1
+    And the work list w1 holds the item i1
+    And an item i2
+    And the work list w1 holds the item i2
+    And the item i1 precedes the item i2
+    When the person reads the data of this work page
+    Then the item i1 precedes the item i2
+    And the pages service returns the item i2
+
+  @r97
+  Scenario: The data of the work page gives each ready and each shaped item with its title, its status and its epic (case 1)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a title t1
+    And the item i1 has the title t1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And an epic e2
+    And the epic e2 holds the item i1
+    And an epic e3
+    And the epic e3 does not hold the item i1
+    When the person reads the data of this work page
+    Then the pages service returns the item i1
+    And the pages service returns the title t1
+    And the pages service returns the status of the item i1
+    And the pages service returns the epic e1
+    And the pages service returns the epic e2
+    And the pages service does not return the epic e3
+
+  @r97
+  Scenario: The data of the work page gives each ready and each shaped item with its title, its status and its epic (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a title t1
+    And the item i1 has the title t1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And an epic e2
+    And the epic e2 holds the item i1
+    And an epic e3
+    And the epic e3 does not hold the item i1
+    When the person reads the data of this work page
+    Then the pages service returns the item i1
+    And the pages service returns the title t1
+    And the pages service returns the status of the item i1
+    And the pages service returns the epic e1
+    And the pages service returns the epic e2
+    And the pages service does not return the epic e3
+
+  @r98
+  Scenario: The data of the work page gives each started epic with its title and its items still to deliver
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `refused`
+    And the status of the item i1 is not `withdrawn`
+    And a title t1
+    And the epic e1 has the title t1
+    And a title t2
+    And the item i1 has the title t2
+    When the person reads the data of this work page
+    Then the pages service returns the epic e1
+    And the pages service returns the title t1
+    And the pages service returns the item i1
+    And the pages service returns the title t2
+    And the pages service returns the status of the item i1
+
+  @r99
+  Scenario: The data of the work page gives the batch being built with its title, its status, its pull request and its items
+    Given a batch b1
+    And the status of the batch b1 is not `merged`
+    And the status of the batch b1 is not `abandoned`
+    And an artifact title a1
+    And the batch b1 has the artifact title a1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a proposed change p2
+    And the batch b1 has the proposed change p2
+    And a proposed change p3
+    And the batch b1 does not have the proposed change p3
+    And an item i1
+    And the batch b1 holds the item i1
+    And an item i2
+    And the batch b1 holds the item i2
+    And an item i3
+    And the batch b1 does not hold the item i3
+    And an item i4
+    And the batch b1 holds the item i4
+    And an item i5
+    And the batch b1 holds the item i5
+    And an item i6
+    And the batch b1 holds the item i6
+    And an item i7
+    And the batch b1 holds the item i7
+    When the person reads the data of this work page
+    Then the pages service returns the batch b1
+    And the pages service returns the artifact title a1
+    And the pages service returns the status of the batch b1
+    And the pages service returns the proposed change p1
+    And the pages service returns the proposed change p2
+    And the pages service does not return the proposed change p3
+    And the pages service returns the item i1
+    And the pages service returns the item i2
+    And the pages service does not return the item i3
+    And the pages service returns the title t1
+    And the item i4 has the title t1
+    And the pages service returns the title t2
+    And the item i5 has the title t2
+    And the pages service returns the status of the item i6
+    And the pages service returns the status of the item i7
+
+  @r100
+  Scenario: The data of the work page gives each item the last five merged batches delivered with its title, its batch and the merge date
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a batch b5
+    And the batch b1 precedes the batch b5
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `delivered`
+    And a title t1
+    And the item i1 has the title t1
+    And a merge date m1
+    And the batch b1 has the merge date m1
+    And a merge date m2
+    And the batch b1 has the merge date m2
+    And a merge date m3
+    And the batch b1 does not have the merge date m3
+    When the person reads the data of this work page
+    Then the pages service returns the item i1
+    And the pages service returns the title t1
+    And the pages service returns the batch b1
+    And the pages service returns the merge date m1
+    And the pages service returns the merge date m2
+    And the pages service does not return the merge date m3
+
+  @r101
+  Scenario: The data of the work page gives each of the last three merged batches with its title and its merge date
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And an artifact title a1
+    And the batch b1 has the artifact title a1
+    And a merge date m1
+    And the batch b1 has the merge date m1
+    And a merge date m2
+    And the batch b1 has the merge date m2
+    And a merge date m3
+    And the batch b1 does not have the merge date m3
+    When the person reads the data of this work page
+    Then the pages service returns the batch b1
+    And the pages service returns the artifact title a1
+    And the pages service returns the merge date m1
+    And the pages service returns the merge date m2
+    And the pages service does not return the merge date m3
