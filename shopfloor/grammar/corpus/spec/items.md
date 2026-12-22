@@ -2963,3 +2963,59 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
         name(e3, subject: x6, object: x7)
     complete(e4, subject: x6, object: x8)
 ```
+
+## r192
+From: i1821 r192.
+
+```reading
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with the requirement, the backlog service shall not keep the list entry in the item and keep another item that holds the list entry.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: requirement, x3: list entry]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `shaped`
+    in(x2, x1)
+    for(x3, x2)
+    in(x3, x1)
+  when
+    request(e1, backlog.split, subject: x4, object: x1)
+    param(e1, requirement, x2)
+  response [x6: item]
+    not
+      in(x3, x1)
+      keep(e2, subject: x5, object: x3)
+    distinct(x6, x1)
+    in(x3, x6)
+    keep(e3, subject: x5, object: x6)
+```
+
+## r193
+From: i1821 r193.
+
+```reading
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with another requirement in the item, the backlog service shall keep the list entry in the item and keep another item that does not hold the list entry.
+shall [x4: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: item, x2: requirement, x3: list entry]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `shaped`
+    in(x2, x1)
+    for(x3, x2)
+    in(x3, x1)
+  when [x5: requirement]
+    distinct(x5, x2)
+    in(x5, x1)
+    request(e1, backlog.split, subject: x4, object: x1)
+    param(e1, requirement, x5)
+  response [x7: item]
+    in(x3, x1)
+    keep(e2, subject: x6, object: x3)
+    distinct(x7, x1)
+    not
+      in(x3, x7)
+    keep(e3, subject: x6, object: x7)
+```

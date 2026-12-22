@@ -518,26 +518,69 @@ Feature: Measurement
     Then the later pass of the test failure t1 is `same commit`
     And the measurement service returns the test failure t1
 
-  @r29
-  Scenario: A failed test that passed later only on another commit is listed so
-    Given a test t2
-    And a test failure t1
-    And the test failure t1 has the test t2
-    And a kept change k1
-    And the test failure t1 has the kept change k1
-    And the test t2 does not pass later on the kept change k1
-    And a kept change k2
-    And the test t2 passes later on the kept change k2
-    When the person lists the failures
-    Then the later pass of the test failure t1 is `another commit`
-    And the measurement service returns the test failure t1
-
   @r30
   Scenario: A failed test that has not passed since is listed so
     Given a test t2
     And a test failure t1
     And the test failure t1 has the test t2
     And the test t2 passes later on no kept change
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `no commit`
+    And the measurement service returns the test failure t1
+
+  @r31
+  Scenario: A failed test that passed later on another commit of the same content is listed as one that passed on the same commit
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And a kept change k1
+    And the test failure t1 has the kept change k1
+    And a kept change k2
+    And the kept change k2 matches the kept change k1
+    And the test t2 passes later on the kept change k2
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `same commit`
+    And the measurement service returns the test failure t1
+
+  @r32
+  Scenario: A failed test that passed later only on a commit of other content is listed so
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And a kept change k1
+    And the test failure t1 has the kept change k1
+    And the test t2 does not pass later on the kept change k1
+    And no kept change matches the kept change k1
+    And a kept change k2
+    And the test t2 passes later on the kept change k2
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `another commit`
+    And the measurement service returns the test failure t1
+
+  @r33
+  Scenario: A failed test that a later run's report does not say passed, as one skipped, expected to fail or not listed, is listed as not passed since
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And the test t2 passes later on no kept change
+    And a test run t3
+    And the test run t3 selects the test t2
+    And a test report t4
+    And the test report t4 does not confirm the test t2
+    And the test run t3 has the test report t4
+    When the person lists the failures
+    Then the later pass of the test failure t1 is `no commit`
+    And the measurement service returns the test failure t1
+
+  @r34
+  Scenario: A failed test whose later run wrote no report is listed as not passed since
+    Given a test t2
+    And a test failure t1
+    And the test failure t1 has the test t2
+    And the test t2 passes later on no kept change
+    And a test run t3
+    And the test run t3 selects the test t2
+    And the test run t3 has no test report
     When the person lists the failures
     Then the later pass of the test failure t1 is `no commit`
     And the measurement service returns the test failure t1

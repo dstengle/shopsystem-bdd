@@ -71,7 +71,9 @@ module: measurement
 - **finish** (noun) → value test failure.batch operation finish. The test broke when a session finished a task.
 - **submit** (noun) → value test failure.batch operation submit. The test broke when the person submitted a batch.
 - **later pass** (attribute) → attribute test failure.later pass. Where the test of a test failure passed after it broke: on the kept change it broke on, only on another one, or on none.
-- **same commit** (noun) → value test failure.later pass same commit. The test passed later on the kept change it broke on, so the failure is no fault.
 - **another commit** (noun) → value test failure.later pass another commit. The test passed later only on another kept change than the one it broke on.
 - **no commit** (noun) → value test failure.later pass no commit. The test has not passed since it broke.
 - **list** (verb, action) → operation measurement.list test failures. The person asks for the test failures kept across the batches, each with where its test passed later. Forms: lists, listed. Frame: <actor> lists the failures.
+- **test report** (noun) → object test report. The file in which a test run says which of its tests passed. Plural: test reports.
+- **confirm** (verb, state) → relation test report.confirms. The test report says that the test passed, which it says of no test that was skipped or that failed as expected. Forms: confirms, confirmed. Frame: <test report> confirms <test>.
+- **same commit** (noun) → value test failure.later pass same commit. The test passed later on the kept change it broke on or on one that matches it, so the failure is no fault.

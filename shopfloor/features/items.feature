@@ -2759,3 +2759,71 @@ Feature: Items
     And the backlog service names the self-comparison s3
     And the backlog service does not name the self-comparison s4
     And the backlog service completes this request
+
+  @r192
+  Scenario: An item split takes each list entry of the chosen requirement into the new item (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a list entry l1
+    And the list entry l1 is for the requirement r1
+    And the item i1 holds the list entry l1
+    And an item i2
+    When the person splits the item i1 with the requirement r1
+    Then the item i1 does not hold the list entry l1
+    And the backlog service does not keep the list entry l1
+    And the backlog service keeps the item i2
+    And the item i2 holds the list entry l1
+
+  @r192
+  Scenario: An item split takes each list entry of the chosen requirement into the new item (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a list entry l1
+    And the list entry l1 is for the requirement r1
+    And the item i1 holds the list entry l1
+    And an item i2
+    When the person splits the item i1 with the requirement r1
+    Then the item i1 does not hold the list entry l1
+    And the backlog service does not keep the list entry l1
+    And the backlog service keeps the item i2
+    And the item i2 holds the list entry l1
+
+  @r193
+  Scenario: An item split keeps each list entry of a requirement that stays, in the item alone (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a list entry l1
+    And the list entry l1 is for the requirement r1
+    And the item i1 holds the list entry l1
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And an item i2
+    When the person splits the item i1 with the requirement r2
+    Then the item i1 holds the list entry l1
+    And the backlog service keeps the list entry l1
+    And the backlog service keeps the item i2
+    And the item i2 does not hold the list entry l1
+
+  @r193
+  Scenario: An item split keeps each list entry of a requirement that stays, in the item alone (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a list entry l1
+    And the list entry l1 is for the requirement r1
+    And the item i1 holds the list entry l1
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And an item i2
+    When the person splits the item i1 with the requirement r2
+    Then the item i1 holds the list entry l1
+    And the backlog service keeps the list entry l1
+    And the backlog service keeps the item i2
+    And the item i2 does not hold the list entry l1

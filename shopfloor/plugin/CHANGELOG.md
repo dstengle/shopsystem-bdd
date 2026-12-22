@@ -111,6 +111,8 @@ been renamed or retired since.
   names it), when the settler fails, or when the task asks a second time. `[agents] settler` sets the model it runs on.
 - `shop features test --help` prints the command's own guide, a few lines, in place of pytest's whole help, which is
   printed only when asked for after `--`: `shop features test -- --help` (i1462).
+- `shop work split` gives each item only the `graph:`, `serves:`, `retired:` and `retires:` entries of the requirements it holds, so `shop work ready` no longer refuses the two items for each other's entries (i1821).
+- `shop measure list failures` counts a later pass on a commit of the same content as `same commit`, and counts a test as passed later only where the run's own report says it passed, never one skipped or failed as expected (i1829).
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 
