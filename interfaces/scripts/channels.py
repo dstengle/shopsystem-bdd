@@ -17,7 +17,7 @@ import rules_command
 import surface_file
 from axe_checker import AxeChecker
 from chromium_drawings import ChromiumDrawings
-from drawings import NoBrowser, NotReachable
+from drawings import NoBrowser, NotLoaded, NotReachable
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +44,8 @@ def check(root, asked, drawings):
                       % (error.browser, error.package, error))
     except NotReachable as error:
         return refuse("the address `%s` does not answer: %s" % (asked.address, error))
+    except NotLoaded as error:
+        return refuse("the address `%s` answers, and its page does not finish loading: %s" % (asked.address, error))
     faults = channel_check.faults(places, surfaces, drawing, asked.kind)
     if not faults:
         print("the page `%s` passes" % asked.page)
