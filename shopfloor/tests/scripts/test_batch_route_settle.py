@@ -5,6 +5,7 @@ and prompt, the prompt of the repair that follows it, and the question handed to
 import json
 
 import backlog_items
+import batch_amend
 import batch_git
 import batch_route
 import batch_route_build
@@ -72,6 +73,14 @@ def test_a_settler_s_node_run_takes_the_lines_of_a_finding_or_of_a_task_never_bo
         assert batch_route.checked(decide(line, run), operations), line
 
 
+@pytest.mark.parametrize("finding", [None, "f3"])
+def test_a_settler_that_settles_nothing_parks_the_item_whatever_its_question_is_on(run, finding):
+    """i1834, i1820: a settler of a finding's question ends in the same ways, and must not end the run either."""
+    run.asked, run.finding = "Which one?", finding
+    asked = [decide(line, run)[0]["question"] for line in ("r563", "r564", "r565")]
+    assert asked == ["Which one? (%s)" % batch_route_settle.LOOSE, "Which one?", "Which one?"]
+
+
 def test_two_findings_of_one_item_each_have_their_question_and_answer_kept(run):
     """i1820: corrections run at once, so both may be settled before the task has its first answer."""
     run.finding = "f1"
@@ -112,7 +121,8 @@ def test_a_settler_s_reply_read(run, tmp_path):
 
 def test_a_settler_is_held_to_its_own_reply_and_asked_for_it():
     held = langgraph_reply.schema_of(SETTLE)["properties"]
-    assert held["reason"]["enum"] == [batch_route_settle.CHANGE, batch_route_settle.PERSON]
+    assert held["reason"]["enum"] == [batch_route_settle.CHANGE, batch_route_settle.PERSON, batch_route_settle.LOOSE]
+    assert batch_route_settle.LOOSE == batch_amend.LOOSE and batch_amend.LOOSE in langgraph_prompts.PROMPT_SETTLER
     assert sorted(held) == ["answer", "outcome", "prior_change", "reason"]
     said = langgraph_nodes.prompt({"operation": SETTLE}, {
         "operation": SETTLE, "batch": "batch-2", "task": "t1", "item": "i1", "branch": "batch-2-i1",

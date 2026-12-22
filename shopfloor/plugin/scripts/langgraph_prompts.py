@@ -153,7 +153,8 @@ PROMPT_SETTLER = (     # how a settler's reply ends (langgraph_reply's PARTS)
     "\n\nWrite what you settled and why as text, for the person to read, then give your outcome: `done` with your "
     "answer, whole in itself, for the implementer who has read nothing of yours; `refused` with the reason `prior "
     "change` and as prior_change the change outside the item that must be made first; `refused` with the reason "
-    "`answer for the person to give` when only they can answer; or `failed` when you could not settle it.")
+    "`answer for the person to give` when only they can answer; `refused` with the reason `uncommitted change in a "
+    "dependent workspace` when the amendment was refused with it; or `failed` when you could not settle it.")
 PROMPT_MEND = (     # the slips alone, in the session that gave the reply (review-guarantees r22, i1494)
     "Your reply was refused: it slips from the findings form or from the change it reviews. Each slip in it:\n\n"
     "{slips}\n\nReply once more with the whole findings file, starting at `## Verdict` and nothing before or after it: "
