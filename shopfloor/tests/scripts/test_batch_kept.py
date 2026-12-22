@@ -2,9 +2,8 @@
 and what a merge's author wrote are judged, never what the merge brings in from another task's branch (batch-537)."""
 import subprocess
 
-import pytest
-
 import batch_kept
+import pytest
 
 CAPABILITY = "spec/capabilities/batches.md"
 
