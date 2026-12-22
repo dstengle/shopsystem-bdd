@@ -37,3 +37,9 @@
 input = 4.0
 output = 20.0
 cache_read = 0.20
+
+# What this context's tests check of shopfloor's pages: a batch of another context that changes one of these files runs
+# these tests before it is submitted (shopfloor's reviews r48 to r50).
+[context_checks.shop-pages]
+watches = ["shopfloor/plugin/scripts/spec_page*.py"]
+tests = "python3 -m pytest -q -p work_items tests/scripts/test_work_page.py tests/scripts/test_web_channel.py tests/scripts/test_web_rules.py tests/scripts/test_web_flow.py"
