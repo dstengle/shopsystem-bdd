@@ -166,7 +166,7 @@ MEANT = {
     "scripts/test_claude_cli_contract.py::prompt": "the installed claude, given a prompt",
     "scripts/test_langgraph_lookups.py::test_the_guard_denies_a_writing_call_and_runs_a_reading_one": "sed, through the guard",
     "scripts/test_tools_pkg.py::test_gf_is_unpacked_and_run_with_its_libraries": "the wrapper of a stand-in gf",
-    "web/test_front_end.py::_npm": "npm, on the front end's packages",
+    "front_end_testing.py::_npm": "npm, on the front end's packages",
 }
 
 

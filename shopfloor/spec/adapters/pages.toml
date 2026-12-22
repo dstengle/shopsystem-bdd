@@ -23,9 +23,10 @@ description = "The request names a host other than this machine."
 [components.schemas.WorkPageData]
 type = "object"
 additionalProperties = false
-required = ["prioritized", "upcoming", "building", "completed", "merged"]
+required = ["shop", "prioritized", "upcoming", "building", "completed", "merged"]
 
 [components.schemas.WorkPageData.properties]
+shop = { type = "string", description = "What the shop calls itself, as every page's menu names it." }
 prioritized = { type = "array", items = { "$ref" = "#/components/schemas/PrioritizedItem" }, description = "The items ready, then those shaped, each in the backlog's rank order." }
 upcoming = { type = "array", items = { "$ref" = "#/components/schemas/StartedEpic" }, description = "The started epics that hold an item." }
 building = { type = "array", items = { "$ref" = "#/components/schemas/BatchBeingBuilt" }, description = "The batches neither merged nor abandoned." }

@@ -8,6 +8,7 @@
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "build": "tsc -b && vite build",
+    "drawn": "node scripts/drawn.mjs",
     "check:build": "node scripts/check-build.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run check:build"
   },

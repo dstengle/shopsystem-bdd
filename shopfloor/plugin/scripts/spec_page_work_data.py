@@ -1,6 +1,7 @@
 """The data of the work page (capability pages r95-r101, i1843, decision 0231): what the page shows, with none of its
-layout. `gathered(shop)` is that one JSON object, each list in the page's order, and the page's HTML (spec_page_work,
-spec_page_board, spec_page_upcoming) is drawn from it, so the two never differ:
+layout. `gathered(shop)` is that one JSON object, each list in the page's order, which the front end draws
+(spec_page_app, i1844) and `shop work open --work --json` gives (spec_page_work), so the two never differ:
+`shop`, what the shop calls itself;
 `prioritized`, each item `ready` or `shaped` (`PRIORITIZED`), the ready first and each status's in the backlog's rank
 order (backlog_view's `rank_key`), with every epic that holds it;
 `upcoming`, each started epic that holds an item, with its items still to deliver, those not of `LEFT_OUT`;
@@ -18,6 +19,7 @@ import spec_page_batch
 from backlog_view import WEIGHT, rank_key
 from spec_page_front import ENDED, artifacts
 from spec_page_html import split
+from spec_page_shell import titled
 from spec_requirement_history import done
 
 ADDRESS = "/work.json"
@@ -92,7 +94,7 @@ def gathered(shop):
     batches = artifacts(shop, "batch", shop.layout.batches)
     holding = [(epic, held(shop, epic)) for epic in artifacts(shop, "epic", shop.layout.epics)]
     merged = spec_batch_merges.last(shop, batches, max(MERGED, LAST))     # only these are read: each date asks git
-    return {"prioritized": prioritized(shop, holding), "upcoming": upcoming(holding),
+    return {"shop": titled(shop), "prioritized": prioritized(shop, holding), "upcoming": upcoming(holding),
             "building": [being_built(shop, batch) for batch in batches if batch.status not in ENDED],
             "completed": completed(shop, merged[:MERGED]),
             "merged": [{"name": batch.name, "title": batch.shown, "merge_date": day} for batch, day in merged[:LAST]]}

@@ -46,6 +46,7 @@ def _epics(name):
 
 
 EXPECTED = {
+    "shop": "Kitchen",
     "prioritized": [{**_told(name, status), "epics": _epics(name)} for name, status in Q.PRIORITIZED],
     "upcoming": [{"epic": "epic-6", "title": "A kitchen that works", "to_deliver": [_told("b3", "idea")]},
                  {"epic": "epic-30", "title": EPICS["epic-30"][0], "to_deliver": [

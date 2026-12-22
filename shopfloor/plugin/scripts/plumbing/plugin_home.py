@@ -1,8 +1,8 @@
 """Where the plugin keeps its own parts (decisions 0165 and 0170, b1021, b1062, b1020), found here alone: its home, the
 folder above the scripts this module is in when it holds the plugin's grammar, else the folder `$CLAUDE_PLUGIN_ROOT`
-names (`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, shipped graphs, manifest, README, CHANGELOG
-and its tasks' changelog entries' folder, a script by its name (`script`) and a shipped graph by its operation
-(`graph`). The context folder the plugin is developed in
+names (`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, shipped graphs, built front end, manifest,
+README, CHANGELOG and its tasks' changelog entries' folder, a script by its name (`script`) and a shipped graph by its
+operation (`graph`). The context folder the plugin is developed in
 (`PLACE`: shopfloor's, whose plugin is its plugin/ folder; the home itself for a plugin installed alone) keeps the
 grammar's corpus beside the plugin (`CORPUS`), never installed; a path as text from there (`in_context`), and as a
 context's tree keeps it (`in_tree`). A context's own folders, its tests among them, are plumbing/layout's; the folder
@@ -49,6 +49,7 @@ SKILLS = HOME / "skills"
 AGENTS = HOME / "agents"
 HOOKS = HOME / "hooks"
 GRAPHS = HOME / "graphs"
+WEB = HOME / "web"      # the front end, already built (decision 0231)
 MANIFEST = HOME / ".claude-plugin" / "plugin.json"
 README = HOME / "README.md"
 CHANGELOG = HOME / "CHANGELOG.md"
