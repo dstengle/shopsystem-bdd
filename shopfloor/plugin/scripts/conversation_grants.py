@@ -30,34 +30,34 @@ FREE = {"agent": "shop-agent", "permission_mode": "bypassPermissions"}
 RELEASE = ("Release nothing: a release is not made from a conversation until it is settled how a conversation asks for "
            "one (item i1894). Say so, and why, and what the person can do instead: run the release in a session.")
 ROUTES = {      # {destination: (its grants, its instructions)}
-    "recall": (reads(), "Answer from what the shop's reading commands give (work batch status, work show, work "
-                        "listing --search, spec read, work epic roadmap). Change nothing: you are permitted to read "
-                        "alone."),
-    "keep": (reads(*shop(*KEEPING)), "Keep the person's words and no more: first as a quote, then as an idea with the "
-                                     "quote for its origin, a directive where they set a standing direction, or a note "
-                                     "on the item they speak of. Say what you kept, say where an item covers it "
-                                     "already, and ask at most one question."),
-    "discuss": (reads(*shop("work quote")), "Answer with your recommendation and end in the one question the person "
-                                            "has to choose, where there is one. Write at most the quote of their "
-                                            "words."),
-    "ask": (reads(*shop("work quote")), "Put the one question the person has to answer before the message can be "
-                                        "taken forward, with your recommendation. Write at most the quote of their "
-                                        "words."),
+    "recall": (reads(), ("Answer from what the shop's reading commands give (work batch status, work show, work "
+                         "listing --search, spec read, work epic roadmap). Change nothing: you are permitted to read "
+                         "alone.")),
+    "keep": (reads(*shop(*KEEPING)), ("Keep the person's words and no more: first as a quote, then as an idea with "
+                                      "the quote for its origin, a directive where they set a standing direction, or "
+                                      "a note on the item they speak of. Say what you kept, say where an item covers "
+                                      "it already, and ask at most one question.")),
+    "discuss": (reads(*shop("work quote")), ("Answer with your recommendation and end in the one question the person "
+                                             "has to choose, where there is one. Write at most the quote of their "
+                                             "words.")),
+    "ask": (reads(*shop("work quote")), ("Put the one question the person has to answer before the message can be "
+                                         "taken forward, with your recommendation. Write at most the quote of their "
+                                         "words.")),
     "decide": (reads(*shop("work quote", "work annotate", "work decision", "work directive", "work idea",
                            "work go-ahead")),
-               "Read the reply against the question or proposal the handoff leaves open. Keep the choice as a quote "
-               "and write it where it belongs; where it fits none of what was open, ask which it answers."),
-    "shape": (FREE, "Shape the items the message is about: refine, shape and ready them as the skill shaping-items says "
-                    "(%s), and nothing else. Say what became ready, by id and title, or ask your one question."
+               ("Read the reply against the question or proposal the handoff leaves open. Keep the choice as a quote "
+                "and write it where it belongs; where it fits none of what was open, ask which it answers.")),
+    "shape": (FREE, ("Shape the items the message is about: refine, shape and ready them as the skill shaping-items "
+                     "says (%s), and nothing else. Say what became ready, by id and title, or ask your one question.")
               % (plugin_home.SKILLS / "shaping-items" / "SKILL.md")),
     "build": ({"agent": "item-picker", "permission_mode": "dontAsk", "allowed_tools": READS},
               "Pick the items the message asks to be built."),
     "investigate": (reads("Write", *shop("work record", "work idea"), agent="shop-agent"),
-                    "Investigate as asked, keep what you found as a record (work record) and each intention it "
-                    "leads to as an idea; answer with what you found and the ideas."),
+                    ("Investigate as asked, keep what you found as a record (work record) and each intention it "
+                     "leads to as an idea; answer with what you found and the ideas.")),
     "reports": (FREE, "Take in or answer the open reports of the product's users, as the message asks."),
-    "session": (reads(*shop("work directive")), "Tell what is in flight and what waits on the person; where they stop "
-                                                "or hold the work, keep that as a directive."),
+    "session": (reads(*shop("work directive")), ("Tell what is in flight and what waits on the person; where they "
+                                                 "stop or hold the work, keep that as a directive.")),
     "release": (reads(), RELEASE),
     "answer": (FREE, "Act on the shop as the message asks."),
 }
