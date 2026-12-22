@@ -77,8 +77,8 @@ class Channel:
     flows: tuple = ()
 
 
-def read(root, name):
-    """The channel `name` of the context folder `root`."""
+def read(root, name, placed=True):
+    """The channel `name` of the context folder `root`; `placed` says whether each of its pages must have a place."""
     path = Path(root) / "channels" / (name + ".toml")
     if not NAME.fullmatch(name) or not path.is_file():
         raise NoChannel(name)
@@ -88,16 +88,17 @@ def read(root, name):
         raise Malformed(str(error)) from error
     held(table, KEYS, "the channel", ("purpose",))
     pages = table.get("pages", [])
-    return Channel(name, named(pages, "name", "page", _page),
+    places = named(pages, "name", "page", _page)
+    if placed and not all(places.values()):
+        raise Malformed("the page `%s` has no places" % next(page for page in places if not places[page]))
+    return Channel(name, places,
                    {page["name"]: page.get("address", "").strip() for page in pages},
                    flow_file.read(table.get("flows", [])))
 
 
 def _page(table, what):
     held(table, PAGE_KEYS, what)
-    if not table.get("places"):
-        raise Malformed("%s has no places" % what)
-    return tuple(named(table["places"], "name", "place", _place).values())
+    return tuple(named(table.get("places", []), "name", "place", _place).values())
 
 
 def _place(table, what):

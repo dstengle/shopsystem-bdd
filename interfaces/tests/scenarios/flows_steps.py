@@ -78,7 +78,8 @@ def flow_ends_at(world, flows, p):
 
 @given(parsers.re(r"the flow f\d+ has the step (?P<s>s\d+)"))
 def flow_has_step(world, flows, s):
-    assert flows.steps[0]["name"] == world.named[s]
+    """And no other step but those the scenario's own lines before this one added."""
+    assert [step["name"] for step in flows.steps] == [world.named[s], *flows.added]
 
 
 @given(parsers.re(r"the step s\d+ leaves the page (?P<p>p\d+)"))
@@ -96,9 +97,9 @@ def step_enters(world, flows, p):
     flows.done = [world.named[p]]
 
 
-@given(parsers.re(r"no surface state of a surface of a place of the page p\d+ offers the operation (?P<o>o\d+)"))
-def operation_not_offered(world, o):
-    assert all(world.named[o] not in state["offers"] for state in world.states)
+@given(parsers.re(r"the page p\d+ has no place"))
+def page_has_no_place(flows):
+    flows.placed = False
 
 
 @given(parsers.re(r"the step s\d+ has the operation (?P<o>o\d+)"))
@@ -106,12 +107,27 @@ def step_has_operation(world, flows, o):
     flows.steps[0]["operation"] = world.named[o]
 
 
+@given(parsers.re(r"the surface s\d+ does not exist"))
+def surface_does_not_exist(flows):
+    flows.surface_kept = False
+
+
+@given(parsers.re(r"the surface s\d+ exists"))
+def surface_exists(flows):
+    assert flows.surface_kept
+
+
+@given(parsers.re(r"the surface s\d+ does not conform to the surface form"))
+def surface_does_not_conform(flows):
+    flows.surface_formed = False
+
+
 @when(parsers.re(r"the person checks the flows of the channel c\d+"))
 def check_flows(flows):
     flows.check()
 
 
-@then(parsers.re(r"the channels service names the (?P<kind>flow|step|operation) (?P<n>[fso]\d+)"))
+@then(parsers.re(r"the channels service names the (?P<kind>flow|step|operation|surface) (?P<n>[fso]\d+)"))
 def names_a_part_of_a_flow(world, kind, n):
     assert "the %s `%s`" % (kind, world.named[n]) in world.why()
 

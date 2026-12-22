@@ -2,11 +2,12 @@
 domain model and whose context `interfaces` keeps the surface, and the program run on it.
 
 The model is read by the real shop program, the one the pytest plugin `work_items` comes from."""
-import importlib.util
 import os
 import pathlib
 import subprocess
 import sys
+
+import shop_plugin
 
 PROGRAM = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "surfaces.py"
 SURFACE = "note-list"
@@ -78,7 +79,7 @@ module: notes
 
 def plugin():
     """The folder of the plugin the tests run with."""
-    return pathlib.Path(importlib.util.find_spec("work_items").origin).resolve().parents[1]
+    return shop_plugin.scripts().parent
 
 
 class World:
