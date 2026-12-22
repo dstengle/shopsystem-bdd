@@ -95,11 +95,13 @@ def _differ(there, one, other, paths):
 
 def _give_back(tree, batch, mine, before, paths):
     """Of `paths`, those the reverts changed: each change of an in-batch item's branch the batch's branch held at
-    `before` and holds no more written again as that branch has it, in a commit citing the item (r46)."""
+    `before` and holds no more written again as that branch had it when last merged, in a commit citing the item (r46).
+    A commit made on that branch since is left for the merge that follows."""
     there = batch_merge.top(tree)
     for task, item in mine:
-        was, clashed = _with(there, batch.forked_from, before, task.branch)
-        now, clashes = _with(there, batch.forked_from, "HEAD", task.branch)
+        merged = git(there, "merge-base", before, task.branch).stdout.strip()
+        was, clashed = _with(there, batch.forked_from, before, merged)
+        now, clashes = _with(there, batch.forked_from, "HEAD", merged)
         if was is None or now is None:
             continue
         held = paths - clashed - clashes - _differ(there, before, was, paths)
