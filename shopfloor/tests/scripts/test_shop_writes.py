@@ -4,13 +4,13 @@ kept, a command that only reads and a review's tests hold none of them back, and
 locks are taken in one order."""
 import re
 import subprocess
-import sys
 import threading
 
 import batch_git
 import pytest
+import shop_run
 import shop_writes
-from backlog_testing import SCRIPTS, git, work, write_item
+from backlog_testing import git, work, write_item
 from plumbing import layout
 
 AT_ONCE = 8
@@ -18,10 +18,9 @@ AT_ONCE = 8
 
 def at_once(repo, *commands):
     """Each of `commands` (a tool and its arguments) run in a process of its own, all at once; what each said."""
-    procs = [subprocess.Popen([sys.executable, str(SCRIPTS / tool), "--root", str(repo), *args], stdin=subprocess.DEVNULL,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for tool, *args in commands]
-    said = [p.communicate(timeout=120)[0] for p in procs]
-    assert all(p.returncode == 0 for p in procs) and all("outcome: done" in out for out in said), said
+    procs = [shop_run.start(tool, "--root", repo, *args, stdin=subprocess.DEVNULL) for tool, *args in commands]
+    said = [shop_run.ran(p, timeout=120) for p in procs]
+    assert all(done.outcome == "done" for done in said), said
     return said
 
 
@@ -60,12 +59,11 @@ def test_a_write_waits_for_a_batch_command_and_a_reading_does_not(backlog_repo):
     write_item(backlog_repo, "b1")
     with batch_git.locked(backlog_repo):
         assert work(backlog_repo, "show", "b1").returncode == 0
-        noted = subprocess.Popen([sys.executable, str(SCRIPTS / "work"), "--root", str(backlog_repo), "idea", "Later"],
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        noted = shop_run.start("work", "--root", backlog_repo, "idea", "Later")
         with pytest.raises(subprocess.TimeoutExpired):
             noted.wait(2)
         assert list(backlog(backlog_repo)) == ["b1"]
-    assert "outcome: done" in noted.communicate(timeout=60)[0]
+    assert shop_run.ran(noted, timeout=60).outcome == "done"
     assert sorted(backlog(backlog_repo)) == ["b1", "i2"]
 
 
