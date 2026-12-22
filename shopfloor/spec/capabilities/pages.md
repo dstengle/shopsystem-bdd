@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48]
-unbuilt: []
+unbuilt: [r102, r103]
 ---
 
 # Pages
@@ -250,4 +250,10 @@ While a batch is `merged` and the batch precedes fewer than five batches and the
 
 ### [r101] The data of the work page gives each of the last three merged batches with its title and its merge date
 While a batch is `merged` and the batch precedes fewer than three batches, when the person reads the data of the work page, the pages service shall return the batch, the artifact title of the batch and every merge date of the batch.
+
+### [r102] The work page is answered with the front end the plugin holds
+When the person opens the work page, the pages service shall return the front end of the work page.
+
+### [r103] The work page says so when its data cannot be read
+While the work page has no data object, if the person opens the work page, then the pages service shall return a page that holds `work not read`.
 
