@@ -117,11 +117,24 @@ the item up. The rest of this page goes command by command.
 #### `shop work idea`
 
 Writes a new item in `idea` and commits it.\
-Synopsis: `shop work idea [--provenance {own,peer,product}] [--note NOTE] [--origin ORIGIN] title`
+Synopsis: `shop work idea [--provenance PROVENANCE] [--note NOTE] [--origin ORIGIN] title`
 
 - `--note`: a line under the item's `## Notes`.
 - `--origin`: the one thing the item came from, by its id, as [`shop work link origin`](#shop-work-link-origin) takes it.
-- `--provenance`: who it is for: `own` (the default), `peer` or `product`.
+- `--provenance`: `self`, for an idea a session raises that came from nothing it can name. Any other is refused: an
+  item's provenance is worked out from its origin, and with neither it is `not-known`.
+
+An item's provenance says who raised it:
+
+| provenance | the item came from |
+|---|---|
+| `human` | a quote or a report |
+| `self` | a review finding, a batch or an observation, or a session noted it with `--provenance self` |
+| `other-bounded-context` | a context request |
+| `product` | a job or a slice |
+| `not-known` | nothing its file names |
+
+An item that came from another item has that item's provenance.
 
 Writes `.shop/backlog/i<n>.md`, numbered after the highest item id of either form (`i<n>`, or the `b<n>` an item
 noted before keeps). The example is in [A first taste](#a-first-taste).
@@ -625,9 +638,9 @@ b250 "work show prints the status and the batch of an item" is described
 
 #### `shop work split`
 
-Moves requirement lines of an item that is `idea` or `shaped` to a new item, numbered next, that derives from it
-(`derives_from:`): each line with its id, title and given block, the id it retires and its entries in the
-`serves:` and `graph:` lists, which the old item no longer holds, and the item's status, provenance, ratings,
+Moves requirement lines of an item that is `idea` or `shaped` to a new item, numbered next, whose origin is
+the old one: each line with its id, title and given block, the id it retires and its entries in the
+`serves:` and `graph:` lists, which the old item no longer holds, and the item's status, ratings,
 dependencies and request copied; both items in one commit. An item in another state is refused,
 named, and so is a line the item does not hold. The new item is titled after the old one; `shop work retitle` names it.\
 Synopsis: `shop work split name --requirement CAPABILITY#rN [--requirement ...]`
@@ -688,8 +701,8 @@ $ shop work backlog
 
 | rank | item | title | provenance | value | urgency | size | score | waiting on |
 |---|---|---|---|---|---|---|---|---|
-| 1 | b65 | An item with no notes is groomed before it is shaped | own | high-value | medium-urgency | small | 5.00 | - |
-| 2 | b66 | A scenario's Given with an unknown condition word is refused | own | high-value | medium-urgency | small | 5.00 | - |
+| 1 | b65 | An item with no notes is groomed before it is shaped | not-known | high-value | medium-urgency | small | 5.00 | - |
+| 2 | b66 | A scenario's Given with an unknown condition word is refused | not-known | high-value | medium-urgency | small | 5.00 | - |
 ...
 ```
 
@@ -706,14 +719,13 @@ Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<
 $ shop work show b250
 b250 "work show prints the status of an item"
   status: ready
-  provenance: own
+  provenance: human
   value: medium-value
   urgency: medium-urgency
   size: small
   capability: -
   origin: quote-20
   depends on: -
-  derives from: -
   quotes: quote-20
   decisions: -
   reports: -

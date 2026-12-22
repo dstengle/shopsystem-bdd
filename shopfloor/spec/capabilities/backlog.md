@@ -33,7 +33,8 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
   its log. `work backlog` only reads, and commits nothing.
 - An item's score is (value + urgency) / size, with low and small 1, medium 2, and high and large 3. Within a state
   items go by score from high to low, and a tie goes to the item added first (the lower `b<n>`). An item missing a
-  rating has no score and ranks after the rated items of its state.
+  rating has no score and ranks after the rated items of its state, but for one whose provenance is
+  `other-bounded-context` or `product`, which ranks ahead of every item of another provenance and is first on a tie.
 - `work backlog` prints every item, one table a state, in the order `in-batch`, `needs-input`, `ready`, `shaped`,
   `idea`, `delivered`, `refused`, `withdrawn`; a state with no items is left out.
 - A row's `waiting on` column names each item it is blocked by, with that item's status, and for an item that is

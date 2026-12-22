@@ -24,7 +24,8 @@ def add_parsers(sub):
     """The backlog's subcommands, beside `work`'s own."""
     p = sub.add_parser("idea", help="write a new item of the backlog that is idea, and commit it")
     p.add_argument("title")
-    p.add_argument("--provenance", default="own", choices=backlog_items.PROVENANCES)
+    p.add_argument("--provenance", help="self, when a session raises the item and it came from nothing; any other "
+                   "provenance is worked out from the item's origin")
     p.add_argument("--note", help="a line under the item's ## Notes")
     p.add_argument("--origin", help="the one thing the item came from, by its id: a quote, a report, a review finding "
                    "(batch-<n>/f<m>), a batch, an observation, a request, a job, a slice or another item")

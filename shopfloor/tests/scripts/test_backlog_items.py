@@ -14,16 +14,16 @@ def test_idea_writes_i1_and_commits_only_it(backlog_repo):
     assert 'i1 "Fix the parser"' in done.stdout
     rel = backlog_items.rel_of(backlog_repo, "i1")
     item = backlog_items.parse((backlog_repo / rel).read_text(), rel)
-    assert (item.status, item.provenance, item.value, item.depends_on) == ("idea", "own", None, ())
+    assert (item.status, item.provenance, item.value, item.depends_on) == ("idea", "not-known", None, ())
     assert item.title == "Fix the parser" and item.ident == "item/ex.com/prod/ctx/i1"
     assert git(backlog_repo, "show", "--name-only", "--format=", "HEAD").split() == [rel]
     assert git(backlog_repo, "status", "--porcelain") == ""
 
 
 def test_idea_keeps_its_note_and_provenance(backlog_repo):
-    assert work(backlog_repo, "idea", "Fix it", "--provenance", "peer", "--note", "seen twice").returncode == 0
+    assert work(backlog_repo, "idea", "Fix it", "--provenance", "self", "--note", "seen twice").returncode == 0
     item = backlog_items.find(backlog_repo, "i1")
-    assert item.provenance == "peer" and "seen twice" in item.sections["Notes"]
+    assert item.provenance == "self" and "seen twice" in item.sections["Notes"]
 
 
 def test_idea_numbers_one_above_the_highest(backlog_repo):

@@ -19,6 +19,7 @@ file's path, the pull request's URL, `review-<k>`, `f<m>`, `t<k>-refused-<j>`, t
 import posixpath
 
 import backlog_items
+import backlog_provenance
 import batch_finding_status
 import batch_findings
 import batch_git
@@ -80,10 +81,13 @@ def _item(root, name):
         return None
 
 
-def _value(item, attribute):
-    """The item's value of an attribute of the form: its go-ahead `withheld` until it is granted (i1632)."""
+def _value(root, item, attribute):
+    """The item's value of an attribute of the form: its go-ahead `withheld` until it is granted (i1632), its provenance
+    worked out from its origin (i1880)."""
     if attribute == "go-ahead":
         return item.go_ahead or "withheld"
+    if attribute == "provenance":
+        return backlog_provenance.of(root, item)
     return getattr(item, attribute)
 
 
@@ -118,7 +122,7 @@ def _tasks(root, batch, things):
     kept = {}
     for task in batch.tasks:
         item = _item(root, task.item)
-        things.add("item", task.item, title=item.title if item else None, **({a: _value(item, a) for a in FORM[
+        things.add("item", task.item, title=item.title if item else None, **({a: _value(root, item, a) for a in FORM[
             "item"][1]} if item else {}))
         things.relate("batch", batch.name, "holds", "item", task.item)
         things.add("task", task.task, task=task.task, item=task.item, status=task.status, branch=task.branch)

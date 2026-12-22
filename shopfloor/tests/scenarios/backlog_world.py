@@ -2,7 +2,7 @@
 written as files of `.shop/backlog/`, the scenario's item `i<n>` kept as the file `b<n>` (plan 2, D14), and `work`
 run in the repository committed first.
 
-An item the scenario names that no Given wrote is written before the command runs (D15): `idea`, `own`, rated
+An item the scenario names that no Given wrote is written before the command runs (D15): `idea`, `not-known`, rated
 `medium-value`, `medium-urgency`, `medium`, titled `Title of i<n>`, with a shaping note under `## Notes` unless a
 Given says it has none. Under `work idea` the item a Then names is the
 one the command writes, so nothing is written for it. backlog_handlers.py loads this module by path as
@@ -13,7 +13,7 @@ from pathlib import Path
 
 BACKLOG = ".shop/backlog"
 INDEX = "---\nid: bounded-context/ex.com/prod/ctx\n---\n# ctx\n"
-DEFAULTS = {"status": "idea", "provenance": "own", "value": "medium-value", "urgency": "medium-urgency",
+DEFAULTS = {"status": "idea", "provenance": "not-known", "value": "medium-value", "urgency": "medium-urgency",
             "size": "medium"}
 QUESTION = "Which reading holds, the first or the second?"
 # The shaping note an item is written with unless a Given says it has none (r37, r43, r44).
@@ -67,7 +67,7 @@ def write_item(step, name, **fields):
     tail += "request: %s\n" % had["request"] if had.get("request") else ""
     tail += "request_lines: [%s]\n" % ", ".join(had["request_lines"]) if had.get("request_lines") else ""
     tail += "reports: [%s]\n" % ", ".join(had["reports"]) if had.get("reports") else ""     # b1094
-    tail += "".join("%s: [%s]\n" % (k, ", ".join(had[k])) for k in ("quotes", "decisions", "derives_from") if had.get(k))     # i1858
+    tail += "".join("%s: [%s]\n" % (k, ", ".join(had[k])) for k in ("quotes", "decisions") if had.get(k))     # i1858
     tail += "capability: %s\n" % had["capability"] if had.get("capability") else ""     # b1214
     tail += "".join('%s: "%s"\n' % (k, had[k]) for k in ("plain_title", "benefit") if had.get(k))     # i1621
     tail += "go_ahead: %s\n" % had["go_ahead"] if had.get("go_ahead") else ""     # i1632

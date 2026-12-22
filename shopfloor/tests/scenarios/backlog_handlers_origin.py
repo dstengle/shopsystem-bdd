@@ -1,5 +1,5 @@
-"""items r210-r231 (i1878): an item's origin, each handler taking only a step of these scenarios (`mine`), first in its
-key's chain. An origin is what it names, a quote of its own number (`quote-4<n>`) when no Given says what. The Givens
+"""items r210-r239 (i1878, i1880): an item's origin, each handler taking only a step of these scenarios (`mine`), first
+in its key's chain. An origin is what it names, a quote of its own number (`quote-4<n>`) when no Given says what. The Givens
 are kept as facts and written just before the run: the thing each origin names, `origin:` in the header of the item
 that has it, and, of an origin that leads back to others, the items between (`THROUGH`), each with the next origin.
 The Thens read the header of the item's file back, or the `origin:` and `chain:` lines of `work show`."""
@@ -13,7 +13,7 @@ from plumbing import layout
 
 W, B, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_world_four"))
 four, parts = F.four, F.parts
-IDS = {"r%d" % n for n in range(210, 232)}
+IDS = {"r%d" % n for n in range(210, 240)}
 CONTEXT = "ex.com/prod/ctx"
 THROUGH = 70     # the items an origin leads back through, past the scenario's own
 
@@ -55,7 +55,7 @@ def ident(step, origin):
 def id_of(step, k, name):
     if k == "report":
         return _module("backlog_handlers_reports").url_of(step, name)
-    if k in ("item", "successor"):
+    if k in ("item", "successor", "source item"):
         return B.ident(name)
     n = name[1:]
     return {"quote": "quote-%s" % n, "review finding": "batch-9/f%s" % n, "batch": "batch-%s" % n,

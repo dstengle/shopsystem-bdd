@@ -3,10 +3,10 @@ with what each item waits on (an idea with no shaping note its grooming, r44), a
 (workflow simplification plan 2, D7-D9).
 
 The score is (value + urgency) / size, low = small = 1, medium = 2, high = large = 3 (D7). Within a state items go by
-score from high to low, an item taken in from another context (provenance `peer` or `product`) first on a tie, then
-the item added first; an own item missing a rating has no score and ranks after the rated. A taken-in item not fully
-rated ranks just ahead of the state's best own item, so that every own item follows it (items r111) while a rated
-item of any provenance keeps its place by score. An item is blocked by each dependency on an item that is not
+score from high to low, an item from outside (of another bounded context or the product, backlog_provenance's
+`OUTSIDE`) first on a tie, then the item added first; any other item missing a rating has no score and ranks after the
+rated. One from outside not fully rated ranks just ahead of the state's best other item, so that every other item
+follows it (items r243) while a rated item of any provenance keeps its place by score. An item is blocked by each dependency on an item that is not
 `delivered`, a missing one included (D9). Reading only direct dependencies, the view never walks a cycle written by
 hand."""
 import json
@@ -14,6 +14,7 @@ import json
 import backlog_items
 import backlog_links
 import backlog_origin
+import backlog_provenance
 import backlog_upcoming
 import batch_plan
 
@@ -40,25 +41,27 @@ def blockers(item, by_name):
 
 
 def ordered(items):
-    """[(state, items in rank order)] in STATE_ORDER, a state with no items left out (D7, D8)."""
-    return [(state, sorted(its, key=rank_key(its))) for state in STATE_ORDER
+    """[(state, items in rank order)] in STATE_ORDER, a state with no items left out (D7, D8); `items`, every item."""
+    known = backlog_provenance.known(items)
+    return [(state, sorted(its, key=rank_key(its, known))) for state in STATE_ORDER
             for its in [[i for i in items if i.status == state]] if its]
 
 
-def rank_key(its):
-    """The sort key of one state's items: rated items by score, a taken-in item first on a tie; an unrated taken-in
-    item just ahead of the best own item (items r111); the other unrated after the rated, by when they were added."""
-    owns = [score(i) for i in its if i.provenance == "own" and score(i) is not None]
-    top = max(owns) if owns else None
+def rank_key(its, known):
+    """The sort key of one state's items, `known` the provenance of each by its name: rated items by score, one from
+    outside first on a tie; an unrated one from outside just ahead of the best other item (items r243); the other
+    unrated after the rated, by when they were added."""
+    outside = {i.name for i in its if known[i.name] in backlog_provenance.OUTSIDE}
+    top = max((score(i) for i in its if i.name not in outside and score(i) is not None), default=None)
 
     def key(item):
-        found, own = score(item), item.provenance == "own"
-        if found is None and not own:
+        found = score(item)
+        if found is None and item.name in outside:
             return (0, -top, 1, backlog_items.number(item.name)) if top is not None else \
                 (1, 0, 1, backlog_items.number(item.name))
         if found is None:
             return (2, 0, 2, backlog_items.number(item.name))
-        return (0, -found, 2 if own else 0, backlog_items.number(item.name))
+        return (0, -found, 0 if item.name in outside else 2, backlog_items.number(item.name))
     return key
 
 
@@ -87,8 +90,8 @@ def waiting_on(item, by_name, root=None):
     return said + (["question: %s" % question] if question else [])
 
 
-def row_json(item, by_name, rank, root=None):
-    out = backlog_items.as_dict(item)
+def row_json(item, by_name, rank, known, root=None):
+    out = dict(backlog_items.as_dict(item), provenance=known[item.name])
     out.update(score=score(item), rank=rank,
                blocked_by=[{"id": n, "status": s} for n, s in blockers(item, by_name)])
     found = progress(root, item) if root is not None else None
@@ -110,7 +113,7 @@ def tables(root):
     items = backlog_items.items(root)
     if not items:
         return "the backlog is empty\n"
-    by_name, holding = {i.name: i for i in items}, backlog_upcoming.epic_of(root)
+    by_name, holding, known = {i.name: i for i in items}, backlog_upcoming.epic_of(root), backlog_provenance.known(items)
     # a capability or epic column once an item has one (items r125, r174)
     extra = {"capability": lambda i: i.capability, "epic": lambda i: getattr(holding.get(i.name), "name", None)}
     extra = {k: f for k, f in extra.items() if any(f(i) for i in items)}
@@ -121,7 +124,7 @@ def tables(root):
                  "|" + "---|" * len(columns)]
         for n, item in enumerate(its, 1):
             found = score(item)
-            cells = [str(n), item.name, item.title, *(f(item) for f in extra.values()), item.provenance,
+            cells = [str(n), item.name, item.title, *(f(item) for f in extra.values()), known[item.name],
                      item.value, item.urgency, item.size, "%.2f" % found if found is not None else None,
                      "; ".join(waiting_on(item, by_name, root))]
             lines.append("| %s |" % " | ".join(map(cell, cells)))
@@ -132,8 +135,8 @@ def tables(root):
 
 def as_json(root):
     items = backlog_items.items(root)
-    by_name, holding = {i.name: i for i in items}, backlog_upcoming.epic_of(root)
-    rows = [row_json(item, by_name, n, root) for _, its in ordered(items) for n, item in enumerate(its, 1)]
+    by_name, holding, known = {i.name: i for i in items}, backlog_upcoming.epic_of(root), backlog_provenance.known(items)
+    rows = [row_json(item, by_name, n, known, root) for _, its in ordered(items) for n, item in enumerate(its, 1)]
     for row in rows:     # the epic that holds the item (items r174)
         row.update({"epic": holding[row["id"]].name} if row["id"] in holding else {})
     upcoming = backlog_upcoming.as_json(root, [i for _, its in ordered(items) for i in its])
@@ -141,21 +144,21 @@ def as_json(root):
 
 
 def show(args):
-    """`work show b<n>`: the item, its label first, its origin with the chain back (backlog_origin) and every link of it
-    by type (backlog_links); with --json one object `{"item": {...}}`, its links under `links` and, once it has an
-    origin, the chain under `chain`."""
+    """`work show b<n>`: the item, its label first, its provenance (backlog_provenance), its origin with the chain
+    back (backlog_origin) and every link of it by type (backlog_links); with --json one object `{"item": {...}}`, its
+    links under `links` and, once it has an origin, the chain under `chain`."""
     item, items = backlog_items.find(args.root, args.target), backlog_items.items(args.root)
     links = backlog_links.by_type(args.root, item, items)
-    chain = backlog_origin.chain(args.root, item, items)
+    chain, known = backlog_origin.chain(args.root, item, items), backlog_provenance.known(items)
     if args.json:
-        row = row_json(item, {i.name: i for i in items}, rank_of(item, items), args.root)
+        row = row_json(item, {i.name: i for i in items}, rank_of(item, items), known, args.root)
         row.update({"chain": chain} if chain else {})
         print(json.dumps({"item": dict(row, links={k.replace(" ", "_"): v for k, v in links.items()})}))
         return 0
     print(backlog_items.label(item))
     for key in ("status", "provenance", *backlog_items.RATINGS, "capability"):     # its capability: items r126
-        print("  %s: %s" % (key, getattr(item, key) or "-"))
-    # its origin and the chain back (items r229-r231), then every link, by type (items r205-r209)
+        print("  %s: %s" % (key, (known[item.name] if key == "provenance" else getattr(item, key)) or "-"))
+    # its origin and the chain back (items r229-r231), then every link, by type (items r206-r209, r245)
     print("\n".join(backlog_origin.shown(chain, items) + backlog_links.shown(links, items)))
     for key in backlog_items.DESCRIBED:     # its plain title and its benefit, once described (items r149)
         if getattr(item, key):

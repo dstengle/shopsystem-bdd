@@ -2,8 +2,8 @@
 message naming the item by its label (workflow simplification plan 2, D3, D5)."""
 from pathlib import Path
 
+import backlog_provenance
 from backlog_items import (
-    PROVENANCES,
     RATINGS,
     Item,
     Refused,
@@ -42,16 +42,21 @@ def text_line(text, what):
     return text
 
 
-def idea(root, title, provenance="own", note=None, origin=None):
+def idea(root, title, provenance=None, note=None, origin=None):
     """Write a new item that is `idea` and commit it (r1); adding an idea starts no work. `origin` is the id of what
-    the item came from, as backlog_origin's `reference` gives it, which the caller has found to exist (i1878)."""
+    the item came from, as backlog_origin's `reference` gives it, which the caller has found to exist (i1878), and
+    says its provenance. With none it is `self` when `provenance` says so, else not known; any other is refused, as it is
+    worked out and never chosen (items r240-r242)."""
     title = one_line(title, "title")
-    if provenance not in PROVENANCES:
-        raise Refused("the provenance %s is not one of %s" % (provenance, ", ".join(PROVENANCES)))
+    if provenance not in (None, backlog_provenance.SELF):
+        raise Refused("work idea: the provenance %s is not chosen but worked out from what the item came from: give that "
+                      "with --origin; --provenance takes %s alone" % (provenance, backlog_provenance.SELF),
+                      names=["provenance"])
     sections = {"Notes": text_line(note, "note")} if note is not None else {}
     name = next_name(root)
     item = Item(name=name, ident="item/%s/%s" % (shop_files.context_path(root), name), title=title, status="idea",
-                provenance=provenance, origin=origin, sections=sections)
+                provenance=None if origin else provenance or backlog_provenance.NOT_KNOWN, origin=origin,
+                sections=sections)
     commit(root, item, "work idea: %s idea" % label(item))
     return item
 
@@ -207,8 +212,8 @@ CLOSED = ("delivered", "refused", "withdrawn")
 
 def rate(root, name, value=None, urgency=None, size=None):
     """Set each rating given, to one of the glossary's values (r4, D6); an item that is closed keeps its ratings. An
-    item taken in from another context (provenance `peer` or `product`) with no urgency, rated with none, takes
-    `high-urgency` (items r110)."""
+    item from another bounded context or the product (backlog_provenance's `OUTSIDE`) with no urgency, rated with none,
+    takes `high-urgency` (items r244)."""
     given = {k: v for k, v in (("value", value), ("urgency", urgency), ("size", size)) if v is not None}
     for key, rating in given.items():
         if rating not in RATINGS[key]:
@@ -219,7 +224,8 @@ def rate(root, name, value=None, urgency=None, size=None):
     if item.status in CLOSED:
         raise Refused("work rate: %s is %s; work rate takes an item that is not %s" % (label(item), item.status,
                                                                                      either(CLOSED)))
-    if item.provenance != "own" and item.urgency is None and "urgency" not in given:
+    if item.urgency is None and "urgency" not in given and \
+            backlog_provenance.of(root, item) in backlog_provenance.OUTSIDE:
         given["urgency"] = "high-urgency"
     for key, rating in given.items():
         setattr(item, key, rating)

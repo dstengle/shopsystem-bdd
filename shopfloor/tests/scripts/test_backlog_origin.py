@@ -36,7 +36,7 @@ def shown(repo, name):
 @pytest.mark.parametrize("origin", ["quote-1", URL, "batch-3/f1", "batch-3", "observation/ex.com/prod/ctx/2026-12-01-a",
                                     "q1", "job/keep-notes", "slice/add-a-note", "i1", "b2"])
 def test_an_origin_of_each_kind_reads_back_as_written(origin):
-    item = backlog_items.Item(name="i3", ident="item/x/i3", title="T", status="idea", provenance="own", origin=origin)
+    item = backlog_items.Item(name="i3", ident="item/x/i3", title="T", status="idea", provenance=None, origin=origin)
     text = backlog_items.render(item)
     assert "\norigin: %s\n" % origin in text
     assert backlog_items.parse(text, "i3.md") == item
