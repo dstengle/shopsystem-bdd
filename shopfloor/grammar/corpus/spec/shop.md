@@ -507,3 +507,39 @@ shall [x1: repository "the repository the request is made in" (indexical), x5: a
     return(e4, subject: x7, object: x9)
     return(e5, subject: x7, object: x4)
 ```
+
+## r34
+From: i1868 r34.
+
+```reading
+While a plugin tool has a context folder, when the person runs the plugin tool without a context folder, the shop service shall locate the context folder of the plugin tool and complete the request.
+shall [x3: agent the person (constant), x4: service the shop service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: plugin tool, x2: context folder]
+    of(x2, x1)
+  when
+    request(e1, shop.run, subject: x3, object: x1)
+    noparam(e1, context folder)
+  response [x5: context folder]
+    of(x5, x1)
+    request(e2, shop.locate, subject: x4, object: x5)
+    complete(e3, subject: x4, object: x6)
+```
+
+## r35
+From: i1868 r35.
+
+```reading
+While a plugin tool has a context folder, if the person runs the plugin tool with another context folder, then the shop service shall refuse the request and name the context folder and the context folder of the plugin tool.
+shall [x3: agent the person (constant), x5: service the shop service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: plugin tool, x2: context folder]
+    of(x2, x1)
+  if [x4: context folder]
+    distinct(x4, x2)
+    request(e1, shop.run, subject: x3, object: x1)
+    param(e1, context folder, x4)
+  response [x7: context folder]
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x4)
+    of(x7, x1)
+    name(e4, subject: x5, object: x7)
+```
