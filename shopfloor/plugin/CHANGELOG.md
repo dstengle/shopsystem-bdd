@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.90 | [0.90.0](#0900-the-shop-searched-from-the-terminal-one-page-for-every-artifact-and-writes-made-at-once-all-kept) |
 | 0.89 | [0.89.0](#0890-an-items-page-with-what-it-came-from-and-is-connected-to-requirements-of-a-read-derived-from-the-model-and-conversations-that-shape-and-build) |
 | 0.88 | [0.88.0](#0880-a-work-page-built-with-mui-batches-that-open-faster-and-questions-settled-without-stopping-a-batch) |
 | 0.87 | [0.87.0](#0870-requirement-groups-removed-each-requirement-stands-alone) |
@@ -73,6 +74,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.90.0: the shop searched from the terminal, one page for every artifact, and writes made at once all kept
 
 - `shop work ready` runs the scenarios of an item's new lines on a scratch copy, last of its checks, and refuses the item, naming the line and the scenario, when one passes before the item is built, so the line is reworded while it is shaped and not given back when a batch opens (i1359).
 - The page of a batch, a review, an epic, a quote, a directive, a handoff, a design-decision and a record is the app an item's page is: one header that opens to all its fields, what it is connected to by kind, and its text, a connected thing opened beside it. An epic shows its items still to deliver first, with how many are delivered; a batch says which of its items wait on you, each with its questions, which `/artifact.json` gives too, as `questions` of a connection. The page of a batch no longer draws the stages a batch goes through and what happens next; `shop work open batch-<n> --json` still gives them (i1846).

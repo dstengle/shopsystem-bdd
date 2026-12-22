@@ -72,6 +72,17 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.89 to 0.90
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**You are told when the plugin has changed (0.90.0).** A session's start says it to you directly, for each context of the shop that is behind: whether an upgrade is needed and how to ask for it.
+
+**An item is not readied when a scenario of a new line passes already (0.90.0).** `shop work ready` names the line; reword it, or take it out.
+
+**The timings of a batch are its own context's (0.90.0).** Those kept before this release name no context, so a batch opened before it is measured without them.
+
 ## From 0.88 to 0.89
 
 **Two upgrade steps of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new plugin." The steps give each item its links to the quotes and design-decisions its notes name, and its origin; the notes stay as they are. In a shop of several bounded contexts, run the upgrade in each.
