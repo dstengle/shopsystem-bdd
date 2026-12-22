@@ -60,6 +60,7 @@ object role kind of text
 
 object cost
   relations: has → trend (one)
+  relations: at → price (one, optional)
 
 object ratio kind of text
 
@@ -144,4 +145,24 @@ object error line kind of text
 
 object test report kind of file
   relations: confirms → test (many)
+
+object model name kind of text
+  attributes: pricing: priced | unpriced
+  relations: has → price (one, optional)
+  relations: has → dated id | further version (many)
+
+object dated id kind of model name
+
+object further version kind of model name
+
+object price
+
+object agent cost
+
+object node cost
+
+object cost difference
+  relations: exceeds → cost tolerance (many)
+
+object cost tolerance
 ```

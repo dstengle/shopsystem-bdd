@@ -625,3 +625,103 @@ shall [x6: agent the person (constant), x7: service the measurement service (con
     later pass(x1) = `no commit`
     return(e2, subject: x7, object: x1)
 ```
+
+## r35
+From: i1833 r35.
+
+```reading
+While a batch has a cost difference that does not exceed the `5` cost tolerance, when the person measures the batch, the measurement service shall keep a measurement of the batch and not return the cost difference.
+shall [x3: cost tolerance `5` (parameter), x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: cost difference]
+    not
+      exceed#2(subject: x2, object: x3)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    not
+      return(e3, subject: x5, object: x2)
+```
+
+## r36
+From: i1833 r36.
+
+```reading
+While a batch has a model name that has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return a cost at the price.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: model name, x3: price]
+    of(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    at(x7, x3)
+    return(e3, subject: x5, object: x7)
+```
+
+## r37
+From: i1833 r37.
+
+```reading
+While a batch has a dated id of a model name and the dated id has no price and the model name has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return a cost at the price.
+shall [x6: agent the person (constant), x7: service the measurement service (constant)]
+  while [x1: batch, x2: dated id, x3: model name, x5: price]
+    of(x2, x3)
+    of(x2, x1)
+    not [x4: price]
+      of(x4, x2)
+    of(x5, x3)
+  when
+    request(e1, measurement.measure, subject: x6, object: x1)
+  response [x8: measurement, x9: cost]
+    of(x8, x1)
+    keep(e2, subject: x7, object: x8)
+    at(x9, x5)
+    return(e3, subject: x7, object: x9)
+```
+
+## r38
+From: i1833 r38.
+
+```reading
+While a batch has a further version of a model name and the further version has no price and the model name has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the further version whose pricing is `unpriced`.
+shall [x6: agent the person (constant), x7: service the measurement service (constant)]
+  while [x1: batch, x2: further version, x3: model name, x5: price]
+    of(x2, x3)
+    of(x2, x1)
+    not [x4: price]
+      of(x4, x2)
+    of(x5, x3)
+  when
+    request(e1, measurement.measure, subject: x6, object: x1)
+  response [x8: measurement]
+    of(x8, x1)
+    keep(e2, subject: x7, object: x8)
+    pricing(x2) = `unpriced`
+    return(e3, subject: x7, object: x2)
+```
+
+## r39
+From: i1833 r39.
+
+```reading
+While a batch has a cost difference that exceeds the `5` cost tolerance, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the cost difference, the agent cost of the batch and the node cost of the batch.
+shall [x3: cost tolerance `5` (parameter), x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: cost difference]
+    exceed#2(subject: x2, object: x3)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: agent cost, x8: node cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    return(e3, subject: x5, object: x2)
+    of(x7, x1)
+    return(e4, subject: x5, object: x7)
+    of(x8, x1)
+    return(e5, subject: x5, object: x8)
+```

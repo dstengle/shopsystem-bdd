@@ -1075,22 +1075,6 @@ Feature: Batches
     When the batches service completes the request to finish the task t1
     Then the batches service does not keep the refused finish r3
 
-  @r295
-  Scenario: A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a changelog entry c1
-    And the task t1 has the changelog entry c1
-    And a changelog entry c3
-    And a task t2
-    And the batch b1 has the task t2
-    And the task t2 has the changelog entry c3
-    When the driver submits the batch b1
-    Then the batches service keeps the changelog c2
-    And the changelog c2 holds the changelog entry c1
-    And the batches service does not keep the changelog entry c3
-
   @r296
   Scenario: A chore task whose kept change touches its own changelog entry finishes
     Given a task t1
@@ -2048,32 +2032,6 @@ Feature: Batches
     And the batch b1 has the refused conclude r4
     When the reviews service completes the request to conclude the review r3
     Then the batches service does not keep the refused conclude r4
-
-  @r385
-  Scenario: A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
-    Given a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And a task t1
-    And the batch b1 has the task t1
-    And a changelog entry c2
-    And the task t1 has the changelog entry c2
-    And a changelog c1
-    And the changelog c1 holds the changelog entry c2
-    And the workspace w1 holds the changelog c1
-    And a kept change k1
-    And the task t1 has the kept change k1
-    And the workspace w1 does not hold the kept change k1
-    And the kept change k1 touches the changelog entry c2
-    And a changelog entry c4
-    And a task t2
-    And the batch b1 has the task t2
-    And the task t2 has the changelog entry c4
-    When the driver submits the batch b1
-    Then the batches service keeps the kept change k1
-    And the batches service keeps the changelog c3
-    And the changelog c3 holds the changelog entry c2
-    And the batches service does not keep the changelog entry c4
 
   @r391
   Scenario: A batch resumed gives each running chore task its check naming the task's workspace
@@ -4133,3 +4091,51 @@ Feature: Batches
     And the driver repairs the task t1
     When the implementers service refuses the request to repair the task t1 with an open question o1
     Then the driver parks the item i1 with the open question o1
+
+  @r552
+  Scenario: A batch submitted writes each changelog entry of the tasks of its in-batch items into the changelog and keeps none of them
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a changelog entry c3
+    And a task t2
+    And the batch b1 has the task t2
+    And the task t2 has the changelog entry c3
+    When the driver submits the batch b1
+    Then the batches service keeps the changelog c2
+    And the changelog c2 holds the changelog entry c1
+    And the batches service does not keep the changelog entry c3
+
+  @r553
+  Scenario: A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, while its item is in the batch
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a task t1
+    And the item i1 has the task t1
+    And a changelog entry c2
+    And the task t1 has the changelog entry c2
+    And a changelog c1
+    And the changelog c1 holds the changelog entry c2
+    And the workspace w1 holds the changelog c1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the workspace w1 does not hold the kept change k1
+    And the kept change k1 touches the changelog entry c2
+    And a changelog entry c4
+    And a task t2
+    And the batch b1 has the task t2
+    And the task t2 has the changelog entry c4
+    When the driver submits the batch b1
+    Then the batches service keeps the kept change k1
+    And the batches service keeps the changelog c3
+    And the changelog c3 holds the changelog entry c2
+    And the batches service does not keep the changelog entry c4

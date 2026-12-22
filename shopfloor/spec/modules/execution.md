@@ -67,6 +67,10 @@ object batch kind of file
   relations: has → cost (one)
   relations: has → branch (one)
   relations: has → test failure (many)
+  relations: has → agent cost (one, optional)
+  relations: has → node cost (one, optional)
+  relations: has → cost difference (one, optional)
+  relations: has → model name (many)
 
 object batch plan kind of file
 
