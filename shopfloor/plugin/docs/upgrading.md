@@ -72,6 +72,20 @@ prints the request that starts the graph runner, and the session follows it.
 - **A `[batch] driver` your settings still hold** is read by nothing: take it out of `.shop/delivery.toml` when you
   next edit it. `shop work settings set` no longer takes `batch.driver`.
 
+## From 0.88 to 0.89
+
+**Two upgrade steps of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new plugin." The steps give each item its links to the quotes and design-decisions its notes name, and its origin; the notes stay as they are. In a shop of several bounded contexts, run the upgrade in each.
+
+**An item's provenance is worked out, no longer chosen (0.89.0).** It says who raised the item, `human`, `self`, `other-bounded-context`, `product` or `not-known`, from the item's one origin (`shop work idea --origin`, `shop work link origin`). `own` and `peer` are gone, and `--provenance` takes `self` alone.
+
+**The decisions an agent reads are those its item is linked to (0.89.0).** Link them with `shop work link decision`; the batch and review briefs give their whole text, in place of the list of every judgement decision. A decision for whatever code is written is marked with `shop work decision --amend <decision> --audience "any code"`.
+
+**`shop spec list decisions` gives short names (0.89.0).** With `--json`, `short_name` is in place of `id`.
+
+**A read may be declared a query (0.89.0).** Its plain requirements are then derived, and a written requirement that restates one fails `shop spec check`: retire it.
+
+**The page of an item is an app (0.89.0).** Nothing is to be installed; its data is at `/artifact.json`.
+
 ## From 0.87 to 0.88
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.89 | [0.89.0](#0890-an-items-page-with-what-it-came-from-and-is-connected-to-requirements-of-a-read-derived-from-the-model-and-conversations-that-shape-and-build) |
 | 0.88 | [0.88.0](#0880-a-work-page-built-with-mui-batches-that-open-faster-and-questions-settled-without-stopping-a-batch) |
 | 0.87 | [0.87.0](#0870-requirement-groups-removed-each-requirement-stands-alone) |
 | 0.86 | [0.86.1](#0861-the-requirement-groups-upgrade-step-keyed-0860) · [0.86.0](#0860-the-requirement-groups-upgrade-step-moves-a-contexts-tests-too) |
@@ -72,6 +73,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.89.0: an item's page with what it came from and is connected to, requirements of a read derived from the model, and conversations that shape and build
 
 - `shop spec list decisions` prints each design-decision by its short name, the last part of its id, in place of the whole id, so that an agent is shown the whole list, and `--json` gives `short_name` in place of `id`; `shop spec read decision` takes a short name beside an id, a path and a number.
 - The work page tells the status of a prioritized item by the chip's colour as well as its word (ready to be built, waiting, or needing you; the colours are a trial), and on a narrow screen, where the columns stand one under another, Being built comes first (i1852).
