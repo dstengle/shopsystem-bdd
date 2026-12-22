@@ -1,1 +1,0 @@
-- `shop work ready` runs the scenarios of an item's new lines on a scratch copy, last of its checks, and refuses the item, naming the line and the scenario, when one passes before the item is built, so the line is reworded while it is shaped and not given back when a batch opens (i1359).
