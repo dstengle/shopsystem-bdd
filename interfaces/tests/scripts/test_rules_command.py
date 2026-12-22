@@ -59,7 +59,7 @@ def test_where_no_rule_is_run_none_is_said_to_hold(rules):
 
 
 def test_the_rules_are_not_said_to_hold_in_a_frame_they_were_not_run_in(rules):
-    rules.checker.closed.append(FRAME)
+    rules.checker.closed.append((FRAME,))
     head, *_ = rules.check().stdout.splitlines()
     assert head.endswith("hold on each of its pages, but for the frames they were not run in")
     assert rules.lines("uncertain: ") == ["each standing rule in the frame `iframe.advert` of the page `notes`: the "
