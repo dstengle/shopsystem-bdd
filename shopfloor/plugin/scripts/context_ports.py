@@ -88,16 +88,18 @@ def shape(root, transaction, decision):
     """[each item] a shaper writes and readies for the transaction from its design-decision, each then written
     serving the transaction (its `serves:`); an item it names that is not there fails the request."""
     import backlog_items
+    import shop_writes
     ident = transaction["id"]
     said = dispatched(root, SHAPE, ident, (
         "Write, shape and ready the items that serve the transaction %s, the use case %s, from the design-decision %s. "
         "End your reply with the line `items: <item>, ...`.") % (ident, transaction.get("use_case"), decision))
     names = [x.strip() for x in said.split(",") if x.strip()]
     try:
-        for item in [backlog_items.find(root, name) for name in names]:
-            if item.serves != ident:
-                item.serves = ident
-                backlog_items.commit(root, item, "context run: %s serves %s" % (item.name, ident))
+        with shop_writes.held(root):
+            for item in [backlog_items.find(root, name) for name in names]:
+                if item.serves != ident:
+                    item.serves = ident
+                    backlog_items.commit(root, item, "context run: %s serves %s" % (item.name, ident))
     except Refused as e:
         raise _failed(SHAPE, ident, e) from e
     return names

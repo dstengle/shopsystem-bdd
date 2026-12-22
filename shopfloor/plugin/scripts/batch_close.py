@@ -125,7 +125,8 @@ def merged(root, name):
                 with repo_lock.shared(root):
                     subprocess.run(["git", "branch", "-q", "-d", task.branch], cwd=root, capture_output=True)
     batch_warm.start(root)       # the base's state warmed for the next batch, never waited on (b588)
-    return batch, _resolve(root, items, oid)
+    with locked(root):
+        return batch, _resolve(root, items, oid)
 
 
 def abandon(root, name, discard=False):

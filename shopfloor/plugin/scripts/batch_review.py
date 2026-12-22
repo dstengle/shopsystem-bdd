@@ -209,7 +209,7 @@ def _beside(root, batch):
 
 
 def _review(root, name):
-    with locked(root):
+    with locked(root, writes=False):        # it writes no item, so none waits for its tests (i1893)
         if batch_plan.find(root, name).status == "awaiting-merge":     # its branch merged its base (b492)
             batch = batch_plan.find(root, name)
             return batch_base_merge.resubmit(root, batch, COMMAND, _beside(root, batch))
