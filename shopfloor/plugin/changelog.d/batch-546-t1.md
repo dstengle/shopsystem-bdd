@@ -1,0 +1,1 @@
+- `--root <folder>` is taken after any subcommand of `shop` as well as before it, with the same meaning (`shop spec explain <id> --root <folder>`), where most subcommands refused it as bad usage; two different folders given are refused, each named, and what follows `--` is still the other program's (i1868, shop r34, r35).

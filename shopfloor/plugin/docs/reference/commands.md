@@ -90,9 +90,10 @@ the item up. The rest of this page goes command by command.
   tracked file. A chore's check, `[batch] tests` and the tutorial's steps hold when the command exits 0 and leaves no
   `refused`, `failed` or `broken` outcome unread on stderr: `shop A && grep b` does not hold when A is refused. A check that expects a refusal reads it:
   `shop ... 2>&1 | grep -qx "outcome: refused"`.
-- **`--root`.** `shop work` and `shop spec` take `--root <dir>` before the subcommand (default: the current directory).
-  `shop features generate` and `shop features vocab` take it before or after. `shop features` takes `--dir` for its feature files,
-  `shop tools` takes `--python` for the project's interpreter.
+- **`--root`.** Every subcommand of `shop` takes `--root <dir>`, the context folder it works from, before the subcommand
+  or after it (default: the current directory): `shop --root notes spec check` and `shop spec check --root notes` are the
+  same. Two different folders given are refused, each named. What follows `--` is another program's and is left as it is.
+  `shop features` takes `--dir` for its feature files, `shop tools` takes `--python` for the project's interpreter.
 - **Commits.** A `shop work` command that changes a file commits it, alone, with a message that starts with the command
   (`work shape: b250 ... idea -> shaped`), then pushes the branch to its remote. The product commands of `shop spec`
   (`product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`, `plays`, `unassign` and `drop`) do the same
@@ -2721,7 +2722,7 @@ all that pytest printed: `.shop/scratch/features-test/output.txt` of the context
 When pytest itself could not run, or was asked only to list the tests (`--collect-only`), it prints what pytest printed.
 Its outcome is `passed`, `failed` when a test failed
 or none was collected, or `broken` when pytest itself could not run (an interruption, an internal or a usage error);
-like every command it exits 0 but for `broken`. `--root <folder>`, given first, runs pytest in that folder, so a
+like every command it exits 0 but for `broken`. `--root <folder>`, given before any `--`, runs pytest in that folder, so a
 relative test path is the folder's. The batch brief gives each task's acceptance tests as this command, which holds no
 variable and names the task's worktree as its `--root`, so it runs as given from any folder.
 `--help` runs nothing and prints the command's own guide, a few lines, its outcome `returned`; pytest's whole help is
