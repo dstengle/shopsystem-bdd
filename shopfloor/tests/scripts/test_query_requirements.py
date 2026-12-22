@@ -100,11 +100,11 @@ FAULTS = {
     "another thing": ("capability/whole/specification.read-capability",
                       "kept = spec_reading.capability\nspec_reading.capability = lambda root, name: kept(root, 'other')", "Stand"),
     "a part cut short": ("capability/part/specification.read-capability/section",
-                         "kept = spec_reading.section\n"
-                         "spec_reading.section = lambda text, name: kept(text, name).rpartition('- ')[0]", "to do with others"),
+                         ("kept = spec_reading.section\n"
+                         "spec_reading.section = lambda text, name: kept(text, name).rpartition('- ')[0]"), "to do with others"),
     "a refusal that names nothing": ("capability/absence/specification.read-capability/section",
-                                     "from plumbing.shop_refused import Refused\n"
-                                     "spec_reading.refused = lambda kind, name, why: Refused('it is not there')", "it is not there")}
+                                     ("from plumbing.shop_refused import Refused\n"
+                                     "spec_reading.refused = lambda kind, name, why: Refused('it is not there')"), "it is not there")}
 
 
 @pytest.mark.parametrize("fault", FAULTS)
