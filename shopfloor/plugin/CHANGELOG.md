@@ -83,6 +83,11 @@ been renamed or retired since.
 - `shop migrate upgrade` has a step, 0.89.0 "links of items": the header of each item is given its links to the quotes and the design-decisions its notes name (`quote-<n>`, `design-decision/<short name>`, `decision 0001`, a list or a range of numbers), each once and only those the context holds; one named as another context's or an adapter's (`messaging quote-11`) is not taken, the notes stay as they are, and an item that does not read is left and named (i1863, upgrades r88, r89, r94-r97).
 - An item has one origin, the thing it came from: `work idea --origin` gives it when the item is noted and `work link origin` while the item is open, a quote, a report, a review finding (`batch-<n>/f<m>`), a batch, an observation, a request, a job, a slice or another item, and one that does not exist is refused, named; a split, a follow-up, a report taken in and an accepted request give it themselves, and `work show` gives the origin with the chain back to where the work began (i1878).
 - `work converse` shapes the items a message of a conversation with the shop asks to have shaped, and builds on an ask to build or on your go-ahead to a proposal that names building: the new `item-picker` agent, which reads only, names the items or asks which, and the shop gives them their go-ahead, opens a batch, starts its run without waiting for it and answers with the batch and its items; with another batch being built or in review it says so and starts none (i1874).
+- **The requirements of a read are derived from its operation** (i1884). A domain model may declare a query, `use case
+  <service>.<operation>: reads <element>`, and `shop spec derive --use-case <service>.<operation>` prints what its operation
+  gives: the thing returned whole, a part of it returned, and each thing or part that is not there refused by its name. They
+  get no scenario, `shop spec annotate` lists them in the adapter contract, and a requirement that restates one fails
+  `shop spec check` (`v_restates_derived`).
 
 ## 0.88.0: a work page built with MUI, batches that open faster, and questions settled without stopping a batch
 

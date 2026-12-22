@@ -415,6 +415,7 @@ service specification
   operation read product(product)  outcomes: returned → the product | refused: product that does not exist
   operation read settings file(settings file)  outcomes: returned → the settings file | refused: settings file that does not exist
   operation read index file(index file)  outcomes: returned → the index file
+  operation derive use case(use case)  outcomes: returned → every derived requirement | refused: use case outside the domain model
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item, audience)
@@ -454,6 +455,7 @@ object operation
   relations: has → graph declaration (one, optional)
   relations: takes → referent (many)
   relations: accepts → element (many)
+  relations: declares → reason (many)
 
 object reading rule kind of rule
 
@@ -931,9 +933,11 @@ object use case
   relations: cites → design-decision (many)
   relations: serves → job (many)
   relations: has → use case name (one)
+  relations: reads → element (one, optional)
+  relations: has → derived requirement (many)
 
 object derived requirement kind of text
-  attributes: basis: reference | dependent | cardinality | form | presence
+  attributes: basis: reference | dependent | cardinality | form | presence | whole | part | absence
   relations: for → operation (one)
   relations: has → scenario (one)
   relations: gives → reason (many)

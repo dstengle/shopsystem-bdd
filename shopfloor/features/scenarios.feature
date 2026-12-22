@@ -324,17 +324,6 @@ Feature: Scenarios
     And the scenarios service names the feature f1
     And the scenarios service does not change a file
 
-  @r56
-  Scenario: A requirement an aggregate's structure gives has a scenario
-    Given a derived requirement d1
-    And a capability c1
-    And the capability c1 has the derived requirement d1
-    And a feature f1
-    And the capability c1 has the feature f1
-    When the person generates the feature f1
-    Then the scenarios service keeps the scenario s1
-    And the derived requirement d1 has the scenario s1
-
   @r57
   Scenario: generation writes the thing outside holds-exactly whose things have a relative clause and a whose clause
     Given a requirement r1
@@ -1052,3 +1041,33 @@ Feature: Scenarios
     Then the scenarios service returns the scenario guide s1
     And the scenario guide s1 conforms to the scenario guide form
     And the scenarios service does not return a pytest guide
+
+  @r106
+  Scenario: A requirement a query's operation gives has no scenario
+    Given a use case u1
+    And an element e1
+    And the use case u1 reads the element e1
+    And a derived requirement d1
+    And no aggregate has the derived requirement d1
+    And the use case u1 has the derived requirement d1
+    And a capability c1
+    And the capability c1 has the derived requirement d1
+    And a feature f1
+    And the capability c1 has the feature f1
+    And a scenario s1
+    And the derived requirement d1 has the scenario s1
+    When the person generates the feature f1
+    Then the scenarios service does not keep the scenario s1
+
+  @r107
+  Scenario: A requirement an aggregate's structure gives has a scenario of its own
+    Given a derived requirement d1
+    And an aggregate a1
+    And the aggregate a1 has the derived requirement d1
+    And a capability c1
+    And the capability c1 has the derived requirement d1
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service keeps the scenario s1
+    And the derived requirement d1 has the scenario s1

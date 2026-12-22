@@ -16,10 +16,12 @@ def test_an_aggregate_holds_each_part_of_its_holds_lines_once():
     assert [o.name for o in read.objects] == ["job"]
 
 
-def test_a_use_case_adds_or_removes_one_element():
-    read = _read("use case product.drop job: removes job\nuse case product.add: adds product actor\n")
+def test_a_use_case_adds_removes_or_reads_one_element():
+    read = _read("use case product.drop job: removes job\nuse case product.add: adds product actor\n"
+                 "use case product.read: reads product\n")
     assert read.use_cases == [UseCase("product.drop job", "removes", "job", "notes", "a.md:1"),
-                              UseCase("product.add", "adds", "product actor", "notes", "a.md:2")]
+                              UseCase("product.add", "adds", "product actor", "notes", "a.md:2"),
+                              UseCase("product.read", "reads", "product", "notes", "a.md:3")]
 
 
 @pytest.mark.parametrize("block, said", [

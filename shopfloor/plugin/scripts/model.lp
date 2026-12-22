@@ -64,7 +64,7 @@
 #defined graph_decl/2.  #defined joins/2.  #defined node_binding/2.    % graph_decl(D, O): D declares O's graph; joins(G, O): G's graph: line names O
 #defined run_ending/2.  #defined ending_rationale/2.  #defined on_any_refusal/2.  #defined on_refused_thing/3.    % run_ending(B, R): the node binding B names the refusal reason R as one that ends the run, ending_rationale(B, R): with why; on_any_refusal(Q, O): Q is on every refusal of O, on_refused_thing(Q, O, R): on its refusal with the thing R (model_bound)
 % the aggregates and the use cases (domain_model_aggregates; v_aggregate_*, v_use_case_*, i1598): A holds the element E; U carries out O
-#defined aggregate_holds/2.  #defined use_case/2.  #defined use_case_adds/2.  #defined use_case_removes/2.  #defined model_element/1.
+#defined aggregate_holds/2.  #defined use_case/2.  #defined use_case_adds/2.  #defined use_case_removes/2.  #defined use_case_reads/2.  #defined model_element/1.
 % aggregate_root(A, R): A is named after R; says_derived(Q, D): Q has the logical form of the derived requirement D (spec_derive, i1599)
 #defined aggregate_root/2.  #defined says_derived/2.
 % derived_for(D, O): the derived requirement D is of the operation O; derived_unparsed(D, Why): D has no parse (i1600)
@@ -561,8 +561,10 @@ v_m9(Obj, T, F, To) :- transition(Obj, T, F, To), obj_module(Obj, A), sets_from_
 label("v_m7", "an operation no line requests").
 % fail v_m7: operation("notes.add").
 % pass v_m7: operation("notes.add"). requester("c#r1","notes.add","the person").
+% pass v_m7: operation("notes.read"). use_case("m.md:3: use case notes.read","notes.read"). use_case_reads("m.md:3: use case notes.read","note").
 requested(O)  :- requester(_, O, _).
 requested(O)  :- asks(_, O, _).
+requested(O)  :- use_case(U, O), use_case_reads(U, _).   % a query's derived requirements request it (i1884)
 v_m7(O)       :- operation(O), not requested(O).
 
 % ---------------------------------------------------------------- the bound check (b549; decisions 0116, 0126, 0127)

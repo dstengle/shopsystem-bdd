@@ -301,22 +301,6 @@ shall [x5: agent the person (constant), x6: service the scenarios service (const
       change(e5, subject: x6, object: x8)
 ```
 
-## r56
-From: i1600 r56.
-
-```reading
-While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.
-shall [x3: agent the person (constant), x5: service the scenarios service (constant)]
-  while [x1: capability, x2: derived requirement]
-    of(x2, x1)
-  when [x4: feature]
-    of(x4, x1)
-    request(e1, scenarios.generate, subject: x3, object: x4)
-  response [x6: scenario]
-    of(x6, x2)
-    keep(e2, subject: x5, object: x6)
-```
-
 ## r57
 From: i1636 r57.
 
@@ -1241,4 +1225,42 @@ shall [x1: agent the person (constant), x2: service the scenarios service (const
     return(e2, subject: x2, object: x3)
     not [x5: pytest guide]
       return(e3, subject: x2, object: x5)
+```
+
+## r106
+From: i1884 r106.
+
+```reading
+While a use case reads an element and the use case has a derived requirement that no aggregate has and a capability has the derived requirement, when the person generates the feature of the capability, the scenarios service shall not keep a scenario of the derived requirement.
+shall [x6: agent the person (constant), x8: service the scenarios service (constant)]
+  while [x1: use case, x2: element, x3: derived requirement, x5: capability]
+    read#14(subject: x1, object: x2)
+    not [x4: aggregate]
+      of(x3, x4)
+    of(x3, x1)
+    of(x3, x5)
+  when [x7: feature]
+    of(x7, x5)
+    request(e1, scenarios.generate, subject: x6, object: x7)
+  response
+    not [x9: scenario]
+      of(x9, x3)
+      keep(e2, subject: x8, object: x9)
+```
+
+## r107
+Retires: r56. From: i1884 r107.
+
+```reading
+While a capability has a derived requirement that an aggregate has, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.
+shall [x4: agent the person (constant), x6: service the scenarios service (constant)]
+  while [x1: capability, x2: derived requirement, x3: aggregate]
+    of(x2, x3)
+    of(x2, x1)
+  when [x5: feature]
+    of(x5, x1)
+    request(e1, scenarios.generate, subject: x4, object: x5)
+  response [x7: scenario]
+    of(x7, x2)
+    keep(e2, subject: x6, object: x7)
 ```

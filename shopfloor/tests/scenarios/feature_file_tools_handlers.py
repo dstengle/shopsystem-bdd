@@ -62,6 +62,7 @@ def given_data(step):
     write(step, name, step.docstring + "\n")
 
 
+@W.own("GivenK", "aggregate", "use case", "element", registry=False)     # i1884
 @W.own("GivenK", "test", "earlier test output", registry=False)     # i1791
 @W.own("GivenK", *KINDS)
 def given_k(step):
@@ -72,6 +73,8 @@ def given_k(step):
         w["values"][name] = caps[0].stem
 
 
+@W.own("GivenNo", "has", registry=False)     # `no aggregate has the derived requirement d1` (i1884)
+@W.own("GivenDoes", "read", registry=False)     # i1884
 @W.own("GivenDoes", "break", "break at", registry=False)     # i1791
 @W.own("GivenDoes", "has", "contain", "bind", "use", "conform", "entail", "holds", "bring in", "precede", "allow",
        "assert", "mention", "take", "make", "govern", "introduce", "exist")

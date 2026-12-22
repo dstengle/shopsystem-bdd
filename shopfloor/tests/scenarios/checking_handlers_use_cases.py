@@ -1,5 +1,5 @@
-"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r216, r246;
-i1598-i1600, i1604, i1607), each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
+"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r216, r246,
+r264, r265; i1598-i1600, i1604, i1607, i1884), each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
 domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service, its objects note and tag), the
 notes module holding the group's model lines too (`WORLDS`), written at the When: an aggregate a1 (the note) that holds
 the element e1, a shelf no model declares in g204 and the tag elsewhere; a second one, a2 (a shelf), that holds the tag
@@ -12,7 +12,9 @@ for, so that its derived requirement d1 has no parse; in g214 a reason r1 of `no
 which the derived requirement d1 alone gives; and in g215 a relation of the note to the note, marked derived, that the
 vocabulary has no word for, so that a requirement it gave would have no parse; in g216 and g217 (i1607) the feature f1
 is notebook's as `features generate` writes it, the scenario of the derived requirement d1 in it (`TAGGED`), and in g217
-the scenario s1 too (`STALE`), tagged with a name no derived requirement has. The file's name
+the scenario s1 too (`STALE`), tagged with a name no derived requirement has; in r264 and r265 (i1884) the use case u1 is a query, of `notes.read`, an
+operation written with its word at the When (`READ`) that no requirement written requests, and in r265 the requirement r1 says what d1, the refusal of a note that
+does not exist, says. The file's name
 comes after checking_handlers_annotate's, which takes a Given of an operation and is tried after it.
 
 The Givens say only what the world is; the When runs `spec check`; the Thens read its exit and the rows it printed
@@ -40,7 +42,9 @@ WORLDS = {"r204": "aggregate note\n  holds: tag; shelf\n",
           "r214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
           "r215": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
           "r216": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
-          "r246": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
+          "r246": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "r264": "use case notes.read: reads note\n",
+          "r265": "use case notes.read: reads note\n"}
 TAGGED = "  @tag/presence/notes.archive\n"     # what the feature of notebook holds of d1 in g216 and g217
 STALE = """
   @tag/presence/notes.label
@@ -51,17 +55,26 @@ STALE = """
 """
 ARCHIVE = "  operation archive(note)  outcomes: done\n"
 CARRIES = "  relations: carries → tag (many)\n"
-REWRITTEN = {"r214": (ARCHIVE, ARCHIVE.replace("done", "done | refused: note outside the tag")),      # r1
+READ = ARCHIVE + "  operation read(note, tag)  outcomes: returned → the note | " \
+                 "refused: note that does not exist, tag outside the note\n"
+READ_WORD = "- **read** (verb, action) → operation notes.read. Forms: reads, read. Frame: <actor> reads <note>.\n"
+REWRITTEN = {"r264": (ARCHIVE, READ), "r265": (ARCHIVE, READ),
+             "r214": (ARCHIVE, ARCHIVE.replace("done", "done | refused: note outside the tag")),      # r1
              "r215": (CARRIES, CARRIES.replace("\n", "; follows → note (many, derived)\n"))}
 # a requirement of the same logical form as the derived `tag/presence/notes.archive`, in the notebook's last group
 RESTATING = """### [r10] A note no tag holds is not archived
 If the person archives a note that no tag holds, then the notes service shall refuse the request and name the
   note.
 """
+# r1 of r265, of the logical form of the derived `note/absence/notes.read/note`
+RESTATING_READ = """### [r10] A note that does not exist is not read
+If the person reads a note that does not exist, then the notes service shall refuse the request and name the
+  note.
+"""
 RULES = {"r204": "v_aggregate_undeclared", "r205": "v_aggregate_shared", "r206": "v_use_case_no_operation",
          "r207": "v_use_case_twice", "r208": "v_use_case_adds_unheld", "r209": "v_use_case_removes_unheld",
          "r211": "v_aggregate_rootless", "r212": "v_restates_derived",
-         "r213": "v_derived_unparsed", "r246": "v_s1"}
+         "r213": "v_derived_unparsed", "r246": "v_s1", "r265": "v_restates_derived"}
 NAMES = {"r204": {"a1": "aggregate note", "e1": "shelf"},
          "r205": {"e1": "tag"},
          "r206": {"u1": "use case notes.shelve", "o1": ", notes.shelve"},
@@ -71,7 +84,8 @@ NAMES = {"r204": {"a1": "aggregate note", "e1": "shelf"},
          "r211": {"a1": "aggregate shelf"},
          "r212": {"r1": "notebook#r10", "d1": "tag/presence/notes.archive"},
          "r213": {"d1": "note/presence/notes.label"},
-         "r246": {"s1": "Refused when the person labels a note that no tag holds"}}
+         "r246": {"s1": "Refused when the person labels a note that no tag holds"},
+         "r265": {"r1": "notebook#r10", "d1": "note/absence/notes.read/note"}}
 
 
 def group(step):
@@ -105,9 +119,13 @@ def runs(step):
         written, rewritten = REWRITTEN[group(step)]
         assert written in model.read_text(), model.read_text()
         model.write_text(model.read_text().replace(written, rewritten, 1))
-    if group(step) == "r212":
+    more = {"r212": RESTATING, "r265": RESTATING_READ}.get(group(step))
+    if more:
         notebook = lay.capability("notebook")
-        notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + RESTATING)
+        notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + more)
+    if group(step) in ("r264", "r265"):
+        words = lay.vocabulary / "notes.md"
+        words.write_text(words.read_text() + READ_WORD)
     if group(step) in ("r216", "r246"):
         import features_generate
         text = features_generate.generate(step.repo, lay.capability("notebook"))

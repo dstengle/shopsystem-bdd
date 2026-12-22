@@ -2199,16 +2199,23 @@ Prints the requirements the structure of an aggregate gives, writing nothing: fo
 part of the aggregate, what the domain model says of the part, as a requirement in the grammar (a part refers only to
 what the aggregate holds, has as many as its relation says, has its form, and is there to be removed). [The domain
 model](domain-model.md#the-syntax) has the model line each comes from. An aggregate no domain model declares is refused,
-naming it.\
-Synopsis: `shop spec derive <aggregate>`
+naming it.
+
+`--use-case <service>.<operation>` prints those of one use case instead. Of a query, a use case that reads an element, they
+are what its operation line says: the element returned, a part of it returned, and each thing or part that is not there
+refused by its name. A use case no domain model declares is refused, naming it.\
+Synopsis: `shop spec derive (<aggregate> | --use-case <service>.<operation>)`
 
 ```console
 $ shop spec derive product
+$ shop spec derive --use-case 'product.drop job'
 ```
 
 Each is printed on a line as `<name> (<basis>): <requirement>`, its name `<aggregate>/<basis>/<service>.<operation>` and
-what it is derived from (`product/reference/product.declare-job/product-actor`); an aggregate whose structure gives none
-says so. Under `--json` the content is `{"aggregate", "derived requirements": [{"name", "basis", "operation", "text"}]}`.
+what it is derived from (`product/reference/product.declare-job/product-actor`); one of a query begins
+with the element it reads (`note/whole/notes.read`). An aggregate whose structure gives none
+says so. Under `--json` the content is `{"aggregate", "derived requirements": [{"name", "basis", "operation", "text"}]}`,
+with `"use case"` in place of `"aggregate"` under `--use-case`.
 
 ### `shop spec compose`
 
