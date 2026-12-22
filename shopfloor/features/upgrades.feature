@@ -2293,3 +2293,78 @@ Feature: Upgrades
     Then the origin o2 names the batch b1
     And the item i1 has the origin o2
     And the upgrades service keeps the item i1
+
+  @r104
+  Scenario: The person is told of each context of the shop that needs an upgrade, wherever in the shop the session starts
+    Given a context folder c1
+    And this shop has the context folder c1
+    And a repository r1
+    And the context folder c1 holds the repository r1
+    And the release of the repository r1 is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an upgrade step u1
+    And the release of the upgrade step u1 is `0.24.0`
+    And a session s1
+    And a context name c2
+    And the context folder c1 has the context name c2
+    And a context name c3
+    And the context folder c1 has the context name c3
+    And a context name c4
+    And the context folder c1 does not have the context name c4
+    When the session s1 starts
+    Then the upgrades service notifies the person of `an upgrade is needed`
+    And the upgrades service notifies the person of the context name c2
+    And the upgrades service notifies the person of the context name c3
+    And the upgrades service does not notify the person of the context name c4
+    And the upgrades service notifies the person of the release of the repository r1
+    And the upgrades service notifies the person of the release of this plugin
+    And the upgrades service notifies the person of `ask for the upgrade`
+    And the upgrades service does not change a file
+
+  @r105
+  Scenario: The person is told once of each context of the shop that the plugin changed and needs no upgrade, wherever in the shop the session starts
+    Given a context folder c1
+    And this shop has the context folder c1
+    And a repository r1
+    And the context folder c1 holds the repository r1
+    And the release of the repository r1 is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an upgrade step u1
+    And the release of the upgrade step u1 is `0.23.0`
+    And a plugin notice p1
+    And the plugin notice p1 is for the context folder c1
+    And the release of the plugin notice p1 is `0.86.0`
+    And a session s1
+    And a context name c2
+    And the context folder c1 has the context name c2
+    And a context name c3
+    And the context folder c1 has the context name c3
+    And a context name c4
+    And the context folder c1 does not have the context name c4
+    When the session s1 starts
+    Then the upgrades service notifies the person of `nothing is to be done`
+    And the upgrades service notifies the person of the context name c2
+    And the upgrades service notifies the person of the context name c3
+    And the upgrades service does not notify the person of the context name c4
+    And the upgrades service notifies the person of the release of the repository r1
+    And the upgrades service notifies the person of the release of this plugin
+
+  @r106
+  Scenario: That the person was told of the plugin's release is kept for each context, outside the repository, and no file of the repository is changed
+    Given a context folder c1
+    And this shop has the context folder c1
+    And a repository r1
+    And the context folder c1 holds the repository r1
+    And the release of the repository r1 is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an upgrade step u1
+    And the release of the upgrade step u1 is `0.23.0`
+    And a plugin notice p1
+    And the plugin notice p1 is for the context folder c1
+    And the release of the plugin notice p1 is `0.86.0`
+    And a session s1
+    When the session s1 starts
+    Then the upgrades service keeps the plugin notice p2
+    And the plugin notice p2 is for the context folder c1
+    And the upgrades service keeps the release of this plugin
+    And the upgrades service does not change a file

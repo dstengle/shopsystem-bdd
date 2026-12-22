@@ -119,11 +119,20 @@ def _number(version):
     return tuple(int(p) for p in version.split("."))
 
 
-def hook(step, name):
+def hook(step, name, folder=None, cache=None):
+    """The first hook of `name`, run in `folder` (the repository) with `cache` (a new one), where a plugin notice is
+    kept (i1885): `stdout` is what the session is told, `told` what the person is, "" when they are told nothing."""
     root = ours(step)[0]
     command = json.loads((root / "hooks/hooks.json").read_text())["hooks"][name][0]["hooks"][0]["command"]
-    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(root), PYTHON=sys.executable, **WHO)
-    return subprocess.run(command, shell=True, cwd=step.repo, env=env, capture_output=True, text=True)
+    cache = cache or step.request.getfixturevalue("tmp_path_factory").mktemp("cache")
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(root), PYTHON=sys.executable, XDG_CACHE_HOME=str(cache), **WHO)
+    done = subprocess.run(command, shell=True, cwd=folder or step.repo, env=env, capture_output=True, text=True)
+    done.told = ""
+    if done.stdout.startswith("{"):
+        said = json.loads(done.stdout)
+        done.told = said["systemMessage"]
+        done.stdout = said.get("hookSpecificOutput", {}).get("additionalContext", "")
+    return done
 
 
 def runs_migrate(step):

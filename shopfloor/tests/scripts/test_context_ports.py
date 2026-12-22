@@ -5,6 +5,7 @@ repository's newest tag, `unreleased` without one; the upstream use cases a desi
 number, file name, path or id (i1692), each once, and a design-decision that is not there failed naming the
 transaction."""
 import json
+import subprocess
 import types
 
 import backlog_items
@@ -23,7 +24,12 @@ REQUIREMENTS = "### notes\n\n#### [g1] A note\n- [r1] When ...\n- [r2] If ...\n\
 
 
 def replying(text, code=0, error=False, calls=None):
-    def run(args, **_kw):
+    """A stand-in of subprocess.run in which each agent replies `text`; git, which finds the lock of a write, runs."""
+    real = subprocess.run
+
+    def run(args, **kw):
+        if args[0] == "git":
+            return real(args, **kw)
         if calls is not None:
             calls.append(args)
         return types.SimpleNamespace(stdout=json.dumps({"result": text, "is_error": error}), stderr="", returncode=code)

@@ -3625,3 +3625,18 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the requirement r1
     And the backlog service names the scenario s1
+
+  @r247
+  Scenario: Two ideas noted at once are both kept, each under an item id of its own
+    Given a concurrent change c1
+    And an item i1
+    And the concurrent change c1 touches the item i1
+    And an item id i2
+    And the item i1 has the item id i2
+    And an idea i3
+    And an item i4
+    And an item id i5
+    When the person notes the idea i3
+    Then the backlog service keeps the concurrent change c1
+    And the backlog service keeps the item i4
+    And the item i4 has the item id i5

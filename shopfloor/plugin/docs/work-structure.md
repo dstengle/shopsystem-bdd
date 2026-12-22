@@ -287,6 +287,7 @@ stateDiagram-v2
 | compiled grammar | The PGF file a context's grammar compiles to from its sources. |
 | compiled graph | The file the langgraph target writes from the graph of `batches.run`, read from the specification at the base revision of a batch, which the graph runner runs to take the batch through that graph. |
 | compiler | What the specification service compiles the parsed requirement lines of a specification with, which has a compile target for each output it writes from them. |
+| concurrent change | A kept change that another request, under way at the same moment as a request, commits to a file of this bounded context. |
 | condition container slot | The form slot of a line form that makes its condition a relation between two things read from the member's side: the thing that holds the condition's thing, as an epic in 'an item is in an epic'. |
 | condition member slot | The form slot of a line form that makes its condition a relation between two things read from the container's side: the thing the condition's thing holds, as an item in 'an epic holds an item'. |
 | condition negation slot | The form slot of a line form that makes the condition of its requirement a negated condition, one that does not hold. |
@@ -594,6 +595,7 @@ stateDiagram-v2
 | platform note | The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 and on macOS on Apple silicon only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for them, in place of the installation of the toolchain. |
 | plugin | The shopsystem-bdd plugin, whose tools answer the requests. |
 | plugin agent | The name of an agent definition of the plugin, which an agent node of a graph runs headless, as batch-implementer or pr-reviewer. |
+| plugin notice | The record that the person was told of a release of the plugin for a context folder, kept in the shop's cache on this machine, outside the repository. |
 | plugin tool | One of the tools of the plugin that the shop program hands a request to by its name: `work`, `spec`, `features`, `measure`, `migrate` or `tools`. |
 | plugin version file | The file `.shop/plugin-version`, one line naming the plugin release a repository is on. |
 | plural object | A noun phrase in the plural, or with `every`, a count or a number word, after a verb that names an operation of the domain model, in a slot where a frame of the verb names a kind: a request acts on one thing. |
