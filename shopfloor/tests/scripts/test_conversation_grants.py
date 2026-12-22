@@ -5,7 +5,7 @@ import re
 
 import conversation_grants
 import conversation_routes
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 EDITS = {"Edit", "Write", "NotebookEdit"}
 
@@ -35,6 +35,15 @@ def test_recall_and_release_run_only_the_shops_reading_commands():
     for route in ("recall", "release"):
         allowed = conversation_grants.ROUTES[route][0]["allowed_tools"]
         assert allowed == conversation_grants.READS + conversation_grants.shop(*conversation_grants.READING)
+
+
+def test_investigate_writes_in_the_scratch_folder_alone_and_decide_gives_no_go_ahead():
+    grants, told = conversation_grants.ROUTES["investigate"]
+    scratch = layout.default().scratch.as_posix()
+    assert [tool for tool in grants["allowed_tools"] if tool.split("(")[0] in EDITS] == ["Write(%s/**)" % scratch]
+    assert scratch in told and "work record" in told
+    go_ahead = conversation_grants.shop("work go-ahead")[0]
+    assert go_ahead not in conversation_grants.ROUTES["decide"][0]["allowed_tools"]
 
 
 def test_release_releases_nothing_and_says_why():

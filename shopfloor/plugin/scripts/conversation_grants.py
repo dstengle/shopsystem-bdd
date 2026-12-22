@@ -6,14 +6,17 @@ picked, so its row is the picking node's, read-only, and its instructions are ne
 
 A route that only reads (recall, release) is permitted shop's reading commands; one that keeps the person's words
 (keep, discuss, ask, decide, session) those of the shop that keep them too, its agent shop-conversant, which declares
-no tool that edits or writes a file; investigate the record's file and the shop's commands that write a record. answer, shape and reports run as the shop agent always has, bypassing permissions: no allow-list, so
+no tool that edits or writes a file; investigate the shop's commands that write a record, and Write in the context's
+scratch folder alone, for the body of its record. decide gives no go-ahead: a go-ahead is the build route's to give
+(decision 0221). answer, shape and reports run as the shop agent always has, bypassing permissions: no allow-list, so
 their node run denies no tool call."""
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 READS = ["Read", "Glob", "Grep"]
 SHOP = "python3 %s" % (plugin_home.SCRIPTS / "shop")
 READING = ["work batch status", "work show", "work listing", "work epic roadmap", "spec read", "spec explain"]
 KEEPING = ["work quote", "work idea", "work directive", "work annotate"]
+SCRATCH = layout.default().scratch.as_posix()     # relative to the context folder, where a node run runs
 
 
 def shop(*commands):
@@ -43,8 +46,7 @@ ROUTES = {      # {destination: (its grants, its instructions)}
     "ask": (reads(*shop("work quote")), ("Put the one question the person has to answer before the message can be "
                                          "taken forward, with your recommendation. Write at most the quote of their "
                                          "words.")),
-    "decide": (reads(*shop("work quote", "work annotate", "work decision", "work directive", "work idea",
-                           "work go-ahead")),
+    "decide": (reads(*shop("work quote", "work annotate", "work decision", "work directive", "work idea")),
                ("Read the reply against the question or proposal the handoff leaves open. Keep the choice as a quote "
                 "and write it where it belongs; where it fits none of what was open, ask which it answers.")),
     "shape": (FREE, ("Shape the items the message is about: refine, shape and ready them as the skill shaping-items "
@@ -52,9 +54,10 @@ ROUTES = {      # {destination: (its grants, its instructions)}
               % (plugin_home.SKILLS / "shaping-items" / "SKILL.md")),
     "build": ({"agent": "item-picker", "permission_mode": "dontAsk", "allowed_tools": READS},
               "Pick the items the message asks to be built."),
-    "investigate": (reads("Write", *shop("work record", "work idea"), agent="shop-agent"),
-                    ("Investigate as asked, keep what you found as a record (work record) and each intention it "
-                     "leads to as an idea; answer with what you found and the ideas.")),
+    "investigate": (reads("Write(%s/**)" % SCRATCH, *shop("work record", "work idea"), agent="shop-agent"),
+                    ("Investigate as asked. Write the body of your record in %s, the only place you may write, and "
+                     "keep it with work record --body <that file>; keep each intention it leads to as an idea; answer "
+                     "with what you found and the ideas." % SCRATCH)),
     "reports": (FREE, "Take in or answer the open reports of the product's users, as the message asks."),
     "session": (reads(*shop("work directive")), ("Tell what is in flight and what waits on the person; where they "
                                                  "stop or hold the work, keep that as a directive.")),
