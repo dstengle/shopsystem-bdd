@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle", "pages.read data", "shop.route", "shop agent.judge", "shop.start run", "shop agent.shape items", "shop agent.pick items"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle", "pages.read data", "shop.route", "shop agent.judge", "shop.start run", "shop agent.shape items", "shop agent.pick items", "pages.read artifact data"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2807,6 +2807,7 @@ requirements = [
   "pages#r91: While a capability has a requirement and the requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.",
   "pages#r93: While a requirement serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.",
   "pages#r94: While a shaping note of an item holds an old number that stands for an artifact name and the shaping note precedes another shaping note of the item that holds an old number that stands for the artifact name, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.",
+  "pages#r123: When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }
@@ -3345,12 +3346,12 @@ audience = { option = "--audience", example = "any code" }
 [operations."specification.read capability"]
 command = "spec read capability"
 requirements = [
-  "specification-reading#r1: When a session reads a capability without a section and a search phrase, the specification service shall return the capability.",
-  "specification-reading#r2: When a session reads a capability with a section of the capability, the specification service shall return the section.",
   "specification-reading#r3: While a search phrase matches a requirement of a capability, when a session reads the capability with the search phrase, the specification service shall return the requirement.",
   "specification-reading#r4: While a capability has a requirement that a search phrase does not match, when a session reads the capability with the search phrase, the specification service shall not return the requirement.",
-  "specification-reading#r5: If a session reads a capability that does not exist, then the specification service shall refuse the request and name the capability.",
-  "specification-reading#r6: If a session reads a capability with a section that the capability does not have, then the specification service shall refuse the request and name the section.",
+  "capability/whole/specification.read-capability: When the person reads a capability without a section and a search phrase, the specification service shall return the capability.",
+  "capability/part/specification.read-capability/section: When the person reads a capability with a section of the capability, the specification service shall return the section.",
+  "capability/absence/specification.read-capability/capability: If the person reads a capability that does not exist, then the specification service shall refuse the request and name the capability.",
+  "capability/absence/specification.read-capability/section: If the person reads a capability with a section that the capability does not have, then the specification service shall refuse the request and name the section.",
 ]
 [operations."specification.read capability".parameters]
 capability = { positional = 1, example = "decisions" }
@@ -3360,12 +3361,12 @@ section = { option = "--section", example = "Purpose" }
 [operations."specification.read module"]
 command = "spec read module"
 requirements = [
-  "specification-reading#r7: When a session reads a module without a section and an element, the specification service shall return the module.",
-  "specification-reading#r8: When a session reads a module with a section of the module, the specification service shall return the section.",
-  "specification-reading#r9: When a session reads a module with an element in the module, the specification service shall return the element.",
-  "specification-reading#r10: If a session reads a module that does not exist, then the specification service shall refuse the request and name the module.",
-  "specification-reading#r11: If a session reads a module with a section that the module does not have, then the specification service shall refuse the request and name the section.",
-  "specification-reading#r12: If a session reads a module with an element that the module does not hold, then the specification service shall refuse the request and name the element.",
+  "module/whole/specification.read-module: When the person reads a module without a section and an element, the specification service shall return the module.",
+  "module/part/specification.read-module/section: When the person reads a module with a section of the module, the specification service shall return the section.",
+  "module/part/specification.read-module/element: When the person reads a module with an element in the module, the specification service shall return the element.",
+  "module/absence/specification.read-module/module: If the person reads a module that does not exist, then the specification service shall refuse the request and name the module.",
+  "module/absence/specification.read-module/section: If the person reads a module with a section that the module does not have, then the specification service shall refuse the request and name the section.",
+  "module/absence/specification.read-module/element: If the person reads a module with an element that the module does not hold, then the specification service shall refuse the request and name the element.",
 ]
 [operations."specification.read module".parameters]
 module = { positional = 1, example = "tracking" }
@@ -3375,8 +3376,8 @@ element = { option = "--element", example = "item" }
 [operations."specification.read terms"]
 command = "spec read terms"
 requirements = [
-  "specification-reading#r13: When a session reads the terms of a module, the specification service shall return every term in the module.",
-  "specification-reading#r14: If a session reads the terms of a module that does not exist, then the specification service shall refuse the request and name the module.",
+  "term/whole/specification.read-terms: When the person reads the terms of a module, the specification service shall return every term in the module.",
+  "term/absence/specification.read-terms/module: If the person reads the terms of a module that does not exist, then the specification service shall refuse the request and name the module.",
 ]
 [operations."specification.read terms".parameters]
 module = { positional = 1, example = "tracking" }
@@ -3384,10 +3385,10 @@ module = { positional = 1, example = "tracking" }
 [operations."specification.read adapter contract"]
 command = "spec read adapter-contract"
 requirements = [
-  "specification-reading#r15: When a session reads an adapter contract without a contract table, the specification service shall return the adapter contract.",
-  "specification-reading#r16: When a session reads an adapter contract with a contract table in the adapter contract, the specification service shall return the contract table.",
-  "specification-reading#r17: If a session reads an adapter contract that does not exist, then the specification service shall refuse the request and name the adapter contract.",
-  "specification-reading#r18: If a session reads an adapter contract with a contract table that the adapter contract does not hold, then the specification service shall refuse the request and name the contract table.",
+  "adapter-contract/whole/specification.read-adapter-contract: When the person reads an adapter contract without a contract table, the specification service shall return the adapter contract.",
+  "adapter-contract/part/specification.read-adapter-contract/contract-table: When the person reads an adapter contract with a contract table in the adapter contract, the specification service shall return the contract table.",
+  "adapter-contract/absence/specification.read-adapter-contract/adapter-contract: If the person reads an adapter contract that does not exist, then the specification service shall refuse the request and name the adapter contract.",
+  "adapter-contract/absence/specification.read-adapter-contract/contract-table: If the person reads an adapter contract with a contract table that the adapter contract does not hold, then the specification service shall refuse the request and name the contract table.",
 ]
 [operations."specification.read adapter contract".parameters]
 "adapter contract" = { positional = 1, example = "cli" }
@@ -3396,21 +3397,21 @@ requirements = [
 [operations."specification.read product"]
 command = "spec read product"
 requirements = [
-  "specification-reading#r19: When a session reads a product, the specification service shall return the product.",
-  "specification-reading#r20: If a session reads a product that does not exist, then the specification service shall refuse the request and name the product.",
+  "product/whole/specification.read-product: When the person reads a product, the specification service shall return the product.",
+  "product/absence/specification.read-product/product: If the person reads a product that does not exist, then the specification service shall refuse the request and name the product.",
 ]
 
 [operations."specification.read settings file"]
 command = "spec read settings"
 requirements = [
-  "specification-reading#r21: When a session reads a settings file, the specification service shall return the settings file.",
-  "specification-reading#r22: If a session reads a settings file that does not exist, then the specification service shall refuse the request and name the settings file.",
+  "settings-file/whole/specification.read-settings-file: When the person reads a settings file, the specification service shall return the settings file.",
+  "settings-file/absence/specification.read-settings-file/settings-file: If the person reads a settings file that does not exist, then the specification service shall refuse the request and name the settings file.",
 ]
 
 [operations."specification.read index file"]
 command = "spec read index"
 requirements = [
-  "specification-reading#r23: When a session reads an index file, the specification service shall return the index file.",
+  "index-file/whole/specification.read-index-file: When the person reads an index file, the specification service shall return the index file.",
 ]
 
 [operations."backlog.note idea"]

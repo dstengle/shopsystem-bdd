@@ -136,6 +136,8 @@ object text
   relations: has → artifact status (one, optional)
   relations: holds → artifact mention (many)
   relations: holds → mention list (many)
+  relations: has → artifact field (many)
+  relations: has → connection (many)
 
 object test
   attributes: verdict: passed | failed
@@ -882,6 +884,7 @@ service pages
   operation search(search phrase)  outcomes: returned → the page
   operation open work page(work page)  outcomes: returned → the page
   operation read data(work page)  outcomes: returned → the data object
+  operation read artifact data(artifact name)  outcomes: returned → the artifact data object | refused: artifact name that identifies no text
 
 object artifact mention
   relations: identifies → text (one, optional)
@@ -1207,4 +1210,35 @@ object judgement list kind of text
 object answer limit
 
 object contract table kind of text
+
+object artifact field
+
+object connection
+  relations: for → text (one)
+  relations: has → connection kind (one)
+  relations: has → artifact name | artifact kind | artifact title (one)
+  relations: has → artifact status (one, optional)
+
+object connection kind kind of text
+
+object item page kind of page
+  relations: has → front end (one)
+
+object artifact data object kind of data object
+
+object artifact data form kind of artifact
+
+use case specification.read capability: reads capability
+
+use case specification.read module: reads module
+
+use case specification.read terms: reads term
+
+use case specification.read adapter contract: reads adapter contract
+
+use case specification.read product: reads product
+
+use case specification.read settings file: reads settings file
+
+use case specification.read index file: reads index file
 ```
