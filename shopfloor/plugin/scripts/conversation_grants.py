@@ -14,7 +14,8 @@ from plumbing import layout, plugin_home
 
 READS = ["Read", "Glob", "Grep"]
 SHOP = "python3 %s" % (plugin_home.SCRIPTS / "shop")
-READING = ["work batch status", "work show", "work listing", "work epic roadmap", "spec read", "spec explain"]
+READING = ["work batch status", "work show", "work listing", "work names", "work backlog", "work directives",
+           "work epic roadmap", "work epic show", "work context paths", "measure show", "spec read", "spec explain"]
 KEEPING = ["work quote", "work idea", "work directive", "work annotate"]
 SCRATCH = layout.default().scratch.as_posix()     # relative to the context folder, where a node run runs
 
@@ -75,11 +76,22 @@ def binding(route, node):
 
 TOLD = ("\n\nRun each shop command as `%s <command> ...`, spelled exactly so: your grants permit that spelling alone, and "
         "deny any other.") % SHOP
+SEARCH = ('To look for what covers something already, run `work listing shop --search "<words>"`; `work --help` and '
+          "any command not named here are denied.")
+
+
+def commands(grants):
+    """The shop commands the grants permit, in their order."""
+    prefix = "Bash(%s " % SHOP
+    return [tool[len(prefix):-len(":*)")] for tool in grants.get("allowed_tools", []) if tool.startswith(prefix)]
 
 
 def instructions(route):
-    """What the route tells its agent; where its grants permit shop's commands, the one spelling they permit too."""
+    """What the route tells its agent; where its grants permit shop's commands, the one spelling they permit, the
+    commands they permit, taken from them, and how to search."""
     grants, told = ROUTES[route]
-    if any(tool.startswith("Bash(") for tool in grants.get("allowed_tools", [])):
-        return told + TOLD
-    return told
+    permitted = commands(grants)
+    if not permitted:
+        return told
+    listed = ", ".join("`%s`" % command for command in permitted)
+    return told + TOLD + " You may run these shop commands alone: %s.\n%s" % (listed, SEARCH)
