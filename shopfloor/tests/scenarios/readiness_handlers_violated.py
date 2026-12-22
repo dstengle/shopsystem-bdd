@@ -1,4 +1,4 @@
-"""items#r176's Givens and Thens (i1709, i1713), `local` handlers loaded after readiness_handlers_givens.py and so tried
+"""items#r253's Givens and Thens (i1709, i1898), `local` handlers loaded after readiness_handlers_givens.py and so tried
 before it, in the domain-model fixture's spec (readiness_handlers_unheld's): the item holds a notebook line the bar
 passes and a model line of the notes module, the aggregate `note` holding `ledger`, an element no model declares, so
 the specification with its lines laid in holds a violation of `v_aggregate_undeclared` (`RULE`) that names neither a
@@ -10,6 +10,8 @@ import sys
 B = sys.modules["shop_backlog_world"]
 W = sys.modules["shop_work_queue_world"]
 RULE = "v_aggregate_undeclared"
+LEFT = {"unbound graph node": {"v_graph_unbound"},       # the causes the readiness bar leaves to the batch: their rules
+        "node binding of a retired operation": {"v_graph_binding_no_operation", "v_graph_binding_unrequested"}}
 DETAIL = "aggregate note, ledger"
 MODEL = "### notes model\n\n```model\naggregate note\n  holds: note; ledger\n```"
 
@@ -20,10 +22,10 @@ def _unheld():
 
 
 def mine(step):
-    """True when the step is of items' scenario of r175."""
+    """True when the step is of items' scenario of r253."""
     requested = sys.modules["vocab"].vocab4.requested
     found = requested.scenario(step.request.node)
-    return requested.capability(step.request.node) == "items" and found is not None and "r176" in found.tags
+    return requested.capability(step.request.node) == "items" and found is not None and "r253" in found.tags
 
 
 def _world(step):
@@ -42,12 +44,12 @@ def given_named(step):
 
 @W.local("GivenK_A")
 def given_cause(step):
-    """`the cause of the violation v1 is not `unbound graph node``: the Givens' violation is of `RULE`, a violation of
-    the specification content, never `v_graph_unbound` (an unbound graph node), which the readiness bar leaves to the
-    batch (r176)."""
+    """`the cause of the violation v1 is not `unbound graph node``, `... `node binding of a retired operation``: the
+    Givens' violation is of `RULE`, a violation of the specification content, never of a rule of a cause the readiness
+    bar leaves to the batch (`LEFT`)."""
     if not mine(step) or step.kind != "violation" or " is not " not in step.text:
         return False
-    assert step.values[0].strip("`") == "unbound graph node" and RULE != "v_graph_unbound", (step.text, RULE)
+    assert RULE not in LEFT[step.values[0].strip("`")], (step.text, RULE)
     _world(step)["cause"] = "specification content"
     return None
 
