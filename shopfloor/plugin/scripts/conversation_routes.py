@@ -2,10 +2,11 @@
 route a message takes where its words, or the question its conversation handoff leaves open, make it clear.
 
 A rule is a destination, the words a clause of the message starts with and, for an answer, the words of the open
-question it answers. The rules match only a clear message: every sentence of it holds a clause a rule names, and all
-of them name one destination; a message that asks for two things, or adds words no rule knows, is matched by none and
-left to the shop agent's judgement (`matching`). A mistaken rule is worse than none, so a rule is kept narrow. The
-question left open is the handoff's last paragraph, where it asks something (`open_question`)."""
+question it answers. The rules match only a clear message: every clause of each sentence is one a rule names, or
+only leads to one (`go ahead and`), and all of them name one destination; a message that asks for two things, or adds
+words no rule knows, is matched by none and left to the shop agent's judgement (`matching`). A mistaken rule is
+worse than none, so a rule is kept narrow. The question left open is the handoff's last paragraph, where it asks
+something (`open_question`)."""
 import re
 from typing import NamedTuple
 
@@ -61,6 +62,8 @@ RULES = [Rule(destination, words(LEAD + pattern)) for destination, pattern in (
     ("discuss", r"what (?:is|does) the term\b"),
     ("discuss", r"(?:why (?:is|are)|(?:how|why) (?:does|do|would|should)) (?!you\b)"),  # `how is` may ask the state
 )]
+LEAD_ALONE = words(r"(?:(?:yes|okay|ok|now|also|just|please|go ahead)\b[,.!]? *)+")     # a clause that asks for nothing
+DIRECTION = words(LEAD + r"(?:from now on\b|you have my permission to\b)")      # the rest of its sentence is its text
 
 ASSENT = words(r"(?:(?:yes|okay|ok|sure),? *)?(?:please )?(?:yes|okay|ok|sure|go ahead|proceed|do it|i approve|approved"
                r"|go with (?:the |your )?recommendations?)?(?: as (?:you )?proposed| with (?:it|that))?")
@@ -105,10 +108,19 @@ def matching(message, handoff=""):
         for rule in ANSWERS:
             if rule.words.fullmatch(reply) and rule.question.match(question):
                 return rule
-    found = [[rule for clause in clauses(sentence) for rule in RULES if rule.words.match(clause)]
-             for sentence in sentences(said)]
-    named = [rule for rules in found for rule in rules]
-    labelled = bool(found and found[0] and re.match(r"backlog(?: item)?:", said, re.IGNORECASE))  # the rest is the idea
-    if len({rule.destination for rule in named}) == 1 and (labelled or all(found)):
+    found = [sentence_rules(sentence) for sentence in sentences(said)]
+    named = [rule for rules, _ in found for rule in rules]
+    labelled = bool(re.match(r"backlog(?: item)?:", said, re.IGNORECASE))       # the rest is the idea
+    if len({rule.destination for rule in named}) == 1 and (labelled or all(rules and known for rules, known in found)):
         return named[0]
     return None
+
+
+def sentence_rules(sentence):
+    """The rules the clauses of a sentence match, and whether each clause is known: it matches a rule, is only lead
+    words (`go ahead`), or is the text of the standing direction the sentence opens with."""
+    parts = clauses(sentence)
+    matched = [[rule for rule in RULES if rule.words.match(clause)] for clause in parts]
+    known = bool(DIRECTION.match(sentence)) or all(
+        rules or LEAD_ALONE.fullmatch(clause) for rules, clause in zip(matched, parts))
+    return [rule for rules in matched for rule in rules], known
