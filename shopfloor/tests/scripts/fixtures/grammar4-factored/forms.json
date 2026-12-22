@@ -595,7 +595,7 @@
    "line": "While a context request is one of `delivered`, `refused` or `withdrawn` and an entry on the context request conforms to the entry form and the context request does not hold the entry, when a session catches up, the context requests service shall keep the entry and keep the status of the context request and the side of the context request."
   },
   "context-requests#r39": {
-   "form": "shall [x1: bounded context \"the bounded context the request is made in\" (indexical), x3: agent the person (constant), x6: service the context requests service (constant), x7: request \"the request the trigger makes\" (indexical), x8: parameter origin (constant)]\n  while [x2: upstream entry]\n    in(x2, x1)\n  if [x4: context request, x5: context request]\n    for(x4, x5)\n    request(e1, context requests.raise, subject: x3, object: x4)\n    param(e1, origin, some)\n  response\n    refuse(e2, subject: x6, object: x7)\n    name(e3, subject: x6, object: x8)",
+   "form": "shall [x1: bounded context \"the bounded context the request is made in\" (indexical), x3: agent the person (constant), x7: service the context requests service (constant), x8: request \"the request the trigger makes\" (indexical)]\n  while [x2: upstream entry]\n    in(x2, x1)\n  if [x4: context request, x5: context request, x6: origin]\n    for(x4, x5)\n    request(e1, context requests.raise, subject: x3, object: x4)\n    param(e1, origin, x6)\n  response\n    refuse(e2, subject: x7, object: x8)\n    name(e3, subject: x7, object: x6)",
    "line": "While this bounded context holds an upstream entry, if the person raises a context request for a context request with an origin, then the context requests service shall refuse the request and name the origin."
   },
   "context-requests#r4": {
@@ -651,7 +651,7 @@
    "line": "While a term is in the bounded context and a capability has no requirement that mentions the term, when a session offers on a context request with the capability, the context requests service shall keep an entry that does not hold the term."
   },
   "context-requests#r6": {
-   "form": "shall [x1: bounded context \"the bounded context the request is made in\" (indexical), x3: agent the person (constant), x6: service the context requests service (constant), x7: request \"the request the trigger makes\" (indexical), x8: parameter origin (constant)]\n  while [x2: upstream entry]\n    in(x2, x1)\n  if [x4: context request, x5: thread]\n    request(e1, context requests.raise, subject: x3, object: x4)\n    param(e1, origin, some)\n    param(e1, thread, x5)\n  response\n    refuse(e2, subject: x6, object: x7)\n    name(e3, subject: x6, object: x8)",
+   "form": "shall [x1: bounded context \"the bounded context the request is made in\" (indexical), x3: agent the person (constant), x7: service the context requests service (constant), x8: request \"the request the trigger makes\" (indexical)]\n  while [x2: upstream entry]\n    in(x2, x1)\n  if [x4: context request, x5: origin, x6: thread]\n    request(e1, context requests.raise, subject: x3, object: x4)\n    param(e1, origin, x5)\n    param(e1, thread, x6)\n  response\n    refuse(e2, subject: x7, object: x8)\n    name(e3, subject: x7, object: x5)",
    "line": "While this bounded context holds an upstream entry, if the person raises a context request with an origin and a thread, then the context requests service shall refuse the request and name the origin."
   },
   "context-requests#r7": {
