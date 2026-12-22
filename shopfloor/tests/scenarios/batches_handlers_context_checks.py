@@ -1,4 +1,4 @@
-"""Handlers of the context checks of a shop run as a batch is submitted (reviews r48-r50, i1840) and of the refused submit
+"""Handlers of the context checks of a shop run as a batch is submitted (reviews r48, r49, r51-r54, i1840, i1847) and of the refused submit
 of one that breaks routed (batches r566, r567), each taking only a step of these scenarios (`mine`), first in its key's
 chain. Over batches_world's batch, the scenario's repository is one bounded context of a shop: beside it, a shop file
 lists the context folder `c1` by its context name, whose settings file holds one context check, which watches the file
@@ -23,7 +23,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 requested = sys.modules["vocab"].vocab4.requested
 parts = F.parts
-GROUPS = {"reviews": {"r48", "r49", "r50"}, "batches": {"r566", "r567"}}
+GROUPS = {"reviews": {"r48", "r49", "r51", "r52", "r53", "r54"}, "batches": {"r566", "r567"}}
 BREAKING = "breaking scenario"
 FOLDER = "c1"
 NAMED = "pages"              # the context name the shop file lists the folder by
@@ -90,7 +90,7 @@ def has_not(step):
 @first("GivenDoes", "holds")
 def holds(step):
     """The shop file's context folder, its settings file, its context check, and the workspace's kept change."""
-    return False if _kinds(step) == ("batch", "item") else None
+    return False if _kinds(step) == ("batch", "item") or "base merge" in _kinds(step) else None
 
 
 @first("GivenDoes", "touch")
@@ -129,7 +129,8 @@ def _shop(step):
     for name in held["has"] + held["not"]:
         path = folder / (FILE % name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(BREAKS % (name, str(log), name, held["file"]) if name in held["breaks"] else RUNS % (
+        form = held.get("forms", {}).get(name, BREAKS)     # one that succeeds alone (batches_handlers_context_checks_alone)
+        path.write_text(form % (name, str(log), name, held["file"]) if name in held["breaks"] else RUNS % (
             name, str(log), name))
     settings = layout.default(folder).delivery
     settings.parent.mkdir(parents=True, exist_ok=True)
@@ -205,6 +206,8 @@ def keeps(step):
     if _kinds(step)[-1] == "test run":
         found = _test_runs(step)
         assert [(e["context"], e["kind"], e["passed"]) for e in found] == [(NAMED, "review", True)], (step.text, found)
+    elif step.context.get("awaiting"):      # the base merge pushed (batches_handlers_base_merge)
+        return False
     else:
         assert T.plan_field(step, "b1", "pull_request"), step.text
 
@@ -231,6 +234,8 @@ def has_then(step):
     elif _kinds(step)[-1] == "batch brief":
         want = str(batch_driver.path(step.repo, world(step)["batch"]))
         assert all(r["batch brief"] == want for r in _requests(step, "implementers.repair", "batches#r566")), step.text
+    elif step.context.get("awaiting"):
+        return False
     else:
         assert T.plan_field(step, "b1", "pull_request"), step.text
 
@@ -290,4 +295,5 @@ def names(step):
     else:
         assert want in error["names"], (step.text, error)
     assert T.git(step, "rev-parse", world(step)["batch"]) == world(step)["head"], step.text
-    assert T.plan_field(step, "b1", "status") == "building", step.text
+    was = T.given(step, "batch", "b1").get("status", "building")
+    assert T.plan_field(step, "b1", "status") == was, step.text
