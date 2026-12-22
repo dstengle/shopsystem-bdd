@@ -2014,6 +2014,66 @@ a node binding of the graph adapter contract is for an operation no graph declar
   asks("c#r1","queue.claim","the queue service").
   ```
 
+## v_graph_reason_unrouted
+
+an operation a graph's node runs can refuse with a reason that no routing decision of the graph takes and no run ending names
+
+- Purpose: Every reason an operation a graph's node runs can refuse with is taken by a routing decision that gives a next request or an exit, or is named in the graph adapter contract as one that ends the run, so no refusal ends a run with nothing routed.
+- Since: i1841
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  joins("c#r1","queue.start").
+  joins("c#r2","queue.start").
+  member_of("c#r1","c#r1").
+  member_of("c#r2","c#r2").
+  asks("c#r1","queue.claim","the queue service").
+  on_any_refusal("c#r2","queue.claim").
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  op_reason("queue.claim","no item").
+  ```
+
+- Passes on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  joins("c#r1","queue.start").
+  member_of("c#r1","c#r1").
+  asks("c#r1","queue.claim","the queue service").
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  op_reason("queue.claim","no item").
+  run_ending("spec/adapters/graph.toml:1: node queue.claim","no item").
+  ending_rationale("spec/adapters/graph.toml:1: node queue.claim","no item").
+  ```
+
+## v_graph_ending_unexplained
+
+a run ending of the graph adapter contract does not say why its refusal reason ends the run
+
+- Purpose: A refusal reason named as one that ends the run says why it does, so an ending is a choice someone can check, never a reason left out.
+- Since: i1841
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  run_ending("spec/adapters/graph.toml:1: node queue.claim","no item").
+  ```
+
+- Passes on:
+
+  ```prolog
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  run_ending("spec/adapters/graph.toml:1: node queue.claim","no item").
+  ending_rationale("spec/adapters/graph.toml:1: node queue.claim","no item").
+  ```
+
 ## v_aggregate_undeclared
 
 an aggregate holds an element that no domain model holds

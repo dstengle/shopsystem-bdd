@@ -12,6 +12,8 @@ runs a node is the graph adapter contract's,
     permission_mode = "dontAsk"            # what the agent's claude -p runs with, both optional
     allowed_tools = ["Bash(python3:*)"]
     role = "implementer"                   # the agent role whose settings it runs with, optional (AGENT_ROLES)
+    [nodes."batches.submit".endings]       # its run endings, optional: a refusal reason that ends the run by intent
+    "task not done" = "why it does"        # and why, which `spec check` reads (model_graphs) and no run does
 
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
 allowed tools the binding grants (`grants`). The graph names that agent and its agent role (`agent_role`) and no agent
@@ -65,15 +67,21 @@ def malformed(lay, path, line, why):
 
 def form(held, lines):
     """(what is out of form, its line) of each binding out of the graph adapter contract form: `nodes` a table of an
-    operation's `command` or `agent`, with the grants of an agent (`granting`)."""
+    operation's `command` or `agent`, with the grants of an agent (`granting`) and its `endings`, a table of texts (an
+    empty one is a run ending with no why, which `spec check` names, checking r263)."""
     def text(v):
         return isinstance(v, str) and v.strip() != ""
+
+    def ending(b):
+        found = b.get("endings", {})
+        return isinstance(found, dict) and all(isinstance(why, str) for why in found.values())
     table = held.get("nodes", {})
     if not isinstance(table, dict):
         yield "nodes", at(lines, "nodes")
         return
     for key, b in table.items():
-        if not (isinstance(b, dict) and (text(b.get("command")) or text(b.get("agent"))) and granting(b, text)):
+        if not (isinstance(b, dict) and (text(b.get("command")) or text(b.get("agent"))) and granting(b, text)
+                and ending(b)):
             yield "nodes.%s" % key, at(lines, "nodes", key)
 
 
