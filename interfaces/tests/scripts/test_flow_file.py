@@ -4,7 +4,7 @@ import flows_command
 import pytest
 from channels_world import CHANNEL, PAGE, SURFACE, World
 from flow_file import Flow, Step
-from flows_world import ABSENT, DONE, FLOW, OTHER, STEP, Flows, run_flows
+from flows_world import ABSENT, BESIDE, DONE, FLOW, MISSING, OTHER, STEP, Flows, run_flows
 
 
 @pytest.fixture
@@ -79,7 +79,13 @@ def test_an_operation_offered_in_a_state_that_does_not_apply_is_not_offered(flow
     assert "leaves the page `%s`, where no surface offers that operation" % PAGE in fault
 
 
-def test_a_page_left_whose_surface_does_not_exist_is_not_checked(flows):
+def test_each_page_of_a_flow_whose_surface_does_not_exist_is_a_fault_beside_the_others(flows):
+    flows.steps[0]["enters"] = MISSING
     flows.world.write("channels", CHANNEL, flows.channel_text())
     done = run_flows(flows.world.root)
-    assert done.returncode == 2 and "the surface `%s` of the page `%s` does not exist" % (SURFACE, PAGE) in done.stderr
+    assert (done.returncode, done.stderr) == (1, "")
+    assert "- the surface `%s` of the page `%s` does not exist\n" % (SURFACE, PAGE) in done.stdout
+    assert "- the surface `%s` of the page `%s` does not exist\n" % (BESIDE, DONE) in done.stdout
+    assert "enters the page `%s`, which the channel does not have" % MISSING in done.stdout
+    assert "the page `%s` of the flow `%s` is not reached" % (DONE, FLOW) in done.stdout
+    assert OTHER not in done.stdout     # a page of the channel that no flow has

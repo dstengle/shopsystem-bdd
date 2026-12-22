@@ -106,12 +106,17 @@ def step_has_operation(world, flows, o):
     flows.steps[0]["operation"] = world.named[o]
 
 
+@given(parsers.re(r"the surface s\d+ does not exist"))
+def surface_does_not_exist(flows):
+    flows.surface_kept = False
+
+
 @when(parsers.re(r"the person checks the flows of the channel c\d+"))
 def check_flows(flows):
     flows.check()
 
 
-@then(parsers.re(r"the channels service names the (?P<kind>flow|step|operation) (?P<n>[fso]\d+)"))
+@then(parsers.re(r"the channels service names the (?P<kind>flow|step|operation|surface) (?P<n>[fso]\d+)"))
 def names_a_part_of_a_flow(world, kind, n):
     assert "the %s `%s`" % (kind, world.named[n]) in world.why()
 

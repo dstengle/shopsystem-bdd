@@ -11,7 +11,8 @@ from surfaces_world import toml
 FLOW, TASK, STEP = "tidy-up", "Remove a note", "remove-it"
 OPERATION, ABSENT = "notes.remove", "notes.share"       # what the surface of each page offers, and what none does
 DONE, OTHER, MISSING = "removed", "drafts", "archive"   # a page the flow has not, and one the channel has not
-MORE = '[[pages]]\nname = "%s"\n[[pages.places]]\nname = "list"\nsurface = "' + SURFACE + '"\nrole = "main"\n'
+BESIDE = "note-list-beside"     # the surface of the two more pages, so that the page `notes` alone has the other
+MORE = '[[pages]]\nname = "%s"\n[[pages.places]]\nname = "list"\nsurface = "' + BESIDE + '"\nrole = "main"\n'
 
 
 class Flows:
@@ -22,6 +23,7 @@ class Flows:
         self.kept = True
         self.entry, self.done = PAGE, [DONE]
         self.steps = [self.step(STEP, PAGE, DONE)]
+        self.surface_kept = True    # does the surface of the page `notes` exist?
         self.checked = False
 
     @staticmethod
@@ -46,7 +48,9 @@ class Flows:
         return self.world.channel_text() + MORE % DONE + MORE % OTHER + (self.text() if self.kept else "")
 
     def check(self):
-        self.world.write("surfaces", SURFACE, self.world.surface())
+        self.world.write("surfaces", BESIDE, self.world.surface())
+        if self.surface_kept:
+            self.world.write("surfaces", SURFACE, self.world.surface())
         self.world.write("channels", CHANNEL, self.channel_text())
         self.checked = True
         self.world.run = run_flows(self.world.root, self.world.channel)
