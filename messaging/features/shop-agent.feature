@@ -2,7 +2,7 @@
 Feature: Shop agent
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: The shop agent answers a message of a conversation with the shop in a fresh agent run in the shop's repository, given a handoff of the conversation and the message
     Given a conversation c1
     And the conversation c1 is with the shop

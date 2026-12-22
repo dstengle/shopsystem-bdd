@@ -2,7 +2,7 @@
 Feature: Notices
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: Subscribing to a milestone keeps a subscription to it in the participant's mailbox
     Given a participant p1
     And a milestone m1
@@ -13,7 +13,7 @@ Feature: Notices
     And the subscription s1 is to the milestone m1
     And the notices service returns the subscription s1
 
-  @g2 @r2
+  @r2
   Scenario: A milestone announced is kept as a notice in the mailbox of each participant that follows it
     Given a mailbox m1
     And a participant p1
@@ -29,7 +29,7 @@ Feature: Notices
     And the notice n1 is for the milestone m2
     And the notices service returns the notice n1
 
-  @g3 @r3
+  @r3
   Scenario: A milestone announced is not kept in the mailbox of a participant that does not follow it
     Given a mailbox m1
     And a participant p1
@@ -42,7 +42,7 @@ Feature: Notices
     When the context c1 announces the milestone m2
     Then the notices service does not keep the notice n1
 
-  @g4 @r4
+  @r4
   Scenario: A milestone announced with a key is kept as a notice that has the key
     Given a mailbox m1
     And a participant p1
@@ -59,7 +59,7 @@ Feature: Notices
     And the notice n1 has the key k1
     And the notices service returns the notice n1
 
-  @g5 @r5
+  @r5
   Scenario: A milestone announced again with the key of a notice is kept once
     Given a mailbox m1
     And a participant p1

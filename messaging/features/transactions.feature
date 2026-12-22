@@ -2,7 +2,7 @@
 Feature: Transactions
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A transaction opened for a work is kept in the recipient's mailbox with its opening message and is open
     Given a context c1
     And a work w1
@@ -18,7 +18,7 @@ Feature: Transactions
     And the transaction t1 serves the work w1
     And the transactions service returns the transaction t1
 
-  @g2 @r2
+  @r2
   Scenario: A transaction opened with a key holds the key
     Given a context c1
     And a work w1
@@ -32,7 +32,7 @@ Feature: Transactions
     And the transaction t1 has the key k1
     And the transactions service returns the transaction t1
 
-  @g3 @r3
+  @r3
   Scenario: An open retried with the key of a transaction returns that transaction and opens no other
     Given a key k1
     And a transaction t1
@@ -44,7 +44,7 @@ Feature: Transactions
     Then the transactions service returns the transaction t1
     And the transactions service does not keep a transaction
 
-  @g4 @r4
+  @r4
   Scenario: An open with no recipient is refused
     Given a context c1
     And a work w1
@@ -52,7 +52,7 @@ Feature: Transactions
     Then the transactions service refuses this request
     And the transactions service names the recipient
 
-  @g5 @r5
+  @r5
   Scenario: The recipient accepting an open transaction keeps an acceptance and makes it accepted
     Given a transaction t1
     And the state of the transaction t1 is `open`
@@ -64,7 +64,7 @@ Feature: Transactions
     And the transactions service sets the type of the transaction message t2 to `acceptance`
     And the transactions service sets the state of the transaction t1 to `accepted`
 
-  @g6 @r6
+  @r6
   Scenario: Accepting a countered transaction keeps an acceptance and makes it accepted
     Given a transaction t1
     And the state of the transaction t1 is `countered`
@@ -75,7 +75,7 @@ Feature: Transactions
     And the transactions service sets the type of the transaction message t2 to `acceptance`
     And the transactions service sets the state of the transaction t1 to `accepted`
 
-  @g7 @r7
+  @r7
   Scenario: The recipient countering an open transaction keeps a counter-offer and makes it countered
     Given a transaction t1
     And the state of the transaction t1 is `open`
@@ -88,7 +88,7 @@ Feature: Transactions
     And the transactions service sets the type of the transaction message t2 to `counter-offer`
     And the transactions service sets the state of the transaction t1 to `countered`
 
-  @g8 @r8
+  @r8
   Scenario: The recipient delivering an accepted transaction keeps a delivery and makes it delivered
     Given a transaction t1
     And the state of the transaction t1 is `accepted`
@@ -101,7 +101,7 @@ Feature: Transactions
     And the transactions service sets the type of the transaction message t2 to `delivery`
     And the transactions service sets the state of the transaction t1 to `delivered`
 
-  @g9 @r9
+  @r9
   Scenario: Delivering a transaction that is not accepted is refused
     Given a transaction t1
     And the state of the transaction t1 is not `accepted`
@@ -110,7 +110,7 @@ Feature: Transactions
     Then the transactions service refuses this request
     And the transactions service names the transaction t1
 
-  @g10 @r10
+  @r10
   Scenario: Withdrawing a transaction not delivered keeps a withdrawal and makes it withdrawn
     Given a transaction t1
     And the state of the transaction t1 is not `delivered`
@@ -121,7 +121,7 @@ Feature: Transactions
     And the transactions service sets the type of the transaction message t2 to `withdrawal`
     And the transactions service sets the state of the transaction t1 to `withdrawn`
 
-  @g11 @r11
+  @r11
   Scenario: Cancelling a work withdraws every transaction that serves it and is not delivered
     Given a transaction t1
     And a work w1
@@ -131,7 +131,7 @@ Feature: Transactions
     When the context c1 cancels the work w1
     Then the transactions service sets the state of the transaction t1 to `withdrawn`
 
-  @g12 @r12
+  @r12
   Scenario: Listing the transactions of a work returns each with its state
     Given a context c1
     And a work w1
@@ -152,7 +152,7 @@ Feature: Transactions
     And the transactions service returns the state of the transaction t4
     And the transactions service returns the state of the transaction t5
 
-  @g13 @r13
+  @r13
   Scenario: A transaction opened in the mail client is shown as a conversation with its state
     Given a conversation c1
     And a transaction t1
@@ -170,7 +170,7 @@ Feature: Transactions
     And the mail client service does not return the transaction message t4
     And the mail client service returns the state of the transaction t1
 
-  @g14 @r14
+  @r14
   Scenario: Accepting a transaction that is neither open nor countered is refused
     Given a transaction t1
     And the state of the transaction t1 is not `open`
@@ -180,7 +180,7 @@ Feature: Transactions
     Then the transactions service refuses this request
     And the transactions service names the transaction t1
 
-  @g15 @r15
+  @r15
   Scenario: Countering a transaction that is not open is refused
     Given a transaction t1
     And the state of the transaction t1 is not `open`

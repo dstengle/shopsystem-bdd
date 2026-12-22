@@ -2,7 +2,7 @@
 Feature: Runs
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A message written to a participant in the mail client is kept in its mailbox and the participant is notified
     Given a conversation c1
     And a participant p1
@@ -16,7 +16,7 @@ Feature: Runs
     And the mail client service keeps the conversation c1
     And the mail client service notifies the participant p1 of the message m2
 
-  @g2 @r2
+  @r2
   Scenario: The watcher starts a running run on a conversation that holds a message no answer follows
     Given a message m1
     And no answer follows the message m1
@@ -27,7 +27,7 @@ Feature: Runs
     And the run r1 is on the conversation c1
     And the runs service sets the status of the run r1 to `running`
 
-  @g3 @r3
+  @r3
   Scenario: A second run on a conversation a run is running on is refused, so a message is answered once
     Given a run r1
     And a conversation c1
@@ -37,21 +37,21 @@ Feature: Runs
     Then the runs service refuses this request
     And the runs service names the run r1
 
-  @g8 @r8
+  @r8
   Scenario: No run state is kept in a conversation
     Given a run state r1
     And a conversation c1
     And the conversation c1 holds the run state r1
     Then the runs service does not keep the run state r1
 
-  @g9 @r9
+  @r9
   Scenario: No node response is kept in a conversation
     Given a node response n1
     And a conversation c1
     And the conversation c1 holds the node response n1
     Then the runs service does not keep the node response n1
 
-  @g10 @r10
+  @r10
   Scenario: A run started again after a lost run reads a handoff of the conversation, its branch and the checkpoints on it, and retires the lost run's effects
     Given a run r1
     And a conversation c1
@@ -86,7 +86,7 @@ Feature: Runs
     And the runs service sets the status of the effect e2 to `retired`
     And the runs service does not set the status of the effect e3 to `retired`
 
-  @g11 @r11
+  @r11
   Scenario: A handoff holds the first message of its conversation
     Given a handoff h1
     And a conversation c1
@@ -98,7 +98,7 @@ Feature: Runs
     Then the handoff h1 holds the first message f1
     And the handoff h1 holds the first message f2
 
-  @g12 @r12
+  @r12
   Scenario: A handoff holds the latest turns of its conversation
     Given a handoff h1
     And a conversation c1
@@ -110,7 +110,7 @@ Feature: Runs
     Then the handoff h1 holds the latest turn l1
     And the handoff h1 holds the latest turn l2
 
-  @g13 @r13
+  @r13
   Scenario: A handoff holds the partial work of an interrupted turn
     Given a handoff h1
     And a conversation c1
@@ -126,7 +126,7 @@ Feature: Runs
     And the turn t2 has the partial work p2
     And the handoff h1 holds the partial work p2
 
-  @g14 @r14
+  @r14
   Scenario: A handoff holds the key outcomes of its conversation
     Given a handoff h1
     And a conversation c1
@@ -138,7 +138,7 @@ Feature: Runs
     Then the handoff h1 holds the key outcome k1
     And the handoff h1 holds the key outcome k2
 
-  @g16 @r16
+  @r16
   Scenario: A message a handoff references is read on demand
     Given a handoff h1
     And a conversation c1
@@ -152,7 +152,7 @@ Feature: Runs
     When the node n1 reads the message m1
     Then the runs service returns the message m1
 
-  @g17 @r17
+  @r17
   Scenario: A node's response goes to the log of its run and a checkpoint marks where the run stands on the branch
     Given a node n1
     And a run r1
@@ -167,14 +167,14 @@ Feature: Runs
     And the runs service keeps the checkpoint c2
     And the checkpoint c2 is on the branch b1
 
-  @g18 @r18
+  @r18
   Scenario: A checkpoint is never kept in a commit
     Given a checkpoint c1
     And a commit c2
     And the commit c2 holds the checkpoint c1
     Then the runs service does not keep the checkpoint c1
 
-  @g21 @r21
+  @r21
   Scenario: A run on a conversation with the shop runs in the shop's repository with its skills and live directives, and the shop agent answers its last message
     Given a conversation c1
     And the conversation c1 is with the shop
@@ -206,7 +206,7 @@ Feature: Runs
     And the runs service answers the last message l1 through the shop agent
     And the conversation c1 has the last message l1
 
-  @g22 @r22
+  @r22
   Scenario: The shop agent's answer to the last message of a conversation with the shop is kept in the conversation
     Given a last message l1
     And the runs service answers the last message l1 through the shop agent
@@ -217,7 +217,7 @@ Feature: Runs
     And the conversation c1 holds the answer a1
     And the answer a1 follows the last message l1
 
-  @g23 @r23
+  @r23
   Scenario: A run on a conversation with the shop that has no registered repository runs in the context folder of the record context of the shop file that lists this bounded context
     Given a shop file s1
     And the shop file s1 lists this bounded context
@@ -230,7 +230,7 @@ Feature: Runs
     And the runs service keeps the run r2
     And the context folder c2 holds the run r2
 
-  @g24 @r24
+  @r24
   Scenario: A run on a conversation with the shop that has a registered repository runs in the registered repository
     Given a registered repository r1
     And the shop has the registered repository r1

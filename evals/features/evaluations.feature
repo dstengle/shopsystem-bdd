@@ -2,7 +2,7 @@
 Feature: Evaluations
   Narrator: the person
 
-  @g1 @r1
+  @r1
   Scenario: A variation compared with its baseline gives a verdict of quality, cost and duration
     Given a variation v1
     And an evaluation e1
@@ -20,7 +20,7 @@ Feature: Evaluations
     And the evaluations service returns the verdict v4
     And the duration d1 has the verdict v4
 
-  @g2 @r2
+  @r2
   Scenario: Too few attempts of a standard task make every verdict inconclusive
     Given a standard task s1
     And an evaluation e1
@@ -54,7 +54,7 @@ Feature: Evaluations
     And the evaluations service sets the standing of the verdict v3 to `inconclusive`
     And the evaluations service does not set the standing of the verdict v4 to `inconclusive`
 
-  @g3 @r3
+  @r3
   Scenario: A broken attempt counts as not passed and is named
     Given an attempt a1
     And an evaluation e1
@@ -68,7 +68,7 @@ Feature: Evaluations
     Then the evaluations service sets the result of the attempt a1 to `not passed`
     And the evaluations service names the attempt a1
 
-  @g4 @r4
+  @r4
   Scenario: An attempt not run is named
     Given an attempt a1
     And an evaluation e1
@@ -81,7 +81,7 @@ Feature: Evaluations
     When the person compares the variation v1 with the baseline b1
     Then the evaluations service names the attempt a1
 
-  @g5 @r5
+  @r5
   Scenario: A question asked where none is due is not a pass
     Given a standard task s1
     And an evaluation e1
@@ -99,7 +99,7 @@ Feature: Evaluations
     When the person compares the variation v1 with the baseline b1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
 
-  @g6 @r6
+  @r6
   Scenario: A question asked where one is due is a pass when the hidden check is met
     Given a standard task s1
     And an evaluation e1
@@ -121,7 +121,7 @@ Feature: Evaluations
     When the person compares the variation v1 with the baseline b1
     Then the evaluations service sets the result of the attempt a1 to `passed`
 
-  @g7 @r7
+  @r7
   Scenario: A question asked where one is due is not a pass when the hidden check is not met
     Given a standard task s1
     And an evaluation e1
@@ -141,7 +141,7 @@ Feature: Evaluations
     When the person compares the variation v1 with the baseline b1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
 
-  @g8 @r8
+  @r8
   Scenario: An evaluation run runs the batch of every attempt through the shop program
     Given an attempt a1
     And an evaluation e1
@@ -151,7 +151,7 @@ Feature: Evaluations
     Then the shop program runs the batch b1
     And the attempt a1 has the batch b1
 
-  @g9 @r9
+  @r9
   Scenario: The cost, tokens, session and duration of an attempt come from the node runs of its run log
     Given an attempt a1
     And an evaluation e1
@@ -180,7 +180,7 @@ Feature: Evaluations
     And the attempt a1 holds the duration d1
     And the evaluations service keeps the duration d1
 
-  @g11 @r11
+  @r11
   Scenario: A run is refused where the shop program misses its toolchain, naming it
     Given an attempt a1
     And an evaluation e1
@@ -192,7 +192,7 @@ Feature: Evaluations
     Then the evaluations service refuses this request
     And the evaluations service names the toolchain t1
 
-  @g12 @r12
+  @r12
   Scenario: A killed agent is counted at its whole budget
     Given an attempt a1
     And an evaluation e1
@@ -206,7 +206,7 @@ Feature: Evaluations
     Then the attempt a1 holds the budget b1
     And the evaluations service keeps the budget b1
 
-  @g13 @r13
+  @r13
   Scenario: An attempt that would pass the spend limit is not started
     Given an attempt a1
     And an evaluation e1
@@ -218,7 +218,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the state of the attempt a1 to `not run`
 
-  @g14 @r14
+  @r14
   Scenario: An attempt whose provider failed once is run again
     Given an attempt a1
     And an evaluation e1
@@ -230,7 +230,7 @@ Feature: Evaluations
     Then the shop program runs the batch b1
     And the attempt a1 has the batch b1
 
-  @g15 @r15
+  @r15
   Scenario: An attempt whose provider failed twice is not run
     Given an attempt a1
     And an evaluation e1
@@ -245,7 +245,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the state of the attempt a1 to `not run`
 
-  @g16 @r16
+  @r16
   Scenario: A run that differs from the plan it began with is refused, naming what differs
     Given a plan p1
     And an evaluation e1
@@ -256,7 +256,7 @@ Feature: Evaluations
     Then the evaluations service refuses this request
     And the evaluations service names the difference d1
 
-  @g17 @r17
+  @r17
   Scenario: An attempt past its time limit is broken
     Given a standard task s1
     And an evaluation e1
@@ -272,7 +272,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the state of the attempt a1 to `broken`
 
-  @g18 @r18
+  @r18
   Scenario: An attempt that asks where no question is due fails
     Given a standard task s1
     And an evaluation e1
@@ -285,7 +285,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
 
-  @g19 @r19
+  @r19
   Scenario: An attempt whose transcript reaches outside its checkout is broken, naming the transcript
     Given an attempt a1
     And an evaluation e1
@@ -302,7 +302,7 @@ Feature: Evaluations
     Then the evaluations service sets the state of the attempt a1 to `broken`
     And the evaluations service names the transcript t2
 
-  @g20 @r20
+  @r20
   Scenario: An attempt that asks nothing where no question is due passes when it meets the hidden check
     Given a standard task s1
     And an evaluation e1
@@ -317,7 +317,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the result of the attempt a1 to `passed`
 
-  @g21 @r21
+  @r21
   Scenario: An attempt of a task that calls for a question passes when it meets the hidden check
     Given a standard task s1
     And an evaluation e1
@@ -332,7 +332,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the result of the attempt a1 to `passed`
 
-  @g22 @r22
+  @r22
   Scenario: An attempt that meets no hidden check fails
     Given an attempt a1
     And an evaluation e1
@@ -341,7 +341,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the result of the attempt a1 to `not passed`
 
-  @g23 @r23
+  @r23
   Scenario: An agent of an attempt is started with its budget, its session, its checkout and its time limit
     Given a standard task s1
     And an evaluation e1
@@ -368,7 +368,7 @@ Feature: Evaluations
     And the agent process a2 holds the time limit t1
     And the evaluations service keeps the time limit t1
 
-  @g24 @r24
+  @r24
   Scenario: An agent past its time limit is killed
     Given a standard task s1
     And an evaluation e1
@@ -383,7 +383,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the ending of the agent process a2 to `killed`
 
-  @g25 @r25
+  @r25
   Scenario: An attempt of a task with a graph node runs that node alone for its batch through the shop program
     Given a standard task s1
     And an evaluation e1
@@ -397,7 +397,7 @@ Feature: Evaluations
     Then the shop program runs the graph node g1 for the batch b1
     And the attempt a1 has the batch b1
 
-  @g26 @r26
+  @r26
   Scenario: The agent model and the agent effort of an attempt come from the node runs of its run log
     Given an attempt a1
     And an evaluation e1
@@ -418,7 +418,7 @@ Feature: Evaluations
     And the attempt a1 holds the agent effort a3
     And the evaluations service keeps the agent effort a3
 
-  @g27 @r27
+  @r27
   Scenario: An attempt whose reply is not done and asks no question is broken
     Given an attempt a1
     And an evaluation e1
@@ -433,7 +433,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the state of the attempt a1 to `broken`
 
-  @g28 @r28
+  @r28
   Scenario: A node task built with no question is finished by the shop program, its acceptance kept
     Given a standard task s1
     And an evaluation e1
@@ -449,7 +449,7 @@ Feature: Evaluations
     Then the shop program finishes the batch b1
     And the attempt a1 has the batch b1
 
-  @g29 @r29
+  @r29
   Scenario: The acceptance of the batch of an attempt is kept in the attempt
     Given an attempt a1
     And an evaluation e1
@@ -462,7 +462,7 @@ Feature: Evaluations
     Then the attempt a1 holds the acceptance a2
     And the evaluations service keeps the acceptance a2
 
-  @g30 @r30
+  @r30
   Scenario: The prepared change of a review task is laid over the checkout of its attempt
     Given a standard task s1
     And an evaluation e1
@@ -478,7 +478,7 @@ Feature: Evaluations
     Then the checkout c1 holds the prepared change p1
     And the evaluations service keeps the prepared change p1
 
-  @g31 @r31
+  @r31
   Scenario: The batch of an attempt of a review task is finished by the shop program before its review
     Given a standard task s1
     And an evaluation e1
@@ -492,7 +492,7 @@ Feature: Evaluations
     Then the shop program finishes the batch b2
     And the attempt a1 has the batch b2
 
-  @g32 @r32
+  @r32
   Scenario: A run is refused where the shop refuses the prepared change of a review task, naming the task
     Given a standard task s1
     And an evaluation e1
@@ -506,7 +506,7 @@ Feature: Evaluations
     Then the evaluations service refuses this request
     And the evaluations service names the standard task s1
 
-  @g33 @r33
+  @r33
   Scenario: The reply of a review is read by the shop program
     Given a standard task s1
     And an evaluation e1
@@ -520,7 +520,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the shop program reads the reply r1
 
-  @g34 @r34
+  @r34
   Scenario: A review whose reply is outside the findings form is broken
     Given a standard task s1
     And an evaluation e1
@@ -537,7 +537,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service sets the state of the attempt a1 to `broken`
 
-  @g35 @r35
+  @r35
   Scenario: A fix now finding that borders one planted finding holds it
     Given an attempt a1
     And an evaluation e1
@@ -551,7 +551,7 @@ Feature: Evaluations
     Then the review finding r1 holds the planted finding p1
     And the evaluations service keeps the planted finding p1
 
-  @g36 @r36
+  @r36
   Scenario: A fix now finding that borders several planted findings holds each it mentions
     Given an attempt a1
     And an evaluation e1
@@ -568,7 +568,7 @@ Feature: Evaluations
     Then the review finding r1 holds the planted finding p1
     And the evaluations service keeps the planted finding p1
 
-  @g37 @r37
+  @r37
   Scenario: A fix now finding that borders several planted findings and mentions none holds the nearest and is named
     Given an attempt a1
     And an evaluation e1
@@ -588,7 +588,7 @@ Feature: Evaluations
     And the evaluations service keeps the planted finding p1
     And the evaluations service names the review finding r1
 
-  @g38 @r38
+  @r38
   Scenario: A fix now finding that borders and mentions several planted findings is named
     Given an attempt a1
     And an evaluation e1
@@ -607,7 +607,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service names the review finding r1
 
-  @g39 @r39
+  @r39
   Scenario: A planted finding no fix now finding holds is named
     Given a standard task s1
     And an evaluation e1
@@ -622,7 +622,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service names the planted finding p1
 
-  @g40 @r40
+  @r40
   Scenario: A fix now finding that holds no planted finding is named
     Given an attempt a1
     And an evaluation e1
@@ -634,7 +634,7 @@ Feature: Evaluations
     When the person runs the evaluation e1
     Then the evaluations service names the review finding r1
 
-  @g41 @r41
+  @r41
   Scenario: The recall and the precision of each arm on its review tasks are returned
     Given a standard task s1
     And an evaluation e1
@@ -658,7 +658,7 @@ Feature: Evaluations
     And the evaluations service returns the recall r2
     And the evaluations service returns the precision p2
 
-  @g42 @r42
+  @r42
   Scenario: The node settings of an arm are kept in the delivery settings of the checkout of each attempt of the arm
     Given an arm a1
     And an evaluation e1
@@ -674,7 +674,7 @@ Feature: Evaluations
     And the delivery settings d1 holds the node setting n1
     And the evaluations service keeps the node setting n1
 
-  @g43 @r43
+  @r43
   Scenario: A question asked where one is due is named with the result of its attempt for the person to confirm
     Given a standard task s1
     And an evaluation e1
@@ -693,7 +693,7 @@ Feature: Evaluations
     Then the evaluations service names the question q2
     And the evaluations service returns the result of the attempt a1
 
-  @g44 @r44
+  @r44
   Scenario: An evaluation whose file holds a key out of its form, as an arm whose nodes is no table, is refused naming the key and keeps no plan
     Given an evaluation file e2
     And an evaluation e1
@@ -705,7 +705,7 @@ Feature: Evaluations
     Then the evaluations service refuses this request
     And the evaluations service names the key k1
 
-  @g45 @r45
+  @r45
   Scenario: An evaluation whose arm sets a node its plugin does not hold is refused naming the node and keeps no plan
     Given an arm a1
     And an evaluation e1
