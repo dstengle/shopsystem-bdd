@@ -2,7 +2,7 @@
 (r356-r358, i1404, decision 0193), first in their keys' chains. The When runs `work batch route <batch> --from
 implementers.<build|repair|correct> --outcome failed --reply <file> --task <task> | --finding <finding> --json` over
 batches_world's batch, the reply the agent's own (`{outcome, reason}`) failing with its reason; a correction's finding
-is the first `fix now` finding of a review recorded on the batch (batches_handlers_open_finding's `reviewed`). The Thens
+is the first `fix now` finding of a review recorded on the batch (batches_handlers_route_park's `_reviewed`). The Thens
 read the route's end: the run refused by the scenario's own line, with the agent's reason, naming the task or the
 finding, and no next request."""
 import json
@@ -105,7 +105,7 @@ def fails(step):
     node = world(step)["node"]
     if node == "implementers.correct":
         item = batch_item(step, batch)
-        _module("batches_handlers_open_finding").reviewed(step, batch, item)
+        _module("batches_handlers_route_park")._reviewed(step, batch, item)
         about, named = ["--finding", "f1"], "review finding:f1"
     else:
         task = T.task_id(step, step.names[0])

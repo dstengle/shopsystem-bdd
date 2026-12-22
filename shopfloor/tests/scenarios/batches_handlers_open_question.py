@@ -219,12 +219,9 @@ def keeps(step):
 
 
 def settling(step, asked):
-    """What the settler of a question on the scenario's task is given."""
-    return given_settler(step, asks(step, "implementers.build", asked)["content"]["requests"][0])
-
-
-def given_settler(step, made):
-    """(the settle request `made`, its node binding, the prompt its node gives the settler)."""
+    """(the settle request the driver makes of a question on the scenario's task, the prompt its node gives the
+    settler)."""
+    [made] = asks(step, "implementers.build", asked)["content"]["requests"]
     assert made["operation"] == SETTLE, (step.text, made)
     binding = langgraph_target.contract(plugin_home.PLACE)["nodes"][SETTLE]
     node = {"operation": SETTLE, "grants": langgraph_target.grants(binding),

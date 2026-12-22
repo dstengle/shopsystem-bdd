@@ -8,7 +8,7 @@ take (r267, r269, r271, r312, decision 0193), it then runs `work batch route <ba
 --reply <file> --json`, the reply the node's own (the reviewer's reply, the conclusion's or the park's envelope, the
 implementer's report), and the Thens read the route's requests, each of the scenario's own line (`routed`); of the
 correction's status (r288), `work batch status --json`, the Then reading its review findings.
-A correction refused with an open question: batches_handlers_open_finding. A submit refused: a kept change on the task's
+A correction refused with an open question: batches_handlers_route_park. A submit refused: a kept change on the task's
 branch that cites no item, `work batch review` refused naming it, then `work batch route` (r342, r339,
 batches_handlers_route_review's When and Thens)."""
 import json
