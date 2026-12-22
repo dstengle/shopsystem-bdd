@@ -1,8 +1,8 @@
 """The port the channels service has the rules of an accessibility rule pack run behind: `findings(address, rules)` gives
 each Finding of the rules, named by their ids in the pack `pack`, on the page served at the address as a browser draws
 it and in each frame of the page, with `not_run_in(*path)` for a frame it cannot run them in; it raises NoChecker,
-NotRun, or, as the port drawings does, NoBrowser or NotReachable. `ready()` raises NoChecker or NoBrowser where there is
-no checker to run, whatever page there is. Its adapter is axe_checker."""
+NotRun, or, as the port drawings does, NoBrowser, NotReachable or NotLoaded. `ready()` raises NoChecker or NoBrowser
+where there is no checker to run, whatever page there is. Its adapter is axe_checker."""
 from dataclasses import dataclass
 from typing import Protocol
 

@@ -11,7 +11,7 @@ import sys
 import channel_file
 import registry_file
 from accessibility import NoChecker, NotRun
-from drawings import NoBrowser, NotReachable
+from drawings import NoBrowser, NotLoaded, NotReachable
 
 
 class Refused(Exception):
@@ -130,5 +130,7 @@ def _on(address, rules, checker):
         return checker.findings(address, rules)
     except NotReachable as error:
         raise Refused("the address `%s` does not answer: %s" % (address, error)) from error
+    except NotLoaded as error:
+        raise Refused("the address `%s` answers, and its page does not finish loading: %s" % (address, error)) from error
     except NotRun as error:
         raise Refused("the standing rules are not run at the address `%s`: %s" % (address, error)) from error
