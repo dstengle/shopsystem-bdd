@@ -8,7 +8,7 @@ graph node, the outcome, each reason the node run replied (`replied reason:<reas
 graph transition takes` reason (r338, r355), so the run's refusal carries the node's own; one that replied a reason
 and that the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with
 no next request` reason (r349). The batch is read, never written: routing keeps each correction
-it requests, as under way, beside the batch brief (r404, batch_corrections), at the run's entry the driving run that
+it requests, as under way, and each that completed (r288) beside the batch brief (r404, batch_corrections), at the run's entry the driving run that
 holds the batch (r414, r415, batch_driving), and a settled open question on its item with its answer (r544,
 r545, batch_route_settle); a batch that another run holds ends the run refused there (r413).
 
@@ -26,6 +26,7 @@ from pathlib import Path
 
 import batch_driving
 import batch_findings
+import batch_fix
 import batch_plan
 import batch_route_build
 import batch_route_conclude  # noqa: F401  registers the refused concludes' and mends' decisions (r381, r382, r451-r454)
@@ -185,6 +186,8 @@ def route(root, args):
             args.node, " ".join(w for w in said[1:])), reason=UNTAKEN, names=_refusal(args.node, args.outcome, reasons))
     run = _run(root, batch, args.node, args, reasons, names, text)
     run.held = batch_driving.enter(root, batch) if args.node == ENTRY else None
+    if args.node in FOUND and args.outcome == "done":      # before a decision reads the finding's status (r288, i1820)
+        batch_fix.completed(root, batch, args.finding)
     requests, end, operations = [], None, _operations(root)
     for decision in decisions:
         found = decision.decide(run)

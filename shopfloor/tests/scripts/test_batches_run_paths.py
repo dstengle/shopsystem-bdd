@@ -121,6 +121,16 @@ def test_a_settler_amending_the_item_of_a_finding_has_its_task_finished_before_t
     assert status(world, "i1") == "in-batch" and world.batch().status == "awaiting-merge"
 
 
+def test_a_finding_the_settler_s_amendment_settles_is_corrected_with_no_commit_of_its_own(source, tmp_path):
+    """i1820: the correction after the amendment completes with nothing left to commit, and the batch still reaches
+    awaiting-merge."""
+    world = World(tmp_path, ["i1", "i2"], rounds=[["i1"]], asks={"i1": "Which reading is meant?"},
+                  answers={"i1": "The first."}, on="correct", amends=("i1",), settled=("i1",))
+    outcome(run(source, world), "done")
+    assert ran(world, "correct", "settle", "repair") == ["correct f1", "settle t1", "correct f1"]
+    assert len(submits(world)) == 2 and world.batch().status == "awaiting-merge"
+
+
 def test_a_second_question_on_a_finding_parks_its_item(source, tmp_path):
     """i1820: the correction that asks again once its task has an answer is not settled again."""
     world = World(tmp_path, ["i1", "i2"], rounds=[["i2"]], asks={"i2": "Which reading is meant?"},
