@@ -10,31 +10,9 @@ import Typography from '@mui/material/Typography'
 import { useMemo } from 'react'
 import type { ArtifactData } from './artifactData.ts'
 import { Folded } from './Folded.tsx'
+import { Words } from './Inlines.tsx'
 import { blocksOf, type Block, type Inline } from './markdown.ts'
 import { sectionsOf } from './sections.ts'
-import { ThingLink } from './ThingLink.tsx'
-
-function Words({ held }: { held: Inline[] }) {
-  return held.map((piece, at) => {
-    if (piece.is === 'words') return piece.text
-    if (piece.is === 'mention') {
-      return (
-        <ThingLink key={at} opens={piece.mention.opens}>
-          {piece.mention.shown}
-        </ThingLink>
-      )
-    }
-    return piece.is === 'code' ? (
-      <Box key={at} component="code" sx={{ bgcolor: 'action.hover', borderRadius: 0.5, px: 0.5, fontSize: '0.92em' }}>
-        <Words held={piece.held} />
-      </Box>
-    ) : (
-      <strong key={at}>
-        <Words held={piece.held} />
-      </strong>
-    )
-  })
-}
 
 /** A table no column of which is narrower than its longest word: one wider than its place scrolls sideways in it. */
 function Rows({ rows: [head, ...rows] }: { rows: Inline[][][] }) {

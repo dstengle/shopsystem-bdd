@@ -124,6 +124,35 @@ const BATCH_WAITING: ArtifactData = {
     joined('items', 'i20', 'Oil <it>', 'in-batch'),
   ],
 }
+/** A batch of more items than are shown at first, all but its first waiting on the person. */
+const BATCH_OF_WAITING: ArtifactData = {
+  ...BATCH,
+  name: 'batch-13',
+  opens: 'batch-13',
+  title: 'batch-13',
+  connections: [
+    joined('items', 'i40', 'Oil it', 'in-batch'),
+    ...['i41', 'i42', 'i43', 'i44', 'i45', 'i46', 'i47'].map((name) => ({
+      ...joined('items', name, `Look at ${name}`, 'needs-input'),
+      questions: [`Is ${name} done?`],
+    })),
+  ],
+}
+const ASKING = '---\nid: i2\n---\n\n# Close the drawer\n\n## Notes\n\nAsk quote-5.\n\n## Question\n\n- Which <drawer>?\n- Is it 🥄 quote-5\n  or **i1**, as quote-55 says?\n'
+/** The item `batch-12` waits on: its question names what its notes name too, and is written on two lines. */
+const WAITING: ArtifactData = {
+  ...UNKNOWN,
+  name: 'i2',
+  opens: 'i2',
+  title: 'Close the drawer',
+  status: 'needs-input',
+  text: ASKING,
+  mentions: [ASKING.indexOf('quote-5'), ASKING.lastIndexOf('quote-5\n'), ASKING.indexOf('i1')].map((at) => {
+    const said = ASKING.startsWith('i1', at) ? 'i1' : 'quote-5'
+    const start = Array.from(ASKING.slice(0, at)).length
+    return { start, end: start + said.length, shown: said, opens: said }
+  }),
+}
 /** An epic that holds items of every part, and an item that came from it, which it does not hold. */
 const EPIC_OF_MANY: ArtifactData = {
   ...EPIC,
@@ -151,6 +180,21 @@ export const HELD: Record<string, ArtifactData> = {
   'batch-10': BATCH_OF_ONE,
   'batch-11': { ...BATCH, name: 'batch-11', opens: 'batch-11', title: 'batch-11', connections: [] },
   'batch-12': BATCH_WAITING,
+  'batch-13': BATCH_OF_WAITING,
+  'batch-16': {
+    ...BATCH_WAITING,
+    name: 'batch-16',
+    opens: 'batch-16',
+    title: 'batch-16',
+    connections: [
+      {
+        ...joined('items', 'i2', 'Close the drawer', 'needs-input'),
+        questions: ['Which <drawer>?', 'Is it 🥄 quote-5 or **i1**, as quote-55 says?'],
+      },
+    ],
+  },
+  i2: WAITING,
+  i35: { ...UNKNOWN, name: 'i35', opens: 'i35', connections: [joined('named by', 'i27', 'Look again', 'idea')] },
   'epic-12': EPIC_OF_MANY,
   i31: raised('i31', 'human'),
   i32: raised('i32', 'other-bounded-context'),

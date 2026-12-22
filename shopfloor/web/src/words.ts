@@ -28,6 +28,7 @@ export function headed(data: ArtifactData) {
 
 /** Who raised an item, by the provenance worked out, not the word its file keeps; null for another artifact. */
 export function raisedBy({ provenance }: Pick<ArtifactData, 'provenance'>) {
+  if (provenance === 'not-known') return 'not known who raised it'
   return provenance ? `raised by ${provenance.replaceAll('-', ' ')}` : null
 }
 
@@ -53,6 +54,9 @@ const PART_OF = new Map([
 ])
 const partOf = ({ status }: Connection) => PART_OF.get(status ?? '') ?? LEFT
 
+/** Whether a thing is an item that waits on the person. */
+const waits = ({ status }: Connection) => status === 'needs-input'
+
 /** What is said of the items of an epic or of a batch as a whole; null of another artifact. */
 export function summed(data: ArtifactData) {
   const items = itemsOf(data)
@@ -63,7 +67,7 @@ export function summed(data: ArtifactData) {
     return `Delivered: ${delivered} of ${counted.length} item${counted.length === 1 ? '' : 's'}`
   }
   if (data.kind !== 'batch') return null
-  const waiting = items.filter(({ status }) => status === 'needs-input').map(({ name }) => name)
+  const waiting = items.filter(waits).map(({ name }) => name)
   return waiting.length > 0 ? `Waits on the person: ${waiting.join(', ')}` : 'nothing waits on the person'
 }
 
@@ -74,9 +78,14 @@ const LATER = ['named by']
 export interface Group {
   heading: string
   things: Connection[]
+  /** how many of the first of them wait on the person, and so are never folded away */
+  waiting: number
 }
 
-/** The connections of an artifact by kind: those shown at first, and those behind `More connections`. */
+/**
+ * The connections of an artifact by kind: those shown at first, and those behind `More connections`; of a batch those
+ * that wait on the person before the others of their kind.
+ */
 export function grouped(data: ArtifactData) {
   const { kind, connections } = data
   const words = kind === 'item' ? OF_ITEM : kind === 'epic' ? OF_EPIC : new Map<string, string>()
@@ -89,9 +98,11 @@ export function grouped(data: ArtifactData) {
   }
   const groups = (kinds: string[]): Group[] =>
     kinds.flatMap((each) => {
-      const things = held.get(each) ?? []
+      const every = held.get(each) ?? []
+      const waiting = kind === 'batch' ? every.filter(waits) : []
+      const things = [...waiting, ...every.filter((thing) => !waiting.includes(thing))]
       const heading = words.get(each) ?? each[0].toUpperCase() + each.slice(1)
-      return things.length > 0 ? [{ heading, things }] : []
+      return things.length > 0 ? [{ heading, things, waiting: waiting.length }] : []
     })
   return { first: groups([...held.keys()].filter((each) => !later.includes(each))), more: groups(later) }
 }

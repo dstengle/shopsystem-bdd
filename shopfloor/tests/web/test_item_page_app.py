@@ -48,3 +48,13 @@ def test_the_app_draws_what_waits_on_the_person_of_a_batch(tmp_path):
     assert all(question in pages[B.WAITING]["pieces"] for question in B.ITEMS["i41"][1])
     (other,) = set(B.BATCHES) - {B.WAITING}
     assert "nothing waits on the person" in pages[other]["paragraphs"]
+
+
+def test_the_app_links_what_a_question_on_an_item_of_a_batch_names(tmp_path):
+    B.write(tmp_path)
+    B.item(tmp_path, "i41", "needs-input", ["Which pot?", "Is quote-5 still so, or is i1 enough?"])
+    with F.served(tmp_path) as address:
+        shown = F.drawn("%s/%s" % (address, B.WAITING))
+    linked = {spec_page_html.address(link["opens"]) for link in spec_page_html.opened(tmp_path, B.WAITING).links}
+    assert {"/quote-5", "/i1"} <= linked <= set(shown["links"])
+    assert "Is quote-5 still so, or is i1 enough?" in shown["text"]
