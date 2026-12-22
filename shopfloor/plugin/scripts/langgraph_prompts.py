@@ -9,7 +9,8 @@ through a merge of another task's branch to merge again, or failed tests, by the
 item with each one's failure and the batch brief (batches r460), those the tasks break together in words of its own
 (`PROMPT_TOGETHER`, r461, i1560); implementers.correct as its `fix` of the finding, which says how a lost worktree is
 made again; settlers.settle as its `question` and the repair that follows it as its `answered`, with the question and
-its answer (batches r536, r548, r549, i1815), the settler's own ending `PROMPT_SETTLER`; each finding its
+its answer (batches r536, r548, r549, i1815), the settler's own ending `PROMPT_SETTLER`, one on a review finding naming
+it (`PROMPT_ON`, r557) and the correction that follows its `fix` with both (`PROMPT_ANSWERED`, r537, i1820); each its
 worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
 brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
 graph-runner r29), where a reviewer is asked again, with the brief its next request names; reviews.mend with the slips
@@ -120,11 +121,11 @@ PROMPTS = {
         "`git worktree add <its folder> {batch}-{item}`, its folder {batch}-t<k> beside the batch's other worktrees "
         "(.shop/worktrees under {root} unless the settings name another), t<k> the item's task in "
         "{root}/.shop/batches/{n}/plan.md. End each commit with the two trailers as its last paragraph: git commit -m "
-        "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}\n\n{rules}\n\n"
+        "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}{settled}\n\n{rules}\n\n"
         "Reply with what you fixed and your commits, or with one question."),
     "review": "{brief}",
-    "question": (     # settlers.settle's (batches r548, r549, i1815)
-        "The implementer of task {task} of {batch} (item {item}, branch {branch}) cannot go on without an answer to "
+    "question": (     # settlers.settle's (batches r548, r549, r557, i1815, i1820)
+        "The implementer of task {task} of {batch} (item {item}, branch {branch}){on} cannot go on without an answer to "
         "this open question:\n\n{asked}\n\nSettle it as your agent definition says. The item is "
         "`{shop} work --root {root} show {item}`, the batch brief {brief}, and the task's workspace the worktree of "
         "{branch} (`git worktree list`, run from {root}, prints it). You touch item {item} alone, through `{shop} "
@@ -140,11 +141,20 @@ PROMPTS = {
         "{brief} A second open question parks the item.\n\n{rules}\n\n"
         "Reply with what you built and your commits, or with one question."),
 }
+PROMPT_ON = (     # the question's, of one on a review finding (batches r557, i1820)
+    ", correcting review finding {finding} of its pull request (`{shop} work --root {root} batch read-findings {batch} "
+    "--finding {finding}` reads it whole),")
+PROMPT_ANSWERED = (     # a correction's that follows a question settled (batches r537, i1820)
+    "\n\nThe correction stopped on an open question, which is settled now:\n\nQuestion: {asked}\n\nAnswer: {answer}\n\n"
+    "Correct the finding with that answer. The worktree keeps the work so far: look at its commits and its uncommitted "
+    "changes first. The answer may have changed the item and its requirement ids: read it again with `{shop} work --root "
+    "{root} show {item}`. A second open question parks the item.")
 PROMPT_SETTLER = (     # how a settler's reply ends (langgraph_reply's PARTS)
     "\n\nWrite what you settled and why as text, for the person to read, then give your outcome: `done` with your "
     "answer, whole in itself, for the implementer who has read nothing of yours; `refused` with the reason `prior "
     "change` and as prior_change the change outside the item that must be made first; `refused` with the reason "
-    "`answer for the person to give` when only they can answer; or `failed` when you could not settle it.")
+    "`answer for the person to give` when only they can answer; `refused` with the reason `uncommitted change in a "
+    "dependent workspace` when the amendment was refused with it; or `failed` when you could not settle it.")
 PROMPT_MEND = (     # the slips alone, in the session that gave the reply (review-guarantees r22, i1494)
     "Your reply was refused: it slips from the findings form or from the change it reviews. Each slip in it:\n\n"
     "{slips}\n\nReply once more with the whole findings file, starting at `## Verdict` and nothing before or after it: "
@@ -153,7 +163,7 @@ PROMPT_MEND = (     # the slips alone, in the session that gave the reply (revie
 PROMPT_LINT = ("Before you reply, where [code] rules of {root}/.shop/delivery.toml holds `layout`, lint your change: run "
                "`{shop} tools check --root <the context folder in your worktree> --base <forked_from of "
                "{root}/.shop/batches/{n}/plan.md>`, the batch's base, not the task's lay commit, and never the base "
-               "checkout.")    # correct's alone: no finish follows a correction (r269), and a finish lints itself (i1464)
+               "checkout.")    # correct's alone: no finish follows one whose task is done (r555), and a finish lints itself (i1464)
 PROMPT_FEATURES = (     # merge's and remerge's: a merge that changes one is refused again (batches r379, i1504)
     "A feature file (a path under the features folder) is never part of the merge: do not settle, edit or generate "
     "one. Merge with `git merge --no-commit` and, before the merge commit, run `git checkout HEAD -- <the feature "
@@ -259,6 +269,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS
               + prompt_lookups(grants)}
+    things["on"] = PROMPT_ON.format(**things) if things["finding"] else ""
+    things["settled"] = PROMPT_ANSWERED.format(**things) if things["asked"] else ""
     if kind in ("repair", "answered"):
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":

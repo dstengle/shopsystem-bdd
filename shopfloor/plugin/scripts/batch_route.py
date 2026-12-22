@@ -1,5 +1,5 @@
 """`work batch route <batch> --from <operation> --outcome <outcome> --reply <file> [--task t | --item i | --finding f]`
-(decision 0193, batches r318, r338, r332, r333): the batches service routes a node run of batches.run, the graph node it
+(decision 0193, batches r318, r338, r333): the batches service routes a node run of batches.run, the graph node it
 ran (its operation, `--from`), the operation outcome it ended with and its reply, and returns every next request the
 transition lines leaving the node take on that outcome (batch_route_build's routing decisions), each holding every thing
 its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`), its exit
@@ -8,17 +8,17 @@ graph node, the outcome, each reason the node run replied (`replied reason:<reas
 graph transition takes` reason (r338, r355), so the run's refusal carries the node's own; one that replied a reason
 and that the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with
 no next request` reason (r349). The batch is read, never written: routing keeps each correction
-it requests, as under way, beside the batch brief (r404, batch_corrections), at the run's entry the driving run that
+it requests, as under way, and each that completed (r288) beside the batch brief (r404, batch_corrections), at the run's entry the driving run that
 holds the batch (r414, r415, batch_driving), and a settled open question on its item with its answer (r544,
-batch_route_settle); a batch that another run holds ends the run refused there (r413).
+r545, batch_route_settle); a batch that another run holds ends the run refused there (r413).
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
 (`{report, question}`), whose question refuses its request with the `open question` reason; an agent's reply
 (`{outcome, reason}`), whose reason is the node run's own, as of its failed outcome (r355), a settler's naming its
 answer or the prior change beside it (`answer:<text>`, `prior change:<text>`); or plain text, the question an open
-question asks. A node run of a settler is about the question `--open-question` gives, one of a correction (`--finding`)
-about the item the review finding cites.
+question asks. A node run of a settler is about the question `--open-question` gives, one of a correction (`--finding`), or
+of a settler whose question was on a review finding, about the item that finding cites and its task.
 `--lines` lists every routing decision with its line, node, outcome, reason and the operation it reaches, so a
 compile names a line with no decision or a decision with no line."""
 import json
@@ -26,20 +26,22 @@ from pathlib import Path
 
 import batch_driving
 import batch_findings
+import batch_fix
 import batch_plan
 import batch_route_build
 import batch_route_conclude  # noqa: F401  registers the refused concludes' and mends' decisions (r381, r382, r451-r454)
 import batch_route_failures  # noqa: F401  registers the kept test failures' decisions (r534, r535, reviews r40-r42)
 import batch_route_resume  # noqa: F401  registers the resumed batch's running tasks' decisions (r370, r396-r398)
 import batch_route_review  # noqa: F401  registers the submit, brief, review, conclude and correct lines' decisions
-import batch_route_settle  # noqa: F401  registers the open question lines' decisions (r536-r544, r548-r551)
+import batch_route_settle  # noqa: F401  registers the open question lines' decisions (r536-r545, r548-r551, r557, r558)
 import domain_model
 from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
 
 UNTAKEN = "graph node outcome no graph transition takes"
 NOWHERE = "graph node refused with no next request"
-TASKED = ("implementers.build", "implementers.repair", "settlers.settle", "batches.finish")
+SETTLE = "settlers.settle"
+TASKED = ("implementers.build", "implementers.repair", SETTLE, "batches.finish")
 SETTLED = {"answer": "answer", "prior_change": "prior change"}     # a settler's reply: what each part of it names
 ENTRY = "batches.run"
 FOUND = ("implementers.correct",)       # a node run about a review finding, whose item it cites
@@ -108,24 +110,24 @@ def checked(requests, operations):
 
 
 def _run(root, batch, node, args, reasons, names, text):
-    task = None
-    if args.task or (args.item and node in TASKED):
-        task = next((t for t in batch.tasks if t.task == args.task or (args.task is None and t.item == args.item)),
-                    None)
+    item, task = _cited(root, batch, node, args), None
+    if args.task or (item and node in TASKED + FOUND):
+        task = next((t for t in batch.tasks if t.task == args.task or (args.task is None and t.item == item)), None)
         if task is None:
-            named = args.task or args.item
+            named = args.task or item
             raise Refused("work batch route: %s has no task %s" % (batch.name, named), reason="task not in batch",
                           names=["task:%s" % named])
     if node in TASKED and task is None:
         raise Refused("work batch route: a node run of %s names its task (--task)" % node, reason="task not named",
                       names=["graph node:%s" % node])
-    return batch_route_build.Run(root, batch, task, _cited(root, batch, node, args), args.finding, reasons, names,
-                                 text, args.reply, asked=args.open_question)
+    return batch_route_build.Run(root, batch, task, item, args.finding, reasons, names, text, args.reply,
+                                 asked=args.open_question)
 
 
 def _cited(root, batch, node, args):
-    """The item the node run is about: for a run about a review finding, the item the finding cites."""
-    if node not in FOUND:
+    """The item the node run is about: for a run about a review finding, the item the finding cites; a settler's is
+    about one where its question was on a finding."""
+    if node not in FOUND and not (node == SETTLE and args.finding):
         return args.item
     if not args.finding:
         raise Refused("work batch route: a node run of %s names its review finding (--finding)" % node,
@@ -184,6 +186,8 @@ def route(root, args):
             args.node, " ".join(w for w in said[1:])), reason=UNTAKEN, names=_refusal(args.node, args.outcome, reasons))
     run = _run(root, batch, args.node, args, reasons, names, text)
     run.held = batch_driving.enter(root, batch) if args.node == ENTRY else None
+    if args.node in FOUND and args.outcome == "done":      # before a decision reads the finding's status (r288, i1820)
+        batch_fix.completed(root, batch, args.finding)
     requests, end, operations = [], None, _operations(root)
     for decision in decisions:
         found = decision.decide(run)

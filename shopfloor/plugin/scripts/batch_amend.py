@@ -10,11 +10,12 @@ applied by the specification service after the in-batch items it depends on, so 
 (batch_relay; spec_apply's `apply`: its features by the workspace's own feature generator, its corpus, r199, r200), in
 one commit citing the item whose `Applied:` line names that commit; the item committed on the base when its ids move.
 Each in-batch item depending on it, directly or not, is applied again so in its own task's worktree, with its blockers
-as the base now holds them, in a commit citing it and the amended item (r204), its task too set `running` when `done`. A line applied before with the same text keeps its place in `unbuilt:`, built or not; a new or
+as the base now holds them, in a commit citing it and the amended item (r204), its task too set `running` when `done`, the commit then saying that it waits for the amended
+item's own task (r559, batch_waiting). A line applied before with the same text keeps its place in `unbuilt:`, built or not; a new or
 changed line is unbuilt, and a line the item no longer holds is gone with the put back. A `done` task is set `running`
 again, so that its new lines are built. Refused, changing nothing, unless the item is `in-batch` (naming it, r83), its
 batch `building` on its base, its task's branch there, the item's file committed and the task's worktree, and each
-dependent's, free of uncommitted changes; refused too when the item's lines do not meet the readiness bar, or the workspace's feature
+dependent's, free of uncommitted changes (a dependent's named, with its reason, r561); refused too when the item's lines do not meet the readiness bar, or the workspace's feature
 generator is unresponsive (r201, naming it). All or nothing: the base's commit is made once the worktree is applied,
 and a failure after it puts it back in a commit of its own with the branch reset; a refusal is said as `work batch
 amend`'s. With `--finding f<m>` (batches r125, b600), an amend that fixes an open review finding of the batch cites it
@@ -28,6 +29,7 @@ import backlog_items
 import batch_findings
 import batch_plan
 import batch_relay
+import batch_waiting
 from batch_git import (
     git,
     has_branch,
@@ -45,15 +47,18 @@ from plumbing.shop_files import Refused
 
 COMMAND = "work batch amend"
 APPLIED = "Applied: "
+LOOSE = "uncommitted change in a dependent workspace"      # amend's (r561), which a settler refuses with too (r562)
 
 
-def _commit(tree, batch, item, changed, base, findings=(), cites=()):
+def _commit(tree, batch, item, changed, base, findings=(), cites=(), waits=False):
     """The amendment's commit, citing the item and each review finding it is for (b600, b740), its `Applied:` line
-    the commit its paths were put back as; on a dependent's task branch, citing the dependent first (`cites`)."""
+    the commit its paths were put back as; on a dependent's task branch, citing the dependent first (`cites`), and
+    where that task is a reopened one, saying that it waits for the item (`waits`, batch_waiting, r559)."""
     if changed:
         git(tree, "add", "-A", "--", *changed)
-    git(tree, "commit", "-q", "--allow-empty", "-m", "%s: the requirement lines of %s amended\n\n%s%s%s\nItem: %s%s" % (
+    git(tree, "commit", "-q", "--allow-empty", "-m", "%s: the requirement lines of %s amended\n\n%s%s%s\nItem: %s%s%s" % (
         batch.name, backlog_items.label(item), APPLIED, base, "".join("\nItem: %s" % c.name for c in cites), item.name,
+        "\n%s: %s" % (batch_waiting.TRAILER, item.name) if waits else "",
         "".join("\nFinding: %s" % f for f in findings)))
 
 
@@ -70,7 +75,7 @@ def _followed(root, batch, item, heads, made):
         if loose:
             raise Refused("%s: %s, which depends on %s, has uncommitted changes in %s: %s; commit them on %s first" % (
                 COMMAND, backlog_items.label(dependent), backlog_items.label(item), tree, ", ".join(loose),
-                task.branch))
+                task.branch), reason=LOOSE, names=["item:%s" % dependent.name])
         out.append((task, _tree(root, tree, task.branch, heads, made), dependent))
     return out
 
@@ -139,6 +144,7 @@ def amend(root, name, finding=None):
             changed, pairs = relay(there, item, base, root=root, taken=_others(root, batch, item),
                                    before=batch_relay.blockers(root, batch, item))
             followed = _followed(root, batch, item, heads, made)
+            waiting = {t.task for t, _, _ in followed if t.status == "done" or batch_waiting.waits_for(root, batch, t)}
             reopened = [t for t in [task] + [t for t, _, _ in followed] if t.status == "done"]
             for one in reopened:
                 one.status = "running"
@@ -148,7 +154,7 @@ def amend(root, name, finding=None):
             laid_on.append(task.branch)
             for other, where, dependent in followed:     # each dependent applied again with it, as the base holds it
                 changed, _ = relay(where, dependent, base, before=batch_relay.blockers(root, batch, dependent))
-                _commit(where, batch, item, changed, base, cites=[dependent])
+                _commit(where, batch, item, changed, base, cites=[dependent], waits=other.task in waiting)
                 laid_on.append(other.branch)
         except BaseException:
             for branch, (where, head) in heads.items():

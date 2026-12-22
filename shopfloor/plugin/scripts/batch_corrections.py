@@ -6,7 +6,11 @@ finding's correction is under way does not ask for that one twice.
 
 They are the findings' ids in `corrections.json` beside the batch brief (batch_driver), never committed, written by
 `work batch route` as it requests the corrections (batch_route_review). Two node runs routed at once read and keep them
-under one lock (`claim`), so only one of them asks for a correction."""
+under one lock (`claim`), so only one of them asks for a correction.
+
+A correction that completed is kept in `corrected.json` beside them, with the head of the review it followed
+(`complete`, i1820), as `work batch route` routes it: it may have left no commit of its own, where the amendment made as
+its open question was settled already settles the finding (batch_fix's `corrections`). A resume leaves it."""
 import fcntl
 import json
 from contextlib import contextmanager
@@ -47,3 +51,21 @@ def drop(root, name):
     """No correction kept: the batch is resumed (r399)."""
     with _locked(root, name) as path:
         path.unlink(missing_ok=True)
+
+
+def _completed(root, name):
+    path = where(root, name).with_name("corrected.json")
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def complete(root, name, finding, head):
+    """The correction of `finding` kept as completed after the last review, the one of the commit `head` (r288)."""
+    with _locked(root, name) as path:
+        path.with_name("corrected.json").write_text(json.dumps(dict(_completed(root, name), **{finding: head})),
+                                                    encoding="utf-8")
+
+
+def completed(root, name, head):
+    """The ids of the review findings with a correction completed after the last review, the one of the commit `head`:
+    one completed before it corrects nothing a later review finds not fixed."""
+    return {f for f, reviewed in _completed(root, name).items() if reviewed == head}

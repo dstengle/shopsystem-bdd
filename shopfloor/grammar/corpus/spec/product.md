@@ -1358,7 +1358,7 @@ shall [x4: service the product service (constant)]
     of(x2, x1)
     status(x1) = `open`
     not [x3: earlier slice]
-      wait for(subject: x1, object: x3)
+      wait for#2(subject: x1, object: x3)
   when [x5: request]
     request(x5, product.run, object: x2)
     complete(e1, subject: x4, object: x5)
@@ -1520,7 +1520,7 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       of(x5, x2)
       status(x5) = `open`
       not [x6: earlier slice]
-        wait for(subject: x5, object: x6)
+        wait for#2(subject: x5, object: x6)
       scope
         request(e4, product.run, subject: x3, object: x5)
 ```
@@ -1690,7 +1690,7 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       of(x5, x2)
       status(x5) = `open`
       not [x6: earlier slice]
-        wait for(subject: x5, object: x6)
+        wait for#2(subject: x5, object: x6)
       scope
         request(e4, product.run, subject: x3, object: x5)
 ```
@@ -1715,7 +1715,7 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       of(x5, x2)
       status(x5) = `open`
       not [x6: earlier slice]
-        wait for(subject: x5, object: x6)
+        wait for#2(subject: x5, object: x6)
       scope
         request(e4, product.run, subject: x3, object: x5)
 ```

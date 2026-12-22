@@ -107,7 +107,7 @@ service batches
   operation merge(proposed change)  outcomes: done
   operation abandon(batch)  outcomes: done
   operation monitor(batch)  outcomes: returned → the batch
-  operation amend(item, review finding)  outcomes: done | refused: item not in batch
+  operation amend(item, review finding)  outcomes: done | refused: item not in batch, uncommitted change in a dependent workspace
   operation configure(setting, setting value)
     outcomes: done → the settings file | refused: setting outside the delivery settings form, setting value outside the delivery settings form
   operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge, batch being built
@@ -375,4 +375,7 @@ object later item kind of item
 object settler kind of agent role
 
 object prior change kind of text
+
+object reopened task kind of task
+  relations: waits for → prerequisite (many)
 ```
