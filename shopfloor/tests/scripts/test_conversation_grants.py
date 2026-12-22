@@ -63,7 +63,9 @@ def test_what_a_route_is_told_it_may_run_is_what_it_is_permitted():
 def test_investigate_writes_in_the_scratch_folder_alone_and_decide_gives_no_go_ahead():
     grants, told = conversation_grants.ROUTES["investigate"]
     scratch = layout.default().scratch.as_posix()
-    assert [tool for tool in grants["allowed_tools"] if tool.split("(")[0] in EDITS] == ["Write(%s/**)" % scratch]
+    # A path is given to Edit rules, which hold for the Write tool too; Claude Code takes no Write(<path>) rule
+    assert [tool for tool in grants["allowed_tools"] if tool.split("(")[0] in EDITS] == ["Edit(%s/**)" % scratch]
+    assert "Write" in declared(grants["agent"])
     assert scratch in told and "work record" in told
     go_ahead = conversation_grants.shop("work go-ahead")[0]
     assert go_ahead not in conversation_grants.ROUTES["decide"][0]["allowed_tools"]
