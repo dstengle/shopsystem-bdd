@@ -25,6 +25,7 @@ from upgrades import (
     migrate_upgrade_groups,
     migrate_upgrade_ids,
     migrate_upgrade_kinds,
+    migrate_upgrade_links,
     migrate_upgrade_modules,
     migrate_upgrade_modules_folder,
     migrate_upgrade_notice,
@@ -77,7 +78,8 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
           % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder),
          *migrate_upgrade_adapters.STEPS,
          ("0.53.0", migrate_upgrade_gates.NAME, migrate_upgrade_gates.WHAT, migrate_upgrade_gates),
-         ("0.86.0", migrate_upgrade_groups.NAME, migrate_upgrade_groups.WHAT, migrate_upgrade_groups)]
+         ("0.86.0", migrate_upgrade_groups.NAME, migrate_upgrade_groups.WHAT, migrate_upgrade_groups),
+         ("0.89.0", migrate_upgrade_links.NAME, migrate_upgrade_links.WHAT, migrate_upgrade_links)]
 
 
 def number(version):
