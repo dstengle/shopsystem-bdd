@@ -2,8 +2,9 @@
 its layout, which the front end draws. `gathered(names, name)` is that one JSON object:
 `shop`, what the shop calls itself; `name`, the artifact name asked for, and `opens`, the one its page is kept under;
 its `kind`, its `title` and its `status`, or None;
+`provenance`, who raised an item, worked out whatever word its file keeps (spec_page_work_data, i1890), else None;
 `fields`, each field it has beside those, in its file's order, each value with the artifact it names, if any, and
-last the `provenance` of an item whose file keeps none, worked out from its origin (spec_page_work_data, i1890);
+last the `provenance` of an item whose file keeps none, the one worked out;
 `origins`, of an item the chain of what it came from (backlog_origin), the nearest first, a thing that can no longer be
 read by its name alone;
 `connections`, what it is connected to, those of one connection kind together (spec_page_connections);
@@ -108,7 +109,9 @@ def gathered(names, name):
         raise Refused("{names} is the name of no artifact this shop holds", reason="no artifact of that name",
                       names=["artifact name:%s" % name])
     return {"shop": titled(shop), "name": name, "opens": artifact.name, "kind": artifact.kind, "title": artifact.title,
-            "status": artifact.status, "fields": fields(shop, artifact), "origins": origins(shop, artifact),
+            "status": artifact.status,
+            "provenance": provenance(shop, artifact.name) if artifact.kind == "item" else None,
+            "fields": fields(shop, artifact), "origins": origins(shop, artifact),
             "connections": connections(names, artifact), "text": artifact.text, "mentions": mentions(shop, artifact)}
 
 

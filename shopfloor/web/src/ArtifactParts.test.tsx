@@ -36,14 +36,16 @@ test.each([
 test.each([
   ['i31', 'raised by human'],
   ['i32', 'raised by other bounded context'],
+  ['i33', 'raised by human'],
+  ['i34', 'raised by not known'],
 ])('the header of %s says who raised it, beside its status', (name, said) => {
   drawn(name)
   const beside = screen.getByText('in-batch').closest('.MuiStack-root')
   expect(beside).toContainElement(screen.getByText(said))
 })
 
-test.each(['i33', 'i20', 'quote-5'])('the header of %s, whose data does not say who raised it, says nothing of it', (name) => {
-  drawn(name)
+test('the header of an artifact that is no item says nothing of who raised it', () => {
+  drawn('quote-5')
   expect(screen.queryByText(/^raised by/)).toBeNull()
 })
 

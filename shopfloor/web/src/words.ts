@@ -19,12 +19,9 @@ export function headed(data: ArtifactData) {
   return { name: said.name, title: more.length > 0 ? `${first.title} ${others}` : first.title }
 }
 
-const PROVENANCES = ['human', 'self', 'other-bounded-context', 'product', 'not-known']
-
-/** Who raised an item, by its provenance; null for another artifact, and where its file keeps a word of an earlier release. */
-export function raisedBy({ kind, fields }: Pick<ArtifactData, 'kind' | 'fields'>) {
-  const said = fields.find(({ name }) => name === 'provenance')?.values[0]?.said
-  return kind === 'item' && said && PROVENANCES.includes(said) ? `raised by ${said.replaceAll('-', ' ')}` : null
+/** Who raised an item, by the provenance worked out, not the word its file keeps; null for another artifact. */
+export function raisedBy({ provenance }: Pick<ArtifactData, 'provenance'>) {
+  return provenance ? `raised by ${provenance.replaceAll('-', ' ')}` : null
 }
 
 /** The connection kinds of an item in the order they are shown, each with its words (decision 0236). */

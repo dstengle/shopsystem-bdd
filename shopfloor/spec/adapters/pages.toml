@@ -130,7 +130,7 @@ merge_date = { type = ["string", "null"], description = "The day the batch was m
 [components.schemas.ArtifactData]
 type = "object"
 additionalProperties = false
-required = ["shop", "name", "opens", "kind", "title", "status", "fields", "origins", "connections", "text", "mentions"]
+required = ["shop", "name", "opens", "kind", "title", "status", "provenance", "fields","origins", "connections", "text", "mentions"]
 
 [components.schemas.ArtifactData.properties]
 shop = { type = "string", description = "What the shop calls itself, as every page's menu names it." }
@@ -139,6 +139,7 @@ opens = { type = "string", description = "The one artifact name its page is kept
 kind = { type = "string", description = "Its artifact kind, as item or design-decision." }
 title = { type = "string" }
 status = { type = ["string", "null"], description = "Its status; null where it has none." }
+provenance = { type = ["string", "null"], description = "Who raised an item, as human or not-known, worked out from its origin whatever word its file keeps; null of an artifact of another kind." }
 fields = { type = "array", items = { "$ref" = "#/components/schemas/ArtifactField" }, description = "Every field it has beside its kind, title and status, in its file's order." }
 origins = { type = "array", items = { "$ref" = "#/components/schemas/Origin" }, description = "What an item came from, then each thing that leads back to, the nearest first." }
 connections = { type = "array", items = { "$ref" = "#/components/schemas/Connection" }, description = "What it is connected to, those of one connection kind together." }
