@@ -53,3 +53,6 @@ module: channels
 - **run** (verb, state) → relation accessibility checker.runs. A standing rule is one the checker checks on the pages of a channel, as a rule from a remark is not. Forms: runs, run. Frame: <accessibility checker> runs <standing rule>.
 - **run** (verb, state) → relation accessibility checker.runs in. A frame is one the checker can check its rules in. Forms: runs, run. Frame: <accessibility checker> runs in <frame>.
 - **path** (noun) → object path. The name of a frame by where it is: the selector of each frame that holds it, outermost first, then its own, as axe-core writes a nested frame.
+- **loading** (attribute) → attribute address.loading. Whether the page at an address finishes loading within the time given.
+- **loaded** (adjective) → value address.loading loaded. Said of an address whose page finishes loading within the time given.
+- **not loaded** (adjective) → value address.loading not loaded. Said of an address whose page does not finish loading within the time given.

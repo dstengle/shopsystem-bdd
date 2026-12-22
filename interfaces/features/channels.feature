@@ -198,28 +198,6 @@ Feature: Channels
     When the person checks the standing rules of the channel c1
     Then the channels service completes this request
 
-  @r16
-  Scenario: A definite finding of a standing rule on a page that no waiver lets off is a fault
-    Given an accessibility checker a1
-    And the accessibility checker a1 exists
-    And a channel c1
-    And the channel c1 exists
-    And a registry r1
-    And the channel c1 has the registry r1
-    And no page of the channel c1 has an address whose reachability is `not reachable`
-    And a page p1
-    And the channel c1 has the page p1
-    And a finding f1
-    And the certainty of the finding f1 is `definite`
-    And the page p1 has the finding f1
-    And no waiver waives the finding f1
-    When the person checks the standing rules of the channel c1
-    Then the channels service fails this check
-    And the channels service names the standing rule s1
-    And the finding f1 has the standing rule s1
-    And the channels service names the page p1
-    And the channels service names the finding f1
-
   @r17
   Scenario: An uncertain finding is returned apart and is no fault
     Given a page p1
@@ -452,46 +430,6 @@ Feature: Channels
     Then the channels service refuses this request
     And the channels service names the channel c1
 
-  @r39
-  Scenario: A waiver with no reason is a fault of the registry of a channel that has a page
-    Given an accessibility checker a1
-    And the accessibility checker a1 exists
-    And a channel c1
-    And the channel c1 exists
-    And a page p1
-    And the channel c1 has the page p1
-    And no page of the channel c1 has an address whose reachability is `not reachable`
-    And a registry r1
-    And the channel c1 has the registry r1
-    And a waiver w1
-    And the waiver w1 has no reason
-    And the registry r1 holds the waiver w1
-    When the person checks the standing rules of the channel c1
-    Then the channels service fails this check
-    And the channels service names the waiver w1
-
-  @r40
-  Scenario: A definite finding in a frame of a page is a fault that names the frame
-    Given an accessibility checker a1
-    And the accessibility checker a1 exists
-    And a channel c1
-    And the channel c1 exists
-    And a registry r1
-    And the channel c1 has the registry r1
-    And no page of the channel c1 has an address whose reachability is `not reachable`
-    And a page p1
-    And the channel c1 has the page p1
-    And a finding f1
-    And the certainty of the finding f1 is `definite`
-    And the page p1 has the finding f1
-    And a frame f2
-    And the frame f2 holds the finding f1
-    And no waiver waives the finding f1
-    When the person checks the standing rules of the channel c1
-    Then the channels service fails this check
-    And the channels service names the finding f1
-    And the channels service names the frame f2
-
   @r43
   Scenario: A page of a flow whose surface does not exist is a fault
     Given a channel c1
@@ -547,6 +485,18 @@ Feature: Channels
     And the channels service names the step s1
     And the channels service names the operation o1
 
+  @r46
+  Scenario: A page at an address that answers and does not finish loading is not checked
+    Given an address a1
+    And the reachability of the address a1 is `reachable`
+    And the loading of the address a1 is `not loaded`
+    And a page p1
+    When the person checks the page p1 with the address a1
+    Then the channels service refuses this request
+    And the channels service names the address a1
+    And the channels service names the reachability of the address a1
+    And the channels service names the loading of the address a1
+
   @r47
   Scenario: A frame inside another frame that the accessibility checker cannot run in is named by its path
     Given a page p1
@@ -563,3 +513,83 @@ Feature: Channels
     And the certainty of the finding f3 is `uncertain`
     And the channels service names the path p2
     And the frame f2 has the path p2
+
+  @r48
+  Scenario: A definite finding of a standing rule on a page that no waiver lets off is a fault, where every page is loaded
+    Given an accessibility checker a1
+    And the accessibility checker a1 exists
+    And a channel c1
+    And the channel c1 exists
+    And a registry r1
+    And the channel c1 has the registry r1
+    And no page of the channel c1 has an address whose reachability is `not reachable`
+    And no page of the channel c1 has an address whose loading is `not loaded`
+    And a page p1
+    And the channel c1 has the page p1
+    And a finding f1
+    And the certainty of the finding f1 is `definite`
+    And the page p1 has the finding f1
+    And no waiver waives the finding f1
+    When the person checks the standing rules of the channel c1
+    Then the channels service fails this check
+    And the channels service names the standing rule s1
+    And the finding f1 has the standing rule s1
+    And the channels service names the page p1
+    And the channels service names the finding f1
+
+  @r49
+  Scenario: A waiver with no reason is a fault of the registry of a channel that has a page, where every page is loaded
+    Given an accessibility checker a1
+    And the accessibility checker a1 exists
+    And a channel c1
+    And the channel c1 exists
+    And a page p1
+    And the channel c1 has the page p1
+    And no page of the channel c1 has an address whose reachability is `not reachable`
+    And no page of the channel c1 has an address whose loading is `not loaded`
+    And a registry r1
+    And the channel c1 has the registry r1
+    And a waiver w1
+    And the waiver w1 has no reason
+    And the registry r1 holds the waiver w1
+    When the person checks the standing rules of the channel c1
+    Then the channels service fails this check
+    And the channels service names the waiver w1
+
+  @r50
+  Scenario: A definite finding in a frame of a page is a fault that names the frame, where every page is loaded
+    Given an accessibility checker a1
+    And the accessibility checker a1 exists
+    And a channel c1
+    And the channel c1 exists
+    And a registry r1
+    And the channel c1 has the registry r1
+    And no page of the channel c1 has an address whose reachability is `not reachable`
+    And no page of the channel c1 has an address whose loading is `not loaded`
+    And a page p1
+    And the channel c1 has the page p1
+    And a finding f1
+    And the certainty of the finding f1 is `definite`
+    And the page p1 has the finding f1
+    And a frame f2
+    And the frame f2 holds the finding f1
+    And no waiver waives the finding f1
+    When the person checks the standing rules of the channel c1
+    Then the channels service fails this check
+    And the channels service names the finding f1
+    And the channels service names the frame f2
+
+  @r51
+  Scenario: The standing rules of a channel with a page that answers and does not finish loading are not checked
+    Given a page p1
+    And a channel c1
+    And the channel c1 has the page p1
+    And an address a1
+    And the reachability of the address a1 is `reachable`
+    And the page p1 has the address a1
+    And the loading of the address a1 is `not loaded`
+    When the person checks the standing rules of the channel c1
+    Then the channels service refuses this request
+    And the channels service names the address a1
+    And the channels service names the reachability of the address a1
+    And the channels service names the loading of the address a1

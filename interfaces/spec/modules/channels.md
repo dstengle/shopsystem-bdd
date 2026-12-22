@@ -12,8 +12,8 @@ What a channel says fills each place of its pages, checked on a page as a browse
 
 ```model
 service channels
-  operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, no browser
-  operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, no accessibility checker, channel with no page
+  operation check(page, channel, address, kind: filled | empty | refused)  outcomes: passed | failed → each fault | refused: channel that does not exist, page that does not exist, address that is not reachable, address that is not loaded, no browser
+  operation check rules(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, registry that does not exist, address that is not reachable, address that is not loaded, no accessibility checker, channel with no page
   operation check flows(channel)  outcomes: passed | failed → each fault | refused: channel that does not exist, channel with no flow
 
 object channel
@@ -50,6 +50,7 @@ object drawing
 
 object address kind of text
   attributes: reachability: reachable | not reachable
+  attributes: loading: loaded | not loaded
 
 object browser
   relations: has → browser package (one)

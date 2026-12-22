@@ -7,8 +7,8 @@ group: service
 module: channels
 specifies: service channels
 language: codified-2
-retired: [r18, r28]
-unbuilt: []
+retired: [r18, r28, r16, r39, r40]
+unbuilt: [r46, r51, r48, r49, r50]
 ---
 
 # Channels
@@ -62,9 +62,6 @@ While the surface of a place of a page has a surface state and every surface sta
 ### [r15] A channel whose standing rules all hold on every page passes their check
 When the person checks the standing rules of a channel, the channels service shall complete the request.
 
-### [r16] A definite finding of a standing rule on a page that no waiver lets off is a fault
-While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the standing rule of the finding, name the page and name the finding.
-
 ### [r17] An uncertain finding is returned apart and is no fault
 While a page of a channel has a finding whose certainty is `uncertain`, when the person checks the standing rules of the channel, the channels service shall return the finding.
 
@@ -110,9 +107,6 @@ If the person checks the flows of a channel that has no flow, then the channels 
 ### [r33] A page a flow reaches and from which no done page can be reached is a fault
 While a channel exists and a flow of the channel reaches a page that the flow does not finish from and a step of the flow leaves the page, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.
 
-### [r40] A definite finding in a frame of a page is a fault that names the frame
-While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and the finding is in a frame and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the finding and name the frame.
-
 ### [r34] An uncertain finding in a frame of a page names the frame
 While a page of a channel has a finding whose certainty is `uncertain` and the finding is in a frame, when the person checks the standing rules of the channel, the channels service shall return the finding and name the frame.
 
@@ -128,9 +122,6 @@ While the registry of a channel holds a standing rule that an accessibility chec
 ### [r38] The standing rules of a channel with no page are not checked
 If the person checks the standing rules of a channel that has no page, then the channels service shall refuse the request and name the channel.
 
-### [r39] A waiver with no reason is a fault of the registry of a channel that has a page
-While an accessibility checker exists and a channel exists and the channel has a page and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.
-
 ### [r43] A page of a flow whose surface does not exist is a fault
 While a channel exists and a flow of the channel has a page and the page has a place whose surface does not exist, if the person checks the flows of the channel, then the channels service shall fail the check, name the surface and name the page.
 
@@ -142,4 +133,19 @@ While a channel exists and a step of a flow of the channel leaves a page and the
 
 ### [r47] A frame inside another frame that the accessibility checker cannot run in is named by its path
 While a page of a channel has a frame and the page has another frame that is in the frame and no accessibility checker runs in the frame, when the person checks the standing rules of the channel, the channels service shall return a finding whose certainty is `uncertain` and name the path of the frame.
+
+### [r46] A page at an address that answers and does not finish loading is not checked
+If the person checks a page with an address whose reachability is `reachable` and whose loading is `not loaded`, then the channels service shall refuse the request, name the address, name the reachability of the address and name the loading of the address.
+
+### [r51] The standing rules of a channel with a page that answers and does not finish loading are not checked
+While a page of a channel has an address whose reachability is `reachable` and the loading of the address is `not loaded`, if the person checks the standing rules of the channel, then the channels service shall refuse the request, name the address, name the reachability of the address and name the loading of the address.
+
+### [r48] A definite finding of a standing rule on a page that no waiver lets off is a fault, where every page is loaded
+While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and no page of the channel has an address whose loading is `not loaded` and a page of the channel has a finding whose certainty is `definite` and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the standing rule of the finding, name the page and name the finding.
+
+### [r49] A waiver with no reason is a fault of the registry of a channel that has a page, where every page is loaded
+While an accessibility checker exists and a channel exists and the channel has a page and no page of the channel has an address whose reachability is `not reachable` and no page of the channel has an address whose loading is `not loaded` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.
+
+### [r50] A definite finding in a frame of a page is a fault that names the frame, where every page is loaded
+While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and no page of the channel has an address whose loading is `not loaded` and a page of the channel has a finding whose certainty is `definite` and the finding is in a frame and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the finding and name the frame.
 
