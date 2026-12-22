@@ -7,7 +7,9 @@
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
-    "build": "tsc -b && vite build"
+    "build": "tsc -b && vite build",
+    "check:build": "node scripts/check-build.ts",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:build"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
