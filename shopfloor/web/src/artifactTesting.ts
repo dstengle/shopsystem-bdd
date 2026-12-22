@@ -23,6 +23,7 @@ const ITEM: ArtifactData = {
   kind: 'item',
   title: 'Oil <it>',
   status: 'in-batch',
+  provenance: 'self',
   fields: [
     { name: 'size', values: [{ said: 'small', opens: null }] },
     { name: 'urgency', values: [] },
@@ -63,6 +64,7 @@ const QUOTE: ArtifactData = {
   kind: 'quote',
   title: 'quietly',
   status: null,
+  provenance: null,
   origins: [],
   connections: [joined('items', 'i20', 'Oil <it>', 'in-batch'), joined('epics', 'epic-6', 'A kitchen')],
   text: '# quote-5\n\n> quietly, please\n',
@@ -79,12 +81,14 @@ const DECISION: ArtifactData = {
   connections: [joined('batches', 'batch-9', 'batch-9'), joined('requirements', 'kitchen#r4', 'A drawer is locked')],
 }
 const UNKNOWN: ArtifactData = { ...ITEM, name: 'i1', opens: 'i1', title: 'Open the drawer', origins: [], connections: [] }
-const raised = (name: string, said: string): ArtifactData => ({
+/** An item of the provenance worked out, `kept` the word its file has. */
+const raised = (name: string, provenance: string, kept = provenance): ArtifactData => ({
   ...UNKNOWN,
   name,
   opens: name,
-  title: `Raised by ${said}`,
-  fields: [{ name: 'provenance', values: [{ said, opens: null }] }],
+  title: `Raised by ${provenance}`,
+  provenance,
+  fields: [{ name: 'provenance', values: [{ said: kept, opens: null }] }],
 })
 /** A batch of two tasks, and an item that came from it, which is none of its tasks'. */
 const BATCH: ArtifactData = {
@@ -120,5 +124,6 @@ export const HELD: Record<string, ArtifactData> = {
   'batch-11': { ...BATCH, name: 'batch-11', opens: 'batch-11', title: 'batch-11', connections: [] },
   i31: raised('i31', 'human'),
   i32: raised('i32', 'other-bounded-context'),
-  i33: raised('i33', 'own'),
+  i33: raised('i33', 'human', 'own'),
+  i34: raised('i34', 'not-known', 'own'),
 }
