@@ -73,6 +73,7 @@ requirements = [
   "channels#r38: If the person checks the standing rules of a channel that has no page, then the channels service shall refuse the request and name the channel.",
   "channels#r39: While an accessibility checker exists and a channel exists and the channel has a page and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.",
   "channels#r40: While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and a page of the channel has a finding whose certainty is `definite` and the finding is in a frame and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the finding and name the frame.",
+  "channels#r47: While a page of a channel has a frame and the page has another frame that is in the frame and no accessibility checker runs in the frame, when the person checks the standing rules of the channel, the channels service shall return a finding whose certainty is `uncertain` and name the path of the frame.",
 ]
 [operations."channels.check rules".parameters]
 channel = { option = "--channel", example = "channel-1" }

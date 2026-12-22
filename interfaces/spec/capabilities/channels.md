@@ -8,7 +8,7 @@ module: channels
 specifies: service channels
 language: codified-2
 retired: [r18, r28]
-unbuilt: []
+unbuilt: [r47]
 ---
 
 # Channels
@@ -139,4 +139,7 @@ While a channel exists and a flow of the channel has a page and the page has a p
 
 ### [r45] A step whose operation the page it leaves offers in no surface state that applies is a fault
 While a channel exists and a step of a flow of the channel leaves a page and the step has an operation that no surface state of the surface of a place of the page whose applicability is `applicable` offers, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the operation.
+
+### [r47] A frame inside another frame that the accessibility checker cannot run in is named by its path
+While a page of a channel has a frame and the page has another frame that is in the frame and no accessibility checker runs in the frame, when the person checks the standing rules of the channel, the channels service shall return a finding whose certainty is `uncertain` and name the path of the frame.
 
