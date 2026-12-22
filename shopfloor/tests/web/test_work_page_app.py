@@ -1,6 +1,6 @@
 """The work page's front end (i1844) beside what Python holds of it: its types, an artifact's among them, are those the
 pages' adapter contract states, its menu the one of the pages Python writes; and the built app the server answers, run on a shop with something
-in every list, links what `shop work open --work --json` links."""
+in every list, links what `shop work open --work --json` links, in the order of the width it opens at."""
 import re
 import tomllib
 
@@ -45,7 +45,11 @@ def test_the_app_the_server_answers_links_what_the_page_s_data_names(tmp_path):
     with F.served(tmp_path) as address:
         shown = F.drawn(address + spec_page_work.ADDRESS)
     assert shown["title"] == "The work of %s" % T.EXPECTED["shop"]
-    assert shown["links"] == ["/" + link["for"] for link in spec_page_work.opened(tmp_path).links]
+    links = ["/" + link["for"] for link in spec_page_work.opened(tmp_path).links]
+    # the app opens in jsdom, which matches no width: its columns stand one under another, Being built first
+    start = len(T.EXPECTED["prioritized"]) + sum(1 + len(epic["to_deliver"]) for epic in T.EXPECTED["upcoming"])
+    end = start + sum(1 + len(batch["items"]) for batch in T.EXPECTED["building"])
+    assert shown["links"] == links[start:end] + links[:start] + links[end:]
     for batch in T.EXPECTED["building"]:
         assert "%s %s" % (batch["name"], batch["status"]) in shown["headings"]
         assert all(item["title"] in shown["text"] for item in batch["items"])

@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@mui/material/styles'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -80,11 +80,36 @@ function byWidth(element: Element, property: string) {
   )
 }
 
+/** A browser `width` pixels wide; gives what makes it another width. */
+function browser(width: number) {
+  const changes = new EventTarget()
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    media,
+    get matches() {
+      const least = /\(min-width:\s*(\d+)px\)/.exec(media)
+      return least !== null && width >= Number(least[1])
+    },
+    addEventListener: changes.addEventListener.bind(changes),
+    removeEventListener: changes.removeEventListener.bind(changes),
+    addListener() {},
+    removeListener() {},
+  }))
+  return (to: number) => {
+    width = to
+    changes.dispatchEvent(new Event('change'))
+  }
+}
+
+/** The columns' headings in the order the page is read in. */
+const columnNames = () =>
+  screen.getAllByRole('region').map((region) => within(region).getAllByRole('heading', { level: 2 })[0].textContent)
+
 const columnsByWidth = (element: Element) => byWidth(element, 'grid-template-columns')
 
 afterEach(() => vi.unstubAllGlobals())
 
 test('the page is three columns, left to right', async () => {
+  browser(1200)
   await shown(DATA)
   const regions = within(screen.getByRole('main')).getAllByRole('region')
   expect(regions.map((region) => within(region).getAllByRole('heading', { level: 2 })[0].textContent)).toEqual([
@@ -102,12 +127,33 @@ test('the page is three columns, left to right', async () => {
   })
 })
 
-test('under the width of three columns Being built comes first', async () => {
+test('under the width of three columns Being built comes first, for the keyboard too', async () => {
+  browser(1199)
   await shown(DATA)
-  const [prioritized, built, completed] = within(screen.getByRole('main')).getAllByRole('region')
-  expect(byWidth(built, 'order')).toEqual({ '(min-width: 0px)': '-1', '(min-width: 1200px)': '0' })
-  expect(byWidth(prioritized, 'order')).toEqual({})
-  expect(byWidth(completed, 'order')).toEqual({})
+  expect(columnNames()).toEqual(['Being built', 'Prioritized work', 'Work completed'])
+  for (const region of screen.getAllByRole('region')) expect(byWidth(region, 'order')).toEqual({})
+  const links = within(screen.getByRole('main')).getAllByRole('link')
+  links[0].focus()
+  const reached = [document.activeElement]
+  for (let n = 1; n < links.length; n += 1) {
+    await userEvent.tab()
+    reached.push(document.activeElement)
+  }
+  expect(reached).toEqual(links)
+  expect(names([screen.getByRole('main')])).toEqual(['batch-14'])
+})
+
+test('the columns take the order of the new width when it changes, what was unfolded kept', async () => {
+  const resized = browser(1200)
+  const many = Array.from({ length: 33 }, (_, n) => ({ ...DATA.prioritized[1], name: `i${n + 100}` }))
+  const { left } = await shown({ ...NOTHING, prioritized: many })
+  expect(columnNames()).toEqual(['Prioritized work', 'Being built', 'Work completed'])
+  await userEvent.click(left.getByRole('button', { name: '3 more' }))
+  act(() => resized(1199))
+  expect(columnNames()).toEqual(['Being built', 'Prioritized work', 'Work completed'])
+  expect(left.getAllByRole('listitem')).toHaveLength(33)
+  act(() => resized(1200))
+  expect(columnNames()).toEqual(['Prioritized work', 'Being built', 'Work completed'])
 })
 
 test('the chip of a prioritized item has the colour of what its status means to the person, its word kept', async () => {
