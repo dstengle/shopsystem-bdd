@@ -1221,7 +1221,11 @@ jobs, beside each job a link for every capability that serves it; each live capa
 requirements are built and how many are not, those with no requirement folded; what is in flight, the started epics,
 the open batch and the ready items, each a link; and what changed recently, the last five merged batches, newest first,
 each with the date it was merged, as git has it, and a link for each item it delivered with its title. A shop with no
-product is told that no product is described yet, and has the rest there.\
+product is told that no product is described yet, and has the rest there.
+
+The server also gives what the work page shows as one JSON object, with none of its layout, at the address `/work.json`:
+the prioritized items, the started epics with their items still to deliver, the batches being built, the work completed
+and the batches merged last, each list in the page's order. A program that shows the work reads it there.\
 Synopsis: `shop work open [--search SEARCH] [--json] [name]`
 
 - `--search`: the search phrase, the words or the name to look for in every artifact, in place of a name to open.

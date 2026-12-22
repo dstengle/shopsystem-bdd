@@ -191,5 +191,6 @@ GitHub as the issue host, GF and clingo as the parser and solver (driven: the se
 recorded as a design-decision, not as a line: "The CLI is an adapter", "GitHub issues carry context requests", "Pull
 requests carry a batch's change to review", "Git is the store and the isolation", "Files under spec/ and .shop/ are
 the storage", "Hooks are a driving adapter", "The response envelope" ([`spec/decisions/`](https://github.com/dstengle/shopsystem-bdd/tree/main/shopfloor/spec/decisions)).
-An HTTP service in front of the same model would need a second contract (OpenAPI) and a second driver; no line
-changes.
+An HTTP service in front of the same model needs a second contract (OpenAPI) and a second driver; no line
+changes. This repository's is `spec/adapters/pages.toml`, for the server `shop work open` starts: an OpenAPI 3.1
+document written as TOML, whose schemas state the JSON the server gives.
