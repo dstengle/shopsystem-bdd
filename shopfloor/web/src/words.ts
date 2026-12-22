@@ -6,6 +6,27 @@ export function called({ kind, name, title }: { kind: string; name: string; titl
   return numbered ? { name: `decision ${numbered[1]}`, title: numbered[2] } : { name, title }
 }
 
+/** What the page of an artifact is headed by: as `called`, but a batch, whose title is its name, by the items of its tasks. */
+export function headed(data: ArtifactData) {
+  const said = called(data)
+  if (data.kind !== 'batch') return said
+  // an item that came from the batch is connected to it by the same word: those of its tasks are in its table of them
+  const [first, ...more] = data.connections.filter(
+    ({ connection, name }) => connection === 'items' && new RegExp(`^\\| *t\\d+ *\\| *${name} *\\|`, 'm').test(data.text),
+  )
+  if (!first) return said
+  const others = more.length === 1 ? 'and 1 more item' : `and ${more.length} more items`
+  return { name: said.name, title: more.length > 0 ? `${first.title} ${others}` : first.title }
+}
+
+const PROVENANCES = ['human', 'self', 'other-bounded-context', 'product', 'not-known']
+
+/** Who raised an item, by its provenance; null for another artifact, and where its file keeps a word of an earlier release. */
+export function raisedBy({ kind, fields }: Pick<ArtifactData, 'kind' | 'fields'>) {
+  const said = fields.find(({ name }) => name === 'provenance')?.values[0]?.said
+  return kind === 'item' && said && PROVENANCES.includes(said) ? `raised by ${said.replaceAll('-', ' ')}` : null
+}
+
 /** The connection kinds of an item in the order they are shown, each with its words (decision 0236). */
 const OF_ITEM = new Map([
   ['quotes', 'Your words'],

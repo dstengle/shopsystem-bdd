@@ -3,7 +3,8 @@ the items that brought a requirement (`brought`), the merged batches that delive
 requirement replaced and what replaced it, as the `retires:` pairs of the items say (`replaced`, `replacing`), and the
 group title and the last words of each retired requirement of a capability (`words`): those of the item that wrote it
 or, where no item did, those the capability's file last held in git. A requirement is named `<capability>#r<n>`. It
-reads the files through `shop` (spec_pages) and git, and writes nothing; what is kept is in the shop's memory alone."""
+reads the files through `shop` (spec_pages) and git, and writes nothing in the shop; what is kept is in the shop's memory
+and, of what git's log says, on disk too (`logged` of spec_code_files, i1890)."""
 import re
 import subprocess
 
@@ -11,9 +12,10 @@ import batch_plan
 from backlog_retires import ident_of
 from backlog_section import GROUP, RETIRES
 from plumbing.shop_refused import Refused
-from spec_code_files import git
+from spec_code_files import git, logged, moved_on
 from spec_read_ungrouped import WRITES
 
+BY = ("spec_requirement_history.py", "spec_code_files.py")      # the modules whose code makes what is kept on disk here
 # the states of an item whose lines are the specification's: the id of a line only proposed may since be another's
 APPLIED = ("in-batch", "delivered")
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -95,12 +97,21 @@ def blobs(root, names):
     return found
 
 
-def taken(root, folder):
-    """{a capability file's path from the top of the repository, as it is named now: {the id of a requirement taken out
-    of it: the last blob that held it}}, of the files that were ever in a folder `folder`, read from the newest commit
-    to the oldest."""
+def joined(new, old):
+    """What `taken` reads of the commits of `new` and the older ones of `old` together."""
+    (found, moved), (before, renamed) = new, old
+    for path, blob_of in before.items():
+        now = moved.get(path, path)
+        found[now] = {**blob_of, **found.get(now, {})}
+    return [found, moved_on(moved, renamed)]
+
+
+def taken(root, folder, commits):
+    """[{a capability file's path from the top of the repository, as it is named now: {the id of a requirement taken out
+    of it: the last blob that held it}}, {a path: the one it was moved to}], of the files that were ever in a folder
+    `folder`, in the commits `commits`, read from the newest to the oldest."""
     found, moved = {}, {}
-    for entry in git(root, *LOG, "--", ":(top,glob)**/%s/*.md" % folder).split("\x1e"):
+    for entry in git(root, *LOG, commits, "--", ":(top,glob)**/%s/*.md" % folder).split("\x1e"):
         became = {}
         for part in re.split(r"^diff --git ", entry, flags=re.MULTILINE)[1:]:
             head, _, body = part.partition("\n@@ ")
@@ -111,7 +122,7 @@ def taken(root, folder):
             for ident in TAKEN.findall(body):
                 found.setdefault(now, {}).setdefault(ident, said["index"].split("..")[0])
         moved.update(became)
-    return found
+    return [found, moved]
 
 
 class History:
@@ -190,7 +201,9 @@ class History:
         lay, root, (here, prefix) = self.shop.layout, self.shop.layout.folder, self.commit()
         memory = self.shop.memory.get("taken")
         if memory is None or memory[0] != here:
-            memory = self.shop.memory["taken"] = (here, taken(root, lay.relative(lay.capabilities)) if here else {}, {})
+            folder = lay.relative(lay.capabilities)
+            found = logged(root, "taken", BY, lambda commits: taken(root, folder, commits), joined)[0] if here else {}
+            memory = self.shop.memory["taken"] = (here, found, {})
         _, found, read = memory
         if capability not in read:
             at = found.get(prefix + lay.relative(lay.capability(capability)), {})
