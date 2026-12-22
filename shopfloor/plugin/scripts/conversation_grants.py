@@ -70,5 +70,13 @@ def binding(route, node):
     return {**held, **grants}
 
 
+TOLD = ("\n\nRun each shop command as `%s <command> ...`, spelled exactly so: your grants permit that spelling alone, and "
+        "deny any other.") % SHOP
+
+
 def instructions(route):
-    return ROUTES[route][1]
+    """What the route tells its agent; where its grants permit shop's commands, the one spelling they permit too."""
+    grants, told = ROUTES[route]
+    if any(tool.startswith("Bash(") for tool in grants.get("allowed_tools", [])):
+        return told + TOLD
+    return told

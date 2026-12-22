@@ -7,6 +7,7 @@ import json
 import subprocess
 from types import SimpleNamespace
 
+import conversation_grants
 import conversation_runs
 import langgraph_log
 import langgraph_target
@@ -25,6 +26,25 @@ def test_the_shop_agents_answer_takes_its_grants_from_its_route():
     for binding in (bound(shop_converse.ANSWER), shop_converse.PLUGINS[shop_converse.ANSWER]):
         assert binding["agent"] == "shop-agent"
         assert not binding.get("permission_mode") and not binding.get("allowed_tools")
+
+
+def test_the_answers_prompt_tells_the_exact_shop_command_its_grants_allow(tmp_path):
+    """shop-conversations r30, r31: a route's Bash grants are the shop's commands under one exact prefix, so its prompt
+    tells that prefix; any other spelling of a permitted command would be denied."""
+    for route, (grants, _) in conversation_grants.ROUTES.items():
+        bash = [tool for tool in grants.get("allowed_tools", []) if tool.startswith("Bash(")]
+        if not bash or route == "build":
+            continue
+        sent = []
+
+        def run(args, sent=sent, **_):
+            sent.append(args)
+            return subprocess.CompletedProcess(args, 0, json.dumps({"result": "Done."}), "")
+        shop_converse.answer(tmp_path, "Hm.", "", run, route)
+        prompt = sent[0][2]
+        assert "`%s <command> ...`" % conversation_grants.SHOP in prompt, route
+        for tool in bash:
+            assert tool.startswith("Bash(%s " % conversation_grants.SHOP), route
 
 
 def test_the_shop_agents_judge_is_bound_to_read_only():
