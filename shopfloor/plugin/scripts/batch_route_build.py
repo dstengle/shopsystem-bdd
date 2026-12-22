@@ -86,9 +86,9 @@ def ends(outcome, reason=None, names=()):
 
 def repair(run, task, **things):
     """A request of implementers.repair of `task` holding `things`, and of what they leave out the things its operation
-    takes (r361-r366): no scenario, no failure and no answer, the task's refused finishes in a row (the count `work
-    batch done` keeps) and the batch brief, where `work batch start` writes it."""
-    held = {"scenario": [], "failure": [], "answer": None,
+    takes (r361-r366): no scenario, no failure, no test of a context check (r566) and no answer, the task's refused
+    finishes in a row (the count `work batch done` keeps) and the batch brief, where `work batch start` writes it."""
+    held = {"scenario": [], "failure": [], "test": [], "answer": None,
             "batch_brief": str(batch_driver.path(run.root, run.batch.name)),
             "refused_finish": batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, task.task))["count"]}
     return request("implementers.repair", batch=run.batch.name, task=task.task, item=task.item, **dict(held, **things))
