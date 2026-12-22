@@ -19,6 +19,7 @@ HOLD = "the standing rules of the channel `%s` hold on each of its pages\n%s" % 
 CHECKER, PACKAGE = "auditor", "auditor-installer"
 WHAT = "An image has a name: img.logo"
 FRAME = "iframe.advert"
+INNER = "object.map"        # a frame in FRAME
 
 
 class FakeChecker:
@@ -29,7 +30,7 @@ class FakeChecker:
         self.exists = True
         self.drawings = drawings
         self.found = []
-        self.closed = []        # each frame of the page it cannot run in
+        self.closed = []        # each frame of the page it cannot run in: the selectors of its path
         self.asked = []
 
     def ready(self):
@@ -41,7 +42,7 @@ class FakeChecker:
         self.ready()
         if not self.drawings.answers:
             raise NotReachable("connection refused")
-        return (*self.found, *map(not_run_in, self.closed))
+        return (*self.found, *(not_run_in(*path) for path in self.closed))
 
 
 class Rules:

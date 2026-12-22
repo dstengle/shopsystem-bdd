@@ -10,11 +10,16 @@ CERTAIN = {"violations": True, "incomplete": False}     # axe-core's lists of wh
 FRAME_TESTED = "frame-tested"
 ANY_ORIGIN = "axe.configure({allowedOrigins: ['<unsafe_all_origins>']})"    # else a frame of another origin is not asked
 BLANK = ("", "about:blank")
-# An element that holds a frame axe-core asks nothing of, by its selector; null is one it asks.
-NOT_ASKED = """element => {
+ASKED = ("iframe", "frame")     # the elements that hold a frame axe-core asks for what it found; it asks no other
+# The selector of an element that holds a frame, as axe-core writes it where it asks the frame and is there to write it.
+SELECTOR = """(element, asked) => {
     const name = element.localName, from = name === "object" ? "data" : "src";
-    if (name === "iframe" || name === "frame") return null;
-    return element.id ? name + "#" + CSS.escape(element.id) : `${name}[${from}="${element.getAttribute(from)}"]`;
+    if (asked.includes(name) && window.axe) {
+        axe.setup(document);
+        try { return axe.utils.getSelector(element); } finally { axe.teardown(); }
+    }
+    if (element.id) return name + "#" + CSS.escape(element.id);
+    return element.hasAttribute(from) ? `${name}[${from}="${element.getAttribute(from)}"]` : name;
 }"""
 
 
@@ -37,7 +42,7 @@ class AxeChecker:
             try:
                 page.evaluate(script)
                 page.evaluate(ANY_ORIGIN)
-                not_asked = [selector for frame in page.frames[1:] if (selector := _put_in(frame, script, Error))]
+                not_asked = [path for frame in page.frames[1:] if (path := _put_in(frame, script, Error))]
                 found = page.evaluate("options => axe.run(options)", {
                     "runOnly": {"type": "rule", "values": list({*rules, FRAME_TESTED})}, "resultTypes": list(CERTAIN)})
             except Error as error:
@@ -47,7 +52,7 @@ class AxeChecker:
         return (*(Finding(rule["id"], "%s: %s" % (rule["help"], _where(target[-1:])), certain, _where(target[:-1]))
                   for rule, target, certain in nodes if rule["id"] in rules),
                 *(not_run_in(_where(target)) for rule, target, _ in nodes if rule["id"] == FRAME_TESTED),
-                *map(not_run_in, not_asked))
+                *(not_run_in(*path) for path in not_asked))
 
     def _script(self):
         try:
@@ -58,18 +63,24 @@ class AxeChecker:
 
 
 def _put_in(frame, script, error):
-    """axe-core put in a frame, one it cannot be put in left without it; the selector of one axe-core does not ask."""
+    """axe-core put in a frame, one it cannot be put in left without it; the path of one axe-core does not ask."""
     try:
         element = frame.frame_element()
-        not_asked = element.evaluate(NOT_ASKED)
-        if not_asked:
-            return not_asked
+        if element.evaluate("element => element.localName") not in ASKED:
+            return _path(frame)
         if _loaded(frame, element):
             frame.evaluate(script)
             frame.evaluate(ANY_ORIGIN)
     except error:
         pass        # axe-core says that the frame gave no answer, unless the page has taken it away
     return None
+
+
+def _path(frame):
+    """The selector of each frame that holds the frame, outermost first, then its own; the page itself has none."""
+    if frame.parent_frame is None:
+        return ()
+    return (*_path(frame.parent_frame), _where([frame.frame_element().evaluate(SELECTOR, ASKED)]))
 
 
 def _loaded(frame, element):
