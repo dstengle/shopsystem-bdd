@@ -99,8 +99,8 @@ def test_a_channel_with_no_page_is_refused_and_for_no_checker_first(rules, exist
     assert (done.returncode, done.stdout) == (2, "") and why in done.stderr
 
 
-def test_the_check_of_one_page_still_needs_each_of_its_options(capsys):
+@pytest.mark.parametrize("asked", [["check"], ["check", "--channel", "web"]])
+def test_a_check_of_neither_the_rules_nor_the_flows_is_none(capsys, asked):
     with pytest.raises(SystemExit) as stopped:
-        channels.main(["check", "--channel", "web", "--kind", "filled"])
-    assert stopped.value.code == 2
-    assert "the following arguments are required: --page, --address" in capsys.readouterr().err
+        channels.main(asked)
+    assert stopped.value.code == 2 and "usage: channels check" in capsys.readouterr().err

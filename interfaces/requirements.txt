@@ -1,8 +1,8 @@
-# What `channels check` draws a page with. Once the package is installed, its browser, the headless Chromium shell:
+# What `channels check rules` draws a page with. Once the package is installed, its browser, the headless Chromium shell:
 #   python3 -m playwright install --only-shell chromium
 # and the system library it needs that a small Debian lacks (libasound.so.2):
 #   apt-get install libasound2t64
 # (with no root: unpack that package into a folder and name its library folder in LD_LIBRARY_PATH).
 playwright==1.66.1
-# What `channels check rules` runs the accessibility rules with, in that browser: it holds axe-core 4.14.1.
+# What it runs the accessibility rules with, in that browser: it holds axe-core 4.14.1.
 axe-playwright-python==0.1.10

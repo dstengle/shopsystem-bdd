@@ -60,7 +60,25 @@ DEAD_END = "the page `%s` of the flow `tidy-up` is a dead end: no step leaves it
 def test_each_page_reached_that_gets_to_no_done_page_is_named_once(ways, found):
     steps = tuple(Step("%s-%s" % way, *way, "notes.remove") for way in ways)
     flow = Flow(FLOW, "Remove a note", "The note is no longer kept.", "a", ("d",), steps)
-    assert flows_command.faults(flow, "abcd", dict.fromkeys("abcd", {"notes.remove"})) == found
+    pages = dict.fromkeys("abcd", ("list",))
+    assert flows_command.faults(flow, pages, dict.fromkeys("abcd", {"notes.remove"})) == found
+
+
+UNPLACED = "the page `d` of the flow `tidy-up` has no place, and it is a done page"
+
+
+@pytest.mark.parametrize("ways, found", [
+    ([("a", "d")], [UNPLACED]),
+    ([("a", "d"), ("d", "a")], [UNPLACED]),
+    ([("a", "c")], ["the page `d` of the flow `tidy-up` is not reached from its entry page `a`: it is a done page, so the "
+                    "task `Remove a note` cannot be finished there"]),
+])
+def test_a_done_page_with_no_place_is_a_fault_where_it_is_reached(ways, found):
+    steps = tuple(Step("%s-%s" % way, *way, "notes.remove") for way in ways)
+    done = ("c", "d") if ("a", "c") in ways else ("d",)
+    flow = Flow(FLOW, "Remove a note", "The note is no longer kept.", "a", done, steps)
+    pages = {"a": ("list",), "c": ("list",), "d": ()}
+    assert flows_command.faults(flow, pages, dict.fromkeys("acd", {"notes.remove"})) == found
 
 
 def test_a_page_reached_from_a_page_not_reached_is_not_reached(flows):
@@ -95,7 +113,7 @@ def test_each_page_of_a_flow_whose_surface_does_not_exist_is_a_fault_beside_the_
 def test_a_step_is_held_to_the_surfaces_kept_of_a_page_that_has_a_missing_one(flows, operation, offered):
     flows.steps[0]["operation"] = operation
     flows.check()       # it writes the surfaces of the first places
-    place = '[[pages.places]]\nname = "aside"\nsurface = "reminders"\nrole = "complementary"\n'
+    place = '[[pages.places]]\nname = "aside"\nsurface = "reminders"\n'
     flows.world.write("channels", CHANNEL,
                       flows.channel_text().replace("[[pages.places]]\n", place + "[[pages.places]]\n", 1))
     done = run_flows(flows.world.root)

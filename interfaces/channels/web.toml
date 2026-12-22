@@ -5,65 +5,10 @@ purpose = "The shop's pages in a web browser, served by `shop work open`."
 name = "work"
 address = "$SHOP_WORK_PAGE"
 
-# The whole of the page beside its menu and its search box. The page gives its columns no name and no role of their own,
-# so none is a place; the batch being built is told from the batches merged last by its heading, and its items from the
-# items still to build by the cells of its table: the page draws neither elsewhere.
+# The whole of the page beside its menu and its search box.
 [[pages.places]]
 name = "work"
 surface = "work-page"
-role = "main"
-
-# The heading of the batch being built: its name, its title where it has one, and its status.
-[[pages.places.elements]]
-element = "batch"
-role = "heading"
-pattern = 'batch-\d+( .*)?'
-
-[[pages.places.elements]]
-element = "batch.status"
-role = "heading"
-pattern = 'batch-\d+ (.* )?(building|in-review|awaiting-merge)'
-
-# The name of a started epic, or what the page says in its place when no started epic holds an item. Text is the one role
-# the two share, so a name that is drawn and no longer a link is not found to be a fault.
-[[pages.places.elements]]
-element = "epic"
-role = "text"
-pattern = 'epic-\d+|No started epic holds an item\.'
-
-[[pages.places.elements]]
-element = "item"
-role = "cell"
-pattern = 'i\d+'
-
-[[pages.places.elements]]
-element = "item.status"
-role = "cell"
-pattern = 'idea|refined|shaped|ready|in-batch|needs-input|delivered|refused|withdrawn'
-
-# The title of an item of the batch being built: the cell that is neither its name nor its status.
-[[pages.places.elements]]
-element = "title"
-role = "cell"
-pattern = '(?!(i\d+|idea|refined|shaped|ready|in-batch|needs-input|delivered|refused|withdrawn)$).+'
-
-# The links are of two kinds in every filled page, the batches' and the items', each looked for by itself. One link of a
-# kind is drawn as the others are, so it is not told from them while another is left.
-[[pages.places.elements]]
-element = "link"
-role = "link"
-pattern = 'batch-\d+'
-
-[[pages.places.elements]]
-element = "pages.open"
-role = "link"
-pattern = 'i\d+'
-
-# What the page says when it shows no batch.
-[[pages.places.elements]]
-element = "page"
-role = "text"
-label = "There is no batch being built."
 
 # The page of one item, at the address of the work page's server with the item's name as its path.
 [[pages]]
@@ -74,22 +19,6 @@ address = "$SHOP_ITEM_PAGE"
 [[pages.places]]
 name = "head"
 surface = "item-page"
-role = "banner"
-
-[[pages.places.elements]]
-element = "item"
-role = "text"
-pattern = 'i\d+'
-
-[[pages.places.elements]]
-element = "item.status"
-role = "text"
-pattern = 'idea|refined|shaped|ready|in-batch|needs-input|delivered|refused|withdrawn'
-
-[[pages.places.elements]]
-element = "title"
-role = "heading"
-pattern = '.+'
 
 [[flows]]
 name = "read-an-item-being-built"

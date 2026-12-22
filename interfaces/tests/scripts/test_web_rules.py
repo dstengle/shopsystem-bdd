@@ -1,47 +1,39 @@
 """The first registry kept, the web channel's, on its first page: shopfloor's work page, served by the shop program from a
-small shop the test makes, holds each standing rule with no waiver, and one fault of each kind planted in it is
-found. The page of an item of such a shop is served beside it, and holds each but the one waived on it. What a waiver
-lets off is tested on a registry of the test's own."""
+small shop the test makes, holds each standing rule with no waiver, and one fault of each kind planted in the page the
+browser has drawn is found. The page of an item of such a shop is served beside it, and holds each but the one waived on
+it. What a waiver lets off is tested on a registry of the test's own."""
+import contextlib
 import urllib.parse
-import urllib.request
 
+import axe_checker
 import channel_file
+import chromium_drawings
 import pytest
 import registry_file
 from axe_checker import AxeChecker
 from rules_world import run_rules
-from served import serving
-from test_web_channel import FILLED, ROOT, opened, written
+from shop_served import FILLED, ROOT, opened, written
 
 HOLD = "the standing rules of the channel `web` hold on each of its pages"
 WAIVED = "link-in-text-block"
-COLOUR_ALONE = "<style>a { text-decoration: none !important }</style>"
-STYLED = '<link rel="stylesheet" href="/style.css">'
+IN_MAIN = "document.querySelector('main').insertAdjacentHTML('afterbegin', '%s')"
+# A style is set by the script: the page's content security policy lets none in with the HTML.
+STYLED = "; Object.assign(document.querySelector('main %s').style, %s)"
+COLOUR_ALONE = (IN_MAIN % '<p>It is said in <a href="/i1">i1</a> of the shop.</p>'
+                + STYLED % ("p a", "{color: '#00c', textDecoration: 'none'}"))
 
 
 @pytest.fixture(scope="module")
 def filled(tmp_path_factory):
-    """The HTML of the filled work page, its style sheet in it, so that it is drawn alike when it is served alone."""
+    """The address of the filled work page."""
     with opened(written(tmp_path_factory.mktemp("rules"), FILLED)) as address:
-        def read(path):
-            with urllib.request.urlopen(urllib.parse.urljoin(address, path)) as answer:
-                return answer.read().decode()
-
-        page = read("")
-        assert page.count(STYLED) == 1
-        return page.replace(STYLED, "<style>%s</style>" % read("/style.css"))
-
-
-@pytest.fixture(scope="module")
-def item(tmp_path_factory):
-    """The address of the page of an item, the channel's other page, in which no fault is planted."""
-    with opened(written(tmp_path_factory.mktemp("item"), FILLED)) as address:
-        yield urllib.parse.urljoin(address, "/i3")
+        yield address
 
 
 @pytest.fixture(autouse=True)
-def item_served(item, monkeypatch):
-    monkeypatch.setenv("SHOP_ITEM_PAGE", item)
+def item_served(filled, monkeypatch):
+    """The page of an item, the channel's other page, in which no fault is planted."""
+    monkeypatch.setenv("SHOP_ITEM_PAGE", urllib.parse.urljoin(filled, "/i3"))
 
 
 @pytest.fixture
@@ -60,25 +52,38 @@ def check(monkeypatch, address, root=ROOT):
     return run_rules(root, AxeChecker(), "web")
 
 
-def faults(monkeypatch, page, root=ROOT):
-    with serving({"/": page}) as address:
-        done = check(monkeypatch, address + "/", root)
+def faults(monkeypatch, address, planted, root=ROOT):
+    """The faults the check gives once the script `planted` has changed the work page the browser has drawn."""
+    @contextlib.contextmanager
+    def changed(asked):
+        with chromium_drawings.opened(asked) as (page, response):
+            if asked == address:
+                page.evaluate("() => { %s }" % planted)
+            yield page, response
+
+    monkeypatch.setattr(axe_checker, "opened", changed)
+    done = check(monkeypatch, address, root)
     assert done.stderr == ""
     return [line for line in done.stdout.splitlines() if line.startswith("- ")]
 
 
-def test_the_filled_work_page_passes(tmp_path, monkeypatch):
-    with opened(written(tmp_path, FILLED)) as address:
-        done = check(monkeypatch, address)
-    assert (done.returncode, done.stderr) == (0, "") and done.stdout.startswith(HOLD + "\n")
-    assert "unused: " not in done.stdout
+def test_the_work_page_is_read_with_its_data_drawn(filled):
+    with chromium_drawings.opened(filled) as (page, _):
+        drawn = page.inner_text("main")
+    assert all(name in drawn for name in ("batch-1", "batch-2", "epic-1", "i2", "Notes are shared"))
+
+
+def test_the_filled_work_page_passes(filled, monkeypatch):
+    done = check(monkeypatch, filled)
+    assert (done.returncode, done.stderr) == (0, ""), done.stdout
+    assert done.stdout.startswith(HOLD + "\n") and "unused: " not in done.stdout
 
 
 def test_the_empty_work_page_passes(tmp_path, monkeypatch):
     with opened(written(tmp_path, {})) as address:
         done = check(monkeypatch, address)
-    assert (done.returncode, done.stderr) == (0, "") and done.stdout.startswith(HOLD + "\n")
-    assert "unused: " not in done.stdout
+    assert (done.returncode, done.stderr) == (0, ""), done.stdout
+    assert done.stdout.startswith(HOLD + "\n") and "unused: " not in done.stdout
 
 
 def test_the_work_page_has_no_waiver():
@@ -86,35 +91,32 @@ def test_the_work_page_has_no_waiver():
 
 
 def test_what_a_waiver_lets_off_is_a_fault_without_it(filled, waiving, monkeypatch):
-    coloured = filled.replace("<main>", "<main>" + COLOUR_ALONE, 1)
-    assert faults(monkeypatch, coloured, waiving) == []
-    found = faults(monkeypatch, coloured)
+    assert faults(monkeypatch, filled, COLOUR_ALONE, waiving) == []
+    found = faults(monkeypatch, filled, COLOUR_ALONE)
     assert found and all("the standing rule `%s` on the page `work`" % WAIVED in fault for fault in found)
 
 
 def test_a_waiver_the_work_page_does_not_need_is_unused(filled, waiving, monkeypatch):
-    with serving({"/": filled}) as address:
-        done = check(monkeypatch, address + "/", waiving)
+    done = check(monkeypatch, filled, waiving)
     assert (done.returncode, done.stderr) == (0, "")
     assert "unused: the waiver of the standing rule `%s` on the page `work`" % WAIVED in done.stdout
 
 
 def test_the_page_a_fault_is_planted_in_has_none_before(filled, monkeypatch):
-    assert faults(monkeypatch, filled) == []
+    assert faults(monkeypatch, filled, "") == []
 
 
-@pytest.mark.parametrize("drawn, planted, rule", [
-    ("<title>", "<title></title><p hidden>", "document-title"),
-    ("<html lang=", "<html data-was=", "html-has-lang"),
-    ("<main>", '<main><img src="a.png">', "image-alt"),
-    ("<main>", '<main><a href="/i1"></a>', "link-name"),
-    ("<main>", '<main><p style="color:#ccc;background:#fff">faint</p>', "color-contrast"),
-    ("<main>", "<main><button></button>", "button-name"),
-    ("<main>", "<main>" + COLOUR_ALONE, WAIVED),
+@pytest.mark.parametrize("planted, rule", [
+    ("document.title = ''", "document-title"),
+    ("document.documentElement.removeAttribute('lang')", "html-has-lang"),
+    (IN_MAIN % '<img src="a.png">', "image-alt"),
+    ("document.querySelector('main a').textContent = ''", "link-name"),
+    (IN_MAIN % "<p>faint</p>" + STYLED % ("p", "{color: '#ccc', background: '#fff'}"), "color-contrast"),
+    (IN_MAIN % "<button></button>", "button-name"),
+    (COLOUR_ALONE, WAIVED),
 ])
-def test_a_fault_planted_is_found(filled, monkeypatch, drawn, planted, rule):
-    assert drawn in filled
-    found = faults(monkeypatch, filled.replace(drawn, planted, 1))
+def test_a_fault_planted_is_found(filled, monkeypatch, planted, rule):
+    found = faults(monkeypatch, filled, planted)
     assert any("the standing rule `%s` on the page `work`" % rule in fault for fault in found), found
 
 

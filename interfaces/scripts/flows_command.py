@@ -29,9 +29,9 @@ def check(root, name):
 
 
 def faults(flow, pages, offers):
-    """Each fault of the flow, a line each; none when it passes. `pages` are those the channel has, `offers` the
-    operations offered on each of them that a step leaves, by the surfaces of the page that could be read."""
-    return _of_pages(flow) + [fault for step in flow.steps for fault in _of_step(step, flow, pages, offers)]
+    """Each fault of the flow, a line each; none when it passes. `pages` are those the channel has, each with its places,
+    `offers` the operations offered on each of them that a step leaves, by the surfaces of the page that could be read."""
+    return _of_pages(flow) + _of_done(flow, pages) + [fault for step in flow.steps for fault in _of_step(step, flow, pages, offers)]
 
 
 def _of_step(step, flow, pages, offers):
@@ -82,9 +82,16 @@ def _of_pages(flow):
     return out
 
 
+def _of_done(flow, pages):
+    """Each done page reached that has no place; one the channel does not have is a fault of the step that enters it."""
+    got_to = reached(flow)
+    return ["the page `%s` of the flow `%s` has no place, and it is a done page" % (page, flow.name)
+            for page in dict.fromkeys(flow.done) if page in got_to and page in pages and not pages[page]]
+
+
 def _kept(root, name):
     try:
-        channel = channel_file.read(root, name, placed=False)     # a page with no place offers no operation
+        channel = channel_file.read(root, name, placed=False)     # a page with no place is a fault, not a refusal
     except channel_file.NoChannel as error:
         raise Refused("the channel `%s` does not exist" % name) from error
     except channel_file.Malformed as error:

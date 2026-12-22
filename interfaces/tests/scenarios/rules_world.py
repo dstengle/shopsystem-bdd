@@ -27,9 +27,9 @@ class FakeChecker:
     finishes loading or not."""
     pack = PACK
 
-    def __init__(self, drawings):
+    def __init__(self, served):
         self.exists = True
-        self.drawings = drawings
+        self.served = served
         self.found = []
         self.closed = []        # each frame of the page it cannot run in: the selectors of its path
         self.asked = []
@@ -41,9 +41,9 @@ class FakeChecker:
     def findings(self, address, rules):
         self.asked.append((address, rules))
         self.ready()
-        if not self.drawings.answers:
+        if not self.served.answers:
             raise NotReachable("connection refused")
-        if not self.drawings.loads:
+        if not self.served.loads:
             raise NotLoaded("too slow")
         return (*self.found, *(not_run_in(*path) for path in self.closed))
 
@@ -53,7 +53,7 @@ class Rules:
 
     def __init__(self, world):
         self.world = world
-        self.checker = FakeChecker(world.drawings)
+        self.checker = FakeChecker(world.served)
         self.kept = True
         self.waivers = []       # each a table of the registry
         self.remarked = []      # the id of each rule from a remark, which the checker does not run
