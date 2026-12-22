@@ -2,7 +2,7 @@
 every finding of a batch's reviews, read whole with its status, never only the open ones. A finding is open when
 raised; an implementer's correction sets it to corrected: the correction completes with a commit on the finding's
 item's branch after the last review citing it (`Finding: f<m>`, as the implementer commits it; an amendment
-of the item that cites it corrects nothing, i1820). A later review that says it is `fixed` confirms it, and its conclusion sets it to fixed. A finding a
+of the item that cites it corrects nothing until the finding's correction completes, i1820). A later review that says it is `fixed` confirms it, and its conclusion sets it to fixed. A finding a
 later review says is `not fixed` is open again until its next correction."""
 import batch_findings
 import batch_fix

@@ -3,6 +3,7 @@ its item's branch citing `Finding: f<m>`, checked and pushed by `work batch revi
 only the commits after the last review, with each finding's own."""
 import subprocess
 
+import batch_corrections
 import batch_finding_status
 import batch_findings
 import batch_fix
@@ -112,6 +113,19 @@ def test_an_amendment_citing_a_finding_does_not_correct_it(fixing):
     assert batch_fix.for_finding(fixing, batch_plan.find(fixing, "batch-1"))["f1"]
     commit_on(fixing, "batch-1-b1", "src/fix2.txt", "fixed\n", "fix b1\n\nItem: b1\nFinding: f1")
     assert read() == ([], "corrected")
+
+
+def test_an_amendment_corrects_its_finding_once_the_correction_completed(fixing):
+    """i1820: a correction completed with no commit of its own leaves the amendment the finding's; one completed before
+    the last review does not."""
+    batch = batch_plan.find(fixing, "batch-1")
+    batch_fix.completed(fixing, batch, "f1")
+    assert [f.fid for f in batch_queries.unfixed(fixing, batch)] == ["f1"]     # no commit at all cites it
+    fix(fixing, "the lines of b1 amended\n\nApplied: abc1234\nItem: b1\nFinding: f1")
+    assert batch_queries.unfixed(fixing, batch) == []
+    assert batch_finding_status.statuses(fixing, batch)[0]["status"] == "corrected"
+    batch_corrections.complete(fixing, "batch-1", "f1", "an earlier head")
+    assert [f.fid for f in batch_queries.unfixed(fixing, batch)] == ["f1"]
 
 
 def test_a_parked_items_finding_needs_no_fix(fixing):
