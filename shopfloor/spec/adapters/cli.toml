@@ -1156,6 +1156,7 @@ requirements = [
   "batches#r246: While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.",
   "batches#r247: While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.",
   "batches#r424: While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.",
+  "batches#r578: While a batch has a test run and the batch has an opening time and the batch shares a number with another batch, when the person merges the proposed change of the batch, the batches service shall return the batch summary of the batch, not return the duration of the test run and not return the opening time.",
 ]
 
 [operations."batches.abandon"]
@@ -1186,6 +1187,7 @@ requirements = [
   "batches#r314: While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.",
   "batches#r317: While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.",
   "batches#r462: While a batch is `building` and the batch has a task, when the person monitors the batch, the batches service shall return the task, the agent time of the task and the cost of the batch.",
+  "batches#r579: While a task of a batch has a refused finish and the batch shares a number with another batch, when the person monitors the batch, the batches service shall return the batch and not return the refused finish.",
 ]
 [operations."batches.monitor".parameters]
 batch = { positional = 1 }
@@ -1223,6 +1225,7 @@ requirements = [
   "measurement#r37: While a batch has a dated id of a model name and the dated id has no price and the model name has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return a cost at the price.",
   "measurement#r38: While a batch has a further version of a model name and the further version has no price and the model name has a price, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the further version whose pricing is `unpriced`.",
   "measurement#r39: While a batch has a cost difference that exceeds the `5` cost tolerance, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the cost difference, the agent cost of the batch and the node cost of the batch.",
+  "measurement#r40: While a batch has a test run and the batch has an opening time and the batch has an opening phase and the batch shares a number with another batch and the batch is `merged`, when the person measures the batch, the measurement service shall keep a measurement of the batch, not return the duration of the test run, not return the duration of the opening phase and not return the opening time of a batch that shares a number with the batch.",
 ]
 [operations."measurement.measure".parameters]
 batch = { positional = 1 }
@@ -2707,6 +2710,7 @@ requirements = [
   "batches#r526: While a task of an item is `running` and the specification of the workspace of the task holds a violation of a rule and the cause of the violation is not `requirement of another item`, if a session finishes the task, then the batches service shall refuse the request and name the rule, the violation detail of the violation and the `specification violating a rule` reason.",
   "batches#r530: While a task of a batch is `running` and the feature generator of the workspace of the task rewrites a feature, when a session finishes the task, the batches service shall keep a kept change of the batch that touches the feature.",
   "batches#r531: While a task of a batch is `running` and the feature generator of the workspace of the task rewrites no feature, when a session finishes the task, the batches service shall change no feature that the workspace holds.",
+  "batches#r580: While a test run of a batch selects a test and the test breaks and the batch shares a number with another batch and a task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done` and not keep a test run of the task that selects the test.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }

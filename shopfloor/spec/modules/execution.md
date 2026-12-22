@@ -71,6 +71,9 @@ object batch kind of file
   relations: has → node cost (one, optional)
   relations: has → cost difference (one, optional)
   relations: has → model name (many)
+  relations: shares a number with → batch (many)
+  relations: has → opening time (one, optional)
+  relations: has → opening phase (many)
 
 object batch plan kind of file
 

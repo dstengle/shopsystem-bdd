@@ -54,6 +54,7 @@ flowchart LR
   batch -->|"holds"| item
   batch -->|"has"| task
   batch -->|"precedes"| batch
+  batch -->|"shares a number with"| batch
   task -->|"follows"| task
   context_request -->|"addresses"| bounded_context
   context_request -->|"originates from"| bounded_context
