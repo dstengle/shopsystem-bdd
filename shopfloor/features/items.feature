@@ -942,23 +942,6 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the item i1
 
-  @r86
-  Scenario: An item shown gives its title and its reports
-    Given an item i1
-    And a title t1
-    And the item i1 has the title t1
-    And a report r1
-    And the item i1 refers to the report r1
-    And a report r2
-    And the item i1 refers to the report r2
-    And a report r3
-    And the item i1 does not refer to the report r3
-    When the person shows the item i1
-    Then the backlog service returns the title t1
-    And the backlog service returns the report r1
-    And the backlog service returns the report r2
-    And the backlog service does not return the report r3
-
   @r87
   Scenario: A report unlinked from an item no longer names the item
     Given a report r1
@@ -2827,3 +2810,217 @@ Feature: Items
     And the backlog service keeps the list entry l1
     And the backlog service keeps the item i2
     And the item i2 does not hold the list entry l1
+
+  @r194
+  Scenario: An item linked to a quote names the quote
+    Given an item i1
+    And a quote q1
+    When the person links the item i1 to the quote q1
+    Then the item i1 refers to the quote q1
+    And the backlog service keeps the item i1
+
+  @r195
+  Scenario: An item linked to a decision names the decision
+    Given an item i1
+    And a design-decision d1
+    When the person links the item i1 to the design-decision d1
+    Then the item i1 refers to the design-decision d1
+    And the backlog service keeps the item i1
+
+  @r196
+  Scenario: A dependency is kept in the item that has it, never in the prerequisite too
+    Given an item i1
+    And a prerequisite p1
+    When the person links the item i1 with the prerequisite p1
+    Then the backlog service does not change the prerequisite p1
+
+  @r197
+  Scenario: An item is not linked to a quote that does not exist
+    Given a quote q1
+    And the quote q1 does not exist
+    And an item i1
+    When the person links the item i1 to the quote q1
+    Then the backlog service refuses this request
+    And the backlog service names the quote q1
+
+  @r198
+  Scenario: An item is not linked to a decision that does not exist
+    Given a design-decision d1
+    And the design-decision d1 does not exist
+    And an item i1
+    When the person links the item i1 to the design-decision d1
+    Then the backlog service refuses this request
+    And the backlog service names the design-decision d1
+
+  @r199
+  Scenario: An item is not linked to a report that does not exist
+    Given a report r1
+    And the report r1 does not exist
+    And an item i1
+    When the person links the item i1 to the report r1
+    Then the backlog service refuses this request
+    And the backlog service names the report r1
+
+  @r200
+  Scenario: A quote is not linked to an item that does not exist
+    Given an item i1
+    And the item i1 does not exist
+    And a quote q1
+    When the person links the item i1 to the quote q1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r201
+  Scenario: A decision is not linked to an item that does not exist
+    Given an item i1
+    And the item i1 does not exist
+    And a design-decision d1
+    When the person links the item i1 to the design-decision d1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r202
+  Scenario: An item is not made to depend on an item that does not exist
+    Given a prerequisite p1
+    And the prerequisite p1 does not exist
+    And an item i1
+    When the person links the item i1 with the prerequisite p1
+    Then the backlog service refuses this request
+    And the backlog service names the prerequisite p1
+
+  @r203
+  Scenario: An item unlinked from a quote no longer names the quote
+    Given an item i1
+    And a quote q1
+    And the item i1 refers to the quote q1
+    When the person unlinks the item i1 from the quote q1
+    Then the backlog service keeps the item i2
+    And the item i2 does not refer to the quote q1
+
+  @r204
+  Scenario: An item unlinked from a decision no longer names the decision
+    Given an item i1
+    And a design-decision d1
+    And the item i1 refers to the design-decision d1
+    When the person unlinks the item i1 from the design-decision d1
+    Then the backlog service keeps the item i2
+    And the item i2 does not refer to the design-decision d1
+
+  @r205
+  Scenario: An item shown gives its title and every link it holds, by type
+    Given an item i1
+    And a title t1
+    And the item i1 has the title t1
+    And a quote q1
+    And the item i1 refers to the quote q1
+    And a quote q2
+    And the item i1 refers to the quote q2
+    And a quote q3
+    And the item i1 does not refer to the quote q3
+    And a design-decision d1
+    And the item i1 refers to the design-decision d1
+    And a design-decision d2
+    And the item i1 refers to the design-decision d2
+    And a design-decision d3
+    And the item i1 does not refer to the design-decision d3
+    And a report r1
+    And the item i1 refers to the report r1
+    And a report r2
+    And the item i1 refers to the report r2
+    And a report r3
+    And the item i1 does not refer to the report r3
+    And a context request c1
+    And the item i1 refers to the context request c1
+    And a context request c2
+    And the item i1 refers to the context request c2
+    And a context request c3
+    And the item i1 does not refer to the context request c3
+    And a dependency d4
+    And the item i1 has the dependency d4
+    And a dependency d5
+    And the item i1 has the dependency d5
+    And a dependency d6
+    And the item i1 does not have the dependency d6
+    And an item i2
+    And the item i1 derives from the item i2
+    And an item i3
+    And the item i1 derives from the item i3
+    And an item i4
+    And the item i1 does not derive from the item i4
+    When the person shows the item i1
+    Then the backlog service returns the title t1
+    And the backlog service returns the quote q1
+    And the backlog service returns the quote q2
+    And the backlog service does not return the quote q3
+    And the backlog service returns the design-decision d1
+    And the backlog service returns the design-decision d2
+    And the backlog service does not return the design-decision d3
+    And the backlog service returns the report r1
+    And the backlog service returns the report r2
+    And the backlog service does not return the report r3
+    And the backlog service returns the context request c1
+    And the backlog service returns the context request c2
+    And the backlog service does not return the context request c3
+    And the backlog service returns the dependency d4
+    And the backlog service returns the dependency d5
+    And the backlog service does not return the dependency d6
+    And the backlog service returns the item i2
+    And the backlog service returns the item i3
+    And the backlog service does not return the item i4
+
+  @r206
+  Scenario: An item shown gives every item that depends on it
+    Given a dependency d1
+    And a prerequisite p1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And an item i2
+    And a dependency d2
+    And the dependency d2 is on the prerequisite p1
+    And the item i2 has the dependency d2
+    And an item i3
+    And a dependency d3
+    And the dependency d3 is on the prerequisite p1
+    And the item i3 has the dependency d3
+    And an item i4
+    And a dependency d4
+    And the dependency d4 is on the prerequisite p1
+    And the item i4 does not have the dependency d4
+    When the person shows the prerequisite p1
+    Then the backlog service returns the item i2
+    And the backlog service returns the item i3
+    And the backlog service does not return the item i4
+
+  @r207
+  Scenario: A merged item shown gives the item it was merged into
+    Given a successor s1
+    And an item i1
+    And the successor s1 replaces the item i1
+    When the person shows the item i1
+    Then the backlog service returns the successor s1
+
+  @r208
+  Scenario: An item shown gives the epic that holds it
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    When the person shows the item i1
+    Then the epic e1 holds the item i1
+    And the backlog service returns the epic e1
+
+  @r209
+  Scenario: An item shown gives every batch that holds it
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a batch b2
+    And the batch b2 holds the item i1
+    And a batch b3
+    And the batch b3 holds the item i1
+    And a batch b4
+    And the batch b4 does not hold the item i1
+    When the person shows the item i1
+    Then the backlog service returns the batch b2
+    And the backlog service returns the batch b3
+    And the backlog service does not return the batch b4
