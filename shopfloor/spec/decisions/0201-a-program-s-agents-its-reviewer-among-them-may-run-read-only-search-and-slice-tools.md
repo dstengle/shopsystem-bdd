@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-program-s-agents-
 kind: design-decision
 summary: "A compiled program's agents, its reviewer too, are granted the read-only shell tools grep, sed -n and head, never one that writes; only its implementer and fixer agents also have python3, git, Edit and Write."
 date: 2026-12-12
-status: accepted
+status: superseded
 tier: judgement
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-program-s-agents-may-run-read-only-search-and-slice-tools]
 source: [quote-266]
