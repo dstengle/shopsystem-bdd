@@ -133,3 +133,17 @@ def test_a_table_is_found_by_its_whole_name():
     assert spec_reading.table(CONTRACT, "operations.notes.read title").endswith('command = "read title"\n')
     assert spec_reading.table(CONTRACT, "operations.notes") is None
     assert spec_reading.table(CONTRACT, "a") is None
+
+
+@pytest.mark.parametrize("name, said", [
+    ("notes", '[[notes]]\ntitle = "one"\n\n[[notes]]\ntitle = "two"\n'),
+    ("programs", '[programs]\nnotes = "notes"\n'),
+    ("nothing", None)])
+def test_a_contract_that_holds_an_array_of_tables_is_read(name, said):
+    contract = '[[notes]]\ntitle = "one"\n\n[[notes]]\ntitle = "two"\n\n[programs]\nnotes = "notes"\n'
+    assert spec_reading.table(contract, name) == said
+
+
+def test_a_name_in_brackets_is_read_as_the_table_it_names():
+    assert spec_reading.table(CONTRACT, "[programs]") == '[programs]\nnotes = "notes"\n'
+    assert spec_reading.table(CONTRACT, "[nothing]") is None
