@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48]
+retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48, r123]
+unbuilt: [r130]
 ---
 
 # Pages
@@ -271,9 +272,6 @@ While an item has an origin, when the person reads the data of an artifact name 
 ### [r108] The data of an artifact gives each connection with its kind and the name, kind, title and status of the connected thing
 While a text has a connection, when the person reads the data of an artifact name that identifies the text, the pages service shall return the connection, the connection kind of the connection, the artifact name of the connection, the artifact kind of the connection, the artifact title of the connection and every artifact status of the connection.
 
-### [r123] The page of an item is answered with the front end the plugin holds
-When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.
-
 ### [r124] A text too long for one answer is shown by its first part, with how to get the next
 While a text does not fit in the answer limit, when the person shows the words of the text without a text part, the pages service shall return the first part of the text and a part notice for the next part of the first part.
 
@@ -291,4 +289,7 @@ While an artifact listing holds a listing entry that a search phrase matches, wh
 
 ### [r129] A listing read with words to look for leaves out each artifact that lacks them
 While an artifact listing holds a listing entry that a search phrase does not match, when the person reads the artifact listing with the search phrase, the pages service shall not return the listing entry.
+
+### [r130] The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds
+When the person opens an artifact name that identifies a batch, a review, an epic, a quote, a directive, a handoff, a design-decision, a record or an item, the pages service shall return the front end of the artifact page.
 

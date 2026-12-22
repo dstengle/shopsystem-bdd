@@ -1689,20 +1689,6 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
         return(e7, subject: x5, object: x10)
 ```
 
-## r123
-From: i1859 r123.
-
-```reading
-When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.
-shall [x1: agent the person (constant), x4: service the pages service (constant), x5: item page "the page of the item that the request opens" (indexical)]
-  when [x2: artifact name, x3: item]
-    identify#3(subject: x2, object: x3)
-    request(e1, pages.open, subject: x1, object: x2)
-  response [x6: front end]
-    of(x6, x5)
-    return(e2, subject: x4, object: x6)
-```
-
 ## r124
 From: i1865 r124.
 
@@ -1809,4 +1795,36 @@ shall [x4: agent the person (constant), x5: service the pages service (constant)
   response
     not
       return(e2, subject: x5, object: x2)
+```
+
+## r130
+Retires: r123. From: i1846 r130.
+
+```reading
+When the person opens an artifact name that identifies a batch, a review, an epic, a quote, a directive, a handoff, a design-decision, a record or an item, the pages service shall return the front end of the artifact page.
+shall [x1: agent the person (constant), x12: service the pages service (constant), x13: artifact page "the page of the artifact that the request opens" (indexical)]
+  when [x2: artifact name]
+    or
+      case [x3: batch]
+        identify#3(subject: x2, object: x3)
+      case [x4: review]
+        identify#3(subject: x2, object: x4)
+      case [x5: epic]
+        identify#3(subject: x2, object: x5)
+      case [x6: quote]
+        identify#3(subject: x2, object: x6)
+      case [x7: directive]
+        identify#3(subject: x2, object: x7)
+      case [x8: handoff]
+        identify#3(subject: x2, object: x8)
+      case [x9: design-decision]
+        identify#3(subject: x2, object: x9)
+      case [x10: record]
+        identify#3(subject: x2, object: x10)
+      case [x11: item]
+        identify#3(subject: x2, object: x11)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x14: front end]
+    of(x14, x13)
+    return(e2, subject: x12, object: x14)
 ```
