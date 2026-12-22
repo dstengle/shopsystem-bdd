@@ -6,7 +6,6 @@ import pathlib
 import pytest
 import surface_check
 import surface_file
-from shop_models import ShopModels
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -17,8 +16,8 @@ def surface():
 
 
 @pytest.fixture(scope="module")
-def model(surface):
-    return ShopModels(ROOT).read(surface.context)
+def model(surface, real_model):
+    return real_model(surface.context)
 
 
 def planted(surface, kind, **change):

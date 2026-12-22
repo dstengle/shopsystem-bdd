@@ -68,7 +68,7 @@ class World:
     def channel_text(self):
         if not self.paged:
             return 'purpose = "The notes, in a browser."\n'
-        out =['purpose = "The notes, in a browser."', "[[pages]]", 'name = "%s"' % PAGE,
+        out = ['purpose = "The notes, in a browser."', "[[pages]]", 'name = "%s"' % PAGE,
                'address = "%s"' % ADDRESS, "[[pages.places]]",
                'name = "%s"' % PLACE, 'surface = "%s"' % SURFACE, 'role = "main"']
         for name, said in self.said.items():
