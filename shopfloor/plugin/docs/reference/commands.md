@@ -2534,15 +2534,15 @@ holds    spec/decisions/0018-measure-refuses-unknown-shapes.md (design-decision/
 
 ### `shop spec list decisions`
 
-Prints each design-decision in force held by judgement (`tier: judgement`, `status: accepted`) as `<id>: <summary>`, in
-the order of their numbers, writing nothing. A superseded or rejected one is left out.\
+Prints each design-decision in force held by judgement (`tier: judgement`, `status: accepted`) as `<short name>: <summary>`,
+in the order of their numbers, writing nothing: a short name is the last part of its id. A superseded or rejected one is left out.\
 Synopsis: `shop spec list decisions`
 
 ```console
 $ shop spec list decisions
 ```
 
-Under `--json` the content is `{"decisions": [{"id", "summary"}]}`.
+Under `--json` the content is `{"decisions": [{"short_name", "summary"}]}`.
 
 ### `shop spec read decision`
 
@@ -2550,10 +2550,10 @@ Prints the whole text of each design-decision named, writing nothing. One that d
 none is printed.\
 Synopsis: `shop spec read decision <design-decision>...`
 
-- `<design-decision>`: its id, its path or its number.
+- `<design-decision>`: its short name (the last part of its id), its id, its path or its number.
 
 ```console
-$ shop spec read decision design-decision/missingmass.io/shopsystem/shopsystem-bdd/measure-refuses-unknown-shapes
+$ shop spec read decision measure-refuses-unknown-shapes
 ```
 
 Under `--json` the content is `{"decisions": [{"id", "text"}]}`.
