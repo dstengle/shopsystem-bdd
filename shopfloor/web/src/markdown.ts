@@ -151,6 +151,43 @@ class Reader {
   }
 }
 
+/** The places in `characters` that hold no space. */
+const written = (characters: string[]) => characters.flatMap((each, at) => (each.trim() ? [at] : []))
+
+/** The characters at `places`, each one unit of the string. */
+const solid = (characters: string[], places: number[]) =>
+  places.map((at) => (characters[at].length > 1 ? '\uFFFD' : characters[at])).join('')
+
+/**
+ * The pieces of each of the `questions` under the `## Question` of `item`, with the mentions its text has there; with no
+ * item, or for a question its text does not hold, words alone. A question is the words of the text on one line, so the
+ * two are the same but for their spaces.
+ */
+export function questionsOf(questions: string[], item: Pick<ArtifactData, 'text' | 'mentions'> | null): Inline[][] {
+  const text = item?.text ?? ''
+  const heading = /^## Question[ \t]*$/m.exec(text)
+  const characters = Array.from(heading ? text.slice(heading.index + heading[0].length) : '')
+  const before = Array.from(text).length - characters.length
+  const places = written(characters)
+  const said = solid(characters, places)
+  let after = 0
+  return questions.map((question) => {
+    const own = Array.from(question)
+    const spots = written(own)
+    const asked = solid(own, spots)
+    const from = said.indexOf(asked, after)
+    if (!item || from < 0) return new Reader([], false).inline(tokened(question, []))
+    after = from + asked.length
+    const spotOf = new Map(spots.map((spot, n) => [before + places[from + n], spot]))
+    const mentions = item.mentions.flatMap((mention) => {
+      const last = spotOf.get(mention.end - 1)
+      const start = mention.start === mention.end ? last && last + 1 : spotOf.get(mention.start)
+      return last === undefined || start === undefined ? [] : [{ ...mention, start, end: last + 1 }]
+    })
+    return new Reader(mentions, false).inline(tokened(question, mentions))
+  })
+}
+
 type Told = Pick<ArtifactData, 'text' | 'mentions' | 'kind' | 'title'>
 
 /** The blocks of an artifact's text but for its fields and its title, which its header gives; a Python file's as it is. */

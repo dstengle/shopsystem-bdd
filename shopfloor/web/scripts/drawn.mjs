@@ -1,5 +1,5 @@
 /**
- * Runs the built app a page of the shop's server answers, in jsdom, and prints what it shows once it is not busy:
+ * Runs the built app a page of the shop's server answers, in jsdom, and prints what it shows once no part of it is busy:
  * `npm run --silent drawn -- <address>` gives one JSON object, the `title`, the `headings`, the `links`, the
  * `paragraphs` and the `text` of its main region, and the `pieces` that text is written in. For the shop's Python
  * tests, which serve the page; jsdom runs no module script, so the text of each one the page names is run as a plain
@@ -23,7 +23,7 @@ for (const script of document.querySelectorAll('script[src]')) window.eval(await
 
 const main = () => document.querySelector('main')
 const until = Date.now() + WITHIN
-while (main()?.getAttribute('aria-busy') !== 'false') {
+while (main()?.getAttribute('aria-busy') !== 'false' || main().querySelector('[aria-busy="true"]')) {
   if (Date.now() > until) throw new Error(`${address} shows nothing after ${WITHIN} ms`)
   await new Promise((resolve) => setTimeout(resolve, 20))
 }

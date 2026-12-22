@@ -37,11 +37,34 @@ test.each([
   ['i31', 'raised by human'],
   ['i32', 'raised by other bounded context'],
   ['i33', 'raised by human'],
-  ['i34', 'raised by not known'],
+  ['i34', 'not known who raised it'],
 ])('the header of %s says who raised it, beside its status', (name, said) => {
   drawn(name)
   const beside = screen.getByText('in-batch').closest('.MuiStack-root')
   expect(beside).toContainElement(screen.getByText(said))
+})
+
+test('an item whose raiser is not known says not known who raised it', () => {
+  drawn('i34')
+  expect(screen.getByText('not known who raised it')).toBeInTheDocument()
+  expect(screen.queryByText(/^raised by/)).toBeNull()
+})
+
+test('an item with nothing in the first view of Connected to says so before More connections', () => {
+  drawn('i35')
+  const said = screen.getByText('It is connected to nothing but what is under More connections.')
+  const more = screen.getByRole('button', { name: 'More connections (1)' })
+  expect(said.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  drawn('i20')
+  expect(screen.getAllByText(/^It is connected to nothing/)).toHaveLength(1)
+})
+
+test('an item that waits on the person comes first on the page of its batch, its question never folded away', () => {
+  drawn('batch-13')
+  const cards = within(screen.getByRole('region', { name: 'Connected to' })).getAllByRole('link')
+  expect(cards.map((link) => link.textContent)).toEqual(['i41', 'i42', 'i43', 'i44', 'i45', 'i46', 'i47'])
+  expect(screen.getAllByRole('list', { name: /^Questions of/ })).toHaveLength(7)
+  expect(screen.getByRole('button', { name: '1 more' })).toBeInTheDocument()
 })
 
 test('the header of an artifact that is no item says nothing of who raised it', () => {

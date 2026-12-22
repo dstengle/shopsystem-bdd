@@ -185,11 +185,11 @@ def ready(root, name):
 
     def check(item):
         renumbered = copy.deepcopy(item)
-        backlog_lines.renumber(root, renumbered, {})
+        pairs = backlog_lines.renumber(root, renumbered, {})
         reasons, warns = readiness_bar.check(root, renumbered)
         if reasons:
             raise Refused("work ready: %s is not passing:\n%s" % (label(item), "\n".join("  " + r for r in reasons)))
-        built, unrun = backlog_scratch.passing(root, renumbered)      # last, once the bar is met (items r246)
+        built, unrun = backlog_scratch.passing(root, renumbered, pairs)      # last, once the bar is met (r246)
         if built:
             raise Refused("work ready: %s holds a line whose scenario passes before it is built:\n%s" % (
                 label(item), "\n".join("  " + r for r in built)), reason=backlog_scratch.REASON,

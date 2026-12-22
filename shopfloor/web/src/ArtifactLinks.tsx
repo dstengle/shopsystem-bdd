@@ -8,6 +8,7 @@ import type { ArtifactData, Connection } from './artifactData.ts'
 import { Cards } from './Cards.tsx'
 import { Folded } from './Folded.tsx'
 import { ItemCard } from './ItemCard.tsx'
+import { Questions } from './Questions.tsx'
 import { ThingLink } from './ThingLink.tsx'
 import { called, grouped, summed, type Group } from './words.ts'
 
@@ -129,15 +130,7 @@ function Thing({ thing }: { thing: Connection }) {
           {title === null ? name : `${name} ${title}`}
         </Typography>
       ))}
-      {thing.questions.length > 0 && (
-        <Box component="ul" aria-label={`Questions of ${thing.name}`} sx={{ m: 0, mt: 0.5, pl: 2.5 }}>
-          {thing.questions.map((question) => (
-            <Typography key={question} component="li" variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-              {question}
-            </Typography>
-          ))}
-        </Box>
-      )}
+      {thing.questions.length > 0 && <Questions thing={thing} />}
     </ItemCard>
   )
 }
@@ -153,12 +146,12 @@ function Groups({ groups, level }: { groups: Group[]; level: (typeof LEVELS)[num
         gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))',
       }}
     >
-      {groups.map(({ heading, things }) => (
+      {groups.map(({ heading, things, waiting }) => (
         <Stack key={heading} spacing={1} sx={{ minWidth: 0 }}>
           <Typography component={level} variant="h3">
             {things.length > 1 ? `${heading} (${things.length})` : heading}
           </Typography>
-          <Cards none="" unfolded={UNFOLDED}>
+          <Cards none="" unfolded={Math.max(UNFOLDED, waiting)}>
             {things.map((thing) => (
               <Thing key={thing.name} thing={thing} />
             ))}
@@ -177,6 +170,9 @@ export function Connections({ data, under }: LinksProps) {
     <Part heading="Connected to" under={under}>
       {sum && <Typography>{sum}</Typography>}
       {data.connections.length === 0 && <Typography color="textSecondary">It is connected to nothing.</Typography>}
+      {first.length === 0 && more.length > 0 && (
+        <Typography color="textSecondary">It is connected to nothing but what is under More connections.</Typography>
+      )}
       {first.length > 0 && <Groups groups={first} level={LEVELS[under + 1]} />}
       {more.length > 0 && (
         <Folded
