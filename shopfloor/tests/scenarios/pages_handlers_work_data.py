@@ -35,6 +35,9 @@ def when_read(step):
     return None
 
 
+sys.modules["vocab"].handler("WhenRequests", "pages.read data")(when_read)     # claims `features vocab --check` sees
+
+
 def state(step):
     """What an answer that changes nothing leaves: the last commit, and every file outside git's own, as it was."""
     files = {str(p.relative_to(step.repo)): (p.read_bytes(), p.stat().st_mtime_ns) for p in step.repo.rglob("*")
