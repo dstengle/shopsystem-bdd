@@ -77,7 +77,7 @@ def entries(shop, listing, phrase=None):
         artifact = shop.readable(name)
         if artifact is None:        # said, as a listing that left it out would hide it
             found.append(("", [name], "%s  -  (its file cannot be read)" % name))
-        elif holds("\n".join((artifact.name, artifact.title, artifact.text))):
+        elif holds(f"{artifact.name}\n{artifact.title}\n{artifact.text}"):
             date = str(artifact.fields.get("date") or (name[:10] if listing == "records" else "-"))
             found.append((date, order(artifact, (artifact.kind,))[1],
                           "%s  %s  %s" % (name, date, opening(artifact))))
