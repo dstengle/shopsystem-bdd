@@ -348,3 +348,4 @@ module: tracking
 - **source item** (noun) → object source item. An item that another item came from, as one it was split from or follows up. Plural: source items.
 - **opening note** (noun) → object opening note. The first shaping note of an item, written when the item was noted or first refined. Plural: opening notes.
 - **scratch copy** (noun) → object scratch copy. A workspace the backlog service makes as it readies an item, the item applied to its specification and nothing of the item built in it, and takes away afterwards. Plural: scratch copies.
+- **concurrent change** (noun) → object concurrent change. A kept change that another request, under way at the same moment as a request, commits to a file of this bounded context. Plural: concurrent changes.

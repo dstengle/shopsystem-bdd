@@ -29,6 +29,7 @@ reworded in grammar 4 (b155, b240) as U12, U16 and U13 to U15. Retired ids are i
 - [U21] A page always has a search box.
 - [U22] A page always has a link for the front page.
 - [U23] A job never depends on the job.
+- [U24] While a concurrent change touches a file, when a service keeps a kept change, the service shall keep the concurrent change.
 
 ## Reading
 

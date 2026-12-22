@@ -86,3 +86,17 @@ never []
   holds [x1: job]
     depend on(subject: x1, object: x1)
 ```
+
+## U24
+From: i1893 U24.
+
+```reading
+While a concurrent change touches a file, when a service keeps a kept change, the service shall keep the concurrent change.
+shall []
+  while [x1: concurrent change, x2: file]
+    touch(subject: x1, object: x2)
+  when [x3: service, x4: kept change]
+    keep(e1, subject: x3, object: x4)
+  response
+    keep(e2, subject: x3, object: x1)
+```
