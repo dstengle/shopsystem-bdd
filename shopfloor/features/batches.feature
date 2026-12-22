@@ -917,17 +917,6 @@ Feature: Batches
     When the reviews service completes the request to review the proposed change p1 and returns a review r2
     Then the driver concludes the review r2
 
-  @r269
-  Scenario: A batch whose finding is corrected is submitted again
-    Given a review finding r2
-    And the driver corrects the review finding r2
-    And a proposed change p1
-    And a batch b1
-    And the batch b1 has the proposed change p1
-    And the review finding r2 is on the proposed change p1
-    When the implementers service completes the request to correct the review finding r2
-    Then the driver submits the batch b1
-
   @r271
   Scenario: A building batch whose last item is parked is abandoned
     Given a batch b1
@@ -1384,15 +1373,6 @@ Feature: Batches
     And the status of the batch b1 is `in-review`
     When the person runs the batch b1
     Then the driver briefs the batch b1
-
-  @r332
-  Scenario: An item whose finding's correction is refused with an open question is parked with that question
-    Given a review finding r2
-    And the driver corrects the review finding r2
-    And an item i1
-    And the review finding r2 cites the item i1
-    When the implementers service refuses the request to correct the review finding r2 with an open question o1
-    Then the driver parks the item i1 with the open question o1
 
   @r333
   Scenario: A node run routed on a transition to an exit node returns the exit node, which ends the run
@@ -3973,6 +3953,15 @@ Feature: Batches
     When the settlers service completes the request to settle the open question o1 and returns an answer a1
     Then the driver repairs the task t1 with the answer a1
 
+  @r537
+  Scenario: A review finding whose open question is settled is corrected with the answer
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And the open question o1 is on the review finding r2
+    When the settlers service completes the request to settle the open question o1 and returns an answer a1
+    Then the driver corrects the review finding r2 with the answer a1
+
   @r538
   Scenario: An item whose task's open question needs a change outside the item first is parked with the question, naming that change
     Given an open question o1
@@ -3981,6 +3970,18 @@ Feature: Batches
     And an item i1
     And the item i1 has the task t1
     And the open question o1 is on the task t1
+    When the settlers service refuses the request to settle the open question o1 with a prior change p1
+    Then the driver parks the item i1 with the open question o1
+    And the driver names the prior change p1
+
+  @r539
+  Scenario: An item whose finding's open question needs a change outside the item first is parked with the question, naming that change
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    And the open question o1 is on the review finding r2
     When the settlers service refuses the request to settle the open question o1 with a prior change p1
     Then the driver parks the item i1 with the open question o1
     And the driver names the prior change p1
@@ -3997,6 +3998,18 @@ Feature: Batches
     Then the driver parks the item i1 with the open question o1
     And the driver names `answer for the person to give`
 
+  @r541
+  Scenario: An item whose finding's open question is the person's to answer is parked with the question, naming that reason
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    And the open question o1 is on the review finding r2
+    When the settlers service refuses the request to settle the open question o1 with the `answer for the person to give` reason
+    Then the driver parks the item i1 with the open question o1
+    And the driver names `answer for the person to give`
+
   @r542
   Scenario: An item whose task's open question the settler fails to settle is parked with the question
     Given an open question o1
@@ -4008,6 +4021,17 @@ Feature: Batches
     When the settlers service fails the request to settle the open question o1
     Then the driver parks the item i1 with the open question o1
 
+  @r543
+  Scenario: An item whose finding's open question the settler fails to settle is parked with the question
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    And the open question o1 is on the review finding r2
+    When the settlers service fails the request to settle the open question o1
+    Then the driver parks the item i1 with the open question o1
+
   @r544
   Scenario: An open question settled on a task is kept on its item with the answer
     Given an open question o1
@@ -4016,6 +4040,29 @@ Feature: Batches
     And an item i1
     And the item i1 has the task t1
     And the open question o1 is on the task t1
+    When the settlers service completes the request to settle the open question o1 and returns an answer a1
+    Then the open question o1 is on the item i1
+    And the batches service keeps the open question o1
+    And the answer a1 is on the item i1
+    And the batches service keeps the answer a1
+    And the task t1 has the answer a1
+    And the batches service keeps the task t1
+
+  @r545
+  Scenario: An open question settled on a review finding is kept on the item it cites with the answer
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the review finding r1 cites the item i1
+    And an open question o1
+    And the driver settles the open question o1
+    And the open question o1 is on the review finding r1
     When the settlers service completes the request to settle the open question o1 and returns an answer a1
     Then the open question o1 is on the item i1
     And the batches service keeps the open question o1
@@ -4139,6 +4186,95 @@ Feature: Batches
     And the batches service keeps the changelog c3
     And the changelog c3 holds the changelog entry c2
     And the batches service does not keep the changelog entry c4
+
+  @r554
+  Scenario: A settler given an open question on a review finding changes no other item, no specification and no code
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a review finding r1
+    And the review finding r1 cites the item i1
+    And an open question o1
+    And the open question o1 is on the review finding r1
+    And an item i2
+    And the item i2 does not have the task t1
+    And a file f1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the file f1
+    When the driver settles the open question o1
+    Then the settlers service does not change the item i2
+    And the settlers service does not change a specification
+    And the settlers service does not change the file f1
+
+  @r555
+  Scenario: A batch whose finding is corrected is submitted again, the task of its item done
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the review finding r1 cites the item i1
+    And the driver corrects the review finding r1
+    When the implementers service completes the request to correct the review finding r1
+    Then the driver submits the batch b1
+
+  @r556
+  Scenario: A task an amendment set running again is finished once its item's finding is corrected
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `running`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the review finding r1 cites the item i1
+    And the driver corrects the review finding r1
+    When the implementers service completes the request to correct the review finding r1
+    Then the driver finishes the task t1
+
+  @r557
+  Scenario: An open question a finding's correction is refused with is settled, where the task of its item has no answer yet
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the task t1 has no answer
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the review finding r1 cites the item i1
+    And the driver corrects the review finding r1
+    When the implementers service refuses the request to correct the review finding r1 with an open question o1
+    Then the driver settles the open question o1
+
+  @r558
+  Scenario: An item whose finding's correction is refused with a second open question on its task is parked with that question
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And an answer a1
+    And the task t1 has the answer a1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the review finding r1 cites the item i1
+    And the driver corrects the review finding r1
+    When the implementers service refuses the request to correct the review finding r1 with an open question o1
+    Then the driver parks the item i1 with the open question o1
 
   @r559
   Scenario: Each done task of an item that depends on an amended item is set running again, waiting for it
