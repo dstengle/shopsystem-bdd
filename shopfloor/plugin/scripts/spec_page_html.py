@@ -1,23 +1,25 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
 for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
-holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it (i1539), with its HTML; what it shows of
-Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), of an epic spec_page_epic's (i1575), of a batch spec_page_batch's (i1625),
-what stands below the line of a requirement spec_page_requirement's (i1557); the HTML around it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's
-files use it: frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written,
-every character of it escaped, so that a file's own HTML is read and never run. An item's page has no HTML here: the front end draws it from its data (spec_page_artifact_data, i1859)."""
+holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it
+(i1539). The HTML of the page is here for a capability, a requirement and a Python file alone: the front end draws that of
+any other kind (spec_page_app's `KINDS`, i1846), and what `--json` says of it is spec_page_tell's. A Python file's is
+spec_page_code's (i1538), a capability's spec_page_capability's (i1556), what stands below the line of a requirement
+spec_page_requirement's (i1557), the HTML around it spec_page_shell's. A text is Markdown, rendered as far as the shop's
+files use it: frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and
+bold; whatever else it holds is shown as written, every character escaped, so a file's own HTML is read and never run."""
 import html
 import re
 from dataclasses import dataclass, field
 from itertools import groupby
 
 import spec_mention_lists
-import spec_page_batch
+import spec_page_app
 import spec_page_capability
 import spec_page_code
-import spec_page_epic
 import spec_page_header
 import spec_page_notes
 import spec_page_requirement
+import spec_page_tell
 from plumbing.shop_refused import Refused
 from spec_page_names import Names, plural
 from spec_page_shell import HOME, WORKS, address, anchor, around, box_of, shell, whole  # noqa: F401  (address: tests')
@@ -278,23 +280,21 @@ def opened(root, name, names=None):
         raise Refused("{names} is the name of no artifact this shop holds", reason="no artifact of that name",
                       names=["artifact name:%s" % name])
     writer = Writer(shop, made := Page(name, artifact, back=names.back(artifact)))
-    python = artifact.kind == spec_page_code.FILE
-    head, body, _, holds = ([], [], False, {}) if python else parts(artifact)
+    if artifact.kind in spec_page_app.KINDS:
+        spec_page_tell.tell(writer)
+        return made
     out = ['<header><p class="kind">%s <strong>%s</strong>%s</p>' % (
         html.escape(artifact.kind), html.escape(name),
         ' <span class="status">%s</span>' % html.escape(artifact.status) if artifact.status else "")]
     out.append("<h1>%s</h1>" % writer.inline(artifact.title))
     out += [*spec_page_header.under_title(writer), "</header>"]
-    if artifact.kind in ("capability", "epic", "batch"):
-        shown = {"epic": spec_page_epic, "batch": spec_page_batch}.get(artifact.kind, spec_page_capability).main(writer, head, body)
+    if artifact.kind == spec_page_code.FILE:
+        shown = spec_page_code.code(writer)
     else:
-        out += [writer.fields(head)] if head else []
-        shown = spec_page_code.code(writer) if python else spec_page_notes.read(writer, body, holds)
-    if artifact.kind == "item":     # its links and what is told of it alone: the front end draws its page (i1859)
-        spec_page_code.changed(writer, [artifact], "its")
-        return made
+        head, body, _, _ = parts(artifact)
+        shown = spec_page_capability.main(writer, head, body) if artifact.kind == "capability" else writer.blocks(body)
     out.append("<main>\n%s\n</main>" % shown)
     out += spec_page_requirement.below(writer, name)
-    out += [back(below)] if (below := spec_page_epic.unlisted(made)) else []
+    out += [back(made.back)] if made.back else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out), shop=shop)
     return made

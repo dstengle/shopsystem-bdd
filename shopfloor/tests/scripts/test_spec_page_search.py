@@ -22,6 +22,8 @@ BOX = re.compile(r'<form class="search" role="search" action="(/)" method="get">
                  r'value="([^"]*)"')
 HOME = re.compile(r'<a class="home" href="([^"]*)">([^<]*)</a>')       # the link for the front page every page has
 MENU = re.compile(r'<nav class="menu" aria-label="Shop">.*?</nav>', re.DOTALL)        # every page's menu, its links
+PATHS = ["/", "/kitchen", "/kitchen%23r2", "/kitchen%23r5", "/utensils/spoon.py", "/?search=", "/?search=drawer",
+         "/?search=zebra", "/no/such/page"]     # the pages Python writes; the front end's have its own menu and search box
 
 
 @pytest.fixture
@@ -58,8 +60,7 @@ def holds(page):
 
 
 def test_every_page_has_one_search_box_that_the_policy_lets_ask(served):
-    for path in ["/", "/epic-6", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/?search=", "/?search=drawer",
-                 "/?search=zebra", "/no/such/page"]:
+    for path in PATHS:
         _, page, headers = served(path)
         assert len(holds(page)) == 1 and "<script" not in page, path
         assert headers["Content-Security-Policy"].endswith("; form-action 'self'"), path
@@ -67,21 +68,20 @@ def test_every_page_has_one_search_box_that_the_policy_lets_ask(served):
 
 
 def test_every_page_links_the_front_page_by_the_shop_s_name_before_its_search_box(served, shop):
-    for path in ["/", "/epic-6", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/epic-12",
-                 "/utensils/spoon.py", "/?search=", "/?search=drawer", "/?search=zebra", "/no/such/page"]:
+    for path in PATHS:
         page = served(path)[1]
         assert HOME.findall(page) == [("/", "Kitchen")], path
         content = page.index("<h1>" if "<h1>" in page else "<p>")
         assert HOME.search(page).start() < BOX.search(page).start() < content, path
-    assert "<h1>prod</h1>" in served(HOME.search(served("/epic-6")[1]).group(1))[1]
+    assert "<h1>prod</h1>" in served(HOME.search(served("/kitchen")[1]).group(1))[1]
     assert HOME.findall(served("/i1", "elsewhere.example")[1]) == [("/", "This shop")]     # another host is told no name
     index = layout.default(shop).index
     index.write_text(index.read_text().replace("# Kitchen", "# Pots & <pans>"))
-    assert HOME.findall(served("/epic-6")[1]) == [("/", "Pots &amp; &lt;pans&gt;")]
+    assert HOME.findall(served("/kitchen")[1]) == [("/", "Pots &amp; &lt;pans&gt;")]
 
 
 def test_a_few_words_lead_from_any_page_to_the_requirement_and_its_item(served):
-    for path in ("/", "/quote-5", "/no-such-page"):
+    for path in ("/", "/kitchen", "/no-such-page"):
         status, page, _ = served(search(served(path)[1], "spoon gives"))
         assert status == 200 and holds(page) == ["spoon gives"]
         assert '<span class="kind">requirement</span> <a href="/kitchen%23r2">kitchen#r2</a> A drawer opened gives' in page

@@ -1286,9 +1286,7 @@ title; the item that brought a requirement is there on the requirement's page. S
 its batch, its item and the words it came from, or from a requirement to the item that says why it exists, without
 leaving the pages. The page of a capability starts with its purpose, then says how many of its requirements are built
 and holds its other details folded; each requirement's id is a link to its page, one that is not built is marked so, and
-a job a requirement serves is said with its job statement where the product holds it. The page of an epic says below its goal how many of its items are
-delivered of how many, and links each item with its title and its status: those still to deliver first, then the
-delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted. The page of a requirement says below its line which
+a job a requirement serves is said with its job statement where the product holds it. The page of a requirement says below its line which
 requirement it replaced and which one is in its place, then, under "Why it is here", the job statement of each job it
 serves, which item brought it and in which merged batch, each quote and each design-decision that item's notes or lines
 name, with its title, and each review of that batch; it shows its scenario with a link for the test module that runs
@@ -1296,10 +1294,13 @@ it and a link for each Python file its item's commits changed. A tracked Python 
 link for each item the last commit of those lines cites in its `Item:` line; a block whose commits cite no item, or that
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.
 
-The page of an item is an app, as the work page is. From the top it has its kind, its name and its status, its title,
-and all its fields when `All fields` is opened; the chain of what it came from, the first origin first; what it is
-connected to, by kind (its quotes, design-decisions, epics, batches and requirements, what it waits for and what waits
-for it, and last what only names it); and its text. A link chosen there opens beside the page, which stays as it was,
+The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a design-decision or a record is an
+app, as the work page is. From the top it has its kind, its name and its status, its title,
+and all its fields when `All fields` is opened; of an item, the chain of what it came from, the first origin first; what
+it is connected to, by kind (an item's quotes, design-decisions, epics, batches and requirements, what it waits for and
+what waits for it, and last what only names it); and its text. An epic says how many of its items are delivered of how
+many, and shows those still to deliver first, then the delivered, and last the refused and the withdrawn, which are not
+counted. A batch says which of its items wait on the person, each with its questions, or `nothing waits on the person`. A link chosen there opens beside the page, which stays as it was,
 or from the bottom of a narrow screen, with the same header and its own connections, one thing at a time; `Open its
 page` leads to the thing's own page. The page's address keeps what is open beside it, so the back button and a copied
 link work.

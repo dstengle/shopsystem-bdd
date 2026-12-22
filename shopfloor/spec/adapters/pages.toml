@@ -179,7 +179,7 @@ opens = { type = ["string", "null"], description = "The artifact name its page o
 [components.schemas.Connection]
 type = "object"
 additionalProperties = false
-required = ["connection", "name", "kind", "title", "status", "opens", "items"]
+required = ["connection", "name", "kind", "title", "status", "opens", "items", "questions"]
 
 [components.schemas.Connection.properties]
 connection = { type = "string", description = "The connection kind, as quotes or waits for." }
@@ -189,6 +189,7 @@ title = { type = "string", description = "The title the pages show it by; its na
 status = { type = ["string", "null"], description = "Its status; null where it has none." }
 opens = { type = ["string", "null"], description = "The artifact name its page opens by; null where it has no page here." }
 items = { type = "array", items = { "$ref" = "#/components/schemas/Item" }, description = "The items of a batch's tasks, in their order; none of a thing of another kind." }
+questions = { type = "array", items = { type = "string" }, description = "Each question on an item that waits on the person; none of any other thing." }
 
 [components.schemas.Mention]
 type = "object"
