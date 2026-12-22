@@ -1,6 +1,8 @@
 """An item's links by type (i1858) beside its scenarios (items r194-r209): the header's lists read back as written, a
 value of another form refused, a link made twice kept once, one whose quote is gone taken out, and `--json`."""
 import json
+import shlex
+import sys
 
 import backlog_items
 import pytest
@@ -68,6 +70,22 @@ def test_a_link_to_a_quote_that_is_gone_is_still_taken_out(backlog_repo):
     done = work(backlog_repo, "unlink", "--item", "b1", "--quote", "quote-4")
     assert done.returncode == 0, done.stderr
     assert backlog_items.find(backlog_repo, "b1").quotes == ("quote-5",)
+
+
+@pytest.mark.parametrize("said", [
+    "GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)",
+    "GraphQL: Could not resolve to a Repository with the name 'ex/mistyped'. (repository)"])
+def test_a_report_of_no_issue_or_no_repository_is_refused_naming_it(backlog_repo, tmp_path, monkeypatch, said):
+    write_item(backlog_repo, "b1")
+    stand_in = tmp_path / "no_such_gh.py"
+    stand_in.write_text("import sys\nsys.exit(%r)\n" % said)
+    monkeypatch.setenv("SHOPSYSTEM_WORK_GH", shlex.join([sys.executable, str(stand_in)]))
+    before = state(backlog_repo)
+    url = "https://github.com/ex/mistyped/issues/7"
+    done = work(backlog_repo, "link", "report", "--item", "b1", "--report", url)
+    assert done.returncode != 0
+    assert "there is no report %s" % url in done.stderr
+    assert state(backlog_repo) == before
 
 
 def test_unlink_takes_one_thing(backlog_repo):

@@ -61,7 +61,7 @@ def _comments(root, url, command):
     try:
         return request_gh.view(root, url, command)[1]
     except Refused as why:
-        if "Could not resolve to an" not in str(why):     # as gh says there is no such issue, or no such repository
+        if "Could not resolve to a" not in str(why):     # gh's "to an issue", or "to a Repository"
             raise
         raise Refused("%s: there is no report %s" % (command, url)) from None
 
