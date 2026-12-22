@@ -85,7 +85,7 @@ def _of_pages(flow):
 
 def _kept(root, name):
     try:
-        channel = channel_file.read(root, name)
+        channel = channel_file.read(root, name, placed=False)     # a page with no place offers no operation
     except channel_file.NoChannel as error:
         raise Refused("the channel `%s` does not exist" % name) from error
     except channel_file.Malformed as error:

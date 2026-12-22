@@ -23,6 +23,7 @@ class Flows:
         self.kept = True
         self.entry, self.done = PAGE, [DONE]
         self.steps = [self.step(STEP, PAGE, DONE)]
+        self.placed = True          # does the page `notes` have its place?
         self.surface_kept = True    # does the surface of the page `notes` exist?
         self.surface_formed = True  # and is it of the surface form?
         self.checked = False
@@ -46,7 +47,10 @@ class Flows:
         return "\n".join(out) + "\n"
 
     def channel_text(self):
-        return self.world.channel_text() + MORE % DONE + MORE % OTHER + (self.text() if self.kept else "")
+        web = self.world.channel_text()
+        if not self.placed:
+            web = web.partition("[[pages.places]]")[0]
+        return web + MORE % DONE + MORE % OTHER + (self.text() if self.kept else "")
 
     def check(self):
         self.world.write("surfaces", BESIDE, self.world.surface())

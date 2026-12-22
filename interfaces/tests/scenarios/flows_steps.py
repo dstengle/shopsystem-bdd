@@ -96,9 +96,9 @@ def step_enters(world, flows, p):
     flows.done = [world.named[p]]
 
 
-@given(parsers.re(r"no surface state of a surface of a place of the page p\d+ offers the operation (?P<o>o\d+)"))
-def operation_not_offered(world, o):
-    assert all(world.named[o] not in state["offers"] for state in world.states)
+@given(parsers.re(r"the page p\d+ has no place"))
+def page_has_no_place(flows):
+    flows.placed = False
 
 
 @given(parsers.re(r"the step s\d+ has the operation (?P<o>o\d+)"))
