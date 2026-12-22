@@ -13,6 +13,7 @@ OPERATION, ABSENT = "notes.remove", "notes.share"       # what the surface of ea
 DONE, OTHER, MISSING = "removed", "drafts", "archive"   # a page the flow has not, and one the channel has not
 BESIDE = "note-list-beside"     # the surface of the two more pages, so that the page `notes` alone has the other
 MORE = '[[pages]]\nname = "%s"\n[[pages.places]]\nname = "list"\nsurface = "' + BESIDE + '"\nrole = "main"\n'
+KEPT = '[[pages.places]]\nname = "beside"\nsurface = "' + BESIDE + '"\nrole = "complementary"\n'
 
 
 class Flows:
@@ -52,6 +53,8 @@ class Flows:
         web = self.world.channel_text()
         if not self.placed:
             web = web.partition("[[pages.places]]")[0]
+        if not (self.surface_kept and self.surface_formed):
+            web += KEPT     # the operation is still offered on the page, so that its other surface is the one fault
         return web + MORE % DONE + MORE % OTHER + (self.text() if self.kept else "")
 
     def check(self):

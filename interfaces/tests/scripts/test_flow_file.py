@@ -4,7 +4,7 @@ import flows_command
 import pytest
 from channels_world import CHANNEL, PAGE, SURFACE, World
 from flow_file import Flow, Step
-from flows_world import ABSENT, BESIDE, DONE, FLOW, MISSING, OTHER, STEP, Flows, run_flows
+from flows_world import ABSENT, BESIDE, DONE, FLOW, MISSING, OPERATION, OTHER, STEP, Flows, run_flows
 
 
 @pytest.fixture
@@ -89,3 +89,18 @@ def test_each_page_of_a_flow_whose_surface_does_not_exist_is_a_fault_beside_the_
     assert "enters the page `%s`, which the channel does not have" % MISSING in done.stdout
     assert "the page `%s` of the flow `%s` is not reached" % (DONE, FLOW) in done.stdout
     assert OTHER not in done.stdout     # a page of the channel that no flow has
+
+
+@pytest.mark.parametrize("operation, offered", [(OPERATION, True), (ABSENT, False)])
+def test_a_step_is_held_to_the_surfaces_kept_of_a_page_that_has_a_missing_one(flows, operation, offered):
+    flows.steps[0]["operation"] = operation
+    flows.check()       # it writes the surfaces of the first places
+    place = '[[pages.places]]\nname = "aside"\nsurface = "reminders"\nrole = "complementary"\n'
+    flows.world.write("channels", CHANNEL,
+                      flows.channel_text().replace("[[pages.places]]\n", place + "[[pages.places]]\n", 1))
+    done = run_flows(flows.world.root)
+    assert (done.returncode, done.stderr) == (1, "")
+    missing = "- the surface `reminders` of the page `%s` does not exist" % PAGE
+    wrong = ("- the step `%s` of the flow `%s`, by the operation `%s`, leaves the page `%s`, where no surface offers that "
+             "operation" % (STEP, FLOW, operation, PAGE))
+    assert done.stdout.splitlines()[1:] == [missing] + ([] if offered else [wrong])
