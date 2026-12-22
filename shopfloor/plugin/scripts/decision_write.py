@@ -17,6 +17,7 @@ from model_parse import decision_files, decision_rel
 from plumbing import shop_files
 
 TIERS = ("check", "requirement", "judgement")
+AUDIENCES = ("any code",)     # whom a decision says it is for (r46, i1861)
 HELP = ("write a design-decision, spec/decisions/<nnnn>-<slug>.md, with its frontmatter (id, kind, summary, date, status "
         "accepted, tier) and its ## Context, ## Decision and ## Alternatives; rewrite spec/decisions/index.md as "
         "`model decisions` does; commit both")
@@ -30,6 +31,7 @@ The file written:
   date: <--date, default today>
   status: accepted
   tier: <--tier>
+  audience: <--audience>                   (when given)
   enforced_by: [<--enforced-by>, ...]      (when given)
   verified_by: [<--verified-by>, ...]      (when given)
   rests_on: [<--rests-on>, ...]            (when given)
@@ -62,11 +64,11 @@ and each use case of the product file whose cites names it; and for each such us
 slice that reworks the decision, its entry use case that use case in the bounded context that holds it, unmarked and
 open, the product file committed (product r148-r150). A decision no use case cites has no slice declared, named.
 
-work decision --amend <decision> [--enforced-by <id>]... [--rests-on <id>]... adds to an accepted decision (its id,
-path or number) each enforcer under enforced_by and each foundation (a universal condition, any other id refused)
-under rests_on it does not name yet, nothing else of it changed, rewrites the index and commits both; when it names every one already, it completes and changes no
-file; a decision whose status is not accepted is refused, naming it,
-and nothing is written. It prints the path amended."""
+work decision --amend <decision> [--enforced-by <id>]... [--rests-on <id>]... [--audience "any code"] adds to an
+accepted decision (its id, path or number) each enforcer under enforced_by and each foundation (a universal condition,
+any other id refused) under rests_on it does not name yet, and sets its audience, nothing else of it changed, rewrites
+the index and commits both; when it says all of it already, it completes and changes no file; a decision whose status
+is not accepted is refused, naming it, and nothing is written. It prints the path amended."""
 
 
 def add_parser(sub):
@@ -78,7 +80,8 @@ def add_parser(sub):
                         "but with --amend)")
     p.add_argument("--amend", metavar="DECISION",
                    help="amend this accepted design-decision (its id, path or number) in place of writing one: add "
-                        "each --enforced-by to its enforced_by and each --rests-on to its rests_on")
+                        "each --enforced-by to its enforced_by and each --rests-on to its rests_on, and set its "
+                        "--audience")
     p.add_argument("--summary", help="one sentence, the index's summary (required)")
     p.add_argument("--tier", choices=TIERS, help="check, requirement or judgement (required)")
     p.add_argument("--decision", help="the ## Decision section: what is decided (text or @<file>) (required)")
@@ -91,6 +94,9 @@ def add_parser(sub):
     p.add_argument("--rests-on", dest="rests_on", action="append", default=[],
                    help="a universal condition the decision rests on (U<n> or its id), such as the one it routes; any "
                         "other id is refused; repeatable")
+    p.add_argument("--audience", choices=AUDIENCES,
+                   help="whom the decision is for: `any code`, one that bears on whatever code a task writes, whose "
+                        "summary every review brief gives")
     p.add_argument("--supersedes", action="append", default=[],
                    help="an accepted design-decision this one replaces (its id, path or number), set superseded; "
                         "repeatable")
@@ -156,6 +162,8 @@ def render(number, title, ident, fields, sections, date):
     head = ["id: %s" % ident, "kind: %s" % model_forms.kind_of("design-decision"),
             "summary: %s" % quoted(fields["summary"], "summary"), "date: %s" % date, "status: accepted",
             "tier: %s" % fields["tier"]]
+    if fields.get("audience"):
+        head.append("audience: %s" % fields["audience"])
     for key, name in (("enforced_by", "enforced by"), ("verified_by", "routes"), ("rests_on", "rests on"),
                       ("supersedes", "supersedes"), ("source", "source")):
         if fields.get(name):
@@ -168,7 +176,8 @@ def render(number, title, ident, fields, sections, date):
 
 
 def write(root, title, summary=None, tier=None, wording=None, *, context=None, alternatives=None, enforced_by=(),
-          routes=(), rests_on=(), supersedes=(), source=(), author=None, slug=None, date=None, item=None):
+          routes=(), rests_on=(), supersedes=(), source=(), author=None, slug=None, date=None, item=None,
+          audience=None):
     """The operation decisions.enter: write the decision and the index, commit both; the decision's path, relative to
     the root. Each parameter by its business name; a refusal names its parameters as `parameter:<name>`."""
     root = Path(root)
@@ -208,7 +217,7 @@ def write(root, title, summary=None, tier=None, wording=None, *, context=None, a
     index = decision_rel(root, "index.md")
     fields = {"summary": summary, "tier": tier, "enforced by": list(enforced_by), "routes": list(routes),
               "rests on": list(rests_on), "supersedes": [old for _, old in olds], "source": list(source),
-              "author": author}
+              "author": author, "audience": audience}
     text = render(number, title, ident, fields, sections, date)
 
     from model_report import render_decisions
@@ -243,7 +252,7 @@ def decision(args):
     rel = write(args.root, args.title, args.summary, args.tier, args.decision, context=args.context,
                 alternatives=args.alternatives, enforced_by=args.enforced_by, routes=args.verified_by,
                 rests_on=args.rests_on, supersedes=args.supersedes, source=args.source, author=args.by,
-                slug=args.slug, date=args.date, item=args.item)
+                slug=args.slug, date=args.date, item=args.item, audience=args.audience)
     said = product_rework.rework(args.root, cites)
     for line in said:
         print(line)
@@ -252,9 +261,10 @@ def decision(args):
 
 
 def amend(args):
-    """`work decision --amend`: the request decisions.amend, its enforcers and foundations off the command line."""
+    """`work decision --amend`: the request decisions.amend, its enforcers, foundations and audience off the command
+    line."""
     from plumbing.domain_envelope import Response
-    rel = decision_amend.amend(args.root, args.amend, args.enforced_by, args.rests_on)
+    rel = decision_amend.amend(args.root, args.amend, args.enforced_by, args.rests_on, args.audience)
     print(rel)
     return Response("done", {"path": rel})
 

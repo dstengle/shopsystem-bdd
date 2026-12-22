@@ -59,8 +59,8 @@ contract:
     problem;
     spec/decisions/*.md but index.md and README.md, one design-decision each
     (frontmatter id, summary, status, supersedes, source, revisit_when,
-    revisit_signal, tier, enforced_by, verified_by, rests_on) with a
-    `## Decision` section;
+    revisit_signal, tier, audience, enforced_by, verified_by, rests_on) with
+    a `## Decision` section;
     .shop/requests/q<n>.md, one request each (a file not of the form
     `work request` writes is a file problem); plugin 0.30's queue is frozen,
     read only for the observations its initiatives' and requests' `source`

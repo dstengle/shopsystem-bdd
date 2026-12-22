@@ -3,7 +3,7 @@
 When a batch lays items whose blocks retire requirements (`retired:`, and the `retires:` pairs of their lines) that an
 accepted design-decision names under `enforced_by`, the lay writes the decision's one successor into the worktree, in
 the lay's commit (`lay`): decision_write's render of the old decision's title, under the slug `<old slug>-<first
-item>`, its summary, tier, `verified_by` and `rests_on` kept, `enforced_by` with each retired id replaced by the lines
+item>`, its summary, tier, audience, `verified_by` and `rests_on` kept, `enforced_by` with each retired id replaced by the lines
 of whichever item retires it, `supersedes` the old decision, `source` each such item and `by` "the lay of <their
 ids>", its `## Context` one paragraph a retired id, naming it and the item that retires it with its lines (`entries`
 reads them back), and its `## Decision` the old one's; the old decision set `superseded` and the decisions index
@@ -77,7 +77,7 @@ def _successor(tree, path, data, body, retired, number=None, slug=None):
     fields = {"summary": str(data.get("summary") or title), "tier": data.get("tier"),
               "enforced by": list(dict.fromkeys(enforcers)), "routes": as_list(data.get("verified_by")),
               "rests on": as_list(data.get("rests_on")), "supersedes": [data["id"]], "source": list(retired),
-              "author": by(retired)}
+              "author": by(retired), "audience": data.get("audience")}
     number = number or decision_write.next_number(tree)
     ident = "design-decision/%s/%s" % (shop_files.context_path(tree), slug)
     text = decision_write.render(number, title, ident, fields,
