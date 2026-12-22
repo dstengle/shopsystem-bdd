@@ -1,4 +1,4 @@
-"""`work display` and the MessageDisplay hook (items r105-r107, b870, b1169): each item id a message mentions given its
+"""`work display` and the MessageDisplay hook (items r105, r106, r248-r252, b870, b1169, i1895): each item id a message mentions given its
 short title and each batch id its number of items and their ids, at its first mention only; a later mention, an
 unknown id, a titled one and one inside a longer word left as written; the hook silent when nothing changes, never
 failing and fast on a large backlog; an id inside a code span or a code block left as written (items r118, r119,
@@ -11,8 +11,8 @@ import time
 import conversation_display
 import pytest
 import transcript_testing as T
-from backlog_testing import work
-from plumbing import layout, plugin_home
+from backlog_testing import git, work
+from plumbing import layout, plugin_home, shop_layout
 from test_conversation_names import batch, commit, item
 
 
@@ -85,6 +85,47 @@ def test_the_hook_is_silent_outside_a_shop(tmp_path):
 
 def test_the_hook_is_wired():
     assert T.hook_command("MessageDisplay", "display")[1:] == [str(plugin_home.script("conversation_hook")), "display"]
+
+
+@pytest.fixture
+def shop(backlog_repo):
+    """A shop folder of two contexts, `own` its record, each with a batch-7 of its own items; batch-8 is messaging's."""
+    top = backlog_repo / "shop"
+    for name, n in (("own", 1), ("messaging", 3)):
+        index = layout.default(top / name).index
+        index.parent.mkdir(parents=True)
+        index.write_text("---\nid: bounded-context/ex.com/prod/%s\n---\n# %s\n" % (name, name))
+        item(top / name, n, "Item of %s" % name, "shaped")
+        batch(top / name, 7, "b%d" % n)
+    batch(top / "messaging", 8, "b3")
+    shop_layout.file(top).write_text(shop_layout.render({"own": "own", "messaging": "messaging"}, record="own"))
+    git(top, "init", "-q", "-b", "main")
+    return top
+
+
+@pytest.mark.parametrize("message, shown", [
+    ("messaging/batch-7 merged", "messaging/batch-7 (1 item: b3) merged"),
+    ("messaging's batch-7 merged", "messaging's batch-7 (1 item: b3) merged"),
+    ("messaging\u2019s **batch-7** merged", "messaging\u2019s **batch-7 (1 item: b3)** merged"),
+    ("batch-7, messaging's batch-7, own/batch-7 and messaging/batch-7",
+     "batch-7 (1 item: b1), messaging's batch-7 (1 item: b3), own/batch-7 and messaging/batch-7"),
+    ("batch-8, own's batch-8, other's batch-7 and other/batch-7", None),
+    ("the branch messaging/batch-7-b3 and the path messaging/batch-7/plan", None),
+    ("messaging/batch-7 (1 item: b3)", None), ("`messaging/batch-7`", None)])
+def test_a_batch_is_given_the_items_of_the_context_its_mention_speaks_of(shop, message, shown):
+    assert conversation_display.display(shop / "own", message) == (shown or message)
+
+
+def test_the_hook_displays_for_the_context_the_session_works_in(shop):
+    def displayed(cwd):
+        return json.loads(hook(cwd, "b3, batch-7, own's batch-7").stdout)["hookSpecificOutput"]["displayContent"]
+    assert displayed(shop / "messaging") == 'b3 "Item of messaging", batch-7 (1 item: b3), own\'s batch-7 (1 item: b1)'
+    assert displayed(shop) == "b3, batch-7, own's batch-7 (1 item: b1)"
+
+
+def test_a_shop_folder_of_no_record_context_names_only_a_batch_with_a_context_name(shop):
+    shop_layout.file(shop).write_text(shop_layout.render({"own": "own", "messaging": "messaging"}))
+    assert conversation_display.display(shop, "b1, batch-7, own/batch-7") == "b1, batch-7, own/batch-7 (1 item: b1)"
 
 
 @pytest.mark.timing

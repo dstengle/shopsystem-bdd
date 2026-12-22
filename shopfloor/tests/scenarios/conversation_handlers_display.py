@@ -1,6 +1,6 @@
-"""items r103-r105 (b870), beside conversation_handlers.py: a message that mentions an item (`See b1 for it.`) or a
-batch (`See batch-1 for it.`), the item written titled `Title of i1` when it exists and the batch holding it, displayed
-with `work display --message`; and the Thens on what it printed: the message as written with each title beside its
+"""items r105 and r106 (b870), beside conversation_handlers.py: a message that mentions an item (`See b1 for it.`), the
+item written titled `Title of i1` when it exists, displayed with `work display --message` (a batch a message mentions is
+conversation_handlers_mentions'); and the Thens on what it printed: the message as written with each title beside its
 id, a title no item has (`A title of no item`) not printed, and the message unchanged. The titles t1 and t2 a Given
 gives the item are its one title, whichever names it. Items r181 and r116 (b17): a context request (`See q1 for it.`,
 written by conversation_handlers_requests) and a requirement (`See widgets#r2 for it.`, written into the
@@ -49,7 +49,7 @@ def _ours(step):
 
 @four("GivenDoes", "mention", "items")
 def mentions(step):
-    """`the message m1 mentions the item i1` (the batch b1)."""
+    """`the message m1 mentions the item i1`."""
     if not _ours(step) or " mentions the " not in step.text:
         return False
     shown(step)["mentions"][step.names[0]] = step.nps[0] if step.nps else step.text.split(" mentions ")[1]
@@ -61,11 +61,10 @@ def mentions(step):
 @four("GivenK", "requirement title", "items")
 @four("GivenK", "first mention", "items")
 @four("GivenK", "short title", "items")
-@four("GivenK", "item id", "items")
 @four("GivenK", "code block", "items")
 @four("GivenK", "code span", "items")
 def made(step):
-    """`a first mention f1`, `a short title s2`, `an item id i2`: made by what the Givens say of it."""
+    """`a first mention f1`, `a short title s2`: made by what the Givens say of it."""
     return None if _ours(step) else False
 
 
@@ -73,7 +72,7 @@ def made(step):
 @four("GivenDoesNot", "has", "items")
 def has_title(step):
     """`the item i1 has the title t1` (does not have the title t3): t1 is its title, t3 another; `the item i1 has the
-    first mention f1` (the short title s2, the item id i2): the item the first mention, short title or id is of."""
+    first mention f1` (the short title s2): the item the first mention or short title is of."""
     if not _ours(step):
         return False
     if " has the requirement title " in step.text:     # the requirement titled so, its capability written by the When
@@ -85,7 +84,7 @@ def has_title(step):
     if " the title " in step.text:
         shown(step).setdefault("titles", {})[step.names[-1]] = OTHER if " not " in step.text else "Title of i1"
         return None
-    if not re.search(r" has the (first mention|short title|item id) ", step.text):
+    if not re.search(r" has the (first mention|short title) ", step.text):
         return False
     shown(step).setdefault("of", {})[step.names[-1]] = step.names[0]
     shown(step).setdefault("owner", {})[step.names[-1]] = " ".join(sys.modules["shop_world_four"].parts(step)[0])
@@ -97,7 +96,7 @@ def has_title(step):
 @four("GivenDoes", "exist", "items")
 @four("GivenDoesNot", "exist", "items")
 def held(step):
-    """`the batch b1 holds the item i1`, `the item i1 exists` (does not exist), `the short title s2 follows the first
+    """`the item i1 exists` (does not exist), `the short title s2 follows the first
     mention f1`: the display's When writes them; `the message m1 holds the first mention f1`: the message mentions the
     item the first mention is of (`the item i1 has the first mention f1`), twice."""
     if not _ours(step):
@@ -114,11 +113,11 @@ def held(step):
 
 
 def message(step, name):
-    """The message's text: `See <id> for it.`, the id of the item or the batch it mentions; ` Then <id> again.` after
-    it when the message holds a first mention of the item."""
+    """The message's text: `See <id> for it.`, the id of the item it mentions; ` Then <id> again.` after it when the
+    message holds a first mention of the item."""
     thing = shown(step)["mentions"][name]
     number = int(re.sub(r"^\D+", "", thing.split()[-1]))
-    ident = "batch-%d" % number if "batch" in thing else _ident(thing)
+    ident = _ident(thing)
     if "code" in shown(step):
         return CODE[shown(step)["code"][0]] % ident
     if thing.startswith("the requirement "):
@@ -134,18 +133,6 @@ def _ident(thing):
 
 def R():
     return sys.modules["shop_names_requests"]       # conversation_handlers_requests
-
-
-def _batch(step, name, items):
-    batch_plan = C.batch_plan
-    number = int(re.sub(r"^\D+", "", name))
-    tasks = [batch_plan.Task("t%d" % at, B.ident(item), "pending", "batch-%d-%s" % (number, B.ident(item)))
-             for at, item in enumerate(items, 1)]
-    found = batch_plan.Batch("batch-%d" % number, "batch/ex.com/prod/ctx/batch-%d" % number, "building", "main",
-                             "0" * 40, "batch-%d" % number, None, tasks)
-    path = step.repo / batch_plan.rel_of(step.repo, found.name)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(batch_plan.render(found))
 
 
 def _capability(step):
@@ -165,8 +152,7 @@ def _capability(step):
 @four("WhenRuns", "`work display`", "items")
 def display(step):
     """The session displays the message: every item the scenario names written (titled `Title of i1`, or LONG when the
-    scenario speaks of a short title) unless a Given says it does not exist, each batch holding the items the Givens
-    say it holds, then `work display --message <text>`."""
+    scenario speaks of a short title) unless a Given says it does not exist, then `work display --message <text>`."""
     if not _ours(step):
         return False
     texts = W.scenario_texts(step)
@@ -182,10 +168,6 @@ def display(step):
             step.context["items"].pop(name)
     for name in sorted({n for t in texts for n in re.findall(r"\bthe context request (c\d+)\b", t)}):
         R().request(step, name, LONG % name if any("short title" in t for t in texts) else "Title of %s" % name)
-    for name in sorted({n for t in texts for n in re.findall(r"\bthe batch (b\d+)\b", t)}):
-        held = [n for t in texts for n in re.findall(r"\bthe batch %s holds the item (i\d+)\b" % name, t)]
-        shown(step).setdefault("held", {})[name] = held
-        _batch(step, name, held)
     _capability(step)
     said = next(n for n in step.names if n in shown(step)["mentions"])
     shown(step)["said"] = message(step, said)
@@ -208,8 +190,8 @@ def printed(step):
     if not _ours(step) or "said" not in shown(step):
         return False
     out, name = _printed(step), step.names[-1]
-    if re.search(r" short title of the (item|context request) ", step.text) or " the item id " in step.text or " number of items " in step.text:
-        return _counted(step, out, name)
+    if re.search(r" short title of the (item|context request) ", step.text):
+        return _counted(step, out)
     if name in shown(step)["mentions"] and "code" in shown(step):
         assert out.rstrip("\n") == shown(step)["said"], (step.text, out)
         return None
@@ -222,16 +204,9 @@ def printed(step):
     return None
 
 
-def _counted(step, out, name):
+def _counted(step, out):
     """`work` prints one short title of the item i1 that follows the first mention f1 (LONG cut to 59 characters and
-    an ellipsis, right after the item's id at its first mention, its later mention bare), the item id i2 (the id of the
-    item i1 has it, beside the batch's id), the number of items in the batch b1 (`3 items`)."""
-    if " number of items " in step.text:
-        assert "%d items" % len(shown(step)["held"][name]) in out, (step.text, out)
-        return
-    if " the item id " in step.text:
-        assert re.search(r"\(.*\b%s\b.*\)" % B.ident(shown(step)["of"][name]), out), (step.text, out)
-        return
+    an ellipsis, right after the item's id at its first mention, its later mention bare)."""
     item = step.names[0]
     short = (LONG % item)[:59] + "\u2026"
     ident = _ident(step.text.split(" that follows ")[0])

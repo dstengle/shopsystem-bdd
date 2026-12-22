@@ -1,0 +1,1 @@
+- A batch named in a message Claude shows is given the items of its own bounded context's batch: `messaging/batch-24` and `messaging's batch-24` those of messaging's, `batch-24` alone those of the context the session works in, and none where neither is plain. The names a session is told at its start are those of the context it starts in.

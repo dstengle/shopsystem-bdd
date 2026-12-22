@@ -794,7 +794,9 @@ $ shop work names
 #### `shop work display`
 
 Prints a message with each item's short title beside its id at its first mention (a title over 60 characters cut to
-59 and an ellipsis) and each batch's number of items and their ids beside its id. Writes nothing.\
+59 and an ellipsis) and each batch's number of items and their ids beside its id. A batch named with a context name
+(`messaging/batch-3`, `messaging's batch-3`) is that context's; one named alone is that of the context folder the
+session works in, and in a shop folder stays as written. Writes nothing.\
 Synopsis: `shop work display (--message <text> | --hook)`
 
 - `--message`: the message, as a session would show it. A later mention of an id, an id no item or batch has, one

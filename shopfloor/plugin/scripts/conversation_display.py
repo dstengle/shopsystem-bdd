@@ -1,8 +1,9 @@
-"""`work display` (items r105-r107, r118, r119, b870, b1169, b1176): a message a session displays given back with the
+"""`work display` (items r105, r106, r118, r119, b870, b1169, b1176): a message a session displays given back with the
 short title of each item it mentions beside the item's id at its first mention only (`b861` as `b861 "The laying area
 is retired"`, a title over 60 characters cut to its first 59 and an ellipsis; a later mention left bare) and the
 number of items of each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`),
-not their titles; each context request's quoted short title beside its id (`q14 "Requests go through one shared
+not their titles, the batch the one of the bounded context the mention speaks of (conversation_mentions, items
+r248-r252, i1895); each context request's quoted short title beside its id (`q14 "Requests go through one shared
 tool"`, items r116, b17); the quoted requirement title of each requirement `<capability>#r<n>` beside it (items r181, b17);
 an id no item or batch has, an id already followed by a title (a double quote or an opening parenthesis after it) or
 inside a batch's label already given (`(2 items: b870, b880)`) and an id inside a longer word (a branch
@@ -17,11 +18,13 @@ import re
 
 import backlog_items
 import batch_plan
+import conversation_mentions
 import conversation_requests
 from plumbing import layout, shop_layout
-from plumbing.migrate_write import top_level
 
-ID = re.compile(r"(?<![\w/.\-])([a-z0-9]+(?:-[a-z0-9]+)*#r[1-9]\d*|[a-z]+(?:-\d+|\d+))(?![\w/\-])")
+# an id, a batch's with the context name before it when written `<context name>/batch-<n>`
+ID = re.compile(r"(?<![\w/.\-])(?:([\w-]+)/(?=batch-\d))?"
+                r"([a-z0-9]+(?:-[a-z0-9]+)*#r[1-9]\d*|[a-z]+(?:-\d+|\d+))(?![\w/\-])")
 REQUIREMENT = re.compile(r"([a-z0-9-]+)#(r\d+)")    # `<capability>#r<n>`
 TITLED = re.compile(r"\s?[\"“(]")       # what follows an id already given its title
 LISTED = re.compile(r"\(\d+ items?: [^)]*\)")    # a batch's label already given: its ids left as written
@@ -37,38 +40,43 @@ def short(title):
 
 
 def labels(root):
-    """{id: what follows it}: each item's and each context request's quoted short title; each batch's number of items
-    and their ids, in parentheses."""
-    items = {i.name: i for i in backlog_items.items(root)}
+    """{id: what follows it}: each item's and each context request's quoted short title."""
     found = {name: '"%s"' % short(title) for name, title in conversation_requests.titles(root).items()}
-    found.update({name: '"%s"' % short(item.title) for name, item in items.items()})
-    for batch in batch_plan.batches(root):
-        held = [t.item for t in batch.tasks if t.item in items]
-        if held:
-            found[batch.name] = "(%d item%s: %s)" % (len(held), "" if len(held) == 1 else "s", ", ".join(held))
+    found.update({item.name: '"%s"' % short(item.title) for item in backlog_items.items(root)})
     return found
 
 
-def display(root, message):
-    """The message with each id an item or a batch has given its label (labels) at its first mention, every later
-    mention and every other word as written."""
+def display(folder, message):
+    """The message, displayed by a session that works in `folder`, with each id an item (of the folder's context, a
+    shop folder's record context's) or a batch (of the context its mention speaks of, conversation_mentions) has given
+    its label at its first mention, every later mention and every other word as written."""
     if not ID.search(message):
         return message
-    known, seen = _requirements(root, message, labels(root)), set()
+    root = shop_layout.recorded(folder)
+    known = {} if conversation_mentions.bare(root) else _requirements(root, message, labels(root))
+    seen = set()
     listed = [m.span() for m in LISTED.finditer(message)]
     code = code_parts(message)
 
     def named(match):
-        ident = match.group(1)
+        written, (context, ident) = match.group(0), match.groups()
         if any(start <= match.start() < end for start, end in code):
-            return ident
+            return written
         if any(start < match.start() < end for start, end in listed):
-            return ident
-        first = ident not in seen
-        seen.add(ident)
-        if not first or ident not in known or TITLED.match(message, match.end()):
-            return ident
-        return "%s %s" % (ident, known[ident])
+            return written
+        batch = batch_plan.is_batch(ident)
+        if batch:
+            context = context or conversation_mentions.owner(message, match.start())
+            of = conversation_mentions.context_of(folder, context)
+        else:
+            of = root
+        if of is None or (of, ident) in seen:
+            return written
+        seen.add((of, ident))
+        if TITLED.match(message, match.end()):
+            return written
+        label = conversation_mentions.label(of, ident) if batch else known.get(ident)
+        return "%s %s" % (written, label) if label else written
     return ID.sub(named, message)
 
 
@@ -104,10 +112,12 @@ def _requirements(root, message, known):
 
 
 def context(cwd):
-    """The context folder a session in `cwd` displays for, a shop folder's record context's; None without `.shop/`."""
-    root = top_level(cwd)
-    root = shop_layout.recorded(root) if root is not None else None
-    return root if root is not None and layout.located(root).shop.is_dir() else None
+    """The folder a session in `cwd` displays for: the context folder, or the shop folder, it works in; None when it
+    holds neither a shop file nor `.shop/`."""
+    folder = conversation_mentions.works_in(cwd)
+    if folder is None or conversation_mentions.bare(folder):
+        return folder
+    return folder if layout.located(folder).shop.is_dir() else None
 
 
 def hook_text(cwd, stdin):
@@ -117,9 +127,9 @@ def hook_text(cwd, stdin):
         delta = json.loads(stdin).get("delta")
         if isinstance(delta, list):
             delta = "\n".join(delta)
-        root = context(cwd) if isinstance(delta, str) else None
-        shown = display(root, delta) if root is not None else delta
-        if root is None or shown == delta:
+        folder = context(cwd) if isinstance(delta, str) else None
+        shown = display(folder, delta) if folder is not None else delta
+        if folder is None or shown == delta:
             return ""
         return json.dumps({"hookSpecificOutput": {"hookEventName": "MessageDisplay", "displayContent": shown}})
     except Exception:  # noqa: BLE001  (a hook never fails a message)
