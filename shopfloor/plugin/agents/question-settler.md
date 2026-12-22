@@ -13,7 +13,7 @@ Your prompt gives the question, the batch, the task, its item and branch, the ba
 
 ## What you do
 
-1. Read the item (`python3 <scripts>/shop work show <item>`: its lines, its notes, its chore) and the review finding where your prompt names one, then what the question touches: the lines in force (`shop spec explain <cap>#r<n>`), the design-decisions that bear on it (`shop spec list decisions`, `shop spec read decision <id>...`), and what the implementer built so far, on the task's branch and in its worktree.
+1. Read the item (`python3 <scripts>/shop work show <item>`: its lines, its notes, its chore) and the review finding where your prompt names one, then what the question touches: the lines in force (`shop spec explain <cap>#r<n>`), the design-decisions that bear on it (`shop spec list decisions`, `shop spec read decision <short name>...`), and what the implementer built so far, on the task's branch and in its worktree.
 2. Decide which of these it is:
    - **You can answer it** from the item, the specification, the decisions and the code. Answer it, and where the item is wrong or incomplete, correct it (step 3).
    - **A change outside the item must be made first**: another item's lines, the specification in force, a tool or a check of the base. Refuse with `prior change` and name that change, precisely enough to be written as an item. You do not make it and write no item for it.

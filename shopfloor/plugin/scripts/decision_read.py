@@ -1,8 +1,9 @@
-"""`shop spec list decisions` and `shop spec read decision <id>...` (decisions r34, r36-r38, i1782), both writing
-nothing: the operation decisions.list judgement decisions, the design-decisions in force held by judgement
-(`judgement`, which `work batch brief` gives its reviewer too), each its id and its summary, in the order of their
-numbers; and the operation decisions.read, the whole text of each design-decision asked for, by its id, its path or
-its number, refused naming each that does not exist, none of them printed."""
+"""`shop spec list decisions` and `shop spec read decision <short name>...` (decisions r34, r37, r38, r42-r45, i1782,
+i1860), both writing nothing: the operation decisions.list judgement decisions, the design-decisions in force held by
+judgement (`judgement`, which `work batch brief` gives its reviewer too), each its short name and its summary, in the
+order of their numbers, so that an agent is shown the whole list; and the operations decisions.read and decisions.read
+short name, the whole text of each design-decision asked for, by its short name, its id, its path or its number,
+refused naming each that does not exist, none of them printed."""
 import re
 from pathlib import Path
 from typing import NamedTuple
@@ -18,6 +19,10 @@ class Judgement(NamedTuple):
     rel: str
     ident: str
     summary: str
+
+    @property
+    def short_name(self):
+        return decision_amend.short_name(self.ident)
 
 
 def number(path):
@@ -39,25 +44,26 @@ def judgement(root):
 
 
 def read(root, refs):
-    """[(id, text)] of the design-decision each of `refs` names; refused naming every one that names none."""
-    out, missing = [], []
+    """[(id, text)] of the design-decision each of `refs` names, each once; refused naming every one that names none."""
+    out, missing = {}, []
     for ref in dict.fromkeys(refs):
         try:
-            path, _, data = decision_amend.found(root, ref)
-            out.append((str(data.get("id")), shop_files.read(path, root)))
+            path, _, data = decision_amend.found(root, ref, short=True)
+            out[str(data.get("id"))] = shop_files.read(path, root)
         except Refused as why:
             missing.append(why)
     if missing:
         raise missing[0] if len(missing) == 1 else RefusedAll(missing)
-    return out
+    return list(out.items())
 
 
 def cmd_list(args):
     found = judgement(Path(args.root))
     if not args.json:
         for one in found:
-            print("%s: %s" % (one.ident, one.summary))
-    return Response("returned", {"decisions": [{"id": one.ident, "summary": one.summary} for one in found]})
+            print("%s: %s" % (one.short_name, one.summary))
+    return Response("returned", {"decisions": [{"short_name": one.short_name, "summary": one.summary}
+                                                for one in found]})
 
 
 def cmd_read(args):
@@ -70,11 +76,12 @@ def cmd_read(args):
 def add_parsers(sub):
     listing = sub.add_parser("list", help="list a kind of thing the specification keeps")
     listing.add_subparsers(dest="what", required=True).add_parser(
-        "decisions", help="print the id and the summary of each design-decision in force held by judgement")
+        "decisions", help="print the short name and the summary of each design-decision in force held by judgement")
     reading = sub.add_parser("read", help="print the whole text of a thing the specification keeps")
     reading.add_subparsers(dest="what", required=True).add_parser(
         "decision", help="print the whole text of each design-decision named").add_argument(
-        "decision", nargs="+", metavar="design-decision", help="a design-decision's id, its path or its number")
+        "decision", nargs="+", metavar="design-decision",
+        help="a design-decision's short name (the last part of its id), its id, its path or its number")
 
 
 COMMANDS = {"list": cmd_list, "read": cmd_read}

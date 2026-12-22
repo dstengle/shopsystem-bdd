@@ -31,6 +31,15 @@ def test_several_decisions_are_read_whole_each_once(tmp_path):
     assert decision_read.read(tmp_path, [ID % "two", "0001", ID % "two"]) == [(ID % "two", two), (ID % "one", one)]
 
 
+def test_a_short_name_is_the_whole_last_part_of_an_id(tmp_path):
+    text = write(tmp_path, "0001", "one")
+    write(tmp_path, "0002", "one-more")
+    assert decision_read.read(tmp_path, ["one", ID % "one"]) == [(ID % "one", text)]
+    with pytest.raises(Refused) as why:
+        decision_read.read(tmp_path, ["one", "mor"])
+    assert why.value.names == ["design-decision:mor"]
+
+
 def test_every_decision_that_does_not_exist_is_named(tmp_path):
     write(tmp_path, "0001", "one")
     with pytest.raises(Refused) as why:

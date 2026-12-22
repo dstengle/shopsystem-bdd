@@ -33,8 +33,8 @@ SKILL = "shopfloor:building-a-batch"
 RULES = (
     ("Read the repository's CLAUDE.md in its worktree and follow it, and its code map (docs/reference/code-map.md "
      "in the context folder, where it keeps one) when placing a Python file; the `tier: judgement` design-decisions "
-     "in force (`shop spec list decisions` gives each one's id and summary, `shop spec read decision <id>...` the "
-     "whole text of those that bear on the task) are followed in the code it writes."),
+     "in force (`shop spec list decisions` gives each one's short name and summary, `shop spec read decision "
+     "<short name>...` the whole text of those that bear on the task) are followed in the code it writes."),
     "One scenario at a time, red first: see it fail on its Then line before writing its handler or code.",
     "Never edit a `.feature` file; an existing test is changed only in its setup.",
     "Take each id out of its capability's `unbuilt:` in the same commit that makes its scenario pass.",
