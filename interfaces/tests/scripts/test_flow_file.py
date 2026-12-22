@@ -95,7 +95,7 @@ def test_each_page_of_a_flow_whose_surface_does_not_exist_is_a_fault_beside_the_
 def test_a_step_is_held_to_the_surfaces_kept_of_a_page_that_has_a_missing_one(flows, operation, offered):
     flows.steps[0]["operation"] = operation
     flows.check()       # it writes the surfaces of the first places
-    place = '[[pages.places]]\nname = "aside"\nsurface = "reminders"\nrole = "complementary"\n'
+    place = '[[pages.places]]\nname = "aside"\nsurface = "reminders"\n'
     flows.world.write("channels", CHANNEL,
                       flows.channel_text().replace("[[pages.places]]\n", place + "[[pages.places]]\n", 1))
     done = run_flows(flows.world.root)

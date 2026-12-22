@@ -1,18 +1,15 @@
 """The first flow kept, the web channel's from shopfloor's work page to the page of an item, passes, and one fault of each
-kind planted in it is found; and the page it ends at is as the channel says, drawn by the real browser."""
+kind planted in it is found; and the surface of the page it ends at passes."""
 import dataclasses
-import urllib.parse
 
 import channel_file
 import flows_command
 import pytest
 import surface_check
 import surface_file
-from channels_world import run
-from chromium_drawings import ChromiumDrawings
 from flow_file import Step
 from flows_world import run_flows
-from test_web_channel import FILLED, ROOT, opened, written
+from shop_served import ROOT
 
 OPEN = "pages.open"
 STEP = "the step `open-the-item` of the flow `read-an-item-being-built`, by the operation `%s`, "
@@ -52,16 +49,3 @@ def test_a_planted_fault_is_found(channel, step, more, done, found):
 def test_the_surface_of_the_item_page_passes(real_model):
     surface = surface_file.read(ROOT, "item-page")
     assert surface_check.faults(surface, real_model(surface.context)) == []
-
-
-@pytest.mark.parametrize("item", ["i1", "i2", "i3"])
-def test_the_page_of_an_item_passes(tmp_path, item):
-    with opened(written(tmp_path, FILLED)) as address:
-        done = run(ROOT, ChromiumDrawings(), "web", "item", urllib.parse.urljoin(address, "/" + item), "filled")
-    assert (done.returncode, done.stdout, done.stderr) == (0, "the page `item` passes\n", "")
-
-
-def test_the_page_of_a_batch_is_not_taken_for_an_items(tmp_path):
-    with opened(written(tmp_path, FILLED)) as address:
-        done = run(ROOT, ChromiumDrawings(), "web", "item", urllib.parse.urljoin(address, "/batch-2"), "filled")
-    assert done.returncode == 1 and "the element `item` is not drawn in the place `head`" in done.stdout

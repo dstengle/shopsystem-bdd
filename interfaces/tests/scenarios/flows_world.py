@@ -12,8 +12,8 @@ FLOW, TASK, STEP = "tidy-up", "Remove a note", "remove-it"
 OPERATION, ABSENT = "notes.remove", "notes.share"       # what the surface of each page offers, and what none does
 DONE, OTHER, MISSING = "removed", "drafts", "archive"   # a page the flow has not, and one the channel has not
 BESIDE = "note-list-beside"     # the surface of the two more pages, so that the page `notes` alone has the other
-MORE = '[[pages]]\nname = "%s"\n[[pages.places]]\nname = "list"\nsurface = "' + BESIDE + '"\nrole = "main"\n'
-KEPT = '[[pages.places]]\nname = "beside"\nsurface = "' + BESIDE + '"\nrole = "complementary"\n'
+MORE = '[[pages]]\nname = "%s"\n[[pages.places]]\nname = "list"\nsurface = "' + BESIDE + '"\n'
+KEPT = '[[pages.places]]\nname = "beside"\nsurface = "' + BESIDE + '"\n'
 
 
 class Flows:

@@ -38,10 +38,9 @@ input = 4.0
 output = 20.0
 cache_read = 0.20
 
-# Off since 2026-12-22, until the tests below plant their faults in the page's data and not in its HTML: shopfloor's i1844
-# has the browser draw the work page (interfaces i20).
-# # What this context's tests check of shopfloor's pages: a batch of another context that changes one of these files runs
-# # these tests before it is submitted (shopfloor's reviews r48 to r50).
-# [context_checks.shop-pages]
-# watches = ["shopfloor/plugin/scripts/spec_page*.py"]
-# tests = "python3 -m pytest -q -p work_items tests/scripts/test_work_page.py tests/scripts/test_web_channel.py tests/scripts/test_web_rules.py tests/scripts/test_web_flow.py"
+# What this context's tests check of shopfloor's pages: a batch of another context that changes one of these files, the
+# scripts that serve the pages, the front end's sources or its built files, runs these tests before it is submitted
+# (shopfloor's reviews r48 to r50).
+[context_checks.shop-pages]
+watches = ["shopfloor/plugin/scripts/spec_page*.py", "shopfloor/web", "shopfloor/plugin/web"]
+tests = "python3 -m pytest -q -p work_items tests/scripts/test_work_page.py tests/scripts/test_web_rules.py tests/scripts/test_web_flow.py"

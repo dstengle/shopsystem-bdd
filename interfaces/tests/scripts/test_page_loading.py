@@ -1,4 +1,4 @@
-"""chromium_drawings.opened, by each adapter that opens a page with it: a page that answers and does not finish loading told
+"""chromium_drawings.opened, by the adapter that opens a page with it: a page that answers and does not finish loading told
 apart from an address that does not answer."""
 import contextlib
 import socket
@@ -7,7 +7,6 @@ import threading
 import chromium_drawings
 import pytest
 from axe_checker import AxeChecker
-from chromium_drawings import ChromiumDrawings
 from drawings import NotLoaded, NotReachable
 
 HEAD = b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
@@ -50,11 +49,20 @@ def answering(answers):
                 taken.close()
 
 
-@pytest.fixture(params=["drawn", "checked"])
-def opening(request):
-    if request.param == "drawn":
-        return ChromiumDrawings().draw
+@pytest.fixture
+def opening():
     return lambda address: AxeChecker().findings(address, ("image-alt",))
+
+
+BUSY = b'<!doctype html><html lang="en"><title>Notes</title><main aria-busy="true">Waiting</main>'
+ASKING = BUSY + b'<script>fetch("/silent")</script>'
+
+
+@pytest.mark.parametrize("page", [BUSY, ASKING])
+def test_a_page_that_never_draws_its_data_is_not_loaded(opening, page):
+    with answering({"/": (HEAD + b"\r\n" + page, True)}) as address:
+        with pytest.raises(NotLoaded, match="Timeout 3000ms exceeded"):
+            opening(address + "/")
 
 
 def test_a_page_with_an_image_that_never_ends_is_not_loaded(opening):
