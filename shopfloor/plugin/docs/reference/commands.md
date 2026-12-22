@@ -678,7 +678,9 @@ $ shop work backlog
 
 #### `shop work show`
 
-Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.\
+Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.
+Of an item it gives every link by type: those its header holds, and, when there is one, `depended on by`, `merged into`,
+`epic` and `batches`, each worked out from what holds the item; `--json` gives them under `links`.\
 Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>` or `directive-<n>`.
 
 ```console
@@ -691,7 +693,11 @@ b250 "work show prints the status of an item"
   size: small
   capability: -
   depends on: -
+  derives from: -
+  quotes: quote-20
+  decisions: -
   reports: -
+  requests: -
 
 ## Notes
 
