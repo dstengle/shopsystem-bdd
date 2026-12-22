@@ -349,3 +349,7 @@ module: tracking
 - **opening note** (noun) → object opening note. The first shaping note of an item, written when the item was noted or first refined. Plural: opening notes.
 - **scratch copy** (noun) → object scratch copy. A workspace the backlog service makes as it readies an item, the item applied to its specification and nothing of the item built in it, and takes away afterwards. Plural: scratch copies.
 - **concurrent change** (noun) → object concurrent change. A kept change that another request, under way at the same moment as a request, commits to a file of this bounded context. Plural: concurrent changes.
+- **today** (proper noun) → object today. The day on which the request is made.
+- **review notice** (noun) → object review notice. The record that the directive review was offered to the person on a day, kept in the shop's cache on this machine, outside the repository. Plural: review notices.
+- **fall** (verb, state) → relation review notice.falls on. The day the review notice says the directive review was offered is the day named. Forms: falls, fell. Frame: <review notice> falls on <today>.
+- **reply** (verb, state) → relation session.replies to. A session replies to a conversation message when it is the run that the shop starts to answer the message. Forms: replies, replied. Frame: <session> replies to <conversation message>.

@@ -34,6 +34,7 @@ object session kind of agent
   relations: has → workspace | transcript (many)
   relations: works in → context folder (one)
   relations: runs → plugin (one)
+  relations: replies to → conversation message (one, optional)
 
 object item kind of file
   attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input | refined; provenance: human | self | other-bounded-context | product | not-known; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
@@ -428,4 +429,9 @@ object opening note kind of shaping note
 object scratch copy kind of workspace
 
 object concurrent change kind of kept change
+
+object today
+
+object review notice kind of text
+  relations: falls on → today (one, optional)
 ```

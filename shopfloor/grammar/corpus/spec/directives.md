@@ -107,37 +107,6 @@ shall [x6: service the conversation service (constant)]
     keep(e2, subject: x6, object: x7)
 ```
 
-## r11
-From: b1107 r11.
-
-```reading
-While the number of directives whose status is `live` is more than ten, when a session starts, the conversation service shall notify the session of the directive review.
-shall [x3: service the conversation service (constant), x4: agent the directive review (constant)]
-  while
-    count more than 10 [x1: directive]
-      status(x1) = `live`
-  when [x2: session]
-    start(e1, subject: x2)
-  response
-    notify(e2, subject: x3, object: x2, of: x4)
-```
-
-## r12
-From: b1107 r12.
-
-```reading
-While a directive is `live` and the directive outlasts the directive age limit, when a session starts, the conversation service shall notify the session of the directive and the directive review.
-shall [x2: agent the directive age limit (constant), x4: service the conversation service (constant), x5: agent the directive review (constant)]
-  while [x1: directive]
-    status(x1) = `live`
-    outlast(subject: x1, object: x2)
-  when [x3: session]
-    start(e1, subject: x3)
-  response
-    notify(e2, subject: x4, object: x3, of: x1)
-    notify(e3, subject: x4, object: x3, of: x5)
-```
-
 ## r13
 Retires: r2. From: b1107 r13.
 
@@ -170,4 +139,106 @@ shall [x4: service the conversation service (constant), x5: request "the request
   response
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x3)
+```
+
+## r15
+Retires: r11. From: i1896 r15.
+
+```reading
+While the number of directives whose status is `live` is more than ten and a session replies to no conversation message and no review notice falls on today, when the session starts, the conversation service shall notify the session of the directive review, keep a review notice that falls on today and change no file.
+shall [x5: agent today (constant), x6: service the conversation service (constant), x7: agent the directive review (constant)]
+  while [x2: session]
+    count more than 10 [x1: directive]
+      status(x1) = `live`
+    not [x3: conversation message]
+      reply#2(subject: x2, to: x3)
+    not [x4: review notice]
+      fall(subject: x4, on: x5)
+  when
+    start(e1, subject: x2)
+  response [x8: review notice]
+    notify(e2, subject: x6, object: x2, of: x7)
+    fall(subject: x8, on: x5)
+    keep(e3, subject: x6, object: x8)
+    not [x9: file]
+      change(e4, subject: x6, object: x9)
+```
+
+## r16
+Retires: r12. From: i1896 r16.
+
+```reading
+While a directive is `live` and the directive outlasts the directive age limit and a session replies to no conversation message and no review notice falls on today, when the session starts, the conversation service shall notify the session of the directive and the directive review, keep a review notice that falls on today and change no file.
+shall [x2: agent the directive age limit (constant), x6: agent today (constant), x7: service the conversation service (constant), x8: agent the directive review (constant)]
+  while [x1: directive, x3: session]
+    status(x1) = `live`
+    outlast(subject: x1, object: x2)
+    not [x4: conversation message]
+      reply#2(subject: x3, to: x4)
+    not [x5: review notice]
+      fall(subject: x5, on: x6)
+  when
+    start(e1, subject: x3)
+  response [x9: review notice]
+    notify(e2, subject: x7, object: x3, of: x1)
+    notify(e3, subject: x7, object: x3, of: x8)
+    fall(subject: x9, on: x6)
+    keep(e4, subject: x7, object: x9)
+    not [x10: file]
+      change(e5, subject: x7, object: x10)
+```
+
+## r17
+From: i1896 r17.
+
+```reading
+While a session replies to a conversation message and the conversation message asks about a directive whose status is `live`, when the session starts, the conversation service shall notify the session of the directive review, keep a review notice that falls on today and change no file.
+shall [x4: service the conversation service (constant), x5: agent the directive review (constant), x7: agent today (constant)]
+  while [x1: session, x2: conversation message, x3: directive]
+    reply#2(subject: x1, to: x2)
+    status(x3) = `live`
+    ask about(subject: x2, object: x3)
+  when
+    start(e1, subject: x1)
+  response [x6: review notice]
+    notify(e2, subject: x4, object: x1, of: x5)
+    fall(subject: x6, on: x7)
+    keep(e3, subject: x4, object: x6)
+    not [x8: file]
+      change(e4, subject: x4, object: x8)
+```
+
+## r18
+From: i1896 r18.
+
+```reading
+While a session replies to no conversation message and a review notice falls on today, when the session starts, the conversation service shall not notify the session of the directive review.
+shall [x4: agent today (constant), x5: service the conversation service (constant), x6: agent the directive review (constant)]
+  while [x1: session, x3: review notice]
+    not [x2: conversation message]
+      reply#2(subject: x1, to: x2)
+    fall(subject: x3, on: x4)
+  when
+    start(e1, subject: x1)
+  response
+    not
+      notify(e2, subject: x5, object: x1, of: x6)
+```
+
+## r19
+From: i1896 r19.
+
+```reading
+While a session replies to a conversation message and the session replies to no conversation message that asks about a directive, when the session starts, the conversation service shall not notify the session of the directive review.
+shall [x5: service the conversation service (constant), x6: agent the directive review (constant)]
+  while [x1: session, x2: conversation message]
+    reply#2(subject: x1, to: x2)
+    not [x3: conversation message, x4: directive]
+      ask about(subject: x3, object: x4)
+      reply#2(subject: x1, to: x3)
+  when
+    start(e1, subject: x1)
+  response
+    not
+      notify(e2, subject: x5, object: x1, of: x6)
 ```

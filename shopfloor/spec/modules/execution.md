@@ -370,6 +370,7 @@ object conversation message kind of text
   relations: has → conversation route (one, optional)
   relations: has → conversation handoff (one, optional)
   relations: asks for → item (many)
+  relations: asks about → directive (many)
 
 object conversation handoff kind of text
 

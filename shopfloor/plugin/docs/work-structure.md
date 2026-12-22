@@ -698,6 +698,7 @@ stateDiagram-v2
 | review check | One check of the setting `[review] checks` of a settings file, which a review brief gives the pr-reviewer to run in place of the checks the plugin gives by default. |
 | review finding | One graded finding a review raises of a batch's change, which is fixed on the branch, kept as an observation or dropped, and is not a finding that ruff, vulture or import-linter reports. |
 | review folder | The scratch directory `batch-<n>-review-<k>` under the batch's worktrees directory, which `work batch brief` writes a review's brief and change into and where the review's findings are saved, and which is never committed. |
+| review notice | The record that the directive review was offered to the person on a day, kept in the shop's cache on this machine, outside the repository. |
 | review wait | The time from the last round trip of the `pr-reviewer` of a review of a batch to the record of the review in the batch. |
 | reviewer | The agent role of the agent that reviews the proposed change of a batch. |
 | revision file | The file `coverage.at` that `tools map` writes beside a coverage map, holding the revision the coverage map was made at. |
