@@ -36,10 +36,11 @@ function Words({ held }: { held: Inline[] }) {
   })
 }
 
+/** A table no column of which is narrower than its longest word: one wider than its place scrolls sideways in it. */
 function Rows({ rows: [head, ...rows] }: { rows: Inline[][][] }) {
   return (
     <TableContainer>
-      <Table size="small">
+      <Table size="small" sx={{ overflowWrap: 'normal' }}>
         <TableHead>
           <TableRow>
             {head.map((cell, at) => (

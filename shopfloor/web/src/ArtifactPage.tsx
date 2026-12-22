@@ -11,7 +11,7 @@ import { BesidePanel } from './BesidePanel.tsx'
 import { Frame } from './Frame.tsx'
 import { NotRead } from './NotRead.tsx'
 import { useData } from './useData.ts'
-import { called } from './words.ts'
+import { headed } from './words.ts'
 
 const PANEL_WIDTH = 440
 
@@ -21,7 +21,7 @@ export function ArtifactPage({ name }: { name: string }) {
   const { beside, show } = useBeside()
   const wide = useMediaQuery((theme: Theme) => theme.breakpoints.up('lg'), { noSsr: true })
   const data = reading.state === 'read' ? reading.data : null
-  const shown = data && called({ ...data, name: data.opens })
+  const shown = data && headed({ ...data, name: data.opens })
   const title = shown ? `${shown.name}: ${shown.title}` : name
   useLayoutEffect(() => {
     document.title = title
