@@ -1791,3 +1791,94 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     of(x15, x3)
     keep(e2, subject: x14, object: x3)
 ```
+
+## r104
+From: i1885 r104.
+
+```reading
+While a context folder of this shop holds a repository and the release of the repository is before the release of the plugin and the release of an upgrade step is after the release of the repository, when a session starts, the upgrades service shall notify the person of `an upgrade is needed`, every context name of the context folder, the release of the repository, the release of the plugin and `ask for the upgrade` and change no file.
+shall [x2: shop "the shop the request is made in" (indexical), x4: plugin "the plugin the request is made with" (indexical), x7: service the upgrades service (constant), x8: agent the person (constant), x9: text `an upgrade is needed` (constant), x13: text `ask for the upgrade` (constant)]
+  while [x1: context folder, x3: repository, x5: upgrade step]
+    of(x1, x2)
+    in(x3, x1)
+    cmp(release(x3), before, release(x4))
+    cmp(release(x5), after, release(x3))
+  when [x6: session]
+    start(e1, subject: x6)
+  response [x11: release, x12: release]
+    notify(e2, subject: x7, object: x8, of: x9)
+    every [x10: context name]
+      of(x10, x1)
+      scope
+        notify(e3, subject: x7, object: x8, of: x10)
+    release(x3) = x11
+    notify(e4, subject: x7, object: x8, of: x11)
+    release(x4) = x12
+    notify(e5, subject: x7, object: x8, of: x12)
+    notify(e6, subject: x7, object: x8, of: x13)
+    not [x14: file]
+      change(e7, subject: x7, object: x14)
+```
+
+## r105
+From: i1885 r105.
+
+```reading
+While a context folder of this shop holds a repository and the release of the repository is before the release of the plugin and the release of every upgrade step is not after the release of the repository and the release of every plugin notice for the context folder is not the same as the release of the plugin, when a session starts, the upgrades service shall notify the person of `nothing is to be done`, every context name of the context folder, the release of the repository and the release of the plugin.
+shall [x2: shop "the shop the request is made in" (indexical), x4: plugin "the plugin the request is made with" (indexical), x8: service the upgrades service (constant), x9: agent the person (constant), x10: text `nothing is to be done` (constant)]
+  while [x1: context folder, x3: repository]
+    of(x1, x2)
+    in(x3, x1)
+    cmp(release(x3), before, release(x4))
+    every [x5: upgrade step]
+      scope
+        not
+          cmp(release(x5), after, release(x3))
+    every [x6: plugin notice]
+      for(x6, x1)
+      scope
+        not
+          cmp(release(x6), same, release(x4))
+  when [x7: session]
+    start(e1, subject: x7)
+  response [x12: release, x13: release]
+    notify(e2, subject: x8, object: x9, of: x10)
+    every [x11: context name]
+      of(x11, x1)
+      scope
+        notify(e3, subject: x8, object: x9, of: x11)
+    release(x3) = x12
+    notify(e4, subject: x8, object: x9, of: x12)
+    release(x4) = x13
+    notify(e5, subject: x8, object: x9, of: x13)
+```
+
+## r106
+From: i1885 r106.
+
+```reading
+While a context folder of this shop holds a repository and the release of the repository is before the release of the plugin and the release of every upgrade step is not after the release of the repository and the release of every plugin notice for the context folder is not the same as the release of the plugin, when a session starts, the upgrades service shall keep a plugin notice for the context folder and the release of the plugin and change no file.
+shall [x2: shop "the shop the request is made in" (indexical), x4: plugin "the plugin the request is made with" (indexical), x8: service the upgrades service (constant)]
+  while [x1: context folder, x3: repository]
+    of(x1, x2)
+    in(x3, x1)
+    cmp(release(x3), before, release(x4))
+    every [x5: upgrade step]
+      scope
+        not
+          cmp(release(x5), after, release(x3))
+    every [x6: plugin notice]
+      for(x6, x1)
+      scope
+        not
+          cmp(release(x6), same, release(x4))
+  when [x7: session]
+    start(e1, subject: x7)
+  response [x9: plugin notice, x10: release]
+    for(x9, x1)
+    keep(e2, subject: x8, object: x9)
+    release(x4) = x10
+    keep(e3, subject: x8, object: x10)
+    not [x11: file]
+      change(e4, subject: x8, object: x11)
+```

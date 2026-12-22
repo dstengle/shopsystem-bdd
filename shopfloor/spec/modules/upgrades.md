@@ -135,4 +135,14 @@ object old program name kind of text
 object scratch folder kind of file
 
 object group id kind of text
+
+object an upgrade is needed kind of text
+
+object ask for the upgrade kind of text
+
+object nothing is to be done kind of text
+
+object plugin notice kind of text
+  attributes: release: 0.34.1 < 0.86.0 < 0.99.0
+  relations: for → context folder (one)
 ```

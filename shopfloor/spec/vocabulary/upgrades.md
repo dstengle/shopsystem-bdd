@@ -91,3 +91,8 @@ module: upgrades
 - **0.85.0** (noun) → value upgrade step.release 0.85.0. The release of the requirement groups upgrade step.
 - **group id** (noun) → object group id. The id `g<n>` of a requirement group, as a test module names it: a quoted key or a tag `@g<n>`.
 - **rewrite** (verb, state) → relation upgrade step.rewrites. An upgrade step writes a capability anew in a later form: the requirement groups upgrade step rewrites a capability each of whose requirement groups it can write as its requirement, and leaves in groups a capability that has an empty requirement group, a group line the requirement form has no place for or an unclosed given block. Forms: rewrites, rewritten. Frame: <upgrade step> rewrites <capability>.
+- **`an upgrade is needed`** (proper noun) → object an upgrade is needed. The words that tell the person, when a session starts, that a bounded context of the shop is on a release before the plugin's with an upgrade step pending.
+- **`ask for the upgrade`** (proper noun) → object ask for the upgrade. The words that tell the person, when a session starts, what to say to have the session run the upgrade.
+- **`nothing is to be done`** (proper noun) → object nothing is to be done. The words that tell the person, when a session starts, that the plugin changed and no upgrade step is pending.
+- **plugin notice** (noun) → object plugin notice. The record that the person was told of a release of the plugin for a context folder, kept in the shop's cache on this machine, outside the repository. Plural: plugin notices.
+- **release** (attribute) → attribute plugin notice.release. The release of the plugin the person was told of.

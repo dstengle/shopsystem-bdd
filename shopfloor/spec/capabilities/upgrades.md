@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62, g78, r78, g79, r79]
-unbuilt: []
+unbuilt: [r104, r105, r106]
 ---
 
 # Upgrades
@@ -1211,6 +1211,15 @@ While the release of this repository is before the release of the plugin and an 
 
 ### [r103] An upgrade makes the batch of an opening note that names neither one quote nor a review finding the item's origin
 While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a batch and the opening note mentions one batch and the opening note mentions no review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the batch.
+
+### [r104] The person is told of each context of the shop that needs an upgrade, wherever in the shop the session starts
+While a context folder of this shop holds a repository and the release of the repository is before the release of the plugin and the release of an upgrade step is after the release of the repository, when a session starts, the upgrades service shall notify the person of `an upgrade is needed`, every context name of the context folder, the release of the repository, the release of the plugin and `ask for the upgrade` and change no file.
+
+### [r105] The person is told once of each context of the shop that the plugin changed and needs no upgrade, wherever in the shop the session starts
+While a context folder of this shop holds a repository and the release of the repository is before the release of the plugin and the release of every upgrade step is not after the release of the repository and the release of every plugin notice for the context folder is not the same as the release of the plugin, when a session starts, the upgrades service shall notify the person of `nothing is to be done`, every context name of the context folder, the release of the repository and the release of the plugin.
+
+### [r106] That the person was told of the plugin's release is kept for each context, outside the repository, and no file of the repository is changed
+While a context folder of this shop holds a repository and the release of the repository is before the release of the plugin and the release of every upgrade step is not after the release of the repository and the release of every plugin notice for the context folder is not the same as the release of the plugin, when a session starts, the upgrades service shall keep a plugin notice for the context folder and the release of the plugin and change no file.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.

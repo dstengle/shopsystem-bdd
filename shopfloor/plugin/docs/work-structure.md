@@ -594,6 +594,7 @@ stateDiagram-v2
 | platform note | The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 and on macOS on Apple silicon only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for them, in place of the installation of the toolchain. |
 | plugin | The shopsystem-bdd plugin, whose tools answer the requests. |
 | plugin agent | The name of an agent definition of the plugin, which an agent node of a graph runs headless, as batch-implementer or pr-reviewer. |
+| plugin notice | The record that the person was told of a release of the plugin for a context folder, kept in the shop's cache on this machine, outside the repository. |
 | plugin tool | One of the tools of the plugin that the shop program hands a request to by its name: `work`, `spec`, `features`, `measure`, `migrate` or `tools`. |
 | plugin version file | The file `.shop/plugin-version`, one line naming the plugin release a repository is on. |
 | plural object | A noun phrase in the plural, or with `every`, a count or a number word, after a verb that names an operation of the domain model, in a slot where a frame of the verb names a kind: a request acts on one thing. |
