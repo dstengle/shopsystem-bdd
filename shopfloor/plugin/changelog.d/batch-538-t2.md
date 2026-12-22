@@ -1,0 +1,1 @@
+- `shop spec check` no longer warns of an interface word that the context's own domain model declares, as an object, an attribute or an operation (`w_interface_word`), nor counts it (`w_pages_interface_words`); a word only an imported pack brings is still named (i1837).
