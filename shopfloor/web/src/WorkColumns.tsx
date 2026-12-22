@@ -4,7 +4,9 @@ import CardContent from '@mui/material/CardContent'
 import Link from '@mui/material/Link'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
+import type { Theme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useId, type ReactNode } from 'react'
 import { Cards } from './Cards.tsx'
 import { ItemCard } from './ItemCard.tsx'
@@ -13,17 +15,14 @@ import type { BatchBeingBuilt, MergedBatch, StartedEpic, WorkPageData } from './
 
 interface ColumnProps {
   heading: string
-  /** whether it comes first where the columns stand one under another */
-  firstWhenStacked?: boolean
   children: ReactNode
 }
 
 /** A column of the page, a region named by its heading. */
-function Column({ heading, firstWhenStacked = false, children }: ColumnProps) {
+function Column({ heading, children }: ColumnProps) {
   const id = useId()
-  const order = firstWhenStacked ? { xs: -1, lg: 0 } : undefined
   return (
-    <Stack component="section" aria-labelledby={id} spacing={1.5} sx={{ minWidth: 0, order }}>
+    <Stack component="section" aria-labelledby={id} spacing={1.5} sx={{ minWidth: 0 }}>
       <Typography id={id} variant="h2">
         {heading}
       </Typography>
@@ -113,6 +112,41 @@ function Waiting() {
  * what is being built first (decision 0234); `data` null while it loads.
  */
 export function WorkColumns({ data }: { data: WorkPageData | null }) {
+  const sideBySide = useMediaQuery((theme: Theme) => theme.breakpoints.up('lg'), { noSsr: true })
+  // each has a key, so that a change of width moves a column and keeps what is unfolded in it
+  const prioritized = (
+    <Column key="prioritized" heading="Prioritized work">
+      {data ? (
+        <>
+          <Cards none="No item is ready or shaped.">
+            {data.prioritized.map(({ name, title, status }) => (
+              <ItemCard key={name} name={name} title={title} status={status} byMeaning />
+            ))}
+          </Cards>
+          <Typography variant="h2">Up next</Typography>
+          {data.upcoming.length === 0 && (
+            <Typography color="textSecondary">No started epic holds an item.</Typography>
+          )}
+          {data.upcoming.map((epic) => (
+            <Epic key={epic.epic} epic={epic} />
+          ))}
+        </>
+      ) : (
+        <Waiting />
+      )}
+    </Column>
+  )
+  const built = (
+    <Column key="built" heading="Being built">
+      {!data && <Waiting />}
+      {data?.building.length === 0 && (
+        <Typography color="textSecondary">There is no batch being built.</Typography>
+      )}
+      {data?.building.map((batch) => (
+        <Batch key={batch.name} batch={batch} />
+      ))}
+    </Column>
+  )
   return (
     <Box
       sx={{
@@ -122,35 +156,9 @@ export function WorkColumns({ data }: { data: WorkPageData | null }) {
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(3, minmax(0, 1fr))' },
       }}
     >
-      <Column heading="Prioritized work">
-        {data ? (
-          <>
-            <Cards none="No item is ready or shaped.">
-              {data.prioritized.map(({ name, title, status }) => (
-                <ItemCard key={name} name={name} title={title} status={status} byMeaning />
-              ))}
-            </Cards>
-            <Typography variant="h2">Up next</Typography>
-            {data.upcoming.length === 0 && (
-              <Typography color="textSecondary">No started epic holds an item.</Typography>
-            )}
-            {data.upcoming.map((epic) => (
-              <Epic key={epic.epic} epic={epic} />
-            ))}
-          </>
-        ) : (
-          <Waiting />
-        )}
-      </Column>
-      <Column heading="Being built" firstWhenStacked>
-        {!data && <Waiting />}
-        {data?.building.length === 0 && (
-          <Typography color="textSecondary">There is no batch being built.</Typography>
-        )}
-        {data?.building.map((batch) => (
-          <Batch key={batch.name} batch={batch} />
-        ))}
-      </Column>
+      {/* under the width of three columns the columns are rendered in the order they show, Being built first, and not
+          moved by CSS, so that the keyboard and a screen reader go through them in that order */}
+      {sideBySide ? [prioritized, built] : [built, prioritized]}
       <Column heading="Work completed">
         {data ? (
           <>
