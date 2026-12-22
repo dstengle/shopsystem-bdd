@@ -8,6 +8,7 @@ import sys
 import pages_artifact_testing as A
 import pages_testing as P
 import pytest
+import spec_code_files
 import spec_page_artifact_data
 import spec_page_html
 import spec_page_kept
@@ -109,6 +110,24 @@ def test_after_a_changed_file_the_mentions_of_its_text_alone_are_found(shop, sta
     assert (noted, logs) == (["i27"], [])
     assert "i27" not in A.connected(data[0]).get("named by", []) and "i27" in A.connected(data[1])["named by"]
     assert data == anew(started, monkeypatch, tmp_path)
+
+
+def test_what_is_kept_of_python_files_is_of_the_files_git_lists_now(shop, started):
+    """i1892: a file changed or gone leaves nothing behind in what is kept, and what still stands is kept."""
+    def kept():
+        return spec_page_kept.read(shop, "python", spec_code_files.BY)
+    started()
+    first = kept()
+    path = layout.located(shop).backlog / "i27.md"
+    path.write_text(path.read_text() + "\nLook a third time.\n")
+    (shop / "utensils" / "whisk").unlink()
+    P.commit(shop)
+    started()
+    listed = subprocess.run(["git", "ls-files", "-s", "--full-name", ":/"], cwd=shop, capture_output=True, text=True,
+                            check=True).stdout.splitlines()
+    now = {"%s\t%s" % (said, shop.resolve() / name) for said, name in (line.split("\t") for line in listed)}
+    assert set(first) - now and set(kept()) <= now
+    assert set(kept()) & set(first) and any(what.endswith("/i27.md") for what in kept())
 
 
 def test_a_cache_that_cannot_be_read_or_written_is_passed_over(started, cache, monkeypatch, tmp_path):

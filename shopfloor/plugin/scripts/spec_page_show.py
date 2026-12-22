@@ -4,10 +4,11 @@ whole text of an artifact, or what `view` prints of one that has a view of its o
 directive); `listing` a line for each artifact of its kind, the newest first: its name, its date and its first words, or
 with `--search` for those alone that the search phrase matches. Either is given in parts when it is too long for one
 answer (spec_text_parts), `--part` naming one; with `--json` the part is the content, but for a view, whose fields
-are given as they are when no part is asked for."""
+are given when no part is asked for, the long ones cut and a notice saying so where they pass the limit (i1892)."""
 import argparse
 import contextlib
 import io
+import json
 import re
 import shlex
 import sys
@@ -21,17 +22,31 @@ LISTINGS = ("quotes", "handoffs", "records")
 
 
 def given(args, text, *words):
-    """The response that gives the part asked for of `text`, what `shop work <words>` answers."""
-    part = spec_text_parts.answer(text, shlex.join(["shop", "work", *words]), args.part)
+    """The response that gives the part asked for of `text`, what `shop work <words>` answers. A part named is the same
+    one with `--json` and without, as the command that gives the next names it alone."""
+    command = shlex.join(["shop", "work", *words])
+    part = spec_text_parts.answer(text, command, args.part, in_json=args.json or args.part is not None)
     if not args.json:
         sys.stdout.write(part.shown())
     return Response("returned", part.as_dict())
 
 
+def fields(args, view):
+    """The fields `view(args)` prints as JSON, within the answer limit; its exit when it is refused."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = view(args)
+    if code:
+        sys.stdout.write(out.getvalue())
+        return code
+    command = shlex.join(["shop", "work", "show", *([args.target] if args.target else [])])
+    return spec_text_parts.shortened(json.loads(out.getvalue()), command)
+
+
 def show(args, view=None):
     """The text of the artifact `args.target` names, or what `view(args)` prints; its exit when it is refused."""
     if view and args.json and args.part is None:
-        return view(args)
+        return fields(args, view)
     if view:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

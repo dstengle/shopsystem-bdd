@@ -65,6 +65,32 @@ def test_json_gives_the_part_and_the_command_of_the_next(shop):
     assert last["next"] is None and P.LONG["epic-16"](layout.default(shop)).read_text().endswith(last["text"])
 
 
+def test_an_answer_in_json_is_within_the_limit(shop):
+    """i1892: the parts are sized by their JSON, those of a text that fits only as it is too, and the fields of a quote are
+    shortened, a notice naming the command of the whole."""
+    lay = layout.default(shop)
+    lines = lay.epics / "17.md"     # within the limit as it is, over it in JSON
+    lines.write_text(P.LONG["epic-16"](lay).read_text().replace("epic-16", "epic-17").split("## Goal")[0] + '"\n' * 13000)
+    assert len(work(shop, "show", "epic-17").stdout) == len(lines.read_text()) < P.LIMIT
+    for words, text in ((("show", "epic-17"), lines.read_text()),
+                        (("show", "batch-14/review-1"), P.LONG["batch-14/review-1"](lay).read_text()),
+                        (("listing", "handoffs"), None)):
+        first = work(shop, *words, "--json").stdout
+        count = json.loads(first)["content"]["parts"]
+        given = [first] + [work(shop, *words, "--part", str(n), "--json").stdout for n in range(2, count + 1)]
+        parts = [json.loads(each)["content"] for each in given]
+        assert count > 1 and all(len(each) <= P.LIMIT for each in given), words
+        assert text in (None, "".join(part["text"] for part in parts))
+        # the next part is the same with and without --json, as the command that gives it has none
+        assert P.parted(work(shop, *words, "--part", "2").stdout)[0] == parts[1]["text"]
+    said = work(shop, "show", "quote-15", "--json").stdout
+    (notice,), quote = json.loads(said)["notices"], json.loads(said)["content"]["quote"]
+    assert len(said) <= P.LIMIT and notice["names"] == ["text part:shop work show quote-15 --part 1"]
+    assert (quote["name"], quote["date"]) == ("quote-15", "2026-12-11") and quote["messages"][0]["text"].endswith("…")
+    for name in ("i11", "quote-5"):     # the fields of an item hold none of its notes, so they fit
+        assert json.loads(work(shop, "show", name, "--json").stdout)["notices"] == []
+
+
 def test_an_item_is_given_as_its_fields_in_json_and_as_its_view_in_parts(shop):
     assert json.loads(work(shop, "show", "i11", "--json").stdout)["content"]["item"]["id"] == "i11"
     part = json.loads(work(shop, "show", "i11", "--part", "1", "--json").stdout)["content"]

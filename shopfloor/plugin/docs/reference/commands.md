@@ -726,7 +726,10 @@ Synopsis: `shop work show [--json] [--part N] [target]`, where the target is `i<
 - `--part`: the part to give of an answer of more than 30,000 characters, the most an agent is shown whole. Such an
   answer is given in parts, the first when none is named, and each but the last ends with the command that gives the
   next. With `--json` the content holds the `text` of the part, its number (`part`), how many there are (`parts`) and
-  that command (`next`); an item, a request, a quote or a directive is given as its fields instead when no part is named.
+  that command (`next`), and the whole response is within the limit too, so a text that fits only without `--json` is
+  given in parts with it. An item, a request, a quote or a directive is given as its fields instead when no part is
+  named; where they pass the limit their long texts and lists are cut, and a notice, `shortened to the answer limit`,
+  names the command that gives the first part of the whole.
 
 ```console
 $ shop work show b250

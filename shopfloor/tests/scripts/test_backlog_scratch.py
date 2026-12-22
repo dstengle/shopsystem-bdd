@@ -2,16 +2,24 @@
 line and its scenario, while a scenario of a new line passes there; one whose scenario fails, or whose line retires
 another, is readied; a run that stops before any scenario warns and refuses nothing; the bar's refusal comes first,
 with no scratch copy made; and the worktree is gone afterwards."""
+import re
+import shutil
+
 import backlog_items
 import backlog_moves
 import backlog_scratch
 import pytest
+import spec_modules
 from backlog_testing import git, state, work, write_item
-from plumbing import layout
+from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 from test_backlog_lines import ABANDON, FROBNICATE
 
 TITLE = "An initiative is abandoned"
+FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
+RATED = {"value": "high-value", "urgency": "low-urgency", "size": "small"}
+ARCHIVED = ("\n## Requirements\n\n### notebook\n\n%s#### [r10] An active note archived is kept\nWhile a note is `active`, "
+            "when the person archives the note, the notes service shall keep the note.\n")
 STEPS = """from pytest_bdd import given, parsers, scenarios, then, when
 
 scenarios(__import__("os").path.abspath("features/work-queue.feature"))
@@ -66,6 +74,39 @@ def test_a_line_whose_scenario_passes_is_named_and_nothing_is_changed(shaped, tm
     assert refused.value.reason == "scenario succeeding in a scratch copy"
     assert refused.value.names == ["requirement:work-queue#r5", "scenario:%s" % TITLE]
     assert state(shaped) == before and trees(shaped) == 1
+
+
+def test_a_refusal_names_the_line_by_the_id_the_item_holds(shaped, tmp_path):
+    """i1892: a merged batch took the item's `r5`, so the scratch copy holds the line under another id."""
+    bound(shaped, tmp_path, STEPS % "True")
+    line(shaped, "--into", "work-queue", "--group", TITLE, ABANDON)
+    path = layout.located(shaped).capability("work-queue")
+    assert "\nretired: []\n" in path.read_text()
+    path.write_text(path.read_text().replace("\nretired: []\n", "\nretired: [r5]\n", 1))
+    git(shaped, "commit", "-q", "-am", "another r5")
+    with pytest.raises(Refused) as refused:
+        backlog_moves.ready(shaped, "b1")
+    assert refused.value.names == ["requirement:work-queue#r5", "scenario:%s" % TITLE]
+    assert 'work-queue#r5: its scenario "%s" passes' % TITLE in str(refused.value)
+    assert "[r5]" in backlog_items.find(shaped, "b1").sections["Requirements"]
+
+
+def test_an_item_whose_graph_line_passes_is_readied(shaped, tmp_path):
+    """items r246: a line a graph declaration holds is built by the lay, so its passing scenario refuses nothing; the
+    same line of no graph is refused."""
+    shutil.copytree(FIXTURE, layout.located(shaped).spec, dirs_exist_ok=True)
+    index = layout.located(shaped).index
+    index.write_text(re.sub(r"(?m)^id: .*$", "id: bounded-context/ex.com/prod/ctx", index.read_text(), count=1))
+    model = spec_modules.path(shaped, "notes")
+    model.write_text(model.read_text().replace("\n```", "\ngraph notes.archive\n```"))
+    bound(shaped, tmp_path, STEPS.replace("work-queue", "notebook") % "True")
+    write_item(shaped, "b1", status="shaped", **RATED, body=ARCHIVED % "graph: [r10 notes.archive]\n\n")
+    item, warnings = backlog_moves.ready(shaped, "b1")
+    assert item.status == "ready" and not any("could not be run" in w for w in warnings), warnings
+    write_item(shaped, "b1", status="shaped", **RATED, body=ARCHIVED % "")
+    with pytest.raises(Refused) as refused:
+        backlog_moves.ready(shaped, "b1")
+    assert refused.value.reason == backlog_scratch.REASON
 
 
 def test_a_line_whose_scenario_fails_is_readied(shaped, tmp_path):

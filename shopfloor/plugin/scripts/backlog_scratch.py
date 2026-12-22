@@ -40,9 +40,16 @@ def made(root):
             remove_tree(root, top)
 
 
-def passing(root, item):
+def held(reason, pairs):
+    """`reason` naming its line by the id the item's file holds, `pairs` the (id held, id laid) of its renumbering."""
+    laid, said, rest = reason.partition(": ")
+    return {new: old for old, new in pairs}.get(laid, laid) + said + rest
+
+
+def passing(root, item, pairs=()):
     """(a reason for each new line of the item, retiring nothing and of no graph declaration, a scenario of which
-    passes in a scratch copy of the item, naming both; the warnings of a run that could not be made)."""
+    passes in a scratch copy of the item, naming both, the line by the id it had before the renumbering `pairs`; the
+    warnings of a run that could not be made)."""
     fresh = batch_laid.fresh(item)
     if not fresh:
         return [], []
@@ -60,4 +67,4 @@ def passing(root, item):
         warnings, taken = [], []
         found = batch_laid.passing(root, tree, [item], warnings, taken=taken)
     # a line of a graph declaration (`taken`) is built by the lay, which the opening says; a run that stopped has none
-    return found[0][1] if found else [], [] if taken else warnings
+    return [held(reason, pairs) for reason in found[0][1]] if found else [], [] if taken else warnings
