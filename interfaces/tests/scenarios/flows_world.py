@@ -25,7 +25,7 @@ class Flows:
         self.entry, self.done = PAGE, [DONE]
         self.steps = [self.step(STEP, PAGE, DONE)]
         self.added = []             # the names of the steps a scenario adds to that one
-        self.placed = True          # does the page `notes` have its place?
+        self.unplaced = None        # the name of the page that has no place
         self.surface_kept = True    # does the surface of the page `notes` exist?
         self.surface_formed = True  # and is it of the surface form?
         self.checked = False
@@ -51,11 +51,12 @@ class Flows:
 
     def channel_text(self):
         web = self.world.channel_text()
-        if not self.placed:
-            web = web.partition("[[pages.places]]")[0]
         if not (self.surface_kept and self.surface_formed):
             web += KEPT     # the operation is still offered on the page, so that its other surface is the one fault
-        return web + MORE % DONE + MORE % OTHER + (self.text() if self.kept else "")
+        pages = {PAGE: web, DONE: MORE % DONE, OTHER: MORE % OTHER}
+        if self.unplaced:
+            pages[self.unplaced] = pages[self.unplaced].partition("[[pages.places]]")[0]
+        return "".join(pages.values()) + (self.text() if self.kept else "")
 
     def check(self):
         self.world.write("surfaces", BESIDE, self.world.surface())
