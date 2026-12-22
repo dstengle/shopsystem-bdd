@@ -7,7 +7,9 @@ picked, so its row is the picking node's, read-only, and its instructions are ne
 A route that only reads (recall, release) is permitted shop's reading commands; one that keeps the person's words
 (keep, discuss, ask, decide, session) those of the shop that keep them too, its agent shop-conversant, which declares
 no tool that edits or writes a file; investigate the shop's commands that write a record, and Write in the context's
-scratch folder alone, for the body of its record. decide gives no go-ahead: a go-ahead is the build route's to give
+scratch folder alone, for the body of its record: granted as Edit(<scratch>/**), since Claude Code gives a path to Edit
+rules alone, which hold for every tool that edits a file, the Write tool its agent declares too, and a Write(<path>)
+rule permits no write at all. decide gives no go-ahead: a go-ahead is the build route's to give
 (decision 0221). answer, shape and reports run as the shop agent always has, bypassing permissions: no allow-list, so
 their node run denies no tool call."""
 from plumbing import layout, plugin_home
@@ -55,7 +57,7 @@ ROUTES = {      # {destination: (its grants, its instructions)}
               % (plugin_home.SKILLS / "shaping-items" / "SKILL.md")),
     "build": ({"agent": "item-picker", "permission_mode": "dontAsk", "allowed_tools": READS},
               "Pick the items the message asks to be built."),
-    "investigate": (reads("Write(%s/**)" % SCRATCH, *shop("work record", "work idea"), agent="shop-agent"),
+    "investigate": (reads("Edit(%s/**)" % SCRATCH, *shop("work record", "work idea"), agent="shop-agent"),
                     ("Investigate as asked. Write the body of your record in %s, the only place you may write, and "
                      "keep it with work record --body <that file>; keep each intention it leads to as an idea; answer "
                      "with what you found and the ideas." % SCRATCH)),
