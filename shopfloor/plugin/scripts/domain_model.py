@@ -52,6 +52,11 @@ class Model:
     twice: list = field(default_factory=list)     # (kind, name, where) of an object, service or actor declared again
     asked: bool = False     # whether a parameter was looked up among the imported packs' kinds (b618)
 
+    @property
+    def derives(self):
+        """Whether a requirement may be derived of it (spec_derive): it declares an aggregate or a query (i1884)."""
+        return bool(self.aggregates) or any(case.change == "reads" for case in self.use_cases)
+
     def operations(self):
         return [op for s in self.services.values() for op in s.operations]
 

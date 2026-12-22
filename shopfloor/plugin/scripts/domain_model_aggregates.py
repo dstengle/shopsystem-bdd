@@ -1,9 +1,10 @@
 """The aggregates and the use cases of a domain model's block (i1598; decisions 0207, 0208): `aggregate <object>`, named
 after the object that is its root, its members `holds: <element>; <element>` the parts changed and saved with it; and
 the one-line `use case <service>.<operation>: adds <element>` or `removes <element>`, what carries out the operation:
-load the aggregate that holds the element, ask it for the change, save it. Read for domain_model_parse's Reader
+load the aggregate that holds the element, ask it for the change, save it; or, of a query, `use case
+<service>.<operation>: reads <element>`, which gives the element or a part of it and changes nothing (i1884). Read for domain_model_parse's Reader
 (`element`, `member`), and given as facts of where each is declared (checking r204-r210; `model_facts`):
-`aggregate_holds(A, E)`, `use_case(U, O)`, `use_case_adds(U, E)`, `use_case_removes(U, E)`, A and U each naming its
+`aggregate_holds(A, E)`, `use_case(U, O)`, `use_case_adds(U, E)`, `use_case_removes(U, E)`, `use_case_reads(U, E)`, A and U each naming its
 declaration by where it is (`<file>:<line>: use case <service>.<operation>`), so that one declared twice is two, and
 `model_element(E)` of each object, actor and service the model declares; `aggregate_root(A, R)` of the name R each
 aggregate has (checking r211). model.lp reads them: v_aggregate_undeclared, v_aggregate_rootless, v_aggregate_shared, v_use_case_no_operation, v_use_case_twice, v_use_case_adds_unheld and v_use_case_removes_unheld.
@@ -11,7 +12,7 @@ aggregate has (checking r211). model.lp reads them: v_aggregate_undeclared, v_ag
 import re
 from dataclasses import dataclass, field
 
-USE_CASE = re.compile(r"^case ([^.:]+)\.([^:]+): (adds|removes) (.+)$")
+USE_CASE = re.compile(r"^case ([^.:]+)\.([^:]+): (adds|removes|reads) (.+)$")
 HOLDS = "holds:"
 
 
@@ -26,7 +27,7 @@ class Aggregate:
 @dataclass(frozen=True)
 class UseCase:
     operation: str          # `<service>.<operation>`
-    change: str             # adds or removes
+    change: str             # adds, removes or reads
     element: str
     module: str = ""
     where: str = ""
@@ -43,8 +44,8 @@ def element(reader, n, body):
     if word == "use" and rest.startswith("case "):
         found = USE_CASE.match(rest)
         if not found:
-            reader.refuse(n, "a use case is `use case <service>.<operation>: adds <element>` or `removes <element>`: %s"
-                          % body)
+            reader.refuse(n, "a use case is `use case <service>.<operation>: adds <element>`, `removes <element>` or "
+                          "`reads <element>`: %s" % body)
         service, operation, change, part = (text.strip() for text in found.groups())
         reader.use_cases.append(UseCase("%s.%s" % (service, operation), change, part, reader.module, reader.where))
         return None

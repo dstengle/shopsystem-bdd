@@ -103,7 +103,7 @@ param      = name [ ":" values | "(flag)" ] ;
 outcomes   = outcome { "|" outcome } ;
 outcome    = ( "done" | "returned" | "passed" | "failed" | "notifies" ) [ "→" phrase ]
            | "refused" [ ":" reason { "," reason } ] ;
-use case   = "use case" service "." operation ":" ( "adds" | "removes" ) name ;
+use case   = "use case" service "." operation ":" ( "adds" | "removes" | "reads" ) name ;
 event      = "event" phrase ":" "raised by" service "." operation ;
 actor      = "actor" name [ "kind of" name ] ;
 graph      = "graph" service "." operation ;
@@ -142,12 +142,14 @@ graph      = "graph" service "." operation ;
   the notes service shall refuse the request and name the title" (the example below), and a reason such as
   `no such note` by a line that names the note; a reason such as `not requested` names no parameter or kind, so no
   line can state it: word each reason after what a refusing line will name.
-- **A use case** carries out one operation of a service: it loads an aggregate, asks it for one change and saves it.
-  Its line names the operation and the element it adds or removes (`use case product.drop job: removes job`). It names
-  no aggregate: the one that holds the element is the one changed. An operation has at most one use case, and one that
-  needs none (a query) has no line.
-- **A derived requirement** is what the structure of an aggregate gives for the operation of a use case, in the
-  requirement grammar. `shop spec derive <aggregate>` prints each; no file holds one, and none is written as a line. Of
+- **A use case** carries out one operation of a service. A command loads an aggregate, asks it for one change and saves
+  it: its line names the operation and the element it adds or removes (`use case product.drop job: removes job`), and no
+  aggregate, as the one that holds the element is the one changed. A query changes nothing: its line names the element it
+  gives, whole or a part of it (`use case notes.read: reads note`), which no aggregate need hold. An operation has at
+  most one use case.
+- **A derived requirement** is what the structure of an aggregate gives for the operation of a use case, or what the
+  operation of a query gives by itself, in the requirement grammar. `shop spec derive <aggregate>` prints each of an
+  aggregate, `shop spec derive --use-case <service>.<operation>` each of a use case; no file holds one, and none is written as a line. Of
   the part a use case adds or removes, by its basis:
 
   | basis | the model says | the requirement |
@@ -169,7 +171,18 @@ graph      = "graph" service "." operation ;
   nothing is said of one. Where one that is given is not true of the operation (`If the person declares a job without a
   holder`), the relation's cardinality is wrong, and is `one, optional`.
 
-  `shop features generate` writes a scenario of each into the feature of the capability that specifies the operation's
+  Of the element a query reads, by its basis, for `operation read(note, tag)  outcomes: returned → the note | refused: note
+  that does not exist, tag outside the note`:
+
+  | basis | the model says | the requirement |
+  |---|---|---|
+  | `whole` | the use case reads the element | When the person reads a note without a tag, the notes service shall return the note. |
+  | `part` | the operation has a parameter of another element the element has a relation to | When the person reads a note with a tag that the note carries, the notes service shall return the tag. |
+  | `absence` | a reason of the operation is `<thing> that does not exist` or `<part> outside the <thing>` | If the person reads a note that does not exist, then ... refuse the request and name the note. |
+
+  A query's have no scenario: one test can run every one of them, as each is the same request over another thing.
+
+  `shop features generate` writes a scenario of each an aggregate gives into the feature of the capability that specifies the operation's
   service (its `specifies:`, one that names the operation first), after its requirements', tagged with the derived
   requirement's name (`@product/presence/product.drop-job`). The steps are those a requirement of the same words has, so
   the same handlers run them. A refusal reason that only a derived requirement states is stated (`v_m4`), and
@@ -191,7 +204,7 @@ graph      = "graph" service "." operation ;
 | `v_m4` | a refusal reason that no line and no derived requirement states |
 | `w_m5` | a lifecycle transition no line causes (a warning) |
 | `v_m6` | a line sets a status by a transition the lifecycle does not allow |
-| `v_m7` | an operation no line requests |
+| `v_m7` | an operation no line requests, and that no query is for |
 | `v_m9` | a lifecycle transition an operation of another module performs (a line requesting it sets the status) |
 | `v_m8` | the model's own: a relation to an undeclared object, a transition over an undeclared value, two operations of one name in a service, an event raised by no operation, an object in a form the model does not declare |
 | `v_aggregate_undeclared` | an aggregate holds an element no model declares (an object, an actor or a service) |

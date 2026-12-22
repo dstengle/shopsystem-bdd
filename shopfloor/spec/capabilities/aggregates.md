@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g2, r2, g4, r4, g9, r9]
-unbuilt: [r14, r15, r16, r17, r18]
+unbuilt: []
 ---
 
 # Aggregates
