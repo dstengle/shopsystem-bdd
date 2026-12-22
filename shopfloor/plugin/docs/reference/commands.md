@@ -1655,8 +1655,6 @@ before the message is taken further, and `node-runs.jsonl` a line for each agent
 
 What happens next depends on the route:
 
-- `shape`: a fresh `shopfloor:shop-agent` shapes the items the message is about and answers with what became ready, or
-  with its one question.
 - `build`: a fresh `shopfloor:item-picker`, which reads only, names the items the message asks to be built, or asks
   which. The command gives each its go-ahead, opens a batch, starts the batch's run and answers with the batch and its
   items, without waiting for the run; it never merges a batch. The run's output is kept as `batch-run.txt` in the
@@ -1666,10 +1664,18 @@ What happens next depends on the route:
   to do. Nor is one when the graph library, LangGraph, is missing: the answer names it and the command that installs it.
   `--json` gives the `batch`, its items as `names`, and the `reason`; when no batch is opened for either of these two,
   `names` holds the items asked for, and the graph library when it is missing.
-- Any other: a fresh `shopfloor:shop-agent` answers the message, acting on the shop as it asks.
+- Any other: a fresh agent answers the message, told what its route does and permitted only what its route permits;
+  every other tool call is denied. `recall` answers from the shop's reading commands and changes nothing; `keep`
+  keeps your words as a quote, then as an idea, a directive or a note on the item you speak of, and says what it kept;
+  `discuss` and `ask` answer with a recommendation and at most one question, writing at most the quote; `decide` reads
+  your reply against the question or proposal that was open and writes your choice where it belongs; `session` tells
+  what is in flight and what waits on you; `release` releases nothing from a conversation and says why;
+  `investigate` ends in a record and its ideas. These run as `shopfloor:shop-conversant`, which edits no file, but
+  `investigate`; `shape` (which shapes the items the message is about and answers with what became ready, or its one
+  question), `reports` and `answer` run as `shopfloor:shop-agent`, bypassing permissions, as before.
 
 Each agent runs headless in the shop's repository with the grants the graph adapter contract gives it (the plugin's
-own where the contract binds none: `bypassPermissions` for `shop-agent`). The command prints the conversation answer,
+own where the contract binds none), and an answer with its route's. The command prints the conversation answer,
 which messaging posts in the conversation. When an agent fails to answer, to shape or to pick, the command fails,
 naming the conversation message.\
 Synopsis: `shop work converse --message MESSAGE [--handoff HANDOFF]`

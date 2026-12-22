@@ -1,0 +1,74 @@
+"""The table of the conversation routes (shop-conversations r30, r31, i1872, decision 0221): what the node run that
+answers a conversation message on each route is told and permitted, beside the node bindings of shop.converse. A row
+is the agent the answer runs, its permission mode, the tools its route permits and its instructions to the agent; the
+node run denies every tool call its route does not permit (`binding`). On `build` the message is not answered but
+picked, so its row is the picking node's, read-only, and its instructions are never sent.
+
+A route that only reads (recall, release) is permitted shop's reading commands; one that keeps the person's words
+(keep, discuss, ask, decide, session) those of the shop that keep them too, its agent shop-conversant, which declares
+no tool that edits or writes a file; investigate the record's file and the shop's commands that write a record. answer, shape and reports run as the shop agent always has, bypassing permissions: no allow-list, so
+their node run denies no tool call."""
+from plumbing import plugin_home
+
+READS = ["Read", "Glob", "Grep"]
+SHOP = "python3 %s" % (plugin_home.SCRIPTS / "shop")
+READING = ["work batch status", "work show", "work listing", "work epic roadmap", "spec read", "spec explain"]
+KEEPING = ["work quote", "work idea", "work directive", "work annotate"]
+
+
+def shop(*commands):
+    """The Bash grant of each shop command, its arguments any."""
+    return ["Bash(%s %s:*)" % (SHOP, command) for command in commands]
+
+
+def reads(*more, agent="shop-conversant"):
+    """Grants that read, and the more given; its agent one that declares no tool that edits or writes a file."""
+    return {"agent": agent, "permission_mode": "dontAsk", "allowed_tools": READS + shop(*READING) + list(more)}
+
+
+FREE = {"agent": "shop-agent", "permission_mode": "bypassPermissions"}
+RELEASE = ("Release nothing: a release is not made from a conversation until it is settled how a conversation asks for "
+           "one (item i1894). Say so, and why, and what the person can do instead: run the release in a session.")
+ROUTES = {      # {destination: (its grants, its instructions)}
+    "recall": (reads(), "Answer from what the shop's reading commands give (work batch status, work show, work "
+                        "listing --search, spec read, work epic roadmap). Change nothing: you are permitted to read "
+                        "alone."),
+    "keep": (reads(*shop(*KEEPING)), "Keep the person's words and no more: first as a quote, then as an idea with the "
+                                     "quote for its origin, a directive where they set a standing direction, or a note "
+                                     "on the item they speak of. Say what you kept, say where an item covers it "
+                                     "already, and ask at most one question."),
+    "discuss": (reads(*shop("work quote")), "Answer with your recommendation and end in the one question the person "
+                                            "has to choose, where there is one. Write at most the quote of their "
+                                            "words."),
+    "ask": (reads(*shop("work quote")), "Put the one question the person has to answer before the message can be "
+                                        "taken forward, with your recommendation. Write at most the quote of their "
+                                        "words."),
+    "decide": (reads(*shop("work quote", "work annotate", "work decision", "work directive", "work idea",
+                           "work go-ahead")),
+               "Read the reply against the question or proposal the handoff leaves open. Keep the choice as a quote "
+               "and write it where it belongs; where it fits none of what was open, ask which it answers."),
+    "shape": (FREE, "Shape the items the message is about: refine, shape and ready them as the skill shaping-items says "
+                    "(%s), and nothing else. Say what became ready, by id and title, or ask your one question."
+              % (plugin_home.SKILLS / "shaping-items" / "SKILL.md")),
+    "build": ({"agent": "item-picker", "permission_mode": "dontAsk", "allowed_tools": READS},
+              "Pick the items the message asks to be built."),
+    "investigate": (reads("Write", *shop("work record", "work idea"), agent="shop-agent"),
+                    "Investigate as asked, keep what you found as a record (work record) and each intention it "
+                    "leads to as an idea; answer with what you found and the ideas."),
+    "reports": (FREE, "Take in or answer the open reports of the product's users, as the message asks."),
+    "session": (reads(*shop("work directive")), "Tell what is in flight and what waits on the person; where they stop "
+                                                "or hold the work, keep that as a directive."),
+    "release": (reads(), RELEASE),
+    "answer": (FREE, "Act on the shop as the message asks."),
+}
+
+
+def binding(route, node):
+    """The binding a node run answering on the route runs with: the node's own binding, its grants the route's."""
+    grants, _instructions = ROUTES[route]
+    held = {key: value for key, value in node.items() if key not in ("permission_mode", "allowed_tools")}
+    return {**held, **grants}
+
+
+def instructions(route):
+    return ROUTES[route][1]

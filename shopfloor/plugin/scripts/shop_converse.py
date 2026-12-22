@@ -1,10 +1,11 @@
-"""`work converse --message <text> --handoff <text>` (shop-conversations r2, r3, r5-r29, i1711, i1871, i1874): a message
-of a conversation with the shop taken forward by the shop's conversation graph, shop.converse, run in the shop's own
-process as context.run's and product.run's are. The message is routed first with the conversation's handoff
+"""`work converse --message <text> --handoff <text>` (shop-conversations r2, r3, r5-r31, i1711, i1871, i1872, i1874): a
+message of a conversation with the shop taken forward by the shop's conversation graph, shop.converse, run in the
+shop's own process as context.run's and product.run's are. The message is routed first with the conversation's handoff
 (`routed`): the route rule that matches it gives its conversation route (conversation_routes), else the shop agent
-judges it (`judge`), and one it cannot tell takes the route `answer`. On the route `shape` the shop agent then shapes
-the items the message is about (`shape`); on `build` it picks the items to build (`pick`), which conversation_build
-gives their go-ahead, opening a batch and starting its run; on any other it answers the message (`answer`). The run
+judges it (`judge`), and one it cannot tell takes the route `answer`. On `build` the shop agent then picks the items to
+build (`pick`), which conversation_build gives their go-ahead, opening a batch and starting its run; on any other it
+answers the message on its route (`answer`), told what the route says and run with the route's grants
+(conversation_grants), so that its node run denies every tool call the route does not permit (r30, r31). The run
 returns its conversation answer, which messaging's shop agent port posts in the conversation. The run is kept in the
 shop's store (conversation_runs): its route once settled, before the next node runs, and each node run of the shop
 agent as it ends; the response gives the route too.
@@ -23,6 +24,7 @@ import subprocess
 
 import backlog_items
 import conversation_build
+import conversation_grants
 import conversation_routes
 import conversation_runs
 import directive_review
@@ -31,13 +33,10 @@ from plumbing import plugin_home
 from plumbing.domain_envelope import Response, error
 from plumbing.shop_refused import Refused
 
-ANSWER, JUDGE = "shop agent.answer", "shop agent.judge"
-SHAPE, PICK = "shop agent.shape items", "shop agent.pick items"
+ANSWER, JUDGE, PICK = "shop agent.answer", "shop agent.judge", "shop agent.pick items"
 READS = ["Read", "Glob", "Grep"]
 PLUGINS = {                                             # the plugin's own binding of each
-    ANSWER: {"agent": "shop-agent",                     # bypassing permissions with no allow-list, so its node run
-             "permission_mode": "bypassPermissions"},   # denies no tool call (r10, r12, r15, i1714)
-    SHAPE: {"agent": "shop-agent", "permission_mode": "bypassPermissions"},     # as the answer's (r13, r16)
+    ANSWER: {"agent": "shop-agent"},                    # its grants its route's (conversation_grants, r30, r31)
     JUDGE: {"agent": "message-router", "permission_mode": "dontAsk",    # denies every writing tool call (r8)
             "allowed_tools": READS},
     PICK: {"agent": "item-picker", "permission_mode": "dontAsk", "allowed_tools": READS}}     # as the judge's (r14, r17)
@@ -45,12 +44,9 @@ FAILED = "conversation message not answered"
 UNTOLD = "conversation route not told"
 AGENT_TIMEOUT, JUDGE_TIMEOUT = 3600, 600
 READ = "## The conversation's handoff\n\n%s\n\n## The message\n\n%s\n"
-PROMPT = ("Answer a message of a conversation with the shop, as the shop's agent in this repository: act on the shop "
-          "as the message asks, then write your answer to the person as your reply, nothing after it.\n\n" + READ)
-SHAPING = ("Shape the items a message of a conversation with the shop is about, as the shop's agent in this repository: "
-           "refine, shape and ready them as the skill shaping-items says (%s). Then write your answer to the person as "
-           "your reply, nothing after it: what became ready, or your one question.\n\n"
-           % str(plugin_home.SKILLS / "shaping-items" / "SKILL.md").replace("%", "%%") + READ)
+PROMPT = ("Answer a message of a conversation with the shop, as the shop's agent in this repository, on the route it "
+          "takes: do what the route says, then write your answer to the person as your reply, nothing after it.\n\n"
+          "## The route\n\n`%s`: %s\n\n")
 PICKING = ("Pick the items that a message of a conversation with the shop asks to be built, or gives the go-ahead to, "
            "read with the conversation's handoff. Don't answer it and change nothing.\n\n" + READ
            + "\nEnd your reply with the line `items: <each item's id, a comma between>`, or, where the message leaves "
@@ -70,14 +66,17 @@ def failed(message, why, reason=FAILED):
 
 
 def dispatched(root, operation, prompt, message, handoff, run=None, timeout=AGENT_TIMEOUT, reason=FAILED,
-               reads=str):
+               reads=str, route=None):
     """What `reads` takes from the reply of the plugin agent bound to the operation, run headless on the prompt with the
     handoff and the message (by `run`, else subprocess.run), its session told the message it replies to in its
     environment (directive_review's `MESSAGE`, i1896), its node run kept; refused with the reason (see the module), a
-    ValueError of `reads` too. A question `reads` raises (`Asked`) is kept as the node run's refusal."""
+    ValueError of `reads` too. A question `reads` raises (`Asked`) is kept as the node run's refusal. Given a route,
+    the run has the grants of the route's row (conversation_grants), so it denies what the route does not permit."""
     import langgraph_target
     run = run or subprocess.run
     binding = langgraph_target.contract(root)["nodes"].get(operation) or PLUGINS[operation]
+    if route is not None:
+        binding = conversation_grants.binding(route, binding)
     args = ["claude", "-p", prompt % (handoff or "(none)", message), "--output-format", "json", "--plugin-dir",
             str(plugin_home.HOME), "--agent", binding["agent"]]
     if binding.get("permission_mode"):
@@ -108,14 +107,16 @@ def replied(done, result):
     return said
 
 
-def answer(root, message, handoff, run=None):
-    """The conversation answer of the shop agent's answer, the reply of its agent."""
-    return dispatched(root, ANSWER, PROMPT, message, handoff, run)
+def answer(root, message, handoff, run=None, route=conversation_routes.ANSWER):
+    """The conversation answer of the shop agent's answer on the route, the reply of its agent, told what the route
+    says and run with the route's grants (r30, r31)."""
+    told = PROMPT % (route, conversation_grants.instructions(route))
+    return dispatched(root, ANSWER, told.replace("%", "%%") + READ, message, handoff, run, route=route)
 
 
 def shape(root, message, handoff, run=None):
-    """The conversation answer of the shop agent's shaping: what became ready, or its one question (r18)."""
-    return dispatched(root, SHAPE, SHAPING, message, handoff, run)
+    """The answer on the route `shape`: what became ready, or its one question."""
+    return answer(root, message, handoff, run, "shape")
 
 
 def pick(root, message, handoff, run=None):
@@ -177,7 +178,7 @@ def taken(root, message, handoff, route, kept):
         except Asked as question:
             return {"conversation answer": str(question)}
         return conversation_build.built(root, names, kept)
-    return {"conversation answer": (shape if route == "shape" else answer)(root, message, handoff)}
+    return {"conversation answer": answer(root, message, handoff, route=route)}
 
 
 def cmd_converse(args):

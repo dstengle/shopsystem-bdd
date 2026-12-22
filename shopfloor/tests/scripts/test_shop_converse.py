@@ -1,6 +1,6 @@
-"""shop_converse's bindings of the shop agent (i1711, i1714, i1871, i1874), the node graph.toml binds and the plugin's
-own: its answer and its shaping bypass permissions with no allow-list, so their node runs deny no tool call
-(shop-conversations r10, r12, r13, r15, r16), its judge and its pick may only read (r8, r14, r17); the route read off
+"""shop_converse's bindings of the shop agent (i1711, i1714, i1871, i1872, i1874), the node graph.toml binds and the
+plugin's own: its answer binds the agent alone, its grants its route's (r30, r31), its judge and its pick may only
+read (r8, r14, r17); the route read off
 the judging agent's reply, and the items or the question off the picking one's; and the conversation run kept in the
 shop's store (conversation_runs), its node runs that failed included."""
 import json
@@ -20,15 +20,11 @@ def bound(operation):
     return langgraph_target.contract(layout.of(plugin_home.HOME).folder)["nodes"][operation]
 
 
-def held(binding):
-    assert binding["agent"] == "shop-agent"
-    assert binding["permission_mode"] == "bypassPermissions"
-    assert not binding.get("allowed_tools")
-
-
-def test_the_shop_agents_answer_is_bound_to_deny_no_tool_call():
-    held(bound(shop_converse.ANSWER))
-    held(shop_converse.PLUGINS[shop_converse.ANSWER])
+def test_the_shop_agents_answer_takes_its_grants_from_its_route():
+    """shop-conversations r30, r31: the node binds the agent alone; the route's row gives the grants."""
+    for binding in (bound(shop_converse.ANSWER), shop_converse.PLUGINS[shop_converse.ANSWER]):
+        assert binding["agent"] == "shop-agent"
+        assert not binding.get("permission_mode") and not binding.get("allowed_tools")
 
 
 def test_the_shop_agents_judge_is_bound_to_read_only():
@@ -58,16 +54,12 @@ def test_a_reply_that_names_no_route_fails_the_judgement(tmp_path, reply):
         judged(tmp_path, reply)
 
 
-def test_the_shop_agents_shaping_is_bound_as_its_answer_and_its_pick_as_its_judge():
-    """shop-conversations r13, r14, r16, r17."""
+def test_the_shop_agents_pick_is_bound_as_its_judge():
+    """shop-conversations r14, r17."""
     assert not {"Edit", "Write", "Bash"} & set(shop_converse.READS)
-    for operation in (shop_converse.SHAPE, shop_converse.PICK):
-        for binding in (bound(operation), shop_converse.PLUGINS[operation]):
-            if operation == shop_converse.SHAPE:
-                held(binding)
-            else:
-                assert (binding["agent"], binding["permission_mode"]) == ("item-picker", "dontAsk")
-                assert binding["allowed_tools"] == shop_converse.READS
+    for binding in (bound(shop_converse.PICK), shop_converse.PLUGINS[shop_converse.PICK]):
+        assert (binding["agent"], binding["permission_mode"]) == ("item-picker", "dontAsk")
+        assert binding["allowed_tools"] == shop_converse.READS
     assert "\ntools: Read, Glob, Grep\n" in (plugin_home.AGENTS / "item-picker.md").read_text(encoding="utf-8")
 
 

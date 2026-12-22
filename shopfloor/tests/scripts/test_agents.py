@@ -7,7 +7,8 @@
 conversation with the shop, i1711), `slice-designer` (opus; keeps the design call of a delegated slice's entry use
 case as a design-decision, i1694), `question-settler` (opus; no Edit or Write; settles the open question a batch's
 task stopped on, i1815), `message-router` (sonnet; reads only; names the route of a conversation message, i1871),
-`item-picker` (opus; reads only; names the items a conversation message builds, i1874) and
+`item-picker` (opus; reads only; names the items a conversation message builds, i1874), `shop-conversant` (opus; no
+Edit or Write; answers a conversation message on a route that reads or keeps words, i1872) and
 `trial-runner` (sonnet), and no agent can start an agent.
 building-a-batch's step 4 dispatches each running task to `batch-implementer`. A reviewer's findings are its reply
 (plan-9 rulings Q2)."""
@@ -20,8 +21,8 @@ AGENTS = plugin_home.AGENTS
 REVIEWERS = ("architecture-reviewer", "pr-reviewer")
 AGENTS_2_0 = ("architecture-reviewer", "batch-implementer", "interface-persona", "item-picker", "item-shaper",
               "message-router",
-              "pr-reviewer", "question-settler", "shop-agent", "slice-designer", "transaction-designer",
-              "transaction-shaper", "trial-runner")
+              "pr-reviewer", "question-settler", "shop-agent", "shop-conversant", "slice-designer",
+              "transaction-designer", "transaction-shaper", "trial-runner")
 SKILLS = plugin_home.SKILLS
 FORMULATOR = "feature-" + "formulator"     # spelled so, the plan's grep for it finds no file
 SHELL = ("Bash",)
@@ -93,7 +94,8 @@ class RoleBoundaries(unittest.TestCase):
     def test_each_agent_names_its_model(self):
         expected = {"architecture-reviewer": "opus", "batch-implementer": "opus", "interface-persona": "opus",
                     "item-picker": "opus", "item-shaper": "opus", "pr-reviewer": "opus", "question-settler": "opus",
-                    "message-router": "sonnet", "shop-agent": "opus", "slice-designer": "opus",
+                    "message-router": "sonnet", "shop-agent": "opus", "shop-conversant": "opus",
+                    "slice-designer": "opus",
                     "transaction-designer": "opus",
                     "transaction-shaper": "opus",
                     "trial-runner": "sonnet"}
