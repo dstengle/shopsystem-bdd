@@ -3519,3 +3519,13 @@ requirements = [
 "artifact listing" = { positional = 1, example = "quotes" }
 "search phrase" = { option = "--search", example = "backlog" }
 "text part" = { option = "--part", example = "2" }
+
+[operations."specification.mark requirement"]
+command = "spec mark requirement"
+requirements = [
+  "checking#r266: While the progress of a requirement is `unbuilt`, when a session marks the requirement id of the requirement, the specification service shall set the progress of the requirement to `built`.",
+  "checking#r267: While the progress of a requirement is `built`, if a session marks the requirement id of the requirement, then the specification service shall refuse the request and name the requirement id.",
+  "checking#r268: If a session marks a requirement id that no requirement has, then the specification service shall refuse the request and name the requirement id.",
+]
+[operations."specification.mark requirement".parameters]
+"requirement id" = { positional = 1, example = "decisions#r1" }

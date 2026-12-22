@@ -420,6 +420,7 @@ service specification
   operation read settings file(settings file)  outcomes: returned → the settings file | refused: settings file that does not exist
   operation read index file(index file)  outcomes: returned → the index file
   operation derive use case(use case)  outcomes: returned → every derived requirement | refused: use case outside the domain model
+  operation mark requirement(requirement id)  outcomes: done | refused: requirement id of a built requirement, requirement id of no requirement
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item, audience)

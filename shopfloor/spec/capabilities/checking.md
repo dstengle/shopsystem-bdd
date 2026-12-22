@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197, r57, r256, r257, r255]
-unbuilt: []
+unbuilt: [r266, r267, r268]
 ---
 
 # Checking
@@ -714,6 +714,15 @@ While a use case reads an element, when the person validates this specification,
 
 ### [r265] A requirement that restates one a query's operation gives fails the check
 While a use case reads an element and the use case has a derived requirement and a requirement restates the derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
+
+### [r266] A requirement marked is taken out of the unbuilt ones of its capability
+While the progress of a requirement is `unbuilt`, when a session marks the requirement id of the requirement, the specification service shall set the progress of the requirement to `built`.
+
+### [r267] Marking a requirement that is built already is refused
+While the progress of a requirement is `built`, if a session marks the requirement id of the requirement, then the specification service shall refuse the request and name the requirement id.
+
+### [r268] Marking a requirement id that no requirement has is refused
+If a session marks a requirement id that no requirement has, then the specification service shall refuse the request and name the requirement id.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
