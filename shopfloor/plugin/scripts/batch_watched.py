@@ -1,4 +1,4 @@
-"""The context checks of a shop run as a batch is submitted (reviews r48-r50, i1840): a bounded context says in its own
+"""The context checks of a shop run as a batch is submitted (reviews r48, r49, r51-r54, i1840, i1847): a bounded context says in its own
 settings file which paths of the shop's other contexts its tests check, and what runs those tests
 (`[context_checks.<name>]`, its `watches` a list of folders or file globs under the top level of the repository, its
 `tests` a command run from its context folder), so that a batch of another context that breaks them is refused before
@@ -8,7 +8,9 @@ it merges.
 the batch's branch changes since it left its base; both the shop file and the settings are read in the batch's
 workspace, where the tests they name are. With no such file changed nothing more is run. The run is one of the batch's
 test runs (batch_timings, with its `context` and `tests`), and a test that breaks in it is kept as a test failure
-(batch_failures), named from the top level of the repository.
+(batch_failures), named from the top level of the repository. The tests that broke are run again once, alone
+(batch_alone), as the batch's own are: where they all pass then, the check holds, and `tested` gives them after the
+batch's own that succeeded alone; else those that failed again alone are refused, every one where that run names none.
 
 A check that breaks refuses the submit with the `breaking scenario` reason, its names one group a check, in this order:
 `context name:<name>`, each watched `file:<path>` the batch changes, each `test:<path>::<test>` that broke and each
@@ -18,6 +20,7 @@ no reason, for the setting is to be mended, not the batch. The tests that broke 
 (batch_rerun) until a submit in which none does, so that a fix made after a review cites its item (batch_fix)."""
 import shlex
 
+import batch_alone
 import batch_command
 import batch_failures
 import batch_reach
@@ -63,33 +66,40 @@ def touched(root, batch, task):
 
 
 def _run(root, tree, batch, name, folder, check):
-    """(the command as said, its completed run) of the check's tests in its context folder `folder` of the workspace."""
+    """(the command as said, its completed run, the run alone of the tests that broke in it, else None, the prefix of
+    its tests' names) of the check's tests in its context folder `folder` of the workspace."""
     place = folder.relative_to(layout.top_level(tree))
     words = shlex.split(check["tests"])
     ran, env = batch_command.read(words, folder, layout.top_level(root) / place, root)     # its own environment first
     for ours in (spec_unbuilt.NONSTRICT, batch_reach.ENV):     # what a run of this context's own tests is told
         env.pop(ours, None)
     env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
-
-    def run(args, more=None):
-        return batch_command.said(words, ran), batch_command.run(ran + list(args), folder, {**env, **(more or {})})
     prefix = "%s/" % place.as_posix() if place.parts else ""
+
+    def runs(within):
+        def run(args, more=None):
+            return batch_command.said(words, ran), batch_command.run(ran + list(args), folder, {**within, **(more or {})})
+        return batch_failures.watched(root, folder, run, prefix=prefix)(())
     with batch_timings.timed(root, batch.name, "review") as kept:
         kept.update(context=name, tests=check["tests"], passed=False)
-        command, done = batch_failures.watched(root, folder, run, prefix=prefix)(())
-        kept["passed"] = outcome_read.holds(done)
-    batch_failures.keep(root, folder, (batch.name, "submit"), done, prefix=prefix)
-    return command, done, prefix
+        (command, done), again = runs(env), None
+        batch_failures.keep(root, folder, (batch.name, "submit"), done, prefix=prefix)     # before they pass alone
+        ids = [] if outcome_read.holds(done) else batch_rerun.failed(done.stdout + done.stderr)
+        if ids:
+            again = runs(batch_alone.environment(env, ids))[1]
+        kept["passed"] = outcome_read.holds(again or done)
+    return command, done, again, prefix
 
 
 def _broken(root, tree, batch, command):
-    """[(what broke in one line, what is said of it, its names, its tests)] of each check that breaks."""
-    found = []
+    """([(what broke in one line, what is said of it, its names, its tests)] of each check that breaks, the tests that
+    broke and succeeded alone of the checks that hold so)."""
+    found, alone = [], []
     for name, folder, check in checks(tree):
         files = _changed(tree, batch.base, check["watches"])
         if not files:
             continue
-        ran, done, prefix = _run(root, tree, batch, name, folder, check)
+        ran, done, again, prefix = _run(root, tree, batch, name, folder, check)
         if outcome_read.holds(done):
             continue
         output = done.stdout + done.stderr
@@ -99,11 +109,15 @@ def _broken(root, tree, batch, command):
         if not ids:
             raise Refused("%s: %s: the context check of %s names no test that broke: %s" % (
                 command, batch.name, name, said))
-        tests = [prefix + i for i in ids]
-        found.append(("%s breaks %s" % (name, ", ".join(tests)), said + batch_rerun.said(output, ids),
+        if outcome_read.holds(again):
+            alone += [prefix + i for i in ids]
+            continue
+        named, failures = batch_rerun.breaking_alone(done, again)
+        tests = [prefix + n.partition(":")[2] for n in named if n.startswith("scenario:")]
+        found.append(("%s breaks %s" % (name, ", ".join(tests)), said + failures,
                       ["context name:%s" % name] + ["file:%s" % f for f in files] + ["test:%s" % t for t in tests]
-                      + ["failure:%s" % batch_rerun.failure(output, i) for i in ids], tests))
-    return found
+                      + [n for n in named if n.startswith("failure:")], tests))
+    return found, alone
 
 
 def _key(batch):
@@ -116,14 +130,14 @@ def kept(root, batch):
 
 
 def tested(root, tree, batch, command, own):
-    """What `own()`, the run of the batch's own tests, gives, once every context check that watches a file the batch
-    changes holds; refused as the module says."""
+    """The tests that succeeded alone: those `own()`, the run of the batch's own tests, gives, then the context checks',
+    once every check that watches a file the batch changes holds; refused as the module says."""
     try:
         passed, refused = own(), None
     except Refused as why:
         passed, refused = None, why
     try:
-        broke = _broken(root, tree, batch, command)
+        broke, alone = _broken(root, tree, batch, command)
     except Refused:
         if refused is not None:
             raise refused from None
@@ -132,7 +146,7 @@ def tested(root, tree, batch, command, own):
     if not broke:
         if refused is not None:
             raise refused
-        return passed
+        return passed + alone
     text = "%s: %s: %s: %s\n%s" % (command, batch.name, BREAKING, "; ".join(b[0] for b in broke),
                                    "\n\n".join(b[1] for b in broke))
     names = [n for b in broke for n in b[2]]

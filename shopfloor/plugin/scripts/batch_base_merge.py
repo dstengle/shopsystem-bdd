@@ -3,10 +3,11 @@ batch's last review, one of whose later parents is on the batch's base, as a dri
 conflicts with the base after a clean review.
 
 `work batch review` takes a batch `awaiting-merge` whose branch holds one (`resubmit`): the features its generator now
-writes otherwise are written again (batch_features, batches r532), the tests run in the batch's worktree, the branch
-is pushed, and the batch is `in-review` again with the pull request it has, committed on the base;
-one whose branch holds none is refused, naming the batch. `work batch brief` then reads the re-review's range, from
-the last review's head, as only the base merges (`section`)."""
+writes otherwise are written again (batch_features, batches r532), the tests run in the batch's worktree, then those
+of each context check that watches a file the batch changes (batch_watched, r53, r54, i1847), the branch is pushed,
+and the batch is `in-review` again with the pull request it has, committed on the base; one whose
+branch holds none is refused, naming the batch. `work batch brief` then reads the re-review's range, from the last
+review's head, as only the base merges (`section`)."""
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,6 +18,7 @@ import batch_features
 import batch_findings
 import batch_plan
 import batch_timings
+import batch_watched
 from batch_git import git, push, remote, remove_tree, tree_for, tree_path, trees_path
 from plumbing.shop_files import Refused
 
@@ -47,10 +49,11 @@ def merges(root, batch, head=None):
 
 
 def resubmit(root, batch, command, tests_pass):
-    """The pull request's URL: the batch `awaiting-merge` whose branch holds a base merge tested, pushed and
-    `in-review` (r9); refused naming the batch and the `batch with no base merge` reason when its branch holds
-    none (r27). Run under the lock, the tests by
-    `tests_pass` (batch_tasks', which reaches batch_brief, which reads this module)."""
+    """(the pull request's URL, the tests of a context check that broke and succeeded alone): the batch
+    `awaiting-merge` whose branch holds a base merge tested, the context checks its change touches among them (r53,
+    r54), pushed and `in-review` (r9); refused naming the batch and the `batch with no base merge` reason when its
+    branch holds none (r27). Run under the lock, the tests by `tests_pass` (batch_tasks', which reaches batch_brief,
+    which reads this module)."""
     batch_plan.on_base(root, batch)
     if not merges(root, batch):
         raise Refused("%s: %s: %s is awaiting-merge and its branch %s holds no merge of %s since its last review; "
@@ -64,8 +67,10 @@ def resubmit(root, batch, command, tests_pass):
         made = tree_for(root, tree, batch.branch, command)
         items = [t.item for t in batch.tasks if backlog_items.find(root, t.item).status == "in-batch"]
         with batch_features.keeping(tree, batch.name, items, batch.name, command):     # the merged generator's (r532)
-            with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
-                tests_pass(root, tree, "%s: %s" % (command, batch.name), of=(batch.name, "submit"))
+            def own():
+                with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
+                    return tests_pass(root, tree, "%s: %s" % (command, batch.name), of=(batch.name, "submit"))
+            alone = batch_watched.tested(root, tree, batch, command, own)       # r53, r54
             push(root, remote(root, batch.base), batch.branch, command)
     except BaseException:
         if made:
@@ -76,7 +81,7 @@ def resubmit(root, batch, command, tests_pass):
     batch.status = "in-review"
     batch_plan.commit(root, batch, [], "%s: %s -> in-review %s (a base merge)" % (command, batch.name,
                                                                                    batch.pull_request))
-    return batch.pull_request
+    return batch.pull_request, alone
 
 
 def section(root, tree, batch, head, where):

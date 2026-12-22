@@ -16,7 +16,7 @@ specification with no scenario refused (batch_scenarioless, reviews r35, i1702),
 (batch_violations, reviews r36, i1704), the tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
 batch_broken, b696, with each task branch's head as submitted, so that a later commit reads as a fix, b713), the checks of
 the batch's next review brief run beside them (batch_check_runs, i1736), then the tests of each context check of the
-shop that watches a file the batch changes (batch_watched, reviews r48-r50, i1840), the branch is pushed to the base's remote, and a draft pull request is created through gh unless the
+shop that watches a file the batch changes (batch_watched, reviews r48, r49, r51, r52, i1840), the branch is pushed to the base's remote, and a draft pull request is created through gh unless the
 batch has one already (plan 5's fix loop pushes only, once each commit since the last review cites an open finding
 and each open finding has a commit: `batch_fix.check`). Last, the batch is `in-review` with its pull request,
 committed on the base. A refusal while merging, testing, pushing or creating puts `batch-<n>` (and the remote's) back
@@ -212,7 +212,7 @@ def _review(root, name):
     with locked(root):
         if batch_plan.find(root, name).status == "awaiting-merge":     # its branch merged its base (b492)
             batch = batch_plan.find(root, name)
-            return batch_base_merge.resubmit(root, batch, COMMAND, _beside(root, batch)), []
+            return batch_base_merge.resubmit(root, batch, COMMAND, _beside(root, batch))
         batch = building(root, name, COMMAND)
         mine = checked(root, batch)
         batch_fix.check(root, batch, mine, COMMAND)     # a batch with a recorded review: its fixes (plan 5, D11)
@@ -242,7 +242,7 @@ def _review(root, name):
                 raise
             batch_scenarioless.check(tree, COMMAND, batch.name)     # no group left with no scenario (r35, i1702)
             batch_violations.check(tree, COMMAND, batch.name)       # no rule violated (r36, i1704)
-            passed = batch_watched.tested(root, tree, batch, COMMAND, lambda: _timed(root, tree, batch))    # r48-r50
+            passed = batch_watched.tested(root, tree, batch, COMMAND, lambda: _timed(root, tree, batch))    # r48-r52
             push(root, where, batch.branch, COMMAND)
             pushed = True
             url = batch.pull_request or batch_gh.create(
@@ -267,7 +267,7 @@ def _review(root, name):
 def _kept_as_tested(root, batch, refused):
     """Whether the refused submit's workspace is kept as it tested the batch, every task's branch merged (batches r461,
     i1423): a breaking scenario of no item in the batch, the first such refusal in a row, so its failure is seen there;
-    else (an item's scenario broke, or a repair did not mend it, r373, or only a context check's test broke, r50) the
+    else (an item's scenario broke, or a repair did not mend it, r373, or only a context check's test broke, r52) the
     batch is put back."""
     if refused.reason != BREAKING or not any(n.startswith("scenario:") for n in refused.names):
         return False

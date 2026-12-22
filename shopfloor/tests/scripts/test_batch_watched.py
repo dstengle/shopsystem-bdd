@@ -1,4 +1,4 @@
-"""batch_watched and batch_route_watched (reviews r48-r50, batches r566, r567, i1840): the context checks of a shop, which
+"""batch_watched and batch_route_watched (reviews r48, r49, r51, r52, batches r566, r567, i1840): the context checks of a shop, which
 of them a batch's changes reach, what a refusal names of several and which task each is laid to; what the scenarios of
 one check and one task do not tell apart."""
 import subprocess
