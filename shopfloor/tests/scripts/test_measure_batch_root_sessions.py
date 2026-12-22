@@ -36,11 +36,10 @@ def test_with_no_transcripts_anywhere_the_context_folders_is_named(below):
     assert measure_batch_read.sessions_dir(below / "ctx") == measure_batch_read.project_dir(below / "ctx")
 
 
-def test_a_batch_of_a_context_below_the_top_is_measured_from_the_tops_sessions(merged, tmp_path, monkeypatch):  # noqa: F811
-    """The merged batch's repository is its own git top; its top is taken as a folder above it, which holds the only
+def test_a_batch_of_a_context_below_the_top_is_measured_from_the_tops_sessions(merged, monkeypatch):  # noqa: F811
+    """The merged batch's repository is its own git top; its top is taken as the folder above it, which holds the only
     transcripts: the cost is above 0."""
-    top = tmp_path / "shop-root"
-    top.mkdir()
+    top = merged.resolve().parent
     monkeypatch.setattr(layout, "top_level", lambda start: top)
     write_session(measure_batch_read.project_dir(top), "m", store_rows("m", [times(merged)[1]]))
     found = measure_batch.figures_of(str(merged), "batch-1")
