@@ -58,6 +58,22 @@ async function shown(data: WorkPageData) {
 
 const names = (cards: HTMLElement[]) => cards.map((card) => within(card).queryAllByRole('link')[0]?.textContent)
 
+/** The grid columns the document's style rules give `element`, by the media condition each stands under. */
+function columnsByWidth(element: Element) {
+  const media = [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules])
+    .filter((rule) => rule instanceof CSSMediaRule)
+  return Object.fromEntries(
+    media.flatMap((rule) =>
+      [...rule.cssRules]
+        .filter((inner) => inner instanceof CSSStyleRule)
+        .filter((inner) => element.matches(inner.selectorText))
+        .map((inner) => [rule.media.mediaText, inner.style.getPropertyValue('grid-template-columns')])
+        .filter(([, columns]) => columns),
+    ),
+  )
+}
+
 afterEach(() => vi.unstubAllGlobals())
 
 test('the page is three columns, left to right', async () => {
@@ -69,6 +85,13 @@ test('the page is three columns, left to right', async () => {
     'Work completed',
   ])
   expect(document.title).toBe('The work of Kitchen')
+  const grid = regions[0].parentElement!
+  expect(regions.map((region) => region.parentElement)).toEqual([grid, grid, grid])
+  expect(getComputedStyle(grid).display).toBe('grid')
+  expect(columnsByWidth(grid)).toEqual({
+    '(min-width: 0px)': 'minmax(0px, 1fr)',
+    '(min-width: 1200px)': 'repeat(3, minmax(0px, 1fr))',
+  })
 })
 
 test('the left column gives the prioritized items, then each started epic with its items still to deliver', async () => {
