@@ -720,6 +720,7 @@ stateDiagram-v2
 | scenario outline | A Scenario Outline of a feature file, with its Examples tables. |
 | scenario title | The text after `Scenario:` that names a scenario. |
 | scenarios call | A `scenarios(<path>, ...)` call of a test module. |
+| scratch copy | A workspace the backlog service makes as it readies an item, the item applied to its specification and nothing of the item built in it, and takes away afterwards. |
 | scratch folder | The folder `.shop/scratch/` of a repository, where the plugin writes files it keeps only while it works and never commits. |
 | search box | The part of a page in which the person writes a search phrase and asks for what it matches. |
 | search phrase | The words, or the artifact name, that the person looks for in the artifacts of the shop. |

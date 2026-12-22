@@ -3852,3 +3852,34 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
       scope
         return(e8, subject: x3, object: x10)
 ```
+
+## r246
+From: i1359 r246.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a scratch copy of the item, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the scenario.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x9: agent the person (constant), x10: service the backlog service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x1: item, x3: requirement, x6: scenario, x7: requirement id, x8: scratch copy]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: requirement id]
+      retire(subject: x3, object: x4)
+    not [x5: graph declaration]
+      in(x3, x5)
+    of(x6, x1)
+    of(x7, x3)
+    refer(subject: x6, to: x7)
+    of(x8, x1)
+    succeed(subject: x6, in: x8)
+  if
+    request(e1, backlog.ready, subject: x9, object: x1)
+  response
+    refuse(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x3)
+    name(e4, subject: x10, object: x6)
+```
