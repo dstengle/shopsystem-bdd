@@ -73,6 +73,23 @@ def test_a_change_an_in_batch_item_made_alike_is_kept(tmp_path, batch):
     assert (tmp_path / "code.py").read_text() == both and (tmp_path / "alike.py").read_text() == "x = 1\n"
 
 
+def test_a_change_made_alike_is_kept_when_its_branch_has_a_later_fix_in_the_same_file(tmp_path, batch):
+    both = LINES.replace("line 5\n", "fifth\n")
+    _commit(tmp_path, "one", "code.py", both.replace("line 1\n", "first\n"))
+    _commit(tmp_path, "one", "alike.py", "x = 1\n")
+    _commit(tmp_path, "two", "code.py", both)
+    _commit(tmp_path, "two", "alike.py", "x = 1\n")
+    _merge(tmp_path, "one", "b1")
+    _merge(tmp_path, "two", "b2")
+    fixed = both.replace("line 9\n", "ninth\n")
+    _commit(tmp_path, "two", "code.py", fixed)
+    _commit(tmp_path, "two", "alike.py", "x = 2\n")
+    _take_off(tmp_path, batch)
+    assert (tmp_path / "code.py").read_text() == both and (tmp_path / "alike.py").read_text() == "x = 1\n"
+    _merge(tmp_path, "two", "b2")
+    assert (tmp_path / "code.py").read_text() == fixed and (tmp_path / "alike.py").read_text() == "x = 2\n"
+
+
 def test_an_entry_changed_after_the_gather_is_taken_out_as_it_was_gathered(tmp_path, batch):
     rel = batch_changelog.entry(tmp_path, "batch-1", "t1")
     _commit(tmp_path, "one", rel, "- **one**\n  its second line\n")
