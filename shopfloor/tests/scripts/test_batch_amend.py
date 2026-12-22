@@ -83,7 +83,7 @@ def test_an_amend_puts_back_what_its_task_started_from(started):  # noqa: F811
         started, "show", "batch-1:%s" % CAP).count("### [r") + 1, task
 
 
-def test_a_dependents_reopened_task_finishes_once_the_amended_item_is_parked(started, batch_outside):  # noqa: F811
+def test_a_dependents_reopened_task_finishes_once_the_amended_item_is_parked(started):  # noqa: F811
     """r569 (i1842): the amendment on the dependent's branch cites the parked item beside the dependent, and is no change
     of the parked item's; a merge of the parked item's branch is still refused (test_batch_tasks)."""
     path = backlog_items.rel_of(started, "b2")
