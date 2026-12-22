@@ -130,6 +130,8 @@ been renamed or retired since.
   submitted, and the amendment's own commit does not count as the finding's correction until that correction completes,
   which may need no further commit.
 - **A settled question never stops the batch** (i1834). When the settler of a task's question amends an item, `shop work batch run` finishes again each done task that the amendment set running, once the amended item's own task is finished; before, the run ended with no exit. `shop work batch amend` refused for an uncommitted change in the workspace of an item that depends on the amended one names that item and the `uncommitted change in a dependent workspace` reason, and the question's item is parked with it. A settler that breaks, times out or refuses with no reason has its item parked with the question, and the rest of the batch goes on.
+- A bounded context of a shop can say which paths of the shop's other contexts its tests check, with the command that runs those tests (`[context_checks]` of `.shop/delivery.toml`, `shop work settings set context_checks.<name>`). `shop work batch review` runs them when the batch of any context changes such a path, and refuses the submit when one breaks, naming the context and the test; the task whose change touches the path is repaired, and its item parked at the third refusal in a row (i1840, reviews r48-r50, batches r566, r567).
+- `shop spec check` no longer warns of an interface word that the context's own domain model declares, as an object, an attribute or an operation (`w_interface_word`), nor counts it (`w_pages_interface_words`); a word only an imported pack brings is still named (i1837).
 
 ## 0.87.0: requirement groups removed: each requirement stands alone
 
