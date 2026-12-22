@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service decisions, object design-decision
 language: codified-2
-retired: [g7, r7]
-unbuilt: []
+retired: [g7, r7, r36]
+unbuilt: [r42, r43, r44, r45]
 ---
 
 # Decisions
@@ -122,9 +122,6 @@ When the person enters a design-decision with an item, the decisions service sha
 ### [r34] Reading a design-decision gives its whole text
 When a session reads a design-decision, the decisions service shall return the design-decision.
 
-### [r36] Listing the judgement decisions gives the id and the summary of each accepted one
-While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the id of the design-decision and the summary of the design-decision.
-
 ### [r37] Listing the judgement decisions gives them in the order of their numbers
 When a session lists the judgement decisions, the decisions service shall return every design-decision whose tier is `judgement` and whose status is `accepted`, ordered by decision number, in ascending order.
 
@@ -139,4 +136,16 @@ While the tier of a design-decision is `check` and a test enforces the design-de
 
 ### [r41] The test of a check decision that has not passed at the commit is run
 While the tier of a design-decision is `check` and a test enforces the design-decision and the test has no check result for the head of this repository, when the person rebuilds the decisions index with the audit, the decisions service shall keep a test run that selects the test and return the verdict of the test.
+
+### [r42] Reading a design-decision by its short name gives its whole text
+When a session reads a short name that identifies a design-decision, the decisions service shall return the design-decision.
+
+### [r43] Listing the judgement decisions gives the short name and the summary of each accepted one
+While the tier of a design-decision is `judgement` and the status of the design-decision is `accepted`, when a session lists the judgement decisions, the decisions service shall return the short name of the design-decision and the summary of the design-decision.
+
+### [r44] The list of the judgement decisions is short enough for an agent to see whole
+When a session lists the judgement decisions, the decisions service shall return a judgement list that does not exceed the answer limit.
+
+### [r45] Reading a short name that fits no design-decision is refused, naming it
+If a session reads a short name that identifies no design-decision, then the decisions service shall refuse the request and name the short name.
 
