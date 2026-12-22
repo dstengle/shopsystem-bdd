@@ -1221,7 +1221,11 @@ jobs, beside each job a link for every capability that serves it; each live capa
 requirements are built and how many are not, those with no requirement folded; what is in flight, the started epics,
 the open batch and the ready items, each a link; and what changed recently, the last five merged batches, newest first,
 each with the date it was merged, as git has it, and a link for each item it delivered with its title. A shop with no
-product is told that no product is described yet, and has the rest there.\
+product is told that no product is described yet, and has the rest there.
+
+The server also gives what the work page shows as one JSON object, with none of its layout, at the address `/work.json`:
+the prioritized items, the started epics with their items still to deliver, the batches being built, the work completed
+and the batches merged last, each list in the page's order. A program that shows the work reads it there.\
 Synopsis: `shop work open [--search SEARCH] [--json] [name]`
 
 - `--search`: the search phrase, the words or the name to look for in every artifact, in place of a name to open.
@@ -2292,8 +2296,10 @@ with `langgraph` installed); under `--json` the content is `{"entry", "nodes", "
 but the entry runs what the graph adapter contract `spec/adapters/graph.toml` binds its operation to:
 `[nodes."<service>.<operation>"]` with `command = "<script command>"`, run as the CLI adapter runs it, or `agent =
 "<plugin agent>"`, run as `claude -p` with `--plugin-dir` and `--agent` and the `permission_mode` and `allowed_tools`
-the binding grants, its outcome the JSON reply its final result ends with. A run reads nothing and evaluates no
-condition: each node run is routed by the route command of the operation's service (`work batch route` of the batches
+the binding grants, its outcome the JSON reply its final result ends with. A refusal reason of the operation that ends
+the run by intent, no routing decision taking it, is named with why in `[nodes."<service>.<operation>".endings]`, as
+`"<reason>" = "<why>"`: `shop spec check` fails a reason with neither and an ending with no why. A run reads
+nothing and evaluates no condition: each node run is routed by the route command of the operation's service (`work batch route` of the batches
 service), which returns its next requests and its exit node, and a next request is run with the things it holds and
 the reply it follows. A line of the contract out of its form is refused, naming it as `<path>:<line>`, and a node of
 an operation with no node binding is refused, naming every operation the line that requests it requests. A run whose

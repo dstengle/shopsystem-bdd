@@ -1,5 +1,5 @@
 """Handlers of batches' lines of a task whose finish is refused for its change, repaired with its refused finishes and
-the batch brief (r361-r366, r432, r441, r445, r504, r522, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
+the batch brief (r361-r366, r432, r441, r445, r504, r522, r568, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
 finish r2` one refusal in a row of the task's finish, the last of them the When's, kept with the When's reason as `work
 batch done` keeps it (batch_refusals). The When runs `work batch route <batch> --from batches.finish --outcome refused
 --reply <file> --task <task> --json` over batches_world's batch, the reply a refused envelope with the When's reason
@@ -21,7 +21,7 @@ W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world
 LINES = {"r362": "batches#r362", "r363": "batches#r363", "r364": "batches#r364", "r365": "batches#r365",
          "r366": "batches#r366", "r361": "batches#r361", "r432": "batches#r432",
          "r441": "batches#r441", "r445": "batches#r445", "r465": "batches#r465", "r504": "batches#r504",
-         "r522": "batches#r522"}
+         "r522": "batches#r522", "r568": "batches#r568"}
 BROKEN = {"r361", "r465"}     # the groups whose finish `work batch done` itself refuses (g465: batches_handlers_reads' test)
 NAMED = {"r432": "changelog entry:batch-1-t1.md",       # a refusal's name of the file, else `file:`
          "r504": "rule:v_aggregate_undeclared",         # of a specification violating a rule, the rule: no file

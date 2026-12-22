@@ -700,6 +700,15 @@ While the interface word list holds an interface word and the interface word spe
 ### [r260] The requirements of the pages capability that use an interface word the domain model does not declare are given as one count
 While a capability specifies the pages service and the interface word list holds an interface word and a requirement of the capability borrows the interface word, when the person validates this specification, the specification service shall return the number of requirements of the capability that borrow an interface word, not name the requirement and complete the request.
 
+### [r261] A refusal reason of an operation a graph's node runs that no routing decision takes and no run ending names fails the check, naming the operation and the reason
+While a graph declaration holds a requirement that requests an operation and an adapter contract holds a node binding for the operation and the operation has an operation outcome that has a replied reason and no routing decision of the graph declaration takes the operation outcome and the node binding has no run ending for the replied reason, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
+
+### [r262] A refusal reason named as one that ends the run by intent, with why, is not named by the check
+While an adapter contract holds a node binding for an operation and the operation has an operation outcome that has a replied reason and the node binding has a run ending for the replied reason and the run ending has an ending rationale, when the person validates this specification, the specification service shall not name the replied reason.
+
+### [r263] A refusal reason named as one that ends the run with no why fails the check, naming the operation and the reason
+While an adapter contract holds a node binding for an operation and the node binding has a run ending for a replied reason and the run ending has no ending rationale, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

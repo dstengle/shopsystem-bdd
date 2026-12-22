@@ -2302,3 +2302,61 @@ Feature: Checking
     Then the specification service returns the number of requirements of the capability c1 that borrow the interface word i4
     And the specification service does not name the requirement r1
     And the specification service completes this request
+
+  @r261
+  Scenario: A refusal reason of an operation a graph's node runs that no routing decision takes and no run ending names fails the check, naming the operation and the reason
+    Given a requirement r1
+    And an operation o1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a node binding n1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a replied reason r2
+    And an operation outcome o2
+    And the operation outcome o2 has the replied reason r2
+    And the operation o1 has the operation outcome o2
+    And no routing decision of the graph declaration g1 takes the operation outcome o2
+    And no run ending of the node binding n1 is for the replied reason r2
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the operation o1
+    And the specification service names the replied reason r2
+
+  @r262
+  Scenario: A refusal reason named as one that ends the run by intent, with why, is not named by the check
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a replied reason r1
+    And an operation outcome o2
+    And the operation outcome o2 has the replied reason r1
+    And the operation o1 has the operation outcome o2
+    And a run ending r2
+    And the run ending r2 is for the replied reason r1
+    And the node binding n1 has the run ending r2
+    And an ending rationale e1
+    And the run ending r2 has the ending rationale e1
+    When the person validates this specification
+    Then the specification service does not name the replied reason r1
+
+  @r263
+  Scenario: A refusal reason named as one that ends the run with no why fails the check, naming the operation and the reason
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a run ending r1
+    And a replied reason r2
+    And the run ending r1 is for the replied reason r2
+    And the node binding n1 has the run ending r1
+    And the run ending r1 has no ending rationale
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the operation o1
+    And the specification service names the replied reason r2

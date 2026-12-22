@@ -4,6 +4,9 @@
 # role (its default, opus, where the table does not hold it), as the batch workflow's agents run (agent_models.ROLE_OF).
 # `shop spec check` keeps it to the model both ways (v_graph_unbound, v_graph_binding_no_operation,
 # v_graph_binding_unrequested).
+# A node's `endings` table names its run endings: each refusal reason of its operation that no routing decision takes
+# and that ends the run by intent, with why. `shop spec check` fails a reason with neither (v_graph_reason_unrouted) and
+# an ending with no why (v_graph_ending_unexplained); a run reads none of it.
 
 # batches.run: the batch's commands
 [nodes."batches.resume"]
@@ -14,6 +17,10 @@ command = "work batch done"
 
 [nodes."batches.submit"]
 command = "work batch review"
+
+[nodes."batches.submit".endings]
+"task not done" = "the graph submits a batch only once every task of an item in it is done, so a task not done was changed outside the run: no repair of a change mends that, and a run started again resumes the batch from the task's status"
+"batch with no base merge" = "only a batch awaiting its merge is refused so, and a run of one ends done at its entry, so the batch's status was changed outside the run: its base is merged into its branch by the session that merges it"
 
 [nodes."batches.brief"]
 command = "work batch brief"
@@ -56,6 +63,15 @@ command = "spec mark slice"
 # withheld): bound, as product.run's port requests are, to the command of the work the run holds them around
 [nodes."batches.open"]
 command = "work batch start"
+
+# a transaction's run is accepted before it opens a batch, so context-runs r9 ends it at any of these, naming the
+# transaction; that line has a precondition, so it takes no one reason
+[nodes."batches.open".endings]
+"no shared store" = "the shared store is the person's to set up; the transaction's run ends naming it and is started again once it is"
+"issue host denying access" = "the access to the issue host is the person's to give; the transaction's run ends naming it and is started again once it is given"
+"shared store unreachable" = "no request of the run brings the shared store back; the transaction's run ends naming it and is started again once it is reachable"
+"batch being built" = "another run or session builds that batch, which this run does not take over; the transaction's run is started again once the batch is merged"
+"batch in review" = "another run or session has that batch in review, which this run does not take over; the transaction's run is started again once the batch is merged"
 
 [nodes."transactions.answer"]
 command = "work batch run"

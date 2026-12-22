@@ -1,0 +1,106 @@
+# The adapter contract of the pages' server (spec_page_server, which `shop work open` starts): an OpenAPI 3.1 document
+# written as TOML, so that loaded and written again as JSON it is one the ecosystem's tools read, as a generator of the
+# front end's types (decision 0231). Each path is a request of an operation of the domain model, its `operationId`.
+# The schemas are the data object form: an answer holds every property a schema names, and no other.
+openapi = "3.1.0"
+
+[info]
+title = "The data of the shop's pages"
+version = "1"
+description = "Read alone: asking changes nothing. The server answers on 127.0.0.1, at the port its command prints."
+
+[paths."/work.json".get]
+operationId = "pages.read data"
+summary = "What the work page shows, each list in the page's order, as the files are when it is asked for."
+
+[paths."/work.json".get.responses."200"]
+description = "The data of the work page."
+content."application/json".schema."$ref" = "#/components/schemas/WorkPageData"
+
+[paths."/work.json".get.responses."403"]
+description = "The request names a host other than this machine."
+
+[components.schemas.WorkPageData]
+type = "object"
+additionalProperties = false
+required = ["prioritized", "upcoming", "building", "completed", "merged"]
+
+[components.schemas.WorkPageData.properties]
+prioritized = { type = "array", items = { "$ref" = "#/components/schemas/PrioritizedItem" }, description = "The items ready, then those shaped, each in the backlog's rank order." }
+upcoming = { type = "array", items = { "$ref" = "#/components/schemas/StartedEpic" }, description = "The started epics that hold an item." }
+building = { type = "array", items = { "$ref" = "#/components/schemas/BatchBeingBuilt" }, description = "The batches neither merged nor abandoned." }
+completed = { type = "array", items = { "$ref" = "#/components/schemas/CompletedItem" }, description = "The items the last five merged batches delivered, newest first." }
+merged = { type = "array", items = { "$ref" = "#/components/schemas/MergedBatch" }, description = "The last three merged batches, newest first." }
+
+[components.schemas.PrioritizedItem]
+type = "object"
+additionalProperties = false
+required = ["name", "title", "status", "epics"]
+
+[components.schemas.PrioritizedItem.properties]
+name = { type = "string", description = "The item's artifact name, as i12." }
+title = { type = "string", description = "The title the pages show the item by: its plain title where it has one, else its title." }
+status = { type = "string", enum = ["ready", "shaped"] }
+epics = { type = "array", items = { "$ref" = "#/components/schemas/Epic" }, description = "Every epic that holds the item." }
+
+[components.schemas.Epic]
+type = "object"
+additionalProperties = false
+required = ["name", "title"]
+
+[components.schemas.Epic.properties]
+name = { type = "string", description = "The epic's artifact name, as epic-3." }
+title = { type = "string" }
+
+[components.schemas.StartedEpic]
+type = "object"
+additionalProperties = false
+required = ["epic", "title", "to_deliver"]
+
+[components.schemas.StartedEpic.properties]
+epic = { type = "string", description = "The epic's artifact name, as epic-3." }
+title = { type = "string" }
+to_deliver = { type = "array", items = { "$ref" = "#/components/schemas/Item" }, description = "Its items not delivered, refused or withdrawn, in its order." }
+
+[components.schemas.Item]
+type = "object"
+additionalProperties = false
+required = ["name", "title", "status"]
+
+[components.schemas.Item.properties]
+name = { type = "string", description = "The item's artifact name, as i12." }
+title = { type = ["string", "null"], description = "The title the pages show the item by; null where no item of the name can be read." }
+status = { type = ["string", "null"], description = "The item's status; null where no item of the name can be read." }
+
+[components.schemas.BatchBeingBuilt]
+type = "object"
+additionalProperties = false
+required = ["name", "title", "status", "pull_request", "items"]
+
+[components.schemas.BatchBeingBuilt.properties]
+name = { type = "string", description = "The batch's artifact name, as batch-3." }
+title = { type = "string" }
+status = { type = ["string", "null"], description = "The batch's status; null where its file says none." }
+pull_request = { type = ["string", "null"], description = "The address of its pull request; null before it has one." }
+items = { type = "array", items = { "$ref" = "#/components/schemas/Item" }, description = "The items of its tasks, in their order." }
+
+[components.schemas.CompletedItem]
+type = "object"
+additionalProperties = false
+required = ["name", "title", "batch", "merge_date"]
+
+[components.schemas.CompletedItem.properties]
+name = { type = "string", description = "The item's artifact name, as i12." }
+title = { type = "string", description = "The title the pages show the item by: its plain title where it has one, else its title." }
+batch = { type = "string", description = "The artifact name of the batch that delivered it, as batch-3." }
+merge_date = { type = ["string", "null"], description = "The day the batch was merged, as 2026-02-06; null where no commit holds its merge." }
+
+[components.schemas.MergedBatch]
+type = "object"
+additionalProperties = false
+required = ["name", "title", "merge_date"]
+
+[components.schemas.MergedBatch.properties]
+name = { type = "string", description = "The batch's artifact name, as batch-3." }
+title = { type = "string" }
+merge_date = { type = ["string", "null"], description = "The day the batch was merged, as 2026-02-06; null where no commit holds its merge." }

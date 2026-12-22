@@ -4438,3 +4438,18 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
     Then the driver parks the item i1
     And the driver names the reason r2
+
+  @r568
+  Scenario: A task whose finish is refused for a kept change joining a requirement, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `kept change joining a requirement` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2

@@ -5,8 +5,10 @@ one page to the next, and a link is the address of the other
 artifact's page here; the address `/` is the front page's (spec_page_front, i1555), with a search phrase in its query
 the page of that search (spec_page_search, i1558), which the search box of every page asks for, with `work` in it the
 work page (spec_page_work, i1623), and at an address of its own the shared stylesheet (spec_page_style, i1595), which
-every page links. The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
+every page links, and at another the data of the work page as JSON (spec_page_work_data, i1843), in the form the pages'
+adapter contract states. The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
 name, so that no site the browser has open reads the shop through it."""
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -15,6 +17,7 @@ import spec_page_html
 import spec_page_search
 import spec_page_style
 import spec_page_work
+import spec_page_work_data
 from plumbing.shop_refused import Refused
 from spec_page_shell import SEARCH, shell
 
@@ -34,6 +37,8 @@ def handler(root):
             asked = urlsplit(self.path)
             if asked.path == spec_page_style.ADDRESS:
                 return self.answer(200, spec_page_style.CSS, spec_page_style.TYPE)
+            if asked.path == spec_page_work_data.ADDRESS:
+                return self.answer(200, json.dumps(spec_page_work_data.gathered(names.shop())), spec_page_work_data.TYPE)
             name = unquote(asked.path)[1:]
             try:
                 return self.answer(200, self.page(name, parse_qs(asked.query, keep_blank_values=True)).html)
