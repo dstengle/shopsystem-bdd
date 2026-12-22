@@ -1,6 +1,7 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import Collapse from '@mui/material/Collapse'
 import Stack from '@mui/material/Stack'
 import Table from '@mui/material/Table'
@@ -12,7 +13,7 @@ import { Fragment, useId, useState } from 'react'
 import type { ArtifactData, ArtifactField } from './artifactData.ts'
 import { StatusChip } from './StatusChip.tsx'
 import { ThingLink } from './ThingLink.tsx'
-import { called } from './words.ts'
+import { headed, raisedBy } from './words.ts'
 
 function Fields({ fields }: { fields: ArtifactField[] }) {
   return (
@@ -47,11 +48,12 @@ interface ArtifactHeaderProps {
   level: 'h1' | 'h2'
 }
 
-/** The one header of every kind of artifact: its kind, name and status, its title, and all its fields when opened. */
+/** The one header of every kind of artifact: its kind, name and status, who raised an item, its title, and all its fields when opened. */
 export function ArtifactHeader({ data, level }: ArtifactHeaderProps) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const { name, title } = called(data)
+  const { name, title } = headed(data)
+  const raised = raisedBy(data)
   return (
     <Box component="header">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', overflowWrap: 'anywhere' }}>
@@ -61,6 +63,7 @@ export function ArtifactHeader({ data, level }: ArtifactHeaderProps) {
           <strong>{name}</strong>
         </Typography>
         {data.status && <StatusChip status={data.status} />}
+        {raised && <Chip component="span" label={raised} size="small" variant="outlined" />}
       </Stack>
       <Typography component={level} variant="h1" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
         {title}

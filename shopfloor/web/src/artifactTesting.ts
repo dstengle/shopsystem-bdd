@@ -79,6 +79,35 @@ const DECISION: ArtifactData = {
   connections: [joined('batches', 'batch-9', 'batch-9'), joined('requirements', 'kitchen#r4', 'A drawer is locked')],
 }
 const UNKNOWN: ArtifactData = { ...ITEM, name: 'i1', opens: 'i1', title: 'Open the drawer', origins: [], connections: [] }
+const raised = (name: string, said: string): ArtifactData => ({
+  ...UNKNOWN,
+  name,
+  opens: name,
+  title: `Raised by ${said}`,
+  fields: [{ name: 'provenance', values: [{ said, opens: null }] }],
+})
+/** A batch of two tasks, and an item that came from it, which is none of its tasks'. */
+const BATCH: ArtifactData = {
+  ...QUOTE,
+  name: 'batch-9',
+  opens: 'batch-9',
+  kind: 'batch',
+  title: 'batch-9',
+  status: 'building',
+  connections: [
+    joined('items', 'i20', 'Oil <it>', 'in-batch'),
+    joined('items', 'i2', 'Close the drawer', 'in-batch'),
+    joined('items', 'i23', 'Close it too', 'idea'),
+  ],
+  text: '# batch-9\n\n## Tasks\n\n| task | item | status |\n|---|---|---|\n| t1 | i20 | building |\n| t2 | i2 | waiting |\n',
+}
+const BATCH_OF_ONE: ArtifactData = {
+  ...BATCH,
+  name: 'batch-10',
+  opens: 'batch-10',
+  title: 'batch-10',
+  text: '| task | item |\n|---|---|\n| t1 | i2 |\n',
+}
 /** The data of each artifact the tests of the page of an artifact ask for, by the name asked. */
 export const HELD: Record<string, ArtifactData> = {
   i20: ITEM,
@@ -86,4 +115,10 @@ export const HELD: Record<string, ArtifactData> = {
   'quote-5': QUOTE,
   'epic-6': EPIC,
   [OILED]: DECISION,
+  'batch-9': BATCH,
+  'batch-10': BATCH_OF_ONE,
+  'batch-11': { ...BATCH, name: 'batch-11', opens: 'batch-11', title: 'batch-11', connections: [] },
+  i31: raised('i31', 'human'),
+  i32: raised('i32', 'other-bounded-context'),
+  i33: raised('i33', 'own'),
 }

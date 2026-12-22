@@ -211,8 +211,8 @@ class Shop:
         if self.decided is None:        # each decision file by its number and by the slug of its id
             decided = {}
             for path in sorted(self.layout.decisions.glob("[0-9][0-9][0-9][0-9]-*.md")):
-                ident = self.kept("id", path, lambda at=path: str(
-                    shop_files.frontmatter(shop_files.read(at, self.layout.folder))[0].get("id") or ""))
+                ident = self.kept("id", path, lambda at=path: str(       # one that is not UTF-8 is not the others' refusal
+                    shop_files.frontmatter(at.read_text(encoding="utf-8", errors="replace"))[0].get("id") or ""))
                 own = (ident or "").rsplit("/", 1)[-1] or path.stem[5:]
                 decided[own] = decided[path.stem[:4]] = (own, path)
             self.decided = decided

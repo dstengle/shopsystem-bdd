@@ -35,7 +35,7 @@ ITEMS = {
     "i26": ("idea", (("origin", "i20"),), "Oil the lock", ""),
     "i27": ("idea", (), "Look at i20 again", ""),
 }
-FIELDS = {"id": ["item/%s/i20" % P.CONTEXT], "provenance": ["own"], "value": ["high-value"], "urgency": [], "size": ["small"],
+FIELDS = {"id": ["item/%s/i20" % P.CONTEXT], "provenance": ["self"], "value": ["high-value"], "urgency": [], "size": ["small"],
           "depends_on": ["i1"], "origin": ["i21"], "derives_from": ["b3"], "request": ["q3"], "quotes": ["quote-5"],
           "decisions": [OILED], "reports": [URL], "capability": ["kitchen"]}
 CHAIN = ["i21", FINDING, "i22", "quote-11"]
@@ -85,7 +85,8 @@ def write(root):
     P.history(root)
     lay = layout.default(root)
     for name, (status, fields, title, body) in ITEMS.items():
-        P._file(lay.backlog / (name + ".md"), "item", name, (("status", status), ("provenance", "own"), *fields),
+        kept = () if "origin" in dict(fields) else (("provenance", "own"),)     # as an item's file keeps it (i1880)
+        P._file(lay.backlog / (name + ".md"), "item", name, (("status", status), *kept, *fields),
                 "# %s\n%s" % (title, "\n" + body if body else ""))
     _quote(root, 11, "it squeaks")
     P._file(lay.epics / "10.md", "epic", "epic-10", (("status", "started"), ("items", "[i20]")), "# Quiet drawers\n")

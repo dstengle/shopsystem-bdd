@@ -7,7 +7,7 @@ export function BeingRead({ what, height }: { what: string; height: number }) {
   return (
     <Stack spacing={1.5}>
       <Typography component="output" color="textSecondary">
-        {`Reading ${what} … The first page after the server starts takes longer, some ten seconds in a large shop.`}
+        {`Reading ${what} … The first page after the server starts takes longer, a few seconds in a large shop: every text of the shop is read for what it names.`}
       </Typography>
       <Skeleton variant="rounded" height={height} />
     </Stack>
