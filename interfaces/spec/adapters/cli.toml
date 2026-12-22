@@ -97,6 +97,7 @@ requirements = [
   "channels#r43: While a channel exists and a flow of the channel has a page and the page has a place whose surface does not exist, if the person checks the flows of the channel, then the channels service shall fail the check, name the surface and name the page.",
   "channels#r44: While a channel exists and a flow of the channel has a page and the page has a place and the surface of the place exists and the surface does not conform to the surface form, if the person checks the flows of the channel, then the channels service shall fail the check, name the surface and name the page.",
   "channels#r45: While a channel exists and a step of a flow of the channel leaves a page and the step has an operation that no surface state of the surface of a place of the page whose applicability is `applicable` offers, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the operation.",
+  "channels#r52: While a channel exists and a flow of the channel ends at a page that the flow reaches and the page has no place, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.",
 ]
 [operations."channels.check flows".parameters]
 channel = { option = "--channel", example = "channel-1" }

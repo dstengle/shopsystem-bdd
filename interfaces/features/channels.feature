@@ -593,3 +593,18 @@ Feature: Channels
     And the channels service names the address a1
     And the channels service names the reachability of the address a1
     And the channels service names the loading of the address a1
+
+  @r52
+  Scenario: A done page of a flow that has no place is a fault
+    Given a channel c1
+    And the channel c1 exists
+    And a flow f1
+    And the channel c1 has the flow f1
+    And a page p1
+    And the flow f1 reaches the page p1
+    And the flow f1 ends at the page p1
+    And the page p1 has no place
+    When the person checks the flows of the channel c1
+    Then the channels service fails this check
+    And the channels service names the flow f1
+    And the channels service names the page p1

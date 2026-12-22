@@ -8,7 +8,7 @@ module: channels
 specifies: service channels
 language: codified-2
 retired: [r18, r28, r16, r39, r40]
-unbuilt: []
+unbuilt: [r52]
 ---
 
 # Channels
@@ -148,4 +148,7 @@ While an accessibility checker exists and a channel exists and the channel has a
 
 ### [r50] A definite finding in a frame of a page is a fault that names the frame, where every page is loaded
 While an accessibility checker exists and a channel exists and the channel has a registry and no page of the channel has an address whose reachability is `not reachable` and no page of the channel has an address whose loading is `not loaded` and a page of the channel has a finding whose certainty is `definite` and the finding is in a frame and no waiver waives the finding, if the person checks the standing rules of the channel, then the channels service shall fail the check, name the finding and name the frame.
+
+### [r52] A done page of a flow that has no place is a fault
+While a channel exists and a flow of the channel ends at a page that the flow reaches and the page has no place, if the person checks the flows of the channel, then the channels service shall fail the check, name the flow and name the page.
 
