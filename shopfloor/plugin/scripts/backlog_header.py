@@ -10,7 +10,7 @@ ISSUE = r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*"     # a report's 
 # the forms of an item's origin beside those two, the one thing it came from (backlog_origin, i1878)
 QUOTE, REQUEST, BATCH = r"quote-[1-9]\d*", r"q[1-9]\d*", r"batch-[1-9]\d*"
 FINDING, OBSERVATION, PRODUCT = BATCH + r"/f[1-9]\d*", r"observation/[\w./-]+", r"(?:job|slice)/[\w./-]+"
-ORIGIN = "|".join((QUOTE, REQUEST, BATCH, FINDING, OBSERVATION, PRODUCT, ITEM, ISSUE))
+ORIGIN = f"{QUOTE}|{REQUEST}|{BATCH}|{FINDING}|{OBSERVATION}|{PRODUCT}|{ITEM}|{ISSUE}"
 # {the item's field: (its key in the header, the form of an id, what a refusal says it is not)}
 LINKS = {"origins": ("derives_from", ITEM, "i<n> or b<n>"), "requests": ("request", r"q[1-9]\d*", "q<n>"),
          "quotes": ("quotes", r"quote-[1-9]\d*", "a list of quote-<n>"),

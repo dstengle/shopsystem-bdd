@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 
 import batch_findings
-import batch_plan
 import product_store
 from plumbing import layout
 

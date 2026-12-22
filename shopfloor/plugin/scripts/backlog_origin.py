@@ -8,7 +8,16 @@ out when the item is shown (`chain`) and never kept."""
 import re
 
 import backlog_note
-from backlog_header import BATCH, FINDING, ISSUE, ITEM, OBSERVATION, PRODUCT, QUOTE, REQUEST
+from backlog_header import (
+    BATCH,
+    FINDING,
+    ISSUE,
+    ITEM,
+    OBSERVATION,
+    PRODUCT,
+    QUOTE,
+    REQUEST,
+)
 from backlog_items import Refused, commit, find, label
 from plumbing import layout, shop_files
 
