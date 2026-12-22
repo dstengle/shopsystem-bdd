@@ -1,1 +1,0 @@
-- `shop spec read` reads more than a decision: `capability` (whole, `--section` or `--words`), `module` (whole, `--section` or `--element`), `terms` of a module, `adapter-contract` (whole or `--table`), and the `product`, the `settings` and the `index`, each whole (i1866).
