@@ -5,11 +5,13 @@ Keep the requests between bounded contexts in .shop/requests/, named `q<n>` (cap
 Write a design-decision under spec/decisions/ with `work decision` (capability decision-tiers), and a
 record, a design's folder or a plan in it under .shop/records/ with `work record`, and an observation with
 `work observe` (capability records).
-Open any of them as a page in the browser with `work open` (capability pages).
+Open any of them as a page in the browser with `work open`, or print it with `work show`; `work listing` lists the quotes,
+the handoffs or the records (capability pages).
 Plugin 0.30's queue of initiatives and work-items is frozen under .shop/work/ and read as files (workflow simplification
 plan 9)."""
 import argparse
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +43,7 @@ import shop_converse
 import shop_inspect
 import shop_locate
 import spec_page_cli
+import spec_page_show
 from adapter_cli_respond import prepare, respond
 from plumbing import layout, shop_files
 
@@ -51,15 +54,22 @@ def cmd_list(args):
     return request_view.listing(args.root, args.json)
 
 
-def cmd_show(args):
-    if args.target is None:
-        return request_view.listing(args.root, args.json)
-    if backlog_items.is_item(args.target):
+def view_of(name):
+    """What prints the artifact `name` in a view of its own, by the arguments of `work show`; None of any other."""
+    if name is None:
+        return lambda args: request_view.listing(args.root, args.json)
+    if backlog_items.is_item(name):
         import backlog_view
-        return backlog_view.show(args)
-    if conversation_cli.is_quote(args.target) or conversation_cli.is_directive(args.target):
-        return conversation_cli.show(args)
-    return request_view.show(args.root, args.target, args.json)
+        return backlog_view.show
+    if conversation_cli.is_quote(name) or conversation_cli.is_directive(name):
+        return conversation_cli.show
+    if re.fullmatch(r"q\d+", name):
+        return lambda args: request_view.show(args.root, args.target, args.json)
+    return None
+
+
+def cmd_show(args):
+    return spec_page_show.show(args, view_of(args.target))
 
 
 def cmd_answer(args):
@@ -110,9 +120,14 @@ def main(argv=None):
     li = sub.add_parser("list", help="each request with its status, and each observation no source cites; `work list "
                         "reports`: each open report that no item refers to")
     li.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
-    s = sub.add_parser("show", help="where an item, a request, a quote or a directive stands (default: as `shop work list`)")
-    s.add_argument("target", nargs="?", help="an item b<n>, a request q<n>, a quote quote-<n> or a directive directive-<n>")
+    s = sub.add_parser("show", help="where an item, a request, a quote or a directive stands, or the whole text of any other "
+                                    "artifact of the shop (default: as `shop work list`)")
+    s.add_argument("target", nargs="?",
+                   help="an item i<n>, a request q<n>, quote-<n>, directive-<n>, epic-<n>, batch-<n>, "
+                        "batch-<n>/review-<k>, handoff-<n>, a record or a batch's measurement by its id or its "
+                        "<date>-<slug>, or any other name `shop work open` takes")
     s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    spec_page_show.add_part(s)
     backlog_go_ahead.add_parsers(sub)
     q = sub.add_parser("request", help="ask an upstream (or this context): open the request's issue, and the request")
     q.add_argument("title")
@@ -164,6 +179,7 @@ def main(argv=None):
     shop_inspect.add_parser(sub)
     shop_locate.add_parser(sub)
     spec_page_cli.add_parser(sub)
+    spec_page_show.add_parser(sub)
     record_write.add_parser(sub)
     observation_write.add_parser(sub)
     request_cli.add_parsers(sub)
@@ -177,7 +193,8 @@ def main(argv=None):
                **backlog_place.COMMANDS, **backlog_describe.COMMANDS, **backlog_refine.COMMANDS,
                **backlog_retire_capability.COMMANDS,
                **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_converse.COMMANDS,
-               **shop_inspect.COMMANDS, **shop_locate.COMMANDS, **spec_page_cli.COMMANDS}[args.cmd]
+               **shop_inspect.COMMANDS, **shop_locate.COMMANDS, **spec_page_cli.COMMANDS,
+               **spec_page_show.COMMANDS}[args.cmd]
     return respond("work", handler, args, names=getattr(handler, "parameters", None))
 
 
