@@ -163,6 +163,7 @@ service shop
   operation run(plugin tool, context folder)  outcomes: done | refused: two context folders given
   operation converse(conversation message, conversation handoff) by the person  outcomes: done → the conversation answer | failed
   operation route(conversation message, conversation handoff)  outcomes: done
+  operation start run(batch)  outcomes: done
 
 actor the driver kind of agent
 
@@ -371,6 +372,7 @@ object conversation message kind of text
 object conversation handoff kind of text
 
 object conversation answer kind of text
+  relations: holds → batch | item | question | reason (many)
 
 graph shop.converse
 
