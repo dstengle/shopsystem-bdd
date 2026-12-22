@@ -77,6 +77,7 @@ been renamed or retired since.
 - The work page tells the status of a prioritized item by the chip's colour as well as its word (ready to be built, waiting, or needing you; the colours are a trial), and on a narrow screen, where the columns stand one under another, Being built comes first (i1852).
 - `--root <folder>` is taken after any subcommand of `shop` as well as before it, with the same meaning (`shop spec explain <id> --root <folder>`), where most subcommands refused it as bad usage; two different folders given are refused, each named, and what follows `--` is still the other program's (i1868, shop r34, r35).
 - An item's header holds its links by type: `work link quote` and `work link decision` name a quote or a design-decision in it, `work unlink --quote` and `--decision` take one out, and one that does not exist is refused, named, as is a report by `work link report`; `work show` gives every link of an item, those that depend on it, the item it was merged into, its epic and its batches among them (i1858).
+- `work converse` routes a message of a conversation with the shop before it is answered: rules settle a clear message by its words or by the question the conversation leaves open, and the new `message-router` agent, which reads only, judges the rest; `--json` gives the `conversation route`. The shop agent still answers every message, whatever its route (i1871).
 
 ## 0.88.0: a work page built with MUI, batches that open faster, and questions settled without stopping a batch
 

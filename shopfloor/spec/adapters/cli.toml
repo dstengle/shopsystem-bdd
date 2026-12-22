@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle", "pages.read data"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "reviews.mend", "graph runner.run node", "transactions.open", "transactions.read state", "product.run", "product.close slice", "context.run", "designers.design", "shapers.shape", "transactions.answer", "transactions.deliver", "context.receive", "context.find upstream use cases", "context.integrate", "context.stub upstream port", "shapers.remedy", "product.check slice", "shop agent.answer", "designers.design slice", "questions.ask about slice", "questions.ask about transaction", "questions.tell about transaction", "settlers.settle", "pages.read data", "shop.route", "shop agent.judge"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -3092,7 +3092,7 @@ slice = { option = "--slice", example = "slice-2" }
 [operations."shop.converse"]
 command = "work converse"
 requirements = [
-  "shop-conversations#r4: When the person takes forward a conversation message with a conversation handoff, the shop service shall answer the conversation message with the conversation handoff and keep a node run that denies no tool call.",
+  "shop-conversations#r5: When the person takes forward a conversation message with a conversation handoff, the shop service shall route the conversation message with the conversation handoff.",
 ]
 [operations."shop.converse".parameters]
 "conversation message" = { option = "--message" }

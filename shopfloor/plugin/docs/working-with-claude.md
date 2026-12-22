@@ -353,6 +353,8 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
   run delegated, and keeps that call as a design-decision; a slice run dispatches it, and you don't start it yourself.
 - [`shop-agent`](../agents/shop-agent.md) answers a message you write in a conversation with the shop, acting on the
   shop as it asks; `work converse` dispatches it for messaging, and you don't start it yourself.
+- [`message-router`](../agents/message-router.md) names the route such a message takes, as a question about the shop's
+  state or an idea to keep, where no rule settles it; `work converse` dispatches it, and you don't start it yourself.
 - [`pr-reviewer`](../agents/pr-reviewer.md) reviews a batch's pull request once, adversarially, and fresh each time;
   what it finds is fixed before the pull request reaches you.
 - [`architecture-reviewer`](../agents/architecture-reviewer.md) checks the code's shape against the repository's
