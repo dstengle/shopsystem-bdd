@@ -11,15 +11,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import conversation_quote
+import directive_review
 from plumbing import layout, shop_files, shop_layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
 STATUSES = ("live", "promoted", "dropped")
 LABEL = 60
-LIVE_LIMIT = 10     # more live directives than this: the session offers the person the directive review (r11)
-AGE_LIMIT = 7       # the directive age limit, in days since a directive's date (r12)
-REVIEW = "the directive review, the skill `shopfloor:reviewing-directives`"
+LIVE_LIMIT = 10     # more live directives than this: the session offers the person the directive review (r15)
+AGE_LIMIT = 7       # the directive age limit, in days since a directive's date (r16)
+REVIEW = directive_review.REVIEW
 HOOK_LINE = ("The person's live directives: follow each of them, and pass them on in every brief you give an agent "
              "(an agent sees no SessionStart output).")
 
@@ -228,10 +229,12 @@ def age(found, today=None):
     return "%d day%s" % (days_, "" if days_ == 1 else "s")
 
 
-def hook_text(cwd):
+def hook_text(cwd, starts=True):
     """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE and each live directive
-    with its quote and its words; nothing when none is live or outside a repository with `.shop/`, `work directives:
-    <why>` for a refusal; at a shop folder whose shop file names a record context, that context's (b1042)."""
+    with its quote and its words, their number and, once a day at most, the directive review (directive_review's `due`);
+    nothing when none is live or outside a repository with `.shop/`, `work directives: <why>` for a refusal; at a shop
+    folder whose shop file names a record context, that context's (b1042). Where no session starts, a program reading
+    the directives, the review is left out, so that no offer is kept that the person never sees."""
     root = top_level(cwd)
     if root is not None:
         root = shop_layout.recorded(root)
@@ -246,12 +249,13 @@ def hook_text(cwd):
     out = [HOOK_LINE]
     for d in live:
         out.append("- %s (%s, %s): %s" % (d.name, d.quote, d.date, d.words.replace("\n", "\n  ")))
-    return "\n".join(out + review_lines(live))
+    count, *offers = review_lines(live)
+    return "\n".join([*out, count, *(directive_review.due(root, offers) if starts else [])])
 
 
 def review_lines(live, today=None):
     """The person told the number of live directives; the directive review offered when more than LIVE_LIMIT are
-    live (r11), and for each live past the directive age limit, named (r12)."""
+    live (r15), and for each live past the directive age limit, named (r16)."""
     out = ["%d directive%s live: tell the person this number in your first reply." % (
         len(live), " is" if len(live) == 1 else "s are")]
     if len(live) > LIVE_LIMIT:

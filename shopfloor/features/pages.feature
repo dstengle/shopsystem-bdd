@@ -1572,3 +1572,52 @@ Feature: Pages
     And this artifact page has the front end f1
     When the person opens the artifact name a1
     Then the pages service returns the front end f1
+
+  @r131
+  Scenario: A search of the whole shop gives each artifact found, with its kind, its title and the words around the hit
+    Given a search phrase s1
+    And a text t1
+    And the search phrase s1 matches the text t1
+    And an artifact kind a1
+    And the text t1 has the artifact kind a1
+    And an artifact title a2
+    And the text t1 has the artifact title a2
+    And a matched passage m1
+    And the text t1 has the matched passage m1
+    And a matched passage m2
+    And the text t1 has the matched passage m2
+    And a matched passage m3
+    And the text t1 does not have the matched passage m3
+    When the person reads the shop listing with the search phrase s1
+    Then the pages service returns the artifact kind a1
+    And the pages service returns the artifact title a2
+    And the pages service returns the matched passage m1
+    And the pages service returns the matched passage m2
+    And the pages service does not return the matched passage m3
+    And the pages service returns the listing entry l1
+    And the listing entry l1 is for the text t1
+
+  @r132
+  Scenario: A search of the whole shop gives the best match first
+    Given a search phrase s1
+    And a listing entry l1
+    And the search phrase s1 matches the listing entry l1
+    And the closeness of the listing entry l1 is `whole title`
+    And a listing entry l2
+    And the search phrase s1 matches the listing entry l2
+    And the closeness of the listing entry l2 is `name and title`
+    And a listing entry l3
+    And the search phrase s1 matches the listing entry l3
+    And the closeness of the listing entry l3 is `whole name`
+    When the person reads the shop listing with the search phrase s1
+    Then the pages service returns the listing entry l1
+    And the pages service returns the listing entry l2
+    And the pages service returns the listing entry l3
+    And the pages service returns every listing entry, ordered by closeness, in ascending order
+
+  @r133
+  Scenario: A search of the whole shop that matches nothing says so
+    Given a search phrase s1
+    And the search phrase s1 matches no text
+    When the person reads the shop listing with the search phrase s1
+    Then the pages service returns `no matches`

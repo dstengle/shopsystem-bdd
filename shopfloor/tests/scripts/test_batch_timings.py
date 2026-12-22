@@ -1,5 +1,6 @@
 """batch_timings (b73, b876, measurement r13): the durations of a batch's test runs, of its opening and of each phase
 of its opening, kept in the git common dir and read back for `measure batch`."""
+import json
 import subprocess
 
 import batch_timings
@@ -29,6 +30,18 @@ def test_a_failing_run_is_kept_too(repo):
         raise RuntimeError("tests failed")
     [run] = batch_timings.figures(repo, "batch-1")["test_runs"]
     assert run["task"] == "t2" and run["passed"] is False
+
+
+def test_a_line_that_names_no_context_is_no_contexts(repo):
+    (repo / "c1").mkdir()
+    batch_timings.kept(repo, "batch-1", "done", 21, "t1")
+    [line] = batch_timings.path(repo).read_text().splitlines()
+    entry = json.loads(line)
+    del entry["place"]
+    with batch_timings.path(repo).open("a") as handle:      # as a release before i1870 kept it
+        handle.write(json.dumps(dict(entry, seconds=40)) + "\n")
+    assert [e["seconds"] for e in batch_timings.of(repo, "batch-1")] == [21]
+    assert batch_timings.of(repo / "c1", "batch-1") == []
 
 
 def test_nothing_kept_reads_as_no_figure(repo):

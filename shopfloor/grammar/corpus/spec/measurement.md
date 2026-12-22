@@ -725,3 +725,33 @@ shall [x3: cost tolerance `5` (parameter), x4: agent the person (constant), x5: 
     of(x8, x1)
     return(e5, subject: x5, object: x8)
 ```
+
+## r40
+From: i1870 r40.
+
+```reading
+While a batch has a test run and the batch has an opening time and the batch has an opening phase and the batch shares a number with another batch and the batch is `merged`, when the person measures the batch, the measurement service shall keep a measurement of the batch, not return the duration of the test run, not return the duration of the opening phase and not return the opening time of a batch that shares a number with the batch.
+shall [x6: agent the person (constant), x7: service the measurement service (constant)]
+  while [x1: batch, x2: test run, x3: opening time, x4: opening phase, x5: batch]
+    of(x2, x1)
+    of(x3, x1)
+    of(x4, x1)
+    distinct(x5, x1)
+    share a number(subject: x1, with: x5)
+    status(x5) = `merged`
+  when
+    request(e1, measurement.measure, subject: x6, object: x5)
+  response [x8: measurement, x9: duration, x10: duration]
+    of(x8, x5)
+    keep(e2, subject: x7, object: x8)
+    of(x9, x2)
+    not
+      return(e3, subject: x7, object: x9)
+    of(x10, x4)
+    not
+      return(e4, subject: x7, object: x10)
+    not [x11: batch, x12: opening time]
+      share a number(subject: x11, with: x5)
+      of(x12, x11)
+      return(e5, subject: x7, object: x12)
+```

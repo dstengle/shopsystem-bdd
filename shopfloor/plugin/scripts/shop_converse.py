@@ -17,6 +17,7 @@ picking one's with `items: <item>, ...`, or with `question: <its question>`, whi
 (`Asked`, r21). A run that ends in an error, or gives no reply, or whose reply lacks its last line, fails the request;
 a failed one but the judge's fails the run, naming the conversation message (`failed`)."""
 import json
+import os
 import re
 import subprocess
 
@@ -24,6 +25,7 @@ import backlog_items
 import conversation_build
 import conversation_routes
 import conversation_runs
+import directive_review
 import langgraph_log
 from plumbing import plugin_home
 from plumbing.domain_envelope import Response, error
@@ -70,8 +72,9 @@ def failed(message, why, reason=FAILED):
 def dispatched(root, operation, prompt, message, handoff, run=None, timeout=AGENT_TIMEOUT, reason=FAILED,
                reads=str):
     """What `reads` takes from the reply of the plugin agent bound to the operation, run headless on the prompt with the
-    handoff and the message (by `run`, else subprocess.run), its node run kept; refused with the reason (see the
-    module), a ValueError of `reads` too. A question `reads` raises (`Asked`) is kept as the node run's refusal."""
+    handoff and the message (by `run`, else subprocess.run), its session told the message it replies to in its
+    environment (directive_review's `MESSAGE`, i1896), its node run kept; refused with the reason (see the module), a
+    ValueError of `reads` too. A question `reads` raises (`Asked`) is kept as the node run's refusal."""
     import langgraph_target
     run = run or subprocess.run
     binding = langgraph_target.contract(root)["nodes"].get(operation) or PLUGINS[operation]
@@ -83,7 +86,8 @@ def dispatched(root, operation, prompt, message, handoff, run=None, timeout=AGEN
         args += ["--allowedTools", *binding["allowed_tools"]]
     start, result = langgraph_log.begun(), {}
     try:
-        done = run(args, capture_output=True, text=True, cwd=str(root), timeout=timeout)
+        done = run(args, capture_output=True, text=True, cwd=str(root), timeout=timeout,
+                   env={**os.environ, directive_review.MESSAGE: message})
         result = json.loads(done.stdout or "{}")
         said = reads(replied(done, result))
     except (OSError, ValueError, subprocess.TimeoutExpired) as e:

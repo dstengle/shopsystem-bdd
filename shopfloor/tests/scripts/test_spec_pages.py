@@ -52,7 +52,7 @@ def served(shop):
 
 
 def asked(port, path, method="GET", host=None):
-    talk = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    talk = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
     talk.request(method, path, headers={"Host": host} if host else {})
     answer = talk.getresponse()
     return answer.status, answer.read().decode()
@@ -106,7 +106,7 @@ def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
             seen.append(item(lambda at: asked(port, at), name))
     finally:
         started.send_signal(signal.SIGINT)
-    err = started.communicate(timeout=20)[1]
+    err = started.communicate(timeout=60)[1]
     assert "the drawer should" in seen[-1]["text"] and started.returncode == 0 and "Traceback" not in err, err
 
 

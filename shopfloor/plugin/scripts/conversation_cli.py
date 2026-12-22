@@ -105,7 +105,7 @@ def display(args):
     if args.message is None:
         return refused("display", "give the message with --message")
     try:
-        print(conversation_display.display(shop_layout.recorded(args.root), args.message))
+        print(conversation_display.display(args.root, args.message))
     except Refused as why:
         return refused("display", why)
     return 0

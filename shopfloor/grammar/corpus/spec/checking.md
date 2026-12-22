@@ -3629,3 +3629,49 @@ shall [x5: agent the person (constant), x6: specification "the specification of 
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x3)
 ```
+
+## r266
+From: i1869 r266.
+
+```reading
+While the progress of a requirement is `unbuilt`, when a session marks the requirement id of the requirement, the specification service shall set the progress of the requirement to `built`.
+shall [x4: service the specification service (constant)]
+  while [x1: requirement]
+    progress(x1) = `unbuilt`
+  when [x2: session, x3: requirement id]
+    of(x3, x1)
+    request(e1, specification.mark requirement, subject: x2, object: x3)
+  response
+    initiates(e2, subject: x4, progress(x1) = `built`)
+```
+
+## r267
+From: i1869 r267.
+
+```reading
+While the progress of a requirement is `built`, if a session marks the requirement id of the requirement, then the specification service shall refuse the request and name the requirement id.
+shall [x4: service the specification service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: requirement]
+    progress(x1) = `built`
+  if [x2: session, x3: requirement id]
+    of(x3, x1)
+    request(e1, specification.mark requirement, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r268
+From: i1869 r268.
+
+```reading
+If a session marks a requirement id that no requirement has, then the specification service shall refuse the request and name the requirement id.
+shall [x4: service the specification service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x1: session, x2: requirement id]
+    not [x3: requirement]
+      of(x2, x3)
+    request(e1, specification.mark requirement, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```

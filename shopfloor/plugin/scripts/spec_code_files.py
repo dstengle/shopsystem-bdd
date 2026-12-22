@@ -66,7 +66,7 @@ class Code:
             self.names, self.found = {}, {}
             if "python" not in self.memory:
                 self.memory["python"] = spec_page_kept.read(self.root, "python", BY) or {}
-            known = len(self.memory["python"])
+            before, self.kept = self.memory["python"], {}
             prefix = git(self.root, "rev-parse", "--show-prefix").strip("\n")
             top = self.root.resolve().parents[prefix.count("/") - 1] if prefix else self.root.resolve()
             listed = [entry.split("\t", 1) for entry in
@@ -75,18 +75,19 @@ class Code:
                 name, file = path.removeprefix(prefix), top / path
                 if said.startswith("100") and name not in self.found and self._python(said, file) and file.is_file():
                     self.names[path], self.found[name] = name, file
-            if len(self.memory["python"]) != known:
-                spec_page_kept.write(self.root, "python", BY, dict(self.memory["python"]))
+            if self.kept != before:     # those of the files git lists now alone, so that what is kept does not grow
+                self.memory["python"] = self.kept
+                spec_page_kept.write(self.root, "python", BY, self.kept)
         return self.found
 
     def _python(self, said, file):
         """Whether the file is a Python file; one of another ending is read again only when git says another of it."""
         if file.suffix == ".py":
             return True
-        kept, what = self.memory["python"], "%s\t%s" % (said, file)
-        if what not in kept and file.is_file():
-            kept[what] = is_python(str(file))
-        return kept.get(what, False)
+        before, what = self.memory["python"], "%s\t%s" % (said, file)
+        if what in before or file.is_file():
+            self.kept[what] = before[what] if what in before else is_python(str(file))
+        return self.kept.get(what, False)
 
     def named(self, name):
         """The artifact name of the Python file `name` identifies, or None."""

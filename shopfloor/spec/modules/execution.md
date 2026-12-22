@@ -71,6 +71,9 @@ object batch kind of file
   relations: has → node cost (one, optional)
   relations: has → cost difference (one, optional)
   relations: has → model name (many)
+  relations: shares a number with → batch (many)
+  relations: has → opening time (one, optional)
+  relations: has → opening phase (many)
 
 object batch plan kind of file
 
@@ -213,6 +216,7 @@ object context folder kind of file
   relations: holds → repository (many)
   relations: has → context name (one, optional)
   relations: holds → settings file (one, optional)
+  relations: holds → batch (many)
 
 object layout file kind of file
   relations: has → spec folder (one)
@@ -370,6 +374,7 @@ object conversation message kind of text
   relations: has → conversation route (one, optional)
   relations: has → conversation handoff (one, optional)
   relations: asks for → item (many)
+  relations: asks about → directive (many)
 
 object conversation handoff kind of text
 

@@ -1,9 +1,9 @@
 """The tests that failed in a task's last `work batch done`, run first by its next one (b474).
 
 A refused `done` keeps the ids pytest's short summary names (`FAILED <id>`, `ERROR <id>`) in the git dir,
-`<git common dir>/shopsystem-bdd/rerun/<key>`, never committed. The next `done` of that task runs those ids first: a
-fix that still fails is refused in seconds; once they pass, the whole of `[batch] tests` is run, and a pass forgets
-them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run.
+`<git common dir>/shopsystem-bdd/rerun/<the context's place>/<key>` (batch_git's `place`: a batch of another bounded
+context may have the same number, i1870), never committed. The next `done` of that task runs those ids first: a fix
+that still fails is refused in seconds; once they pass, the whole of `[batch] tests` is run, and a pass forgets them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run.
 
 At `work batch review` (`alone`, b1188, reviews r23) a whole run that failed naming tests runs those ids alone once
 more: when they pass, nothing is kept and the ids are the scenarios that succeed alone, so a test broken only by the
@@ -20,7 +20,7 @@ failures report (`____ <test> ____`), its assertion and the end of its traceback
 import re
 
 import outcome_read
-from batch_git import common_dir
+from batch_git import common_dir, place
 
 SUMMARY = re.compile(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$")
 HEADER = re.compile(r"^_{3,} (.+?) _{3,}$")       # a section of pytest's failures or errors report
@@ -77,7 +77,7 @@ def said(output, ids):
 
 
 def where(root, key):
-    return common_dir(root) / "shopsystem-bdd" / "rerun" / key
+    return common_dir(root) / "shopsystem-bdd" / "rerun" / place(root) / key
 
 
 def kept(root, key):

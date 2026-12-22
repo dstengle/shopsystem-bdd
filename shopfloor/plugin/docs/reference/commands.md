@@ -726,7 +726,10 @@ Synopsis: `shop work show [--json] [--part N] [target]`, where the target is `i<
 - `--part`: the part to give of an answer of more than 30,000 characters, the most an agent is shown whole. Such an
   answer is given in parts, the first when none is named, and each but the last ends with the command that gives the
   next. With `--json` the content holds the `text` of the part, its number (`part`), how many there are (`parts`) and
-  that command (`next`); an item, a request, a quote or a directive is given as its fields instead when no part is named.
+  that command (`next`), and the whole response is within the limit too, so a text that fits only without `--json` is
+  given in parts with it. An item, a request, a quote or a directive is given as its fields instead when no part is
+  named; where they pass the limit their long texts and lists are cut, and a notice, `shortened to the answer limit`,
+  names the command that gives the first part of the whole.
 
 ```console
 $ shop work show b250
@@ -760,8 +763,14 @@ While an item is `shaped`, when the person shows the item, the backlog service s
 
 Lists the quotes, the handoffs or the records of the shop, the newest first: a line for each, with the name `shop work
 show` takes, its date and its first words. The measurements of batches are among the records. Writes nothing.\
-Synopsis: `shop work listing [--search PHRASE] [--part N] [--json] listing`, where the listing is `quotes`, `handoffs` or
-`records`.
+Synopsis: `shop work listing [--search PHRASE] [--part N] [--json] listing`, where the listing is `quotes`, `handoffs`,
+`records` or `shop`.
+
+The listing `shop` is of every artifact of the shop: items, epics, batches, reviews, quotes, directives, handoffs,
+decisions, records, capabilities, requirements and Python files, each with its name, its kind and its title. With
+`--search` it is the search of `shop work open --search` answered in the terminal: the best match first (what the phrase
+names, then what it titles, then those whose name and title hold the words, then the others), each with the words around
+the first place where one stands in its text, or `no matches`.
 
 - `--search`: list only those whose name, title and text hold all of these words, in any order, in capitals or not.
 - `--part`: the part to give of a listing too long for one answer, as for `shop work show`.
@@ -794,7 +803,9 @@ $ shop work names
 #### `shop work display`
 
 Prints a message with each item's short title beside its id at its first mention (a title over 60 characters cut to
-59 and an ellipsis) and each batch's number of items and their ids beside its id. Writes nothing.\
+59 and an ellipsis) and each batch's number of items and their ids beside its id. A batch named with a context name
+(`messaging/batch-3`, `messaging's batch-3`) is that context's; one named alone is that of the context folder the
+session works in, and in a shop folder stays as written. Writes nothing.\
 Synopsis: `shop work display (--message <text> | --hook)`
 
 - `--message`: the message, as a session would show it. A later mention of an id, an id no item or batch has, one
@@ -1587,7 +1598,11 @@ Synopsis: `shop work directives [--all] [--hook]`
 - `--hook`: the SessionStart hook's form: the live directives' words under one line telling the session to follow
   them and pass them on in every brief, then their number for the session to tell the person, and an offer of the
   directive review (the skill `shopfloor:reviewing-directives`) when more than ten are live or one is older than
-  7 days, naming those; nothing when none is live. See [Hooks](#hooks).
+  7 days, naming those; nothing when none is live. The review is offered once a day at most: the day is kept under
+  `${XDG_CACHE_HOME:-~/.cache}/shopsystem-bdd/directive-reviews/`, outside the repository. A session that answers a
+  message of a conversation (`shop work converse`) is told to offer it only when the message asks about the
+  directives, whatever was offered that day. With `--json` the offer is left out and no day is kept. See
+  [Hooks](#hooks).
 
 #### `shop work promote`
 
@@ -2537,6 +2552,19 @@ $ shop spec mark slice add-a-note --mode involved
 the slice add-a-note is marked, involved
 ```
 
+### `shop spec mark requirement`
+
+Marks a requirement as built: takes its id out of the `unbuilt:` line of its capability's file, in the context folder
+the command runs in (`shop spec --root <folder>` for another working tree), and commits nothing, so the change goes
+into the commit that makes its scenario pass. A requirement built already, and an id no requirement has, are each
+refused naming the id.\
+Synopsis: `shop spec mark requirement <capability>#r<n>`
+
+```console
+$ shop spec mark requirement notes#r3
+the requirement notes#r3 is built
+```
+
 ### `shop spec unmark slice`
 
 Takes back the mark of a slice, kept as `mark = "unmarked"`, in one commit. A slice the product does not hold is
@@ -3281,7 +3309,7 @@ fails a session: any error exits 0 silently.
 |---|---|---|
 | a session starts | `shop migrate status --hook` | tells you, by a message of its own, of each context of the shop on a release before the plugin's, wherever in the shop the session starts: that an upgrade is needed, at each start until it is run, or, once for each release, that nothing is to be done; tells the session of each pending `shop migrate upgrade`; nothing when every context is current |
 | a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
-| a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days; nothing with none |
+| a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days, once a day at most, and in a conversation only when the message asks about the directives; nothing with none |
 | a session starts | `conversation_hook handoff` | prints the newest open handoff (`shop work handoff --hook`), with a line telling the session to start from it and take it up with `shop work handoff --taken handoff-<n>`; nothing with none open |
 | a session starts | `request_hook watch` | prints each request waiting on the other side, and the line to start `shop work watch --forward` with the Monitor tool; nothing with none |
 | Claude shows a message | `conversation_hook display` | gives each item id the message mentions its short title and each batch id its number of items and their ids, at the id's first mention (`shop work display --hook`), on the screen only: the transcript and what Claude reads keep the message as written; nothing when no id is known |

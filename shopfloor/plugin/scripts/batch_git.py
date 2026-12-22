@@ -113,6 +113,12 @@ def offset(root):
     return here.relative_to(top.resolve()) if top is not None else Path(".")
 
 
+def place(root):
+    """The name of the folder in the git dir, which the contexts share, that holds what is kept of the bounded context
+    `root` alone (i1870): its `offset` in one path segment, ended by a `%` no batch's or commit's name has."""
+    return offset(root).as_posix().replace("/", "%") + "%"
+
+
 def tree_path(root, name):
     """The workspace of the worktree `name` (`batch-<n>-t<k>`, `batch-<n>`): the context folder in it, the worktree's
     top level `trees_dir(root)/name` and the context at the same place below it as `root` below its own (b1063)."""

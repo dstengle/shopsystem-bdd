@@ -57,7 +57,8 @@ def write(args):
 def listing(args):
     if args.hook:
         try:
-            text = directive.hook_text(layout.context_folder())
+            # with --json a program reads it, as a graph's node does (langgraph_nodes' `directives`): no session starts
+            text = directive.hook_text(layout.context_folder(), starts=not getattr(args, "json", False))
         except Exception:  # noqa: BLE001  (a hook never fails a session's start)
             return 0
         if text:

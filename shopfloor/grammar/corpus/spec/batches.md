@@ -5876,3 +5876,74 @@ shall [x5: agent the driver (constant), x6: service the batches service (constan
       in(x8, x7)
       keep(e2, subject: x6, object: x7)
 ```
+
+## r578
+From: i1870 r578.
+
+```reading
+While a batch has a test run and the batch has an opening time and the batch shares a number with another batch, when the person merges the proposed change of the batch, the batches service shall return the batch summary of the batch, not return the duration of the test run and not return the opening time.
+shall [x5: agent the person (constant), x7: service the batches service (constant)]
+  while [x1: batch, x2: test run, x3: opening time, x4: batch]
+    of(x2, x1)
+    of(x3, x1)
+    distinct(x4, x1)
+    share a number(subject: x1, with: x4)
+  when [x6: proposed change]
+    of(x6, x4)
+    request(e1, batches.merge, subject: x5, object: x6)
+  response [x8: batch summary, x9: duration]
+    of(x8, x4)
+    return(e2, subject: x7, object: x8)
+    of(x9, x2)
+    not
+      return(e3, subject: x7, object: x9)
+    not
+      return(e4, subject: x7, object: x3)
+```
+
+## r579
+From: i1870 r579.
+
+```reading
+While a task of a batch has a refused finish and the batch shares a number with another batch, when the person monitors the batch, the batches service shall return the batch and not return the refused finish.
+shall [x5: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: task, x2: batch, x3: refused finish, x4: batch]
+    of(x1, x2)
+    of(x3, x1)
+    distinct(x4, x2)
+    share a number(subject: x2, with: x4)
+  when
+    request(e1, batches.monitor, subject: x5, object: x4)
+  response
+    return(e2, subject: x6, object: x4)
+    not
+      return(e3, subject: x6, object: x3)
+```
+
+## r580
+From: i1870 r580.
+
+```reading
+While a test run of a batch selects a test and the test breaks and the batch shares a number with another batch and a task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done` and not keep a test run of the task that selects the test.
+shall [x10: service the batches service (constant)]
+  while [x1: test run, x2: batch, x3: test, x4: batch, x5: task, x6: item, x7: scenario, x8: workspace]
+    of(x1, x2)
+    select(subject: x1, object: x3)
+    break#2(subject: x3)
+    distinct(x4, x2)
+    share a number(subject: x2, with: x4)
+    in(x6, x4)
+    of(x5, x6)
+    status(x5) = `running`
+    of(x7, x6)
+    of(x8, x5)
+    succeed(subject: x7, in: x8)
+  when [x9: session]
+    request(e1, batches.finish, subject: x9, object: x5)
+  response
+    initiates(e2, subject: x10, status(x5) = `done`)
+    not [x11: test run]
+      of(x11, x5)
+      select(subject: x11, object: x3)
+      keep(e3, subject: x10, object: x11)
+```

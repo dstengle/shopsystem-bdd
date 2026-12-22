@@ -8,11 +8,13 @@ of, also with its words joined by hyphens (`graph runner`), then those it is the
 phrase names again among it, stands under a heading for each kind (KINDS) with how many of it there are, the first SHOWN
 of a kind shown and the rest folded; within a kind what is live before what is retired, which is marked, a superseded or
 rejected design-decision after those accepted, marked with its status, as retired (i1572); then those whose name and
-title alone hold the words before the others. A phrase of no words gives the search box alone."""
+title alone hold the words before the others. A phrase of no words gives the search box alone. `matched` finds them, for
+the terminal's `shop work listing shop` too (spec_page_shop_listing, i1867)."""
 import html
 from dataclasses import dataclass, field
 from itertools import groupby
 
+import spec_record_files
 from spec_code_files import FILE
 from spec_page_names import order
 from spec_page_search_words import holding, words_of
@@ -23,8 +25,10 @@ NONE = "no matches"
 SHOWN = 20      # how many of a kind are shown, the rest folded
 HEADINGS = {"capability": "Capabilities", "requirement": "Requirements", "item": "Items", "epic": "Epics",
             "batch": "Batches", "design-decision": "Design-decisions", "directive": "Directives", "quote": "Quotes",
-            "review": "Reviews", "handoff": "Handoffs", FILE: "Python files"}
+            "review": "Reviews", "handoff": "Handoffs", "record": "Records", "measurement": "Measurements",
+            FILE: "Python files"}
 KINDS = tuple(HEADINGS)     # in the order of the page: what the shop does now, then its history, then its code
+WHOLE_NAME, WHOLE_TITLE, NAME_AND_TITLE, WORDS = range(4)       # the closeness of an artifact to a phrase, the nearest first
 WITHDRAWN = ("superseded", "rejected")      # the statuses of a design-decision no longer in force
 
 
@@ -52,8 +56,9 @@ class Missing:
 
 
 def artifacts(shop):
-    """Each artifact of the shop, its Python files after the others."""
+    """Each artifact of the shop, its records (i1867) and its Python files after the others."""
     yield from shop.every()
+    yield from filter(None, map(shop.readable, spec_record_files.files(shop)))
     yield from filter(None, map(shop.readable, shop.code.files()))
 
 
@@ -72,26 +77,29 @@ def named(shop, phrase):
 
 
 def matched(shop, phrase, words):
-    """[the artifacts the search phrase is the name or the title of, every artifact it matches], each in the order of its
-    page."""
+    """(the artifacts the search phrase is the name or the title of, every artifact it matches, {an artifact's name: how
+    near it comes to the phrase, one of WHOLE_NAME to WORDS}), the artifacts each in the order of its page."""
     own, title, holds = named(shop, phrase), " ".join(phrase.casefold().split()), holding(words)
-    first, every = [], []
+    first, every, closeness = [], [], {}
     for artifact in artifacts(shop):
         called = "%s\n%s" % (artifact.name, artifact.title)
-        is_own = own is not None and artifact.name == own.name
-        is_first = is_own or " ".join(artifact.title.casefold().split()) == title
-        if is_first or holds(called):
-            rank = 0 if is_first else 1
+        if own is not None and artifact.name == own.name:
+            near = WHOLE_NAME
+        elif " ".join(artifact.title.casefold().split()) == title:
+            near = WHOLE_TITLE
+        elif holds(called):
+            near = NAME_AND_TITLE
         elif holds("%s\n%s" % (called, artifact.text)):
-            rank = 2
+            near = WORDS
         else:
             continue
+        closeness[artifact.name] = near
         kind, name = order(artifact, KINDS)
-        gone = bool(retired(artifact))
-        every.append(((kind, gone, rank, name), artifact))
+        gone, is_first = bool(retired(artifact)), near <= WHOLE_TITLE
+        every.append(((kind, gone, 0 if is_first else near, name), artifact))
         if is_first:
-            first.append(((not is_own, gone, kind, name), artifact))
-    return [[artifact for _, artifact in sorted(found, key=lambda f: f[0])] for found in (first, every)]
+            first.append(((near, gone, kind, name), artifact))
+    return (*([artifact for _, artifact in sorted(found, key=lambda f: f[0])] for found in (first, every)), closeness)
 
 
 def listed(found):
@@ -117,7 +125,7 @@ def opened(root, phrase, names=None):
     made, first, every = Search(phrase, words_of(phrase)), [], []
     shop = names.shop() if names else Shop(root)
     if made.words:
-        first, every = matched(shop, phrase, made.words)
+        first, every, _ = matched(shop, phrase, made.words)
         made.found = list({artifact.name: artifact for artifact in first + every}.values())
     out = ["<header><h1>Search</h1></header>\n<main>"]
     if every:

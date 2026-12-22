@@ -157,6 +157,17 @@ test('the text is below, each note apart, what it names a link', async () => {
   expect(notes[1].querySelector('code')).toHaveTextContent('it')
 })
 
+test('what a question names is a link on the page of a batch', async () => {
+  await shown('/batch-16', 'Close the drawer')
+  const [plain, asked] = within(main().getByRole('list', { name: 'Questions of i2' })).getAllByRole('listitem')
+  await within(asked).findByRole('link', { name: 'quote-5' })
+  expect(within(asked).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/quote-5', '/i1'])
+  expect(asked).toHaveTextContent('Is it 🥄 quote-5 or i1, as quote-55 says?')
+  expect(plain).toHaveTextContent('Which <drawer>?')
+  await userEvent.click(within(asked).getByRole('link', { name: 'quote-5' }))
+  await panel('quote-5', 'quietly')
+})
+
 test('a connected thing opens beside the page, one at a time, and the address keeps it', async () => {
   await shown()
   await userEvent.click(main().getAllByRole('link', { name: 'quote-5' })[0])

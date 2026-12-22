@@ -908,3 +908,12 @@ While a batch is `in-review` and the batch has a head and the tier of a design-d
 ### [r577] A review brief holds no summary of a judgement decision that is not for any code and that no item of the batch is linked to
 While a batch is `in-review` and the batch has a head and the tier of a design-decision is `judgement` and the audience of the design-decision is not `any code` and no item in the batch refers to the design-decision, when the driver briefs the batch, the batches service shall not keep a review brief that holds the summary of the design-decision.
 
+### [r578] The summary of a merged batch gives no test run or opening time of another bounded context's batch of the same number
+While a batch has a test run and the batch has an opening time and the batch shares a number with another batch, when the person merges the proposed change of the batch, the batches service shall return the batch summary of the batch, not return the duration of the test run and not return the opening time.
+
+### [r579] A batch monitored gives no refused finish of another bounded context's batch of the same number
+While a task of a batch has a refused finish and the batch shares a number with another batch, when the person monitors the batch, the batches service shall return the batch and not return the refused finish.
+
+### [r580] A task finished runs again no test that broke in another bounded context's batch of the same number
+While a test run of a batch selects a test and the test breaks and the batch shares a number with another batch and a task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done` and not keep a test run of the task that selects the test.
+

@@ -4,7 +4,8 @@ simplification plan 1). `unbuilt(root)` reads the ids of every codified capabili
 is not codified (they mark nothing), and `mark(items, root)` puts a strict xfail on each pytest-bdd scenario of a
 listed requirement, so a scenario that starts passing fails the suite until its id leaves `unbuilt:`; non-strict when
 `$SHOPSYSTEM_UNBUILT_NONSTRICT` names `root`, as `work batch done` sets it for a task's run, where another in-batch
-item's scenario that passes is no fault of the task (batches r19). `scenario_of(function)` is the scenario of a test
+item's scenario that passes is no fault of the task (batches r19). `mark_requirement(root, ident)` takes the id of a
+requirement now built out of its capability's `unbuilt:` (checking r266-r268, i1869). `scenario_of(function)` is the scenario of a test
 function, under pytest-bdd 8 and 9 alike. Standard library, and pytest in `mark` only."""
 import os
 import pathlib
@@ -13,6 +14,7 @@ import sys
 
 from model_parse import frontmatter
 from plumbing import layout
+from plumbing.shop_refused import Refused
 from spec_read import MARKERS, capability
 
 NONSTRICT = "SHOPSYSTEM_UNBUILT_NONSTRICT"
@@ -84,6 +86,21 @@ def without_unbuilt(text, ids):
         return text
     kept = [one.strip() for one in found.group(1).split(",") if one.strip() and one.strip() not in set(ids)]
     return text[:found.start()] + "unbuilt: [%s]" % ", ".join(kept) + text[found.end():]
+
+
+def mark_requirement(root, ident):
+    """The requirement `ident` (<capability>#r<n>) marked as built: its id taken out of the `unbuilt:` of its capability's
+    file under `root`, nothing committed; refused, naming it, when it is built already or no requirement has it
+    (checking r266-r268)."""
+    name, _, one = ident.partition("#")
+    found = next((ids for cap, ids, have in _listed(root) if cap == name and one in (have or ())), None)
+    if found is None:
+        raise Refused("no requirement has the requirement id {names}", names=["requirement:%s" % ident])
+    if one not in found:
+        raise Refused("the requirement {names} is built already: its capability does not list it as unbuilt",
+                      names=["requirement:%s" % ident])
+    path = layout.located(root).capability(name)
+    path.write_text(without_unbuilt(path.read_text(), [one]))
 
 
 def strict(root):

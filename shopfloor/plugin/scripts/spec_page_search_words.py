@@ -1,5 +1,6 @@
 """Which words of a text a word of a search phrase matches (capability pages, i1571): `words_of(phrase)` gives the words
-of a phrase, `forms(word)` what a text may hold for one of them, and `holding(words)` whether a text holds them all.
+of a phrase, `forms(word)` what a text may hold for one of them, `holding(words)` whether a text holds them all and
+`around(words, beside)` the words of a text around the first of them in it (i1867).
 
 A word matches whole, in capitals or not: `graph` matches neither `paragraph` nor `graphic`. A word of letters alone,
 four or more, matches its other forms too, those English makes with -s, -ed and -ing: `remove`, `removes`, `removed` and
@@ -73,15 +74,38 @@ def forms(word):
     return list(dict.fromkeys(form for base in bases(word) for form in made(base)))
 
 
-def holding(words):
-    """Whether a text holds each of `words`, in one of its forms, as a function of the text."""
-    sought = []
+def sought(words):
+    """[(what each of its forms begins with, the pattern of its forms)] of each of `words`, for a text in small letters."""
+    out = []
     for word in words:
         ways = forms(word)
-        sought.append((os.path.commonprefix(ways),      # looked for first, for speed: most texts do not hold it
-                       re.compile(r"(?<!\w)(?:%s)(?!\w)" % "|".join(map(re.escape, ways)))))
+        out.append((os.path.commonprefix(ways),      # looked for first, for speed: most texts do not hold it
+                    re.compile(r"(?<!\w)(?:%s)(?!\w)" % "|".join(map(re.escape, ways)))))
+    return out
+
+
+def holding(words):
+    """Whether a text holds each of `words`, in one of its forms, as a function of the text."""
+    looked_for = sought(words)
 
     def holds(text):
         text = text.casefold()
-        return all(begins in text and form.search(text) for begins, form in sought)
+        return all(begins in text and form.search(text) for begins, form in looked_for)
     return holds
+
+
+def around(words, beside):
+    """The words of a text around the first place where one of `words` stands in it, in one of its forms, up to `beside`
+    of them on either side, or "" where none stands, as a function of the text."""
+    looked_for = sought(words)
+
+    def passage(text):
+        said = text.split()
+        flat = " ".join(said).casefold()
+        places = [found.start() for begins, form in looked_for if begins in flat for found in [form.search(flat)] if found]
+        if not places:
+            return ""
+        at = flat.count(" ", 0, min(places))      # which word it is: a word of a phrase holds no space
+        first, last = max(at - beside, 0), at + beside + 1
+        return "%s%s%s" % ("…" if first else "", " ".join(said[first:last]), "…" if said[last:] else "")
+    return passage

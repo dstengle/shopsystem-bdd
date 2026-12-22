@@ -677,3 +677,28 @@ Feature: Measurement
     And the measurement service returns the cost difference c1
     And the measurement service returns the agent cost a1
     And the measurement service returns the node cost n1
+
+  @r40
+  Scenario: A batch measured gives no test run, opening time or opening phase of another bounded context's batch of the same number
+    Given a test run t1
+    And a batch b1
+    And the batch b1 has the test run t1
+    And an opening time o1
+    And the batch b1 has the opening time o1
+    And an opening phase o2
+    And the batch b1 has the opening phase o2
+    And a batch b2
+    And the batch b1 shares a number with the batch b2
+    And the status of the batch b2 is `merged`
+    And a batch b3
+    And an opening time o3
+    And the batch b3 shares a number with the batch b2
+    And the batch b3 has the opening time o3
+    When the person measures the batch b2
+    Then the measurement service keeps the measurement m1
+    And the batch b2 has the measurement m1
+    And the measurement service does not return the duration d1
+    And the test run t1 has the duration d1
+    And the measurement service does not return the duration d2
+    And the opening phase o2 has the duration d2
+    And the measurement service does not return the opening time o3
