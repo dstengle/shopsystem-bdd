@@ -2598,6 +2598,101 @@ $ shop spec read decision measure-refuses-unknown-shapes
 
 Under `--json` the content is `{"decisions": [{"id", "text"}]}`.
 
+### `shop spec read capability`
+
+Prints a capability as its file writes it, whole or the part asked for, writing nothing. A capability or a section that
+does not exist is refused, naming it.\
+Synopsis: `shop spec read capability <capability> [--section <heading> | --words <search phrase>]`
+
+- `<capability>`: its name, as the name of its file.
+- `--section <heading>`: the section under this heading alone, as `Purpose`; what the heading says before a comma is enough.
+- `--words <search phrase>`: each requirement that holds all of these words, in its id, its title or its text, and no other.
+  A word matches its other forms too: `read` matches `reads`.
+
+```console
+$ shop spec read capability decisions --words "judgement list"
+```
+
+Under `--json` the content is `{"text"}`, or with `--words` `{"requirements": [{"id", "title", "text"}]}`.
+
+### `shop spec read module`
+
+Prints a module of the domain model as its file writes it, whole or the part asked for, writing nothing. A module, a
+section or an element that does not exist is refused, naming it.\
+Synopsis: `shop spec read module <module> [--section <heading> | --element <name>]`
+
+- `<module>`: its name, as the name of its file.
+- `--section <heading>`: the section under this heading alone, the model block left out.
+- `--element <name>`: the object or the service of this name with its members; where there is none, each relation,
+  attribute, value or operation of this name. `item.holds` is the relation `holds` of the object `item` alone, and a kind
+  before the name (`attribute item.status`) picks one of several.
+
+```console
+$ shop spec read module tracking --element item
+```
+
+Under `--json` the content is `{"text"}`.
+
+### `shop spec read terms`
+
+Prints the vocabulary entry of each term of a module, whole, writing nothing. A module that does not exist is refused,
+naming it.\
+Synopsis: `shop spec read terms <module>`
+
+```console
+$ shop spec read terms tracking
+```
+
+Under `--json` the content is `{"terms": [{"term", "text"}]}`.
+
+### `shop spec read adapter-contract`
+
+Prints an adapter contract as its file writes it, whole or one table of it, writing nothing. An adapter contract or a table
+that does not exist is refused, naming it.\
+Synopsis: `shop spec read adapter-contract <adapter contract> [--table <contract table>]`
+
+- `<adapter contract>`: its name, as the name of its file: `cli`.
+- `--table <contract table>`: this table alone, with the tables under it, its keys joined by dots.
+
+```console
+$ shop spec read adapter-contract cli --table operations.decisions.read
+```
+
+Under `--json` the content is `{"text"}`.
+
+### `shop spec read product`
+
+Prints the product file whole, writing nothing. Where there is none it is refused, naming the file.\
+Synopsis: `shop spec read product`
+
+```console
+$ shop spec read product
+```
+
+Under `--json` the content is `{"text"}`.
+
+### `shop spec read settings`
+
+Prints the settings file, `.shop/delivery.toml`, whole, writing nothing. Where there is none it is refused, naming the file.\
+Synopsis: `shop spec read settings`
+
+```console
+$ shop spec read settings
+```
+
+Under `--json` the content is `{"text"}`.
+
+### `shop spec read index`
+
+Prints the index file, `spec/index.md`, whole, writing nothing.\
+Synopsis: `shop spec read index`
+
+```console
+$ shop spec read index
+```
+
+Under `--json` the content is `{"text"}`.
+
 ### `shop spec facts`
 
 Prints the facts `shop spec check` reads, one a line, in clingo's syntax. For debugging a rule.\
