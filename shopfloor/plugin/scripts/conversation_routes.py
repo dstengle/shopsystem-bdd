@@ -64,12 +64,16 @@ RULES = [Rule(destination, words(LEAD + pattern)) for destination, pattern in (
 
 ASSENT = words(r"(?:(?:yes|okay|ok|sure),? *)?(?:please )?(?:yes|okay|ok|sure|go ahead|proceed|do it|i approve|approved"
                r"|go with (?:the |your )?recommendations?)?(?: as (?:you )?proposed| with (?:it|that))?")
-BUILDING = r"\b(?:build|building|batch|start)\b"
-OFFER = r"(?=.*\b(?:shall|should|may|can) (?:i|we)\b|.*\b(?:want me to|i propose)\b)"
+OFFER = r"\b(?:(?:shall|should|may|can) (?:i|we)|want me to|i propose(?: to| that we| we)?)\b"
+BUILT = r"(?:(?:a|the|another)(?: new| next)? batch|(?:epic|slice|batch)[- ]?\d+|[ib]\d+|the [\w-]+ (?:slice|epic))"
+BUILDING = (r"(?:build(?:ing)?\b|(?:re)?start(?:ing)? " + BUILT      # the verb of an offer to build, and what it starts
+            + r"(?= (?:on|of|for|with|now|next|and)\b| *[?.,;:]| *$))")
+NAMED = r"\b(?:build|building|batch|start)\b"       # words that may name building, where nothing is clearly offered
 ONE = r"(?!.*\bor\b)"           # a question of two choices: an assent alone does not say which
 ANSWERS = [
-    Rule("build", ASSENT, words(ONE + OFFER + ".*" + BUILDING)),
-    Rule("decide", ASSENT, words(ONE + "(?!.*" + BUILDING + ")")),
+    Rule("build", ASSENT, words(ONE + ".*" + OFFER + " " + BUILDING)),
+    Rule("decide", ASSENT, words(ONE + r"(?!.*\b(?:" + BUILDING + r"|a (?:new )?batch\b))"
+                                 + "(?:.*" + OFFER + "|(?!.*" + NAMED + "))")),
     Rule("decide", words(r"no|no,? (?:thanks|leave it|not now)"), words("")),
     Rule("decide", words(r"(?:let'?s go with|go with) [\w' -]+|i think [\w' -]+ is the way to go"), words("")),
 ]

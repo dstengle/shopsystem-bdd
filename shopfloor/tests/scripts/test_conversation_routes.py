@@ -32,6 +32,22 @@ def test_a_go_ahead_takes_the_route_of_the_proposal_it_answers():
     assert route("Go ahead", "Shall I drop directive-3?") == "decide"
 
 
+@pytest.mark.parametrize("message", ["Yes", "Go ahead"])
+@pytest.mark.parametrize("handoff, destination", [
+    ("Shall I merge batch-547?", "decide"),
+    ("Should I hold the batch?", "decide"),
+    ("Shall I start the analysis?", "decide"),
+    ("Shall I start shaping i7?", "decide"),
+    ("Shall I start a batch review?", None),                # a batch named, not clearly offered
+    ("Shall I merge batch-547 and start i7?", None),        # building named beside another thing
+    ("Shall I build i7?", "build"),
+    ("I propose to start i7 and i8. Is that right?", "build"),
+    ("Do you want me to start the next batch now?", "build"),
+])
+def test_a_go_ahead_builds_only_where_building_is_what_is_offered(message, handoff, destination):
+    assert route(message, handoff) == destination
+
+
 @pytest.mark.parametrize("message, handoff", [
     ("Go ahead", ""),                                                       # nothing is left open
     ("Go ahead", "Shall I drop directive-3?\n\nIt is dropped."),            # nor is it any more
