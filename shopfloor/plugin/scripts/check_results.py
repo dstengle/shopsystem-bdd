@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 import readiness_before
-from batch_git import common_dir, offset
+from batch_git import common_dir, place
 from plumbing.shop_refused import Refused
 
 FOLDER = "shopsystem-bdd/check-results"
@@ -39,7 +39,7 @@ def head(root):
 
 def folder(root, commit):
     """Where the check results of the context `root` at `commit` are kept."""
-    return common_dir(root) / FOLDER / commit / (offset(root).as_posix().replace("/", "%") + "%")
+    return common_dir(root) / FOLDER / commit / place(root)
 
 
 def _read(path):

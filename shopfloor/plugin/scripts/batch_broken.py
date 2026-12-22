@@ -1,8 +1,7 @@
 """The task a batch's refused submit is to be fixed by (b696, batches r149).
 
 `work batch review` keeps the ids of the tests its failed whole-suite run named, as batch_rerun keeps a task's, under
-the batch's own name (`<git common dir>/shopsystem-bdd/rerun/batch-<n>`), never committed; a passing run forgets
-them. While they are kept, they are the scenarios that break in the batch's workspace, and the batch poll gives the
+the batch's own name (batch_rerun's `where`), never committed; a passing run forgets them. While they are kept, they are the scenarios that break in the batch's workspace, and the batch poll gives the
 step `fix task` with the task of the item whose change broke them (`task_of`): the first task one of whose item's
 scenarios (a scenario of `features/<capability>.feature` on the task's branch tagged with one of its requirement
 ids) a failed id names, else none: the poll then says `look at failure` with the failed tests and no task (b703,

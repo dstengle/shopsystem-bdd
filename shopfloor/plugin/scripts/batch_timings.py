@@ -2,14 +2,16 @@
 done` and `work batch review` (`timed`), with its parallelism, and each laid run of an opening (kind `laid`, b1195),
 the time `work batch start` took to open the batch (`kept` of `opening`) and each phase of that opening (`kept` of `phase`, its name the line's `phase`: plumbing.phases' stopwatch), one
 JSON line each in `<git common dir>/shopsystem-bdd/timings.jsonl`, shared by the worktrees and never committed; read
-back for `measure batch` (`of`, `figures`). A line that cannot be written is left out, never failing the command.
+back for `measure batch` (`of`, `figures`). Each line names the bounded context it is kept by (its `place`, i1870), and
+each context reads its own lines alone, since a batch of another may have the same number; a line kept before they did
+names none and is no context's. A line that cannot be written is left out, never failing the command.
 Standard library only."""
 import contextlib
 import datetime
 import json
 import time
 
-from batch_git import common_dir
+from batch_git import common_dir, place
 
 FILE = "shopsystem-bdd/timings.jsonl"
 KINDS = ("done", "review", "opening", "phase", "laid")
@@ -26,7 +28,7 @@ def kept(root, batch, kind, seconds, task=None, passed=True, phase=None, more=No
              "at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")}
     if phase is not None:
         entry["phase"] = phase
-    entry.update(more or {})
+    entry.update(more or {}, place=place(root))      # `context` is a context check's (batch_watched)
     try:
         where = path(root)
         where.parent.mkdir(parents=True, exist_ok=True)
@@ -49,18 +51,20 @@ def timed(root, batch, kind, task=None):
 
 
 def of(root, batch):
-    """The entries of the batch `batch`, in the order kept; a line that does not read is passed over."""
+    """The entries of the batch `batch` of the context `root`, in the order kept; a line that does not read is passed
+    over."""
     try:
         text = path(root).read_text(encoding="utf-8")
     except OSError:
         return []
-    found = []
+    here, found = place(root), []
     for line in text.splitlines():
         try:
             entry = json.loads(line)
         except ValueError:
             continue
-        if isinstance(entry, dict) and entry.get("batch") == batch and entry.get("kind") in KINDS:
+        if isinstance(entry, dict) and (entry.get("batch"), entry.get("place")) == (batch, here) and (
+                entry.get("kind") in KINDS):
             found.append(entry)
     return found
 
