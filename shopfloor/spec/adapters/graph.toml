@@ -212,6 +212,10 @@ permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep"]
 role = "judge"
 
+# the go-ahead given to each item picked, before the batch is opened (conversation_build, r20)
+[nodes."backlog.give go-ahead"]
+command = "work go-ahead"
+
 # the run of the batch opened for them, started detached by the run's own process (conversation_build, r23)
 [nodes."shop.start run"]
 command = "work converse"

@@ -17,7 +17,6 @@ import time
 
 import backlog_items
 import batch_plan
-import conversation_build
 import conversation_runs
 import graph_library
 import tools_grammar
@@ -74,6 +73,7 @@ def _without_library(step):
 
 def runs(step):
     """What each batch run started from a conversation run said."""
+    import conversation_build  # here, not above: the vocabulary's audit loads this file beside scripts that may lack it
     return sorted(conversation_runs.folder(step.repo).glob("*/%s" % conversation_build.RUN))
 
 

@@ -28,9 +28,10 @@ UNRULED, JUDGED = "The board feels crowded to me.", "discuss"
 HANDOFF = "The person asked earlier which items are ready.\n\nThe item i7 is. Shall I start a batch on it?"
 ANSWER = "The next batch builds the item i7, the one ready item."
 QUESTION = "Which of i7 and i8 shall I build?"
-# {operation: (the prompt that asks for it, the agent it runs)}
-OPERATIONS = {"answer": (shop_converse.PROMPT, "shop-agent"), "judge": (shop_converse.JUDGING, "message-router"),
-              "shape items": (shop_converse.SHAPING, "shop-agent"), "pick items": (shop_converse.PICKING, "item-picker")}
+# {operation: (the name in shop_converse of the prompt that asks for it, the agent it runs)}: the prompt is read when a
+# scenario runs, as the vocabulary's audit loads this file beside scripts that may not hold it
+OPERATIONS = {"answer": ("PROMPT", "shop-agent"), "judge": ("JUDGING", "message-router"),
+              "shape items": ("SHAPING", "shop-agent"), "pick items": ("PICKING", "item-picker")}
 SAID = {"answers": "answer", "judges": "judge", "shapes": "shape items", "picks": "pick items"}
 FAILS = {"answer": "answer", "judge": "judge", "shape": "shape items", "pick": "pick items"}
 TOOLS = {"writing": ["Edit", "Write", "Bash"], "read-only": ["Read"]}
@@ -108,7 +109,8 @@ def when(step):
                "Two are ready.\n\nquestion: %s" % QUESTION}
     if w["fails"]:
         replies[w["fails"]] = None
-    asks = {name: prompt.split("\n")[0].replace("%%", "%") for name, (prompt, _agent) in OPERATIONS.items()}
+    asks = {name: getattr(shop_converse, prompt).split("\n")[0].replace("%%", "%")
+            for name, (prompt, _agent) in OPERATIONS.items()}
     claude = folder / "claude"
     claude.write_text(STAND_IN % (sys.executable, asks, str(conversation_runs.folder(step.repo)), conversation_runs.FILE,
                                   str(said), replies), encoding="utf-8")
