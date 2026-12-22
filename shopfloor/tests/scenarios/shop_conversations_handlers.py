@@ -139,8 +139,8 @@ def then(step):
         w["node"] = asked(w, "judge" if " judges " in text else "answer")
     elif " has the conversation handoff " in text:      # every agent run of the message is given its handoff
         assert w["order"], (done.stdout, done.stderr)
-        for operation in AGENTS:
-            if AGENTS[operation] in w["order"]:
+        for operation, agent in AGENTS.items():
+            if agent in w["order"]:
                 asked(w, operation)
     elif "completes the request to take forward" in text or "exits successfully to take forward" in text:
         assert done.returncode == 0 and envelope.outcome == "done", (done.stdout, done.stderr)
@@ -170,4 +170,13 @@ for _template in ("ThenDoes", "ThenExitsOk", "ThenExitsErr", "ThenPrints", "Then
     W.local(_template)(then)
 for _operation in ("shop.converse", "shop agent.answer", "shop.route", "shop agent.judge"):
     sys.modules["vocab"].handler("WhenRequests", _operation)(when)     # claims `features vocab --check` sees
+
+
+def untaken(step):
+    """The registry's own handler of the keys below, reached only by a step `then` did not take."""
+    raise AssertionError("no handler of this scenario's feature took the step: %s" % step.text)
+
+
+for _key in (("ThenDoes", "judge"), ("ThenDoesNot", "deny"), ("ThenK_A", "conversation route")):
+    sys.modules["vocab"].handler(*_key)(untaken)
 # ThenDoes answer: context_runs_handlers_then claims it; `then` above is reached through W.local's chain all the same

@@ -3,13 +3,13 @@ each a message as the person wrote it (R9 and R19 to where their source cuts the
 written from what is known of the shop's state then, and the route a careful reader gives it. An exchange the rules
 settle takes that route; one no rule settles is held as such (`settled` false), the judging agent not run here."""
 import json
-from pathlib import Path
 
 import conversation_routes
 import pytest
+from plumbing import layout, plugin_home
 
-EXCHANGES = json.loads((Path(__file__).parent / "fixtures" / "conversation-routes" / "exchanges.json")
-                       .read_text(encoding="utf-8"))
+FIXTURE = layout.located(plugin_home.PLACE).script_tests / "fixtures" / "conversation-routes"
+EXCHANGES = json.loads((FIXTURE / "exchanges.json").read_text(encoding="utf-8"))
 BUILD = "The shop: i7 is ready.\n\nShall I start a batch on it?"
 
 
