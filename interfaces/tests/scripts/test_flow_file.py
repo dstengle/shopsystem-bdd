@@ -60,7 +60,25 @@ DEAD_END = "the page `%s` of the flow `tidy-up` is a dead end: no step leaves it
 def test_each_page_reached_that_gets_to_no_done_page_is_named_once(ways, found):
     steps = tuple(Step("%s-%s" % way, *way, "notes.remove") for way in ways)
     flow = Flow(FLOW, "Remove a note", "The note is no longer kept.", "a", ("d",), steps)
-    assert flows_command.faults(flow, "abcd", dict.fromkeys("abcd", {"notes.remove"})) == found
+    pages = dict.fromkeys("abcd", ("list",))
+    assert flows_command.faults(flow, pages, dict.fromkeys("abcd", {"notes.remove"})) == found
+
+
+UNPLACED = "the page `d` of the flow `tidy-up` has no place, and it is a done page"
+
+
+@pytest.mark.parametrize("ways, found", [
+    ([("a", "d")], [UNPLACED]),
+    ([("a", "d"), ("d", "a")], [UNPLACED]),
+    ([("a", "c")], ["the page `d` of the flow `tidy-up` is not reached from its entry page `a`: it is a done page, so the "
+                    "task `Remove a note` cannot be finished there"]),
+])
+def test_a_done_page_with_no_place_is_a_fault_where_it_is_reached(ways, found):
+    steps = tuple(Step("%s-%s" % way, *way, "notes.remove") for way in ways)
+    done = ("c", "d") if ("a", "c") in ways else ("d",)
+    flow = Flow(FLOW, "Remove a note", "The note is no longer kept.", "a", done, steps)
+    pages = {"a": ("list",), "c": ("list",), "d": ()}
+    assert flows_command.faults(flow, pages, dict.fromkeys("acd", {"notes.remove"})) == found
 
 
 def test_a_page_reached_from_a_page_not_reached_is_not_reached(flows):

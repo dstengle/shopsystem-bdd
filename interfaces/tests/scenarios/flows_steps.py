@@ -48,6 +48,9 @@ def flow_does_not_finish_from(world, flows, p):
 
 @given(parsers.re(r"the flow f\d+ reaches the page (?P<p>p\d+)"))
 def flow_reaches(world, flows, p):
+    """By a step that enters it, so a page other than the entry page, which is left by a step."""
+    if world.named[p] == flows.entry:
+        world.named[p] = OTHER
     flows.add(flows.entry, world.named[p])
 
 
@@ -97,9 +100,9 @@ def step_enters(world, flows, p):
     flows.done = [world.named[p]]
 
 
-@given(parsers.re(r"the page p\d+ has no place"))
-def page_has_no_place(flows):
-    flows.placed = False
+@given(parsers.re(r"the page (?P<p>p\d+) has no place"))
+def page_has_no_place(world, flows, p):
+    flows.unplaced = world.named[p]
 
 
 @given(parsers.re(r"the step s\d+ has the operation (?P<o>o\d+)"))
