@@ -1,7 +1,12 @@
 # Third-party notices
 
-This plugin is under the Apache License 2.0 ([LICENSE](LICENSE)). The part below is adapted from another program, whose
-licence goes with it.
+This plugin is under the Apache License 2.0 ([LICENSE](LICENSE)). The parts below are adapted from other programs or
+hold their code, and their licences go with them.
+
+## The front end's packages
+
+The built front end in `web/` holds code of React, MUI, Emotion and the packages they use.
+[web/licenses.md](web/licenses.md), written by the front end's build, gives the name, version and licence of each.
 
 ## superpowers
 
