@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/interfaces/batch-7
 kind: batch
-status: in-review
+status: building
 base: main
 forked_from: 7941956a1d0659dcd2b2e6892de291f3d4ab9be7
 branch: interfaces/batch-7
