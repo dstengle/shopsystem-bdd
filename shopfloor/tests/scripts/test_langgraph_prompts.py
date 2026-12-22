@@ -30,7 +30,7 @@ def test_a_build_a_repair_and_a_settle_are_asked_for_no_lint_which_a_finish_runs
 
 
 def test_a_correction_lints_its_change_against_the_batch_s_base_the_lint_written_in_full():
-    """i1438, i1464: no finish follows a correction (batches r269), and no brief gives the lint: its prompt does, rooted
+    """i1438, i1464: no finish follows a correction whose task is done (batches r555), and no brief gives the lint: its prompt does, rooted
     at its worktree, against the batch's base, not the task's lay commit, and never the base checkout."""
     said = filled("implementers.correct", {"review finding": "f3"})
     assert ("`python3 /s/shop tools check --root <the context folder in your worktree> --base <forked_from of "

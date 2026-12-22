@@ -119,7 +119,7 @@ class World(Stops, Stubs):
     lines commit, and the path's script: the refusals each task's finish gives first (`refusals`, {task: [(reason,
     names)]}), the question each item's build asks (`asks`, {item: question}), or, `on` "correct", its finding's
     correction, the answer a settler gives it
-    (`answers`, {item: answer}; it fails to settle any other), asked again by the items of `again`, and the
+    (`answers`, {item: answer}; it fails to settle any other), amending the items of `amends`, asked again by the items of `again`, and the
     fix-now findings each review round leaves ([[item]]); a review round past the last is clean. Each item holds one
     requirement line, so its task is built (batches r398), never finished with nothing to build (r370). `breaks`
     submits are refused for a scenario of no item's that breaks (`broken`), the run stops at `stop`, the tasks start
@@ -127,13 +127,13 @@ class World(Stops, Stubs):
     outside the findings form."""
 
     def __init__(self, folder, items=("i1", "i2"), refusals=None, asks=None, rounds=(), breaks=0, stop=None,
-                 status="running", shared=False, unformed=0, answers=None, again=(), on="build"):
+                 status="running", shared=False, unformed=0, answers=None, again=(), on="build", amends=()):
         self.lay = context(folder)
         self.root = self.lay.folder
         # its own lists, which its finishes empty: the cases of one node share the path they are given
         self.refusals = {task: list(queued) for task, queued in (refusals or {}).items()}
         self.asks, self.rounds = asks or {}, list(rounds)
-        self.answers, self.again, self.on = answers or {}, again, on
+        self.answers, self.again, self.on, self.amends = answers or {}, again, on, amends
         self.lock, self.calls, self.reviews = threading.RLock(), [], 0
         self.breaks, self.unformed = breaks, unformed
         self.stop = stop and dataclasses.replace(stop)      # its count its own
@@ -250,6 +250,9 @@ class World(Stops, Stubs):
         self.calls[-1] = "%s %s" % (self.kind(agent, prompt), finding.group(1) if finding else tid.group(1))
         if agent == "question-settler":
             assert self.asks[item] in prompt, prompt
+            if item in self.amends:
+                about = re.search(r"\breview finding (f\d+)\b", prompt)
+                self.amended(item, about and about.group(1))
             return "I read the item.\n\n%s" % json.dumps({"outcome": "done", "answer": self.answers[item]}
                                                           if item in self.answers else {"outcome": "failed"})
         told = item in self.answers and "Answer: %s" % self.answers[item] in prompt

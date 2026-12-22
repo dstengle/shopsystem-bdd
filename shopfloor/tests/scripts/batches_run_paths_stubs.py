@@ -21,8 +21,10 @@ import batch_plan
 import batch_queries
 import batch_refusals
 import batch_rerun
+import batch_review
 import batch_tasks
 from backlog_testing import git
+from batch_testing import commit_on
 from batch_route_review import BREAKING, CONFLICTING, UNCITED
 
 BATCH = "batch-1"
@@ -138,12 +140,25 @@ class Stubs:
         self.save(held)
         return done("%s done" % tid)
 
+    def amended(self, item, finding=None):
+        """`work batch amend` as the settler runs it: a commit on the task's branch with its `Applied:` line, citing the
+        item and the finding the item has open, and the task, `done`, running again."""
+        held = self.batch()
+        task = next(t for t in held.tasks if t.item == item)
+        commit_on(self.root, task.branch, "lines/%s.txt" % item, "amended\n",
+                  "%s: the requirement lines of %s amended\n\nApplied: %s\nItem: %s%s" % (
+                      BATCH, item, held.forked_from, item, "\nFinding: %s" % finding if finding else ""))
+        task.status = "running"
+        self.save(held)
+
     def submit(self, batch):
-        """`work batch review`'s checks as the queries read them: two conflicting tasks, else a kept change citing
+        """`work batch review`'s checks as the queries read them: a task not done, two conflicting tasks, else a kept change citing
         no item, refuse it, counted, and so does, `breaks` times, a scenario of no item's that breaks, kept as the
         shop keeps it; else the batch is in review with its pull request."""
         held = self.batch()
         tasks = batch_queries.tasks(self.root, held)
+        if any(t.status != "done" for t in tasks):
+            return refused(batch_review.NOT_DONE, [])
         clash, bare = batch_queries.conflict(self.root, tasks), batch_queries.uncited(self.root, held, tasks)
         key = batch_refusals.submit_key(batch)
         if clash or bare:

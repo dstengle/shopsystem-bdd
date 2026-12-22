@@ -162,7 +162,7 @@ PROMPT_MEND = (     # the slips alone, in the session that gave the reply (revie
 PROMPT_LINT = ("Before you reply, where [code] rules of {root}/.shop/delivery.toml holds `layout`, lint your change: run "
                "`{shop} tools check --root <the context folder in your worktree> --base <forked_from of "
                "{root}/.shop/batches/{n}/plan.md>`, the batch's base, not the task's lay commit, and never the base "
-               "checkout.")    # correct's alone: no finish follows a correction (r269), and a finish lints itself (i1464)
+               "checkout.")    # correct's alone: no finish follows one whose task is done (r555), and a finish lints itself (i1464)
 PROMPT_FEATURES = (     # merge's and remerge's: a merge that changes one is refused again (batches r379, i1504)
     "A feature file (a path under the features folder) is never part of the merge: do not settle, edit or generate "
     "one. Merge with `git merge --no-commit` and, before the merge commit, run `git checkout HEAD -- <the feature "
