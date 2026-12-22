@@ -67,6 +67,7 @@ object item kind of file
   relations: has → specification (one)
   relations: holds → list entry (many)
   relations: refers to → quote | design-decision | context request (many)
+  relations: has → origin (one, optional)
 
 object backlog
 
@@ -156,7 +157,7 @@ object shared store
 object brainstorming session kind of session
 
 service backlog
-  operation note idea(title, note)  outcomes: done → the item | refused: git identity missing
+  operation note idea(title, note, origin)  outcomes: done → the item | refused: git identity missing, origin that does not exist
   operation shape(item, note)  outcomes: done | refused: item not refined
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done | refused: prerequisite that does not exist
@@ -192,6 +193,7 @@ service backlog
   operation send back(item, question)  outcomes: done | refused: item not refined or shaped
   operation link quote(item, quote)  outcomes: done | refused: item that does not exist, quote that does not exist
   operation link decision(item, design-decision)  outcomes: done | refused: item that does not exist, design-decision that does not exist
+  operation link origin(item, origin)  outcomes: done | refused: item not open, item that does not exist, origin that does not exist
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
@@ -413,4 +415,8 @@ object piece parameter
 
 object list entry kind of text
   relations: for → requirement (one)
+
+object origin
+  relations: names → quote | report | review finding | batch | observation | context request | job | slice | item (one)
+  relations: leads back to → origin (many, derived)
 ```

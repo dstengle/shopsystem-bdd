@@ -548,6 +548,7 @@ stateDiagram-v2
 | order | "ordered by" an attribute and "in ascending order" or "in descending order" after a noun phrase, which a requirement that uses `order-by` or `order-by-every` requires of a collection or of what an agent prints, and which its logical form keeps as one atom `ordered(x, T, ascending)` or `ordered(x, T, descending)`. |
 | order counter-example | The steps of a scenario that state an order: its Then that the members are ordered by the order's attribute in its direction, and the Givens of at least three members with distinct values of that attribute, given in neither that direction nor the opposite one, so that the Then fails when the members are not so ordered. |
 | order slot | The form slot of a line form beside a response slot that names a thing, which gives the attribute the thing is ordered by and whether in ascending or in descending order, and whose construct is the construct of the construct catalogue that says the order, `order-by` for a thing or `order-by-every` for every thing. |
+| origin | The one thing an item came from, what made someone write the item. |
 | original | The report that a report declined as a duplicate repeats. |
 | outlier | A batch whose figure stands apart from its trend, named with the figure and its value. |
 | own |  |

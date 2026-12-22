@@ -8,7 +8,7 @@ module: tracking
 specifies: object context request, service context requests
 language: codified-2
 retired: [g19, r19, g29, r29, g1, r1, g5, r5]
-unbuilt: []
+unbuilt: [r65]
 ---
 
 # Context requests
@@ -213,6 +213,9 @@ When the person links a context request to a job-thread, the context requests se
 
 ### [r64] An item taken in from a context request names the context request
 While a context request is `open` and every request line in the context request is `accepted`, when the person accepts the context request, the context requests service shall keep an item that refers to the context request.
+
+### [r65] An item taken in from a context request has the context request as its origin
+While a context request is `open` and every request line in the context request is `accepted`, when the person accepts the context request, the context requests service shall keep an item that has an origin that names the context request.
 
 ## Dropped
 - requests#r11@0.29: retired with context-requests#r29 by b68.

@@ -3267,3 +3267,396 @@ shall [x3: agent the person (constant), x4: service the backlog service (constan
       scope
         return(e2, subject: x4, object: x5)
 ```
+
+## r210
+From: i1878 r210.
+
+```reading
+While an origin names a quote, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: quote]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r211
+From: i1878 r211.
+
+```reading
+While an origin names a report, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: report]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r212
+From: i1878 r212.
+
+```reading
+While an origin names a review finding, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: review finding]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r213
+From: i1878 r213.
+
+```reading
+While an origin names a batch, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: batch]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r214
+From: i1878 r214.
+
+```reading
+While an origin names an observation, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: observation]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r216
+From: i1878 r216.
+
+```reading
+While an origin names a context request, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: context request]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r217
+From: i1878 r217.
+
+```reading
+While an origin names a job, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: job]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r218
+From: i1878 r218.
+
+```reading
+While an origin names a slice, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: slice]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r219
+From: i1878 r219.
+
+```reading
+While an origin names an item, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: origin, x2: item]
+    name#3(subject: x1, object: x2)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+    param(e1, origin, x1)
+  response [x6: item]
+    of(x1, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r220
+From: i1878 r220.
+
+```reading
+If the person notes an idea with an origin that does not exist, then the backlog service shall refuse the request and name the origin.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: idea, x3: origin]
+    not
+      exists(x3)
+    request(e1, backlog.note idea, subject: x1, object: x2)
+    param(e1, origin, x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r221
+From: i1878 r221.
+
+```reading
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person links the item to an origin, the backlog service shall keep the item that has the origin.
+shall [x2: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `needs-input`
+  when [x3: origin]
+    request(e1, backlog.link origin, subject: x2, object: x1, to: x3)
+  response
+    of(x3, x1)
+    keep(e2, subject: x4, object: x1)
+```
+
+## r222
+From: i1878 r222.
+
+```reading
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input` and the item has an origin, when the person links the item to another origin, the backlog service shall keep an item that has one origin.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: origin]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `refined`
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+      case
+        status(x1) = `needs-input`
+    of(x2, x1)
+  when [x4: origin]
+    distinct(x4, x2)
+    request(e1, backlog.link origin, subject: x3, object: x1, to: x4)
+  response [x6: item]
+    count exactly 1 [x7: origin]
+      scope
+        of(x7, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r223
+From: i1878 r223.
+
+```reading
+While the status of an item is one of `in-batch`, `delivered`, `refused` or `withdrawn`, if the person links the item to an origin, then the backlog service shall refuse the request and name the item.
+shall [x2: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `in-batch`
+      case
+        status(x1) = `delivered`
+      case
+        status(x1) = `refused`
+      case
+        status(x1) = `withdrawn`
+  if [x3: origin]
+    request(e1, backlog.link origin, subject: x2, object: x1, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+```
+
+## r224
+From: i1878 r224.
+
+```reading
+If the person links an item to an origin that does not exist, then the backlog service shall refuse the request and name the origin.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: origin]
+    not
+      exists(x3)
+    request(e1, backlog.link origin, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r225
+From: i1878 r225.
+
+```reading
+If the person links an item that does not exist to an origin, then the backlog service shall refuse the request and name the item.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: origin]
+    not
+      exists(x2)
+    request(e1, backlog.link origin, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r226
+From: i1878 r226.
+
+```reading
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement, when the person splits the item with the requirement, the backlog service shall keep another item that has an origin that names the item.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item, x2: requirement]
+    or
+      case
+        status(x1) = `idea`
+      case
+        status(x1) = `shaped`
+    in(x2, x1)
+  when
+    request(e1, backlog.split, subject: x3, object: x1)
+    param(e1, requirement, x2)
+  response [x5: item, x6: origin]
+    distinct(x5, x1)
+    name#3(subject: x6, object: x1)
+    of(x6, x5)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r227
+From: i1878 r227.
+
+```reading
+When the person takes in a report, the backlog service shall keep an item that has an origin that names the report.
+shall [x1: agent the person (constant), x3: service the backlog service (constant)]
+  when [x2: report]
+    request(e1, backlog.take in, subject: x1, object: x2)
+  response [x4: item, x5: origin]
+    name#3(subject: x5, object: x2)
+    of(x5, x4)
+    keep(e2, subject: x3, object: x4)
+```
+
+## r228
+From: i1878 r228.
+
+```reading
+While a successor has an origin and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall not change the origin of the successor.
+shall [x4: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: successor, x2: origin, x3: item]
+    of(x2, x1)
+    or
+      case
+        status(x3) = `idea`
+      case
+        status(x3) = `refined`
+      case
+        status(x3) = `shaped`
+      case
+        status(x3) = `ready`
+      case
+        status(x3) = `needs-input`
+  when [x5: reason]
+    request(e1, backlog.merge, subject: x4, object: x3)
+    param(e1, successor, x1)
+    param(e1, reason, x5)
+  response [x7: origin]
+    of(x7, x1)
+    not
+      change(e2, subject: x6, object: x7)
+```
+
+## r229
+From: i1878 r229.
+
+```reading
+While an item has an origin, when the person shows the item, the backlog service shall return the origin of the item.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item, x2: origin]
+    of(x2, x1)
+  when
+    request(e1, backlog.show, subject: x3, object: x1)
+  response [x5: origin]
+    of(x5, x1)
+    return(e2, subject: x4, object: x5)
+```
+
+## r230
+From: i1878 r230.
+
+```reading
+While an item has an origin that names another item, when the person shows the item, the backlog service shall return the origin of the item and every origin that the origin leads back to.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: origin, x3: item]
+    distinct(x3, x1)
+    name#3(subject: x2, object: x3)
+    of(x2, x1)
+  when
+    request(e1, backlog.show, subject: x4, object: x3)
+  response [x6: origin]
+    of(x6, x3)
+    return(e2, subject: x5, object: x6)
+    every [x7: origin]
+      lead back(subject: x6, to: x7)
+      scope
+        return(e3, subject: x5, object: x7)
+```
+
+## r231
+From: i1878 r231.
+
+```reading
+While an item has an origin that names a review finding and the review finding cites another item, when the person shows the item, the backlog service shall return the origin of the item, the item that the review finding cites and every origin that the origin leads back to.
+shall [x5: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: item, x2: origin, x3: review finding, x4: item]
+    name#3(subject: x2, object: x3)
+    of(x2, x1)
+    distinct(x4, x1)
+    cite#2(subject: x3, object: x4)
+  when
+    request(e1, backlog.show, subject: x5, object: x4)
+  response [x7: origin]
+    of(x7, x4)
+    return(e2, subject: x6, object: x7)
+    cite#2(subject: x3, object: x4)
+    return(e3, subject: x6, object: x4)
+    every [x8: origin]
+      lead back(subject: x7, to: x8)
+      scope
+        return(e4, subject: x6, object: x8)
+```

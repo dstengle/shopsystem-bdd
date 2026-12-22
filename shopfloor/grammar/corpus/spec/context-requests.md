@@ -51,16 +51,16 @@ From: requests#r61, reworded in request words (0.38.0).
 
 ```reading
 While this bounded context holds an upstream entry, if the person raises a context request with an origin and a thread, then the context requests service shall refuse the request and name the origin.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x3: agent the person (constant), x6: service the context requests service (constant), x7: request "the request the trigger makes" (indexical), x8: parameter origin (constant)]
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x3: agent the person (constant), x7: service the context requests service (constant), x8: request "the request the trigger makes" (indexical)]
   while [x2: upstream entry]
     in(x2, x1)
-  if [x4: context request, x5: thread]
+  if [x4: context request, x5: origin, x6: thread]
     request(e1, context requests.raise, subject: x3, object: x4)
-    param(e1, origin, some)
-    param(e1, thread, x5)
+    param(e1, origin, x5)
+    param(e1, thread, x6)
   response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x8)
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
 ```
 
 ## r7
@@ -646,16 +646,16 @@ From: requests#r102, reworded in request words (0.38.0).
 
 ```reading
 While this bounded context holds an upstream entry, if the person raises a context request for a context request with an origin, then the context requests service shall refuse the request and name the origin.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x3: agent the person (constant), x6: service the context requests service (constant), x7: request "the request the trigger makes" (indexical), x8: parameter origin (constant)]
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x3: agent the person (constant), x7: service the context requests service (constant), x8: request "the request the trigger makes" (indexical)]
   while [x2: upstream entry]
     in(x2, x1)
-  if [x4: context request, x5: context request]
+  if [x4: context request, x5: context request, x6: origin]
     for(x4, x5)
     request(e1, context requests.raise, subject: x3, object: x4)
-    param(e1, origin, some)
+    param(e1, origin, x6)
   response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x8)
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x6)
 ```
 
 ## r40
@@ -1064,5 +1064,25 @@ shall [x3: agent the person (constant), x4: service the context requests service
     request(e1, context requests.accept, subject: x3, object: x1)
   response [x5: item]
     refer#8(subject: x5, to: x1)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r65
+From: i1878 r65.
+
+```reading
+While a context request is `open` and every request line in the context request is `accepted`, when the person accepts the context request, the context requests service shall keep an item that has an origin that names the context request.
+shall [x3: agent the person (constant), x4: service the context requests service (constant)]
+  while [x1: context request]
+    status(x1) = `open`
+    every [x2: request line]
+      in(x2, x1)
+      scope
+        line outcome(x2) = `accepted`
+  when
+    request(e1, context requests.accept, subject: x3, object: x1)
+  response [x5: item, x6: origin]
+    name#3(subject: x6, object: x1)
+    of(x6, x5)
     keep(e2, subject: x4, object: x5)
 ```

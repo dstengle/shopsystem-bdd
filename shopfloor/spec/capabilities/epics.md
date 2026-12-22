@@ -8,6 +8,7 @@ module: tracking
 specifies: service epics
 language: codified-2
 retired: [g34, r34, g42, r42]
+unbuilt: [r47]
 ---
 
 # Epics
@@ -141,3 +142,7 @@ While an epic whose status is `started` holds an item whose status is `idea` and
 
 ### [r45] The flow gives the ideas to ask the person about together, before the other items
 While an epic whose status is `started` holds an item whose status is `idea` and a question on the item exists and the epic holds an item whose status is `refined`, when a session shows the flow, the epics service shall return the item whose status is `refined` that the item whose status is `idea` precedes.
+
+### [r47] A follow-up has the item it was noted from as its origin
+When a session notes a follow-up from an item, the epics service shall keep the follow-up that has an origin that names the item.
+
