@@ -49,7 +49,7 @@
 #defined row_twice/2.             % row_twice(S, Why): an object of the domain model declares one relation row twice at S
 #defined elementless/2.  #defined unresolved/2.  #defined named_twice/2.  #defined retired_import/2.  #defined misfit/2.
 #defined unnamed_object/2.  #defined location_definition/2.  #defined unseen_id_form/2.  #defined unrevised_term/2.   % spec_term_drift (i1682)
-#defined interface_word/2.  #defined specifies_pages/1.   % interface_word(Q, W): Q uses the interface word W; specifies_pages(C): C specifies the pages service (spec_interface_words, i1803)
+#defined interface_word/2.  #defined specifies_pages/1.   % interface_word(Q, W): Q uses the interface word W, which spells no element of the domain model; specifies_pages(C): C specifies the pages service (spec_interface_words, i1803)
 #defined foreign_term/3.          % foreign_term(Q, W, Why): Q uses W, a word of no vocabulary layer its module reads
 #defined adapter_problem/3.       % adapter_problem(Code, S, Why): the CLI contract breaks Code at S (adapter_cli_check)
 #defined contract_op/2.  #defined op_holds/3.   % an adapter contract C holds the operation O, which holds the requirement Q (adapter_annotate)
@@ -451,7 +451,7 @@ label("w_unrevised_term", "a term a design-decision revises whose vocabulary ent
 % fail w_unrevised_term: unrevised_term("shelf","spec/vocabulary/notes.md: the entry of shelf predates the design-decision 0001-shelves, which revises it").
 % pass w_unrevised_term: category("shelf","kind").
 w_unrevised_term(T, Why) :- unrevised_term(T, Why).
-% the interface words of a requirement (spec_interface_words; checking r255-r257, i1803)
+% the interface words of a requirement (spec_interface_words; checking r258-r260, i1803, i1837)
 label("w_interface_word", "a requirement uses an interface word, a word that names a part of an interface or an act on one").
 % fail w_interface_word: in("c#r1","c"). interface_word("c#r1","page").
 % pass w_interface_word: in("c#r1","c"). interface_word("c#r1","page"). specifies_pages("c").

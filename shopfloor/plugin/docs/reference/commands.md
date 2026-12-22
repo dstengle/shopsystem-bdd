@@ -1779,6 +1779,8 @@ design-decision lists under its `revises:` field whose entry was last committed 
 There it also warns of each requirement whose nouns or verbs use an interface word, as `page`, `button` or `click`,
 naming the requirement and the word (`w_interface_word`); those of a capability that specifies the pages service are
 given as one number (`w_pages_interface_words`). The words are listed in the plugin's `grammar/interface-words.toml`.
+A word the context's own domain model declares, as an object, an attribute or an operation, is a word of its domain and
+neither named nor counted; a word only an imported pack brings still is.
 With `--item`, only the item's own requirements are named.
 
 ```console
