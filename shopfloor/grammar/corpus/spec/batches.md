@@ -5425,26 +5425,6 @@ shall [x6: service the implementers service (constant), x8: agent the driver (co
     request(e2, batches.submit, subject: x8, object: x1)
 ```
 
-## r556
-From: i1820 r556.
-
-```reading
-While a batch has a task of an item and the task is `running` and a review finding on the proposed change of the batch cites the item, when the implementers service completes the request to correct the review finding, the driver shall finish the task.
-shall [x6: service the implementers service (constant), x8: agent the driver (constant)]
-  while [x1: batch, x2: task, x3: item, x4: review finding, x5: proposed change]
-    of(x2, x3)
-    of(x2, x1)
-    status(x2) = `running`
-    of(x5, x1)
-    on(x4, x5)
-    cite#2(subject: x4, object: x3)
-  when [x7: request]
-    request(x7, implementers.correct, object: x4)
-    complete(e1, subject: x6, object: x7)
-  response
-    request(e2, batches.finish, subject: x8, object: x2)
-```
-
 ## r557
 Retires: r332. From: i1820 r557.
 
@@ -5713,4 +5693,106 @@ shall [x4: service the batches service (constant), x6: agent the driver (constan
     request(e2, implementers.repair, subject: x6, object: x1)
     param(e2, refused finish, x7)
     param(e2, batch brief, x8)
+```
+
+## r569
+From: i1842 r569.
+
+```reading
+While a reopened task of an item in a batch is `running` and the reopened task waits for a prerequisite and the reopened task waits for no prerequisite whose status is `in-batch` that has a task whose status is not `done`, when the batches service completes the request to park the prerequisite, the driver shall finish the reopened task.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: reopened task, x2: item, x3: batch, x4: prerequisite]
+    in(x2, x3)
+    of(x1, x2)
+    status(x1) = `running`
+    wait for(subject: x1, object: x4)
+    not [x5: prerequisite, x6: task]
+      status(x5) = `in-batch`
+      not
+        status(x6) = `done`
+      of(x6, x5)
+      wait for(subject: x1, object: x5)
+  when [x8: request]
+    request(x8, batches.park, object: x4)
+    complete(e1, subject: x7, object: x8)
+  response
+    request(e2, batches.finish, subject: x9, object: x1)
+```
+
+## r570
+Retires: r556. From: i1842 r570.
+
+```reading
+While a batch has a task of an item and the task is `running` and a review finding on the proposed change of the batch cites the item and the review finding is `corrected` and no correction for a review finding whose status is `open` that cites the item exists, when the implementers service completes the request to correct the review finding, the driver shall finish the task.
+shall [x8: service the implementers service (constant), x10: agent the driver (constant)]
+  while [x1: batch, x2: task, x3: item, x4: review finding, x5: proposed change]
+    of(x2, x3)
+    of(x2, x1)
+    status(x2) = `running`
+    of(x5, x1)
+    on(x4, x5)
+    cite#2(subject: x4, object: x3)
+    status(x4) = `corrected`
+    not [x6: correction, x7: review finding]
+      status(x7) = `open`
+      cite#2(subject: x7, object: x3)
+      for(x6, x7)
+      exists(x6)
+  when [x9: request]
+    request(x9, implementers.correct, object: x4)
+    complete(e1, subject: x8, object: x9)
+  response
+    request(e2, batches.finish, subject: x10, object: x2)
+```
+
+## r571
+From: i1842 r571.
+
+```reading
+If the settlers service refuses the request to settle an open question on a review finding that cites an item with the `uncommitted change in a dependent workspace` reason, then the driver shall park the item with the open question and name the `uncommitted change in a dependent workspace` reason.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant), x7: reason `uncommitted change in a dependent workspace` (parameter)]
+  if [x2: request, x3: open question, x4: review finding, x5: item]
+    cite#2(subject: x4, object: x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "uncommitted change in a dependent workspace")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+    name(e3, subject: x6, object: x7)
+```
+
+## r572
+From: i1842 r572.
+
+```reading
+If the settlers service refuses the request to settle an open question on a review finding that cites an item with the `settler ending with no outcome` reason, then the driver shall park the item with the open question.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: open question, x4: review finding, x5: item]
+    cite#2(subject: x4, object: x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "settler ending with no outcome")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
+```
+
+## r573
+From: i1842 r573.
+
+```reading
+If the settlers service refuses the request to settle an open question on a review finding that cites an item with the `refusal with no reason` reason, then the driver shall park the item with the open question.
+shall [x1: service the settlers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: open question, x4: review finding, x5: item]
+    cite#2(subject: x4, object: x5)
+    on(x3, x4)
+    request(x2, settlers.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "refusal with no reason")
+  response
+    request(e2, batches.park, subject: x6, object: x5)
+    param(e2, question, x3)
 ```

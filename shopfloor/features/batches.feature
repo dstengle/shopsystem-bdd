@@ -4224,23 +4224,6 @@ Feature: Batches
     When the implementers service completes the request to correct the review finding r1
     Then the driver submits the batch b1
 
-  @r556
-  Scenario: A task an amendment set running again is finished once its item's finding is corrected
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `running`
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And a review finding r1
-    And the review finding r1 is on the proposed change p1
-    And the review finding r1 cites the item i1
-    And the driver corrects the review finding r1
-    When the implementers service completes the request to correct the review finding r1
-    Then the driver finishes the task t1
-
   @r557
   Scenario: An open question a finding's correction is refused with is settled, where the task of its item has no answer yet
     Given a task t1
@@ -4453,3 +4436,71 @@ Feature: Batches
     Then the task t1 has the refused finish r4
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @r569
+  Scenario: A task an amendment reopened is finished again once the amended item is parked, where it waits for no other item still being built
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a reopened task r1
+    And the item i1 has the reopened task r1
+    And the status of the reopened task r1 is `running`
+    And a prerequisite p1
+    And the reopened task r1 waits for the prerequisite p1
+    And the reopened task r1 waits for no prerequisite
+    And the driver parks the prerequisite p1
+    When the batches service completes the request to park the prerequisite p1
+    Then the driver finishes the reopened task r1
+
+  @r570
+  Scenario: A task an amendment set running again is finished once its item's finding is corrected and no other correction of the item is under way
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `running`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the review finding r1 cites the item i1
+    And the status of the review finding r1 is `corrected`
+    And no review finding cites the item i1
+    And the driver corrects the review finding r1
+    When the implementers service completes the request to correct the review finding r1
+    Then the driver finishes the task t1
+
+  @r571
+  Scenario: An item whose finding's open question is left unsettled for an uncommitted change in a dependent workspace is parked with the question, naming that reason
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    And the open question o1 is on the review finding r2
+    When the settlers service refuses the request to settle the open question o1 with the `uncommitted change in a dependent workspace` reason
+    Then the driver parks the item i1 with the open question o1
+    And the driver names `uncommitted change in a dependent workspace`
+
+  @r572
+  Scenario: An item whose finding's open question goes to a settler that ends with no outcome is parked with the question
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    And the open question o1 is on the review finding r2
+    When the settlers service refuses the request to settle the open question o1 with the `settler ending with no outcome` reason
+    Then the driver parks the item i1 with the open question o1
+
+  @r573
+  Scenario: An item whose finding's open question the settler refuses with no reason is parked with the question
+    Given an open question o1
+    And the driver settles the open question o1
+    And a review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    And the open question o1 is on the review finding r2
+    When the settlers service refuses the request to settle the open question o1 with the `refusal with no reason` reason
+    Then the driver parks the item i1 with the open question o1
