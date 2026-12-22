@@ -3597,3 +3597,35 @@ shall [x7: agent the person (constant), x8: specification "the specification of 
     name(e3, subject: x9, object: x3)
     name(e4, subject: x9, object: x5)
 ```
+
+## r264
+From: i1884 r264.
+
+```reading
+While a use case reads an element, when the person validates this specification, the specification service shall complete the request.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: use case, x2: element]
+    read#14(subject: x1, object: x2)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    complete(e2, subject: x5, object: x6)
+```
+
+## r265
+From: i1884 r265.
+
+```reading
+While a use case reads an element and the use case has a derived requirement and a requirement restates the derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: use case, x2: element, x3: derived requirement, x4: requirement]
+    read#14(subject: x1, object: x2)
+    of(x3, x1)
+    restate#2(subject: x4, object: x3)
+  if
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x3)
+```

@@ -2360,3 +2360,25 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation o1
     And the specification service names the replied reason r2
+
+  @r264
+  Scenario: A use case that reads an element passes the check
+    Given a use case u1
+    And an element e1
+    And the use case u1 reads the element e1
+    When the person validates this specification
+    Then the specification service completes this request
+
+  @r265
+  Scenario: A requirement that restates one a query's operation gives fails the check
+    Given a use case u1
+    And an element e1
+    And the use case u1 reads the element e1
+    And a derived requirement d1
+    And the use case u1 has the derived requirement d1
+    And a requirement r1
+    And the requirement r1 restates the derived requirement d1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the requirement r1
+    And the specification service names the derived requirement d1

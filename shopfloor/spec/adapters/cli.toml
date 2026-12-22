@@ -308,7 +308,6 @@ requirements = [
   "scenarios#r31: While the precondition of a requirement of a capability uses `holds-exactly`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.",
   "scenarios#r32: While the precondition of a requirement of a capability uses `holds-exactly` and `rc-subject`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.",
   "scenarios#r52: While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.",
-  "scenarios#r56: While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.",
   "scenarios#r57: While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.",
   "scenarios#r62: While the feature of a capability has a scenario that no requirement has, if the person generates the feature of the capability with the audit, then the scenarios service shall fail the check, name the feature and change no file.",
   "scenarios#r63: While the language of a capability is `codified-2` and every requirement of the capability conforms to the language reference and every requirement of the capability uses the `shall` construct, when the person generates the feature of the capability, the scenarios service shall keep the scenario of every requirement of the capability.",
@@ -349,6 +348,8 @@ requirements = [
   "scenarios#r102: While the feature of a capability has a check result and this repository holds an uncommitted change, when the person generates the feature of the capability with the audit, the scenarios service shall not return the check result.",
   "scenarios#r103: While the feature of a capability has no check result for the head of this repository, when the person generates the feature of the capability with the audit, the scenarios service shall not return a check result.",
   "scenarios#r104: While this repository holds no uncommitted change, when the person generates the feature of a capability with the audit, the scenarios service shall keep a check result for the head of this repository that the feature has.",
+  "scenarios#r106: While a use case reads an element and the use case has a derived requirement that no aggregate has and a capability has the derived requirement, when the person generates the feature of the capability, the scenarios service shall not keep a scenario of the derived requirement.",
+  "scenarios#r107: While a capability has a derived requirement that an aggregate has, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }
@@ -2162,6 +2163,8 @@ requirements = [
   "checking#r261: While a graph declaration holds a requirement that requests an operation and an adapter contract holds a node binding for the operation and the operation has an operation outcome that has a replied reason and no routing decision of the graph declaration takes the operation outcome and the node binding has no run ending for the replied reason, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.",
   "checking#r262: While an adapter contract holds a node binding for an operation and the operation has an operation outcome that has a replied reason and the node binding has a run ending for the replied reason and the run ending has an ending rationale, when the person validates this specification, the specification service shall not name the replied reason.",
   "checking#r263: While an adapter contract holds a node binding for an operation and the node binding has a run ending for a replied reason and the run ending has no ending rationale, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.",
+  "checking#r264: While a use case reads an element, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r265: While a use case reads an element and the use case has a derived requirement and a requirement restates the derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -3453,3 +3456,15 @@ requirements = [
 [operations."backlog.link origin".parameters]
 item = { option = "--item", example = "item-1" }
 origin = { option = "--origin", example = "quote-1" }
+
+[operations."specification.derive use case"]
+command = "spec derive"
+requirements = [
+  "aggregates#r14: When the person derives the requirements of a use case, the specification service shall return every derived requirement of the use case.",
+  "aggregates#r15: While a use case reads an element, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `whole`.",
+  "aggregates#r16: While a use case for an operation reads an element and the element links to a different element that the operation accepts, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `part`.",
+  "aggregates#r17: While a use case for an operation reads an element and the operation declares a reason, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `absence`.",
+  "aggregates#r18: If the person derives the requirements of a use case that this specification does not hold, then the specification service shall refuse the request and name the use case.",
+]
+[operations."specification.derive use case".parameters]
+"use case" = { option = "--use-case", example = "specification.read capability" }

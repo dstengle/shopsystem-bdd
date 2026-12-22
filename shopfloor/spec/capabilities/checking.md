@@ -709,6 +709,12 @@ While an adapter contract holds a node binding for an operation and the operatio
 ### [r263] A refusal reason named as one that ends the run with no why fails the check, naming the operation and the reason
 While an adapter contract holds a node binding for an operation and the node binding has a run ending for a replied reason and the run ending has no ending rationale, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
 
+### [r264] A use case that reads an element passes the check
+While a use case reads an element, when the person validates this specification, the specification service shall complete the request.
+
+### [r265] A requirement that restates one a query's operation gives fails the check
+While a use case reads an element and the use case has a derived requirement and a requirement restates the derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

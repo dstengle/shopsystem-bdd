@@ -3198,7 +3198,7 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
       scope
         return(e7, subject: x3, object: x9)
     every [x10: item]
-      derive#2(subject: x2, from: x10)
+      derive#3(subject: x2, from: x10)
       scope
         return(e8, subject: x3, object: x10)
 ```
