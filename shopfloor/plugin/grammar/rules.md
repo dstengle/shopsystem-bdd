@@ -1869,9 +1869,8 @@ an operation no line requests
 - Passes on:
 
   ```prolog
-  operation("notes.read").
-  use_case("m.md:3: use case notes.read","notes.read").
-  use_case_reads("m.md:3: use case notes.read","note").
+  operation("notes.add").
+  requester("c#r1","notes.add","the person").
   ```
 
 ## v_graph_undeclared
