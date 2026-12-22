@@ -14,12 +14,13 @@ def _unreasoned(surface):
 
 
 def _unsaid(surface, model):
-    """Each kind of state left unsaid: filled, empty, and refused for each operation offered that can be refused. A
-    state said not to apply is said."""
+    """Each kind of state left unsaid: filled, empty, and refused for each operation that can be refused and that
+    a state that applies offers. A state said not to apply is said."""
     said = {state.kind for state in surface.states}
     out = ["the surface state `%s` is not said" % kind for kind in ("filled", "empty") if kind not in said]
     concerned = {state.concerns for state in surface.states if state.kind == "refused"}
-    offered = dict.fromkeys(name for state in surface.states for name in state.offers)     # each once, in order
+    offered = dict.fromkeys(name for state in surface.states if state.applies
+                             for name in state.offers)     # each once, in order
     return out + ["the operation `%s` can be refused and no surface state `refused` concerns it" % name
                   for name in offered if name in model.refusable and name not in concerned]
 

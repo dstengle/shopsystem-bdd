@@ -8,6 +8,10 @@ from surfaces_world import CONTEXT, MODULE, SURFACE, World
 scenarios("surfaces.feature")
 
 ABSENT = {"object": "reminder", "attribute": "note.colour", "operation": "notes.archive"}
+# What the parts a scenario names stand for, in order: the first of each is in MODULE, the others in MORE.
+HELD = {"object": ["note", "tag", "folder", "link"],
+        "attribute": ["note.status", "tag.length", "folder.size", "link.target"],
+        "operation": ["notes.remove"]}
 
 
 @pytest.fixture
@@ -62,7 +66,9 @@ def surface_has_state(world, s, t):
 
 @given(parsers.re(r"an (?P<kind>object|attribute|operation) (?P<o>[oa]\d+)"))
 def a_part_of_a_model(world, kind, o):
-    world.named[o] = "notes.remove" if kind == "operation" else {"object": "note", "attribute": "note.status"}[kind]
+    world.named[o] = next(name for name in HELD[kind] if name not in world.named.values())
+    if world.named[o] != HELD[kind][0]:
+        world.hold_more()
 
 
 @given(parsers.re(r"the domain model (?P<d>d\d+) does not hold the (?P<kind>object|attribute|operation) (?P<o>[oa]\d+)"))
@@ -74,6 +80,11 @@ def model_does_not_hold(world, d, kind, o):
 @given(parsers.re(r"the surface state (?P<s>s\d+) shows the (?:object|attribute) (?P<o>[oa]\d+)"))
 def state_shows(world, s, o):
     world.named[s]["shows"].append(world.named[o])
+
+
+@given(parsers.re(r"the surface state (?P<s>s\d+) does not show the (?:object|attribute) (?P<o>[oa]\d+)"))
+def state_does_not_show(world, s, o):
+    assert world.named[o] not in world.named[s]["shows"]
 
 
 @given(parsers.re(r"the surface state (?P<s>s\d+) offers the operation (?P<o>o\d+)"))
@@ -103,14 +114,20 @@ def no_state_of_kind(world, s, kind):
     world.drop(kind)
 
 
+@given(parsers.re(r"the applicability of the surface state (?P<s>s\d+) is `applicable`"))
+def state_applies(world, s):
+    assert world.named[s].get("applies", True)
+
+
 @given(parsers.re(r"the applicability of the surface state (?P<s>s\d+) is `not applicable`"))
 def state_does_not_apply(world, s):
-    world.named[s]["applies"] = False
+    """It shows and offers nothing and has its reason, so that a fault is of what the scenario then says of it."""
+    world.named[s].update(applies=False, reason="The person never keeps a note.", shows=[], offers=[])
 
 
 @given(parsers.re(r"the surface state (?P<s>s\d+) has no reason"))
 def state_has_no_reason(world, s):
-    assert "reason" not in world.named[s]
+    world.named[s].pop("reason", None)
 
 
 @when(parsers.re(r"the person checks the surface (?P<s>s\d+)"))
@@ -138,6 +155,11 @@ def refuses(world):
 @then(parsers.re(r"the surfaces service names the (?P<kind>object|attribute|operation) (?P<o>[oa]\d+)"))
 def names_a_part(world, kind, o):
     assert "the %s `%s`" % (kind, world.named[o]) in world.faults()[0]
+
+
+@then(parsers.re(r"the surfaces service does not name the (?:object|attribute) (?P<o>[oa]\d+)"))
+def does_not_name_a_part(world, o):
+    assert "`%s`" % world.named[o] not in world.run.stdout
 
 
 @then(parsers.re(r"the surfaces service names the surface state (?P<s>s\d+)"))
