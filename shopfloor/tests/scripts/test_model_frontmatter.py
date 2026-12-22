@@ -11,7 +11,7 @@ from plumbing.shop_refused import Refused
 PATH = "ex.com/prod/ctx"
 # of each form, a file of it and its frontmatter besides id: and kind:
 FILES = {
-    "item": (".shop/backlog/b1.md", {"status": "idea", "provenance": "own"}),
+    "item": (str(layout.default().backlog / "b1.md"), {"status": "idea"}),
     "batch plan": (".shop/batches/1/plan.md", {"status": "open", "base": "main", "forked_from": "x", "branch": "b"}),
     "review record": (".shop/batches/1/review-1.md", {"batch": "b", "pull_request": "1", "head": "x", "range": "x",
                                                       "result": "passed"}),

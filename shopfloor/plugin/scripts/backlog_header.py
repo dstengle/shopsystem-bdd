@@ -1,6 +1,5 @@
-"""The lists of links an item's header holds (i1858), read (`links`) and written (`line`) for backlog_items: the items
-it derives from, the requests it was taken in from, its quotes, its design-decisions and its reports, each list of ids
-of one form. What refers to the item from elsewhere is never in the header (backlog_links works it out)."""
+"""The lists of links an item's header holds (i1858), read (`links`) and written (`line`) for backlog_items: the
+requests it was taken in from, its quotes, its design-decisions and its reports, each list of ids of one form. What refers to the item from elsewhere is never in the header (backlog_links works it out)."""
 import re
 
 from plumbing.shop_files import Refused
@@ -12,11 +11,12 @@ QUOTE, REQUEST, BATCH = r"quote-[1-9]\d*", r"q[1-9]\d*", r"batch-[1-9]\d*"
 FINDING, OBSERVATION, PRODUCT = BATCH + r"/f[1-9]\d*", r"observation/[\w./-]+", r"(?:job|slice)/[\w./-]+"
 ORIGIN = f"{QUOTE}|{REQUEST}|{BATCH}|{FINDING}|{OBSERVATION}|{PRODUCT}|{ITEM}|{ISSUE}"
 # {the item's field: (its key in the header, the form of an id, what a refusal says it is not)}
-LINKS = {"origins": ("derives_from", ITEM, "i<n> or b<n>"), "requests": ("request", r"q[1-9]\d*", "q<n>"),
+LINKS = {"requests": ("request", r"q[1-9]\d*", "q<n>"),
          "quotes": ("quotes", r"quote-[1-9]\d*", "a list of quote-<n>"),
          "decisions": ("decisions", r"design-decision/[\w.-]+", "a list of design-decision/<short name>"),
          "reports": ("reports", ISSUE, "a list of issue URLs")}
-BARE = ("origins", "requests")     # one id alone is written with no list
+BARE = ("requests",)     # one id alone is written with no list
+DERIVES = "derives_from"     # where an item split off named the one it came from before i1880, read as its origin
 
 
 def links(data, rel):
@@ -34,9 +34,21 @@ def links(data, rel):
     return out
 
 
+def derived(data, rel):
+    """The items an item of an earlier release derives from, under `DERIVES`; a value of another form refused."""
+    value = data.get(DERIVES)
+    found = value if isinstance(value, list) else [] if value is None else [value]
+    if not all(isinstance(v, str) and re.fullmatch(ITEM, v) for v in found):
+        raise Refused("%s: %s %r is not i<n> or b<n>" % (rel, DERIVES, value))
+    return found
+
+
 def origin(data, rel):
-    """The id under `origin:` in the header `data`, or None; a value of no origin's form refused."""
-    value = data.get("origin")
+    """The id under `origin:` in the header `data`, or None; a value of no origin's form refused. With none, the first
+    item an item of an earlier release derives from."""
+    value, older = data.get("origin"), derived(data, rel)
+    if value is None and older:
+        return older[0]
     if value is not None and not (isinstance(value, str) and re.fullmatch(ORIGIN, value)):
         raise Refused("%s: origin %r is not the id of what an item comes from" % (rel, value))
     return value

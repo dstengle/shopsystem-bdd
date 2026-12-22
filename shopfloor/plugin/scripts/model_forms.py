@@ -53,7 +53,7 @@ ADAPTER = "adapter"
 
 # the frontmatter of each form that has any, by the form's name in FORMS
 FRONTMATTER = {
-    "item": _one("item", "status", "provenance"),
+    "item": _one("item", "status"),     # its provenance only where no origin says it (i1880)
     "batch plan": _one("batch", "status", "base", "forked_from", "branch"),
     "review record": _one("review", "batch", "pull_request", "head", "range", "result"),
     "defect": _one("defect", "batch", "item", "date"),

@@ -76,8 +76,8 @@ def _apart(block, chosen):
 
 
 def split(root, name, idents):
-    """The chosen requirement lines of the idea or shaped item `name` moved to a new item that derives from it, with
-    its status, provenance, ratings, dependencies and request (items#r50); an item in another state refused, naming it
+    """The chosen requirement lines of the idea or shaped item `name` moved to a new item whose origin it is, with
+    its status, ratings, dependencies and request (items#r50); an item in another state refused, naming it
     (items#r52), and a line the item does not hold refused, naming it (items#r51). One commit of both items."""
     item = find(root, name)
     takes(item, "work split", SPLITS)
@@ -95,8 +95,7 @@ def split(root, name, idents):
     said = sorted("%s#%s" % pair for pair in chosen)
     new = next_name(root)
     part = replace(item, name=new, ident="%s/%s" % (item.ident.rsplit("/", 1)[0], new),
-                   title="%s (split from %s)" % (item.title, item.name), origins=(item.name,),
-                   origin=item.name,
+                   title="%s (split from %s)" % (item.title, item.name), origin=item.name,
                    request_lines={k: v for k, v in item.request_lines.items() if k in said},
                    sections={"Notes": "Split from %s: %s." % (label(item), ", ".join(said)),
                              SECTION: render_section(moved)})

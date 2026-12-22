@@ -17,13 +17,6 @@ from request_text import COUNTERS, entries, field, numbered, with_entries
 OUTCOMES = ("accepted", "rewritten", "refused", "question", "withdrawn")    # the glossary's `line outcome`
 
 
-def provenance_of(root, asker):
-    """`own` for this context's own asker, `product` for the product, `peer` for any other bounded context (D10)."""
-    if asker == "internal" or asker in request_moves.own_askers(root):
-        return "own"
-    return "product" if (asker or "").startswith("product/") else "peer"
-
-
 def title_of(text):
     found = re.search(r"(?m)^# (\S.*)$", text)
     return found.group(1).strip() if found else ""

@@ -5,6 +5,7 @@ import json
 
 import backlog_items
 import backlog_lines
+import backlog_provenance
 import pytest
 import request_text
 from backlog_testing import git, state, work, write_request
@@ -40,7 +41,8 @@ def test_accept_writes_the_shaped_item_with_its_lines_and_posts(asked):
     assert done.returncode == 0, done.stderr
     assert done.stdout == 'i1 "Archive old items" shaped\n'
     item = backlog_items.find(repo, "i1")
-    assert (item.status, item.provenance, item.request, item.asked_by) == ("shaped", "peer", "q1", PEER)
+    assert (item.status, item.origin, item.request, item.asked_by) == ("shaped", "q1", "q1", PEER)
+    assert backlog_provenance.of(repo, item) == "other-bounded-context"
     assert item.sections["Notes"] == 'taken in from request q1 "Archive old items"'
     blocks = backlog_lines.read(item, "i1")
     assert [(b.capability, g.title, g.requirements) for b in blocks for g in b.groups] == [

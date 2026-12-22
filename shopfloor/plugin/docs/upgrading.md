@@ -48,6 +48,17 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## Items given their origin
+
+In the release after 0.88, an item's provenance is worked out from its origin, the one thing it came from, and
+`shop migrate upgrade` gives the items you have theirs, their notes unchanged:
+
+- **The origin** of an item without one is the item it derived from; else the request it was taken in from; else the
+  one quote its first note names, or the one review finding, or the one batch.
+- **An item with none of these** reads `not-known`. Give it one with `shop work link origin` where you know it.
+- **`own` and `peer` are gone**: an item kept as `peer` with no origin reads `other-bounded-context`, one kept as
+  `product` stays so.
+
 ## Batches driven by the graph runner
 
 From the release after 0.78, every batch is driven by the graph runner: the batch workflow no longer drives one, and

@@ -1,11 +1,8 @@
 """Every requirement a query's operation gives (spec_derive_reads, i1884), run through the command line: one test, named by
 the derived requirement, over the things the query's capability keeps a table of (`TABLES`). The adapter contract says the
 command, and what comes back is compared whole with what the store holds; a refusal gives nothing and names what is not
-there. A query the domain model declares of an element no table has fails.
-
-`READS` are the reads of specification-reading, which the domain model does not declare yet: each is read as if it did, and
-is left out here once it does. Three faults planted in the program each fail the test that covers them."""
-import dataclasses
+there. A query the domain model declares of an element no table has fails, and so does a read of specification-reading the
+domain model no longer declares. Three faults planted in the program each fail the test that covers them."""
 import sys
 
 import adapter_cli
@@ -14,25 +11,19 @@ import pytest
 import shop_run
 import spec_derive_reads
 import specification_reading_things
-from domain_model_aggregates import UseCase
 from plumbing import layout, plugin_home
 from spec_derive_words import Words, slug
 
 CONTEXT = plugin_home.PLACE
 TABLES = (specification_reading_things,)
-READS = {"capability": "capability", "module": "module", "terms": "term", "adapter contract": "adapter contract",
-         "product": "product", "settings file": "settings file", "index file": "index file"}
+READS = ("capability", "module", "terms", "adapter contract", "product", "settings file", "index file")
 
 
 def _queries():
     """{element slug: element} read, and every derived requirement of each query by its name."""
     model = domain_model.load(CONTEXT)
-    declared = {case.operation for case in model.use_cases}
-    cases = model.use_cases + [UseCase("specification.%s" % name, "reads", element) for name, element in
-                               (("read " + name, element) for name, element in READS.items())
-                               if "specification.%s" % name not in declared]
-    found = spec_derive_reads.derive(Words(CONTEXT, dataclasses.replace(model, use_cases=cases)))
-    return {slug(c.element): c.element for c in cases if c.change == "reads"}, {d.name: d for d in found}
+    found = spec_derive_reads.derive(Words(CONTEXT, model))
+    return {slug(c.element): c.element for c in model.use_cases if c.change == "reads"}, {d.name: d for d in found}
 
 
 ELEMENTS, DERIVED = _queries()
@@ -80,7 +71,9 @@ def test_a_query_does_what_its_operation_says(tmp_path, name):
 
 
 def test_the_reads_of_specification_reading_give_every_requirement_they_have():
-    given = [d.basis for d in DERIVED.values() if d.operation in ["specification.read " + name for name in READS]]
+    reads = {"specification.read " + name for name in READS}
+    assert not reads - {d.operation for d in DERIVED.values()}, "the domain model does not declare them"
+    given = [d.basis for d in DERIVED.values() if d.operation in reads]
     assert {basis: given.count(basis) for basis in spec_derive_reads.BASES} == {"whole": 7, "part": 4, "absence": 10}
 
 

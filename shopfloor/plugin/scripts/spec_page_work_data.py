@@ -12,10 +12,13 @@ that batch and its merge date (spec_batch_merges), one two batches delivered wit
 `merged`, the `LAST` batches merged last, newest first, each with its merge date, None where no commit holds its merge.
 An artifact is given by its artifact name and the title the pages show it by. The pages' server gives the object at
 `ADDRESS` as `TYPE`, in the form the pages' adapter contract states (spec/adapters/pages.toml). It reads only."""
+import re
 from types import SimpleNamespace
 
 import spec_batch_merges
 import spec_page_batch
+from backlog_header import DERIVES, ORIGIN
+from backlog_provenance import worked_out
 from backlog_view import WEIGHT, rank_key
 from spec_page_front import ENDED, artifacts
 from spec_page_html import split
@@ -33,14 +36,26 @@ LAST = 3      # how many of the batches merged last are given themselves
 def rated(item):
     """The fields the backlog's rank order reads of `item`, a rating it does not know none."""
     said = {key: item.fields.get(key) for key in ("value", "urgency", "size")}
-    return SimpleNamespace(name=item.name, provenance=item.fields.get("provenance") or "own",
-                           **{key: value if value in WEIGHT else None for key, value in said.items()})
+    return SimpleNamespace(name=item.name, **{key: value if value in WEIGHT else None for key, value in said.items()})
 
 
-def ranked(items):
+def provenance(shop, name):
+    """The provenance of the item `name`, as the backlog works it out; an origin of no origin's form is none."""
+    def said(of, key):
+        item = shop.readable(of)
+        found = item.fields.get(key) if item and item.kind == "item" else None
+        return found if isinstance(found, str) else None
+
+    def origin(of):
+        found = said(of, "origin") or said(of, DERIVES)
+        return found if found and re.fullmatch(ORIGIN, found) else None
+    return worked_out(name, origin, lambda of: said(of, "provenance"))
+
+
+def ranked(shop, items):
     """`items`, all of one status, in the backlog's rank order."""
     plain = [rated(item) for item in items]
-    key = rank_key(plain)
+    key = rank_key(plain, {item.name: provenance(shop, item.name) for item in items})
     return [item for _, item in sorted(zip(plain, items), key=lambda pair: key(pair[0]))]
 
 
@@ -60,7 +75,7 @@ def prioritized(shop, holding):
     items = [item for item in artifacts(shop, "item", shop.layout.backlog) if item.status in PRIORITIZED]
     return [{**told(item), "epics": [{"name": epic.name, "title": epic.title} for epic, its in holding
                                      if any(each.name == item.name for each in its)]}
-            for status in PRIORITIZED for item in ranked([item for item in items if item.status == status])]
+            for status in PRIORITIZED for item in ranked(shop, [item for item in items if item.status == status])]
 
 
 def upcoming(holding):

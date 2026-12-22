@@ -10,11 +10,11 @@ from pathlib import Path
 
 import backlog_header
 from backlog_header import ITEM
+from backlog_provenance import OLDER, PROVENANCES
 from plumbing import layout, shop_files
 from plumbing.shop_files import LINE_BREAKS, Refused
 
 STATUSES = ("idea", "refined", "shaped", "ready", "in-batch", "delivered", "needs-input", "refused", "withdrawn")
-PROVENANCES = ("own", "peer", "product")
 RATINGS = {"value": ("low-value", "medium-value", "high-value"),
            "urgency": ("low-urgency", "medium-urgency", "high-urgency"),
            "size": ("small", "medium", "large")}
@@ -26,7 +26,7 @@ class Item:
     ident: str
     title: str
     status: str
-    provenance: str
+    provenance: str | None  # what its header keeps, None where its origin says it (backlog_provenance, i1880)
     value: str | None = None
     urgency: str | None = None
     size: str | None = None
@@ -36,7 +36,6 @@ class Item:
     asked_by: str | None = None     # that request's asker
     request_lines: dict = field(default_factory=dict)   # {<cap>#r<n>: the request's line number} (b6)
     source: tuple = ()      # what the item was raised from: quotes, requests, decisions; never a record (v_r1)
-    origins: tuple = ()     # each item it derives from, as one it was split from (`work split`, b459), under `derives_from:`
     origin: str | None = None   # the id of the one thing it came from (backlog_origin, i1878)
     quotes: tuple = ()      # `quote-<n>` of each quote it refers to (`work link quote`, i1858)
     decisions: tuple = ()   # `design-decision/<short name>` of each it refers to (`work link decision`, i1858)
@@ -60,11 +59,6 @@ class Item:
     @request.setter
     def request(self, name):
         self.requests = (name,) if name else ()
-
-    @property
-    def derives_from(self):
-        """The first item it derives from, or None."""
-        return next(iter(self.origins), None)
 
 
 def is_item(name):
@@ -171,12 +165,13 @@ def parse(text, rel):
     if serves is not None and not (isinstance(serves, str) and re.fullmatch(r"[\w.-]+", serves)):
         raise Refused("%s: serves %r is not a transaction's id" % (rel, serves))
     title, sections = _body(body, rel)
+    origin = backlog_header.origin(data, rel)
     return Item(name=ident.rsplit("/", 1)[-1], ident=ident, title=title, status=_choice(data, rel, "status", STATUSES),
-                provenance=_choice(data, rel, "provenance", PROVENANCES),
+                provenance=_choice(data, rel, "provenance", (*PROVENANCES, *OLDER), optional=origin is not None),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
                 depends_on=tuple(depends), sections=sections, asked_by=asked_by,
                 request_lines=request_lines, source=source, **links,
-                origin=backlog_header.origin(data, rel), capability=capability,
+                origin=origin, capability=capability,
                 **described, go_ahead=go_ahead, serves=serves, rel=rel)
 
 
@@ -184,10 +179,11 @@ def render(item):
     """The file's text, byte-stable: `parse(render(item), rel) == item`."""
     def line(key, value):
         return "%s:%s" % (key, " %s" % value if value else "")
-    head = [line("id", item.ident), "kind: item", line("status", item.status), line("provenance", item.provenance)]
+    head = [line("id", item.ident), "kind: item", line("status", item.status)]
+    head += [] if item.origin else [line("provenance", item.provenance)]     # which its origin says (i1880)
     head += [line(k, getattr(item, k)) for k in RATINGS] + ["depends_on: [%s]" % ", ".join(item.depends_on)]
     head += [line("origin", item.origin)] if item.origin else []
-    head += backlog_header.line(item, "origins") + backlog_header.line(item, "requests")
+    head += backlog_header.line(item, "requests")
     head += [line("asked_by", item.asked_by)] if item.asked_by else []
     if item.request_lines:
         head.append("request_lines: [%s]" % ", ".join("%s=%d" % kv for kv in item.request_lines.items()))
@@ -260,13 +256,14 @@ def label(item):
 
 
 def as_dict(item):
-    """The item's own fields, as `work show --json` and `work backlog --json` give them; `request` and `asked_by`
+    """The item's own fields, as `work show --json` and `work backlog --json` give them, but for its
+    provenance, here the one its header keeps, which backlog_view works out; `request` and `asked_by`
     only for an item taken in from a request and `reports` for one linked to a report, so the rows of every other
     item are as before."""
     out = {"id": item.name, "title": item.title, "status": item.status, "provenance": item.provenance,
            "value": item.value, "urgency": item.urgency, "size": item.size, "depends_on": list(item.depends_on),
            "question": item.question}
-    out.update({k: getattr(item, k) for k in ("origin", "derives_from", "request", "asked_by") if getattr(item, k)})
+    out.update({k: getattr(item, k) for k in ("origin", "request", "asked_by") if getattr(item, k)})
     if item.reports:
         out["reports"] = list(item.reports)
     out.update({k: getattr(item, k) for k in ("capability", *DESCRIBED, "go_ahead", "serves") if getattr(item, k)})

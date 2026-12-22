@@ -50,9 +50,6 @@ module: tracking
 - **withdrawn** (adjective) → value item.status withdrawn.
 - **idea** (noun) → value item.status idea.
 - **needs-input** (noun) → value item.status needs-input.
-- **provenance** (attribute) → attribute item.provenance. Where an item came from: this bounded context, a peer bounded context or the product.
-- **own** (noun) → value item.provenance own.
-- **peer** (noun) → value item.provenance peer.
 - **product** (noun) → value item.provenance product.
 - **value** (attribute) → attribute item.value. 
 - **low-value** (adjective) → value item.value low-value.
@@ -136,7 +133,6 @@ module: tracking
 - **exceed** (verb, state) → relation item.exceeds. The estimate of an item's change, from its size rating, its requirement lines and its model lines, added to the estimates of the items a pick took before it, is more than the review limit, and the pick took one item or more before it. Forms: exceeds, exceeded. Frame: <item> exceeds <review limit>.
 - **retitle** (verb, action) → operation backlog.retitle. Forms: retitles, retitled. Frame: <actor> retitles <item>.
 - **split** (verb, action) → operation backlog.split. Forms: splits, split. Frame: <actor> splits <item>.
-- **derive** (verb, state) → relation item.derives from. An item split from another names that item as the one its lines came from. Forms: derives, derived. Frame: <item> derives from <item>.
 - **availability** (attribute) → attribute channel.availability. Whether the channel takes a change to a thread it holds.
 - **available** (noun) → value channel.availability available.
 - **rejecting** (noun) → value channel.availability rejecting.
@@ -343,3 +339,11 @@ module: tracking
 - **name** (verb, state) → relation origin.names. An origin says which one thing its item came from. Forms: names, named. Redefines: request. Frame: <origin> names <quote>. Frame: <origin> names <report>. Frame: <origin> names <review finding>. Frame: <origin> names <batch>. Frame: <origin> names <observation>. Frame: <origin> names <context request>. Frame: <origin> names <job>. Frame: <origin> names <slice>. Frame: <origin> names <item>.
 - **lead back** (verb, state) → relation origin.leads back to. An origin that names an item, or a review finding that cites an item, leads back to the origin of that item and to every origin that one leads back to. Forms: leads back, led back. Frame: <origin> leads back to <origin>.
 - **link** (verb, action) → operation backlog.link origin. The person gives an open item the origin it came from, in place of any it had. Forms: links, linked. Frame: <actor> links <item> to <origin>.
+- **provenance** (attribute) → attribute item.provenance. Who raised an item, worked out from its origin and never chosen by hand, where an origin that names an item gives the provenance of that item.
+- **human** (noun) → value item.provenance human. The origin of the item is a quote or a report.
+- **self** (noun) → value item.provenance self. The origin of the item is a review finding, a batch or an observation, or a session said so on noting the item with no origin.
+- **other-bounded-context** (noun) → value item.provenance other-bounded-context. The origin of the item is a context request.
+- **not-known** (noun) → value item.provenance not-known. The item has no origin, and no session said on noting it that it is `self`.
+- **derive** (verb, state) → relation item.derives from. An item of an earlier release names another item as the one it came from, until an upgrade makes that item its origin. Forms: derives, derived. Frame: <item> derives from <item>.
+- **source item** (noun) → object source item. An item that another item came from, as one it was split from or follows up. Plural: source items.
+- **opening note** (noun) → object opening note. The first shaping note of an item, written when the item was noted or first refined. Plural: opening notes.

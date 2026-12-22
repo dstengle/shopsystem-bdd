@@ -1,10 +1,9 @@
 """intake r6 (workflow simplification plan 3, Task 3, D10, D11): an item taken in from a request (`work accept`) names
-it and its asker, its provenance is read off the asker, and the item's request lines are part of the readiness bar."""
+it and its asker, and the item's request lines are part of the readiness bar."""
 import pathlib
 import sys
 
 import backlog_items
-import intake_moves
 import pytest
 import readiness_bar
 from backlog_testing import git, item_text, state, work, write_item, write_request
@@ -14,12 +13,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
 
 PEER = "bounded-context/ex.com/prod/peer"
-
-
-@pytest.mark.parametrize("asker, provenance", [("internal", "own"), ("bounded-context/ex.com/prod/ctx", "own"),
-                                               ("ctx", "own"), ("product/ex.com/prod", "product"), (PEER, "peer")])
-def test_provenance_is_read_off_the_asker(ready_repo, asker, provenance):
-    assert intake_moves.provenance_of(ready_repo, asker) == provenance
 
 
 @pytest.mark.parametrize("fields", [{}, {"status": "shaped", "value": "high-value", "urgency": "low-urgency",

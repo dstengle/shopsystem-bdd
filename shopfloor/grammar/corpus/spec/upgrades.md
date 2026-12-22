@@ -1626,3 +1626,168 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
         refer#8(subject: x13, to: x14)
     keep(e2, subject: x12, object: x13)
 ```
+
+## r98
+From: i1880 r98.
+
+```reading
+While the release of this repository is before the release of the plugin and a source item exists and an item derives from the source item and the item has no origin, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the source item and keep an item that does not derive from the source item.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: source item, x4: item]
+    cmp(release(x1), before, release(x2))
+    exists(x3)
+    derive#3(subject: x4, from: x3)
+    not [x5: origin]
+      of(x5, x4)
+  when
+    request(e1, upgrades.upgrade, subject: x6, object: x1)
+  response [x8: origin, x9: item]
+    name#3(subject: x8, object: x3)
+    of(x8, x4)
+    keep(e2, subject: x7, object: x4)
+    not
+      derive#3(subject: x9, from: x3)
+    keep(e3, subject: x7, object: x9)
+```
+
+## r99
+From: i1880 r99.
+
+```reading
+While the release of this repository is before the release of the plugin and a source item exists and an item derives from the source item and the item has an origin, when the person upgrades this repository, the upgrades service shall not change the origin of the item and keep an item that does not derive from the source item.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: source item, x4: item, x5: origin]
+    cmp(release(x1), before, release(x2))
+    exists(x3)
+    derive#3(subject: x4, from: x3)
+    of(x5, x4)
+  when
+    request(e1, upgrades.upgrade, subject: x6, object: x1)
+  response [x8: origin, x9: item]
+    of(x8, x4)
+    not
+      change(e2, subject: x7, object: x8)
+    not
+      derive#3(subject: x9, from: x3)
+    keep(e3, subject: x7, object: x9)
+```
+
+## r100
+From: i1880 r100.
+
+```reading
+While the release of this repository is before the release of the plugin and an item refers to a context request and the item has no origin and the item derives from no item, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the context request.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: item, x4: context request]
+    cmp(release(x1), before, release(x2))
+    refer#8(subject: x3, to: x4)
+    not [x5: origin]
+      of(x5, x3)
+    not [x6: item]
+      derive#3(subject: x3, from: x6)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response [x9: origin]
+    name#3(subject: x9, object: x4)
+    of(x9, x3)
+    keep(e2, subject: x8, object: x3)
+```
+
+## r101
+From: i1880 r101.
+
+```reading
+While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a quote and the opening note mentions one quote, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the quote.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x10: agent the person (constant), x11: service the upgrades service (constant)]
+  while [x3: item, x7: opening note, x8: quote]
+    cmp(release(x1), before, release(x2))
+    not [x4: origin]
+      of(x4, x3)
+    not [x5: item]
+      derive#3(subject: x3, from: x5)
+    not [x6: context request]
+      refer#8(subject: x3, to: x6)
+    of(x7, x3)
+    mention(subject: x7, object: x8)
+    count exactly 1 [x9: quote]
+      scope
+        mention(subject: x7, object: x9)
+  when
+    request(e1, upgrades.upgrade, subject: x10, object: x1)
+  response [x12: origin]
+    name#3(subject: x12, object: x8)
+    of(x12, x3)
+    keep(e2, subject: x11, object: x3)
+```
+
+## r102
+From: i1880 r102.
+
+```reading
+While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a review finding and the opening note mentions one review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the review finding.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x12: agent the person (constant), x13: service the upgrades service (constant)]
+  while [x3: item, x7: opening note, x8: review finding]
+    cmp(release(x1), before, release(x2))
+    not [x4: origin]
+      of(x4, x3)
+    not [x5: item]
+      derive#3(subject: x3, from: x5)
+    not [x6: context request]
+      refer#8(subject: x3, to: x6)
+    of(x7, x3)
+    mention(subject: x7, object: x8)
+    count exactly 1 [x9: review finding]
+      scope
+        mention(subject: x7, object: x9)
+    or
+      case
+        not [x10: quote]
+          mention(subject: x7, object: x10)
+      case
+        count at least 2 [x11: quote]
+          scope
+            mention(subject: x7, object: x11)
+  when
+    request(e1, upgrades.upgrade, subject: x12, object: x1)
+  response [x14: origin]
+    name#3(subject: x14, object: x8)
+    of(x14, x3)
+    keep(e2, subject: x13, object: x3)
+```
+
+## r103
+From: i1880 r103.
+
+```reading
+While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a batch and the opening note mentions one batch and the opening note mentions no review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the batch.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x13: agent the person (constant), x14: service the upgrades service (constant)]
+  while [x3: item, x7: opening note, x8: batch]
+    cmp(release(x1), before, release(x2))
+    not [x4: origin]
+      of(x4, x3)
+    not [x5: item]
+      derive#3(subject: x3, from: x5)
+    not [x6: context request]
+      refer#8(subject: x3, to: x6)
+    of(x7, x3)
+    mention(subject: x7, object: x8)
+    count exactly 1 [x9: batch]
+      scope
+        mention(subject: x7, object: x9)
+    not [x10: review finding]
+      mention(subject: x7, object: x10)
+    or
+      case
+        not [x11: quote]
+          mention(subject: x7, object: x11)
+      case
+        count at least 2 [x12: quote]
+          scope
+            mention(subject: x7, object: x12)
+  when
+    request(e1, upgrades.upgrade, subject: x13, object: x1)
+  response [x15: origin]
+    name#3(subject: x15, object: x8)
+    of(x15, x3)
+    keep(e2, subject: x14, object: x3)
+```

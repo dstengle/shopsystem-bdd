@@ -33,13 +33,15 @@ def with_decision(repo):
 
 def test_every_list_of_links_reads_back_as_written():
     item = backlog_items.Item(name="i3", ident="item/x/i3", title="T", status="idea", provenance="own",
-                              requests=("q1", "q2"), origins=("i1", "b2"), quotes=("quote-1",),
+                              requests=("q1", "q2"), quotes=("quote-1",),
                               decisions=("design-decision/one-form",))
     text = backlog_items.render(item)
-    assert "\nrequest: [q1, q2]\n" in text and "\nderives_from: [i1, b2]\n" in text
+    assert "\nrequest: [q1, q2]\n" in text
     assert "\nquotes: [quote-1]\ndecisions: [design-decision/one-form]\n" in text
     assert backlog_items.parse(text, "i3.md") == item
-    assert (item.request, item.derives_from) == ("q1", "i1")
+    assert item.request == "q1"
+    older = text.replace("provenance: own\n", "").replace("request: [", "derives_from: [i1, b2]\nrequest: [")
+    assert backlog_items.parse(older, "i3.md").origin == "i1"     # an item split off before i1880
 
 
 @pytest.mark.parametrize("line", ["quotes: quote-1", "quotes: [q1]", "decisions: [one-form]", "derives_from: [q1]",
@@ -102,5 +104,5 @@ def test_json_gives_every_link_by_type(backlog_repo):
     write_item(backlog_repo, "b2", depends_on="b1")
     with_header(backlog_repo, "quotes: [quote-4]\n")
     links = json.loads(work(backlog_repo, "show", "b1", "--json").stdout)["content"]["item"]["links"]
-    assert links == {"depends_on": [], "derives_from": [], "quotes": ["quote-4"], "decisions": [], "reports": [],
+    assert links == {"depends_on": [], "quotes": ["quote-4"], "decisions": [], "reports": [],
                      "requests": [], "depended_on_by": ["b2"], "merged_into": [], "epic": [], "batches": []}

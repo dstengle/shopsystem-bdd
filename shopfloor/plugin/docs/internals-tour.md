@@ -236,7 +236,7 @@ $ shop work backlog
 
 | rank | item | title | provenance | value | urgency | size | score | waiting on |
 |---|---|---|---|---|---|---|---|---|
-| 1 | b250 | work show prints the status of an item | own | medium-value | medium-urgency | small | 4.00 | - |
+| 1 | b250 | work show prints the status of an item | not-known | medium-value | medium-urgency | small | 4.00 | - |
 
 ## shaped (29)
 ...
@@ -305,7 +305,7 @@ x                                                                        [100%]
 It takes `r31` out of `unbuilt:` and runs the scenario again. Now it fails for real, on its last Then:
 
 ```text
-E       AssertionError: ('the backlog service returns the status of the item i1', 'b1 "Title of i1"\n  status: idea\n  provenance: own\n  value: medium-value\n  urgency: medium-urgency\n  size: medium\n  depends on: -\n')
+E       AssertionError: ('the backlog service returns the status of the item i1', 'b1 "Title of i1"\n  status: idea\n  provenance: not-known\n  value: medium-value\n  urgency: medium-urgency\n  size: medium\n  depends on: -\n')
 FAILED tests/scenarios/test_items.py::test_an_item_shown_gives_its_title_and_its_status
 1 failed in 2.13s
 ```
@@ -360,7 +360,7 @@ $ shop work backlog
 
 | rank | item | title | provenance | value | urgency | size | score | waiting on |
 |---|---|---|---|---|---|---|---|---|
-| 1 | b7 | Close the generator gaps in spec_steps | own | high-value | medium-urgency | large | 1.67 | question: The item's lines fail the suite as applied, before any code: ... How are the gloss and r20 reworded? ... |
+| 1 | b7 | Close the generator gaps in spec_steps | not-known | high-value | medium-urgency | large | 1.67 | question: The item's lines fail the suite as applied, before any code: ... How are the gloss and r20 reworded? ... |
 ```
 
 Claude records the answer you give it
@@ -429,7 +429,7 @@ batch-34 merged
 $ shop work show b250
 b250 "work show prints the status of an item"
   status: delivered
-  provenance: own
+  provenance: not-known
   ...
 ```
 
