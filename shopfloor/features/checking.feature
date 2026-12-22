@@ -2382,3 +2382,33 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement r1
     And the specification service names the derived requirement d1
+
+  @r266
+  Scenario: A requirement marked is taken out of the unbuilt ones of its capability
+    Given a requirement r1
+    And the progress of the requirement r1 is `unbuilt`
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And a session s1
+    When the session s1 marks the requirement id r2
+    Then the specification service sets the progress of the requirement r1 to `built`
+
+  @r267
+  Scenario: Marking a requirement that is built already is refused
+    Given a requirement r1
+    And the progress of the requirement r1 is `built`
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And a session s1
+    When the session s1 marks the requirement id r2
+    Then the specification service refuses this request
+    And the specification service names the requirement id r2
+
+  @r268
+  Scenario: Marking a requirement id that no requirement has is refused
+    Given a requirement id r1
+    And no requirement has the requirement id r1
+    And a session s1
+    When the session s1 marks the requirement id r1
+    Then the specification service refuses this request
+    And the specification service names the requirement id r1

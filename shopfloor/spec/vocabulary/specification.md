@@ -719,3 +719,11 @@ module: specification
 - **fit** (verb, state) → relation artifact listing.fits in. An artifact listing has at most as many characters as the answer limit. Forms: fits, fitted. Frame: <artifact listing> fits in <answer limit>.
 - **artifact page** (noun) → object artifact page. The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a design-decision or a record. Plural: artifact pages. This: the page of the artifact that the request opens.
 - **front end** (noun) → object front end. The app that the browser of the person runs to show the work page from its data object, or an artifact page from its artifact data object, kept already built in the plugin, so that a user of the plugin needs no Node. Plural: front ends.
+- **the shop listing** (proper noun) → object shop listing. The artifact listing of every artifact of the shop, of whatever artifact kind, the records among them.
+- **matched passage** (noun) → object matched passage. The words of an artifact around the first place in them where a word of the search phrase stands, which an artifact whose artifact name and artifact title alone hold the search phrase lacks. Plural: matched passages.
+- **closeness** (attribute) → attribute listing entry.closeness. How near the artifact of a listing entry comes to the search phrase, the nearest first.
+- **whole name** (noun) → value listing entry.closeness whole name. The search phrase is the artifact name of the artifact.
+- **whole title** (noun) → value listing entry.closeness whole title. The search phrase is the artifact title of the artifact and not its artifact name.
+- **name and title** (noun) → value listing entry.closeness name and title. The artifact name and the artifact title of the artifact hold between them each word of the search phrase, and neither is the search phrase.
+- **words** (noun) → value listing entry.closeness words. Each word of the search phrase is found only with the words of the artifact counted beside its artifact name and its artifact title.
+- **mark** (verb, action) → operation specification.mark requirement. A session marks a requirement as built: its id is taken out of the `unbuilt:` line of its capability in the working tree the request is made in. Forms: marks, marked. Frame: <actor> marks <requirement id>.

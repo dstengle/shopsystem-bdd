@@ -1219,28 +1219,6 @@ Feature: Items
     Then the backlog service returns the message m1
     And the backlog service returns one short title of the item i1 that follows the first mention f1
 
-  @r107
-  Scenario: A message a session displays gives the number of items and the item id of each item of a batch it mentions, not their titles
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And a message m1
-    And the message m1 mentions the batch b1
-    And a session s1
-    And an item id i2
-    And the item i1 has the item id i2
-    And a title t1
-    And the item i1 has the title t1
-    And an item i3
-    And the batch b1 holds the item i3
-    And an item i4
-    And the batch b1 holds the item i4
-    When the session s1 displays the message m1
-    Then the backlog service returns the message m1
-    And the backlog service returns the item id i2
-    And the backlog service does not return the title t1
-    And the backlog service returns the number of items in the batch b1
-
   @r108
   Scenario: An item's term that violates a rule is named though a term already in the specification violates the rule alike
     Given an item i1
@@ -3640,3 +3618,106 @@ Feature: Items
     Then the backlog service keeps the concurrent change c1
     And the backlog service keeps the item i4
     And the item i4 has the item id i5
+
+  @r248
+  Scenario: A message a session displays gives a batch it mentions with a context name the items of that bounded context's batch
+    Given a context name c2
+    And a context folder c1
+    And the context folder c1 has the context name c2
+    And a batch b1
+    And the context folder c1 holds the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And a batch mention b2
+    And the batch mention b2 mentions the batch b1
+    And the batch mention b2 has the context name c2
+    And a message m1
+    And the message m1 holds the batch mention b2
+    And a session s1
+    And an item id i2
+    And the item i1 has the item id i2
+    And a title t1
+    And the item i1 has the title t1
+    And an item i3
+    And the batch b1 holds the item i3
+    And an item i4
+    And the batch b1 holds the item i4
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns the item id i2
+    And the backlog service does not return the title t1
+    And the backlog service returns the number of items in the batch b1
+
+  @r249
+  Scenario: A message a session displays gives a batch it mentions with no context name the items of the batch of the context the session works in
+    Given a session s1
+    And a context folder c1
+    And the session s1 works in the context folder c1
+    And a batch b1
+    And the context folder c1 holds the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And a batch mention b2
+    And the batch mention b2 mentions the batch b1
+    And the batch mention b2 has no context name
+    And a message m1
+    And the message m1 holds the batch mention b2
+    And an item id i2
+    And the item i1 has the item id i2
+    And a title t1
+    And the item i1 has the title t1
+    And an item i3
+    And the batch b1 holds the item i3
+    And an item i4
+    And the batch b1 holds the item i4
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns the item id i2
+    And the backlog service does not return the title t1
+    And the backlog service returns the number of items in the batch b1
+
+  @r251
+  Scenario: A message a session displays in a shop folder is unchanged for a batch it mentions with no context name
+    Given a session s1
+    And a shop folder s2
+    And the session s1 works in the shop folder s2
+    And a record context r1
+    And the record context r1 records the shop folder s2
+    And a context folder c1
+    And a shop file s3
+    And the shop file s3 holds the context folder c1
+    And the shop folder s2 holds the shop file s3
+    And a batch b1
+    And the context folder c1 holds the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And a batch mention b2
+    And the batch mention b2 mentions the batch b1
+    And the batch mention b2 has no context name
+    And a message m1
+    And the message m1 holds the batch mention b2
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service does not change the message m1
+
+  @r252
+  Scenario: A message a session displays is unchanged for a batch it mentions with the context name of a bounded context that holds no such batch
+    Given a session s1
+    And a context folder c1
+    And the session s1 works in the context folder c1
+    And a batch b1
+    And the context folder c1 holds the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And a batch mention b2
+    And the batch mention b2 mentions the batch b1
+    And a context folder c2
+    And the context folder c2 holds no batch
+    And a context name c3
+    And the context folder c2 has the context name c3
+    And the batch mention b2 has the context name c3
+    And a message m1
+    And the message m1 holds the batch mention b2
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service does not change the message m1

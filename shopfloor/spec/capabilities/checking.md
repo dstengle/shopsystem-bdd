@@ -715,6 +715,15 @@ While a use case reads an element, when the person validates this specification,
 ### [r265] A requirement that restates one a query's operation gives fails the check
 While a use case reads an element and the use case has a derived requirement and a requirement restates the derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
 
+### [r266] A requirement marked is taken out of the unbuilt ones of its capability
+While the progress of a requirement is `unbuilt`, when a session marks the requirement id of the requirement, the specification service shall set the progress of the requirement to `built`.
+
+### [r267] Marking a requirement that is built already is refused
+While the progress of a requirement is `built`, if a session marks the requirement id of the requirement, then the specification service shall refuse the request and name the requirement id.
+
+### [r268] Marking a requirement id that no requirement has is refused
+If a session marks a requirement id that no requirement has, then the specification service shall refuse the request and name the requirement id.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

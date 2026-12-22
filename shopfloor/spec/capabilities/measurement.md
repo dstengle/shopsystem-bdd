@@ -168,5 +168,8 @@ While a batch has a cost difference that exceeds the `5` cost tolerance, when th
 ### [r35] A batch whose measured agent cost is within 5 percent of the cost its node runs give says no difference
 While a batch has a cost difference that does not exceed the `5` cost tolerance, when the person measures the batch, the measurement service shall keep a measurement of the batch and not return the cost difference.
 
+### [r40] A batch measured gives no test run, opening time or opening phase of another bounded context's batch of the same number
+While a batch has a test run and the batch has an opening time and the batch has an opening phase and the batch shares a number with another batch and the batch is `merged`, when the person measures the batch, the measurement service shall keep a measurement of the batch, not return the duration of the test run, not return the duration of the opening phase and not return the opening time of a batch that shares a number with the batch.
+
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.

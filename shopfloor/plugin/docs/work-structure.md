@@ -54,6 +54,7 @@ flowchart LR
   batch -->|"holds"| item
   batch -->|"has"| task
   batch -->|"precedes"| batch
+  batch -->|"shares a number with"| batch
   task -->|"follows"| task
   context_request -->|"addresses"| bounded_context
   context_request -->|"originates from"| bounded_context
@@ -239,6 +240,7 @@ stateDiagram-v2
 | batch | Ready items built together on one branch and closed by its pull request, named `batch-<n>`, kept as the directory `.shop/batches/<n>/`. |
 | batch brief | The brief `work batch start` writes for the one fresh agent that runs the batch: the batch, its tasks and worktrees, the skill it follows, the rules and the lessons, and where it stops. |
 | batch item |  |
+| batch mention | A place in a message where the id of a batch stands, alone or with the context name of a bounded context, as in `batch-24`, `messaging/batch-24` and `messaging's batch-24`. |
 | batch plan | The file `.shop/batches/<n>/plan.md`, with a batch's tasks and their statuses. |
 | batch rule | A rule of a bounded context's own setup that every agent running a batch follows, kept as one entry of the setting `[batch] rules` of `.shop/delivery.toml` and never in the plugin's code. |
 | batch step | What a batch needs done next, as the batches service says it to the driver: its instruction and the task, brief, review folder, findings file or finding it is about. |
@@ -509,6 +511,7 @@ stateDiagram-v2
 | look at failure | A batch step that asks the driver to look at the scenarios that broke a submit when they are of no task's item, with no task to fix named. |
 | lookup | The one or more lookup texts a session searches the code map for in one request. |
 | lookup text | A text a session searches the code map for: a file name, part of one, or words of a concern. |
+| matched passage | The words of an artifact around the first place in them where a word of the search phrase stands, which an artifact whose artifact name and artifact title alone hold the search phrase lacks. |
 | measurement | A record under `.shop/records/measurements/` of the figures of one batch, of one earlier delivery or of a trial, written by `measure` or by the trial. |
 | member | A thing that a collection holds, as a file is a member of a workspace, and that an order said after the collection is of. |
 | member line | A line indented under an element's line in the domain model, an attribute, a relation, a lifecycle or an operation that the element holds. |
@@ -529,6 +532,7 @@ stateDiagram-v2
 | module | One part of this bounded context's domain model, a file `spec/modules/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). |
 | modules folder | The folder `spec/modules/` of a repository, which holds its model files (decision 0155). |
 | monitor |  |
+| name and title | The artifact name and the artifact title of the artifact hold between them each word of the search phrase, and neither is the search phrase. |
 | need | A job that a job needs done first, named by its id. |
 | needs-input |  |
 | negated indefinite | "does not" before a verb whose object has "a" or "an", as in "an item does not hold a commit". |
@@ -698,6 +702,7 @@ stateDiagram-v2
 | review check | One check of the setting `[review] checks` of a settings file, which a review brief gives the pr-reviewer to run in place of the checks the plugin gives by default. |
 | review finding | One graded finding a review raises of a batch's change, which is fixed on the branch, kept as an observation or dropped, and is not a finding that ruff, vulture or import-linter reports. |
 | review folder | The scratch directory `batch-<n>-review-<k>` under the batch's worktrees directory, which `work batch brief` writes a review's brief and change into and where the review's findings are saved, and which is never committed. |
+| review notice | The record that the directive review was offered to the person on a day, kept in the shop's cache on this machine, outside the repository. |
 | review wait | The time from the last round trip of the `pr-reviewer` of a review of a batch to the record of the review in the batch. |
 | reviewer | The agent role of the agent that reviews the proposed change of a batch. |
 | revision file | The file `coverage.at` that `tools map` writes beside a coverage map, holding the revision the coverage map was made at. |
@@ -864,8 +869,11 @@ stateDiagram-v2
 | warning |  |
 | when step | A step of a scenario that opens with `When`, or with `And` or `But` under one. |
 | whole | Reading a thing with no part of it named gives the thing. |
+| whole name | The search phrase is the artifact name of the artifact. |
+| whole title | The search phrase is the artifact title of the artifact and not its artifact name. |
 | withheld | An item with no go-ahead of its own, as every item is until the person gives it one. |
 | word | The written form of a term, as `list`, that entries of several modules may share. |
+| words | Each word of the search phrase is found only with the words of the artifact counted beside its artifact name and its artifact title. |
 | work list | One of the lists that the work page shows, with its entries in their order: the prioritized items, the started epics with their items still to deliver, the batches being built with their items, the work completed, and the batches merged last. |
 | work object | An object of the domain model that the work structure draws as a part of the work: a product, a job, a slice, a use case, a bounded context, an epic, an item, a batch, a task, a context request, a quote, a directive, a design-decision, a record, a handoff, a report or a question. |
 | work page | The page of the work in flight in the shop, of no one artifact: the batch being built with each of its items, and the batches merged last. |

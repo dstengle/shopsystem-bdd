@@ -4565,3 +4565,63 @@ Feature: Batches
     And the review brief r1 holds the summary s1
     When the driver briefs the batch b1
     Then the batches service does not keep the review brief r1
+
+  @r578
+  Scenario: The summary of a merged batch gives no test run or opening time of another bounded context's batch of the same number
+    Given a test run t1
+    And a batch b1
+    And the batch b1 has the test run t1
+    And an opening time o1
+    And the batch b1 has the opening time o1
+    And a batch b2
+    And the batch b1 shares a number with the batch b2
+    And a proposed change p1
+    And the batch b2 has the proposed change p1
+    And a batch summary b3
+    And the batch b2 has the batch summary b3
+    When the person merges the proposed change p1
+    Then the batches service returns the batch summary b3
+    And the batches service does not return the duration d1
+    And the test run t1 has the duration d1
+    And the batches service does not return the opening time o1
+
+  @r579
+  Scenario: A batch monitored gives no refused finish of another bounded context's batch of the same number
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r1
+    And the task t1 has the refused finish r1
+    And a batch b2
+    And the batch b1 shares a number with the batch b2
+    When the person monitors the batch b2
+    Then the batches service returns the batch b2
+    And the batches service does not return the refused finish r1
+
+  @r580
+  Scenario: A task finished runs again no test that broke in another bounded context's batch of the same number
+    Given a test run t1
+    And a batch b1
+    And the batch b1 has the test run t1
+    And a test t2
+    And the test run t1 selects the test t2
+    And the test t2 breaks
+    And a batch b2
+    And the batch b1 shares a number with the batch b2
+    And an item i1
+    And the batch b2 holds the item i1
+    And a task t3
+    And the item i1 has the task t3
+    And the status of the task t3 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t3 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a session s2
+    And a test run t4
+    And the task t3 has the test run t4
+    And the test run t4 selects the test t2
+    When the session s2 finishes the task t3
+    Then the batches service sets the status of the task t3 to `done`
+    And the batches service does not keep the test run t4
