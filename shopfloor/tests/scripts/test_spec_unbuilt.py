@@ -8,8 +8,10 @@ from weakref import WeakKeyDictionary
 
 REPO = Path(__file__).resolve().parents[2]
 
+import pytest
 import spec_unbuilt
 from plumbing import plugin_home
+from plumbing.shop_refused import Refused
 
 HEAD = """---
 id: capability/ex.com/prod/ctx/demo
@@ -77,6 +79,21 @@ def test_an_unbuilt_on_a_capability_that_is_not_codified_is_a_problem(tmp_path):
 
 def test_the_repository_lists_no_unbuilt_id_it_lacks():
     assert spec_unbuilt.problems(REPO) == []
+
+
+def test_a_requirement_marked_leaves_the_same_id_of_another_capability_unbuilt(tmp_path):
+    root = root_with(root_with(tmp_path, "unbuilt: [r1, r2]\n"), "unbuilt: [r2]\n", name="other")
+    spec_unbuilt.mark_requirement(root, "demo#r2")
+    assert spec_unbuilt.unbuilt(root) == {"demo": {"r1"}, "other": {"r2"}}
+
+
+@pytest.mark.parametrize("ident", ["demo#r1", "demo#r9", "none#r2", "demo", "r2", "../capabilities/demo#r2"])
+def test_a_requirement_built_or_that_does_not_exist_is_not_marked(tmp_path, ident):
+    root = root_with(tmp_path, "unbuilt: [r2]\n")
+    with pytest.raises(Refused) as refused:
+        spec_unbuilt.mark_requirement(root, ident)
+    assert refused.value.names == ["requirement:%s" % ident] and ident in str(refused.value)
+    assert spec_unbuilt.unbuilt(root) == {"demo": {"r2"}}
 
 
 def test_mark_leaves_the_same_id_of_another_capability_alone(tmp_path):
