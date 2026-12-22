@@ -84,7 +84,7 @@ def shares(step):
 @taking("GivenDoes", "has")
 def has(step):
     """What a batch of OTHER or its task has; `the task t3 has the test run t4`: the run the finish is not to make."""
-    (k1, n1), (k2, _) = parts(step)
+    (_, n1), (k2, _) = parts(step)
     if n1 in others(step) or k2 in ("refused finish", "test run"):
         world(step)["has"].add(k2)
         return None
