@@ -67,6 +67,11 @@ def faults(monkeypatch, address, planted, root=ROOT):
     return [line for line in done.stdout.splitlines() if line.startswith("- ")]
 
 
+def unused_of_the_work_page(done):
+    """The lines that say a waiver of the work page is unused: one of another page is not this page's to refuse."""
+    return [line for line in done.stdout.splitlines() if line.startswith("unused: ") and "the page `work`" in line]
+
+
 def test_the_work_page_is_read_with_its_data_drawn(filled):
     with chromium_drawings.opened(filled) as (page, _):
         drawn = page.inner_text("main")
@@ -76,14 +81,14 @@ def test_the_work_page_is_read_with_its_data_drawn(filled):
 def test_the_filled_work_page_passes(filled, monkeypatch):
     done = check(monkeypatch, filled)
     assert (done.returncode, done.stderr) == (0, ""), done.stdout
-    assert done.stdout.startswith(HOLD + "\n") and "unused: " not in done.stdout
+    assert done.stdout.startswith(HOLD + "\n") and unused_of_the_work_page(done) == []
 
 
 def test_the_empty_work_page_passes(tmp_path, monkeypatch):
     with opened(written(tmp_path, {})) as address:
         done = check(monkeypatch, address)
     assert (done.returncode, done.stderr) == (0, ""), done.stdout
-    assert done.stdout.startswith(HOLD + "\n") and "unused: " not in done.stdout
+    assert done.stdout.startswith(HOLD + "\n") and unused_of_the_work_page(done) == []
 
 
 def test_the_work_page_has_no_waiver():
