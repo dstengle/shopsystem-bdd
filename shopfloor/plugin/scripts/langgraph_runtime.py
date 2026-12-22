@@ -39,6 +39,7 @@ from langgraph_nodes import (
     run_agent,
     run_script,
 )
+from langgraph_reply import given_reason
 
 START, END, EXIT = "__start__", "__end__", "exit"     # LangGraph's own names of a graph's start and end; the exit's
 GRAPH = {}     # the graph sets it, and langgraph_nodes' constants, after this source
@@ -137,6 +138,7 @@ def ran_alone(node, request, because):
         said = mended(node, request, ran) if node["operation"] == "reviews.mend" else run_agent(
             ran["agent"], prompt(node, request, because), grants=node.get("grants"), keep=findings(because, request),
             model=ran["model"], effort=ran["effort"], session=str(uuid.uuid4()), operation=node["operation"])
+        said = given_reason(node["operation"], said)
     else:
         said = reply(None)
     ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])

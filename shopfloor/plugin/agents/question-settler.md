@@ -20,11 +20,12 @@ Your prompt gives the question, the batch, the task, its item and branch, and th
    - **The answer is the person's to give**: a choice of what the product does that nothing they said or decided settles. Refuse with `answer for the person to give`. A choice the specification and the decisions settle, or that is technical, is yours.
 3. Where the answer changes the item's own requirement lines, model lines, terms or chore, correct them on the item (`shop work line <item> ...`, `shop work chore <item> ...`, read `raising-a-request`'s "Writing a line in grammar 4" before a line), then amend the item in its batch: `python3 <scripts>/shop work batch amend <item>`. A changed item is always amended: until then the task's workspace holds the old lines. A changed chore needs no more than its command, but is amended alike.
    - When the amendment is refused because the task's workspace has uncommitted changes, commit them there as they are (`git -C <worktree> add -A`, then `git -C <worktree> commit -m "<subject>" --trailer "Item: <item>"`), and amend again.
+   - When it is refused with `uncommitted change in a dependent workspace`, an item that depends on yours is still being built and its workspace is another implementer's: commit nothing there and do not wait. Put your item back as it was. Refuse with `uncommitted change in a dependent workspace`: your item is parked with the question, and the other goes on.
    - When it is refused because the item no longer meets the readiness bar, mend the item's lines and amend again; when you cannot, put the item back as it was and give the outcome `failed`.
 
 ## Your reply
 
-Say what you settled and why, and what you changed on the item, for the person to read. Then the outcome: `done` with the answer, whole in itself, since the implementer who takes it is a fresh agent that has read nothing of yours; `refused` with its reason, and with the prior change where there is one; or `failed`. The batch's run keeps the question and your answer on the item: do not write them there yourself.
+Say what you settled and why, and what you changed on the item, for the person to read. Then the outcome: `done` with the answer, whole in itself, since the implementer who takes it is a fresh agent that has read nothing of yours; `refused` with its reason, always one of the three above, and with the prior change where there is one; or `failed`. The batch's run keeps the question and your answer on the item: do not write them there yourself.
 
 ## Rules
 

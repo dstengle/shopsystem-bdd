@@ -1,10 +1,13 @@
 """The routing decisions of batches.run's lines of an open question on a task (i1815, batches r536, r538, r540, r542, r544,
-r548-r551), registered with batch_route_build's `decides`. A build or a repair refused with an open question has it
+r548-r551; i1834, r563-r565), registered with batch_route_build's `decides`. A build or a repair refused with an open question has it
 settled by a settler while its task has no answer (r548, r549), and its item parked with the question once the task
 has one, so that no task goes round without end (r550, r551). A question settled is kept on the item with its answer
 (r544), then the task is repaired with the answer (r536); one not settled parks the item with the question, naming the
-prior change (r538) or the `answer for the person to give` reason (r540) the settler refused with, or, of a settler
-that failed, with the question alone (r542).
+prior change (r538), the `answer for the person to give` reason (r540) or the `uncommitted change in a dependent
+workspace` reason (r563) the settler refused with, or, of a settler that failed (r542), ended with no outcome (r564) or
+refused with no reason (r565), the two last said by the graph's run in its place (langgraph_reply's `given_reason`),
+with the question alone. A task the settler's amendment reopened is finished again once the amended item's own task is
+(r560, batch_waiting).
 
 A task has an answer where its item's notes hold the line this module writes there (`NOTE`), which names the batch and
 the task: an item that is parked and built again in a later batch has a task with no answer yet. The question a node
@@ -15,10 +18,14 @@ import backlog_items
 import backlog_note
 import batch_driver
 import batch_git
+import batch_waiting
+import langgraph_reply
 from batch_route_build import decides, question, repair, request
 
 ASKED = "open question"
 CHANGE, PERSON = "prior change", "answer for the person to give"     # the reasons a settler refuses with
+LOOSE = "uncommitted change in a dependent workspace"     # one too, as `work batch amend` was refused with it
+ENDLESS, UNREASONED = langgraph_reply.ENDLESS, langgraph_reply.UNREASONED     # those the run gives in its place
 SETTLED = "settled on %s %s: "
 NOTE = SETTLED + 'asked "%s"; answered "%s"'
 
@@ -105,6 +112,13 @@ def repair_settled(run):
                    answer=said(run, "answer"), open_question=run.asked)]
 
 
+@decides("batches.finish", "done", "batches#r560", "batches.finish", precondition=True)
+def finish_reopened(run):
+    """r560: each task an amendment reopened, which waits for the item whose task is finished, is finished again."""
+    return [request("batches.finish", batch=run.batch.name, task=t.task, item=t.item)
+            for t in batch_waiting.ready(run.root, run.batch, run.task.item)] or None
+
+
 @decides("settlers.settle", "refused", "batches#r538", "batches.park", reason=CHANGE)
 def park_waiting(run):
     """r538: an item whose task's question needs a change outside it first is parked with the question, naming that
@@ -116,6 +130,25 @@ def park_waiting(run):
 def park_for_the_person(run):
     """r540: an item whose task's question is the person's to answer is parked with the question, naming that reason."""
     return _park(run, run.asked, PERSON)
+
+
+@decides("settlers.settle", "refused", "batches#r563", "batches.park", reason=LOOSE)
+def park_unamended(run):
+    """r563: an item whose amendment is refused, as the workspace of an item depending on it holds an uncommitted
+    change, is parked with the question, naming that reason."""
+    return _park(run, run.asked, LOOSE)
+
+
+@decides("settlers.settle", "refused", "batches#r564", "batches.park", reason=ENDLESS)
+def park_unended(run):
+    """r564: an item whose task's question goes to a settler that ends with no outcome is parked with the question."""
+    return _park(run, run.asked)
+
+
+@decides("settlers.settle", "refused", "batches#r565", "batches.park", reason=UNREASONED)
+def park_unreasoned(run):
+    """r565: an item whose task's question the settler refuses with no reason is parked with the question."""
+    return _park(run, run.asked)
 
 
 @decides("settlers.settle", "failed", "batches#r542", "batches.park")

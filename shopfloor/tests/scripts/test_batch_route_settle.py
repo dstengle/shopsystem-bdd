@@ -5,6 +5,7 @@ and prompt, the prompt of the repair that follows it, and the question handed to
 import json
 
 import backlog_items
+import batch_amend
 import batch_git
 import batch_route
 import batch_route_build
@@ -78,7 +79,8 @@ def test_a_settler_s_reply_read(run, tmp_path):
 
 def test_a_settler_is_held_to_its_own_reply_and_asked_for_it():
     held = langgraph_reply.schema_of(SETTLE)["properties"]
-    assert held["reason"]["enum"] == [batch_route_settle.CHANGE, batch_route_settle.PERSON]
+    assert held["reason"]["enum"] == [batch_route_settle.CHANGE, batch_route_settle.PERSON, batch_route_settle.LOOSE]
+    assert batch_route_settle.LOOSE == batch_amend.LOOSE and batch_amend.LOOSE in langgraph_prompts.PROMPT_SETTLER
     assert sorted(held) == ["answer", "outcome", "prior_change", "reason"]
     said = langgraph_nodes.prompt({"operation": SETTLE}, {
         "operation": SETTLE, "batch": "batch-2", "task": "t1", "item": "i1", "branch": "batch-2-i1",
