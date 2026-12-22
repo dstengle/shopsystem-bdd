@@ -743,3 +743,96 @@ Feature: Reviews
     And the batches service names the item i4
     And the batches service does not name the item i5
     And the batches service names `conflicting kept change`
+
+  @r48
+  Scenario: A batch whose change touches a file a context check of its shop watches is submitted with the tests of that context check run beside its own
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a settings file s2
+    And a context folder c1
+    And the context folder c1 holds the settings file s2
+    And a shop file s1
+    And the shop file s1 holds the context folder c1
+    And a context check c2
+    And the settings file s2 holds the context check c2
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And the context check c2 watches the file f1
+    And no test of the context check c2 breaks
+    And a test t3
+    And the context check c2 has the test t3
+    And a test t4
+    And the context check c2 has the test t4
+    And a test t5
+    And the context check c2 does not have the test t5
+    When the person submits the batch b1
+    Then the batches service keeps the test run t2
+    And the batch b1 has the test run t2
+    And the test run t2 selects the test t3
+    And the test run t2 selects the test t4
+    And the test run t2 does not select the test t5
+    And the batches service keeps the proposed change p1
+    And the batch b1 has the proposed change p1
+    And the batches service sets the status of the batch b1 to `in-review`
+
+  @r49
+  Scenario: A batch whose change touches no file a context check watches is submitted with no test of the context check run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a settings file s2
+    And a context folder c1
+    And the context folder c1 holds the settings file s2
+    And a shop file s1
+    And the shop file s1 holds the context folder c1
+    And a context check c2
+    And the settings file s2 holds the context check c2
+    And the batch b1 has no workspace
+    And a test run t2
+    And a test t3
+    And the batch b1 has the test run t2
+    And the context check c2 has the test t3
+    And the test run t2 selects the test t3
+    When the person submits the batch b1
+    Then the batches service does not keep the test run t2
+
+  @r50
+  Scenario: A submit whose change breaks a test of a context check is refused, naming the context, the test and the breaking scenario reason
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t2
+    And the batch b1 has the task t2
+    And the status of the task t2 is `done`
+    And a settings file s2
+    And a context folder c1
+    And the context folder c1 holds the settings file s2
+    And a shop file s1
+    And the shop file s1 holds the context folder c1
+    And a context name c2
+    And the context folder c1 has the context name c2
+    And a context check c3
+    And the settings file s2 holds the context check c3
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And the context check c3 watches the file f1
+    And a test t1
+    And the context check c3 has the test t1
+    And the test t1 breaks
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the context name c2
+    And the batches service names the test t1
+    And the batches service names `breaking scenario`

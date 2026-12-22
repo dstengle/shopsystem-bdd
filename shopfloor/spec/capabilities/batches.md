@@ -868,3 +868,11 @@ graph: batches.run
 If the settlers service refuses the request to settle an open question on a task of an item with the `refusal with no reason` reason, then the driver shall park the item with the open question.
 graph: batches.run
 
+### [r566] The task whose kept change touches the file a context check watches is repaired with the file and the breaking test, while the batch's submit is refused at most twice in a row
+While a batch has at most two refused submits and no scenario breaks in the workspace of the batch and an item in the batch is `in-batch` and a kept change of a task of the item touches a file and a context check watches the file and a test of the context check breaks, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair the task with the file and the test and the batch brief of the batch.
+graph: batches.run
+
+### [r567] The item whose kept change touches the file a context check watches is parked, naming the reason, when the batch's submit is refused a third time in a row for a breaking test of the context check
+While a batch has at least three refused submits and a refused submit of the batch has a reason and no scenario breaks in the workspace of the batch and an item in the batch is `in-batch` and a kept change of a task of the item touches a file and a context check watches the file and a test of the context check breaks, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall park the item and name the reason.
+graph: batches.run
+

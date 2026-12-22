@@ -282,6 +282,7 @@ stateDiagram-v2
 | construct catalogue | The generated file `grammar/constructs.md`, one entry a construct of grammar 4, as `model constructs --write` writes it. |
 | content | The text a file holds. |
 | Context |  |
+| context check | A setting of a bounded context that says which paths of other bounded contexts of its shop its tests check, each a folder or a file glob under the shop folder, with the test invocation that runs the tests that check them. |
 | context folder | The folder a bounded context is kept in, the nearest one at or above where a request starts and no higher than the top level of its git repository that holds a layout file or an index file. |
 | context id | The id a bounded context is founded with, as `bounded-context/<domain>/<path>`. |
 | context name | The name a shop file lists a bounded context by, beside its context folder, which a batch's branch and its tasks' branches carry when the shop file lists several bounded contexts. |
