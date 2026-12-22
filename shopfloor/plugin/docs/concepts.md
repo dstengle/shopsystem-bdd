@@ -727,7 +727,7 @@ Its **tier** says how the decision is kept:
 |---|---|
 | `check` | the tests in `enforced_by`, which `shop spec decisions --check` runs |
 | `requirement` | the requirement lines in `enforced_by` |
-| `judgement` | a reviewer's reading: the batch brief hands every `judgement` decision to the `pr-reviewer` |
+| `judgement` | a reviewer's reading: the review brief hands the `pr-reviewer` each decision an item of the batch refers to, whole, and the summary of each `judgement` decision for any code |
 
 [`spec/decisions/0076-python-files-stay-at-300-lines.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/decisions/0076-python-files-stay-at-300-lines.md):
 

@@ -5,6 +5,7 @@ summary: "No line, item, code name or document calls a compiled graph or its run
 date: 2026-12-09
 status: accepted
 tier: judgement
+audience: any code
 ---
 
 # 0192. The word program is retired for a compiled graph: a graph is run by the graph runner, realised by the LangGraph adapter

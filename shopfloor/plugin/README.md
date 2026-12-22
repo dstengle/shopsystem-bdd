@@ -218,7 +218,7 @@ A design choice is kept as a decision, `spec/decisions/<nnnn>-<slug>.md`, and it
 |---|---|
 | `check` | the tests it names, which `shop spec decisions --check` runs |
 | `requirement` | the requirement lines it names, each with its scenario |
-| `judgement` | a reviewer: every batch hands its `judgement` decisions to the `pr-reviewer` agent |
+| `judgement` | a reviewer: every batch hands the `pr-reviewer` agent the decisions its items refer to and the `judgement` ones for any code |
 
 ## From conversation to code
 

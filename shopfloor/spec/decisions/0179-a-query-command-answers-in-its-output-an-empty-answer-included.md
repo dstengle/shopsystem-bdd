@@ -5,6 +5,7 @@ summary: "A query command answers in its output; an empty answer is an answer, a
 date: 2026-12-06
 status: accepted
 tier: judgement
+audience: any code
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/query-commands-answer-in-their-output]
 by: "the session, before b3's batch, at the person's directive-24 (quote-187)"
 ---
