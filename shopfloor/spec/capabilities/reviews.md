@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36, r35]
-unbuilt: []
+unbuilt: [r48, r49, r50]
 ---
 
 # Reviews
@@ -128,4 +128,13 @@ While the status of an item in a batch is `needs-input` and a kept change cites 
 
 ### [r47] A batch whose in-batch item's kept change needs a parked item's is not submitted, naming both items and the conflicting kept change reason
 While an item in a batch is `in-batch` and a kept change cites the item and the workspace of the batch holds the kept change and the kept change conflicts with another kept change that the workspace of the batch holds and the kept change cites another item in the batch and the status of the item is `needs-input`, if the person submits the batch, then the batches service shall refuse the request and name the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.
+
+### [r48] A batch whose change touches a file a context check of its shop watches is submitted with the tests of that context check run beside its own
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and no test of the context check breaks, when the person submits the batch, the batches service shall keep a test run of the batch that selects every test of the context check, keep a proposed change of the batch and set the status of the batch to `in-review`.
+
+### [r49] A batch whose change touches no file a context check watches is submitted with no test of the context check run
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and no kept change in the workspace of the batch touches a file that the context check watches, when the person submits the batch, the batches service shall not keep a test run of the batch that selects a test of the context check.
+
+### [r50] A submit whose change breaks a test of a context check is refused, naming the context, the test and the breaking scenario reason
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
 

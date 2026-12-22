@@ -207,6 +207,7 @@ object context folder kind of file
   relations: holds → layout file (one)
   relations: holds → repository (many)
   relations: has → context name (one, optional)
+  relations: holds → settings file (one, optional)
 
 object layout file kind of file
   relations: has → spec folder (one)
@@ -378,4 +379,8 @@ object prior change kind of text
 
 object reopened task kind of task
   relations: waits for → prerequisite (many)
+
+object context check kind of setting
+  relations: watches → file (many)
+  relations: has → test (many)
 ```
