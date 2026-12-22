@@ -1464,3 +1464,165 @@ shall [x1: plugin "the plugin the request is made with" (indexical), x2: reposit
     release(x9) = `0.86.0`
     return(e3, subject: x7, object: x9)
 ```
+
+## r88
+From: i1863 r88.
+
+```reading
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shop directory of this repository holds the quote, when the person upgrades this repository, the upgrades service shall keep the item that refers to the quote and not change the shaping note.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: shaping note, x4: item, x5: quote, x6: shop directory]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    mention(subject: x3, object: x5)
+    of(x6, x1)
+    in(x5, x6)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response
+    refer#8(subject: x4, to: x5)
+    keep(e2, subject: x8, object: x4)
+    not
+      change(e3, subject: x8, object: x3)
+```
+
+## r89
+From: i1863 r89.
+
+```reading
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and this decisions index holds an index entry of the design-decision, when the person upgrades this repository, the upgrades service shall keep the item that refers to the design-decision and not change the shaping note.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x6: decisions index "the decisions index of this bounded context" (indexical), x8: agent the person (constant), x9: service the upgrades service (constant)]
+  while [x3: shaping note, x4: item, x5: design-decision, x7: index entry]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    mention(subject: x3, object: x5)
+    of(x7, x5)
+    in(x7, x6)
+  when
+    request(e1, upgrades.upgrade, subject: x8, object: x1)
+  response
+    refer#8(subject: x4, to: x5)
+    keep(e2, subject: x9, object: x4)
+    not
+      change(e3, subject: x9, object: x3)
+```
+
+## r94
+From: i1863 r94.
+
+```reading
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shaping note mentions one quote and the item has one shaping note and the item refers to the quote and the item refers to one quote, when the person upgrades this repository, the upgrades service shall keep an item that refers to one quote and not change the shaping note.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x9: agent the person (constant), x10: service the upgrades service (constant)]
+  while [x3: shaping note, x4: item, x5: quote]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    mention(subject: x3, object: x5)
+    count exactly 1 [x6: quote]
+      scope
+        mention(subject: x3, object: x6)
+    count exactly 1 [x7: shaping note]
+      scope
+        of(x7, x4)
+    refer#8(subject: x4, to: x5)
+    count exactly 1 [x8: quote]
+      scope
+        refer#8(subject: x4, to: x8)
+  when
+    request(e1, upgrades.upgrade, subject: x9, object: x1)
+  response [x11: item]
+    count exactly 1 [x12: quote]
+      scope
+        refer#8(subject: x11, to: x12)
+    keep(e2, subject: x10, object: x11)
+    not
+      change(e3, subject: x10, object: x3)
+```
+
+## r95
+From: i1863 r95.
+
+```reading
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and the shaping note mentions one design-decision and the item has one shaping note and the item refers to the design-decision and the item refers to one design-decision, when the person upgrades this repository, the upgrades service shall keep an item that refers to one design-decision and not change the shaping note.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x9: agent the person (constant), x10: service the upgrades service (constant)]
+  while [x3: shaping note, x4: item, x5: design-decision]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    mention(subject: x3, object: x5)
+    count exactly 1 [x6: design-decision]
+      scope
+        mention(subject: x3, object: x6)
+    count exactly 1 [x7: shaping note]
+      scope
+        of(x7, x4)
+    refer#8(subject: x4, to: x5)
+    count exactly 1 [x8: design-decision]
+      scope
+        refer#8(subject: x4, to: x8)
+  when
+    request(e1, upgrades.upgrade, subject: x9, object: x1)
+  response [x11: item]
+    count exactly 1 [x12: design-decision]
+      scope
+        refer#8(subject: x11, to: x12)
+    keep(e2, subject: x10, object: x11)
+    not
+      change(e3, subject: x10, object: x3)
+```
+
+## r96
+From: i1863 r96.
+
+```reading
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shaping note mentions one quote and the item has one shaping note and the shop directory of this repository holds the quote and the item refers to no quote, when the person upgrades this repository, the upgrades service shall keep an item that refers to one quote.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x10: agent the person (constant), x11: service the upgrades service (constant)]
+  while [x3: shaping note, x4: item, x5: quote, x8: shop directory]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    mention(subject: x3, object: x5)
+    count exactly 1 [x6: quote]
+      scope
+        mention(subject: x3, object: x6)
+    count exactly 1 [x7: shaping note]
+      scope
+        of(x7, x4)
+    of(x8, x1)
+    in(x5, x8)
+    not [x9: quote]
+      refer#8(subject: x4, to: x9)
+  when
+    request(e1, upgrades.upgrade, subject: x10, object: x1)
+  response [x12: item]
+    count exactly 1 [x13: quote]
+      scope
+        refer#8(subject: x12, to: x13)
+    keep(e2, subject: x11, object: x12)
+```
+
+## r97
+From: i1863 r97.
+
+```reading
+While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and the shaping note mentions one design-decision and the item has one shaping note and this decisions index holds an index entry of the design-decision and the item refers to no design-decision, when the person upgrades this repository, the upgrades service shall keep an item that refers to one design-decision.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x8: decisions index "the decisions index of this bounded context" (indexical), x11: agent the person (constant), x12: service the upgrades service (constant)]
+  while [x3: shaping note, x4: item, x5: design-decision, x9: index entry]
+    cmp(release(x1), before, release(x2))
+    of(x3, x4)
+    mention(subject: x3, object: x5)
+    count exactly 1 [x6: design-decision]
+      scope
+        mention(subject: x3, object: x6)
+    count exactly 1 [x7: shaping note]
+      scope
+        of(x7, x4)
+    of(x9, x5)
+    in(x9, x8)
+    not [x10: design-decision]
+      refer#8(subject: x4, to: x10)
+  when
+    request(e1, upgrades.upgrade, subject: x11, object: x1)
+  response [x13: item]
+    count exactly 1 [x14: design-decision]
+      scope
+        refer#8(subject: x13, to: x14)
+    keep(e2, subject: x12, object: x13)
+```

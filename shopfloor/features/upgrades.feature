@@ -2020,3 +2020,133 @@ Feature: Upgrades
     Then the upgrades service returns the release of this repository
     And the upgrades service returns the upgrade step u1
     And the release of the upgrade step u1 is `0.86.0`
+
+  @r88
+  Scenario: An upgrade links an item to each quote its notes name, the notes unchanged
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And a quote q1
+    And the shaping note s1 mentions the quote q1
+    And a shop directory s2
+    And this repository has the shop directory s2
+    And the shop directory s2 holds the quote q1
+    When the person upgrades this repository
+    Then the item i1 refers to the quote q1
+    And the upgrades service keeps the item i1
+    And the upgrades service does not change the shaping note s1
+
+  @r89
+  Scenario: An upgrade links an item to each decision its notes name, the notes unchanged
+    Given the tracked file `.shop/backlog/i1.md` holds:
+      """
+      # Notes print
+      ## Notes
+      As decision 0001 says.
+      """
+    And the tracked file `.shop/backlog/i2.md` holds:
+      """
+      # Notes sort
+      ## Notes
+      As design-decision/a-note-is-kept says.
+      """
+    And the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And a design-decision d1
+    And the shaping note s1 mentions the design-decision d1
+    And an index entry i2
+    And the design-decision d1 has the index entry i2
+    And this decisions index holds the index entry i2
+    When the person upgrades this repository
+    Then the item i1 refers to the design-decision d1
+    And the upgrades service keeps the item i1
+    And the upgrades service does not change the shaping note s1
+
+  @r94
+  Scenario: An upgrade run again adds no second link to a quote
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And a quote q1
+    And the shaping note s1 mentions the quote q1
+    And the item i1 refers to the quote q1
+    And a quote q2
+    And a quote q3
+    When the person upgrades this repository
+    Then the upgrades service keeps the item i2
+    And the item i2 refers to one quote
+    And the upgrades service does not change the shaping note s1
+
+  @r95
+  Scenario: An upgrade run again adds no second link to a decision
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And a design-decision d1
+    And the shaping note s1 mentions the design-decision d1
+    And the item i1 refers to the design-decision d1
+    And a design-decision d2
+    And a design-decision d3
+    When the person upgrades this repository
+    Then the upgrades service keeps the item i2
+    And the item i2 refers to one design-decision
+    And the upgrades service does not change the shaping note s1
+
+  @r96
+  Scenario: An upgrade links an item once to a quote its note names more than once
+    Given the tracked file `.shop/backlog/i1.md` holds:
+      """
+      # Notes print
+      ## Notes
+      The person: quote-1. Settled with quote-1.
+      """
+    And the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And a quote q1
+    And the shaping note s1 mentions the quote q1
+    And a shop directory s2
+    And this repository has the shop directory s2
+    And the shop directory s2 holds the quote q1
+    And the item i1 refers to no quote
+    And a quote q2
+    And a quote q3
+    When the person upgrades this repository
+    Then the upgrades service keeps the item i2
+    And the item i2 refers to one quote
+
+  @r97
+  Scenario: An upgrade links an item once to a decision its note names more than once
+    Given the tracked file `.shop/backlog/i1.md` holds:
+      """
+      # Notes print
+      ## Notes
+      As decision 0001 says, design-decision/a-note-is-kept.
+      """
+    And the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And a design-decision d1
+    And the shaping note s1 mentions the design-decision d1
+    And an index entry i2
+    And the design-decision d1 has the index entry i2
+    And this decisions index holds the index entry i2
+    And the item i1 refers to no design-decision
+    And a design-decision d2
+    And a design-decision d3
+    When the person upgrades this repository
+    Then the upgrades service keeps the item i3
+    And the item i3 refers to one design-decision

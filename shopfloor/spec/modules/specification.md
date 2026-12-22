@@ -408,6 +408,13 @@ service specification
   operation renew work structure page(work structure page, audit (flag))  outcomes: done | failed → the stale work structure page
   operation compose(line form)  outcomes: returned → the requirement | refused: form slot holding no element it accepts
   operation list form slots(line form)  outcomes: returned → every form slot
+  operation read capability(capability, section, search phrase)  outcomes: returned → the capability | refused: capability that does not exist, section outside the capability
+  operation read module(module, section, element)  outcomes: returned → the module | refused: module that does not exist, section outside the module, element outside the module
+  operation read terms(module)  outcomes: returned → every term | refused: module that does not exist
+  operation read adapter contract(adapter contract, contract table)  outcomes: returned → the adapter contract | refused: adapter contract that does not exist, contract table outside the adapter contract
+  operation read product(product)  outcomes: returned → the product | refused: product that does not exist
+  operation read settings file(settings file)  outcomes: returned → the settings file | refused: settings file that does not exist
+  operation read index file(index file)  outcomes: returned → the index file
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item, audience)
@@ -434,6 +441,7 @@ object adapter contract kind of file
   relations: holds → operation (many)
   relations: holds → operation table (many)
   relations: holds → node binding (many)
+  relations: holds → contract table (many)
 
 object operation
   relations: holds → requirement (many)
@@ -661,6 +669,7 @@ object module
   relations: holds → Python file (many)
   relations: has → service (many)
   relations: has → stem (one)
+  relations: has → section (many)
 
 object driven port
   relations: holds → operation | capability (many)
@@ -1192,4 +1201,6 @@ object judgement list kind of text
   relations: exceeds → answer limit (many)
 
 object answer limit
+
+object contract table kind of text
 ```
