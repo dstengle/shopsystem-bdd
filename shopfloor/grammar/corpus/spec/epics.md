@@ -758,3 +758,17 @@ shall [x5: service the epics service (constant)]
     instruction(x6) = `refine item`
     return(e3, subject: x5, object: x6)
 ```
+
+## r47
+From: i1878 r47.
+
+```reading
+When a session notes a follow-up from an item, the epics service shall keep the follow-up that has an origin that names the item.
+shall [x4: service the epics service (constant)]
+  when [x1: session, x2: follow-up, x3: item]
+    request(e1, epics.note follow-up, subject: x1, object: x2, from: x3)
+  response [x5: origin]
+    name#3(subject: x5, object: x3)
+    of(x5, x2)
+    keep(e2, subject: x4, object: x2)
+```

@@ -3024,3 +3024,416 @@ Feature: Items
     Then the backlog service returns the batch b2
     And the backlog service returns the batch b3
     And the backlog service does not return the batch b4
+
+  @r210
+  Scenario: An idea noted as coming from a quote keeps it as the item's origin
+    Given an origin o1
+    And a quote q1
+    And the origin o1 names the quote q1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r211
+  Scenario: An idea noted as coming from a report keeps it as the item's origin
+    Given an origin o1
+    And a report r1
+    And the origin o1 names the report r1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r212
+  Scenario: An idea noted as coming from a review finding keeps it as the item's origin
+    Given an origin o1
+    And a review finding r1
+    And the origin o1 names the review finding r1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r213
+  Scenario: An idea noted as coming from a batch keeps it as the item's origin
+    Given an origin o1
+    And a batch b1
+    And the origin o1 names the batch b1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r214
+  Scenario: An idea noted as coming from an observation keeps it as the item's origin
+    Given an origin o1
+    And an observation o2
+    And the origin o1 names the observation o2
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r216
+  Scenario: An idea noted as coming from a context request keeps it as the item's origin
+    Given an origin o1
+    And a context request c1
+    And the origin o1 names the context request c1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r217
+  Scenario: An idea noted as coming from a job of the product keeps it as the item's origin
+    Given an origin o1
+    And a job j1
+    And the origin o1 names the job j1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r218
+  Scenario: An idea noted as coming from a slice of the product's work keeps it as the item's origin
+    Given an origin o1
+    And a slice s1
+    And the origin o1 names the slice s1
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r219
+  Scenario: An idea noted as coming from another item keeps it as the item's origin
+    Given an origin o1
+    And an item i1
+    And the origin o1 names the item i1
+    And an idea i2
+    When the person notes the idea i2 with the origin o1
+    Then the backlog service keeps the item i3
+    And the item i3 has the origin o1
+
+  @r220
+  Scenario: An idea is not noted with an origin that does not exist
+    Given an origin o1
+    And the origin o1 does not exist
+    And an idea i1
+    When the person notes the idea i1 with the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the origin o1
+
+  @r221
+  Scenario: An open item is given its origin after it was noted (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the item i1 has the origin o1
+    And the backlog service keeps the item i1
+
+  @r221
+  Scenario: An open item is given its origin after it was noted (case 2)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the item i1 has the origin o1
+    And the backlog service keeps the item i1
+
+  @r221
+  Scenario: An open item is given its origin after it was noted (case 3)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the item i1 has the origin o1
+    And the backlog service keeps the item i1
+
+  @r221
+  Scenario: An open item is given its origin after it was noted (case 4)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the item i1 has the origin o1
+    And the backlog service keeps the item i1
+
+  @r221
+  Scenario: An open item is given its origin after it was noted (case 5)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the item i1 has the origin o1
+    And the backlog service keeps the item i1
+
+  @r222
+  Scenario: An item given another origin has that one alone (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And an origin o1
+    And the item i1 has the origin o1
+    And an origin o2
+    And an origin o3
+    And an origin o4
+    When the person links the item i1 to the origin o2
+    Then the backlog service keeps the item i2
+    And the item i2 has one origin
+
+  @r222
+  Scenario: An item given another origin has that one alone (case 2)
+    Given an item i1
+    And the status of the item i1 is `refined`
+    And an origin o1
+    And the item i1 has the origin o1
+    And an origin o2
+    And an origin o3
+    And an origin o4
+    When the person links the item i1 to the origin o2
+    Then the backlog service keeps the item i2
+    And the item i2 has one origin
+
+  @r222
+  Scenario: An item given another origin has that one alone (case 3)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And an origin o1
+    And the item i1 has the origin o1
+    And an origin o2
+    And an origin o3
+    And an origin o4
+    When the person links the item i1 to the origin o2
+    Then the backlog service keeps the item i2
+    And the item i2 has one origin
+
+  @r222
+  Scenario: An item given another origin has that one alone (case 4)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And an origin o1
+    And the item i1 has the origin o1
+    And an origin o2
+    And an origin o3
+    And an origin o4
+    When the person links the item i1 to the origin o2
+    Then the backlog service keeps the item i2
+    And the item i2 has one origin
+
+  @r222
+  Scenario: An item given another origin has that one alone (case 5)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And an origin o1
+    And the item i1 has the origin o1
+    And an origin o2
+    And an origin o3
+    And an origin o4
+    When the person links the item i1 to the origin o2
+    Then the backlog service keeps the item i2
+    And the item i2 has one origin
+
+  @r223
+  Scenario: An item that is not open is not given an origin (case 1)
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r223
+  Scenario: An item that is not open is not given an origin (case 2)
+    Given an item i1
+    And the status of the item i1 is `delivered`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r223
+  Scenario: An item that is not open is not given an origin (case 3)
+    Given an item i1
+    And the status of the item i1 is `refused`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r223
+  Scenario: An item that is not open is not given an origin (case 4)
+    Given an item i1
+    And the status of the item i1 is `withdrawn`
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r224
+  Scenario: An item is not given an origin that does not exist
+    Given an origin o1
+    And the origin o1 does not exist
+    And an item i1
+    When the person links the item i1 to the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the origin o1
+
+  @r225
+  Scenario: An origin is not given to an item that does not exist
+    Given an item i1
+    And the item i1 does not exist
+    And an origin o1
+    When the person links the item i1 to the origin o1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @r226
+  Scenario: An item split from another has that item as its origin (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And an item i2
+    And an origin o1
+    When the person splits the item i1 with the requirement r1
+    Then the origin o1 names the item i1
+    And the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r226
+  Scenario: An item split from another has that item as its origin (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And an item i2
+    And an origin o1
+    When the person splits the item i1 with the requirement r1
+    Then the origin o1 names the item i1
+    And the backlog service keeps the item i2
+    And the item i2 has the origin o1
+
+  @r227
+  Scenario: An item written from a report taken in has the report as its origin
+    Given a report r1
+    When the person takes in the report r1
+    Then the origin o1 names the report r1
+    And the backlog service keeps the item i1
+    And the item i1 has the origin o1
+
+  @r228
+  Scenario: An item another is merged into keeps its own origin (case 1)
+    Given an origin o1
+    And a successor s1
+    And the successor s1 has the origin o1
+    And an item i1
+    And the status of the item i1 is `idea`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service does not change the origin o2
+    And the successor s1 has the origin o2
+
+  @r228
+  Scenario: An item another is merged into keeps its own origin (case 2)
+    Given an origin o1
+    And a successor s1
+    And the successor s1 has the origin o1
+    And an item i1
+    And the status of the item i1 is `refined`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service does not change the origin o2
+    And the successor s1 has the origin o2
+
+  @r228
+  Scenario: An item another is merged into keeps its own origin (case 3)
+    Given an origin o1
+    And a successor s1
+    And the successor s1 has the origin o1
+    And an item i1
+    And the status of the item i1 is `shaped`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service does not change the origin o2
+    And the successor s1 has the origin o2
+
+  @r228
+  Scenario: An item another is merged into keeps its own origin (case 4)
+    Given an origin o1
+    And a successor s1
+    And the successor s1 has the origin o1
+    And an item i1
+    And the status of the item i1 is `ready`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service does not change the origin o2
+    And the successor s1 has the origin o2
+
+  @r228
+  Scenario: An item another is merged into keeps its own origin (case 5)
+    Given an origin o1
+    And a successor s1
+    And the successor s1 has the origin o1
+    And an item i1
+    And the status of the item i1 is `needs-input`
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
+    Then the backlog service does not change the origin o2
+    And the successor s1 has the origin o2
+
+  @r229
+  Scenario: An item shown gives its origin
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And an origin o2
+    And the item i1 has the origin o2
+    When the person shows the item i1
+    Then the backlog service returns the origin o2
+
+  @r230
+  Scenario: An item shown that came from another item gives the chain of origins back from that item
+    Given an origin o1
+    And an item i2
+    And the origin o1 names the item i2
+    And an item i1
+    And the item i1 has the origin o1
+    And an origin o2
+    And the item i2 has the origin o2
+    And an origin o3
+    And the origin o2 leads back to the origin o3
+    And an origin o4
+    And the origin o2 leads back to the origin o4
+    And an origin o5
+    And the origin o2 does not lead back to the origin o5
+    When the person shows the item i2
+    Then the backlog service returns the origin o2
+    And the backlog service returns the origin o3
+    And the backlog service returns the origin o4
+    And the backlog service does not return the origin o5
+
+  @r231
+  Scenario: An item shown that came from a review finding gives the finding's item and the chain of origins back from it
+    Given an origin o1
+    And a review finding r1
+    And the origin o1 names the review finding r1
+    And an item i1
+    And the item i1 has the origin o1
+    And an item i2
+    And the review finding r1 cites the item i2
+    And an origin o2
+    And the item i2 has the origin o2
+    And an origin o3
+    And the origin o2 leads back to the origin o3
+    And an origin o4
+    And the origin o2 leads back to the origin o4
+    And an origin o5
+    And the origin o2 does not lead back to the origin o5
+    When the person shows the item i2
+    Then the backlog service returns the origin o2
+    And the review finding r1 cites the item i2
+    And the backlog service returns the item i2
+    And the backlog service returns the origin o3
+    And the backlog service returns the origin o4
+    And the backlog service does not return the origin o5
