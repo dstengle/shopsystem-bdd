@@ -1,0 +1,1 @@
+- The skill `deciding-a-screen` links the screen's item to the decision of your pick with `shop work link decision`, so the agents that build and review the screen are given it whole; and it shows you a web screen as one runnable page of two ways on real data, kept as a design record (i1881).
