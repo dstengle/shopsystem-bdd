@@ -22,8 +22,3 @@ rules = [
   "select-name", "server-side-image-map", "skip-link", "summary-name", "svg-img-alt", "tabindex",
   "table-duplicate-name", "target-size", "td-headers-attr", "th-has-data-cells", "valid-lang", "video-caption",
 ]
-
-[[waivers]]
-rule = "region"
-page = "item"
-reason = "The page has its fields and what names the item outside every landmark; shopfloor, whose page it is, is to change it."
