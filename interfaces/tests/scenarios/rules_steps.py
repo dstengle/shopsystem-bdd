@@ -92,12 +92,19 @@ def finding_in_frame(rules, world, f, g):
 
 @given(parsers.re(r"no accessibility checker runs in the frame (?P<f>f\d+)"))
 def frame_not_run_in(world, rules, f):
-    rules.checker.closed.append(world.named[f])
+    own = world.named[f]
+    rules.checker.closed.append((rules_world.FRAME, own) if own == rules_world.INNER else (own,))
 
 
 @given(parsers.re(r"the page p\d+ has the frame (?P<f>f\d+)"))
 def page_has_frame(world, f):
+    assert world.named[f] in (rules_world.FRAME, rules_world.INNER)
+
+
+@given(parsers.re(r"the frame (?P<f>f\d+) holds the frame (?P<g>f\d+)"))
+def frame_in_frame(world, f, g):
     assert world.named[f] == rules_world.FRAME
+    world.named[g] = rules_world.INNER
 
 
 @given(parsers.re(r"no waiver waives the finding f\d+"))
@@ -206,6 +213,20 @@ def names_the_frame(world, rules, f):
     """In its fault where the check fails, else in the finding that is uncertain."""
     said = world.why() if world.run.returncode == 1 else "".join(rules.lines("uncertain: "))
     assert "in the frame `%s` of the page `%s`" % (world.named[f], PAGE) in said
+
+
+@then(parsers.re(r"the channels service names the path (?P<p>p\d+)"))
+def names_a_path(world, rules, p):
+    returned, = rules.lines("uncertain: ")
+    before, named, after = returned.split("`")[:3]
+    assert before.endswith("in the frame ") and after.startswith(" of the page ")
+    world.named[p] = named      # the scenario's name for what is said
+
+
+@then(parsers.re(r"the frame (?P<f>f\d+) has the path (?P<p>p\d+)"))
+def frame_has_path(world, f, p):
+    assert world.named[f] == rules_world.INNER
+    assert world.named[p] == "%s %s" % (rules_world.FRAME, rules_world.INNER)
 
 
 @then(parsers.re(r"the channels service names the waiver w\d+"))

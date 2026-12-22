@@ -58,6 +58,18 @@ object note
 ```
 """
 
+# What a scenario that names more than one object or attribute adds to the model.
+MORE = """
+object tag
+  attributes: length: short | long
+
+object folder
+  attributes: size: small | large
+
+object link
+  attributes: target: near | far
+"""
+
 VOCABULARY = """---
 id: vocabulary/example.org/sample/notes/notes
 kind: vocabulary
@@ -74,6 +86,14 @@ module: notes
 - **status** (attribute) → attribute note.status. Where a note stands.
 - **kept** (adjective) → value note.status kept. Said of a note that is held.
 - **removed** (adjective) → value note.status removed. Said of a note that is no longer held.
+"""
+
+MORE_TERMS = """- **tag** (noun) → object tag. A word a note is found by.
+- **folder** (noun) → object folder. What holds notes.
+- **link** (noun) → object link. What leads from a note to another.
+- **length** (attribute) → attribute tag.length. How long a tag is.
+- **size** (attribute) → attribute folder.size. How much a folder holds.
+- **target** (attribute) → attribute link.target. How far off what a link leads to is.
 """
 
 
@@ -105,6 +125,11 @@ class World:
     def write(path, text):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+
+    def hold_more(self):
+        """The domain model holds the objects and attributes of MORE too, by the words of MORE_TERMS."""
+        self.write(self.spec / "modules" / "notes.md", MODULE.removesuffix("```\n") + MORE + "```\n")
+        self.write(self.spec / "vocabulary" / "notes.md", VOCABULARY + MORE_TERMS)
 
     @property
     def file(self):

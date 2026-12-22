@@ -1,6 +1,7 @@
 """The first registry kept, the web channel's, on its first page: shopfloor's work page, served by the shop program from a
-small shop the test makes, holds each standing rule but the one waived, and one fault of each kind planted in it is
-found. The page of an item of such a shop is served beside it, and holds each but the two waived on it."""
+small shop the test makes, holds each standing rule with no waiver, and one fault of each kind planted in it is
+found. The page of an item of such a shop is served beside it, and holds each but the one waived on it. What a waiver
+lets off is tested on a registry of the test's own."""
 import urllib.parse
 import urllib.request
 
@@ -14,6 +15,7 @@ from test_web_channel import FILLED, ROOT, opened, written
 
 HOLD = "the standing rules of the channel `web` hold on each of its pages"
 WAIVED = "link-in-text-block"
+COLOUR_ALONE = "<style>a { text-decoration: none !important }</style>"
 STYLED = '<link rel="stylesheet" href="/style.css">'
 
 
@@ -42,6 +44,17 @@ def item_served(item, monkeypatch):
     monkeypatch.setenv("SHOP_ITEM_PAGE", item)
 
 
+@pytest.fixture
+def waiving(tmp_path):
+    """The root of a registry of the test's own: the channel's, with a waiver of one rule on the work page added."""
+    for folder in ("channels", "rules"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "web.toml").write_text((ROOT / folder / "web.toml").read_text())
+    with (tmp_path / "rules" / "web.toml").open("a") as registry:
+        registry.write('\n[[waivers]]\nrule = "%s"\npage = "work"\nreason = "The test plants it."\n' % WAIVED)
+    return tmp_path
+
+
 def check(monkeypatch, address, root=ROOT):
     monkeypatch.setenv("SHOP_WORK_PAGE", address)
     return run_rules(root, AxeChecker(), "web")
@@ -61,21 +74,29 @@ def test_the_filled_work_page_passes(tmp_path, monkeypatch):
     assert "unused: " not in done.stdout
 
 
-def test_the_empty_work_page_passes_and_needs_no_waiver(tmp_path, monkeypatch):
+def test_the_empty_work_page_passes(tmp_path, monkeypatch):
     with opened(written(tmp_path, {})) as address:
         done = check(monkeypatch, address)
     assert (done.returncode, done.stderr) == (0, "") and done.stdout.startswith(HOLD + "\n")
-    assert "unused: the waiver of the standing rule `%s` on the page `work`" % WAIVED in done.stdout
+    assert "unused: " not in done.stdout
 
 
-def test_what_the_waiver_lets_off_is_a_fault_without_it(filled, tmp_path, monkeypatch):
-    for folder in ("channels", "rules"):
-        (tmp_path / folder).mkdir()
-        head, *waivers = (ROOT / folder / "web.toml").read_text().split("[[waivers]]\n")
-        kept = [waiver for waiver in waivers if 'page = "work"' not in waiver]
-        (tmp_path / folder / "web.toml").write_text("[[waivers]]\n".join([head, *kept]))
-    found = faults(monkeypatch, filled, tmp_path)
+def test_the_work_page_has_no_waiver():
+    assert [waiver.rule for waiver in registry_file.read(ROOT, "web").waivers if waiver.page == "work"] == []
+
+
+def test_what_a_waiver_lets_off_is_a_fault_without_it(filled, waiving, monkeypatch):
+    coloured = filled.replace("<main>", "<main>" + COLOUR_ALONE, 1)
+    assert faults(monkeypatch, coloured, waiving) == []
+    found = faults(monkeypatch, coloured)
     assert found and all("the standing rule `%s` on the page `work`" % WAIVED in fault for fault in found)
+
+
+def test_a_waiver_the_work_page_does_not_need_is_unused(filled, waiving, monkeypatch):
+    with serving({"/": filled}) as address:
+        done = check(monkeypatch, address + "/", waiving)
+    assert (done.returncode, done.stderr) == (0, "")
+    assert "unused: the waiver of the standing rule `%s` on the page `work`" % WAIVED in done.stdout
 
 
 def test_the_page_a_fault_is_planted_in_has_none_before(filled, monkeypatch):
@@ -89,6 +110,7 @@ def test_the_page_a_fault_is_planted_in_has_none_before(filled, monkeypatch):
     ("<main>", '<main><a href="/i1"></a>', "link-name"),
     ("<main>", '<main><p style="color:#ccc;background:#fff">faint</p>', "color-contrast"),
     ("<main>", "<main><button></button>", "button-name"),
+    ("<main>", "<main>" + COLOUR_ALONE, WAIVED),
 ])
 def test_a_fault_planted_is_found(filled, monkeypatch, drawn, planted, rule):
     assert drawn in filled

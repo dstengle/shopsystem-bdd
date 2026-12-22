@@ -77,6 +77,41 @@ def test_a_frame_the_checker_cannot_run_in_is_an_uncertain_finding_of_no_rule(fr
     assert in_frames(frame, bad=BAD) == [("", named, False)]
 
 
+@pytest.mark.parametrize("holder, held, named", [
+    ('<iframe id="a" src="/mid"></iframe>', '<object id="b" type="text/html" data="/bad"></object>', "#a object#b"),
+    ('<iframe id="a" src="/mid"></iframe>', '<embed id="b" type="text/html" src="/bad">', "#a embed#b"),
+    ('<iframe src="/mid"></iframe>', '<object id="b" type="text/html" data="/bad"></object>', "iframe object#b"),
+    ('<iframe id="a" src="/mid"></iframe>', '<iframe id="b" sandbox src="/bad"></iframe>', "#a #b"),
+])
+def test_a_frame_in_a_frame_the_checker_cannot_run_in_is_named_by_its_path(holder, held, named):
+    assert in_frames(holder, mid=GOOD + held, bad=BAD) == [("", named, False)]
+
+
+def test_a_frame_is_named_by_its_path_in_a_frame_the_checker_cannot_run_in_too():
+    held = '<object id="b" type="text/html" data="/bad"></object>'
+    assert in_frames('<object id="a" type="text/html" data="/mid"></object>', mid=GOOD + held, bad=BAD) == [
+        ("", "object#a", False), ("", "object#a object#b", False)]
+    assert in_frames('<iframe id="a" sandbox src="/mid"></iframe>', mid=GOOD + held, bad=BAD) == [
+        ("", "#a", False), ("", "#a object#b", False)]
+
+
+@pytest.mark.parametrize("holder, named", [
+    ('<object id="a" type="text/html" data="/mid"></object>', "object#a"),      # axe-core does not ask it
+    ('<iframe id="a" sandbox src="/mid"></iframe>', "#a"),                      # it gives axe-core no answer
+])
+def test_an_iframe_is_named_by_its_path_in_each_frame_the_checker_cannot_run_in(holder, named):
+    held = GOOD + '<iframe id="b" src="/bad"></iframe>'
+    assert in_frames(holder, mid=held, bad=BAD) == [("", named, False), ("", named + " #b", False)]
+    assert in_frames(holder, mid=held, bad=GOOD + '<iframe id="c" src="/end"></iframe>', end=BAD) == [
+        ("", named, False), ("", named + " #b", False), ("", named + " #b #c", False)]
+
+
+def test_a_frame_in_a_shadow_tree_is_named_by_its_host_too():
+    shadow = '<div id="host"><template shadowrootmode="open"><iframe id="a" src="/mid"></iframe></template></div>'
+    held = '<object id="b" type="text/html" data="/bad"></object>'
+    assert in_frames(shadow, mid=GOOD + held, bad=BAD) == [("", "#host #a object#b", False)]
+
+
 def test_only_the_rules_asked_for_are_run():
     assert {finding.rule for finding in findings(BAD, ("image-alt",))} == {"image-alt"}
     assert findings(BAD, ()) == ()

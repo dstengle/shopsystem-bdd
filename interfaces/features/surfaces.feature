@@ -82,26 +82,6 @@ Feature: Surfaces
     And the surfaces service names the surface state s2
     And the kind of the surface state s2 is `empty`
 
-  @r7
-  Scenario: A refused state left unsaid for an operation that can be refused is a fault
-    Given a surface s1
-    And the surface s1 exists
-    And a domain model d1
-    And the surface s1 has the domain model d1
-    And the legibility of the domain model d1 is `readable`
-    And a surface state s2
-    And the surface s1 has the surface state s2
-    And an operation o1
-    And the surface state s2 offers the operation o1
-    And a refusal r1
-    And the operation o1 has the refusal r1
-    And no surface state concerns the operation o1
-    When the person checks the surface s1
-    Then the surfaces service fails this check
-    And the surfaces service names the operation o1
-    And the surfaces service names the surface state s3
-    And the kind of the surface state s3 is `refused`
-
   @r8
   Scenario: A state said not to apply with no reason is a fault
     Given a surface s1
@@ -134,3 +114,109 @@ Feature: Surfaces
     Then the surfaces service refuses this request
     And the surfaces service names the bounded context b1
     And the surface s1 has the bounded context b1
+
+  @r12
+  Scenario: A refused state left unsaid for an operation that a state that applies offers is a fault
+    Given a surface s1
+    And the surface s1 exists
+    And a domain model d1
+    And the surface s1 has the domain model d1
+    And the legibility of the domain model d1 is `readable`
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And the applicability of the surface state s2 is `applicable`
+    And an operation o1
+    And the surface state s2 offers the operation o1
+    And a refusal r1
+    And the operation o1 has the refusal r1
+    And no surface state concerns the operation o1
+    When the person checks the surface s1
+    Then the surfaces service fails this check
+    And the surfaces service names the operation o1
+    And the surfaces service names the surface state s3
+    And the kind of the surface state s3 is `refused`
+
+  @r13
+  Scenario: A state said not to apply that offers an operation is a fault
+    Given a surface s1
+    And the surface s1 exists
+    And a domain model d1
+    And the surface s1 has the domain model d1
+    And the legibility of the domain model d1 is `readable`
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And the applicability of the surface state s2 is `not applicable`
+    And an operation o1
+    And the surface state s2 offers the operation o1
+    When the person checks the surface s1
+    Then the surfaces service fails this check
+    And the surfaces service names the surface state s2
+    And the surfaces service names the operation o1
+
+  @r14
+  Scenario: A state said not to apply that shows an object or an attribute is a fault (case 1)
+    Given a surface s1
+    And the surface s1 exists
+    And a domain model d1
+    And the surface s1 has the domain model d1
+    And the legibility of the domain model d1 is `readable`
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And the applicability of the surface state s2 is `not applicable`
+    And an object o1
+    And the surface state s2 shows the object o1
+    And an object o2
+    And the surface state s2 shows the object o2
+    And an object o3
+    And the surface state s2 shows the object o3
+    And an object o4
+    And the surface state s2 does not show the object o4
+    And an attribute a1
+    And the surface state s2 shows the attribute a1
+    And an attribute a2
+    And the surface state s2 shows the attribute a2
+    And an attribute a3
+    And the surface state s2 does not show the attribute a3
+    When the person checks the surface s1
+    Then the surfaces service fails this check
+    And the surfaces service names the surface state s2
+    And the surfaces service names the object o2
+    And the surfaces service names the object o3
+    And the surfaces service does not name the object o4
+    And the surfaces service names the attribute a1
+    And the surfaces service names the attribute a2
+    And the surfaces service does not name the attribute a3
+
+  @r14
+  Scenario: A state said not to apply that shows an object or an attribute is a fault (case 2)
+    Given a surface s1
+    And the surface s1 exists
+    And a domain model d1
+    And the surface s1 has the domain model d1
+    And the legibility of the domain model d1 is `readable`
+    And a surface state s2
+    And the surface s1 has the surface state s2
+    And the applicability of the surface state s2 is `not applicable`
+    And an attribute a1
+    And the surface state s2 shows the attribute a1
+    And an object o1
+    And the surface state s2 shows the object o1
+    And an object o2
+    And the surface state s2 shows the object o2
+    And an object o3
+    And the surface state s2 does not show the object o3
+    And an attribute a2
+    And the surface state s2 shows the attribute a2
+    And an attribute a3
+    And the surface state s2 shows the attribute a3
+    And an attribute a4
+    And the surface state s2 does not show the attribute a4
+    When the person checks the surface s1
+    Then the surfaces service fails this check
+    And the surfaces service names the surface state s2
+    And the surfaces service names the object o1
+    And the surfaces service names the object o2
+    And the surfaces service does not name the object o3
+    And the surfaces service names the attribute a2
+    And the surfaces service names the attribute a3
+    And the surfaces service does not name the attribute a4
