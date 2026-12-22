@@ -49,6 +49,8 @@ terms of one kind each, not a generator that multiplies.
 of the word (2A(A-1) = 684 of the 748 senses' funs, 612 of 676 before it), the word's own pairs, not a generator.
 `SENSES` went from 750 to 760 with i1694's slice and goal run mode lines: `mode`, an attribute of job and of slice,
 is another word of two entries (2A(A-1) = 4, 752 in all), a word's own pairs, not a generator.
+`SENSES` went from 760 to 780 with i1885's session start lines: the plugin notice's `release` is the 4th attribute
+entry of the word (2A(A-1) = 24 of the 772 senses' funs, 12 of 760 before it), the word's own pairs, not a generator.
 """
 import json
 import pathlib
@@ -76,7 +78,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 45
-SENSES = 760
+SENSES = 780
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")
