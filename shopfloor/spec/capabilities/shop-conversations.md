@@ -8,6 +8,7 @@ module: execution
 specifies: service batches
 language: codified-2
 retired: [g1, r1, r4, r7, r9]
+unbuilt: [r28, r29]
 ---
 
 # Shop conversations
@@ -101,5 +102,13 @@ graph: shop.converse
 
 ### [r27] A conversation message whose batch is refused its opening is answered with the reason, and no run is started
 While a conversation message has a conversation route whose destination is `build`, if the batches service refuses the request to open a batch, then the shop service shall complete the request to take forward the conversation message, return a conversation answer that holds a reason and not start the run of the batch.
+graph: shop.converse
+
+### [r28] A conversation message to build where the graph library is missing opens no batch and is answered with the library and its installation
+While `langgraph` is `missing`, if the shop agent completes the request to pick the items of a conversation message and returns an item, then the shop service shall complete the request to take forward the conversation message, return a conversation answer, name `langgraph` and the installation of the toolchain and not open a batch.
+graph: shop.converse
+
+### [r29] A conversation message to build no item of which is ready opens no batch and is answered with the status of each and a question
+While a conversation message asks for an item and the conversation message asks for no item whose status is `ready`, if the shop agent completes the request to pick the items of the conversation message and returns the item, then the shop service shall complete the request to take forward the conversation message, return a conversation answer that holds a question, name the item and the status of the item and not open a batch.
 graph: shop.converse
 

@@ -368,6 +368,7 @@ object pull request
 object conversation message kind of text
   relations: has → conversation route (one, optional)
   relations: has → conversation handoff (one, optional)
+  relations: asks for → item (many)
 
 object conversation handoff kind of text
 
