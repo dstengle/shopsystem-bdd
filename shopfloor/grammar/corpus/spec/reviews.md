@@ -956,11 +956,47 @@ shall [x10: agent the person (constant), x11: service the batches service (const
       keep(e2, subject: x11, object: x12)
 ```
 
-## r50
-From: i1840 r50.
+## r51
+From: i1847 r51.
 
 ```reading
-While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks and the test succeeds alone in the workspace of the batch and no test of the context check breaks alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a test failure of the batch that has the test, keep a proposed change of the batch and set the status of the batch to `in-review`.
+shall [x12: agent the person (constant), x13: service the batches service (constant)]
+  while [x1: batch, x3: shop file, x4: context folder, x5: settings file, x6: context check, x7: kept change, x8: workspace, x9: file, x10: test]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    in(x5, x4)
+    in(x4, x3)
+    in(x6, x5)
+    of(x8, x1)
+    in(x7, x8)
+    touch(subject: x7, object: x9)
+    watch(subject: x6, object: x9)
+    of(x10, x6)
+    break#2(subject: x10)
+    succeed alone#2(subject: x10, in: x8)
+    not [x11: test]
+      of(x11, x6)
+      break alone#2(subject: x11, in: x8)
+  when
+    request(e1, batches.submit, subject: x12, object: x1)
+  response [x14: test failure, x15: proposed change]
+    of(x14, x1)
+    of(x10, x14)
+    keep(e2, subject: x13, object: x14)
+    of(x15, x1)
+    keep(e3, subject: x13, object: x15)
+    initiates(e4, subject: x13, status(x1) = `in-review`)
+```
+
+## r52
+Retires: r50. From: i1847 r52.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks and the test does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
 shall [x12: agent the person (constant), x13: service the batches service (constant), x14: request "the request the trigger makes" (indexical), x15: reason `breaking scenario` (parameter)]
   while [x1: batch, x3: shop file, x4: context folder, x5: settings file, x6: context name, x7: context check, x8: kept change, x9: workspace, x10: file, x11: test]
     status(x1) = `building`
@@ -978,11 +1014,76 @@ shall [x12: agent the person (constant), x13: service the batches service (const
     watch(subject: x7, object: x10)
     of(x11, x7)
     break#2(subject: x11)
+    not
+      succeed alone#2(subject: x11, in: x9)
   if
     request(e1, batches.submit, subject: x12, object: x1)
   response
     refuse(e2, subject: x13, object: x14)
     name(e3, subject: x13, object: x6)
+    name(e4, subject: x13, object: x11)
+    name(e5, subject: x13, object: x15)
+```
+
+## r53
+From: i1847 r53.
+
+```reading
+While a batch is `awaiting-merge` and the workspace of the batch holds a base merge and a shop file holds a context folder that holds a settings file and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and no test of the context check breaks, when the person submits the batch, the batches service shall keep a test run of the batch that selects every test of the context check, keep a proposed change of the batch and set the status of the batch to `in-review`.
+shall [x11: agent the person (constant), x12: service the batches service (constant)]
+  while [x1: batch, x2: workspace, x3: base merge, x4: shop file, x5: context folder, x6: settings file, x7: context check, x8: kept change, x9: file]
+    status(x1) = `awaiting-merge`
+    of(x2, x1)
+    in(x3, x2)
+    in(x6, x5)
+    in(x5, x4)
+    in(x7, x6)
+    in(x8, x2)
+    touch(subject: x8, object: x9)
+    watch(subject: x7, object: x9)
+    not [x10: test]
+      of(x10, x7)
+      break#2(subject: x10)
+  when
+    request(e1, batches.submit, subject: x11, object: x1)
+  response [x13: test run, x15: proposed change]
+    of(x13, x1)
+    every [x14: test]
+      of(x14, x7)
+      scope
+        select(subject: x13, object: x14)
+    keep(e2, subject: x12, object: x13)
+    of(x15, x1)
+    keep(e3, subject: x12, object: x15)
+    initiates(e4, subject: x12, status(x1) = `in-review`)
+```
+
+## r54
+From: i1847 r54.
+
+```reading
+While a batch is `awaiting-merge` and the workspace of the batch holds a base merge and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks and the test does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
+shall [x12: agent the person (constant), x13: service the batches service (constant), x14: request "the request the trigger makes" (indexical), x15: reason `breaking scenario` (parameter)]
+  while [x1: batch, x2: workspace, x3: base merge, x4: shop file, x5: context folder, x6: settings file, x7: context name, x8: context check, x9: kept change, x10: file, x11: test]
+    status(x1) = `awaiting-merge`
+    of(x2, x1)
+    in(x3, x2)
+    in(x6, x5)
+    in(x5, x4)
+    of(x7, x5)
+    in(x8, x6)
+    in(x9, x2)
+    touch(subject: x9, object: x10)
+    watch(subject: x8, object: x10)
+    of(x11, x8)
+    break#2(subject: x11)
+    not
+      succeed alone#2(subject: x11, in: x2)
+  if
+    request(e1, batches.submit, subject: x12, object: x1)
+  response
+    refuse(e2, subject: x13, object: x14)
+    name(e3, subject: x13, object: x7)
     name(e4, subject: x13, object: x11)
     name(e5, subject: x13, object: x15)
 ```

@@ -7,8 +7,8 @@ group: service
 module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
-retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36, r35]
-unbuilt: []
+retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36, r35, r50]
+unbuilt: [r51, r52, r53, r54]
 ---
 
 # Reviews
@@ -135,6 +135,15 @@ While a batch is `building` and every task of the batch is `done` and a shop fil
 ### [r49] A batch whose change touches no file a context check watches is submitted with no test of the context check run
 While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and no kept change in the workspace of the batch touches a file that the context check watches, when the person submits the batch, the batches service shall not keep a test run of the batch that selects a test of the context check.
 
-### [r50] A submit whose change breaks a test of a context check is refused, naming the context, the test and the breaking scenario reason
-While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
+### [r51] A batch whose broken tests of a context check succeed alone when run again is submitted for review, each kept as a test failure
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks and the test succeeds alone in the workspace of the batch and no test of the context check breaks alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a test failure of the batch that has the test, keep a proposed change of the batch and set the status of the batch to `in-review`.
+
+### [r52] A submit whose change breaks a test of a context check that does not succeed alone either is refused, naming the context, the test and the breaking scenario reason
+While a batch is `building` and every task of the batch is `done` and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks and the test does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
+
+### [r53] A batch submitted again after its base was merged into it has the tests of each context check that watches a file its change touches run
+While a batch is `awaiting-merge` and the workspace of the batch holds a base merge and a shop file holds a context folder that holds a settings file and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and no test of the context check breaks, when the person submits the batch, the batches service shall keep a test run of the batch that selects every test of the context check, keep a proposed change of the batch and set the status of the batch to `in-review`.
+
+### [r54] A batch submitted again after its base was merged into it is refused when a test of a context check breaks and does not succeed alone, naming the context, the test and the breaking scenario reason
+While a batch is `awaiting-merge` and the workspace of the batch holds a base merge and a shop file holds a context folder that holds a settings file and the context folder has a context name and the settings file holds a context check and a kept change in the workspace of the batch touches a file and the context check watches the file and a test of the context check breaks and the test does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the context name, the test and the `breaking scenario` reason.
 
