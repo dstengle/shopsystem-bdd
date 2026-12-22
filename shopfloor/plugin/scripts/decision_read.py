@@ -3,12 +3,13 @@ i1860), both writing nothing: the operation decisions.list judgement decisions, 
 judgement (`judgement`, of which a review brief gives those for any code), each its short name and its summary, in the
 order of their numbers, so that an agent is shown the whole list; and the operations decisions.read and decisions.read
 short name, the whole text of each design-decision asked for, by its short name, its id, its path or its number,
-refused naming each that does not exist, none of them printed."""
+refused naming each that does not exist, none of them printed. The other forms of `shop spec read` are spec_reading's."""
 import re
 from pathlib import Path
 from typing import NamedTuple
 
 import decision_amend
+import spec_reading
 from model_parse import decision_files
 from plumbing import shop_files
 from plumbing.domain_envelope import Response
@@ -68,6 +69,8 @@ def cmd_list(args):
 
 
 def cmd_read(args):
+    if args.what != "decision":
+        return spec_reading.cmd(args)
     found = read(Path(args.root), args.decision)
     if not args.json:
         print("\n".join(text for _, text in found), end="")
@@ -79,10 +82,11 @@ def add_parsers(sub):
     listing.add_subparsers(dest="what", required=True).add_parser(
         "decisions", help="print the short name and the summary of each design-decision in force held by judgement")
     reading = sub.add_parser("read", help="print the whole text of a thing the specification keeps")
-    reading.add_subparsers(dest="what", required=True).add_parser(
-        "decision", help="print the whole text of each design-decision named").add_argument(
+    things = reading.add_subparsers(dest="what", required=True)
+    things.add_parser("decision", help="print the whole text of each design-decision named").add_argument(
         "decision", nargs="+", metavar="design-decision",
         help="a design-decision's short name (the last part of its id), its id, its path or its number")
+    spec_reading.add_parsers(things)
 
 
 COMMANDS = {"list": cmd_list, "read": cmd_read}
