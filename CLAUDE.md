@@ -40,6 +40,9 @@ folder out, pushes it to that repository's `main` with the tag and makes the rel
   branch; not an implementer and a reviewer per task, and not inside a long main session.
   A batch likewise: the session that runs `shop work batch start` dispatches one fresh agent with the batch brief it
   printed as its whole prompt, and that agent runs the batch to `awaiting-merge`.
+- Read and change the shop's artifacts (items, batches, decisions, quotes, records, requirements) with the shop's own
+  tools (`shop work`, `shop spec`, `shop measure`), not with `ls`, `cat` and the like; use those only for what no shop
+  tool shows.
 - Requirement lines are what the rest of the system stands on: when work touches spec lines or requests, weigh
   their clarity and checkability first.
 - Never read another repository on this machine (another bounded context's, the product's) unless the person asks
