@@ -123,10 +123,11 @@ def _before(root, ident, by_name):
 
 def chain(root, item, every):
     """The item's origin, then each thing it leads back to, in order, `every` the items of the backlog (r229-r231);
-    a chain that comes round to what it holds, or to the item, ends there."""
+    a chain that comes round to what it holds, or to the item, ends there, an origin that is the item itself
+    still shown."""
     by_name = {i.name: i for i in every}
     out, at = [], item.origin
-    while at and at not in out and at != item.name:
+    while at and at not in out and (not out or at != item.name):
         out.append(at)
         at = _before(root, at, by_name)
     return out

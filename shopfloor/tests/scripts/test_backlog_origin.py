@@ -98,8 +98,9 @@ def test_a_chain_ends_where_a_thing_is_gone_or_comes_round(backlog_repo):
     with_origin(backlog_repo, "b3", "b1")
     with_origin(backlog_repo, "b4", "b40")
     with_origin(backlog_repo, "b5", "batch-40/f1")
-    assert [shown(backlog_repo, n)["chain"] for n in ("b1", "b3", "b4", "b5")] == [
-        ["b2"], ["b1", "b2"], ["b40"], ["batch-40/f1"]]
+    with_origin(backlog_repo, "b6", "b6")
+    assert [shown(backlog_repo, n)["chain"] for n in ("b1", "b3", "b4", "b5", "b6")] == [
+        ["b2"], ["b1", "b2"], ["b40"], ["batch-40/f1"], ["b6"]]
 
 
 def test_an_item_with_no_origin_shows_none(backlog_repo):
