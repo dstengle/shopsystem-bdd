@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25, g29, r29, g36, r36, r35]
-unbuilt: []
+unbuilt: [r44, r45, r46, r47]
 ---
 
 # Reviews
@@ -116,4 +116,16 @@ graph: batches.run
 
 ### [r43] A batch submitted keeps, for its head, each test that passed in its test run
 While a batch is `building` and every task of the batch is `done` and a test run of the batch selects a test whose verdict is `passed`, when the person submits the batch, the batches service shall keep a check result for the head of the batch that the test has.
+
+### [r44] A batch submitted again holds no kept change of an item parked after an earlier submit merged it, the item's own branch kept
+While the status of an item in a batch is `needs-input` and a kept change cites the item and the workspace of a task of the item holds the kept change and the workspace of the batch holds the kept change, when the person submits the batch, the batches service shall keep a workspace of the batch that does not hold the kept change and keep the branch of the workspace of the task.
+
+### [r45] A batch submitted again keeps a changelog without the changelog entry of an item parked after an earlier submit
+While the status of an item in a batch is `needs-input` and a task of the item has a changelog entry and the workspace of the batch holds a changelog that holds the changelog entry, when the person submits the batch, the batches service shall keep a changelog that does not hold the changelog entry.
+
+### [r46] A batch submitted again still holds the kept change of an in-batch item merged beside a parked one
+While the status of an item in a batch is `needs-input` and a kept change cites the item and the workspace of the batch holds the kept change and another item in the batch is `in-batch` and another kept change cites the item and the workspace of the batch holds the kept change and no kept change conflicts with a kept change, when the person submits the batch, the batches service shall keep a workspace of the batch that holds the kept change.
+
+### [r47] A batch whose in-batch item's kept change needs a parked item's is not submitted, naming both items and the conflicting kept change reason
+While an item in a batch is `in-batch` and a kept change cites the item and the workspace of the batch holds the kept change and the kept change conflicts with another kept change that the workspace of the batch holds and the kept change cites another item in the batch and the status of the item is `needs-input`, if the person submits the batch, then the batches service shall refuse the request and name the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.
 

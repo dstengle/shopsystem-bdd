@@ -637,3 +637,109 @@ Feature: Reviews
     And the batches service keeps the check result c1
     And the check result c1 is for the head h1
     And the test t2 has the check result c1
+
+  @r44
+  Scenario: A batch submitted again holds no kept change of an item parked after an earlier submit merged it, the item's own branch kept
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `needs-input`
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the kept change k1
+    And a workspace w2
+    And the batch b1 has the workspace w2
+    And the workspace w2 holds the kept change k1
+    When the person submits the batch b1
+    Then the batches service keeps the workspace w3
+    And the batch b1 has the workspace w3
+    And the workspace w3 does not hold the kept change k1
+    And the batches service keeps the branch b2
+    And the workspace w1 has the branch b2
+
+  @r45
+  Scenario: A batch submitted again keeps a changelog without the changelog entry of an item parked after an earlier submit
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `needs-input`
+    And a task t1
+    And the item i1 has the task t1
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a changelog c2
+    And the changelog c2 holds the changelog entry c1
+    And the workspace w1 holds the changelog c2
+    When the person submits the batch b1
+    Then the batches service keeps the changelog c3
+    And the changelog c3 does not hold the changelog entry c1
+
+  @r46
+  Scenario: A batch submitted again still holds the kept change of an in-batch item merged beside a parked one
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `needs-input`
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And the workspace w1 holds the kept change k1
+    And an item i2
+    And the batch b1 holds the item i2
+    And the status of the item i2 is `in-batch`
+    And a kept change k2
+    And the kept change k2 cites the item i2
+    And the workspace w1 holds the kept change k2
+    And no kept change conflicts with a kept change
+    When the person submits the batch b1
+    Then the batches service keeps the workspace w2
+    And the batch b1 has the workspace w2
+    And the workspace w2 holds the kept change k2
+
+  @r47
+  Scenario: A batch whose in-batch item's kept change needs a parked item's is not submitted, naming both items and the conflicting kept change reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And the workspace w1 holds the kept change k1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And an item i2
+    And the batch b1 holds the item i2
+    And the kept change k2 cites the item i2
+    And the status of the item i2 is `needs-input`
+    And an item i3
+    And a kept change k3
+    And the batch b1 holds the item i3
+    And the kept change k3 conflicts with the kept change k2
+    And the kept change k3 cites the item i3
+    And an item i4
+    And a kept change k4
+    And the batch b1 holds the item i4
+    And the kept change k4 conflicts with the kept change k2
+    And the kept change k4 cites the item i4
+    And an item i5
+    And a kept change k5
+    And the batch b1 holds the item i5
+    And the kept change k5 conflicts with the kept change k2
+    And the kept change k5 does not cite the item i5
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the item i2
+    And the batches service names the item i3
+    And the batches service names the item i4
+    And the batches service does not name the item i5
+    And the batches service names `conflicting kept change`

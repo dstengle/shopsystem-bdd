@@ -1341,26 +1341,6 @@ shall [x3: service the batches service (constant)]
       keep(e2, subject: x3, object: x5)
 ```
 
-## r295
-From: b1185 r295.
-
-```reading
-While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
-shall [x4: agent the driver (constant), x5: service the batches service (constant)]
-  while [x1: task, x2: batch, x3: changelog entry]
-    of(x1, x2)
-    of(x3, x1)
-  when
-    request(e1, batches.submit, subject: x4, object: x2)
-  response [x6: changelog]
-    in(x3, x6)
-    keep(e2, subject: x5, object: x6)
-    not [x7: changelog entry, x8: task]
-      of(x8, x2)
-      of(x7, x8)
-      keep(e3, subject: x5, object: x7)
-```
-
 ## r296
 From: b1185 r296.
 
@@ -2605,34 +2585,6 @@ shall [x3: service the reviews service (constant), x6: service the batches servi
     not [x7: refused conclude]
       of(x7, x1)
       keep(e2, subject: x6, object: x7)
-```
-
-## r385
-From: i1435 r385.
-
-```reading
-While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
-shall [x7: agent the driver (constant), x8: service the batches service (constant)]
-  while [x1: workspace, x2: batch, x3: changelog, x4: task, x5: changelog entry, x6: kept change]
-    of(x1, x2)
-    of(x4, x2)
-    of(x5, x4)
-    in(x5, x3)
-    in(x3, x1)
-    of(x6, x4)
-    not
-      in(x6, x1)
-    touch(subject: x6, object: x5)
-  when
-    request(e1, batches.submit, subject: x7, object: x2)
-  response [x9: changelog]
-    keep(e2, subject: x8, object: x6)
-    in(x5, x9)
-    keep(e3, subject: x8, object: x9)
-    not [x10: changelog entry, x11: task]
-      of(x11, x2)
-      of(x10, x11)
-      keep(e4, subject: x8, object: x10)
 ```
 
 ## r391
@@ -5311,4 +5263,56 @@ shall [x4: service the implementers service (constant), x7: agent the driver (co
   response
     request(e2, batches.park, subject: x7, object: x2)
     param(e2, question, x6)
+```
+
+## r552
+Retires: r295. From: i1838 r552.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: task, x4: changelog entry]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    of(x4, x3)
+  when
+    request(e1, batches.submit, subject: x5, object: x2)
+  response [x7: changelog]
+    in(x4, x7)
+    keep(e2, subject: x6, object: x7)
+    not [x8: changelog entry, x9: task]
+      of(x9, x2)
+      of(x8, x9)
+      keep(e3, subject: x6, object: x8)
+```
+
+## r553
+Retires: r385. From: i1838 r553.
+
+```reading
+While an item in a batch is `in-batch` and a workspace of the batch holds a changelog that holds the changelog entry of a task of the item and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+shall [x8: agent the driver (constant), x9: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: workspace, x4: changelog, x5: task, x6: changelog entry, x7: kept change]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x2)
+    of(x5, x1)
+    of(x6, x5)
+    in(x6, x4)
+    in(x4, x3)
+    of(x7, x5)
+    not
+      in(x7, x3)
+    touch(subject: x7, object: x6)
+  when
+    request(e1, batches.submit, subject: x8, object: x2)
+  response [x10: changelog]
+    keep(e2, subject: x9, object: x7)
+    in(x6, x10)
+    keep(e3, subject: x9, object: x10)
+    not [x11: changelog entry, x12: task]
+      of(x12, x2)
+      of(x11, x12)
+      keep(e4, subject: x9, object: x11)
 ```
