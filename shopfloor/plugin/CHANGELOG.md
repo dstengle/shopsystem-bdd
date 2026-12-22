@@ -72,6 +72,7 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A task that merges another item's branch to settle a conflict is no longer refused at its finish for the `graph:` lines that branch was opened with; only what its own commits and the merge itself write is judged.
 - A refused line is answered sooner: `shop work ready` and the check of a request's lines no longer look for the words that may follow, which they never show, and `shop spec parse` checks them side by side on the machine's cores, printing the same words in the same order (i1780).
 - The review's `change.diff` and patches leave out what a reviewer does not read: a generated file (a feature, a spec corpus file, the work structure page) is one line with its line counts, a Markdown file of long lines shows only its changed words, and the brief also runs the check of each kind of generated file the batch changed, whether or not `[review] checks` names it (i1781).
 - `shop tools code-map <text>...` prints each row of the context's code map, `docs/reference/code-map.md`, that contains any of the texts, whole and in the map's order, and names a Python file that has no row as `<path>: no row` (i1783).

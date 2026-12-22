@@ -12,10 +12,12 @@ TOUCHING, JOINING = "kept change touching a feature", "kept change joining a req
 
 
 def joining(root, since, branch, batch):
-    """`<short sha> "<subject>"` of each commit on `branch` after `since` whose change writes a `graph:` line in a
-    capability file, other than an amend's apply."""
+    """`<short sha> "<subject>"` of each of the branch's own commits after `since`, on its first-parent line, whose change
+    writes a `graph:` line in a capability file, other than an amend's apply. A merge is judged by its resolution, the
+    lines it holds that no parent does, never by those it brings in from another task's branch, whose apply wrote them
+    (as batch_commits' `touching_feature`)."""
     lay = layout.located(root)
-    out = git(root, "log", "--format=%x1e%h%x00%s", "-p", "-U0", "--no-color", "%s..%s" % (since, branch), "--",
+    out = git(root, "log", "--first-parent", "--cc", "--format=%x1e%h%x00%s", "-p", "-U0", "--no-color", "%s..%s" % (since, branch), "--",
               lay.relative(lay.capabilities)).stdout
     amended = "%s: the requirement lines of " % batch
     found = []
@@ -24,7 +26,7 @@ def joining(root, since, branch, batch):
         sha, _, subject = head.partition("\0")
         if subject.startswith(amended) and subject.endswith(" amended"):
             continue
-        if any(line.startswith("+graph:") for line in diff.splitlines()):
+        if any(line.startswith(("+graph:", "++graph:")) for line in diff.splitlines()):
             found.append('%s "%s"' % (sha, subject))
     return found
 
