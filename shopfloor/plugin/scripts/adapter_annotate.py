@@ -69,7 +69,7 @@ def governing(root):
 def with_derived(root, governs):
     """`governs` with each operation's derived requirements (spec_derive) after its lines, each by its own name (i1600)."""
     import domain_model
-    if not domain_model.exists(root) or not domain_model.load(root).aggregates:
+    if not domain_model.exists(root) or not domain_model.load(root).derives:
         return governs
     import spec_derive
     out = {operation: list(entries) for operation, entries in governs.items()}

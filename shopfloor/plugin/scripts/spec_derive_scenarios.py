@@ -1,5 +1,6 @@
-"""The derived requirements (spec_derive) a capability's feature holds a scenario of (i1600, scenarios r56): those of
-the operations of the service it specifies, by its frontmatter's `specifies:`.
+"""The derived requirements (spec_derive) a capability's feature holds a scenario of (i1600, scenarios r107): those
+an aggregate's structure gives of the operations of the service it specifies, by its frontmatter's `specifies:`. One a
+query gives has none (r106, i1884): one test runs those of every query.
 
 An operation is of one capability (`owner`): one that names it (`service specification: check, consult`), else one that
 specifies the whole of its service (`service product`), else one that names any part of the service; of several such,
@@ -46,7 +47,7 @@ def of(root, capability):
     """The derived requirements whose scenarios the feature of the capability named `capability` holds."""
     if not domain_model.exists(root):
         return []
-    found = spec_derive.every(root)
+    found = [d for d in spec_derive.every(root) if d.basis in spec_derive.BASES]
     specified = _specified(root) if found else []
     return [d for d in found if owner(specified, d.operation) == capability]
 

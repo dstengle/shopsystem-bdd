@@ -173,10 +173,10 @@ class DomainReading:
         return self._lines
 
     def read_derived(self):
-        """derived_for, states_reason and derived_unparsed of each requirement an aggregate's structure gives (i1600);
+        """derived_for, states_reason and derived_unparsed of each requirement an aggregate or a query gives (i1600, i1884);
         none once the grammar is found missing (model_spec's `parsed`)."""
         if self._grammar is not None or not domain_model.exists(self.root) \
-                or not domain_model.load(self.root).aggregates:
+                or not domain_model.load(self.root).derives:
             return
         import spec_derive
         import spec_grammar4
@@ -190,10 +190,10 @@ class DomainReading:
                     self.fact(name, *args)
 
     def _derived(self):
-        """The derived requirements of every aggregate by their logical form (spec_derive), read once."""
+        """The derived requirements of every aggregate and query by their logical form (spec_derive), read once."""
         if getattr(self, "_by_form", None) is None:
             import spec_derive
-            self._by_form = spec_derive.by_form(self.root) if domain_model.load(self.root).aggregates else {}
+            self._by_form = spec_derive.by_form(self.root) if domain_model.load(self.root).derives else {}
         return self._by_form
 
     def lexicon_terms(self):

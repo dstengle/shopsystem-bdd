@@ -281,8 +281,9 @@ contract:
     "imports", "homonyms"}]}, a homonym a word both define for an element of
     their own, counted in none (spec_coupling, spec_coupling_imports).
   - derive <aggregate> prints each requirement the structure of the aggregate
-    gives, by name, basis and text; one the domain model does not declare is
-    refused, naming it (spec_derive, spec_derive_cli).
+    gives, by name, basis and text, and derive --use-case <service>.<operation>
+    each the use case gives; one the domain model does not declare is refused,
+    naming it (spec_derive, spec_derive_cli).
   - compose <line form> prints the requirement the form's slots (JSON) give
     and its logical form, writing nothing; a slot that holds nothing it
     accepts is refused, naming it and every element it accepts (spec_compose).

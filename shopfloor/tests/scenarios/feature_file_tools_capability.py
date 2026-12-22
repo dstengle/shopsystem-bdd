@@ -251,6 +251,8 @@ def result_ok(step):
 def writes_not(step, w):
     done = step.context["result"]
     assert done.returncode == 0, done.stderr
+    if DERIVED.mine(w):     # a query's (i1884)
+        return DERIVED.lacks(step)
     if w.get("ambiguous"):      # every step of one parse (b733)
         return AMB.check(step.repo, NAME)
     if w.get("lines"):      # a step that asserts what only allows (r118), one that names an unbrought instance (r116)
