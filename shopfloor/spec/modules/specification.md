@@ -1207,4 +1207,18 @@ object judgement list kind of text
 object answer limit
 
 object contract table kind of text
+
+use case specification.read capability: reads capability
+
+use case specification.read module: reads module
+
+use case specification.read terms: reads term
+
+use case specification.read adapter contract: reads adapter contract
+
+use case specification.read product: reads product
+
+use case specification.read settings file: reads settings file
+
+use case specification.read index file: reads index file
 ```
