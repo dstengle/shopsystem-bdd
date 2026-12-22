@@ -232,7 +232,8 @@ An item becomes `ready` only by passing a mechanical check, so the questions com
 temporary directory, applies the item's lines to the copy, and runs the pipeline above over it: every line parses
 (and uses no construct the catalogue has no entry of), the lexicon gains no problem, `shop spec logic` finds no L0 and
 no L1 naming the item's lines, and `shop features generate` writes a scenario for each requirement. Your real `spec/` is never
-written.
+written. Once the bar is met, it applies the item in a temporary worktree and runs the scenarios of its new lines: one
+that passes before anything is built is refused, as a batch's opening would give the item back for it.
 
 Here is an item whose line contradicts a delivered one:
 

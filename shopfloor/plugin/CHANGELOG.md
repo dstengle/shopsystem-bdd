@@ -74,6 +74,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop work ready` runs the scenarios of an item's new lines on a scratch copy, last of its checks, and refuses the item, naming the line and the scenario, when one passes before the item is built, so the line is reworded while it is shaped and not given back when a batch opens (i1359).
+- The page of a batch, a review, an epic, a quote, a directive, a handoff, a design-decision and a record is the app an item's page is: one header that opens to all its fields, what it is connected to by kind, and its text, a connected thing opened beside it. An epic shows its items still to deliver first, with how many are delivered; a batch says which of its items wait on you, each with its questions, which `/artifact.json` gives too, as `questions` of a connection. The page of a batch no longer draws the stages a batch goes through and what happens next; `shop work open batch-<n> --json` still gives them (i1846).
+
 ## 0.89.0: an item's page with what it came from and is connected to, requirements of a read derived from the model, and conversations that shape and build
 
 - `shop spec list decisions` prints each design-decision by its short name, the last part of its id, in place of the whole id, so that an agent is shown the whole list, and `--json` gives `short_name` in place of `id`; `shop spec read decision` takes a short name beside an id, a path and a number.

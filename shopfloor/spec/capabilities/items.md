@@ -619,3 +619,6 @@ While the provenance of an item is one of `other-bounded-context` or `product` a
 ### [r245] An item shown gives its title, its provenance and every link it holds, by type
 When the person shows an item, the backlog service shall return the title of the item, the provenance of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to and every dependency of the item.
 
+### [r246] An item a new line of which has a scenario that passes before the item is built is not readied, the line named
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and no graph declaration holds the requirement and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a scratch copy of the item, if the person readies the item, then the backlog service shall refuse the request and name the requirement and the scenario.
+

@@ -1,12 +1,13 @@
-"""Handlers of the scenarios of features/pages.feature on the data of an artifact and the front end of an item's page
-(i1859, r104-r108, r123): the shop of pages_artifact_testing, and its pages' server asked over HTTP, as the front end and
-a browser ask, for each artifact name the scenario's Givens are true of: with an artifact field every one the shop of
-pages_testing holds, with a status those that have one, with an origin the item `i20`, with a connection each artifact
-of CONNECTED, with a name of no text each of NOTHING. Tried before pages_handlers.py's, which take any step of the
-feature."""
+"""Handlers of the scenarios of features/pages.feature on the data of an artifact and the front end of an artifact's
+page (i1859, r104-r108; i1846, r130): the shop of pages_artifact_testing, and its pages' server asked over HTTP, as the
+front end and a browser ask, for each artifact name the scenario's Givens are true of: with an artifact field every one
+the shop of pages_testing holds, with a status those that have one, with an origin the item `i20`, with a connection each
+artifact of CONNECTED, with a name of no text each of NOTHING, with a front end each name of PAGES of the kind the
+artifact name identifies. Tried before pages_handlers.py's, which take any step of the feature."""
 import re
 import sys
 import tomllib
+from urllib.parse import quote
 
 import pages_artifact_testing as A
 import pages_data_testing as T
@@ -23,7 +24,7 @@ def said(step):
 
 def mine(step):
     return (sys.modules["vocab"].vocab4.requested.capability(step.request.node) == "pages"
-            and ("reads the data of the artifact name" in said(step) or "this item page has the front end" in said(step)))
+            and ("reads the data of the artifact name" in said(step) or "this artifact page has the front end" in said(step)))
 
 
 def names(step):
@@ -62,7 +63,8 @@ def when_opened(step):
     if not mine(step):
         return False
     A.write(step.repo)
-    step.context["answer"] = T.asked(step.repo, "/" + A.ITEM)
+    kind = re.search(r"the artifact name a1 identifies the ([\w-]+) ", said(step)).group(1)
+    step.context["pages"] = {name: T.asked(step.repo, "/" + quote(name)) for name in A.PAGES[kind]}
     return None
 
 
@@ -139,10 +141,12 @@ def then_returns(step):
 
 
 def front_end(step):
-    """The front end the plugin holds, its HTML, answered for the item's page."""
-    status, kind, page = step.context["answer"]
-    assert (status, kind) == (200, "text/html; charset=utf-8"), (step.text, status, kind)
-    assert page == (plugin_home.WEB / "index.html").read_text(encoding="utf-8"), (step.text, page[:200])
+    """The front end the plugin holds, its HTML, answered for the page of each artifact of the scenario's kind."""
+    held = (plugin_home.WEB / "index.html").read_text(encoding="utf-8")
+    assert step.context["pages"], step.text
+    for name, (status, kind, page) in step.context["pages"].items():
+        assert (status, kind) == (200, "text/html; charset=utf-8"), (step.text, name, status, kind)
+        assert page == held, (step.text, name, page[:200])
 
 
 @local("ThenDoes")

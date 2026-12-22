@@ -4,11 +4,11 @@ the files when it is asked for (spec_page_html), so it is as they stand then, wh
 one page to the next, and a link is the address of the other
 artifact's page here; the address `/` is the front page's (spec_page_front, i1555), with a search phrase in its query
 the page of that search (spec_page_search, i1558), which the search box of every page asks for, with `work` in it the
-work page's; that page and an item's (i1859) are answered with the front end as the plugin holds it built, with its
-files at addresses of their own and a policy that lets its script run (spec_page_app, i1844). At an address of its own
-is the shared stylesheet (spec_page_style, i1595), which every page Python writes links, and at two others, as JSON in
-the form the pages' adapter contract states, the data of the work page (spec_page_work_data, i1843) and that of any
-artifact (spec_page_artifact_data, i1859). The server answers a read (GET, HEAD) and
+work page's; that page and the page of an artifact of most kinds, all but a capability, a requirement and a Python file
+(i1846), are answered with the front end as the plugin holds it built, with its files at addresses of their own and a
+policy that lets its script run (spec_page_app, i1844). At an address of its own is the shared
+stylesheet (spec_page_style, i1595), which every page Python writes links, and at two others, as JSON in the form the
+pages' adapter contract states, the data of the work page (spec_page_work_data, i1843) and that of any artifact (spec_page_artifact_data, i1859). The server answers a read (GET, HEAD) and
 nothing else, and only one that asks this machine by name, so that no site the browser has open reads the shop through
 it."""
 import json
@@ -65,11 +65,11 @@ def handler(root):
             return self.answer(status, json.dumps(found), spec_page_artifact_data.TYPE)
 
         def moved(self, name, query):
-            """Whether the page asked for is one the front end draws: the work page's, or an item's."""
+            """Whether the page asked for is one the front end draws: the work page's, or that of an artifact of its kinds."""
             if not name:
                 return WORK in query and SEARCH not in query
             found = names.shop().readable(name)
-            return found is not None and found.kind == "item"
+            return found is not None and found.kind in spec_page_app.KINDS
 
         def page(self, name, query):
             if name:

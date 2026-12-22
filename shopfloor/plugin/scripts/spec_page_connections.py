@@ -114,14 +114,16 @@ def items(shop, name):
 
 
 def connections(names, artifact):
-    """[{connection, name, kind, title, status, opens, items}] of the artifact, `names` what names what (spec_page_names),
-    each thing once under a connection kind, one that cannot be read left out; last those that only name it."""
+    """[{connection, name, kind, title, status, opens, items, questions}] of the artifact, `names` what names what
+    (spec_page_names), each thing once under a connection kind, one that cannot be read left out; last those that only
+    name it. `questions` are those on an item that waits on the person (spec_page_batch)."""
     shop, joined = names.shop(), {}
     pairs = [(kind, name) for kind, name, _ in own(shop, artifact)] + code(shop, artifact)
     pairs += [(kind, other.name) for other in names.back(artifact) for kind in _back(shop, artifact, other)]
     for kind, name in dict.fromkeys(pairs):
         if name != artifact.name and (said := told(shop, name)):
-            joined.setdefault(kind, []).append({"connection": kind, **said, "items": items(shop, name)})
+            joined.setdefault(kind, []).append({"connection": kind, **said, "items": items(shop, name),
+                                                "questions": spec_page_batch.asked(shop.readable(name))})
     naming = joined.pop(NAMED, [])
     out = [each for some in joined.values() for each in some]
     also = {each["name"] for each in out}

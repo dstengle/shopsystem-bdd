@@ -172,10 +172,12 @@ def ready(root, name):
     renumbered past its capabilities', as the pick does, so ids a merged batch took do not refuse it; the item keeps
     its own ids (items#r66, r67, b648). The bar runs on the item as read; the move then reads the item again, so a
     change another request committed to it while the bar ran is kept (items#r169, r170; i1685), the bar run again
-    when that change touched its requirement lines. The item and the bar's warnings."""
+    when that change touched its requirement lines. An item that meets the bar is refused, naming the line, while a
+    scenario of a new line of it passes in a scratch copy (items#r246, backlog_scratch). The item and the warnings."""
     import copy
 
     import backlog_lines
+    import backlog_scratch
     import readiness_bar
     import spec_grouped
     warnings = []
@@ -186,7 +188,12 @@ def ready(root, name):
         reasons, warns = readiness_bar.check(root, renumbered)
         if reasons:
             raise Refused("work ready: %s is not passing:\n%s" % (label(item), "\n".join("  " + r for r in reasons)))
-        warnings[:] = warns
+        built, unrun = backlog_scratch.passing(root, renumbered)      # last, once the bar is met (items r246)
+        if built:
+            raise Refused("work ready: %s holds a line whose scenario passes before it is built:\n%s" % (
+                label(item), "\n".join("  " + r for r in built)), reason=backlog_scratch.REASON,
+                names=backlog_scratch.names(built))
+        warnings[:] = warns + unrun
     item = find(root, name)
     if item.status not in ("shaped", "ready"):
         raise Refused("work ready: %s is %s; work ready takes an item that is shaped or ready" % (

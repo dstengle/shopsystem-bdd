@@ -1225,9 +1225,6 @@ object connection
 
 object connection kind kind of text
 
-object item page kind of page
-  relations: has → front end (one)
-
 object artifact data object kind of data object
 
 object artifact data form kind of artifact
@@ -1265,4 +1262,7 @@ object listing entry kind of text
 use case pages.show: reads text
 
 use case pages.read listing: reads artifact listing
+
+object artifact page kind of page
+  relations: has → front end (one)
 ```

@@ -9,7 +9,7 @@ import { Cards } from './Cards.tsx'
 import { Folded } from './Folded.tsx'
 import { ItemCard } from './ItemCard.tsx'
 import { ThingLink } from './ThingLink.tsx'
-import { called, grouped, type Group } from './words.ts'
+import { called, grouped, summed, type Group } from './words.ts'
 
 const UNFOLDED = 6
 const LEVELS = ['h2', 'h3', 'h4', 'h5'] as const
@@ -119,7 +119,8 @@ export function Origins({ data, under }: LinksProps) {
   )
 }
 
-/** The card of a connected thing; a batch's says its items, for its name says nothing of what it built. */
+/** The card of a connected thing; a batch's says its items, for its name says nothing of what it built, and an item's that
+ * waits on the person its questions. */
 function Thing({ thing }: { thing: Connection }) {
   return (
     <ItemCard {...called(thing)} status={thing.status} opens={thing.opens}>
@@ -128,6 +129,15 @@ function Thing({ thing }: { thing: Connection }) {
           {title === null ? name : `${name} ${title}`}
         </Typography>
       ))}
+      {thing.questions.length > 0 && (
+        <Box component="ul" aria-label={`Questions of ${thing.name}`} sx={{ m: 0, mt: 0.5, pl: 2.5 }}>
+          {thing.questions.map((question) => (
+            <Typography key={question} component="li" variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+              {question}
+            </Typography>
+          ))}
+        </Box>
+      )}
     </ItemCard>
   )
 }
@@ -162,8 +172,10 @@ function Groups({ groups, level }: { groups: Group[]; level: (typeof LEVELS)[num
 /** What an artifact is connected to by kind, what says less of it behind `More connections`, closed at first. */
 export function Connections({ data, under }: LinksProps) {
   const { first, more } = grouped(data)
+  const sum = summed(data)
   return (
     <Part heading="Connected to" under={under}>
+      {sum && <Typography>{sum}</Typography>}
       {data.connections.length === 0 && <Typography color="textSecondary">It is connected to nothing.</Typography>}
       {first.length > 0 && <Groups groups={first} level={LEVELS[under + 1]} />}
       {more.length > 0 && (

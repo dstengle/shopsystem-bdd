@@ -68,6 +68,7 @@ object item kind of file
   relations: holds → list entry (many)
   relations: refers to → quote | design-decision | context request (many)
   relations: has → origin (one, optional)
+  relations: has → scratch copy (one, optional)
 
 object backlog
 
@@ -162,7 +163,7 @@ service backlog
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done | refused: prerequisite that does not exist
   operation ready(item)
-    outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled, requirement group joining no graph, requirement covering another requirement, prerequisite not meeting the readiness bar
+    outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled, requirement group joining no graph, requirement covering another requirement, prerequisite not meeting the readiness bar, scenario succeeding in a scratch copy
   operation decline(item)  outcomes: done
   operation withdraw(item, reason)  outcomes: done
   operation answer(item, answer)  outcomes: done
@@ -423,4 +424,6 @@ object origin
 object source item kind of item
 
 object opening note kind of shaping note
+
+object scratch copy kind of workspace
 ```

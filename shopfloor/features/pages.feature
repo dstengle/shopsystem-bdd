@@ -1417,16 +1417,6 @@ Feature: Pages
     And the pages service returns the artifact status a6
     And the pages service does not return the artifact status a7
 
-  @r123
-  Scenario: The page of an item is answered with the front end the plugin holds
-    Given an artifact name a1
-    And an item i1
-    And the artifact name a1 identifies the item i1
-    And a front end f1
-    And this item page has the front end f1
-    When the person opens the artifact name a1
-    Then the pages service returns the front end f1
-
   @r124
   Scenario: A text too long for one answer is shown by its first part, with how to get the next
     Given a text t1
@@ -1492,3 +1482,93 @@ Feature: Pages
     And the artifact listing a1 holds the listing entry l1
     When the person reads the artifact listing a1 with the search phrase s1
     Then the pages service does not return the listing entry l1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 1)
+    Given an artifact name a1
+    And a batch b1
+    And the artifact name a1 identifies the batch b1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 2)
+    Given an artifact name a1
+    And a review r1
+    And the artifact name a1 identifies the review r1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 3)
+    Given an artifact name a1
+    And an epic e1
+    And the artifact name a1 identifies the epic e1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 4)
+    Given an artifact name a1
+    And a quote q1
+    And the artifact name a1 identifies the quote q1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 5)
+    Given an artifact name a1
+    And a directive d1
+    And the artifact name a1 identifies the directive d1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 6)
+    Given an artifact name a1
+    And a handoff h1
+    And the artifact name a1 identifies the handoff h1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 7)
+    Given an artifact name a1
+    And a design-decision d1
+    And the artifact name a1 identifies the design-decision d1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 8)
+    Given an artifact name a1
+    And a record r1
+    And the artifact name a1 identifies the record r1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1
+
+  @r130
+  Scenario: The page of an item, a batch, a review, an epic, a quote, a directive, a handoff, a decision or a record is answered with the front end the plugin holds (case 9)
+    Given an artifact name a1
+    And an item i1
+    And the artifact name a1 identifies the item i1
+    And a front end f1
+    And this artifact page has the front end f1
+    When the person opens the artifact name a1
+    Then the pages service returns the front end f1

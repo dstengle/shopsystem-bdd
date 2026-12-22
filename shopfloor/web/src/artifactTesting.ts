@@ -8,6 +8,7 @@ const joined = (connection: string, name: string, title: string, status: string 
   status,
   opens: name,
   items: [],
+  questions: [],
 })
 export const OILED = 'design-decision/drawers-are-oiled'
 export const REPORT = 'https://github.com/ex/ctx/issues/7'
@@ -112,6 +113,33 @@ const BATCH_OF_ONE: ArtifactData = {
   title: 'batch-10',
   text: '| task | item |\n|---|---|\n| t1 | i2 |\n',
 }
+/** A batch one of whose items waits on the person. */
+const BATCH_WAITING: ArtifactData = {
+  ...BATCH,
+  name: 'batch-12',
+  opens: 'batch-12',
+  title: 'batch-12',
+  connections: [
+    { ...joined('items', 'i2', 'Close the drawer', 'needs-input'), questions: ['Which <drawer>?', 'How far?'] },
+    joined('items', 'i20', 'Oil <it>', 'in-batch'),
+  ],
+}
+/** An epic that holds items of every part, and an item that came from it, which it does not hold. */
+const EPIC_OF_MANY: ArtifactData = {
+  ...EPIC,
+  name: 'epic-12',
+  opens: 'epic-12',
+  fields: [{ name: 'items', values: ['i1', 'i2', 'i3', 'i4', 'i5'].map((name) => ({ said: name, opens: name })) }],
+  connections: [
+    joined('quotes', 'quote-5', 'quietly'),
+    joined('items', 'i1', 'Drop it', 'withdrawn'),
+    joined('items', 'i2', 'Oil it', 'delivered'),
+    joined('items', 'i3', 'Close it', 'idea'),
+    joined('items', 'i4', 'Lock it', 'refused'),
+    joined('items', 'i5', 'Open it', 'in-batch'),
+    joined('items', 'i6', 'Paint it', 'delivered'),
+  ],
+}
 /** The data of each artifact the tests of the page of an artifact ask for, by the name asked. */
 export const HELD: Record<string, ArtifactData> = {
   i20: ITEM,
@@ -122,6 +150,8 @@ export const HELD: Record<string, ArtifactData> = {
   'batch-9': BATCH,
   'batch-10': BATCH_OF_ONE,
   'batch-11': { ...BATCH, name: 'batch-11', opens: 'batch-11', title: 'batch-11', connections: [] },
+  'batch-12': BATCH_WAITING,
+  'epic-12': EPIC_OF_MANY,
   i31: raised('i31', 'human'),
   i32: raised('i32', 'other-bounded-context'),
   i33: raised('i33', 'human', 'own'),

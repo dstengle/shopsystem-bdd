@@ -49,6 +49,41 @@ test('the header of an artifact that is no item says nothing of who raised it', 
   expect(screen.queryByText(/^raised by/)).toBeNull()
 })
 
+test('an epic says how many of its items are delivered and shows them in parts, those still to deliver first', () => {
+  drawn('epic-12')
+  expect(screen.getByText('Delivered: 1 of 3 items')).toBeInTheDocument()
+  const parts = screen.getAllByRole('heading', { level: 3 })
+  expect(parts.map((part) => part.textContent)).toEqual([
+    'Still to deliver (2)',
+    'Delivered',
+    'Refused or withdrawn (2)',
+    'Quotes',
+    'Items',     // one that came from it, which it does not hold
+  ])
+  const cards = parts.map((part) => within(part.parentElement!).getAllByRole('link').map((link) => link.textContent))
+  expect(cards).toEqual([['i3', 'i5'], ['i2'], ['i1', 'i4'], ['quote-5'], ['i6']])
+})
+
+test('an epic with no item says there is none to deliver', () => {
+  drawn('epic-6')
+  expect(screen.getByText('It has no item to deliver.')).toBeInTheDocument()
+})
+
+test('a batch says which of its items wait on the person, each with its questions, or that none does', () => {
+  drawn('batch-12')
+  expect(screen.getByText('Waits on the person: i2')).toBeInTheDocument()
+  const asked = within(screen.getByRole('list', { name: 'Questions of i2' })).getAllByRole('listitem')
+  expect(asked.map((each) => each.textContent)).toEqual(['Which <drawer>?', 'How far?'])
+  expect(screen.queryByRole('list', { name: 'Questions of i20' })).toBeNull()
+  drawn('batch-9')
+  expect(screen.getByText('nothing waits on the person')).toBeInTheDocument()
+})
+
+test('an artifact that holds no items says nothing of them as a whole', () => {
+  drawn('quote-5')
+  expect(screen.queryByText(/deliver|waits on/i)).toBeNull()
+})
+
 test('a table in the panel breaks no word and scrolls in its own place', () => {
   drawn('batch-9', true)
   const cell = screen.getByRole('cell', { name: 'building' })

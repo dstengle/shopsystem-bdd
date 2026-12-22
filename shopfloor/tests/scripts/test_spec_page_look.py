@@ -1,8 +1,8 @@
-"""The look of every page (i1595, direction D): each links the one shared stylesheet (spec_page_style), which the pages'
-server gives and its policy lets load, and holds no style of its own; each holds the left menu, the shop's name over Work,
-Product, Requirements, Goals and Decisions, with the search box beside the page; and the stylesheet holds direction D's
-font, palette and segmented progress bar, in place of the rules the page modules kept of their own. A link in running
-text is underlined, so told from the text beside it by more than its colour; one of a menu or of a list of links alone is
+"""The look of every page Python writes (i1595, direction D): each links the one shared stylesheet (spec_page_style),
+which the pages' server gives and its policy lets load, and holds no style of its own; each holds the left menu,
+the shop's name over Work, Product, Requirements, Goals and Decisions, with the search box beside the page; and
+the stylesheet holds direction D's font, palette and segmented progress bar, in place of the rules the
+page modules kept of their own. A link in running text is underlined, so told from the text beside it by more than its colour; one of a menu or of a list of links alone is
 not (i1828)."""
 import re
 import threading
@@ -19,8 +19,8 @@ import spec_page_search
 import spec_page_server
 import spec_page_style
 
-PATHS = ["/", "/epic-6", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/?search=", "/?search=drawer",
-         "/?search=zebra", "/no/such/page"]
+PATHS = ["/", "/kitchen", "/kitchen%23r2", "/kitchen%23r5", "/utensils/spoon.py", "/?search=", "/?search=drawer",
+         "/?search=zebra", "/no/such/page"]     # the pages Python writes; the front end's look is its theme's (i1846)
 MENU = re.compile(r'<nav class="menu" aria-label="Shop">(.*?)</nav>', re.DOTALL)
 ENTRY = re.compile(r'<a class="m" href="([^"]+)"><svg aria-hidden="true"[^>]*>.*?</svg>([^<]+)</a>')
 
