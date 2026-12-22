@@ -70,7 +70,7 @@ def accept(root, ident):
     name = next_name(root)
     item = Item(name=name, ident="item/%s/%s" % (shop_files.context_path(root), name),
                 title=one_line(intake_moves.title_of(text), "request's title"), status="shaped",
-                provenance=intake_moves.provenance_of(root, asker), request=ident, asked_by=asker,
+                provenance=intake_moves.provenance_of(root, asker), requests=(ident,), asked_by=asker,
                 sections={"Notes": "taken in from request %s" % intake_moves.named(ident, text)})
     _write_lines(root, item, accepted)
     after = with_field(text, "status", "accepted")

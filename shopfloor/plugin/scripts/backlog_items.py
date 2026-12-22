@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import backlog_header
+from backlog_header import ITEM
 from plumbing import layout, shop_files
 from plumbing.shop_files import LINE_BREAKS, Refused
 
@@ -30,11 +32,13 @@ class Item:
     size: str | None = None
     depends_on: tuple = ()
     sections: dict = field(default_factory=dict)
-    request: str | None = None      # the request the item was taken in from (plan 3, D10)
+    requests: tuple = ()    # each request the item was taken in from (plan 3, D10), under `request:`
     asked_by: str | None = None     # that request's asker
     request_lines: dict = field(default_factory=dict)   # {<cap>#r<n>: the request's line number} (b6)
     source: tuple = ()      # what the item was raised from: quotes, requests, decisions; never a record (v_r1)
-    derives_from: str | None = None     # the item it was split from (`work split`, b459)
+    origins: tuple = ()     # each item it derives from, as one it was split from (`work split`, b459), under `derives_from:`
+    quotes: tuple = ()      # `quote-<n>` of each quote it refers to (`work link quote`, i1858)
+    decisions: tuple = ()   # `design-decision/<short name>` of each it refers to (`work link decision`, i1858)
     reports: tuple = ()     # the issue URL of each report the item refers to (`work link report`, b1094)
     capability: str | None = None   # the capability it belongs to, the part of the product it is for (`work place`)
     plain_title: str | None = None  # a few words the pages show in place of its title (`work describe`, i1621)
@@ -47,8 +51,19 @@ class Item:
     def question(self):
         return self.sections.get("Question")
 
+    @property
+    def request(self):
+        """The first request it was taken in from, the one its `request_lines` are of, or None."""
+        return next(iter(self.requests), None)
 
-ITEM = r"[ib][1-9]\d*"     # an item's id: of the item id form, i<n>, or of the earlier one, b<n> (b1097)
+    @request.setter
+    def request(self, name):
+        self.requests = (name,) if name else ()
+
+    @property
+    def derives_from(self):
+        """The first item it derives from, or None."""
+        return next(iter(self.origins), None)
 
 
 def is_item(name):
@@ -108,7 +123,6 @@ def _request_lines(value, rel):
     return {m.group(1): int(m.group(2)) for m in found}
 
 
-ISSUE = r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*"     # a report's issue (decision 0175)
 CAPABILITY = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"     # a capability's name, the stem of its file
 DESCRIBED = ("plain_title", "benefit")     # what `work describe` gives an item, one line of text each (i1621)
 GO_AHEAD = ("granted", "withheld")     # the go-ahead of an item, its own leave to be built (i1632)
@@ -138,20 +152,12 @@ def parse(text, rel):
     depends = data.get("depends_on", [])
     if not isinstance(depends, list) or not all(isinstance(d, str) and is_item(d) for d in depends):
         raise Refused("%s: depends_on %r is not a list of i<n> or b<n>" % (rel, depends))
-    request = data.get("request")
-    if request is not None and not (isinstance(request, str) and re.fullmatch(r"q[1-9]\d*", request)):
-        raise Refused("%s: request %r is not q<n>" % (rel, request))
+    links = backlog_header.links(data, rel)
     asked_by = data.get("asked_by")
     if asked_by is not None and not isinstance(asked_by, str):
         raise Refused("%s: asked_by %r is not an asker's id" % (rel, asked_by))
     request_lines = _request_lines(data.get("request_lines", []), rel)
     source = _source(data.get("source"), rel, ident)
-    derives = data.get("derives_from")
-    if derives is not None and not (isinstance(derives, str) and is_item(derives)):
-        raise Refused("%s: derives_from %r is not i<n> or b<n>" % (rel, derives))
-    reports = data.get("reports", [])
-    if not isinstance(reports, list) or not all(isinstance(r, str) and re.fullmatch(ISSUE, r) for r in reports):
-        raise Refused("%s: reports %r is not a list of issue URLs" % (rel, reports))
     capability = data.get("capability")
     if capability is not None and not (isinstance(capability, str) and re.fullmatch(CAPABILITY, capability)):
         raise Refused("%s: capability %r is not a capability's name" % (rel, capability))
@@ -167,8 +173,8 @@ def parse(text, rel):
     return Item(name=ident.rsplit("/", 1)[-1], ident=ident, title=title, status=_choice(data, rel, "status", STATUSES),
                 provenance=_choice(data, rel, "provenance", PROVENANCES),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
-                depends_on=tuple(depends), sections=sections, request=request, asked_by=asked_by,
-                request_lines=request_lines, source=source, derives_from=derives, reports=tuple(reports), capability=capability,
+                depends_on=tuple(depends), sections=sections, asked_by=asked_by,
+                request_lines=request_lines, source=source, **links, capability=capability,
                 **described, go_ahead=go_ahead, serves=serves, rel=rel)
 
 
@@ -178,13 +184,13 @@ def render(item):
         return "%s:%s" % (key, " %s" % value if value else "")
     head = [line("id", item.ident), "kind: item", line("status", item.status), line("provenance", item.provenance)]
     head += [line(k, getattr(item, k)) for k in RATINGS] + ["depends_on: [%s]" % ", ".join(item.depends_on)]
-    head += [line(k, getattr(item, k)) for k in ("derives_from", "request", "asked_by") if getattr(item, k)]
+    head += backlog_header.line(item, "origins") + backlog_header.line(item, "requests")
+    head += [line("asked_by", item.asked_by)] if item.asked_by else []
     if item.request_lines:
         head.append("request_lines: [%s]" % ", ".join("%s=%d" % kv for kv in item.request_lines.items()))
     if item.source:
         head.append("source: [%s]" % ", ".join(item.source))
-    if item.reports:
-        head.append("reports: [%s]" % ", ".join(item.reports))
+    head += [text for name in ("quotes", "decisions", "reports") for text in backlog_header.line(item, name)]
     head += ["%s: %s" % (k, getattr(item, k)) for k in ("capability", "go_ahead", "serves") if getattr(item, k)]
     head += ['%s: "%s"' % (k, getattr(item, k)) for k in DESCRIBED if getattr(item, k)]     # quoted: free text
     body = "".join("\n## %s\n\n%s\n" % (h, t) if t else "\n## %s\n" % h for h, t in item.sections.items())

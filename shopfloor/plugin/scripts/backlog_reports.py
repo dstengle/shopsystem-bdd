@@ -3,13 +3,16 @@ of both. A report is an issue of the plugin's repository, reached through the is
 exchange (request_gh, `$SHOPSYSTEM_WORK_GH`; decision 0175): the item names it by its URL under `reports:`
 (backlog_items), and the report's record names the item by a comment on its issue whose mark says `linked` or
 `unlinked` and the item's id, the last such comment of the item saying which holds (`refers`). An item that does
-not exist is refused, naming it, before the issue is read (r85). `work link request` names the job-thread of a
+not exist is refused, naming it, before the issue is read (r85). A quote or a design-decision an item is linked to or
+unlinked from is backlog_links' own. `work link request` names the job-thread of a
 request kept with none (request_moves.link_thread, context-requests r63)."""
 import json
 import re
 
+import backlog_links
 import request_gh
-from backlog_items import ISSUE, Refused, commit, find, label
+from backlog_header import ISSUE
+from backlog_items import Refused, commit, find, label
 from plumbing import plugin_home, shop_files
 
 MARK = re.compile(r"<!-- shop: (linked|unlinked) (item/\S+) -->")
@@ -52,14 +55,25 @@ def _post(root, item, url, step, command):
     request_gh.comment(root, url, body, command)
 
 
+def _comments(root, url, command):
+    """The comments of the report's issue; a report the issue host has no issue of refused, naming it (r199). Any other
+    failure of the host is its own refusal."""
+    try:
+        return request_gh.view(root, url, command)[1]
+    except Refused as why:
+        if "Could not resolve to an" not in str(why):     # as gh says there is no such issue, or no such repository
+            raise
+        raise Refused("%s: there is no report %s" % (command, url)) from None
+
+
 def link(root, name, report):
-    """The item and the report each naming the other (r84); an item that does not exist refused (r85). A side that
-    names the other already is left as it is."""
+    """The item and the report each naming the other (r84); an item (r85) or a report (r199) that does not exist
+    refused. A side that names the other already is left as it is."""
     command = "work link report"
     item = find(root, name)
     url = reference(report, command)
     shop_files.refuse_task_branch(root)
-    if not refers(request_gh.view(root, url, command)[1], item.ident):
+    if not refers(_comments(root, url, command), item.ident):
         _post(root, item, url, "linked", command)
     if url not in item.reports:
         item.reports = item.reports + (url,)
@@ -93,13 +107,19 @@ def add_parsers(sub):
     q = what.add_parser("request", help="name the job-thread a request kept with none is part of (its part_of)")
     q.add_argument("request", help="the request, q<n>")
     q.add_argument("--thread", required=True, help="the job-thread, job-thread/<name>")
-    p = sub.add_parser("unlink", help="take the link between an item and a report out of both")
+    backlog_links.add_parsers(what)
+    p = sub.add_parser("unlink", help="take the link between an item and a report out of both, or the item's link to a "
+                       "quote or a design-decision out of the item")
     p.add_argument("--item", required=True, help="the item, b<n>")
-    p.add_argument("--report", required=True, help="the report: its issue's URL, or its number on the plugin's "
-                   "repository")
+    one = p.add_mutually_exclusive_group(required=True)
+    one.add_argument("--report", help="the report: its issue's URL, or its number on the plugin's repository")
+    one.add_argument("--quote", help="the quote, quote-<n>")
+    one.add_argument("--decision", help="the design-decision: its short name, its number or its id")
 
 
 def cmd_link(args):
+    if args.link in backlog_links.FIELDS:
+        return backlog_links.cmd_link(args)
     if args.link == "request":      # `work link request` (context-requests r63, i1662)
         import request_moves
         request_moves.link_thread(args.root, args.request, args.thread)
@@ -111,6 +131,9 @@ def cmd_link(args):
 
 
 def cmd_unlink(args):
+    kind = next((k for k in backlog_links.FIELDS if getattr(args, k) is not None), None)
+    if kind is not None:
+        return backlog_links.cmd_unlink(args, kind)
     item, url = unlink(args.root, args.item, args.report)
     print("%s no longer refers to the report %s" % (label(item), url))
     return 0
