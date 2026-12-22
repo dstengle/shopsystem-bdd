@@ -12,7 +12,7 @@ submit, its branch merged before too (b983), a change that does not merge refuse
 built leave `unbuilt:` (`built`, reviews r15, b600). Any other conflict
 aborts the merge and is refused, naming each file left unsettled, the item merged and every other item whose branch
 conflicts with its branch in that file (`clashing`, of code paths only), but a task's change to its changelog entry
-that the batch's branch gathered, which batch_changelog takes into the changelog (`regathered`, batches r385); each refusal names them as `file:<path>` and
+that the batch's branch gathered, which batch_changelog takes into the changelog (`regathered`, batches r553); each refusal names them as `file:<path>` and
 `item:<name>` too (i1279). A merge git refuses with no path in conflict (an untracked file in the way) is no conflict:
 it is `Unmerged`, a failure outside the domain, git's words kept. Every path is git's, relative to the top
 level of the worktree, which holds the context folder at the place the base checkout does (`placed`, b1063)."""
