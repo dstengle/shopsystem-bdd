@@ -1,1 +1,0 @@
-- `shop spec list decisions` prints each design-decision by its short name, the last part of its id, in place of the whole id, so that an agent is shown the whole list, and `--json` gives `short_name` in place of `id`; `shop spec read decision` takes a short name beside an id, a path and a number.
