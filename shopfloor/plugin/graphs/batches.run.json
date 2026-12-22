@@ -123,46 +123,6 @@
       "parameters": []
     },
     {
-      "operation": "batches.submit",
-      "invokes": {
-        "script command": "work batch review"
-      },
-      "grants": null,
-      "role": null,
-      "parameters": [
-        {
-          "name": "batch",
-          "positional": 1,
-          "option": null,
-          "flag": false,
-          "kind": "batch"
-        }
-      ]
-    },
-    {
-      "operation": "implementers.correct",
-      "invokes": {
-        "plugin agent": "batch-implementer"
-      },
-      "grants": {
-        "permission mode": "dontAsk",
-        "allowed tools": [
-          "Read",
-          "Glob",
-          "Grep",
-          "Edit",
-          "Write",
-          "Bash(python3:*)",
-          "Bash(git:*)",
-          "Bash(grep:*)",
-          "Bash(sed -n:*)",
-          "Bash(head:*)"
-        ]
-      },
-      "role": "fixer",
-      "parameters": []
-    },
-    {
       "operation": "batches.abandon",
       "invokes": {
         "script command": "work batch abandon"
@@ -226,6 +186,46 @@
           "kind": "batch"
         }
       ]
+    },
+    {
+      "operation": "batches.submit",
+      "invokes": {
+        "script command": "work batch review"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        }
+      ]
+    },
+    {
+      "operation": "implementers.correct",
+      "invokes": {
+        "plugin agent": "batch-implementer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Edit",
+          "Write",
+          "Bash(python3:*)",
+          "Bash(git:*)",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "fixer",
+      "parameters": []
     },
     {
       "operation": "batches.resume",
