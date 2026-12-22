@@ -49,12 +49,12 @@ def page_has_address(world, p, a):
 
 @given(parsers.re(r"no page of the channel c\d+ has an address whose reachability is `not reachable`"))
 def each_page_answers(world):
-    assert world.drawings.answers
+    assert world.served.answers
 
 
 @given(parsers.re(r"no page of the channel c\d+ has an address whose loading is `not loaded`"))
 def each_page_loads(world):
-    assert world.drawings.loads
+    assert world.served.loads
 
 
 @given(parsers.re(r"the channel c\d+ has the registry r\d+"))

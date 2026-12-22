@@ -1,11 +1,4 @@
-"""The port the channels service has a page drawn behind: `draw(address)` gives the drawing of the page served at the
-address, its accessibility tree as a Node, or raises NoBrowser, NotReachable or NotLoaded. Its adapter is
-chromium_drawings.
-
-A role is an ARIA role (`link`, `heading`, `main`), the whole page's is `document`, and a run of text is of the role
-`text`, its name the text."""
-from dataclasses import dataclass
-from typing import Protocol
+"""Why a page is not drawn by a browser, each way an exception: chromium_drawings raises them, and rules_command says them."""
 
 
 class NoBrowser(Exception):
@@ -22,22 +15,3 @@ class NotReachable(Exception):
 
 class NotLoaded(Exception):
     """The address answers, and its page does not finish loading within the time given."""
-
-
-@dataclass(frozen=True)
-class Node:
-    role: str
-    name: str = ""
-    children: tuple = ()
-
-    def below(self):
-        """Each node under this one, itself left out."""
-        waiting = list(self.children)
-        while waiting:
-            node = waiting.pop()
-            yield node
-            waiting.extend(node.children)
-
-
-class Drawings(Protocol):
-    def draw(self, address: str) -> Node: ...
