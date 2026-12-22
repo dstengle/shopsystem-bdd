@@ -1180,23 +1180,6 @@ shall [x1: agent the person (constant), x4: service the backlog service (constan
     name(e3, subject: x4, object: x2)
 ```
 
-## r86
-Retires: r12. From: b1094 r86.
-
-```reading
-When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.
-shall [x1: agent the person (constant), x3: service the backlog service (constant)]
-  when [x2: item]
-    request(e1, backlog.show, subject: x1, object: x2)
-  response [x4: title]
-    of(x4, x2)
-    return(e2, subject: x3, object: x4)
-    every [x5: report]
-      refer#6(subject: x2, to: x5)
-      scope
-        return(e3, subject: x3, object: x5)
-```
-
 ## r87
 From: b1094 r87.
 
@@ -3018,4 +3001,269 @@ shall [x4: agent the person (constant), x6: service the backlog service (constan
     not
       in(x3, x7)
     keep(e3, subject: x6, object: x7)
+```
+
+## r194
+From: i1858 r194.
+
+```reading
+When the person links an item to a quote, the backlog service shall keep the item that refers to the quote.
+shall [x1: agent the person (constant), x4: service the backlog service (constant)]
+  when [x2: item, x3: quote]
+    request(e1, backlog.link quote, subject: x1, object: x2, to: x3)
+  response
+    refer#8(subject: x2, to: x3)
+    keep(e2, subject: x4, object: x2)
+```
+
+## r195
+From: i1858 r195.
+
+```reading
+When the person links an item to a design-decision, the backlog service shall keep the item that refers to the design-decision.
+shall [x1: agent the person (constant), x4: service the backlog service (constant)]
+  when [x2: item, x3: design-decision]
+    request(e1, backlog.link decision, subject: x1, object: x2, to: x3)
+  response
+    refer#8(subject: x2, to: x3)
+    keep(e2, subject: x4, object: x2)
+```
+
+## r196
+From: i1858 r196.
+
+```reading
+When the person links an item with a prerequisite, the backlog service shall not change the prerequisite.
+shall [x1: agent the person (constant), x4: service the backlog service (constant)]
+  when [x2: item, x3: prerequisite]
+    request(e1, backlog.link, subject: x1, object: x2)
+    param(e1, prerequisite, x3)
+  response
+    not
+      change(e2, subject: x4, object: x3)
+```
+
+## r197
+From: i1858 r197.
+
+```reading
+If the person links an item to a quote that does not exist, then the backlog service shall refuse the request and name the quote.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: quote]
+    not
+      exists(x3)
+    request(e1, backlog.link quote, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r198
+From: i1858 r198.
+
+```reading
+If the person links an item to a design-decision that does not exist, then the backlog service shall refuse the request and name the design-decision.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: design-decision]
+    not
+      exists(x3)
+    request(e1, backlog.link decision, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r199
+From: i1858 r199.
+
+```reading
+If the person links an item to a report that does not exist, then the backlog service shall refuse the request and name the report.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: report]
+    not
+      exists(x3)
+    request(e1, backlog.link report, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r200
+From: i1858 r200.
+
+```reading
+If the person links an item that does not exist to a quote, then the backlog service shall refuse the request and name the item.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: quote]
+    not
+      exists(x2)
+    request(e1, backlog.link quote, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r201
+From: i1858 r201.
+
+```reading
+If the person links an item that does not exist to a design-decision, then the backlog service shall refuse the request and name the item.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: design-decision]
+    not
+      exists(x2)
+    request(e1, backlog.link decision, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r202
+From: i1858 r202.
+
+```reading
+If the person links an item with a prerequisite that does not exist, then the backlog service shall refuse the request and name the prerequisite.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: prerequisite]
+    not
+      exists(x3)
+    request(e1, backlog.link, subject: x1, object: x2)
+    param(e1, prerequisite, x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r203
+From: i1858 r203.
+
+```reading
+While an item refers to a quote, when the person unlinks the item from the quote, the backlog service shall keep an item that does not refer to the quote.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item, x2: quote]
+    refer#8(subject: x1, to: x2)
+  when
+    request(e1, backlog.unlink, subject: x3, object: x1, from: x2)
+  response [x5: item]
+    not
+      refer#8(subject: x5, to: x2)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r204
+From: i1858 r204.
+
+```reading
+While an item refers to a design-decision, when the person unlinks the item from the design-decision, the backlog service shall keep an item that does not refer to the design-decision.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item, x2: design-decision]
+    refer#8(subject: x1, to: x2)
+  when
+    request(e1, backlog.unlink, subject: x3, object: x1, from: x2)
+  response [x5: item]
+    not
+      refer#8(subject: x5, to: x2)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r205
+Retires: r86. From: i1858 r205.
+
+```reading
+When the person shows an item, the backlog service shall return the title of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to, every dependency of the item and every item that the item derives from.
+shall [x1: agent the person (constant), x3: service the backlog service (constant)]
+  when [x2: item]
+    request(e1, backlog.show, subject: x1, object: x2)
+  response [x4: title]
+    of(x4, x2)
+    return(e2, subject: x3, object: x4)
+    every [x5: quote]
+      refer#8(subject: x2, to: x5)
+      scope
+        return(e3, subject: x3, object: x5)
+    every [x6: design-decision]
+      refer#8(subject: x2, to: x6)
+      scope
+        return(e4, subject: x3, object: x6)
+    every [x7: report]
+      refer#6(subject: x2, to: x7)
+      scope
+        return(e5, subject: x3, object: x7)
+    every [x8: context request]
+      refer#8(subject: x2, to: x8)
+      scope
+        return(e6, subject: x3, object: x8)
+    every [x9: dependency]
+      of(x9, x2)
+      scope
+        return(e7, subject: x3, object: x9)
+    every [x10: item]
+      derive#2(subject: x2, from: x10)
+      scope
+        return(e8, subject: x3, object: x10)
+```
+
+## r206
+From: i1858 r206.
+
+```reading
+While an item has a dependency on a prerequisite, when the person shows the prerequisite, the backlog service shall return every item that has a dependency on the prerequisite.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: dependency, x3: prerequisite]
+    on(x2, x3)
+    of(x2, x1)
+  when
+    request(e1, backlog.show, subject: x4, object: x3)
+  response
+    every [x6: item, x7: dependency]
+      on(x7, x3)
+      of(x7, x6)
+      scope
+        return(e2, subject: x5, object: x6)
+```
+
+## r207
+From: i1858 r207.
+
+```reading
+While a successor replaces an item, when the person shows the item, the backlog service shall return the successor.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: successor, x2: item]
+    replace#3(subject: x1, object: x2)
+  when
+    request(e1, backlog.show, subject: x3, object: x2)
+  response
+    return(e2, subject: x4, object: x1)
+```
+
+## r208
+From: i1858 r208.
+
+```reading
+While an epic holds an item, when the person shows the item, the backlog service shall return the epic that holds the item.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: epic, x2: item]
+    in(x2, x1)
+  when
+    request(e1, backlog.show, subject: x3, object: x2)
+  response
+    in(x2, x1)
+    return(e2, subject: x4, object: x1)
+```
+
+## r209
+From: i1858 r209.
+
+```reading
+While a batch holds an item, when the person shows the item, the backlog service shall return every batch that holds the item.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: batch, x2: item]
+    in(x2, x1)
+  when
+    request(e1, backlog.show, subject: x3, object: x2)
+  response
+    every [x5: batch]
+      in(x2, x5)
+      scope
+        return(e2, subject: x4, object: x5)
 ```

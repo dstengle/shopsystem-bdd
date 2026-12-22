@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86]
 unbuilt: []
 ---
 
@@ -210,9 +210,6 @@ When the person links an item to a report, the backlog service shall keep the it
 
 ### [r85] A report is not linked to an item that does not exist
 If the person links an item that does not exist to a report, then the backlog service shall refuse the request and name the item.
-
-### [r86] An item shown gives its title and its reports
-When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.
 
 ### [r87] A report unlinked from an item no longer names the item
 While a report refers to an item, when the person unlinks the item from the report, the backlog service shall keep a report that does not refer to the item.
@@ -477,4 +474,52 @@ While the status of an item is one of `idea` or `shaped` and the item holds a re
 
 ### [r193] An item split keeps each list entry of a requirement that stays, in the item alone
 While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with another requirement in the item, the backlog service shall keep the list entry in the item and keep another item that does not hold the list entry.
+
+### [r194] An item linked to a quote names the quote
+When the person links an item to a quote, the backlog service shall keep the item that refers to the quote.
+
+### [r195] An item linked to a decision names the decision
+When the person links an item to a design-decision, the backlog service shall keep the item that refers to the design-decision.
+
+### [r196] A dependency is kept in the item that has it, never in the prerequisite too
+When the person links an item with a prerequisite, the backlog service shall not change the prerequisite.
+
+### [r197] An item is not linked to a quote that does not exist
+If the person links an item to a quote that does not exist, then the backlog service shall refuse the request and name the quote.
+
+### [r198] An item is not linked to a decision that does not exist
+If the person links an item to a design-decision that does not exist, then the backlog service shall refuse the request and name the design-decision.
+
+### [r199] An item is not linked to a report that does not exist
+If the person links an item to a report that does not exist, then the backlog service shall refuse the request and name the report.
+
+### [r200] A quote is not linked to an item that does not exist
+If the person links an item that does not exist to a quote, then the backlog service shall refuse the request and name the item.
+
+### [r201] A decision is not linked to an item that does not exist
+If the person links an item that does not exist to a design-decision, then the backlog service shall refuse the request and name the item.
+
+### [r202] An item is not made to depend on an item that does not exist
+If the person links an item with a prerequisite that does not exist, then the backlog service shall refuse the request and name the prerequisite.
+
+### [r203] An item unlinked from a quote no longer names the quote
+While an item refers to a quote, when the person unlinks the item from the quote, the backlog service shall keep an item that does not refer to the quote.
+
+### [r204] An item unlinked from a decision no longer names the decision
+While an item refers to a design-decision, when the person unlinks the item from the design-decision, the backlog service shall keep an item that does not refer to the design-decision.
+
+### [r205] An item shown gives its title and every link it holds, by type
+When the person shows an item, the backlog service shall return the title of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to, every dependency of the item and every item that the item derives from.
+
+### [r206] An item shown gives every item that depends on it
+While an item has a dependency on a prerequisite, when the person shows the prerequisite, the backlog service shall return every item that has a dependency on the prerequisite.
+
+### [r207] A merged item shown gives the item it was merged into
+While a successor replaces an item, when the person shows the item, the backlog service shall return the successor.
+
+### [r208] An item shown gives the epic that holds it
+While an epic holds an item, when the person shows the item, the backlog service shall return the epic that holds the item.
+
+### [r209] An item shown gives every batch that holds it
+While a batch holds an item, when the person shows the item, the backlog service shall return every batch that holds the item.
 

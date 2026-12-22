@@ -66,6 +66,7 @@ object item kind of file
   relations: serves → transaction (one, optional)
   relations: has → specification (one)
   relations: holds → list entry (many)
+  relations: refers to → quote | design-decision | context request (many)
 
 object backlog
 
@@ -158,7 +159,7 @@ service backlog
   operation note idea(title, note)  outcomes: done → the item | refused: git identity missing
   operation shape(item, note)  outcomes: done | refused: item not refined
   operation rate(item, value, urgency, size)  outcomes: done
-  operation link(item, prerequisite)  outcomes: done
+  operation link(item, prerequisite)  outcomes: done | refused: prerequisite that does not exist
   operation ready(item)
     outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled, requirement group joining no graph, requirement covering another requirement, prerequisite not meeting the readiness bar
   operation decline(item)  outcomes: done
@@ -175,8 +176,8 @@ service backlog
   operation deliver(item)  outcomes: done | refused: item not in-batch
   operation restore(item)  outcomes: done | refused: item not in-batch
   operation suspend(item, question)  outcomes: done | refused: item not in-batch
-  operation link report(item, report)  outcomes: done | refused: item that does not exist
-  operation unlink(item, report)  outcomes: done
+  operation link report(item, report)  outcomes: done | refused: item that does not exist, report that does not exist
+  operation unlink(item, report, quote, design-decision)  outcomes: done
   operation list reports()  outcomes: returned → every report
   operation answer report(report, answer)  outcomes: done
   operation decline report(report, reason, original)  outcomes: done
@@ -189,6 +190,8 @@ service backlog
   operation withdraw go-ahead(item)  outcomes: done
   operation refine(item, note)  outcomes: done | refused: item not an idea, no note
   operation send back(item, question)  outcomes: done | refused: item not refined or shaped
+  operation link quote(item, quote)  outcomes: done | refused: item that does not exist, quote that does not exist
+  operation link decision(item, design-decision)  outcomes: done | refused: item that does not exist, design-decision that does not exist
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
@@ -241,6 +244,7 @@ object domain model kind of file
 object operation-table form kind of artifact
 
 object successor kind of item
+  relations: replaces → item (many)
 
 object term proposal kind of request line
   relations: concerns → term (many)

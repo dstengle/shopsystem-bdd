@@ -48,6 +48,9 @@ flowchart LR
   item -->|"precedes"| item
   item -->|"cites"| quote
   item -->|"cites"| design_decision
+  item -->|"refers to"| quote
+  item -->|"refers to"| design_decision
+  item -->|"refers to"| context_request
   batch -->|"holds"| item
   batch -->|"has"| task
   batch -->|"precedes"| batch
