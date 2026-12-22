@@ -5691,3 +5691,26 @@ shall [x13: service the batches service (constant), x15: agent the driver (const
     request(e2, batches.park, subject: x15, object: x7)
     name(e3, subject: x15, object: x4)
 ```
+
+## r568
+From: i1841 r568.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change joining a requirement` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "kept change joining a requirement")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```

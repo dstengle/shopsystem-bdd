@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197, r57, r256, r257, r255]
-unbuilt: []
+unbuilt: [r261, r262, r263]
 ---
 
 # Checking
@@ -699,6 +699,15 @@ While the interface word list holds an interface word and the interface word spe
 
 ### [r260] The requirements of the pages capability that use an interface word the domain model does not declare are given as one count
 While a capability specifies the pages service and the interface word list holds an interface word and a requirement of the capability borrows the interface word, when the person validates this specification, the specification service shall return the number of requirements of the capability that borrow an interface word, not name the requirement and complete the request.
+
+### [r261] A refusal reason of an operation a graph's node runs that no routing decision takes and no run ending names fails the check, naming the operation and the reason
+While a graph declaration holds a requirement that requests an operation and an adapter contract holds a node binding for the operation and the operation has an operation outcome that has a replied reason and no routing decision of the graph declaration takes the operation outcome and the node binding has no run ending for the replied reason, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
+
+### [r262] A refusal reason named as one that ends the run by intent, with why, is not named by the check
+While an adapter contract holds a node binding for an operation and the operation has an operation outcome that has a replied reason and the node binding has a run ending for the replied reason and the run ending has an ending rationale, when the person validates this specification, the specification service shall not name the replied reason.
+
+### [r263] A refusal reason named as one that ends the run with no why fails the check, naming the operation and the reason
+While an adapter contract holds a node binding for an operation and the node binding has a run ending for a replied reason and the run ending has no ending rationale, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
