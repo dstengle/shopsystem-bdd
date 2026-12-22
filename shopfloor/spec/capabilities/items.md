@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81, g79, r79, g134, r134, g14, r14, g15, r15, g27, r27, g19, r19, g38, r38, g42, r42, g44, r44, g48, r48, g89, r89, g133, r133, g139, r139, g140, r140, g141, r141, g142, r142, g152, r152, g143, r143, g175, r175, r10, r55, r74, r113, r131, r132, r173, r86, r111, r110, r205]
 unbuilt: []
 ---
 
@@ -271,12 +271,6 @@ While an item is `shaped` and a term in the item violates a rule and a module ho
 ### [r109] A shaped item whose requirement uses a term of the shared vocabulary that it holds is readied
 While an item is `shaped` and the item holds a term of the shared vocabulary and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
-### [r111] An item taken in from another context and not fully rated ranks ahead of this context's own items
-While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.
-
-### [r110] An item taken in from another context rated with no urgency takes high urgency
-While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
-
 ### [r114] A session that starts is told every context request not delivered, refused or withdrawn with its title
 While a context request is not `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall notify the session of the context request and every title of the context request.
 
@@ -508,9 +502,6 @@ While an item refers to a quote, when the person unlinks the item from the quote
 ### [r204] An item unlinked from a decision no longer names the decision
 While an item refers to a design-decision, when the person unlinks the item from the design-decision, the backlog service shall keep an item that does not refer to the design-decision.
 
-### [r205] An item shown gives its title and every link it holds, by type
-When the person shows an item, the backlog service shall return the title of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to, every dependency of the item and every item that the item derives from.
-
 ### [r206] An item shown gives every item that depends on it
 While an item has a dependency on a prerequisite, when the person shows the prerequisite, the backlog service shall return every item that has a dependency on the prerequisite.
 
@@ -585,4 +576,46 @@ While an item has an origin that names another item, when the person shows the i
 
 ### [r231] An item shown that came from a review finding gives the finding's item and the chain of origins back from it
 While an item has an origin that names a review finding and the review finding cites another item, when the person shows the item, the backlog service shall return the origin of the item, the item that the review finding cites and every origin that the origin leads back to.
+
+### [r232] An item that came from a quote or a report is human
+While an item has an origin and the origin names a quote or the origin names a report, when the person shows the item, the backlog service shall return the item whose provenance is `human`.
+
+### [r233] An item that came from a review finding, a batch or an observation is self
+While an item has an origin and the origin names a review finding or the origin names a batch or the origin names an observation, when the person shows the item, the backlog service shall return the item whose provenance is `self`.
+
+### [r234] An item that came from a context request is of the other bounded context
+While an item has an origin and the origin names a context request, when the person shows the item, the backlog service shall return the item whose provenance is `other-bounded-context`.
+
+### [r235] An item that came from a job or a slice is of the product
+While an item has an origin and the origin names a job or the origin names a slice, when the person shows the item, the backlog service shall return the item whose provenance is `product`.
+
+### [r236] An item that came from a human item is human
+While the provenance of a source item is `human` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `human`.
+
+### [r237] An item that came from a self item is self
+While the provenance of a source item is `self` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `self`.
+
+### [r238] An item that came from an item of another bounded context is of the other bounded context
+While the provenance of a source item is `other-bounded-context` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `other-bounded-context`.
+
+### [r239] An item that came from an item of the product is of the product
+While the provenance of a source item is `product` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `product`.
+
+### [r240] An idea a session notes as self is kept as self
+When a session notes an idea with the provenance `self`, the backlog service shall keep an item whose provenance is `self`.
+
+### [r241] An idea noted with no origin that no one says is self has a provenance not known
+When the person notes an idea without an origin and a provenance, the backlog service shall keep an item whose provenance is `not-known`.
+
+### [r242] An idea is not noted with the product chosen as its provenance
+If the person notes an idea with the provenance `product`, then the backlog service shall refuse the request and name the provenance.
+
+### [r243] An item from another bounded context or the product, not fully rated, ranks ahead of every other item
+While every item is `shaped` and the provenance of an item is one of `other-bounded-context` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is not `other-bounded-context` and whose provenance is not `product` follows.
+
+### [r244] An item from another bounded context or the product rated with no urgency takes high urgency
+While the provenance of an item is one of `other-bounded-context` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
+
+### [r245] An item shown gives its title, its provenance and every link it holds, by type
+When the person shows an item, the backlog service shall return the title of the item, the provenance of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to and every dependency of the item.
 

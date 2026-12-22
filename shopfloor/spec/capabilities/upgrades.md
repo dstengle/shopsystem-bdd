@@ -1194,6 +1194,24 @@ the tracked file `.shop/backlog/i1.md` holds:
   As decision 0001 says, design-decision/a-note-is-kept.
 ```
 
+### [r98] An upgrade makes the item that an item derives from its origin
+While the release of this repository is before the release of the plugin and a source item exists and an item derives from the source item and the item has no origin, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the source item and keep an item that does not derive from the source item.
+
+### [r99] An upgrade leaves the origin of an item that has one and takes out what it derives from
+While the release of this repository is before the release of the plugin and a source item exists and an item derives from the source item and the item has an origin, when the person upgrades this repository, the upgrades service shall not change the origin of the item and keep an item that does not derive from the source item.
+
+### [r100] An upgrade makes the context request an item was taken in from its origin
+While the release of this repository is before the release of the plugin and an item refers to a context request and the item has no origin and the item derives from no item, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the context request.
+
+### [r101] An upgrade makes the one quote of an item's opening note its origin
+While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a quote and the opening note mentions one quote, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the quote.
+
+### [r102] An upgrade makes the review finding of an opening note that does not name one quote the item's origin
+While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a review finding and the opening note mentions one review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the review finding.
+
+### [r103] An upgrade makes the batch of an opening note that names neither one quote nor a review finding the item's origin
+While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a batch and the opening note mentions one batch and the opening note mentions no review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the batch.
+
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
 - migration-tools#r22@0.29: retired with upgrades#r17 by b110.

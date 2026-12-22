@@ -1567,62 +1567,6 @@ shall [x3: shared vocabulary "the shared vocabulary of this bounded context" (in
     initiates(e2, subject: x7, status(x1) = `ready`)
 ```
 
-## r110
-From: b29 r110.
-
-```reading
-While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
-shall [x2: agent the person (constant), x3: service the backlog service (constant)]
-  while [x1: item]
-    or
-      case
-        provenance(x1) = `peer`
-      case
-        provenance(x1) = `product`
-    urgency(x1) = none
-  when
-    request(e1, backlog.rate, subject: x2, object: x1)
-    param(e1, value, `high-value`)
-    param(e1, size, `small`)
-  response
-    initiates(e2, subject: x3, urgency(x1) = `high-urgency`)
-    keep(e3, subject: x3, object: x1)
-```
-
-## r111
-From: b29 r111.
-
-```reading
-While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.
-shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded context" (indexical), x5: service the backlog service (constant)]
-  while [x2: item]
-    every [x1: item]
-      scope
-        status(x1) = `shaped`
-    or
-      case
-        provenance(x2) = `peer`
-      case
-        provenance(x2) = `product`
-    or
-      case
-        value(x2) = none
-      case
-        or
-          case
-            urgency(x2) = none
-          case
-            size(x2) = none
-  when
-    request(e1, backlog.list, subject: x3, object: x4)
-  response
-    every [x6: item]
-      provenance(x6) = `own`
-      scope
-        follow#6(subject: x6, object: x2)
-    return(e2, subject: x5, object: x2)
-```
-
 ## r114
 From: b17 r114.
 
@@ -3166,43 +3110,6 @@ shall [x3: agent the person (constant), x4: service the backlog service (constan
     keep(e2, subject: x4, object: x5)
 ```
 
-## r205
-Retires: r86. From: i1858 r205.
-
-```reading
-When the person shows an item, the backlog service shall return the title of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to, every dependency of the item and every item that the item derives from.
-shall [x1: agent the person (constant), x3: service the backlog service (constant)]
-  when [x2: item]
-    request(e1, backlog.show, subject: x1, object: x2)
-  response [x4: title]
-    of(x4, x2)
-    return(e2, subject: x3, object: x4)
-    every [x5: quote]
-      refer#8(subject: x2, to: x5)
-      scope
-        return(e3, subject: x3, object: x5)
-    every [x6: design-decision]
-      refer#8(subject: x2, to: x6)
-      scope
-        return(e4, subject: x3, object: x6)
-    every [x7: report]
-      refer#6(subject: x2, to: x7)
-      scope
-        return(e5, subject: x3, object: x7)
-    every [x8: context request]
-      refer#8(subject: x2, to: x8)
-      scope
-        return(e6, subject: x3, object: x8)
-    every [x9: dependency]
-      of(x9, x2)
-      scope
-        return(e7, subject: x3, object: x9)
-    every [x10: item]
-      derive#3(subject: x2, from: x10)
-      scope
-        return(e8, subject: x3, object: x10)
-```
-
 ## r206
 From: i1858 r206.
 
@@ -3659,4 +3566,289 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
       lead back(subject: x7, to: x8)
       scope
         return(e4, subject: x6, object: x8)
+```
+
+## r232
+From: i1880 r232.
+
+```reading
+While an item has an origin and the origin names a quote or the origin names a report, when the person shows the item, the backlog service shall return the item whose provenance is `human`.
+shall [x5: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: item, x2: origin]
+    of(x2, x1)
+    or
+      case [x3: quote]
+        name#3(subject: x2, object: x3)
+      case [x4: report]
+        name#3(subject: x2, object: x4)
+  when
+    request(e1, backlog.show, subject: x5, object: x1)
+  response
+    provenance(x1) = `human`
+    return(e2, subject: x6, object: x1)
+```
+
+## r233
+From: i1880 r233.
+
+```reading
+While an item has an origin and the origin names a review finding or the origin names a batch or the origin names an observation, when the person shows the item, the backlog service shall return the item whose provenance is `self`.
+shall [x6: agent the person (constant), x7: service the backlog service (constant)]
+  while [x1: item, x2: origin]
+    of(x2, x1)
+    or
+      case [x3: review finding]
+        name#3(subject: x2, object: x3)
+      case
+        or
+          case [x4: batch]
+            name#3(subject: x2, object: x4)
+          case [x5: observation]
+            name#3(subject: x2, object: x5)
+  when
+    request(e1, backlog.show, subject: x6, object: x1)
+  response
+    provenance(x1) = `self`
+    return(e2, subject: x7, object: x1)
+```
+
+## r234
+From: i1880 r234.
+
+```reading
+While an item has an origin and the origin names a context request, when the person shows the item, the backlog service shall return the item whose provenance is `other-bounded-context`.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: origin, x3: context request]
+    of(x2, x1)
+    name#3(subject: x2, object: x3)
+  when
+    request(e1, backlog.show, subject: x4, object: x1)
+  response
+    provenance(x1) = `other-bounded-context`
+    return(e2, subject: x5, object: x1)
+```
+
+## r235
+From: i1880 r235.
+
+```reading
+While an item has an origin and the origin names a job or the origin names a slice, when the person shows the item, the backlog service shall return the item whose provenance is `product`.
+shall [x5: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: item, x2: origin]
+    of(x2, x1)
+    or
+      case [x3: job]
+        name#3(subject: x2, object: x3)
+      case [x4: slice]
+        name#3(subject: x2, object: x4)
+  when
+    request(e1, backlog.show, subject: x5, object: x1)
+  response
+    provenance(x1) = `product`
+    return(e2, subject: x6, object: x1)
+```
+
+## r236
+From: i1880 r236.
+
+```reading
+While the provenance of a source item is `human` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `human`.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: source item, x2: item, x3: origin]
+    provenance(x1) = `human`
+    name#3(subject: x3, object: x1)
+    of(x3, x2)
+  when
+    request(e1, backlog.show, subject: x4, object: x2)
+  response
+    provenance(x2) = `human`
+    return(e2, subject: x5, object: x2)
+```
+
+## r237
+From: i1880 r237.
+
+```reading
+While the provenance of a source item is `self` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `self`.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: source item, x2: item, x3: origin]
+    provenance(x1) = `self`
+    name#3(subject: x3, object: x1)
+    of(x3, x2)
+  when
+    request(e1, backlog.show, subject: x4, object: x2)
+  response
+    provenance(x2) = `self`
+    return(e2, subject: x5, object: x2)
+```
+
+## r238
+From: i1880 r238.
+
+```reading
+While the provenance of a source item is `other-bounded-context` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `other-bounded-context`.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: source item, x2: item, x3: origin]
+    provenance(x1) = `other-bounded-context`
+    name#3(subject: x3, object: x1)
+    of(x3, x2)
+  when
+    request(e1, backlog.show, subject: x4, object: x2)
+  response
+    provenance(x2) = `other-bounded-context`
+    return(e2, subject: x5, object: x2)
+```
+
+## r239
+From: i1880 r239.
+
+```reading
+While the provenance of a source item is `product` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `product`.
+shall [x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: source item, x2: item, x3: origin]
+    provenance(x1) = `product`
+    name#3(subject: x3, object: x1)
+    of(x3, x2)
+  when
+    request(e1, backlog.show, subject: x4, object: x2)
+  response
+    provenance(x2) = `product`
+    return(e2, subject: x5, object: x2)
+```
+
+## r240
+From: i1880 r240.
+
+```reading
+When a session notes an idea with the provenance `self`, the backlog service shall keep an item whose provenance is `self`.
+shall [x3: service the backlog service (constant)]
+  when [x1: session, x2: idea]
+    request(e1, backlog.note idea, subject: x1, object: x2)
+    param(e1, provenance, `self`)
+  response [x4: item]
+    provenance(x4) = `self`
+    keep(e2, subject: x3, object: x4)
+```
+
+## r241
+From: i1880 r241.
+
+```reading
+When the person notes an idea without an origin and a provenance, the backlog service shall keep an item whose provenance is `not-known`.
+shall [x1: agent the person (constant), x3: service the backlog service (constant)]
+  when [x2: idea]
+    request(e1, backlog.note idea, subject: x1, object: x2)
+    noparam(e1, origin)
+    noparam(e1, provenance)
+  response [x4: item]
+    provenance(x4) = `not-known`
+    keep(e2, subject: x3, object: x4)
+```
+
+## r242
+From: i1880 r242.
+
+```reading
+If the person notes an idea with the provenance `product`, then the backlog service shall refuse the request and name the provenance.
+shall [x1: agent the person (constant), x3: service the backlog service (constant), x4: request "the request the trigger makes" (indexical), x5: parameter provenance (constant)]
+  if [x2: idea]
+    request(e1, backlog.note idea, subject: x1, object: x2)
+    param(e1, provenance, `product`)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x5)
+```
+
+## r243
+Retires: r111. From: i1880 r243.
+
+```reading
+While every item is `shaped` and the provenance of an item is one of `other-bounded-context` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is not `other-bounded-context` and whose provenance is not `product` follows.
+shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded context" (indexical), x5: service the backlog service (constant)]
+  while [x2: item]
+    every [x1: item]
+      scope
+        status(x1) = `shaped`
+    or
+      case
+        provenance(x2) = `other-bounded-context`
+      case
+        provenance(x2) = `product`
+    or
+      case
+        value(x2) = none
+      case
+        or
+          case
+            urgency(x2) = none
+          case
+            size(x2) = none
+  when
+    request(e1, backlog.list, subject: x3, object: x4)
+  response
+    every [x6: item]
+      not
+        provenance(x6) = `other-bounded-context`
+      not
+        provenance(x6) = `product`
+      scope
+        follow#6(subject: x6, object: x2)
+    return(e2, subject: x5, object: x2)
+```
+
+## r244
+Retires: r110. From: i1880 r244.
+
+```reading
+While the provenance of an item is one of `other-bounded-context` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
+shall [x2: agent the person (constant), x3: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        provenance(x1) = `other-bounded-context`
+      case
+        provenance(x1) = `product`
+    urgency(x1) = none
+  when
+    request(e1, backlog.rate, subject: x2, object: x1)
+    param(e1, value, `high-value`)
+    param(e1, size, `small`)
+  response
+    initiates(e2, subject: x3, urgency(x1) = `high-urgency`)
+    keep(e3, subject: x3, object: x1)
+```
+
+## r245
+Retires: r205. From: i1880 r245.
+
+```reading
+When the person shows an item, the backlog service shall return the title of the item, the provenance of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to and every dependency of the item.
+shall [x1: agent the person (constant), x3: service the backlog service (constant)]
+  when [x2: item]
+    request(e1, backlog.show, subject: x1, object: x2)
+  response [x4: title, x5: provenance]
+    of(x4, x2)
+    return(e2, subject: x3, object: x4)
+    provenance(x2) = x5
+    return(e3, subject: x3, object: x5)
+    every [x6: quote]
+      refer#8(subject: x2, to: x6)
+      scope
+        return(e4, subject: x3, object: x6)
+    every [x7: design-decision]
+      refer#8(subject: x2, to: x7)
+      scope
+        return(e5, subject: x3, object: x7)
+    every [x8: report]
+      refer#6(subject: x2, to: x8)
+      scope
+        return(e6, subject: x3, object: x8)
+    every [x9: context request]
+      refer#8(subject: x2, to: x9)
+      scope
+        return(e7, subject: x3, object: x9)
+    every [x10: dependency]
+      of(x10, x2)
+      scope
+        return(e8, subject: x3, object: x10)
 ```
