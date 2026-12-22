@@ -10,10 +10,10 @@ import shlex
 
 import backlog_items
 import batch_plan
+import conversation_mentions
 import conversation_requests
 from backlog_view import cell, ordered
 from plumbing import layout, plugin_home, shop_layout
-from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
 HOOK_LINE = ("The names of this repository's items, batches and requests: tell the person each by its name beside its id "
@@ -73,12 +73,12 @@ def table(root):
 
 
 def hook_text(cwd):
-    """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE, the table of
-    open_rows and, with items past the names limit, a line naming the names listing for them; nothing when there is
-    nothing to name or no `.shop/`, `work names: <why>` for a refusal; at a shop folder whose shop file names a record
-    context, that context's (b1020). Never raises."""
+    """What the SessionStart hook prints of the context folder the session works in, else of the top level of the cwd's
+    repository (i1895): HOOK_LINE, the table of open_rows and, with items past the names limit, a line naming the names
+    listing for them; nothing when there is nothing to name or no `.shop/`, `work names: <why>` for a refusal; at a
+    shop folder whose shop file names a record context, that context's (b1020). Never raises."""
     try:
-        root = top_level(cwd)
+        root = conversation_mentions.works_in(cwd)
         root = shop_layout.recorded(root) if root is not None else None     # a shop folder: its record context's
         if root is None or not layout.located(root).shop.is_dir():
             return ""

@@ -10,7 +10,7 @@ import batch_plan
 import pytest
 import transcript_testing as T
 from backlog_testing import git, work
-from plumbing import plugin_home
+from plumbing import layout, plugin_home, shop_layout
 
 HEAD = ["| id | name | status |", "|---|---|---|"]
 
@@ -158,6 +158,20 @@ def test_the_names_hook_never_fails(backlog_repo, case):
         assert len(done.stdout.splitlines()) <= 1 and done.stdout.startswith(said), done.stdout
         assert bool(done.stdout) == bool(said), done.stdout
     assert git(backlog_repo, "status", "--porcelain") == status
+
+
+def test_the_hook_names_the_items_of_the_context_the_session_starts_in(backlog_repo):
+    """i1895: in a context folder that context's, in the shop folder its record context's."""
+    top = backlog_repo / "shop"
+    for name in ("own", "messaging"):
+        index = layout.default(top / name).index
+        index.parent.mkdir(parents=True)
+        index.write_text("---\nid: bounded-context/ex.com/prod/%s\n---\n# %s\n" % (name, name))
+        item(top / name, 1, "Item of %s" % name, "shaped")
+    shop_layout.file(top).write_text(shop_layout.render({"own": "own", "messaging": "messaging"}, record="own"))
+    git(top, "init", "-q", "-b", "main")
+    for cwd, name in ((top / "messaging", "messaging"), (top / "own", "own"), (top, "own")):
+        assert hook(cwd).stdout.splitlines()[3:] == ["| b1 | Item of %s | shaped |" % name], cwd
 
 
 def test_the_hook_is_wired():
