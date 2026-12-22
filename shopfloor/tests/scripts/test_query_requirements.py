@@ -7,6 +7,7 @@ import sys
 
 import adapter_cli
 import domain_model
+import pages_things
 import pytest
 import shop_run
 import spec_derive_reads
@@ -15,7 +16,7 @@ from plumbing import layout, plugin_home
 from spec_derive_words import Words, slug
 
 CONTEXT = plugin_home.PLACE
-TABLES = (specification_reading_things,)
+TABLES = (specification_reading_things, pages_things)
 READS = ("capability", "module", "terms", "adapter contract", "product", "settings file", "index file")
 
 
