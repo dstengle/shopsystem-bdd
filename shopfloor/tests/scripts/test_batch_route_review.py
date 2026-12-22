@@ -40,8 +40,8 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(held[0], 'abc1234 "a subject"')])
     monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
     monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": None, "count": 1})
-    run = batch_route_build.Run(tmp_path, b, reply="reply.md", names=["kept change:abc1234"])
-    for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r269", "batches#r341",
+    run = batch_route_build.Run(tmp_path, b, b.tasks[1], reply="reply.md", names=["kept change:abc1234"])
+    for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r555", "batches#r341",
                  "batches#r342", "batches#r412"):
         assert batch_route.checked(decide(line, run), operations), line
     assert decide("batches#r285", run)[0]["change"] == "https://x/pull/1"
@@ -49,6 +49,18 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     assert decide("batches#r312", run) == [{"operation": "implementers.correct", "batch": "batch-1",
                                             "review finding": "f1", "item": "b2", "branch": "batch-1-b2",
                                             "answer": None}]
+
+
+def test_a_corrected_finding_finishes_a_reopened_task_before_the_batch_is_submitted(tmp_path):
+    """i1820: an amendment made as the finding's question was settled leaves the task running, which a submit refuses."""
+    b = batch("building", "b1", "b2")
+    run = batch_route_build.Run(tmp_path, b, b.tasks[1], "b2", finding="f1")
+    assert decide("batches#r555", run) and decide("batches#r556", run) is None
+    b.tasks[1].status = "running"
+    assert decide("batches#r555", run) is None
+    made = decide("batches#r556", run)
+    assert made == [{"operation": "batches.finish", "batch": "batch-1", "task": "t2", "item": "b2"}]
+    assert batch_route.checked(made, batch_route._operations(plugin_home.PLACE))
 
 
 def test_a_refused_submit_repairs_the_tasks_work_batch_next_names(monkeypatch, tmp_path):

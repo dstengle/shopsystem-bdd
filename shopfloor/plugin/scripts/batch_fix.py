@@ -3,7 +3,8 @@ a fix-now finding is fixed by commits on its item's branch, in its task's worktr
 `Finding: f<m>`. `work batch review` checks them before it merges (`check`): every commit after the last review
 cites an open finding of its item, or, while the batch's last whole-suite run is kept failed (batch_rerun, under the
 batch's name), an in-batch item, the fix of the task the failure belongs to (b703, reviews r14); and every open
-finding has a commit. `work batch resume` gives each open
+finding has a commit. An amendment `work batch amend` applied is such a commit, but no correction of the finding
+(`corrections`, i1820): it lays the lines a correction is still to build. `work batch resume` gives each open
 finding's task its worktree back (`trees`) and prints where to fix it (`said`)."""
 import backlog_items
 import batch_findings
@@ -51,6 +52,24 @@ def for_finding(root, batch):
         branch = _branch(batch, finding)
         found[finding.fid] = ["%s %s" % (sha, batch_findings.quoted(subject)) for sha, subject, cited in cited_findings(root, since, branch)
                               if finding.fid in cited] if since and branch else []
+    return found
+
+
+def _amendments(root, since, branch):
+    """The short shas of the commits on `branch` after `since` that `work batch amend` made, by their `Applied:` (or,
+    before b874, `Laid:`) trailer."""
+    out = git(root, "log", "--format=%h%x09%(trailers:key=Applied,valueonly,separator=%x2c)"
+              "%(trailers:key=Laid,valueonly,separator=%x2c)", "%s..%s" % (since, branch)).stdout
+    return {sha for sha, _, applied in (line.partition("\t") for line in out.splitlines()) if applied.strip()}
+
+
+def corrections(root, batch):
+    """`for_finding` without the amendments: the commits that correct each open finding."""
+    since, found = _last_head(root, batch), for_finding(root, batch)
+    for finding in batch_findings.open_findings(root, batch.name):
+        if found[finding.fid]:
+            amended = _amendments(root, since, _branch(batch, finding))
+            found[finding.fid] = [c for c in found[finding.fid] if c.split()[0] not in amended]
     return found
 
 
