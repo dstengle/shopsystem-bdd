@@ -3245,7 +3245,7 @@ wrote tests/scenarios/conftest.py
 Prints the repository's plugin version, the plugin's, and each pending upgrade step.\
 Synopsis: `shop migrate status [--hook]`
 
-- `--hook`: what a session is told at its start; always exits 0. See [Hooks](#hooks).
+- `--hook`: what a session and you are told at its start; always exits 0. See [Hooks](#hooks).
 
 ```console
 $ shop migrate status
@@ -3279,7 +3279,7 @@ fails a session: any error exits 0 silently.
 
 | when | hook | what it does |
 |---|---|---|
-| a session starts | `shop migrate status --hook` | says when the repository's plugin version is behind and `shop migrate upgrade` is pending; nothing when it is current |
+| a session starts | `shop migrate status --hook` | tells you, by a message of its own, of each context of the shop on a release before the plugin's, wherever in the shop the session starts: that an upgrade is needed, at each start until it is run, or, once for each release, that nothing is to be done; tells the session of each pending `shop migrate upgrade`; nothing when every context is current |
 | a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
 | a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days; nothing with none |
 | a session starts | `conversation_hook handoff` | prints the newest open handoff (`shop work handoff --hook`), with a line telling the session to start from it and take it up with `shop work handoff --taken handoff-<n>`; nothing with none open |

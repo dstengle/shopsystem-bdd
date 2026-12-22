@@ -122,8 +122,12 @@ def _number(version):
 def hook(step, name):
     root = ours(step)[0]
     command = json.loads((root / "hooks/hooks.json").read_text())["hooks"][name][0]["hooks"][0]["command"]
-    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(root), PYTHON=sys.executable, **WHO)
-    return subprocess.run(command, shell=True, cwd=step.repo, env=env, capture_output=True, text=True)
+    cache = step.request.getfixturevalue("tmp_path_factory").mktemp("cache")     # a plugin notice is kept in it (i1885)
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(root), PYTHON=sys.executable, XDG_CACHE_HOME=str(cache), **WHO)
+    done = subprocess.run(command, shell=True, cwd=step.repo, env=env, capture_output=True, text=True)
+    if done.stdout.startswith("{"):     # the person is told too: what the session is told is the hook's context
+        done.stdout = json.loads(done.stdout).get("hookSpecificOutput", {}).get("additionalContext", "")
+    return done
 
 
 def runs_migrate(step):
