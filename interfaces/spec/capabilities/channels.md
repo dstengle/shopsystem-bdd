@@ -7,8 +7,8 @@ group: service
 module: channels
 specifies: service channels
 language: codified-2
-retired: [r18]
-unbuilt: []
+retired: [r18, r28]
+unbuilt: [r43, r44, r45]
 ---
 
 # Channels
@@ -95,9 +95,6 @@ While a channel exists and a flow of the channel has a page that the flow does n
 ### [r27] A done page that cannot be reached from the entry page is a task that cannot be finished and a fault
 While a channel exists and a flow of the channel ends at a page that the flow does not reach, if the person checks the flows of the channel, then the channels service shall fail the check, name the task of the flow and name the page.
 
-### [r28] A step whose operation the page it leaves does not offer is a fault
-While a channel exists and a step of a flow of the channel leaves a page and the step has an operation that no surface state of the surface of a place of the page offers, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the operation.
-
 ### [r29] A step from a page the channel does not have is a fault
 While a channel exists and a step of a flow of the channel leaves a page that the channel does not have, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the page.
 
@@ -133,4 +130,13 @@ If the person checks the standing rules of a channel that has no page, then the 
 
 ### [r39] A waiver with no reason is a fault of the registry of a channel that has a page
 While an accessibility checker exists and a channel exists and the channel has a page and no page of the channel has an address whose reachability is `not reachable` and the registry of the channel holds a waiver that has no reason, if the person checks the standing rules of the channel, then the channels service shall fail the check and name the waiver.
+
+### [r43] A page of a flow whose surface does not exist is a fault
+While a channel exists and a flow of the channel has a page and the page has a place whose surface does not exist, if the person checks the flows of the channel, then the channels service shall fail the check, name the surface and name the page.
+
+### [r44] A page of a flow whose surface cannot be read is a fault
+While a channel exists and a flow of the channel has a page and the page has a place and the surface of the place exists and the surface does not conform to the surface form, if the person checks the flows of the channel, then the channels service shall fail the check, name the surface and name the page.
+
+### [r45] A step whose operation the page it leaves offers in no surface state that applies is a fault
+While a channel exists and a step of a flow of the channel leaves a page and the step has an operation that no surface state of the surface of a place of the page whose applicability is `applicable` offers, if the person checks the flows of the channel, then the channels service shall fail the check, name the step and name the operation.
 

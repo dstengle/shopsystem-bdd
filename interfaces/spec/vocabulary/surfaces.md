@@ -35,3 +35,4 @@ module: surfaces
 - **show** (verb, state) → relation surface state.shows. A surface state gives an object or an attribute of a domain model to be seen. Forms: shows, shown. Frame: <surface state> shows <object>. Frame: <surface state> shows <attribute>.
 - **offer** (verb, state) → relation surface state.offers. A surface state lets an operation be requested. Forms: offers, offered. Frame: <surface state> offers <operation>.
 - **concern** (verb, state) → relation surface state.concerns. A surface state is the one in which an operation was refused. Forms: concerns, concerned. Frame: <surface state> concerns <operation>.
+- **the surface form** (proper noun) → object surface form. What a surface is written to follow, so that it can be read.
