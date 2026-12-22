@@ -12,6 +12,7 @@ from pathlib import Path
 
 import decision_amend
 import model_forms
+import shop_writes
 from model_decisions import ROUTES
 from model_parse import decision_files, decision_rel
 from plumbing import shop_files
@@ -200,38 +201,40 @@ def write(root, title, summary=None, tier=None, wording=None, *, context=None, a
         raise shop_files.Refused("the slug %r is not lowercase words joined by hyphens" % slug, reason="not a slug",
                                  names=["parameter:slug"])
     ident = "design-decision/%s/%s" % (shop_files.context_path(root), slug)
-    for path in decision_files(root):
-        data, _ = shop_files.frontmatter(shop_files.read(path, root))
-        if data.get("id") == ident or path.name.split("-", 1)[-1] == slug + ".md":
-            raise shop_files.Refused("%s already has the id %s: give another {names}" % (path.relative_to(root), ident),
-                                     reason="id taken", names=["parameter:slug"])
-    decision_amend.founded(root, rests_on)
-    olds = superseded(root, supersedes or [])
-    sections = [("Context", text_of(context, root, "the context")),
-                ("Decision", text_of(wording, root, "the wording")),
-                ("Alternatives", text_of(alternatives, root, "the alternatives"))]
-    number, date = next_number(root), date or datetime.date.today().isoformat()
-    if not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
-        raise shop_files.Refused("the date %s is not YYYY-MM-DD" % date, reason="not a date", names=["parameter:date"])
-    rel = decision_rel(root, "%04d-%s.md" % (number, slug))
-    index = decision_rel(root, "index.md")
-    fields = {"summary": summary, "tier": tier, "enforced by": list(enforced_by), "routes": list(routes),
-              "rests on": list(rests_on), "supersedes": [old for _, old in olds], "source": list(source),
-              "author": author, "audience": audience}
-    text = render(number, title, ident, fields, sections, date)
+    with shop_writes.held(root):      # from the ids and the number read to the commit: a run calls this itself (i1893)
+        for path in decision_files(root):
+            data, _ = shop_files.frontmatter(shop_files.read(path, root))
+            if data.get("id") == ident or path.name.split("-", 1)[-1] == slug + ".md":
+                raise shop_files.Refused("%s already has the id %s: give another {names}" % (
+                    path.relative_to(root), ident), reason="id taken", names=["parameter:slug"])
+        decision_amend.founded(root, rests_on)
+        olds = superseded(root, supersedes or [])
+        sections = [("Context", text_of(context, root, "the context")),
+                    ("Decision", text_of(wording, root, "the wording")),
+                    ("Alternatives", text_of(alternatives, root, "the alternatives"))]
+        number, date = next_number(root), date or datetime.date.today().isoformat()
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
+            raise shop_files.Refused("the date %s is not YYYY-MM-DD" % date, reason="not a date",
+                                     names=["parameter:date"])
+        rel = decision_rel(root, "%04d-%s.md" % (number, slug))
+        index = decision_rel(root, "index.md")
+        fields = {"summary": summary, "tier": tier, "enforced by": list(enforced_by), "routes": list(routes),
+                  "rests on": list(rests_on), "supersedes": [old for _, old in olds], "source": list(source),
+                  "author": author, "audience": audience}
+        text = render(number, title, ident, fields, sections, date)
 
-    from model_report import render_decisions
+        from model_report import render_decisions
 
-    def put():
-        (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        (root / rel).write_text(text, encoding="utf-8")
-        for path, _ in olds:
-            path.write_text(marked(path.read_text(encoding="utf-8")), encoding="utf-8")
-        (root / index).write_text(render_decisions(root), encoding="utf-8")
-    paths = [rel, index] + [path.relative_to(root).as_posix() for path, _ in olds]
-    cites = "\n\nItem: %s" % item.strip() if item is not None else ""
-    shop_files.committed(root, paths, "work decision: %04d. %s%s" % (number, title, cites), put)
-    return rel
+        def put():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8")
+            for path, _ in olds:
+                path.write_text(marked(path.read_text(encoding="utf-8")), encoding="utf-8")
+            (root / index).write_text(render_decisions(root), encoding="utf-8")
+        paths = [rel, index] + [path.relative_to(root).as_posix() for path, _ in olds]
+        cites = "\n\nItem: %s" % item.strip() if item is not None else ""
+        shop_files.committed(root, paths, "work decision: %04d. %s%s" % (number, title, cites), put)
+        return rel
 
 
 # the CLI adapter's requests of decisions.enter and decisions.amend: each business parameter's argparse dest where the two differ
