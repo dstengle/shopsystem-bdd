@@ -251,3 +251,9 @@ While a batch is `merged` and the batch precedes fewer than five batches and the
 ### [r101] The data of the work page gives each of the last three merged batches with its title and its merge date
 While a batch is `merged` and the batch precedes fewer than three batches, when the person reads the data of the work page, the pages service shall return the batch, the artifact title of the batch and every merge date of the batch.
 
+### [r102] The work page is answered with the front end the plugin holds
+When the person opens the work page, the pages service shall return the front end of the work page.
+
+### [r103] The work page says so when its data cannot be read
+While the work page has no data object, if the person opens the work page, then the pages service shall return a page that holds `work not read`.
+

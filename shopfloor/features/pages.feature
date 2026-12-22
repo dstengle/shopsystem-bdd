@@ -1305,3 +1305,17 @@ Feature: Pages
     And the pages service returns the merge date m1
     And the pages service returns the merge date m2
     And the pages service does not return the merge date m3
+
+  @r102
+  Scenario: The work page is answered with the front end the plugin holds
+    Given a front end f1
+    And this work page has the front end f1
+    When the person opens this work page
+    Then the pages service returns the front end f1
+
+  @r103
+  Scenario: The work page says so when its data cannot be read
+    Given this work page has no data object
+    When the person opens this work page
+    Then the pages service returns the page p1
+    And the page p1 holds `work not read`

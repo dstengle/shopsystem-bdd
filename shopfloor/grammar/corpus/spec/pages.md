@@ -1556,3 +1556,32 @@ shall [x3: agent the person (constant), x4: work page "the work page of the shop
       scope
         return(e4, subject: x5, object: x7)
 ```
+
+## r102
+From: i1844 r102.
+
+```reading
+When the person opens the work page, the pages service shall return the front end of the work page.
+shall [x1: agent the person (constant), x2: work page "the work page of the shop the request is made in" (indexical), x3: service the pages service (constant)]
+  when
+    request(e1, pages.open work page, subject: x1, object: x2)
+  response [x4: front end]
+    of(x4, x2)
+    return(e2, subject: x3, object: x4)
+```
+
+## r103
+From: i1844 r103.
+
+```reading
+While the work page has no data object, if the person opens the work page, then the pages service shall return a page that holds `work not read`.
+shall [x1: work page "the work page of the shop the request is made in" (indexical), x3: agent the person (constant), x4: service the pages service (constant), x6: text `work not read` (constant)]
+  while
+    not [x2: data object]
+      of(x2, x1)
+  if
+    request(e1, pages.open work page, subject: x3, object: x1)
+  response [x5: page]
+    in(x6, x5)
+    return(e2, subject: x4, object: x5)
+```
