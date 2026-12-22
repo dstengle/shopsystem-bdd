@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i23 | pending | interfaces/batch-11-i23 |
+| t1 | i23 | running | interfaces/batch-11-i23 |
 
 ## Plan
 
