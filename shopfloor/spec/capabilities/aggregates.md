@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g2, r2, g4, r4, g9, r9]
-unbuilt: []
+unbuilt: [r14, r15, r16, r17, r18]
 ---
 
 # Aggregates
@@ -43,3 +43,19 @@ While a use case for an operation adds an element and an aggregate holds the ele
 
 ### [r13] Adding a part with one of its own kind it links to gives the refusal of one the aggregate does not hold
 While a use case for an operation adds an element and an aggregate holds the element and the element links to the element and the operation accepts the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.
+
+### [r14] The requirements a query's operation gives are read
+When the person derives the requirements of a use case, the specification service shall return every derived requirement of the use case.
+
+### [r15] Reading a thing gives the requirement that returns it
+While a use case reads an element, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `whole`.
+
+### [r16] Reading a thing with a part its operation accepts gives the requirement that returns the part
+While a use case for an operation reads an element and the element links to a different element that the operation accepts, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `part`.
+
+### [r17] Reading with an operation that refuses what is not there gives the refusal that names it
+While a use case for an operation reads an element and the operation declares a reason, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `absence`.
+
+### [r18] The requirements of a use case outside the domain model are refused
+If the person derives the requirements of a use case that this specification does not hold, then the specification service shall refuse the request and name the use case.
+

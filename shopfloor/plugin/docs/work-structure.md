@@ -181,6 +181,7 @@ stateDiagram-v2
 | 0.85.0 | The release of the requirement groups upgrade step. |
 | 0.99.0 |  |
 | abandon batch | A batch step that asks the driver to abandon a batch that is still building when every item it held is parked, so no item is left to build. |
+| absence | Reading a thing that does not exist, or with a part that it does not have, is refused, the thing or the part named. |
 | absent | A bounded context with no command line, such as a web app whose operations a browser requests over HTTP, whose operations need no table in a CLI adapter's contract and for which none is written. |
 | act | What a requirement's response says an agent does: a verb with its noun phrases. |
 | action |  |
@@ -331,6 +332,7 @@ stateDiagram-v2
 | dependent | Removing a thing that another thing of the aggregate links to is refused, the thing that links to it named. |
 | derived relation | A relation of the domain model that is worked out from other relations and kept nowhere, its model line marked `derived`. |
 | derived requirement | A requirement that the structure of an aggregate gives for the operation of a use case, in the requirement grammar, read from the domain model and written in no capability. |
+| derived requirement | A requirement that the domain model gives, by the structure of an aggregate for the operation of a use case that adds or removes an element, or by the operation of a use case that reads one, in the requirement grammar, read from the domain model and written in no capability. |
 | description | A step that says a value of an attribute of a referent, a relation of the referent or a relative clause on the referent, which the requirement of its scenario says beside the act that brings in the referent, written as a Then line of the scenario. |
 | design | A folder `.shop/records/<date>-<topic>/` whose `design.md` says how a piece of work is to be built and which holds the plans that carry the design out. |
 | design-decision | A decision of the bounded context's design, with its context, what is decided, the alternatives weighed, its tier and its status, kept as one file under `spec/decisions/`. |
@@ -559,6 +561,7 @@ stateDiagram-v2
 | park item |  |
 | parse | The trees `model parse` gives a requirement, kept in a parse cache under the requirement's text, its grammar's sources and its lexicon's words. |
 | parse cache | The files in which `model parse` keeps a line's parse, keyed by its grammar's sources, its grammar, its lexicon's words and its text. |
+| part | Reading a thing with a part of it named gives that part. |
 | participle form | The second of a verb's `Forms:`, its past participle, as `committed` of `commit`. |
 | passage | Lines of a Python file one after another, as many as can be, whose last kept changes cite the same items, or cite none. |
 | passive form | A verb in the passive, as in "a file is written". |
@@ -823,6 +826,7 @@ stateDiagram-v2
 | upstream |  |
 | upstream entry | A bullet of the `## Upstreams` of `spec/index.md`: the id of a bounded context and the GitHub repository it is hosted on, if any. |
 | use case | A single, concrete business action or workflow at a bounded context's application boundary that coordinates domain objects and ports to fulfil a user's or a system's goal: a command, which changes what the context holds by loading the aggregate, asking it for the change and saving it, its `use case <service>.<operation>:` line naming the element it adds to or removes from the aggregate that holds it, or a query, which reads it (decision 0217). |
+| use case | A single, concrete business action or workflow at a bounded context's application boundary that coordinates domain objects and ports to fulfil a user's or a system's goal: a command, which changes what the context holds by loading the aggregate, asking it for the change and saving it, its `use case <service>.<operation>:` line naming the element it adds to or removes from the aggregate that holds it, or a query, which reads it, its line naming the element it reads (decision 0217). |
 | use case name | The name of the use case a slice enters by, its service and operation joined by a dot, a use case of the bounded context the slice has (decision 0217). |
 | value in use | The value of a request's parameter that is another referent's value of the attribute the parameter names, as "with the title of another checklist", which a requirement that uses `param-of` says and its logical form keeps as `param(e, T, v)` beside `T(x) = v`. |
 | value order | The order of an attribute's values: the order its entry's `Order:` gives, or the order of the type its entry's `Type:` declares (a number, a time or a text). |
@@ -838,6 +842,7 @@ stateDiagram-v2
 | wall time | The time from the start of a batch to its close. |
 | warning |  |
 | when step | A step of a scenario that opens with `When`, or with `And` or `But` under one. |
+| whole | Reading a thing with no part of it named gives the thing. |
 | withheld | An item with no go-ahead of its own, as every item is until the person gives it one. |
 | word | The written form of a term, as `list`, that entries of several modules may share. |
 | work list | One of the lists that the work page shows, with its entries in their order: the prioritized items, the started epics with their items still to deliver, the batches being built with their items, the work completed, and the batches merged last. |

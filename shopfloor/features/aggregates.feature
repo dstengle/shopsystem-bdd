@@ -121,3 +121,61 @@ Feature: Aggregates
     When the person derives the requirements of the aggregate a1
     Then the specification service returns the derived requirement d1
     And the basis of the derived requirement d1 is `reference`
+
+  @r14
+  Scenario: The requirements a query's operation gives are read
+    Given a use case u1
+    And a derived requirement d1
+    And the use case u1 has the derived requirement d1
+    And a derived requirement d2
+    And the use case u1 has the derived requirement d2
+    And a derived requirement d3
+    And the use case u1 does not have the derived requirement d3
+    When the person derives the requirements of the use case u1
+    Then the specification service returns the derived requirement d1
+    And the specification service returns the derived requirement d2
+    And the specification service does not return the derived requirement d3
+
+  @r15
+  Scenario: Reading a thing gives the requirement that returns it
+    Given a use case u1
+    And an element e1
+    And the use case u1 reads the element e1
+    When the person derives the requirements of the use case u1
+    Then the specification service returns the derived requirement d1
+    And the basis of the derived requirement d1 is `whole`
+
+  @r16
+  Scenario: Reading a thing with a part its operation accepts gives the requirement that returns the part
+    Given a use case u1
+    And an operation o1
+    And the use case u1 is for the operation o1
+    And an element e1
+    And the use case u1 reads the element e1
+    And an element e2
+    And the operation o1 accepts the element e2
+    And the element e1 links to the element e2
+    When the person derives the requirements of the use case u1
+    Then the specification service returns the derived requirement d1
+    And the basis of the derived requirement d1 is `part`
+
+  @r17
+  Scenario: Reading with an operation that refuses what is not there gives the refusal that names it
+    Given a use case u1
+    And an operation o1
+    And the use case u1 is for the operation o1
+    And an element e1
+    And the use case u1 reads the element e1
+    And a reason r1
+    And the operation o1 declares the reason r1
+    When the person derives the requirements of the use case u1
+    Then the specification service returns the derived requirement d1
+    And the basis of the derived requirement d1 is `absence`
+
+  @r18
+  Scenario: The requirements of a use case outside the domain model are refused
+    Given a use case u1
+    And this specification does not hold the use case u1
+    When the person derives the requirements of the use case u1
+    Then the specification service refuses this request
+    And the specification service names the use case u1

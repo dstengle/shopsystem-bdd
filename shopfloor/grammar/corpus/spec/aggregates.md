@@ -159,3 +159,84 @@ shall [x5: agent the person (constant), x6: service the specification service (c
     basis(x7) = `reference`
     return(e2, subject: x6, object: x7)
 ```
+
+## r14
+From: i1884 r14.
+
+```reading
+When the person derives the requirements of a use case, the specification service shall return every derived requirement of the use case.
+shall [x1: agent the person (constant), x3: service the specification service (constant)]
+  when [x2: use case]
+    request(e1, specification.derive use case, subject: x1, the requirements of: x2)
+  response
+    every [x4: derived requirement]
+      of(x4, x2)
+      scope
+        return(e2, subject: x3, object: x4)
+```
+
+## r15
+From: i1884 r15.
+
+```reading
+While a use case reads an element, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `whole`.
+shall [x3: agent the person (constant), x4: service the specification service (constant)]
+  while [x1: use case, x2: element]
+    read#14(subject: x1, object: x2)
+  when
+    request(e1, specification.derive use case, subject: x3, the requirements of: x1)
+  response [x5: derived requirement]
+    basis(x5) = `whole`
+    return(e2, subject: x4, object: x5)
+```
+
+## r16
+From: i1884 r16.
+
+```reading
+While a use case for an operation reads an element and the element links to a different element that the operation accepts, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `part`.
+shall [x5: agent the person (constant), x6: service the specification service (constant)]
+  while [x1: use case, x2: operation, x3: element, x4: element]
+    for(x1, x2)
+    read#14(subject: x1, object: x3)
+    distinct(x4, x3)
+    accept(subject: x2, object: x4)
+    link(subject: x3, to: x4)
+  when
+    request(e1, specification.derive use case, subject: x5, the requirements of: x1)
+  response [x7: derived requirement]
+    basis(x7) = `part`
+    return(e2, subject: x6, object: x7)
+```
+
+## r17
+From: i1884 r17.
+
+```reading
+While a use case for an operation reads an element and the operation declares a reason, when the person derives the requirements of the use case, the specification service shall return a derived requirement whose basis is `absence`.
+shall [x5: agent the person (constant), x6: service the specification service (constant)]
+  while [x1: use case, x2: operation, x3: element, x4: reason]
+    for(x1, x2)
+    read#14(subject: x1, object: x3)
+    declare#7(subject: x2, object: x4)
+  when
+    request(e1, specification.derive use case, subject: x5, the requirements of: x1)
+  response [x7: derived requirement]
+    basis(x7) = `absence`
+    return(e2, subject: x6, object: x7)
+```
+
+## r18
+From: i1884 r18.
+
+```reading
+If the person derives the requirements of a use case that this specification does not hold, then the specification service shall refuse the request and name the use case.
+shall [x1: agent the person (constant), x3: specification "the specification of this bounded context" (indexical), x4: service the specification service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: use case]
+    not
+      in(x2, x3)
+    request(e1, specification.derive use case, subject: x1, the requirements of: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```

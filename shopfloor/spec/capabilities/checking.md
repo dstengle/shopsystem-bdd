@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28, g226, r226, r233, r110, r123, r115, r122, r152, r153, r217, r232, r234, r235, r236, r237, r238, r197, r57, r256, r257, r255]
-unbuilt: []
+unbuilt: [r264, r265]
 ---
 
 # Checking
@@ -708,6 +708,12 @@ While an adapter contract holds a node binding for an operation and the operatio
 
 ### [r263] A refusal reason named as one that ends the run with no why fails the check, naming the operation and the reason
 While an adapter contract holds a node binding for an operation and the node binding has a run ending for a replied reason and the run ending has no ending rationale, if the person validates this specification, then the specification service shall fail the check and name the operation and the replied reason.
+
+### [r264] A use case that reads an element passes the check
+While a use case reads an element, when the person validates this specification, the specification service shall complete the request.
+
+### [r265] A requirement that restates one a query's operation gives fails the check
+While a use case reads an element and the use case has a derived requirement and a requirement restates the derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
