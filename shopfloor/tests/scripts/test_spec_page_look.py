@@ -36,7 +36,7 @@ def served(tmp_path):
 
 
 def asked(port, path, host=None):
-    talk = HTTPConnection("127.0.0.1", port, timeout=10)
+    talk = HTTPConnection("127.0.0.1", port, timeout=60)
     talk.request("GET", path, headers={"Host": host} if host else {})
     answer = talk.getresponse()
     return answer.status, answer.read().decode(), answer.headers

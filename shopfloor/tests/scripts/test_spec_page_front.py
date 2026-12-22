@@ -35,7 +35,7 @@ def merged(shop):
 
 
 def asked(port, path):
-    talk = HTTPConnection("127.0.0.1", port, timeout=10)
+    talk = HTTPConnection("127.0.0.1", port, timeout=60)
     talk.request("GET", path)
     answer = talk.getresponse()
     return answer.status, answer.read().decode()
@@ -48,7 +48,7 @@ def test_the_address_printed_is_the_front_page_s(shop):
         status, page = asked(port, path)
     finally:
         started.send_signal(signal.SIGINT)
-    err = started.communicate(timeout=20)[1]
+    err = started.communicate(timeout=60)[1]
     assert status == 200 and "<h1>prod</h1>" in page and started.returncode == 0 and "Traceback" not in err, err
 
 

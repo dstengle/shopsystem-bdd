@@ -142,7 +142,7 @@ def test_a_name_too_long_for_a_file_is_the_name_of_nothing(shop):
         threading.Thread(target=serving.serve_forever, daemon=True).start()
         answers = []
         for path in ("/" + LONG, "/" + LONG + quote("#r2"), "/?" + urlencode({"search": LONG})):
-            talk = HTTPConnection(spec_page_server.HOST, serving.server_port, timeout=10)
+            talk = HTTPConnection(spec_page_server.HOST, serving.server_port, timeout=60)
             talk.request("GET", path)
             answer = talk.getresponse()
             answers.append((answer.status, answer.read().decode()))

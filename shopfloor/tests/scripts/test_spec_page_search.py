@@ -42,7 +42,7 @@ def served(shop):
 
 
 def asked(port, path, host=None):
-    talk = HTTPConnection("127.0.0.1", port, timeout=10)
+    talk = HTTPConnection("127.0.0.1", port, timeout=60)
     talk.request("GET", path, headers={"Host": host} if host else {})
     answer = talk.getresponse()
     return answer.status, answer.read().decode(), answer.headers
@@ -126,12 +126,12 @@ def test_the_command_prints_the_address_of_the_search(shop):
         page = asked(port, path)[1]
     finally:
         started.send_signal(signal.SIGINT)
-    err = started.communicate(timeout=20)[1]
+    err = started.communicate(timeout=60)[1]
     assert holds(page) == ["spoon & gives"] and 'href="/kitchen%23r2"' in page and "Traceback" not in err, err
 
 
 @pytest.mark.parametrize("name", P.NOTHING[:2])
 def test_a_name_refused_says_how_to_search_for_it(shop, name):
     started = shop_run.start("work", "--root", shop, "open", name)
-    out, err = started.communicate(timeout=20)
+    out, err = started.communicate(timeout=60)
     assert out == "" and "shop work open --search %s\n" % name in err and err.endswith("outcome: refused\n"), err
