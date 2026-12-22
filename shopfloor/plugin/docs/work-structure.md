@@ -307,6 +307,7 @@ stateDiagram-v2
 | counter-example | The Givens and a Then of a scenario that a program doing the act of its requirement to too many things fails: a thing that does not meet a restriction of the requirement, with a Then that the act is not done to it or that the relation does not hold of it, or, of an upper bound, one thing more than the upper bound, with a Then that the act is done to no more things than the upper bound. |
 | coupling | What ties one module of the domain model to another: each word the other borrows for the module's elements, each element the other's model names of the module's and each requirement of the other that says a word of the module. |
 | coverage map | What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. |
+| data object | What the work page shows, as one JSON object with none of the page's layout, made from the files and the kept changes of this repository when the person asks for it and kept nowhere. |
 | dated id | A model name that is another model name and a date after it. |
 | Decision |  |
 | decision ledger | The old system's ledger of decisions, the file `spec/decisions.md`. |
@@ -814,6 +815,7 @@ stateDiagram-v2
 | when step | A step of a scenario that opens with `When`, or with `And` or `But` under one. |
 | withheld | An item with no go-ahead of its own, as every item is until the person gives it one. |
 | word | The written form of a term, as `list`, that entries of several modules may share. |
+| work list | One of the lists that the work page shows, with its entries in their order: the prioritized items, the started epics with their items still to deliver, the batches being built with their items, the work completed, and the batches merged last. |
 | work object | An object of the domain model that the work structure draws as a part of the work: a product, a job, a slice, a use case, a bounded context, an epic, an item, a batch, a task, a context request, a quote, a directive, a design-decision, a record, a handoff, a report or a question. |
 | work page | The page of the work in flight in the shop, of no one artifact: the batch being built with each of its items, and the batches merged last. |
 | work relation | A relation of the domain model from one work object to another work object that is declared, not derived. |

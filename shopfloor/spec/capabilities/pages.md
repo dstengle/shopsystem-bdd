@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44, g54, r54, g60, r60, g63, r63, g64, r64, g66, r66, g67, r67, g68, r68, g69, r69, g70, r70, g71, r71, g65, r65, g62, r62, g1, r1, g85, r85, r17, r23, r48]
-unbuilt: []
+unbuilt: [r95, r96, r97, r98, r99, r100, r101]
 ---
 
 # Pages
@@ -229,4 +229,25 @@ While a requirement serves a job and the job has a job statement, when the perso
 
 ### [r94] A number a later note of an item's renumbering has as an old number is no link on the page of the item
 While a shaping note of an item holds an old number that stands for an artifact name and the shaping note precedes another shaping note of the item that holds an old number that stands for the artifact name, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
+
+### [r95] The data of the work page conforms to its form and gives every list of the page, changing nothing
+When the person reads the data of the work page, the pages service shall change nothing, return a data object that conforms to the data object form and return every work list of the work page.
+
+### [r96] The data of the work page gives the items of each list in the order the page has them
+While a work list of the work page holds an item and the item precedes an item in the work list, when the person reads the data of the work page, the pages service shall return the item that the item precedes.
+
+### [r97] The data of the work page gives each ready and each shaped item with its title, its status and its epic
+While an item is one of `ready` or `shaped`, when the person reads the data of the work page, the pages service shall return the item, the title of the item, the status of the item and every epic that holds the item.
+
+### [r98] The data of the work page gives each started epic with its title and its items still to deliver
+While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn`, when the person reads the data of the work page, the pages service shall return the epic, the title of the epic, the item, the title of the item and the status of the item.
+
+### [r99] The data of the work page gives the batch being built with its title, its status, its pull request and its items
+While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person reads the data of the work page, the pages service shall return the batch, the artifact title of the batch, the status of the batch, every proposed change of the batch, every item in the batch, the title of every item in the batch and the status of every item in the batch.
+
+### [r100] The data of the work page gives each item the last five merged batches delivered with its title, its batch and the merge date
+While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person reads the data of the work page, the pages service shall return the item, the title of the item, the batch and every merge date of the batch.
+
+### [r101] The data of the work page gives each of the last three merged batches with its title and its merge date
+While a batch is `merged` and the batch precedes fewer than three batches, when the person reads the data of the work page, the pages service shall return the batch, the artifact title of the batch and every merge date of the batch.
 
