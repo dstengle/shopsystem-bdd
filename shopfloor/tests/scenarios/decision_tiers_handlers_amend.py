@@ -66,6 +66,8 @@ def amends(step):
             value = foundation(step) if key == "rests_on" else value
             words += [option, value]
             added[key] = value
+    if "--audience" in options:      # its Thens are decision_tiers_handlers_audience's (r47, i1861)
+        words += ["--audience", D.bare(options["--audience"])]
     step.context["head"] = W.init(step.repo)
     step.context["amending"] = {"path": path, "before": path.read_text(), "added": added}
     step.context["result"] = step.run("work", "decision", *words)

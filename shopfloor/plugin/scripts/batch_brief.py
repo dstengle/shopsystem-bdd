@@ -3,9 +3,10 @@ of a batch's pull request, written as `brief.md` and `change.diff` in the review
 worktrees directory, with nothing committed.
 
 The first review (the pull request is unreviewed) reads the range `forked_from..head`: every commit of the batch and
-no other, every requirement line of its in-batch items, the `tier: judgement` design-decisions in force, the rules
-(the nearest `CLAUDE.md` from the context folder up to the git top), the size of the change and the runs of `[review] checks`, else of the default checks whose code rule the settings
-hold (`[code] rules`, b1206), never the lint check, which a task's finish ran (r512) (a script of the plugin's named where the
+no other, every requirement line of its in-batch items, the whole text of each design-decision those items refer to and
+the summaries of the judgement decisions in force for any code (batch_decisions, r575-r577, i1861), the rules
+(the nearest `CLAUDE.md` from the context folder up to the git top), the size of the change and the runs of
+`[review] checks`, else of the default checks whose code rule the settings hold (`[code] rules`, b1206), never the lint check, which a task's finish ran (r512) (a script of the plugin's named where the
 context keeps it, b1076), each with its command, its outcome
 (outcome_read's, of one that says it; else its exit code) and output. A re-review reads the range from the last review's head: the open findings, each with the commits for it, in place of
 the items (r3 binds the first review only). Each check is also run once a batch at `forked_from`, and its outcome or
@@ -24,10 +25,10 @@ import batch_base_merge
 import batch_brief_change
 import batch_check_runs
 import batch_command
+import batch_decisions
 import batch_findings
 import batch_fix
 import batch_plan
-import decision_read
 import delivery_settings
 import outcome_read
 from batch_git import (
@@ -54,13 +55,6 @@ RULED = {CHECKS[0]: "size"}    # a default check run only where the settings hol
 LINT = re.compile(r"\btools(\.py)? check(?!\S)")    # `shop tools check`, which work batch done ran on the same head (r512)
 TESTED = re.compile(r"\bspec(\.py)? decisions --check(?!\S)")    # takes the verdicts of the submit's tests (b1198)
 TAIL = 40
-
-
-def judgement(root):
-    """(rel, summary) of each `spec/decisions/*.md` in force whose frontmatter has `tier: judgement` (D6): its
-    `status:` `accepted`, a superseded or rejected one left out (review-guarantees r11, r12, b597), as `shop spec
-    list decisions` reads them (decision_read, i1782)."""
-    return [(one.rel, one.summary) for one in decision_read.judgement(root)]
 
 
 def commits(root, rng, patches=None, first_parent=False):
@@ -187,12 +181,14 @@ def _runs(root, tree, batch, kept=None):
     return batch_check_runs.section(*runs(root, tree, batch, kept))
 
 
+def _in_batch(root, batch):
+    found = [backlog_items.find(root, task.item) for task in batch.tasks]
+    return [item for item in found if item.status == "in-batch"]
+
+
 def _items(root, batch):
     out = []
-    for task in batch.tasks:
-        item = backlog_items.find(root, task.item)
-        if item.status != "in-batch":
-            continue
+    for item in _in_batch(root, batch):
         out.append("- %s: %s" % (backlog_items.label(item), backlog_items.rel_of(root, item.name)))
         out += ["  - %s" % said for said in backlog_chore.said(item)]       # a chore in place of lines (b316)
         for block in backlog_lines.read(item, backlog_items.rel_of(root, item.name)):
@@ -281,11 +277,10 @@ def brief(root, name):
     (where / "change.diff").write_text(batch_brief_change.text(tree, "diff", rng), encoding="utf-8")
     merged = None if first else batch_base_merge.section(root, tree, batch, head, where)    # b492
     own = {} if merged else patches(tree, rng, where)
-    decisions = judgement(root)
     sections = [("Items", _items(root, batch)) if first else ("Base merges", merged) if merged else (
                     "Earlier findings", _earlier(root, batch, own)),
-                ("Judgement decisions", "\n".join("- %s: %s" % d for d in decisions)
-                 or "none: no design-decision is tier: judgement"),
+                (batch_decisions.SECTION, batch_decisions.whole(root, _in_batch(root, batch))),
+                ("Judgement decisions", batch_decisions.any_code(root)),
                 ("Rules", _rules(tree)), ("Size", _size(root, tree, rng)), ("Runs", _runs(root, tree, batch, batch_check_runs.kept(root, batch, head))),
                 ("Commits", "\n".join("- %s" % c for c in commits(tree, rng, own, bool(merged))) or "none"),
                 ("Change", "%s: `git diff %s -- . ':(exclude).shop'`, a generated file named with its line counts and a "

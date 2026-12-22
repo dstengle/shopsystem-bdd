@@ -681,3 +681,5 @@ module: specification
 - **identify** (verb, state) → relation short name.identifies. A short name is the last part of the id of a design-decision. Forms: identifies, identified. Frame: <short name> identifies <design-decision>.
 - **exceed** (verb, state) → relation judgement list.exceeds. A judgement list has at least as many characters as the answer limit. Forms: exceeds, exceeded. Frame: <judgement list> exceeds <answer limit>.
 - **read** (verb, action) → operation decisions.read short name. A session asks for the whole text of a design-decision by its short name. Forms: reads, read. Frame: <actor> reads <short name>.
+- **audience** (attribute) → attribute design-decision.audience. Whom a design-decision says it is for, a field of its frontmatter.
+- **any code** (noun) → value design-decision.audience any code. A design-decision that bears on whatever code a task writes, so that a review brief gives its summary whether or not an item refers to it.

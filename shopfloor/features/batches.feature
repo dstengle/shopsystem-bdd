@@ -4504,3 +4504,64 @@ Feature: Batches
     And the open question o1 is on the review finding r2
     When the settlers service refuses the request to settle the open question o1 with the `refusal with no reason` reason
     Then the driver parks the item i1 with the open question o1
+
+  @r574
+  Scenario: A batch brief holds the whole text of each design-decision an item of the batch is linked to
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a design-decision d1
+    And the item i1 refers to the design-decision d1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service keeps the batch brief b2
+    And the batch brief b2 holds the design-decision d1
+
+  @r575
+  Scenario: A review brief holds each design-decision an item of the batch is linked to
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a head h1
+    And the batch b1 has the head h1
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a design-decision d1
+    And the item i1 refers to the design-decision d1
+    When the driver briefs the batch b1
+    Then the batches service keeps the review brief r1
+    And the review brief r1 holds the design-decision d1
+
+  @r576
+  Scenario: A review brief holds the summary of each accepted judgement decision that is for any code
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a head h1
+    And the batch b1 has the head h1
+    And a design-decision d1
+    And the tier of the design-decision d1 is `judgement`
+    And the status of the design-decision d1 is `accepted`
+    And the audience of the design-decision d1 is `any code`
+    And a summary s1
+    And a review brief r1
+    When the driver briefs the batch b1
+    Then the design-decision d1 has the summary s1
+    And the batches service keeps the review brief r1
+    And the review brief r1 holds the summary s1
+
+  @r577
+  Scenario: A review brief holds no summary of a judgement decision that is not for any code and that no item of the batch is linked to
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a head h1
+    And the batch b1 has the head h1
+    And a design-decision d1
+    And the tier of the design-decision d1 is `judgement`
+    And the audience of the design-decision d1 is not `any code`
+    And no item in the batch b1 refers to the design-decision d1
+    And a review brief r1
+    And a summary s1
+    And the design-decision d1 has the summary s1
+    And the review brief r1 holds the summary s1
+    When the driver briefs the batch b1
+    Then the batches service does not keep the review brief r1

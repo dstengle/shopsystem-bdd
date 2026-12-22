@@ -106,6 +106,7 @@ object design-decision kind of file
   attributes: decision number (number)
   relations: has → summary (one)
   relations: has → short name (one)
+  attributes: audience: any code
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)
@@ -409,10 +410,10 @@ service specification
   operation list form slots(line form)  outcomes: returned → every form slot
 
 service decisions
-  operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
+  operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item, audience)
     outcomes: done → the design-decision | refused: no tier, no summary, no wording, design-decision not in force, foundation that refers to no universal condition
   operation rebuild(decisions index, audit (flag))  outcomes: done | failed → each failing design-decision
-  operation amend(design-decision, enforcer, foundation)
+  operation amend(design-decision, enforcer, foundation, audience)
     outcomes: done → the design-decision | refused: design-decision not in force, foundation that refers to no universal condition
   operation list judgement decisions()  outcomes: returned
   operation read(design-decision)  outcomes: returned → the design-decision | refused: design-decision that does not exist

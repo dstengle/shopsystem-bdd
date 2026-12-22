@@ -149,3 +149,9 @@ When a session lists the judgement decisions, the decisions service shall return
 ### [r45] Reading a short name that fits no design-decision is refused, naming it
 If a session reads a short name that identifies no design-decision, then the decisions service shall refuse the request and name the short name.
 
+### [r46] A design-decision entered for any code says so
+When the person enters a design-decision with the audience `any code`, the decisions service shall keep a design-decision whose audience is `any code` and keep the decisions index.
+
+### [r47] An accepted design-decision amended to be for any code says so
+When the person amends a design-decision whose status is `accepted` with the audience `any code`, the decisions service shall set the audience of the design-decision to `any code` and keep the decisions index.
+

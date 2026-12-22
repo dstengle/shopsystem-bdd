@@ -317,7 +317,8 @@ of the batch carries on. It stops at `awaiting-merge`: merging is yours. The ste
 
 There is no review per task. `shop work batch review` pushes the batch branch and opens a draft pull request.
 `shop work batch brief` writes what the reviewer reads: the batch's own commits and no others, the items' requirement
-lines, the `tier: judgement` decisions, `CLAUDE.md`'s rules, the size of the change, and the runs of the
+lines, the whole text of each decision an item refers to (`shop work link decision`), the summaries of the
+`tier: judgement` decisions for any code, `CLAUDE.md`'s rules, the size of the change, and the runs of the
 `[review] checks` of `.shop/delivery.toml`. A fresh [`pr-reviewer`](../agents/pr-reviewer.md) agent reads it and
 writes graded findings.
 

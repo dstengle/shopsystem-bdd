@@ -155,4 +155,6 @@ def work_decision(step):
         given += ["--supersedes", "design-decision/%s/%s" % (PATH, old)]
     if "--item" in options:      # the item a Given wrote, by its name (decision_tiers_handlers_item)
         given += ["--item", Path(step.context["items"][options["--item"].split()[-1]]).stem]
+    if "--audience" in options:      # the audience the step names (decision_tiers_handlers_audience, i1861)
+        given += ["--audience", bare(options["--audience"])]
     step.context["result"] = step.run("work", "decision", "Decided once", *given)

@@ -5796,3 +5796,83 @@ shall [x1: service the settlers service (constant), x6: agent the driver (consta
     request(e2, batches.park, subject: x6, object: x5)
     param(e2, question, x3)
 ```
+
+## r574
+From: i1861 r574.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and the item refers to a design-decision, when the person opens a batch, the batches service shall keep a batch brief that holds the design-decision.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: item, x3: design-decision]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    refer#8(subject: x1, to: x3)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch brief]
+    in(x3, x7)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r575
+From: i1861 r575.
+
+```reading
+While a batch is `in-review` and the batch has a head and an item in the batch is `in-batch` and the item refers to a design-decision, when the driver briefs the batch, the batches service shall keep a review brief that holds the design-decision.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: batch, x2: head, x3: item, x4: design-decision]
+    status(x1) = `in-review`
+    of(x2, x1)
+    in(x3, x1)
+    status(x3) = `in-batch`
+    refer#8(subject: x3, to: x4)
+  when
+    request(e1, batches.brief, subject: x5, object: x1)
+  response [x7: review brief]
+    in(x4, x7)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r576
+From: i1861 r576.
+
+```reading
+While a batch is `in-review` and the batch has a head and the tier of a design-decision is `judgement` and the status of the design-decision is `accepted` and the audience of the design-decision is `any code`, when the driver briefs the batch, the batches service shall keep a review brief that holds the summary of the design-decision.
+shall [x4: agent the driver (constant), x5: service the batches service (constant)]
+  while [x1: batch, x2: head, x3: design-decision]
+    status(x1) = `in-review`
+    of(x2, x1)
+    tier(x3) = `judgement`
+    status(x3) = `accepted`
+    audience(x3) = `any code`
+  when
+    request(e1, batches.brief, subject: x4, object: x1)
+  response [x6: review brief, x7: summary]
+    of(x7, x3)
+    in(x7, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r577
+From: i1861 r577.
+
+```reading
+While a batch is `in-review` and the batch has a head and the tier of a design-decision is `judgement` and the audience of the design-decision is not `any code` and no item in the batch refers to the design-decision, when the driver briefs the batch, the batches service shall not keep a review brief that holds the summary of the design-decision.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: batch, x2: head, x3: design-decision]
+    status(x1) = `in-review`
+    of(x2, x1)
+    tier(x3) = `judgement`
+    not
+      audience(x3) = `any code`
+    not [x4: item]
+      in(x4, x1)
+      refer#8(subject: x4, to: x3)
+  when
+    request(e1, batches.brief, subject: x5, object: x1)
+  response
+    not [x7: review brief, x8: summary]
+      of(x8, x3)
+      in(x8, x7)
+      keep(e2, subject: x6, object: x7)
+```

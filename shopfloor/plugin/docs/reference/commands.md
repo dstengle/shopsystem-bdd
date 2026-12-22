@@ -515,8 +515,8 @@ b250 "work show prints the status of an item" refers to the quote quote-20
 #### `shop work link decision`
 
 Links an item to a design-decision, given by its short name, its number or its id: the item's header names it under
-`decisions:`, by its short name, in one commit of the item. An item or a design-decision that does not exist is refused,
-named.\
+`decisions:`, by its short name, in one commit of the item. The batch brief and the review brief of the item's batch
+hold the whole text of each decision it names. An item or a design-decision that does not exist is refused, named.\
 Synopsis: `shop work link decision --item ITEM --decision DECISION`
 
 ```console
@@ -976,8 +976,9 @@ https://github.com/ex/ctx/pull/1
 #### `shop work batch brief`
 
 Writes the brief of the next review of a batch's pull request, for the `pr-reviewer` agent: the range, the items'
-lines, the judgement decisions, the rules and the `[review] checks` runs (with none given, the default checks, `shop tools size` only with the code
-rule `size`), each with its outcome beside the one at the batch's
+lines, the whole text of each design-decision an item refers to (`shop work link decision`), the summary of each accepted
+`judgement` decision for any code (`shop work decision --audience`), the rules and the `[review] checks` runs (with
+none given, the default checks, `shop tools size` only with the code rule `size`), each with its outcome beside the one at the batch's
 base (`Outcome: failed (base: passed)`), or its exit code when it says no outcome. A `shop tools check` among the checks is
 left out: `shop work batch done` ran it already. Nothing is committed.\
 Synopsis: `shop work batch brief batch`
@@ -1683,19 +1684,21 @@ Synopsis: `shop work epic clusters [--json]`
 #### `shop work decision`
 
 Writes a design-decision, `spec/decisions/<nnnn>-<slug>.md`, rewrites `spec/decisions/index.md`, and commits both.\
-Synopsis: `shop work decision [--amend DECISION] [--summary SUMMARY] [--tier {check,requirement,judgement}] [--decision DECISION] [--context CONTEXT] [--alternatives ALTERNATIVES] [--enforced-by ENFORCED_BY] [--verified-by {scenario,check,judgement,monitor}] [--rests-on RESTS_ON] [--supersedes SUPERSEDES] [--source SOURCE] [--by BY] [--slug SLUG] [--date DATE] [title]`
+Synopsis: `shop work decision [--amend DECISION] [--summary SUMMARY] [--tier {check,requirement,judgement}] [--decision DECISION] [--context CONTEXT] [--alternatives ALTERNATIVES] [--enforced-by ENFORCED_BY] [--verified-by {scenario,check,judgement,monitor}] [--rests-on RESTS_ON] [--audience {any code}] [--supersedes SUPERSEDES] [--source SOURCE] [--by BY] [--slug SLUG] [--date DATE] [title]`
 
 - `--summary`, `--tier`, `--decision`: required; it is refused, naming each one missing.
 - `--context`, `--alternatives`: the other sections. These three take text, or `@<file>`.
 - `--enforced-by`: a test (`check` tier) or a requirement (`requirement` tier); repeatable.
 - `--rests-on`, `--verified-by`: for a decision that routes a universal condition. `--rests-on` names only a
   universal condition (`U<n>` or its id, a live condition of `spec/universal.md`); any other id is refused, naming it.
+- `--audience "any code"`: the decision bears on whatever code a task writes, so every review brief gives its summary
+  (of a `judgement` decision in force), whether or not an item refers to it.
 - `--source`: where the decision came from (a quote, a request, another decision); repeatable.
 - `--supersedes <id>`: an accepted decision this one replaces (its id, path or number); it is set `superseded`
   and committed with the new one. A decision not accepted, or an id that names none, is refused, naming it; repeatable.
 - `--amend <id>`: in place of a title, adds each `--enforced-by` and `--rests-on` an accepted decision (its id, path
-  or number) does not name yet, changes nothing else of it, and commits it with the index. When it names every one
-  already, it completes and changes no file. A decision not accepted is refused, naming it.
+  or number) does not name yet, sets its `--audience`, changes nothing else of it, and commits it with the index. When
+  it says all of it already, it completes and changes no file. A decision not accepted is refused, naming it.
 
 ```console
 $ shop work decision "The command reference defers to --help" --summary "Where the command reference and --help differ, --help wins." --tier judgement --decision "Each command's --help is its contract; the reference page links to it and never overrides it."

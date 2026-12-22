@@ -696,3 +696,33 @@ shall [x4: service the decisions service (constant), x5: request "the request th
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
 ```
+
+## r46
+From: i1861 r46.
+
+```reading
+When the person enters a design-decision with the audience `any code`, the decisions service shall keep a design-decision whose audience is `any code` and keep the decisions index.
+shall [x1: agent the person (constant), x3: service the decisions service (constant), x5: decisions index "the decisions index of this bounded context" (indexical)]
+  when [x2: design-decision]
+    request(e1, decisions.enter, subject: x1, object: x2)
+    param(e1, audience, `any code`)
+  response [x4: design-decision]
+    audience(x4) = `any code`
+    keep(e2, subject: x3, object: x4)
+    keep(e3, subject: x3, object: x5)
+```
+
+## r47
+From: i1861 r47.
+
+```reading
+When the person amends a design-decision whose status is `accepted` with the audience `any code`, the decisions service shall set the audience of the design-decision to `any code` and keep the decisions index.
+shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: decisions index "the decisions index of this bounded context" (indexical)]
+  when [x2: design-decision]
+    status(x2) = `accepted`
+    request(e1, decisions.amend, subject: x1, object: x2)
+    param(e1, audience, `any code`)
+  response
+    initiates(e2, subject: x3, audience(x2) = `any code`)
+    keep(e3, subject: x3, object: x4)
+```

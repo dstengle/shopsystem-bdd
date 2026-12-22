@@ -11,6 +11,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 import batch_brief
+import batch_decisions
+import decision_read
 import model_decisions
 import shop_run
 import toolchain
@@ -62,8 +64,17 @@ def test_the_sort_holds_what_each_tier_implies():
     assert kept and all(d.status == "superseded" and not d.runs for d in kept), [d.rel for d in kept]
 
 
-def test_the_judgement_decisions_reach_the_brief():
-    found = [rel for rel, _ in batch_brief.judgement(ROOT)]
+def test_the_brief_lists_the_judgement_decisions_for_any_code_alone():
+    """batches r576, r577 (i1861): the ones that say so, the five i1861 names among them, and no other."""
+    said = {one.rel for one in decision_read.judgement(ROOT) if one.audience == "any code"}
+    found = [line.split(": ", 1)[0].removeprefix("- ") for line in batch_decisions.any_code(ROOT).splitlines()]
+    assert set(found) == said and len(found) == len(said), sorted(set(found) ^ said)
+    assert {"0035", "0097", "0156", "0179", "0192"} <= {Path(rel).name[:4] for rel in found}, found
+    assert len(found) < len(decision_read.judgement(ROOT)), found
+
+
+def test_the_judgement_decisions_are_those_in_force():
+    found = [one.rel for one in decision_read.judgement(ROOT)]
     assert "spec/decisions/0074-the-workflow-simplified.md" in found, found
     assert "spec/decisions/0079-a-knob-is-changed-by-a-decision.md" in found, found
     assert "spec/decisions/0080-the-old-workflow-retired.md" in found, found
@@ -79,7 +90,7 @@ def test_the_judgement_decisions_reach_the_brief():
     assert "spec/decisions/0107-the-specification-has-four-parts.md" in found, found
     assert "spec/decisions/0111-a-request-acts-on-one-thing.md" in found, found
     # every judgement decision in force, and none of another tier or out of force, whatever their number: a
-    # superseded judgement decision does not reach the brief (review-guarantees#r11, r12, b597)
+    # superseded judgement decision is not listed (review-guarantees#r12, b597)
     by = {d.rel: d for d in model_decisions.decisions(ROOT)}
     judged = {rel for rel, d in by.items() if d.tier == "judgement" and d.status == "accepted"}
     assert "spec/decisions/0123-an-adapter-is-a-nested-context-with-its-own-spec.md" not in found, found

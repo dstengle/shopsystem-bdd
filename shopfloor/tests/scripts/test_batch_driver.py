@@ -15,7 +15,7 @@ def _brief(root, monkeypatch, ids=("notes#r1", "notes#r2")):
     monkeypatch.setattr(batch_driver.backlog_chore, "said", lambda item, tree=None: [])
     batch = Batch(name="batch-1", ident="batch/x/batch-1", status="building", base="main", forked_from="0",
                   branch="batch-1", pull_request=None, tasks=[Task("t1", "b7", "pending", "batch-1-b7")])
-    return batch_driver.text(root, batch, [SimpleNamespace(name="b7", title="Add a note")])
+    return batch_driver.text(root, batch, [SimpleNamespace(name="b7", title="Add a note", decisions=())])
 
 
 def _built(root):

@@ -2,9 +2,9 @@
 the one fresh agent that runs the batch from `work batch resume` to `awaiting-merge`, at
 `.shop/worktrees/batch-<n>-driver/brief.md` beside the review folders, never committed.
 
-It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the skill the
-agent follows (building-a-batch) by one run of `work batch run` in the background and what each outcome
-it ends with asks (i1630), each
+It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the whole text
+of each design-decision its items refer to (batch_decisions, r574, i1861), the skill the agent follows
+(building-a-batch) by one run of `work batch run` in the background and what each outcome it ends with asks (i1630), each
 task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
 checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341),
 no lint and no audit, which `work batch done` runs itself (batch_lint, batch_audit, r442), and, for a context's first
@@ -20,6 +20,7 @@ from pathlib import Path
 import backlog_chore
 import backlog_items
 import backlog_lines
+import batch_decisions
 import batch_plan
 import batch_summary
 import spec_modules
@@ -32,9 +33,8 @@ SKILL = "shopfloor:building-a-batch"
 
 RULES = (
     ("Read the repository's CLAUDE.md in its worktree and follow it, and its code map (docs/reference/code-map.md "
-     "in the context folder, where it keeps one) when placing a Python file; the `tier: judgement` design-decisions "
-     "in force (`shop spec list decisions` gives each one's short name and summary, `shop spec read decision "
-     "<short name>...` the whole text of those that bear on the task) are followed in the code it writes."),
+     "in the context folder, where it keeps one) when placing a Python file; the design-decisions its item refers to, "
+     "whole under `## Design-decisions` of this brief, are followed in the code it writes."),
     "One scenario at a time, red first: see it fail on its Then line before writing its handler or code.",
     "Never edit a `.feature` file; an existing test is changed only in its setup.",
     "Take each id out of its capability's `unbuilt:` in the same commit that makes its scenario pass.",
@@ -96,6 +96,8 @@ def _tasks(root, batch, picked):
                             "- Acceptance tests (in the worktree): %s" % tests,
                             *(["- Step bindings: none yet; this task writes %s (see `## A fresh context`)"
                                % ", ".join(unbound)] if unbound else [])]),
+                *(["- Design-decisions (whole under `## %s`): %s" % (
+                    batch_decisions.SECTION, ", ".join(batch_decisions.short_names(item)))] if item.decisions else []),
                 "- Subagent description: `%s %s %s`" % (batch.name, task.task, item.name), ""]
     return out
 
@@ -167,6 +169,7 @@ def text(root, batch, picked, unwritten=(), superseded=()):
             "wait (sleep, an until loop, a wait script) is forbidden."), "",
            "## Tasks", ""]
     out += _tasks(root, batch, picked)
+    out += ["## %s" % batch_decisions.SECTION, "", batch_decisions.whole(root, picked), ""]     # r574
     if _fresh(root, picked):
         out += ["## A fresh context", "", FRESH[0], "", *FRESH[1:], ""]
     out += ["## The lay's bookkeeping", "",

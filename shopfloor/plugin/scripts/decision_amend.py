@@ -1,6 +1,7 @@
 """`work decision --amend <decision>` (decisions r21-r23, b458): the operation decisions.amend, an accepted
 design-decision given more enforcers (`--enforced-by`, its `enforced_by`) and foundations (`--rests-on`, its
-`rests_on`), each added once after those it names already, nothing else of it changed, and the decisions index
+`rests_on`), each added once after those it names already, or said to be for an audience (`--audience`, its
+`audience`, r47, i1861), nothing else of it changed, and the decisions index
 rewritten, the two committed together; an amendment whose every id the decision names already completes and changes
 no file (b481, r24, r25); a decision whose status is not accepted refused naming it, before anything
 is written. A foundation is a universal condition, `U<n>` or its universal-condition id, a live condition of
@@ -69,11 +70,18 @@ def listed(line):
     return [x.strip() for x in line.split(":", 1)[1].strip().strip("[]").split(",") if x.strip()]
 
 
-def amended(text, additions):
+def amended(text, additions, audience=None):
     """A decision's text with each list of `additions` ({key: [value]}) extended by the values it lacks, a list it
-    has not added after the lists before it in KEYS (else after `tier:`), nothing else changed."""
+    has not added after the lists before it in KEYS (else after `tier:`), and its `audience:` the one given, after
+    `tier:` where it says none, nothing else changed."""
     head, rest = text[4:].split("\n---\n", 1)
     lines = head.split("\n")
+    if audience is not None:
+        at = next((i for i, line in enumerate(lines) if line.startswith("audience:")), None)
+        if at is None:
+            at = next((i for i, line in enumerate(lines) if line.startswith("tier:")), len(lines) - 1) + 1
+            lines.insert(at, "")
+        lines[at] = "audience: %s" % audience
     for key in KEYS:
         values = additions.get(key) or []
         at = next((i for i, line in enumerate(lines) if line.startswith(key + ":")), None)
@@ -81,28 +89,28 @@ def amended(text, additions):
             have = listed(lines[at])
             lines[at] = "%s: [%s]" % (key, ", ".join(have + [v for v in dict.fromkeys(values) if v not in have]))
         elif values:
-            before = [i for i, line in enumerate(lines) for k in ("tier",) + KEYS[:KEYS.index(key)]
+            before = [i for i, line in enumerate(lines) for k in ("tier", "audience") + KEYS[:KEYS.index(key)]
                       if line.startswith(k + ":")]
             lines.insert(max(before, default=len(lines) - 1) + 1, "%s: [%s]" % (key, ", ".join(dict.fromkeys(values))))
     return "---\n%s\n---\n%s" % ("\n".join(lines), rest)
 
 
-def amend(root, decision, enforcers=(), foundations=()):
-    """The operation decisions.amend: the decision given its enforcers and foundations, the index rewritten, both
-    committed; the decision's path, relative to the root."""
+def amend(root, decision, enforcers=(), foundations=(), audience=None):
+    """The operation decisions.amend: the decision given its enforcers, its foundations and its audience (r47), the
+    index rewritten, both committed; the decision's path, relative to the root."""
     root = Path(root)
     path, rel, data = found(root, decision, "design-decision")
     in_force(rel, data, "amended")
-    if not enforcers and not foundations:
+    if not enforcers and not foundations and audience is None:
         raise shop_files.Refused("an amendment gives {names}", reason="nothing to amend",
-                                 names=["parameter:enforcer", "parameter:foundation"])
+                                 names=["parameter:enforcer", "parameter:foundation", "parameter:audience"])
     for value in [*enforcers, *foundations]:
         if not value.strip() or re.search(r"[\[\],\n\r]", value):
             raise shop_files.Refused("%r is no id: an enforcer or a foundation is one id" % value, reason="not an id",
                                      names=["parameter:enforcer" if value in enforcers else "parameter:foundation"])
     founded(root, foundations)
     before = path.read_text(encoding="utf-8")
-    text = amended(before, {"enforced_by": list(enforcers), "rests_on": list(foundations)})
+    text = amended(before, {"enforced_by": list(enforcers), "rests_on": list(foundations)}, audience)
     if text == before:      # every id named already: the amendment completes and changes nothing (decisions r24, r25)
         return rel
     index = decision_rel(root, "index.md")

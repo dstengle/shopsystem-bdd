@@ -5,6 +5,7 @@ summary: "Every command exits 0 when it ran and gave its response, a refusal, a 
 date: 2026-11-30
 status: accepted
 tier: judgement
+audience: any code
 verified_by: [judgement]
 source: [quote-135, quote-37, design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-cli-is-an-adapter]
 by: "person"
