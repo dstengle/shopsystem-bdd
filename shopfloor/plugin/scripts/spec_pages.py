@@ -7,16 +7,17 @@ The names: an item `i<n>` (`b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>`
 review <k>`), `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>`
 (`decision <nnnn>`), a capability by its own name, a requirement `<capability>#r<n>` (`<capability> r<n>`), which for a
 retired id is the retired requirement in its last words (spec_requirement_history, i1557) or, where they are found
-nowhere, the capability that retires it, the id of any of them, `<kind>/<context path>/<name>`, of this context,
-and a Python file by its path (spec_code_files, i1538), whose own text holds no mention. In a text a capability's bare
-name is an ordinary word (`items`), so it is a mention only beside the word capability, in its id, and where the page
-says it stands alone (`alone`)."""
+nowhere, the capability that retires it, the id of any of them, `<kind>/<context path>/<name>`, of this context, a record
+(spec_record_files) and a Python file by its path (spec_code_files, i1538), whose text holds no mention. In a text a
+capability's bare name is an ordinary word (`items`), so it is a mention only beside the word capability, in its id,
+and where the page says it stands alone (`alone`)."""
 import errno
 import re
 from dataclasses import dataclass, field
 
 import spec_mention_lists
 import spec_read
+import spec_record_files
 import spec_renumbering
 import spec_unbuilt
 from plumbing import layout, shop_files
@@ -101,7 +102,7 @@ class Shop:
 
     def __init__(self, root, memory=None):
         self.root, self.layout, self.memory = root, layout.of(root), {} if memory is None else memory
-        self.found, self.decided, self.code = {}, None, Code(self.layout.folder, self.memory)
+        self.found, self.decided, self.records, self.code = {}, None, None, Code(self.layout.folder, self.memory)
         self.history, self.gone = History(self), {}     # gone: {a capability: its retired requirements}
         try:
             self.context = shop_files.context_path(self.layout.folder)
@@ -152,7 +153,7 @@ class Shop:
         """The artifact the artifact name `name` identifies, or None."""
         name = " ".join(name.split())
         if name not in self.found:
-            self.found[name] = self._find(name)
+            self.found[name] = self._find(name) or spec_record_files.named(self, name)
         return self.found[name]
 
     def _find(self, name):
@@ -184,7 +185,7 @@ class Shop:
         text = shop_files.read(path, self.layout.folder)
         fields, body = shop_files.frontmatter(text)
         title = first_words(body) if kind in SPOKEN else fields.get("title") if kind == "capability" else \
-            heading(body) if kind in ("item", "epic", "design-decision") else name
+            heading(body) if kind in ("item", "epic", "design-decision", *spec_record_files.KINDS) else name
         return Artifact(name, kind, title or name, text, fields)
 
     def _numbered(self, kind, name, number):
@@ -211,8 +212,8 @@ class Shop:
         if self.decided is None:        # each decision file by its number and by the slug of its id
             decided = {}
             for path in sorted(self.layout.decisions.glob("[0-9][0-9][0-9][0-9]-*.md")):
-                ident = self.kept("id", path, lambda at=path: str(
-                    shop_files.frontmatter(shop_files.read(at, self.layout.folder))[0].get("id") or ""))
+                ident = self.kept("id", path, lambda at=path: str(       # one that is not UTF-8 is not the others' refusal
+                    shop_files.frontmatter(at.read_text(encoding="utf-8", errors="replace"))[0].get("id") or ""))
                 own = (ident or "").rsplit("/", 1)[-1] or path.stem[5:]
                 decided[own] = decided[path.stem[:4]] = (own, path)
             self.decided = decided

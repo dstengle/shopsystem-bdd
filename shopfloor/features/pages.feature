@@ -1426,3 +1426,69 @@ Feature: Pages
     And this item page has the front end f1
     When the person opens the artifact name a1
     Then the pages service returns the front end f1
+
+  @r124
+  Scenario: A text too long for one answer is shown by its first part, with how to get the next
+    Given a text t1
+    And the text t1 does not fit in the answer limit
+    And a first part f1
+    And the text t1 has the first part f1
+    When the person shows the words of the text t1 without a text part
+    Then the pages service returns the first part f1
+    And the first part f1 has the next part n1
+    And the pages service returns the part notice p1
+    And the part notice p1 is for the next part n1
+
+  @r125
+  Scenario: A part of a text that is not the last says how to get the next
+    Given a text part t1
+    And a text t2
+    And the text t2 has the text part t1
+    And a next part n1
+    And the text part t1 has the next part n1
+    When the person shows the words of the text t2 with the text part t1
+    Then the pages service returns the part notice p1
+    And the part notice p1 is for the next part n1
+
+  @r126
+  Scenario: A listing too long for one answer is given by its first part, with how to get the next
+    Given an artifact listing a1
+    And the artifact listing a1 does not fit in the answer limit
+    And a first part f1
+    And the artifact listing a1 has the first part f1
+    When the person reads the artifact listing a1 without a text part
+    Then the pages service returns the first part f1
+    And the first part f1 has the next part n1
+    And the pages service returns the part notice p1
+    And the part notice p1 is for the next part n1
+
+  @r127
+  Scenario: A part of a listing that is not the last says how to get the next
+    Given a text part t1
+    And an artifact listing a1
+    And the artifact listing a1 has the text part t1
+    And a next part n1
+    And the text part t1 has the next part n1
+    When the person reads the artifact listing a1 with the text part t1
+    Then the pages service returns the part notice p1
+    And the part notice p1 is for the next part n1
+
+  @r128
+  Scenario: A listing read with words to look for gives each artifact that has them
+    Given a search phrase s1
+    And a listing entry l1
+    And the search phrase s1 matches the listing entry l1
+    And an artifact listing a1
+    And the artifact listing a1 holds the listing entry l1
+    When the person reads the artifact listing a1 with the search phrase s1
+    Then the pages service returns the listing entry l1
+
+  @r129
+  Scenario: A listing read with words to look for leaves out each artifact that lacks them
+    Given a search phrase s1
+    And a listing entry l1
+    And the search phrase s1 does not match the listing entry l1
+    And an artifact listing a1
+    And the artifact listing a1 holds the listing entry l1
+    When the person reads the artifact listing a1 with the search phrase s1
+    Then the pages service does not return the listing entry l1

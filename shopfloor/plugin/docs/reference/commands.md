@@ -712,8 +712,18 @@ Prints where an item, a request, a quote or a directive stands. With no target i
 Of an item it gives every link by type: those its header holds, and, when there is one, `depended on by`, `merged into`,
 `epic` and `batches`, each worked out from what holds the item; `--json` gives them under `links`. It gives the item's
 origin too, and when that origin leads back to others, a `chain` line: an item leads to its own origin, a review finding
-to the item it is about, back to where the work began.\
-Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>` or `directive-<n>`.
+to the item it is about, back to where the work began.
+
+Of any other artifact of the shop it prints the whole text, by the name `shop work open` opens it by: `epic-<n>`,
+`batch-<n>`, a review `batch-<n>/review-<k>`, `handoff-<n>`, a record by its date and slug or by its id, or the measurement of a
+batch, such as `2026-12-22-batch-543`. A name of nothing is refused, naming it.\
+Synopsis: `shop work show [--json] [--part N] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>`,
+`directive-<n>` or one of those names.
+
+- `--part`: the part to give of an answer of more than 30,000 characters, the most an agent is shown whole. Such an
+  answer is given in parts, the first when none is named, and each but the last ends with the command that gives the
+  next. With `--json` the content holds the `text` of the part, its number (`part`), how many there are (`parts`) and
+  that command (`next`); an item, a request, a quote or a directive is given as its fields instead when no part is named.
 
 ```console
 $ shop work show b250
@@ -741,6 +751,22 @@ The person wants to see where an item stands at a glance.
 
 #### [r31] An item shown gives its status
 While an item is `shaped`, when the person shows the item, the backlog service shall return the status of the item.
+```
+
+#### `shop work listing`
+
+Lists the quotes, the handoffs or the records of the shop, the newest first: a line for each, with the name `shop work
+show` takes, its date and its first words. The measurements of batches are among the records. Writes nothing.\
+Synopsis: `shop work listing [--search PHRASE] [--part N] [--json] listing`, where the listing is `quotes`, `handoffs` or
+`records`.
+
+- `--search`: list only those whose name, title and text hold all of these words, in any order, in capitals or not.
+- `--part`: the part to give of a listing too long for one answer, as for `shop work show`.
+
+```console
+$ shop work listing quotes --search "open the epic"
+quote-466  2026-12-22  yes, open the epic
+...
 ```
 
 #### `shop work names`
@@ -1307,7 +1333,8 @@ Synopsis: `shop work open [--search SEARCH] [--json] [name]`
 - `--search`: the search phrase, the words or the name to look for in every artifact, in place of a name to open.
 
 The name is an item `i<n>` (or `b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (or `"review <k> of batch-<n>"`),
-`quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>` or
+`quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a record or a batch's measurement by its id or its
+`<date>-<slug>`, a design-decision `design-decision/<slug>` or
 `"decision <nnnn>"`, a capability such as `batches`, a requirement `batches#r446` (or `"batches r446"`), or the path of
 a Python file from the context folder or from the top of the repository; a retired requirement's name opens
 it in its last words, those of the item that wrote it or else those its capability's file last held in git, or, where

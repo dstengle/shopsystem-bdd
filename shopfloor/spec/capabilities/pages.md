@@ -274,3 +274,21 @@ While a text has a connection, when the person reads the data of an artifact nam
 ### [r123] The page of an item is answered with the front end the plugin holds
 When the person opens an artifact name that identifies an item, the pages service shall return the front end of the item page.
 
+### [r124] A text too long for one answer is shown by its first part, with how to get the next
+While a text does not fit in the answer limit, when the person shows the words of the text without a text part, the pages service shall return the first part of the text and a part notice for the next part of the first part.
+
+### [r125] A part of a text that is not the last says how to get the next
+While a text part of a text has a next part, when the person shows the words of the text with the text part, the pages service shall return a part notice for the next part.
+
+### [r126] A listing too long for one answer is given by its first part, with how to get the next
+While an artifact listing does not fit in the answer limit, when the person reads the artifact listing without a text part, the pages service shall return the first part of the artifact listing and a part notice for the next part of the first part.
+
+### [r127] A part of a listing that is not the last says how to get the next
+While a text part of an artifact listing has a next part, when the person reads the artifact listing with the text part, the pages service shall return a part notice for the next part.
+
+### [r128] A listing read with words to look for gives each artifact that has them
+While an artifact listing holds a listing entry that a search phrase matches, when the person reads the artifact listing with the search phrase, the pages service shall return the listing entry.
+
+### [r129] A listing read with words to look for leaves out each artifact that lacks them
+While an artifact listing holds a listing entry that a search phrase does not match, when the person reads the artifact listing with the search phrase, the pages service shall not return the listing entry.
+

@@ -12,6 +12,7 @@ export interface ArtifactData {
   kind: string
   title: string
   status: string | null
+  provenance: string | null
   fields: ArtifactField[]
   origins: Origin[]
   connections: Connection[]

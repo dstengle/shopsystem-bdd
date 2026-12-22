@@ -59,8 +59,8 @@ def add_parser(sub):
     asked = p.add_mutually_exclusive_group()
     asked.add_argument("name", nargs="?",
                        help="the artifact name: i<n>, batch-<n>, batch-<n>/review-<k>, quote-<n>, epic-<n>, "
-                            "directive-<n>, handoff-<n>, \"decision <nnnn>\", design-decision/<slug>, a "
-                            "capability, <capability>#r<n>, or the path of a Python file (default: the front page)")
+                            "directive-<n>, handoff-<n>, a record's id or its <date>-<slug>, \"decision <nnnn>\", "
+                            "design-decision/<slug>, a capability, <capability>#r<n>, or the path of a Python file (default: the front page)")
     asked.add_argument("--search", help="the search phrase: the words, or the artifact name, to look for in every "
                                         "artifact of the shop, in place of a name to open")
     asked.add_argument("--work", action="store_true",

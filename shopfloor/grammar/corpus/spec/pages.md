@@ -1702,3 +1702,111 @@ shall [x1: agent the person (constant), x4: service the pages service (constant)
     of(x6, x5)
     return(e2, subject: x4, object: x6)
 ```
+
+## r124
+From: i1865 r124.
+
+```reading
+While a text does not fit in the answer limit, when the person shows the words of the text without a text part, the pages service shall return the first part of the text and a part notice for the next part of the first part.
+shall [x2: agent the answer limit (constant), x3: agent the person (constant), x4: service the pages service (constant)]
+  while [x1: text]
+    not
+      fit#2(subject: x1, in: x2)
+  when
+    request(e1, pages.show, subject: x3, the words of: x1)
+    noparam(e1, text part)
+  response [x5: first part, x6: part notice, x7: next part]
+    of(x5, x1)
+    return(e2, subject: x4, object: x5)
+    of(x7, x5)
+    for(x6, x7)
+    return(e3, subject: x4, object: x6)
+```
+
+## r125
+From: i1865 r125.
+
+```reading
+While a text part of a text has a next part, when the person shows the words of the text with the text part, the pages service shall return a part notice for the next part.
+shall [x4: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: text part, x2: text, x3: next part]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, pages.show, subject: x4, the words of: x2)
+    param(e1, text part, x1)
+  response [x6: part notice]
+    for(x6, x3)
+    return(e2, subject: x5, object: x6)
+```
+
+## r126
+From: i1865 r126.
+
+```reading
+While an artifact listing does not fit in the answer limit, when the person reads the artifact listing without a text part, the pages service shall return the first part of the artifact listing and a part notice for the next part of the first part.
+shall [x2: agent the answer limit (constant), x3: agent the person (constant), x4: service the pages service (constant)]
+  while [x1: artifact listing]
+    not
+      fit#3(subject: x1, in: x2)
+  when
+    request(e1, pages.read listing, subject: x3, object: x1)
+    noparam(e1, text part)
+  response [x5: first part, x6: part notice, x7: next part]
+    of(x5, x1)
+    return(e2, subject: x4, object: x5)
+    of(x7, x5)
+    for(x6, x7)
+    return(e3, subject: x4, object: x6)
+```
+
+## r127
+From: i1865 r127.
+
+```reading
+While a text part of an artifact listing has a next part, when the person reads the artifact listing with the text part, the pages service shall return a part notice for the next part.
+shall [x4: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: text part, x2: artifact listing, x3: next part]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, pages.read listing, subject: x4, object: x2)
+    param(e1, text part, x1)
+  response [x6: part notice]
+    for(x6, x3)
+    return(e2, subject: x5, object: x6)
+```
+
+## r128
+From: i1865 r128.
+
+```reading
+While an artifact listing holds a listing entry that a search phrase matches, when the person reads the artifact listing with the search phrase, the pages service shall return the listing entry.
+shall [x4: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: artifact listing, x2: listing entry, x3: search phrase]
+    match#4(subject: x3, object: x2)
+    in(x2, x1)
+  when
+    request(e1, pages.read listing, subject: x4, object: x1)
+    param(e1, search phrase, x3)
+  response
+    return(e2, subject: x5, object: x2)
+```
+
+## r129
+From: i1865 r129.
+
+```reading
+While an artifact listing holds a listing entry that a search phrase does not match, when the person reads the artifact listing with the search phrase, the pages service shall not return the listing entry.
+shall [x4: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: artifact listing, x2: listing entry, x3: search phrase]
+    not
+      match#4(subject: x3, object: x2)
+    in(x2, x1)
+  when
+    request(e1, pages.read listing, subject: x4, object: x1)
+    param(e1, search phrase, x3)
+  response
+    not
+      return(e2, subject: x5, object: x2)
+```

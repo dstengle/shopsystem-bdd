@@ -73,6 +73,23 @@ def test_a_field_s_value_opens_the_artifact_it_names(data):
         "capability": ["kitchen"]}
 
 
+@pytest.mark.parametrize("kept,origin,worked_out", [
+    ("own", "quote-11", "human"), ("own", None, "not-known"), ("peer", None, "other-bounded-context"),
+    ("self", None, "self"), (None, "quote-11", "human")])
+def test_who_raised_an_item_is_worked_out_whatever_its_file_keeps(tmp_path, kept, origin, worked_out):
+    A.write(tmp_path)
+    given = [(key, said) for key, said in (("provenance", kept), ("origin", origin)) if said]
+    A.P._file(layout.located(tmp_path).backlog / "i22.md", "item", "i22", (("status", "idea"), *given), "# Hear it\n")
+    found = A.read(tmp_path, "i22")[1]
+    assert found["provenance"] == worked_out
+    if kept:        # the field itself stays as the file has it
+        assert [value["said"] for each in found["fields"] if each["name"] == "provenance" for value in each["values"]] == [kept]
+
+
+def test_an_artifact_that_is_no_item_has_no_provenance(data):
+    assert data("quote-5")["provenance"] is None
+
+
 def test_each_place_of_the_text_that_names_another(data):
     text, mentions = data(A.ITEM)["text"], data(A.ITEM)["mentions"]
     body = [m for m in mentions if m["start"] > text.index("## Notes")]

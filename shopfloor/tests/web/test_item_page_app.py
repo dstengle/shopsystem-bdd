@@ -23,5 +23,6 @@ def test_the_app_draws_the_item_from_its_data(tmp_path):
     assert shown["headings"][3 + len(kinds):] == ["Notes (4)", "Requirements (1)", "kitchen"]
     chain = [shown["text"].index(name) for name in reversed(A.CHAIN)]
     assert chain == sorted(chain)
+    assert "raised by self" in shown["pieces"]      # its chain leads to a review finding
     linked = {spec_page_html.address(link["opens"]) for link in spec_page_html.opened(tmp_path, A.ITEM).links}
     assert linked and linked <= set(shown["links"]) and A.URL in shown["links"]

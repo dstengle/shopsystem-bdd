@@ -16,7 +16,7 @@ from plumbing import shop_files
 from spec_code_files import FILE
 from spec_page_html import split
 from spec_page_names import plural
-from spec_pages import heading
+from spec_pages import candidates, heading, identified
 from spec_requirement_history import APPLIED, held
 
 NAMED = "named by"
@@ -34,8 +34,9 @@ def values(value):
 
 
 def named(shop, key, value):
-    """The artifact the whole of a field's `value` names, or None; a capability's bare name only under `capability`."""
-    found = shop.mentions(value, key == "capability")
+    """The artifact the whole of a field's `value` names, or None, also when its file cannot be read; a capability's bare
+    name only under `capability`."""
+    found = identified(candidates(value, key == "capability"), shop.readable)
     return found[0][2] if len(found) == 1 and found[0][:2] == (0, len(value)) else None
 
 

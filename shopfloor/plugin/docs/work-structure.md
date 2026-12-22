@@ -213,10 +213,14 @@ stateDiagram-v2
 | artifact data object | What the page of one artifact shows, as one JSON object with none of the page's layout, made from the files and the kept changes of this repository when the person asks for it and kept nowhere. |
 | artifact field | A field that an artifact has beside its artifact name, its artifact kind, its artifact title and its artifact status, with its value, as the value, the urgency and the size of an item. |
 | artifact kind | The word for what an artifact is: item, batch, review, quote, epic, directive, handoff, design-decision, capability, requirement or Python file. |
+| artifact kind | The word for what an artifact is: item, batch, review, quote, epic, directive, handoff, record, measurement, design-decision, capability, requirement or Python file. |
+| artifact listing | The list of the quotes, of the handoffs or of the records of the shop, with a listing entry for each. |
 | artifact mention | An artifact name written in the words or in a field of an artifact other than a Python file, whose text may name made-up artifacts as examples, and other than an old number. |
 | artifact name | The name by which the person opens, or a text mentions, an artifact of the shop: an item (`i1521`), a batch (`batch-379`), a review of a batch, a quote (`quote-268`), an epic, a directive, a handoff, a design-decision by its id or as `decision 0192`, a capability, a requirement as `<capability>#r<n>`, which for a retired requirement id identifies the retired requirement in its last words, or a Python file by its path (`plugin/scripts/spec_solve.py`). |
+| artifact name | The name by which the person opens or shows, or a text mentions, an artifact of the shop: an item (`i1521`), a batch (`batch-379`), a review of a batch (`batch-379/review-1`), a quote (`quote-268`), an epic, a directive, a handoff, a record by its id or by its date and slug, a measurement of a batch among them (`2026-12-22-batch-543`), a design-decision by its id or as `decision 0192`, a capability, a requirement as `<capability>#r<n>`, which for a retired requirement id identifies the retired requirement in its last words, or a Python file by its path (`plugin/scripts/spec_solve.py`). |
 | artifact status | The status of an artifact as its file gives it, which an artifact such as a quote lacks. |
 | artifact title | The words that title an artifact: the title of an item, an epic, a design-decision or a capability, the group title of a requirement, the first words of a quote or a directive, else its artifact name, as the path of a Python file. |
+| artifact title | The words that title an artifact: the title of an item, an epic, a record, a design-decision or a capability, the group title of a requirement, the first words of a quote or a directive, else its artifact name, as the path of a Python file. |
 | ask | The message needs a question put to the person before it is taken forward. |
 | ask the person |  |
 | asker |  |
@@ -389,6 +393,7 @@ stateDiagram-v2
 | finish | The test broke when a session finished a task. |
 | finish task |  |
 | first mention | The place in a message where the id of an item stands for the first time in that message. |
+| first part | The text part that a text begins with, which a text that is not given in text parts lacks. |
 | fix | A kept change on the branch of a task of a building batch, made after the batch's last submit that a scenario broke, which the next submit tests. |
 | fix finding |  |
 | fix now |  |
@@ -493,6 +498,7 @@ stateDiagram-v2
 | link back | A part of the page of an artifact, apart from the links of the artifact's own text, that the person follows to open another artifact that names it. |
 | lint check | The check that lints the change of a task against the base revision of the batch, which finishing the task runs itself and no batch brief gives. |
 | list entry | What one list of an item's block of a capability holds about one requirement: its graph line, the job it serves, the requirement id it retires, in the retired and the retires lists, or its given block. |
+| listing entry | An artifact as an artifact listing gives it: its artifact name, its date and its first words. |
 | live | The status of a capability whose behaviour is still the context's. |
 | location definition | A definition whose text names a file or a folder where a thing lives and nothing of what the thing is. |
 | log line | The one line `tools probe --log` prints for a researcher's notes, `Probe: tools -> ` and each analysis tool with its presence. |
@@ -526,6 +532,7 @@ stateDiagram-v2
 | needs-input |  |
 | negated indefinite | "does not" before a verb whose object has "a" or "an", as in "an item does not hold a commit". |
 | negation slot | The form slot of a line form that makes the act of its response a negated act, one its service shall not do. |
+| next part | The text part that comes right after another text part of the same text, which the last one lacks. |
 | next request | A request of an operation that the batches service returns when the driver routes a node run, holding every thing the operation takes, which the driver runs as the next node run. |
 | no commit | The test has not passed since it broke. |
 | node | A thing of the design model that `spec` gives an id, such as a capability, a requirement or a design-decision. |
@@ -570,6 +577,7 @@ stateDiagram-v2
 | parse | The trees `model parse` gives a requirement, kept in a parse cache under the requirement's text, its grammar's sources and its lexicon's words. |
 | parse cache | The files in which `model parse` keeps a line's parse, keyed by its grammar's sources, its grammar, its lexicon's words and its text. |
 | part | Reading a thing with a part of it named gives that part. |
+| part notice | The words of an answer that say that the text goes on and how to ask for the next part. |
 | participle form | The second of a verb's `Forms:`, its past participle, as `committed` of `commit`. |
 | passage | Lines of a Python file one after another, as many as can be, whose last kept changes cite the same items, or cite none. |
 | passive form | A verb in the passive, as in "a file is written". |
@@ -801,6 +809,7 @@ stateDiagram-v2
 | test output | The file in the scratch folder of a working tree that holds the whole of what the last run of the scenarios printed there, in place of the one the run before it kept. |
 | test report | The file in which a test run says which of its tests passed. |
 | test run | One run of the tests of a batch when `work` finishes a task of the batch or submits the batch. |
+| text part | One of the parts, each at most as long as the answer limit, that a text or an artifact listing too long for one answer is given in, which one after another make the whole of it. |
 | thing slot | A form slot of a line form that names a thing: the condition thing, the second condition thing, the trigger object, the response object, the refusal object, the setting thing or the owner of one of them, beside which the line form takes a determiner slot and a relative clause slot. |
 | third-party provider | A bounded context of the domain map that no shop hosts (decision 0143). |
 | thread | The GitHub issue, on the GitHub repository of a request's upstream, that carries the request's conversation. |
