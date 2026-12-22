@@ -3,7 +3,7 @@ request line of the item is settled and its requirement lines are well-formed: t
 (spec_language), they bring no problem of the lexicon (v_t4 to v_t13) that the lexicon without them does not have
 (readiness r15), they bring no violation of a `model.lp` rule of `model check` that names a requirement of
 theirs (v15m, v_s3 alike: b77, b333) or an element of its model lines (v_m4, b477), nor any other, named by its
-rule and violation detail (readiness_named, items r176) but v_graph_unbound, left to the batch, no operation its model lines
+rule and violation detail (readiness_named, items r253) but a node binding's left to the batch, no operation its model lines
 add that it neither exposes nor withholds (backlog_adapter_ops' `unoffered`, items r133), `model logic` finds no L0
 and no L1 naming them and reads each of them (r41), and `features generate` writes a scenario for each of them
 that has a step, and none of them shares its requirement title with another of its capability (readiness_titles, b581); every stage after the lexicon's runs
@@ -93,7 +93,7 @@ def _parses(copy, blocks):
 # none names an item's requirement, and `spec check` checks them on the built tree. Skipped, so that the rule
 # catalogue does not take the bar for where they are implemented (model_rules.skipped, b467).
 # Nor v_graph_unbound, an operation a graph member line requests with no node binding: the binding is the graph
-# adapter contract's, which only the batch writes, so the batch's finish check refuses it (items r176, batches r526).
+# adapter contract's, which only the batch writes, so the batch's finish check refuses it (items r253, batches r526).
 SKIPPED_RULES = {"v_a3", "v_a4", "v_a5", "v_a6", "v_graph_unbound"}
 OWN_STAGE = {"v_p1", "v_p2", "v_s1", "v_s2", "v_s3"} | SKIPPED_RULES
 
@@ -116,7 +116,7 @@ def _violations(copy):
 def _broken(copy, blocks, before):
     """A reason for each violation of a `model.lp` rule the item's lay brings, unless the violation is in `before`,
     the copy's before the item's lines were laid (b77, b333): named by what of the item it names, else by its rule and
-    violation detail (readiness_named, r176)."""
+    violation detail (readiness_named, r253)."""
     found, labels = _violations(copy)
     return readiness_named.reasons(blocks, found - before, labels, _FACTS.pop(str(copy), []))
 

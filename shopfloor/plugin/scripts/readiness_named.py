@@ -1,6 +1,7 @@
-"""The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r525; items r176,
-i1709, i1713; v_graph_unbound left out by readiness_bar, the batch's): each violation of a `model.lp` rule in its copy with its lines laid in, not in the copy's before the lay,
-named by what of the item it names (a requirement, a model line's element, an operation or an outcome of
+"""The readiness bar's reasons of the violations an item's lay brings (b77, b333, b477, b721, b731, r525; items r253,
+i1709, i1713; the batch's: v_graph_unbound, left out by readiness_bar, and the node binding of an operation the item
+retires, by `_left`, i1898): each violation of a `model.lp` rule in its copy with its lines laid in, not in the copy's
+before the lay, named by what of the item it names (a requirement, a model line's element, an operation or an outcome of
 the bound check, a transition of its own line, a `graph:` pair it writes), and one it names nothing of by the rule
 and the violation detail, its arguments as batch_violations names them, so a laid specification holding a violation
 is never readied."""
@@ -10,10 +11,24 @@ import backlog_graph
 import backlog_lines
 import readiness_bound
 
+# The rules of a node binding left of an operation the item retires (items r253): only the batch writes the graph adapter
+# contract, so the batch's finish check refuses it. Implemented in model.lp, not here (model_rules.skipped).
+SKIPPED_RULES = {"v_graph_binding_no_operation", "v_graph_binding_unrequested"}
+
+
+def _left(new):
+    """The violations of `new` left to the batch: those of a node binding whose operation the lay takes out of the
+    model. No item writes a binding, so one newly of no operation is of an operation the item retires; one only newly
+    unrequested, its operation still declared, is named."""
+    retired = {args[0] for name, args in new if name in SKIPPED_RULES and len(args) == 2}      # (binding, operation)
+    return {(name, args) for name, args in new if name in SKIPPED_RULES and args[0] in retired}
+
 
 def reasons(blocks, new, labels, facts):
-    """A reason for each violation of `new` ((code, args), the lay's), named by what of the item it names, else by
-    the rule and its violation detail (r176); `facts` those the copy's violations were solved over."""
+    """A reason for each violation of `new` ((code, args), the lay's) not left to the batch (`_left`), named by what of
+    the item it names, else by the rule and its violation detail (r253); `facts` those the copy's violations were
+    solved over."""
+    new = new - _left(new)
     mine = {"%s#%s" % (b.capability, g.id) for b in blocks for g in b.groups} | set(backlog_lines.ids(blocks))
     ops = readiness_bound.operations(model_elements(blocks), facts, mine)
 
@@ -33,7 +48,7 @@ def reasons(blocks, new, labels, facts):
         out += backlog_graph.undeclared(blocks, found, labels, mine)      # a live requirement's pair (r525)
         return out
     unnamed = ["the specification with its lines laid in: %s %s: %s" % (name, labels.get(name, ""), ", ".join(args))
-               for name, args in sorted(new) if not named({(name, args)})]     # r176
+               for name, args in sorted(new) if not named({(name, args)})]     # r253
     return list(dict.fromkeys(named(new) + unnamed))
 
 
