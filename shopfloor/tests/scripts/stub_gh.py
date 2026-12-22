@@ -77,6 +77,9 @@ def issue(argv):
         issues[argv[2]]["state"] = "CLOSED"
         out = None
     elif argv[1] == "view":
+        if argv[2] not in issues:      # as gh says it, on stderr, its exit 1
+            sys.exit("GraphQL: Could not resolve to an issue or pull request with the number of %s. (repository.issue)"
+                     % argv[2].rsplit("/", 1)[-1])
         out = json.dumps(issues[argv[2]])
     else:      # list
         prefix = "https://github.com/%s/issues/" % opt(argv, "--repo")

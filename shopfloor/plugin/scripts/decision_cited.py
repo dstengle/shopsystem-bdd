@@ -3,7 +3,7 @@ built on it is reworked. Each is found by its citations, never listed apart:
 
 - a requirement cites the design-decision that names it under `enforced_by`, the decision it enforces and stands on;
 - a design-decision cites another that its `source` names (by its id, its path or its number);
-- an item cites one that its `source` names, or that its notes or its lines name, by its whole id (never a longer id
+- an item cites one that its `source` or its `decisions` names, or that its notes or its lines name, by its whole id (never a longer id
   that starts with it) or as `decision <nnnn>`
   (`decisions <nnnn>, <nnnn>`, `decisions <nnnn>-<nnnn>`);
 - a use case cites one that its `cites` in the product file names (product_store's `use_cases`).
@@ -38,7 +38,8 @@ def numbers(text):
 
 
 def _item_cites(item, named, number):
-    if named & set(item.source):
+    linked = {"design-decision/%s" % ident.rsplit("/", 1)[-1] for ident in named if ident.startswith("design-decision/")}
+    if named & set(item.source) or linked & set(item.decisions):     # the second by `work link decision` (i1858)
         return True
     text = "\n".join(item.sections.values())
     return any(re.search(re.escape(ident) + r"(?![A-Za-z0-9-])", text)

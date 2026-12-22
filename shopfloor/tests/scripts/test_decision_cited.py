@@ -17,8 +17,8 @@ def test_a_word_that_is_no_decision_names_none():
 
 def test_an_item_naming_a_longer_id_that_starts_with_the_decision_s_id_does_not_cite_it():
     short = "design-decision/ex.com/prod/ctx/u4-is-checked"
-    longer = SimpleNamespace(source=[], sections={"Notes": "Stands on %s-enforced-by-its-test." % short})
-    exact = SimpleNamespace(source=[], sections={"Notes": "Stands on %s." % short})
+    longer = SimpleNamespace(source=[], decisions=(), sections={"Notes": "Stands on %s-enforced-by-its-test." % short})
+    exact = SimpleNamespace(source=[], decisions=(), sections={"Notes": "Stands on %s." % short})
     assert not decision_cited._item_cites(longer, {short}, None)
     assert decision_cited._item_cites(exact, {short}, None)
 

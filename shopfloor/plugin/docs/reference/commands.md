@@ -492,13 +492,36 @@ b250 "work show prints the status of an item" belongs to items
 
 Links an item to a report, a fault or a wish a user filed as an issue of the plugin's repository: the item names the
 report under `reports:`, in one commit of the item, and a comment on the issue names the item. A side that names the
-other already is left as it is; an item that does not exist is refused, named. The report is its issue's URL, or its
-number on the plugin's repository.\
+other already is left as it is; an item or a report that does not exist is refused, named. The report is its issue's
+URL, or its number on the plugin's repository.\
 Synopsis: `shop work link report --item ITEM --report REPORT`
 
 ```console
 $ shop work link report --item b250 --report 12
 b250 "work show prints the status of an item" refers to the report https://github.com/dstengle/shopfloor/issues/12
+```
+
+#### `shop work link quote`
+
+Links an item to a quote: the item's header names it under `quotes:`, in one commit of the item. A quote the item names
+already is left as it is; an item or a quote that does not exist is refused, named.\
+Synopsis: `shop work link quote --item ITEM --quote QUOTE`
+
+```console
+$ shop work link quote --item b250 --quote quote-20
+b250 "work show prints the status of an item" refers to the quote quote-20
+```
+
+#### `shop work link decision`
+
+Links an item to a design-decision, given by its short name, its number or its id: the item's header names it under
+`decisions:`, by its short name, in one commit of the item. An item or a design-decision that does not exist is refused,
+named.\
+Synopsis: `shop work link decision --item ITEM --decision DECISION`
+
+```console
+$ shop work link decision --item b250 --decision final-layout
+b250 "work show prints the status of an item" refers to the design-decision design-decision/final-layout
 ```
 
 #### `shop work link request`
@@ -515,8 +538,9 @@ q12 is part of job-thread/evals
 #### `shop work unlink`
 
 Takes the link between an item and a report back out of both: the item no longer names the report, in one commit of
-the item, and a comment on the issue says the item is unlinked.\
-Synopsis: `shop work unlink --item ITEM --report REPORT`
+the item, and a comment on the issue says the item is unlinked. With `--quote` or `--decision`, takes the item's link to
+that quote or design-decision out of the item's header, in one commit of the item.\
+Synopsis: `shop work unlink --item ITEM (--report REPORT | --quote QUOTE | --decision DECISION)`
 
 ```console
 $ shop work unlink --item b250 --report 12
@@ -655,7 +679,9 @@ $ shop work backlog
 
 #### `shop work show`
 
-Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.\
+Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.
+Of an item it gives every link by type: those its header holds, and, when there is one, `depended on by`, `merged into`,
+`epic` and `batches`, each worked out from what holds the item; `--json` gives them under `links`.\
 Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>` or `directive-<n>`.
 
 ```console
@@ -668,7 +694,11 @@ b250 "work show prints the status of an item"
   size: small
   capability: -
   depends on: -
+  derives from: -
+  quotes: quote-20
+  decisions: -
   reports: -
+  requests: -
 
 ## Notes
 
