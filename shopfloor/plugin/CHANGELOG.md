@@ -75,6 +75,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop work ready` no longer refuses an item that retires an operation of a graph for the operation's node binding still in the graph adapter contract (`v_graph_binding_no_operation`, `v_graph_binding_unrequested`): only the batch writes the contract, and the batch's finish check still refuses a binding its implementer leaves in; the binding of any other operation is still refused, naming the rule and the violation detail (items r253 retiring r176, i1898).
+- On a narrow screen the keyboard and a screen reader go through the work page in the order it shows, Being built first, no longer through Prioritized work before it (i1876).
+- The skill `deciding-a-screen` links the screen's item to the decision of your pick with `shop work link decision`, so the agents that build and review the screen are given it whole; and it shows you a web screen as one runnable page of two ways on real data, kept as a design record (i1881).
+
 ## 0.90.0: the shop searched from the terminal, one page for every artifact, and writes made at once all kept
 
 - `shop work ready` runs the scenarios of an item's new lines on a scratch copy, last of its checks, and refuses the item, naming the line and the scenario, when one passes before the item is built, so the line is reworded while it is shaped and not given back when a batch opens (i1359).
