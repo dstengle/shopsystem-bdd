@@ -4,8 +4,8 @@ word of an artifact's text is on its page, and a file's own HTML is shown and no
 this machine and nothing else, gives a file as it stands when it is asked for, and changes nothing. The links back
 (i1539) lead from a requirement to the item that brought it and the person's words, are of the files as they stand, and
 read again only what changed. Beside them, the mentions of a text: the longest name, an id of another context, a
-capability's bare name; and the lines an item holds. The page of an item is the front end's (i1859): what it links is
-read off its data, and what it shows off the built app run."""
+capability's bare name; and the lines an item holds. The page of an artifact of most kinds is the front end's
+(i1859, i1846): what it links is read off its data, and what it shows off the built app run."""
 import html
 import http.client
 import json
@@ -21,6 +21,7 @@ import pages_artifact_testing as A
 import pages_testing as P
 import pytest
 import shop_run
+import spec_page_app
 import spec_page_html
 import spec_page_names
 import spec_page_server
@@ -62,9 +63,9 @@ def links(page):
 
 
 def item(read, name):
-    """The data of the item `name`, which `read(path)` answers for its page."""
+    """The data of the artifact `name`, an item or another the front end draws, which `read(path)` answers for its page."""
     status, given = read(A.address(name))
-    assert status == 200 and 'id="root"' in read("/" + name)[1], name
+    assert status == 200 and 'id="root"' in read(spec_page_html.address(name))[1], name
     return json.loads(given)
 
 
@@ -99,25 +100,23 @@ def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
     try:
         address = started.stdout.readline().strip()
         port, path = re.fullmatch(r"http://127\.0\.0\.1:(\d+)(/.*)", address).groups()
-        seen = [asked(port, path)[1]]
+        seen = [item(lambda at: asked(port, at), path[1:])]
         for name in ("batch-4", "i1", "quote-5"):
-            linked = links(seen[-1]) if name != "quote-5" else item_links(item(lambda at: asked(port, at), "i1"))
-            status, page = asked(port, linked[name])
-            assert status == 200, name
-            seen.append(page)
+            assert item_links(seen[-1])[name] == "/" + name
+            seen.append(item(lambda at: asked(port, at), name))
     finally:
         started.send_signal(signal.SIGINT)
     err = started.communicate(timeout=20)[1]
-    assert "the drawer should" in seen[-1] and started.returncode == 0 and "Traceback" not in err, err
+    assert "the drawer should" in seen[-1]["text"] and started.returncode == 0 and "Traceback" not in err, err
 
 
 @pytest.mark.parametrize("held", P.HELD, ids=lambda h: h.name)
 def test_a_page_shows_every_word_of_its_artifact(held, shop, served):
-    if held.kind == "item":
+    if held.kind in spec_page_app.KINDS:
         return shows_every_word(held, served)
     status, page = served(spec_page_html.address(held.name))
     assert status == 200 and "%s</strong>" % held.name in page
-    text = spec_pages.Shop(shop).find(held.name).text.replace("```text", "```")     # a fence's language is markup
+    text = spec_pages.Shop(shop).find(held.name).text
     if "\nkind: capability\n" in text:      # so is the number of a group, and a job is a heading of its own (i1565)
         text = re.sub(r"(?m)^### \[g\d+\] |^serves:", "", text)
     assert not set(words(text)) - set(shown(page))
@@ -125,17 +124,19 @@ def test_a_page_shows_every_word_of_its_artifact(held, shop, served):
 
 
 def shows_every_word(held, served):
-    """The same of an item's page: its text and title drawn, its fields in the data its header opens to."""
-    data, drawn = item(served, held.name), front_end_testing.drawn(served.address + "/" + held.name)
+    """The same of a page the front end draws: its text and title drawn, its fields in the data its header opens to."""
+    data = item(served, held.name)
+    drawn = front_end_testing.drawn(served.address + spec_page_html.address(held.name))
     fields = [said for field in data["fields"] for said in [field["name"], *(v["said"] for v in field["values"])]]
     seen = set(words(" ".join([*drawn["pieces"], *fields])))
-    assert not set(words(data["text"])) - seen - {"kind", "status"}
-    assert not set(words("%s %s %s %s" % (held.name, held.kind, held.title, held.status))) - seen
+    assert not set(words(data["text"].replace("```text", "```"))) - seen - {"kind", "status"}   # a fence's language is markup
+    assert not set(words("%s %s %s %s" % (held.artifact, held.kind, held.title, held.status or ""))) - seen
 
 
 def test_the_html_of_a_file_is_shown_and_not_run(served):
-    page = served("/quote-5")[1]
-    assert "<script" not in page and "&lt;script&gt;alert(1)" in page
+    page = served("/kitchen%23r5")[1]
+    assert "<loudly>" not in page and "&lt;loudly&gt;" in page
+    assert "<script>alert(1)</script>" in front_end_testing.drawn(served.address + "/quote-5")["text"]
     assert "The drawer opens <quietly>" in front_end_testing.drawn(served.address + "/i1")["headings"]
 
 
@@ -171,7 +172,7 @@ def test_the_links_alone_lead_from_a_requirement_to_the_person_s_words(served):
     assert links(page)["i1"] == "/i1"
     linked = item_links(item(served, "i1"))
     assert linked["r2"] == "/kitchen%23r2"
-    assert "the drawer should" in served(linked["quote-5"])[1]
+    assert "the drawer should" in item(served, linked["quote-5"][1:])["text"]
 
 
 def test_the_page_of_a_capability_leads_into_its_requirements(shop, served):
@@ -199,7 +200,9 @@ def test_a_capability_opens_whatever_its_product_and_its_requirements(shop, serv
 
 
 def test_the_links_back_are_by_kind_apart_from_the_text(served):
-    assert back(served("/quote-5")[1]) == {"items": ["i1", "i2"], "epics": ["epic-6"], "directives": ["directive-7"]}
+    assert back(served("/kitchen%23r2")[1]) == {"items": ["i1", "i2"]}
+    assert A.connected(item(served, "quote-5")) == {
+        "items": ["i2"], "epics": ["epic-6"], "directives": ["directive-7"], "named by": ["i1"]}
     assert A.connected(item(served, "i2")) == {"quotes": ["quote-5"], "capabilities": ["kitchen"]}
 
 

@@ -1,13 +1,9 @@
-"""What the page of a batch shows beside its text (capability pages, i1625): `main(writer, head, body)`, its fields, then
-its status among the stages a batch goes through (`STAGES`) and what happens next in plain words (`NEXT`), each item of
-its tasks a link with its title and its status, and each item that
-waits on the person (`needs-input`) with every question on it (`questions`), or `nothing waits on the person`
-(`NOTHING_WAITS`); its plan's text last. `writer` is the page's (spec_page_html), which notes each link it writes; what
-the page says is noted in its `told`, for `--json`."""
-import html
+"""What the page of a batch says beside its text (capability pages, i1625), for `--json`: `tell(writer, body)` notes in the
+page's `told` its stages (`STAGES`) and what happens next in plain words (`NEXT`), each item of its tasks with its title
+and its status, and each item that waits on the person (`needs-input`) with every question on it (`questions`), or
+`nothing waits on the person` (`NOTHING_WAITS`); `writer`, the page's (spec_page_html), notes the link of each item. The
+front end draws the page from its data (spec_page_artifact_data, i1846)."""
 import re
-
-from spec_page_shell import whole
 
 STAGES = ("building", "in-review", "awaiting-merge", "merged")
 NEXT = {"building": "Its tasks are being built; once they are, its change is reviewed.",
@@ -40,43 +36,23 @@ def questions(item):
     return out
 
 
-def stages(status):
-    """The HTML of the stages, the batch's own marked, and what happens next."""
-    shown = "".join('<li%s>%s</li>' % (' class="now"' if stage == status else "", stage) for stage in STAGES)
-    off = "" if status in STAGES else ' <span class="status">%s</span>' % html.escape(status or "")
-    return '<ol class="stages">%s</ol>%s\n<p class="next">Next: %s</p>' % (
-        shown, off, html.escape(NEXT.get(status, "unknown")))
+def asked(artifact):
+    """The questions on `artifact` where it is an item that waits on the person; none of any other."""
+    return questions(artifact) if artifact and artifact.kind == "item" and artifact.status == WAITS else []
 
 
-def row(writer, name, item):
-    cells = (whole(writer.link(name, item)), whole(html.escape(item.shown), False),
-             '<span class="status">%s</span>' % html.escape(item.status or "")) if item else (
-                 whole(html.escape(name)), "no item of this name can be read", "")
-    return "<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in cells)
-
-
-def waiting(writer, items):
-    """The HTML of each item that waits on the person with its questions, or the words that say none does."""
-    if not items:
-        return '<p class="waits">%s</p>' % NOTHING_WAITS
-    return "\n".join("<h3>%s %s</h3>\n<ul>%s</ul>" % (
-        writer.link(name, item), html.escape(item.shown),
-        "".join("<li>%s</li>" % writer.inline(q) for q in questions(item))) for name, item in items)
-
-
-def main(writer, head, body):
-    """The HTML of a batch's fields, its stage, its items, what waits on the person, and its text."""
+def tell(writer, body):
+    """What the page of the batch says of its stage, its items and what waits on the person, noted with its links."""
     found = [(name, writer.shop.readable(name)) for name in names(body)]
     items = [(name, item if item and item.kind == "item" else None) for name, item in found]
     waits = [(name, item) for name, item in items if item and item.status == WAITS]
-    status = writer.page.artifact.status
     writer.page.told.update(
-        stages=list(STAGES), next=NEXT.get(status, "unknown"),
+        stages=list(STAGES), next=NEXT.get(writer.page.artifact.status, "unknown"),
         items=[{"name": name, "title": item and item.shown, "status": item and item.status} for name, item in items],
-        waiting=[{"name": name, "questions": questions(item)} for name, item in waits],
+        waiting=[{"name": name, "questions": asked(item)} for name, item in waits],
         nothing_waits=None if waits else NOTHING_WAITS)
-    table = '<table>\n<tr><th>item</th><th>title</th><th>status</th></tr>\n%s\n</table>' % (
-        "\n".join(row(writer, *each) for each in items)) if items else "<p>It holds no item.</p>"
-    return "\n".join([
-        writer.fields(head), "<h2>Stage</h2>", stages(status), "<h2>Items</h2>", table,
-        "<h2>Waits on the person</h2>", waiting(writer, waits), writer.blocks(body)])
+    for name, item in items:
+        if item:
+            writer.link(name, item)
+            for question in asked(item):
+                writer.inline(question)

@@ -1,8 +1,8 @@
 """The notes of an item's page (i1731, pages r90): each line under the item's `## Notes` an entry of its own, in the
 order it is written, never one paragraph of every note run together; a list, a table, a fence or a quoted passage
 there an entry as a whole. `read(writer, body, holds)` reads an item's body so, its links noted by the writer and each
-entry's text in the page's `notes`, for `--json`; the front end draws them (i1859). Of any other artifact it gives the HTML of
-the body as spec_page_html writes it."""
+entry's text in the page's `notes`, for `--json`; the front end draws them (i1859). The body of any other artifact is
+read whole, for its links."""
 import spec_page_html as H
 
 NOTES = "## Notes"
@@ -41,11 +41,11 @@ def entries(lines):
 
 
 def read(writer, body, holds):
-    """The body of the page's artifact read by `writer`, which notes its links, an item's notes each an entry of its own;
-    the HTML of it, None of an item with notes."""
+    """The body of the page's artifact read by `writer`, which notes its links, an item's notes each an entry of its own."""
     found = section(body) if writer.page.artifact.kind == "item" else None
     if found is None:
-        return writer.blocks(body, holds)
+        writer.blocks(body, holds)
+        return
     start, end = found
     notes = entries(body[start + 1:end])
     writer.page.told["notes"] = [{"text": "\n".join(lines)} for lines in notes]
@@ -54,4 +54,3 @@ def read(writer, body, holds):
         writer.later = "\n".join(line for note in notes[n + 1:] for line in note)     # what makes a number of it old
         writer.blocks(lines)
     writer.blocks(body[end:], {k - end: v for k, v in holds.items() if k >= end})
-    return None

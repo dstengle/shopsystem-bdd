@@ -46,6 +46,7 @@ export interface Connection {
   status: string | null
   opens: string | null
   items: Item[]
+  questions: string[]
 }
 
 export interface Mention {

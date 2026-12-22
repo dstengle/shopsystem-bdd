@@ -13,8 +13,9 @@ four = sys.modules["shop_world_four"].four   # loaded before the handlers, by th
 
 
 def mine(step):
+    said = " / ".join(W.scenario_texts(step))
     return (sys.modules["vocab"].vocab4.requested.capability(step.request.node) == "pages"
-            and "an epic e1" in " / ".join(W.scenario_texts(step)))
+            and "an epic e1" in said and " a front end " not in said)
 
 
 @local("WhenRuns")

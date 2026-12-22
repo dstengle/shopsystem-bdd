@@ -1,5 +1,5 @@
 """How the pages are drawn where they were seen to break in a browser (capability pages, i1579), which no requirement line
-says: the page of an epic does not name below an item it lists, its `--json` reply keeping every link back; in a table no
+says: the page of an epic does not name again an item it lists as naming it, its `--json` reply keeping every link back; in a table no
 id and no status is broken over two lines; each kind's heading is its plural; the code of a Python file, and a table wider
 than the page, scroll in a box of their own; and the pages' server and the forward's say nothing of a read."""
 import html
@@ -7,6 +7,7 @@ import inspect
 import re
 import subprocess
 
+import pages_artifact_testing as A
 import pages_epic_testing as E
 import pages_testing as P
 import pytest
@@ -44,38 +45,32 @@ def test_an_epic_names_below_only_what_it_does_not_list(shop):
     for name in ("i21", E.OUTSIDE):
         path = layout.default(shop).backlog / ("%s.md" % name)
         path.write_text(path.read_text() + "\n## Notes\n\nIt is of %s.\n" % E.EPIC)
-    page = opened(shop, E.EPIC)
-    below = page.html.partition('<section class="back">')[2]
-    assert 'href="/%s"' % E.OUTSIDE in below and 'href="/i21"' not in below
-    assert page.html.count('href="/i21"') == 1
-    assert [link["for"] for link in page.as_dict()["links_back"]] == ["i21", E.OUTSIDE]
+    found = A.connected(A.read(shop, E.EPIC)[1])
+    assert found["named by"] == [E.OUTSIDE] and found["items"].count("i21") == 1
+    assert [link["for"] for link in opened(shop, E.EPIC).as_dict()["links_back"]] == ["i21", E.OUTSIDE]
 
 
 def test_an_epic_named_by_its_items_alone_has_no_such_section(shop):
     path = layout.default(shop).backlog / "i21.md"
     path.write_text(path.read_text() + "\n## Notes\n\nIt is of %s.\n" % E.EPIC)
-    page = opened(shop, E.EPIC)
-    assert "Named by" not in page.html and page.as_dict()["links_back"]
+    assert "named by" not in A.connected(A.read(shop, E.EPIC)[1])
+    assert opened(shop, E.EPIC).as_dict()["links_back"]
 
 
-def test_the_ids_and_statuses_of_an_epic_s_table_are_kept_whole(shop):
-    E.epic(shop, [*E.ITEMS, "i99"])
-    said = kept(opened(shop, E.EPIC))
-    for name, status in E.ITEMS.items():
-        assert name in said and status in said
-    assert "i99" in said        # one the shop does not hold
+def test_the_ids_and_statuses_of_a_table_are_kept_whole(shop):
+    path = layout.default(shop).capability("kitchen")
+    names = {**E.ITEMS, "i99": "done"}      # one the shop does not hold
+    rows = "".join("| t1 | %s | %s | batch-4-%s |\n" % (name, status, name) for name, status in names.items())
+    path.write_text(path.read_text().replace(
+        "## Behaviour", "| task | item | status | branch |\n|---|---|---|---|\n%s\n## Behaviour" % rows))
+    said = kept(opened(shop, "kitchen"))
+    for name, status in names.items():
+        assert {"t1", name, status, "batch-4-" + name} <= set(said)
     assert "white-space:nowrap" in rule(".whole,.status")
 
 
-def test_the_ids_and_statuses_of_any_other_table_are_kept_whole(shop):
-    said = kept(opened(shop, "batch-4"))
-    assert {"t1", "i1", "done", "batch-4-i1", "merged"} <= set(said)        # its tasks' table and its fields
-    assert "quote-5" in " ".join(kept(opened(shop, "epic-6")))
-
-
-@pytest.mark.parametrize("name", ["quote-5", "design-decision/drawers-are-oiled", "kitchen"])
-def test_the_id_among_the_fields_of_a_page_is_kept_whole(shop, name):
-    page = opened(shop, name)
+def test_the_id_among_the_fields_of_a_page_is_kept_whole(shop):
+    page = opened(shop, "kitchen")
     ident = re.search(r"^id: (.+)$", page.artifact.text, re.MULTILINE).group(1)
     assert ident in kept(page)
 
@@ -107,8 +102,8 @@ def test_the_plural_of_a_kind(kind, several):
 
 def test_the_heading_of_the_batches_that_name_an_artifact(shop):
     plan = layout.default(shop).batches / "4" / "plan.md"
-    plan.write_text(plan.read_text() + "\nAsked for in quote-5.\n")
-    page = opened(shop, "quote-5").html
+    plan.write_text(plan.read_text() + "\nAsked for in kitchen#r4.\n")
+    page = opened(shop, "kitchen#r4").html
     assert "<h3>batches</h3>" in page and "batchs" not in page
 
 

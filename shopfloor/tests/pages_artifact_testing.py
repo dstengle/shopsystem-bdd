@@ -2,7 +2,7 @@
 came from through an item, a review finding and another item to a quote (i1859, `write`, `commit`ted in a repository of
 its own). `FIELDS` and `CHAIN` are what the data of `i20` is to give of its fields and its origins, `CONNECTED` what the
 data of each artifact is to give as its connections, `{a name: {a connection kind: the things}}`, and `THINGS` the kind,
-the title and the status of each thing. For pages_handlers_artifact, `tests/scripts/test_spec_page_connections.py` and
+the title and the status of each thing; `PAGES` the names of each kind whose page is the front end's (i1846). For pages_handlers_artifact, `tests/scripts/test_spec_page_connections.py` and
 `tests/web/test_item_page_app.py`. `read(root, name)` is what the pages' server answers for the data of `name`."""
 import json
 import subprocess
@@ -50,6 +50,10 @@ THINGS = {      # {a thing: (its kind, its title, its status)}
     URL: ("report", URL, None), FINDING: ("review finding", "It squeaks still", None),
     LADLE: ("Python file", LADLE, None)}
 NO_PAGE = ("q3", URL, FINDING)
+RECORD, MEASURED = "2026-12-14-a-record", "2026-12-14-batch-4"
+PAGES = {kind: [held.name for held in P.HELD if held.kind == kind]
+         for kind in ("item", "batch", "review", "epic", "quote", "directive", "handoff", "design-decision")}
+PAGES["record"] = [RECORD, "record/%s/%s" % (P.CONTEXT, RECORD), MEASURED]
 
 CONNECTED = {
     ITEM: {"waits for": ["i1"], "derives from": ["b3"], "requests": ["q3"], "quotes": ["quote-5"],
@@ -93,6 +97,9 @@ def write(root):
     P._file(lay.requests / "q3.md", "request", "q3", (("status", "accepted"),), "# Oil for us\n")
     P._file(lay.batches / "9" / "plan.md", "batch", "batch-9", (("status", "building"), ("pull_request", "")),
             "# batch-9\n\n## Tasks\n\n| task | item | status | branch |\n|---|---|---|---|\n| t1 | i20 | building | b |\n")
+    P._file(lay.records / (RECORD + ".md"), "record", RECORD, (("date", RECORD[:10]),), "# Spoons\n\nWeighed.\n")
+    P._file(lay.records / "measurements" / (MEASURED + ".md"), "measurement", MEASURED, (("date", MEASURED[:10]),),
+            "# Measurement of batch-4\n\nBuilt in an hour.\n")
     finding = batch_findings.Finding("f1", "Minor", "observation", "It squeaks still", "i22", None, "Oil it.")
     (lay.batches / "9" / "review-1.md").write_text(batch_findings.render(batch_findings.Review(
         1, "batch-9", "review/%s/batch-9/review-1" % P.CONTEXT, "none", "a" * 40, "a..b", "clean", "Good.", [finding])))

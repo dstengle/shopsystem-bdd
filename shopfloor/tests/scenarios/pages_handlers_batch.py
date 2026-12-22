@@ -13,8 +13,9 @@ NOTHING_WAITS = "nothing waits on the person"
 
 
 def mine(step):
+    said = " / ".join(W.scenario_texts(step))
     return (sys.modules["vocab"].vocab4.requested.capability(step.request.node) == "pages"
-            and "the artifact name a1 identifies the batch b1" in " / ".join(W.scenario_texts(step)))
+            and "the artifact name a1 identifies the batch b1" in said and " a front end " not in said)
 
 
 def opened(step):
