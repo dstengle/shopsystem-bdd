@@ -201,6 +201,8 @@ object review brief kind of file
   relations: for → head (one)
   relations: holds → code rule (many)
   relations: holds → lint check (many)
+  relations: holds → design-decision (many)
+  relations: holds → summary (many)
 
 object head
 
@@ -301,6 +303,7 @@ object batch brief kind of text
   relations: holds → lint check (many)
   relations: holds → audit check (many)
   relations: holds → chore check (many)
+  relations: holds → design-decision (many)
 
 object refused conclude
   relations: has → reason (one)

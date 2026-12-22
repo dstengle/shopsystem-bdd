@@ -7,7 +7,8 @@ group: guarantees
 module: execution
 specifies: guarantees of a review
 language: codified-2
-retired: [g2, r2, g17, r17]
+retired: [g2, r2, g17, r17, r11]
+unbuilt: [r32]
 ---
 
 # Review guarantees
@@ -43,9 +44,6 @@ When `pr-reviewer` reviews a proposed change, `pr-reviewer` shall name the grade
 
 ### [r10] A review after a base merge reads only the base merge
 While the workspace of a batch holds a base merge and the proposed change of the batch has a review and no review finding on the proposed change whose triage is `fix now` exists, when `pr-reviewer` reviews the proposed change, `pr-reviewer` shall review only the base merge.
-
-### [r11] A review reads every judgement decision in force
-While the tier of a design-decision is `judgement` and the design-decision is `accepted`, when `pr-reviewer` reviews a proposed change, `pr-reviewer` shall review the design-decision.
 
 ### [r12] A review leaves out a superseded decision
 While a design-decision is `superseded`, when `pr-reviewer` reviews a proposed change, `pr-reviewer` shall not review the design-decision.
@@ -115,4 +113,7 @@ While a review of a batch holds a review finding and the review finding has a pl
 
 ### [r31] A review finding its batch does not hold is not read, naming the finding
 While a batch exists and a review finding exists and no review of the batch holds the review finding, if a session reads the review finding from the batch, then the reviews service shall refuse the request and name the review finding and the `review finding outside the batch` reason.
+
+### [r32] A review reads each decision its brief holds
+While a review brief holds a design-decision and the design-decision is `accepted`, when `pr-reviewer` reviews a proposed change, `pr-reviewer` shall review the design-decision.
 
