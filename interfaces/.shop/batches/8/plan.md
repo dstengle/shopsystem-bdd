@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | i17 | done | interfaces/batch-8-i17 |
 | t2 | i6 | done | interfaces/batch-8-i6 |
-| t3 | i15 | running | interfaces/batch-8-i15 |
+| t3 | i15 | done | interfaces/batch-8-i15 |
 
 ## Plan
 
