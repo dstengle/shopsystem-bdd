@@ -4,7 +4,8 @@ a stand-in `claude` first on the PATH (`STAND_IN`), which keeps the words of eac
 gives `ANSWER`, the judging one the route `JUDGED`, and the one the When says fails fails. No agent runs. The Givens
 choose the message: one a route rule matches by its words (`RULED`), by the question its handoff leaves open where the
 handoff is given (`ASSENT`, r5), or none (`UNRULED`) where no rule matches or the shop agent judges. The Thens read the
-words the stand-in was run with and the command's envelope."""
+words the stand-in was run with, the conversation run the shop's store keeps (conversation_runs), as it is after the
+run and as it was when each agent was run, and the command's envelope."""
 import json
 import os
 import re
@@ -12,6 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import conversation_runs
 import shop_run
 from plumbing import domain_envelope, plugin_home
 
@@ -24,10 +26,11 @@ ANSWER = "The next batch builds the item i7, the one ready item."
 AGENTS = {"answer": "shop-agent", "judge": "message-router"}
 TOOLS = {"writing": ["Edit", "Write", "Bash"], "read-only": ["Read"]}
 STAND_IN = """#!%s
-import json, sys
+import json, pathlib, sys
 agent = sys.argv[sys.argv.index("--agent") + 1]
+kept = [json.loads(one.read_text(encoding="utf-8")) for one in sorted(pathlib.Path(%r).glob("*/%s"))]
 with open(%r, "a", encoding="utf-8") as f:
-    f.write(json.dumps(sys.argv[1:]) + "\\n")
+    f.write(json.dumps({"words": sys.argv[1:], "kept": kept}) + "\\n")
 if agent == %r:
     print(json.dumps({"type": "result", "is_error": True, "result": "the agent stopped"}))
     sys.exit(1)
@@ -71,16 +74,18 @@ def when(step):
                   if "fails the request to %s " % operation in step.text), None)
     w["judge failed"] = fails == AGENTS["judge"]
     claude = folder / "claude"
-    claude.write_text(STAND_IN % (sys.executable, str(said), fails, "It says how a page is.\n\nroute: %s" % JUDGED,
-                                  ANSWER), encoding="utf-8")
+    claude.write_text(STAND_IN % (sys.executable, str(conversation_runs.folder(step.repo)), conversation_runs.FILE, str(said),
+                                  fails, "It says how a page is.\n\nroute: %s" % JUDGED, ANSWER), encoding="utf-8")
     claude.chmod(0o755)
     done = shop_run.run("work", "converse", "--message", w["message"], "--handoff", HANDOFF, "--json", cwd=step.repo,
                         env=dict(os.environ, PATH=os.pathsep.join([str(folder), os.environ["PATH"]])))
     w["done"], w["envelope"] = done, domain_envelope.read(done.stdout)
     step.context["result"] = done
     lines = said.read_text(encoding="utf-8").splitlines() if said.is_file() else []
-    w["runs"] = {words[words.index("--agent") + 1]: words for words in map(json.loads, lines)}
-    w["order"] = [words[words.index("--agent") + 1] for words in map(json.loads, lines)]
+    ran = [(one["words"][one["words"].index("--agent") + 1], one) for one in map(json.loads, lines)]
+    w["runs"], w["order"] = {agent: one["words"] for agent, one in ran}, [agent for agent, _one in ran]
+    w["kept then"] = {agent: one["kept"] for agent, one in ran}
+    w["kept"] = conversation_runs.kept(step.repo)
     return None
 
 
@@ -118,9 +123,13 @@ def expected(w):
 
 
 def then_route(w, text):
-    """The conversation route kept (r5, r6, r9, r10), the judging agent run, first, only where no rule matches."""
-    kept, named = w["envelope"].content["conversation route"], re.search(r" is `(\w+)`", text)
-    assert kept == (named.group(1) if named else expected(w)), w["envelope"]
+    """The conversation route kept in the shop's store with its message (r5, r6, r9, r10), before the answer is asked
+    for, the judging agent run, first, only where no rule matches."""
+    named = re.search(r" is `(\w+)`", text)
+    route = named.group(1) if named else expected(w)
+    for kept in (w["kept"], w["kept then"]["shop-agent"]):
+        assert [(run["conversation message"], run["conversation route"]) for run in kept] == [(w["message"], route)], kept
+    assert w["envelope"].content["conversation route"] == route, w["envelope"]
     judged = ["message-router"] if w["message"] == UNRULED else []
     assert w["order"] == judged + ["shop-agent"], w["order"]
 
@@ -136,7 +145,8 @@ def then(step):
     if " routes the conversation message " in text or "conversation route" in text:
         then_route(w, text)
     elif " answers the conversation message " in text or " judges the conversation message " in text:
-        w["node"] = asked(w, "judge" if " judges " in text else "answer")
+        w["operation"] = "judge" if " judges " in text else "answer"
+        w["node"] = asked(w, w["operation"])
     elif " has the conversation handoff " in text:      # every agent run of the message is given its handoff
         assert w["order"], (done.stdout, done.stderr)
         for operation, agent in AGENTS.items():
@@ -154,8 +164,9 @@ def then(step):
         assert granted(w["node"]) == ("bypassPermissions", None), w["node"]
     elif denied:
         assert denies(w["node"], w["tools"][denied.group(2)]) == (denied.group(1) == "denies"), (text, w["node"])
-    elif " keeps the node run " in text:    # the node of the operation the Then before named, its words kept
-        assert w["node"] is not None, w["order"]
+    elif " keeps the node run " in text:    # of the operation the Then before named, in the store's conversation run
+        ran = [(one["operation"], one["outcome"]) for run in w["kept"] for one in run["node runs"]]
+        assert ran.count(("shop agent.%s" % w["operation"], "done")) == 1, ran
     else:
         return False
     return None

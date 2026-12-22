@@ -32,6 +32,22 @@ def test_a_go_ahead_takes_the_route_of_the_proposal_it_answers():
     assert route("Go ahead", "Shall I drop directive-3?") == "decide"
 
 
+@pytest.mark.parametrize("message", ["Yes", "Go ahead"])
+@pytest.mark.parametrize("handoff, destination", [
+    ("Shall I merge batch-547?", "decide"),
+    ("Should I hold the batch?", "decide"),
+    ("Shall I start the analysis?", "decide"),
+    ("Shall I start shaping i7?", "decide"),
+    ("Shall I start a batch review?", None),                # a batch named, not clearly offered
+    ("Shall I merge batch-547 and start i7?", None),        # building named beside another thing
+    ("Shall I build i7?", "build"),
+    ("I propose to start i7 and i8. Is that right?", "build"),
+    ("Do you want me to start the next batch now?", "build"),
+])
+def test_a_go_ahead_builds_only_where_building_is_what_is_offered(message, handoff, destination):
+    assert route(message, handoff) == destination
+
+
 @pytest.mark.parametrize("message, handoff", [
     ("Go ahead", ""),                                                       # nothing is left open
     ("Go ahead", "Shall I drop directive-3?\n\nIt is dropped."),            # nor is it any more
@@ -41,6 +57,11 @@ def test_a_go_ahead_takes_the_route_of_the_proposal_it_answers():
     ("Please do the 0.77.0 release. Please also start a research item on ui specification.", ""),
     ("Start i7 and shape i8", ""),
     ("Start i7. Remember that I am away tomorrow.", ""),
+    ("Start i7 and remember that I am away tomorrow", ""),
+    ("Merge batch-5 and build i7", ""),
+    ("How is batch-547 going?", ""),                                        # the shop's state, or how a thing works
+    ("How are the batches doing?", ""),
+    ("How is the release going?", ""),
     ("", BUILD),
     ("...", BUILD),
 ])
