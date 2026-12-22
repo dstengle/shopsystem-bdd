@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import channels
 from accessibility import Finding, NoChecker, not_run_in
 from channels_world import CHANNEL, PAGE
-from drawings import NotReachable
+from drawings import NotLoaded, NotReachable
 from surfaces_world import toml
 
 REGISTRY = "rules/%s.toml" % CHANNEL
@@ -23,7 +23,8 @@ INNER = "object.map"        # a frame in FRAME
 
 
 class FakeChecker:
-    """The port: a checker that is there or not, and what it finds on the page, whose address answers or not."""
+    """The port: a checker that is there or not, and what it finds on the page, whose address answers or not and which
+    finishes loading or not."""
     pack = PACK
 
     def __init__(self, drawings):
@@ -42,6 +43,8 @@ class FakeChecker:
         self.ready()
         if not self.drawings.answers:
             raise NotReachable("connection refused")
+        if not self.drawings.loads:
+            raise NotLoaded("too slow")
         return (*self.found, *(not_run_in(*path) for path in self.closed))
 
 
