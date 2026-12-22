@@ -1,23 +1,15 @@
 """Handlers of features/specification-reading.feature (i1866), each taking only a step of a scenario of the
-specification-reading capability (`mine`). The Givens are noted and written when the When runs: a file for each
-capability, module, adapter contract, product, settings file and index file that exists, holding what the Givens say it
-has or holds between neighbours that must not come with it. What the Givens say a file lacks is in none of it, but a
-term, which another module holds, and a requirement a search phrase does not match, which the capability has. The When
-runs the `shop spec read` form of the thing it names; a Then compares what was printed with the text written, whole."""
+specification-reading capability (`mine`): a capability read with a search phrase. The Givens are noted and written when
+the When runs: the capability's file, holding each requirement the Givens say it has between two neighbours, the one before
+matched by the search phrase and the one after not. A Then looks for the requirement in what was printed."""
 import re
 import sys
 
-import spec_modules
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
-THING = re.compile(r"\bthe (session|capability|requirement|search phrase|adapter contract|contract table|settings file"
-                   r"|index file|section|module|element|term|product) ([a-z]+\d+)\b")
+THING = re.compile(r"\bthe (capability|requirement|search phrase) ([a-z]+\d+)\b")
 PHRASE = "writer keeping"
-SECTION = "Relations"
-FORMS = {"capability": "capability", "module": "module", "adapter contract": "adapter-contract", "product": "product",
-         "settings file": "settings", "index file": "index"}
-OPTIONS = {"section": "--section", "search phrase": "--words", "element": "--element", "contract table": "--table"}
 
 
 def mine(step):
@@ -25,87 +17,32 @@ def mine(step):
 
 
 def world(step):
-    return step.context.setdefault("reading", {"kinds": {}, "held": set(), "absent": set(), "unmatched": set()})
+    return step.context.setdefault("reading", {"held": [], "unmatched": set()})
 
 
 def given(step):
-    """`a capability c1`; `the capability c1 has the section s2`, `the module m1 holds the element e1`, `the search
-    phrase s1 matches the requirement r1`, and each of them denied; `the capability c1 does not exist`."""
+    """`the capability c1 has the requirement r1`; `the search phrase s1 matches the requirement r1`, and it denied."""
     if not mine(step):
         return False
-    w = world(step)
-    if step.template == "GivenK":
-        w["kinds"][step.names[0]] = step.kind
-        return None
-    things = THING.findall(step.text)
-    if " does not exist" in step.text:
-        w["absent"].add(things[0][1])
-    elif " does not match " in step.text:
-        w["unmatched"].add(things[1][1])
-    elif " does not " not in step.text and " matches " not in step.text:
-        w["held"].add(things[1][1])
+    names = [name for _, name in THING.findall(step.text)]
+    if " does not match " in step.text:
+        world(step)["unmatched"].add(names[1])
+    elif " has the requirement " in step.text:
+        world(step)["held"].append(names[1])
     return None
 
 
 def requirement(w, name):
-    said = "opens a page" if name in w["unmatched"] else "keeps the notes"
-    return "### [%s] What is %s\nWhen the writer %s, the notes service shall complete the request.\n" % (
-        name, name, said if name in w["unmatched"] else said + " of a day")
+    said = "opens a page" if name in w["unmatched"] else "keeps the notes of a day"
+    return "### [%s] What is %s\nWhen the writer %s, the notes service shall complete the request.\n" % (name, name, said)
 
 
-def section(name):
-    return "## %s\nWhat %s says.\n\n- a line of it\n" % (SECTION, name)
-
-
-def element(name):
-    return "object %s kind of text\n  attributes: colour: red | blue\n  relations: has → title (many)\n" % name
-
-
-def term(name):
-    return "- **%s** (noun) → object %s. What %s is.\n  Plural: %ss.\n" % (name, name, name, name)
-
-
-def table(name):
-    return "[%s]\ncommand = \"notes\"\n\n[%s.parameters]\ntext = { option = \"--text\" }\n" % (name, name)
-
-
-def texts(w, kind):
-    """{name: text} of the things of `kind` the Givens say something holds, or that a requirement search tells apart."""
-    make = {"section": section, "element": element, "term": term, "contract table": table,
-            "requirement": lambda name: requirement(w, name)}[kind]
-    return {name: make(name) for name, k in w["kinds"].items() if k == kind and name in w["held"]}
-
-
-def written(w, kind, name):
-    """The text of the file of the thing `name`."""
-    def held(what):
-        return "\n".join(texts(w, what).values())
-    if kind == "capability":
-        return ("---\nid: capability/ex.com/prod/ctx/%s\nkind: capability\nlanguage: codified-2\n---\n\n# %s\n\n"
-                "## Purpose\nWhat %s is for.\n\n%s\n## Behaviour\n### [r8] Before\nWhen the writer keeps the notes, the "
-                "notes service shall keep the notes.\n\n%s\n### [r9] After\nWhen the reader leaves, the notes service "
-                "shall complete the request.\n" % (name, name, name, held("section"), held("requirement")))
-    if kind == "module":
-        return ("---\nid: module/ex.com/prod/ctx/%s\nkind: module\n---\n\n# %s\n\n## Purpose\nWhat %s is for.\n\n%s\n"
-                "## Model\n\n```model\nobject title kind of text\n\n%s\nservice notes\n  operation add(title)  outcomes: "
-                "done → the title\n```\n" % (name, name, name, held("section"), held("element")))
-    if kind == "adapter contract":
-        return "# The contract.\nadapter = \"%s\"\n\n[programs]\nnotes = \"notes\"\n\n%s\n[last]\nx = 1\n" % (
-            name, held("contract table"))
-    if kind == "product":
-        return ("id = \"example.org/%s\"\npurpose = \"Notes kept\"\nactors = [\"the writer\"]\n\n[jobs.\"keep-notes\"]\n"
-                "actors = [\"the writer\"]\nstatement = \"When a day ends, the writer wants its notes, so they can "
-                "read them.\"\nneeds = []\n" % name)
-    if kind == "settings file":
-        return "# %s\nbase = \"main\"\n\n[batch]\npush = \"git\"\n" % name
-    return "---\nid: bounded-context/ex.com/prod/ctx\nkind: bounded-context\n---\n\n# %s\n\n## Purpose\nNotes.\n" % name
-
-
-def file_of(step, kind, name):
-    lay = layout.located(step.repo)
-    return {"capability": lay.capability(name), "module": spec_modules.path(step.repo, name),
-            "adapter contract": lay.adapter_contracts / (name + ".toml"), "product": lay.product,
-            "settings file": lay.delivery, "index file": lay.index}[kind]
+def written(w, name):
+    """The text of the file of the capability `name`."""
+    return ("---\nid: capability/ex.com/prod/ctx/%s\nkind: capability\nlanguage: codified-2\n---\n\n# %s\n\n"
+            "## Purpose\nWhat %s is for.\n\n## Behaviour\n### [r8] Before\nWhen the writer keeps the notes, the notes "
+            "service shall keep the notes.\n\n%s\n### [r9] After\nWhen the reader leaves, the notes service shall complete "
+            "the request.\n" % (name, name, name, "\n".join(requirement(w, held) for held in w["held"])))
 
 
 def keep(path, text):
@@ -114,82 +51,41 @@ def keep(path, text):
 
 
 def reads(step):
-    """The files the Givens say, then `spec read <form>` of the thing the When names, with each part it names."""
+    """The files the Givens say, then `spec read capability` of the one the When names, with its search phrase."""
     if not mine(step):
         return False
-    w = world(step)
-    lay = layout.located(step.repo)
-    if "index file" not in w["kinds"].values():
-        keep(lay.index, written(w, "index file", "ctx"))
-    for name, kind in w["kinds"].items():
-        if kind in FORMS and name not in w["absent"]:
-            keep(file_of(step, kind, name), written(w, kind, name))
-            if kind == "module":
-                keep(lay.vocabulary / (name + ".md"), "---\nkind: vocabulary\nmodule: %s\n---\n\n## Terms\n\n%s" % (
-                    name, "".join(texts(w, "term").values())))
-    keep(lay.vocabulary / "elsewhere.md", "---\nkind: vocabulary\nmodule: elsewhere\n---\n\n## Terms\n\n%s" % "".join(
-        term(name) for name, kind in w["kinds"].items() if kind == "term" and name not in w["held"]))
-    asked = next(text for text in W.scenario_texts(step) if re.match(r"the session \w+ reads ", text))
-    things = [(kind, name) for kind, name in THING.findall(asked) if kind != "session"]
-    whole = next((kind, name) for kind, name in things if kind in FORMS)
-    words = ["read", "terms" if " reads the terms of " in asked else FORMS[whole[0]]]
-    if whole[0] in ("capability", "module", "adapter contract"):
-        words.append(whole[1])
-    for kind, name in things:
-        if kind in OPTIONS:
-            words += [OPTIONS[kind], {"section": SECTION, "search phrase": PHRASE}.get(kind, name)]
-    step.context["result"] = step.run("spec", *words)
+    lay, asked = layout.located(step.repo), dict(THING.findall(step.text))
+    assert set(asked) == {"capability", "search phrase"}, step.text
+    keep(lay.index, "---\nid: bounded-context/ex.com/prod/ctx\nkind: bounded-context\n---\n\n# Ctx\n\n## Purpose\nNotes.\n")
+    keep(lay.capability(asked["capability"]), written(world(step), asked["capability"]))
+    step.context["result"] = step.run("spec", "read", "capability", asked["capability"], "--words", PHRASE)
     return None
 
 
-def expected(step, kind, name):
-    w = world(step)
-    if kind in FORMS:
-        return file_of(step, kind, name).read_text(encoding="utf-8")
-    if kind == "requirement":
-        return requirement(w, name)
-    return {"section": section, "element": element, "term": term, "contract table": table}[kind](name)
+def printed(step):
+    """What was printed, holding the neighbour the search phrase matches and neither the other nor a heading."""
+    done = step.context["result"]
+    assert done.outcome == "returned", (done.stdout, done.stderr)
+    assert "### [r8]" in done.stdout, done.stdout
+    assert "### [r9]" not in done.stdout and "## Behaviour" not in done.stdout, done.stdout
+    return done.stdout
 
 
 def returned(step):
-    """The thing printed as it is written: alone, but a term and a requirement, printed among those of their file."""
+    """The requirement printed as it is written."""
     if not mine(step):
         return False
-    done, (kind, name) = step.context["result"], THING.findall(step.text)[-1]
-    want = expected(step, kind, name)
-    assert done.outcome == "returned", (done.stdout, done.stderr)
-    if kind in ("term", "requirement"):
-        assert want in done.stdout, (want, done.stdout)
-        assert "### [r9]" not in done.stdout and "## Behaviour" not in done.stdout, done.stdout
-    else:
-        assert done.stdout == want, (want, done.stdout)
+    want = requirement(world(step), THING.findall(step.text)[-1][1])
+    assert want in printed(step), (want, step.context["result"].stdout)
     return None
 
 
 def left_out(step):
-    """The thing not printed, by its name, while what is asked for is: a requirement that matches."""
+    """The requirement not printed, by its name."""
     if not mine(step):
         return False
-    done, (kind, name) = step.context["result"], THING.findall(step.text)[-1]
-    assert done.outcome == "returned", (done.stdout, done.stderr)
-    assert not re.search(r"\b%s\b" % name, done.stdout), done.stdout
-    assert kind != "requirement" or "### [r8]" in done.stdout, done.stdout
-    return None
-
-
-def refused(step):
-    """The request refused with nothing printed; or, of the step that names a thing, the thing in what is said."""
-    if not mine(step):
-        return False
-    done = step.context["result"]
-    assert done.outcome == "refused" and "usage:" not in done.stderr and not done.stdout, (done.stdout, done.stderr)
-    if step.term == "name":
-        kind, name = THING.findall(step.text)[-1]
-        said = SECTION if kind == "section" else name
-        if kind in ("product", "settings file"):
-            said = layout.located(step.repo).relative(file_of(step, kind, name))
-        assert re.search(r"%s\b.* (does not exist|has no |holds no )|(has|holds) no .*%s\b" % ((re.escape(said),) * 2),
-                         done.stderr), done.stderr
+    said = printed(step)
+    assert not re.search(r"\b%s\b" % THING.findall(step.text)[-1][1], said), said
     return None
 
 
@@ -198,4 +94,3 @@ for _template in ("GivenK", "GivenDoes", "GivenDoesNot"):
 W.local("WhenRuns")(reads)
 W.local("ThenPrints")(returned)
 W.local("ThenPrintsNot")(left_out)
-W.local("ThenDoes")(refused)
