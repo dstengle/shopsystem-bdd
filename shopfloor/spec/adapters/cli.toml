@@ -424,7 +424,7 @@ note = { option = "--note" }
 command = "work rate"
 requirements = [
   "items#r16: When the person rates an item with the value `high-value` and the urgency `low-urgency` and the size `small`, the backlog service shall set the value of the item to `high-value`, set the urgency of the item to `low-urgency`, set the size of the item to `small` and keep the item.",
-  "items#r110: While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.",
+  "items#r244: While the provenance of an item is one of `other-bounded-context` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.",
 ]
 [operations."backlog.rate".parameters]
 item = { positional = 1 }
@@ -578,7 +578,6 @@ requirements = [
   "items#r126: While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.",
   "items#r129: While an item has an item id that conforms to the item id form, when the person shows the item, the backlog service shall return the item.",
   "items#r149: While an item has a plain title and the item has a benefit, when the person shows the item, the backlog service shall return the plain title of the item and the benefit of the item.",
-  "items#r205: When the person shows an item, the backlog service shall return the title of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to, every dependency of the item and every item that the item derives from.",
   "items#r206: While an item has a dependency on a prerequisite, when the person shows the prerequisite, the backlog service shall return every item that has a dependency on the prerequisite.",
   "items#r207: While a successor replaces an item, when the person shows the item, the backlog service shall return the successor.",
   "items#r208: While an epic holds an item, when the person shows the item, the backlog service shall return the epic that holds the item.",
@@ -586,6 +585,15 @@ requirements = [
   "items#r229: While an item has an origin, when the person shows the item, the backlog service shall return the origin of the item.",
   "items#r230: While an item has an origin that names another item, when the person shows the item, the backlog service shall return the origin of the item and every origin that the origin leads back to.",
   "items#r231: While an item has an origin that names a review finding and the review finding cites another item, when the person shows the item, the backlog service shall return the origin of the item, the item that the review finding cites and every origin that the origin leads back to.",
+  "items#r232: While an item has an origin and the origin names a quote or the origin names a report, when the person shows the item, the backlog service shall return the item whose provenance is `human`.",
+  "items#r233: While an item has an origin and the origin names a review finding or the origin names a batch or the origin names an observation, when the person shows the item, the backlog service shall return the item whose provenance is `self`.",
+  "items#r234: While an item has an origin and the origin names a context request, when the person shows the item, the backlog service shall return the item whose provenance is `other-bounded-context`.",
+  "items#r235: While an item has an origin and the origin names a job or the origin names a slice, when the person shows the item, the backlog service shall return the item whose provenance is `product`.",
+  "items#r236: While the provenance of a source item is `human` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `human`.",
+  "items#r237: While the provenance of a source item is `self` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `self`.",
+  "items#r238: While the provenance of a source item is `other-bounded-context` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `other-bounded-context`.",
+  "items#r239: While the provenance of a source item is `product` and an item has an origin that names the source item, when the person shows the item, the backlog service shall return the item whose provenance is `product`.",
+  "items#r245: When the person shows an item, the backlog service shall return the title of the item, the provenance of the item, every quote that the item refers to, every design-decision that the item refers to, every report that the item refers to, every context request that the item refers to and every dependency of the item.",
 ]
 [operations."backlog.show".parameters]
 item = { positional = 1 }
@@ -597,9 +605,9 @@ requirements = [
   "items#r21: While the status of an item is `needs-input`, when the person lists the backlog, the backlog service shall return the item and every question on the item.",
   "items#r26: While an item exists, when the person lists the backlog, the backlog service shall return the item, the title of the item, the status of the item, the provenance of the item, the value of the item, the urgency of the item and the size of the item.",
   "items#r28: While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the backlog service shall return the item and name the note.",
-  "items#r111: While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.",
   "items#r125: While an item belongs to a capability, when the person lists the backlog, the backlog service shall return the item and the capability that the item belongs to.",
   "items#r174: While an epic holds an item whose status is not `delivered`, when the person lists the backlog, the backlog service shall return the item and the epic that holds the item.",
+  "items#r243: While every item is `shaped` and the provenance of an item is one of `other-bounded-context` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is not `other-bounded-context` and whose provenance is not `product` follows.",
 ]
 
 [operations."drafting.draft"]
@@ -1428,6 +1436,12 @@ requirements = [
   "upgrades#r95: While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and the shaping note mentions one design-decision and the item has one shaping note and the item refers to the design-decision and the item refers to one design-decision, when the person upgrades this repository, the upgrades service shall keep an item that refers to one design-decision and not change the shaping note.",
   "upgrades#r96: While the release of this repository is before the release of the plugin and a shaping note of an item mentions a quote and the shaping note mentions one quote and the item has one shaping note and the shop directory of this repository holds the quote and the item refers to no quote, when the person upgrades this repository, the upgrades service shall keep an item that refers to one quote.",
   "upgrades#r97: While the release of this repository is before the release of the plugin and a shaping note of an item mentions a design-decision and the shaping note mentions one design-decision and the item has one shaping note and this decisions index holds an index entry of the design-decision and the item refers to no design-decision, when the person upgrades this repository, the upgrades service shall keep an item that refers to one design-decision.",
+  "upgrades#r98: While the release of this repository is before the release of the plugin and a source item exists and an item derives from the source item and the item has no origin, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the source item and keep an item that does not derive from the source item.",
+  "upgrades#r99: While the release of this repository is before the release of the plugin and a source item exists and an item derives from the source item and the item has an origin, when the person upgrades this repository, the upgrades service shall not change the origin of the item and keep an item that does not derive from the source item.",
+  "upgrades#r100: While the release of this repository is before the release of the plugin and an item refers to a context request and the item has no origin and the item derives from no item, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the context request.",
+  "upgrades#r101: While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a quote and the opening note mentions one quote, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the quote.",
+  "upgrades#r102: While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a review finding and the opening note mentions one review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the review finding.",
+  "upgrades#r103: While the release of this repository is before the release of the plugin and an item has no origin and the item derives from no item and the item refers to no context request and an opening note of the item mentions a batch and the opening note mentions one batch and the opening note mentions no review finding and the opening note mentions no quote or the opening note mentions at least two quotes, when the person upgrades this repository, the upgrades service shall keep the item that has an origin that names the batch.",
 ]
 
 [operations."upgrades.relocate"]
@@ -3414,37 +3428,6 @@ requirements = [
   "index-file/whole/specification.read-index-file: When the person reads an index file, the specification service shall return the index file.",
 ]
 
-[operations."backlog.note idea"]
-command = "work idea"
-cli-only = { options = ["--provenance"] }
-requirements = [
-  "batches#r488: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
-  "items#r13: When the person notes an idea, the backlog service shall keep an item whose status is `idea`.",
-  "items#r23: While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
-  "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
-  "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
-  "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
-  "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
-  "items#r120: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.",
-  "items#r121: While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.",
-  "items#r128: While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.",
-  "items#r130: While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.",
-  "items#r210: While an origin names a quote, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r211: While an origin names a report, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r212: While an origin names a review finding, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r213: While an origin names a batch, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r214: While an origin names an observation, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r216: While an origin names a context request, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r217: While an origin names a job, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r218: While an origin names a slice, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r219: While an origin names an item, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
-  "items#r220: If the person notes an idea with an origin that does not exist, then the backlog service shall refuse the request and name the origin.",
-]
-[operations."backlog.note idea".parameters]
-title = { positional = 1 }
-note = { option = "--note" }
-origin = { option = "--origin", example = "quote-1" }
-
 [operations."backlog.link origin"]
 command = "work link origin"
 requirements = [
@@ -3469,3 +3452,37 @@ requirements = [
 ]
 [operations."specification.derive use case".parameters]
 "use case" = { option = "--use-case", example = "specification.read capability" }
+
+[operations."backlog.note idea"]
+command = "work idea"
+requirements = [
+  "batches#r488: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
+  "items#r13: When the person notes an idea, the backlog service shall keep an item whose status is `idea`.",
+  "items#r23: While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
+  "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
+  "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
+  "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
+  "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
+  "items#r120: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.",
+  "items#r121: While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.",
+  "items#r128: While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.",
+  "items#r130: While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.",
+  "items#r210: While an origin names a quote, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r211: While an origin names a report, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r212: While an origin names a review finding, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r213: While an origin names a batch, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r214: While an origin names an observation, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r216: While an origin names a context request, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r217: While an origin names a job, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r218: While an origin names a slice, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r219: While an origin names an item, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r220: If the person notes an idea with an origin that does not exist, then the backlog service shall refuse the request and name the origin.",
+  "items#r240: When a session notes an idea with the provenance `self`, the backlog service shall keep an item whose provenance is `self`.",
+  "items#r241: When the person notes an idea without an origin and a provenance, the backlog service shall keep an item whose provenance is `not-known`.",
+  "items#r242: If the person notes an idea with the provenance `product`, then the backlog service shall refuse the request and name the provenance.",
+]
+[operations."backlog.note idea".parameters]
+title = { positional = 1 }
+note = { option = "--note" }
+origin = { option = "--origin", example = "quote-1" }
+provenance = { option = "--provenance", example = "self" }

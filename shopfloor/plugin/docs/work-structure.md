@@ -440,6 +440,7 @@ stateDiagram-v2
 | heading | The line `== <tool> ==` `tools check` prints above an analysis tool's findings. |
 | holder | The bounded context that holds a job of the product. |
 | homonym | A word that two modules each define for an element of their own, so that neither relies on the other for it. |
+| human | The origin of the item is a quote or a report. |
 | id | The `id` field of a file's frontmatter. |
 | id form | The pattern of an id that a definition names, a letter and `<n>`, as `i<n>`. |
 | idea | A thought the person notes, kept as an item whose status is `idea`. |
@@ -532,6 +533,7 @@ stateDiagram-v2
 | node cost | The sum of the costs that the node runs of the run log of a batch give for its agents. |
 | node run | One request of a graph node's operation in a run of a graph, with the thing it acts on, its outcome and its cost. |
 | node setting | The setting of a settings file that gives the graph nodes of one operation their own plugin agent, agent model or agent effort, in place of what their agent role gives. |
+| not-known | The item has no origin, and no session said on noting it that it is `self`. |
 | note entry | A part of the page of an item that shows one shaping note of the item apart from its other shaping notes. |
 | noun |  |
 | noun phrase | A noun with its determiner and modifiers, given to a verb as its subject, object or recipient. |
@@ -543,6 +545,7 @@ stateDiagram-v2
 | old program name | The old name of a program of the plugin, `work`, `spec`, `model`, `measure`, `migrate`, `tools` or `features`, by which a line of an instructions file runs it with a subcommand `shop` has, in place of `shop <name>`, the line being no output a program printed. |
 | old-layout directory | A directory of the old system's layout at the root of a repository: `decisions/`, `work/`, `records/`, `docs/superpowers/plans/`, `docs/superpowers/specs/`, `docs/superpowers/requests/` or `adrs/`. |
 | open question | The question an implementer's reply asks in refusing its request with the `open question` reason, on the task or the review finding the request was about, which a settler is given to settle and the item is parked with when it is not settled. |
+| opening note | The first shaping note of an item, written when the item was noted or first refined. |
 | opening phase | One part of the time `work` takes to open a batch: the pick of its items with their readiness checks, the compile of grammar 4, the parse of the lines, the apply, the features and corpus written again, the catalogues and the Composition, the check of each item, the run of the applied scenarios, or the worktree and the commit. |
 | opening time | The time `work` takes to open a batch: its readiness check of the items again, its application of each item to its task's workspace and its run of their scenarios. |
 | operation | One operation of a service of the domain model, with its parameters and its outcomes. |
@@ -557,8 +560,8 @@ stateDiagram-v2
 | order slot | The form slot of a line form beside a response slot that names a thing, which gives the attribute the thing is ordered by and whether in ascending or in descending order, and whose construct is the construct of the construct catalogue that says the order, `order-by` for a thing or `order-by-every` for every thing. |
 | origin | The one thing an item came from, what made someone write the item. |
 | original | The report that a report declined as a duplicate repeats. |
+| other-bounded-context | The origin of the item is a context request. |
 | outlier | A batch whose figure stands apart from its trend, named with the figure and its value. |
-| own |  |
 | owner slot | The form slot of a line form that gives the thing another slot's thing is of, so that the other slot reads the T of X. |
 | pack | A file of terms a bounded context imports: `grammar/packs/<name>.md` of the plugin, or `spec/packs/<name>.md` of the bounded context. |
 | page | A readable view of one artifact of the shop, or of the whole shop as the front page is, made from the files and the kept changes of this repository when the person opens it and kept nowhere. |
@@ -571,7 +574,6 @@ stateDiagram-v2
 | passage | Lines of a Python file one after another, as many as can be, whose last kept changes cite the same items, or cite none. |
 | passive form | A verb in the passive, as in "a file is written". |
 | path module | One of the two Python files every other Python file gets its file paths from: `scripts/plumbing/layout.py`, the bounded context's layout, and `scripts/plumbing/plugin_home.py`, the plugin's home. |
-| peer |  |
 | perfect | "has" before the participle of an action verb, saying that an agent has done the action, as in "the batch has published a pull request". |
 | piece | One thing written into an item in one request: a requirement, a retirement, a model line, a relation row, a term, a given block, a universal condition, an upstream entry, a capability, an operation table or any other, a change or a removal of one of them among them. |
 | piece parameter | One thing the request that writes a piece into an item gives beside the piece and the item, as the title of a requirement or the capability that a term goes into. |
@@ -719,6 +721,7 @@ stateDiagram-v2
 | second condition slot | The form slot of a line form that gives a second condition of its requirement, joined to the first by and: its thing and its attribute and value or its state, named as the first condition's are. |
 | second object slot | The form slot of a line form that gives the thing the verb of its trigger or of its response takes after a fixed word of the verb's frame, the trigger second object or the response second object, offered only for a verb whose frame takes one. |
 | section | A part of a file under a `##` heading. |
+| self | The origin of the item is a review finding, a batch or an observation, or a session said so on noting the item with no origin. |
 | self-comparison | The words of a requirement that its logical form reads as a comparison of a value of a thing with the same value of the same thing, as "the status of the thread is the same as the status of the same thread". |
 | self-relation | The words of a requirement that its logical form reads as a relation between a thing and the same thing, as "no task of the batch follows the task" where "the task" is read as the task that follows. |
 | sense | One entry of a term that has several entries, with its frames. |
@@ -756,6 +759,7 @@ stateDiagram-v2
 | slip | One way a reply of `pr-reviewer` departs from the findings form or from what it reviews, as a line the form does not have, a finding to fix now that cites no item in the batch, an earlier finding it leaves out or a place the proposed change does not hold. |
 | slot | A word in angle brackets of a frame, which names the kind, the actor or the parameter that the frame takes there. |
 | sonnet |  |
+| source item | An item that another item came from, as one it was split from or follows up. |
 | spec folder | The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. |
 | specification | The bounded context's model, vocabulary, requirements and decisions. |
 | specification content | The violation is neither an unbound graph node nor a group of another item: the lines, model or vocabulary of the specification break it. |

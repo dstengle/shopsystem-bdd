@@ -2150,3 +2150,146 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service keeps the item i3
     And the item i3 refers to one design-decision
+
+  @r98
+  Scenario: An upgrade makes the item that an item derives from its origin
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a source item s1
+    And the source item s1 exists
+    And an item i1
+    And the item i1 derives from the source item s1
+    And the item i1 has no origin
+    When the person upgrades this repository
+    Then the origin o1 names the source item s1
+    And the item i1 has the origin o1
+    And the upgrades service keeps the item i1
+    And the upgrades service keeps the item i2
+    And the item i2 does not derive from the source item s1
+
+  @r99
+  Scenario: An upgrade leaves the origin of an item that has one and takes out what it derives from
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And a source item s1
+    And the source item s1 exists
+    And an item i1
+    And the item i1 derives from the source item s1
+    And an origin o1
+    And the item i1 has the origin o1
+    When the person upgrades this repository
+    Then the upgrades service does not change the origin o2
+    And the item i1 has the origin o2
+    And the upgrades service keeps the item i2
+    And the item i2 does not derive from the source item s1
+
+  @r100
+  Scenario: An upgrade makes the context request an item was taken in from its origin
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an item i1
+    And a context request c1
+    And the item i1 refers to the context request c1
+    And the item i1 has no origin
+    And the item i1 derives from no item
+    When the person upgrades this repository
+    Then the origin o1 names the context request c1
+    And the item i1 has the origin o1
+    And the upgrades service keeps the item i1
+
+  @r101
+  Scenario: An upgrade makes the one quote of an item's opening note its origin
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an item i1
+    And the item i1 has no origin
+    And the item i1 derives from no item
+    And the item i1 refers to no context request
+    And an opening note o1
+    And the item i1 has the opening note o1
+    And a quote q1
+    And the opening note o1 mentions the quote q1
+    When the person upgrades this repository
+    Then the origin o2 names the quote q1
+    And the item i1 has the origin o2
+    And the upgrades service keeps the item i1
+
+  @r102
+  Scenario: An upgrade makes the review finding of an opening note that does not name one quote the item's origin (case 1)
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an item i1
+    And the item i1 has no origin
+    And the item i1 derives from no item
+    And the item i1 refers to no context request
+    And an opening note o1
+    And the item i1 has the opening note o1
+    And a review finding r1
+    And the opening note o1 mentions the review finding r1
+    And the opening note o1 mentions no quote
+    When the person upgrades this repository
+    Then the origin o2 names the review finding r1
+    And the item i1 has the origin o2
+    And the upgrades service keeps the item i1
+
+  @r102
+  Scenario: An upgrade makes the review finding of an opening note that does not name one quote the item's origin (case 2)
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an item i1
+    And the item i1 has no origin
+    And the item i1 derives from no item
+    And the item i1 refers to no context request
+    And an opening note o1
+    And the item i1 has the opening note o1
+    And a review finding r1
+    And the opening note o1 mentions the review finding r1
+    And a quote q1
+    And the opening note o1 mentions the quote q1
+    And a quote q2
+    And the opening note o1 mentions the quote q2
+    When the person upgrades this repository
+    Then the origin o2 names the review finding r1
+    And the item i1 has the origin o2
+    And the upgrades service keeps the item i1
+
+  @r103
+  Scenario: An upgrade makes the batch of an opening note that names neither one quote nor a review finding the item's origin (case 1)
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an item i1
+    And the item i1 has no origin
+    And the item i1 derives from no item
+    And the item i1 refers to no context request
+    And an opening note o1
+    And the item i1 has the opening note o1
+    And a batch b1
+    And the opening note o1 mentions the batch b1
+    And the opening note o1 mentions no review finding
+    And the opening note o1 mentions no quote
+    When the person upgrades this repository
+    Then the origin o2 names the batch b1
+    And the item i1 has the origin o2
+    And the upgrades service keeps the item i1
+
+  @r103
+  Scenario: An upgrade makes the batch of an opening note that names neither one quote nor a review finding the item's origin (case 2)
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an item i1
+    And the item i1 has no origin
+    And the item i1 derives from no item
+    And the item i1 refers to no context request
+    And an opening note o1
+    And the item i1 has the opening note o1
+    And a batch b1
+    And the opening note o1 mentions the batch b1
+    And the opening note o1 mentions no review finding
+    And a quote q1
+    And the opening note o1 mentions the quote q1
+    And a quote q2
+    And the opening note o1 mentions the quote q2
+    When the person upgrades this repository
+    Then the origin o2 names the batch b1
+    And the item i1 has the origin o2
+    And the upgrades service keeps the item i1

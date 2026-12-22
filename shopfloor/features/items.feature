@@ -1272,138 +1272,6 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
 
-  @r110
-  Scenario: An item taken in from another context rated with no urgency takes high urgency (case 1)
-    Given an item i1
-    And the provenance of the item i1 is `peer`
-    And the item i1 has no urgency
-    When the person rates the item i1 with the value `high-value` and the size `small`
-    Then the backlog service sets the urgency of the item i1 to `high-urgency`
-    And the backlog service keeps the item i1
-
-  @r110
-  Scenario: An item taken in from another context rated with no urgency takes high urgency (case 2)
-    Given an item i1
-    And the provenance of the item i1 is `product`
-    And the item i1 has no urgency
-    When the person rates the item i1 with the value `high-value` and the size `small`
-    Then the backlog service sets the urgency of the item i1 to `high-urgency`
-    And the backlog service keeps the item i1
-
-  @r111
-  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 1)
-    Given an item i2
-    And the status of the item i2 is `shaped`
-    And an item i1
-    And the provenance of the item i1 is `peer`
-    And the item i1 has no value
-    And an item i3
-    And the provenance of the item i3 is `own`
-    And an item i4
-    And the provenance of the item i4 is `own`
-    And an item i5
-    And the provenance of the item i5 is `peer`
-    When the person lists this backlog
-    Then the item i3 follows the item i1
-    And the item i4 follows the item i1
-    And the item i5 does not follow the item i1
-    And the backlog service returns the item i1
-
-  @r111
-  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 2)
-    Given an item i2
-    And the status of the item i2 is `shaped`
-    And an item i1
-    And the provenance of the item i1 is `peer`
-    And the item i1 has no urgency
-    And an item i3
-    And the provenance of the item i3 is `own`
-    And an item i4
-    And the provenance of the item i4 is `own`
-    And an item i5
-    And the provenance of the item i5 is `peer`
-    When the person lists this backlog
-    Then the item i3 follows the item i1
-    And the item i4 follows the item i1
-    And the item i5 does not follow the item i1
-    And the backlog service returns the item i1
-
-  @r111
-  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 3)
-    Given an item i2
-    And the status of the item i2 is `shaped`
-    And an item i1
-    And the provenance of the item i1 is `peer`
-    And the item i1 has no size
-    And an item i3
-    And the provenance of the item i3 is `own`
-    And an item i4
-    And the provenance of the item i4 is `own`
-    And an item i5
-    And the provenance of the item i5 is `peer`
-    When the person lists this backlog
-    Then the item i3 follows the item i1
-    And the item i4 follows the item i1
-    And the item i5 does not follow the item i1
-    And the backlog service returns the item i1
-
-  @r111
-  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 4)
-    Given an item i2
-    And the status of the item i2 is `shaped`
-    And an item i1
-    And the provenance of the item i1 is `product`
-    And the item i1 has no value
-    And an item i3
-    And the provenance of the item i3 is `own`
-    And an item i4
-    And the provenance of the item i4 is `own`
-    And an item i5
-    And the provenance of the item i5 is `peer`
-    When the person lists this backlog
-    Then the item i3 follows the item i1
-    And the item i4 follows the item i1
-    And the item i5 does not follow the item i1
-    And the backlog service returns the item i1
-
-  @r111
-  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 5)
-    Given an item i2
-    And the status of the item i2 is `shaped`
-    And an item i1
-    And the provenance of the item i1 is `product`
-    And the item i1 has no urgency
-    And an item i3
-    And the provenance of the item i3 is `own`
-    And an item i4
-    And the provenance of the item i4 is `own`
-    And an item i5
-    And the provenance of the item i5 is `peer`
-    When the person lists this backlog
-    Then the item i3 follows the item i1
-    And the item i4 follows the item i1
-    And the item i5 does not follow the item i1
-    And the backlog service returns the item i1
-
-  @r111
-  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 6)
-    Given an item i2
-    And the status of the item i2 is `shaped`
-    And an item i1
-    And the provenance of the item i1 is `product`
-    And the item i1 has no size
-    And an item i3
-    And the provenance of the item i3 is `own`
-    And an item i4
-    And the provenance of the item i4 is `own`
-    And an item i5
-    And the provenance of the item i5 is `peer`
-    When the person lists this backlog
-    Then the item i3 follows the item i1
-    And the item i4 follows the item i1
-    And the item i5 does not follow the item i1
-    And the backlog service returns the item i1
-
   @r114
   Scenario: A session that starts is told every context request not delivered, refused or withdrawn with its title
     Given a context request c1
@@ -2906,68 +2774,6 @@ Feature: Items
     Then the backlog service keeps the item i2
     And the item i2 does not refer to the design-decision d1
 
-  @r205
-  Scenario: An item shown gives its title and every link it holds, by type
-    Given an item i1
-    And a title t1
-    And the item i1 has the title t1
-    And a quote q1
-    And the item i1 refers to the quote q1
-    And a quote q2
-    And the item i1 refers to the quote q2
-    And a quote q3
-    And the item i1 does not refer to the quote q3
-    And a design-decision d1
-    And the item i1 refers to the design-decision d1
-    And a design-decision d2
-    And the item i1 refers to the design-decision d2
-    And a design-decision d3
-    And the item i1 does not refer to the design-decision d3
-    And a report r1
-    And the item i1 refers to the report r1
-    And a report r2
-    And the item i1 refers to the report r2
-    And a report r3
-    And the item i1 does not refer to the report r3
-    And a context request c1
-    And the item i1 refers to the context request c1
-    And a context request c2
-    And the item i1 refers to the context request c2
-    And a context request c3
-    And the item i1 does not refer to the context request c3
-    And a dependency d4
-    And the item i1 has the dependency d4
-    And a dependency d5
-    And the item i1 has the dependency d5
-    And a dependency d6
-    And the item i1 does not have the dependency d6
-    And an item i2
-    And the item i1 derives from the item i2
-    And an item i3
-    And the item i1 derives from the item i3
-    And an item i4
-    And the item i1 does not derive from the item i4
-    When the person shows the item i1
-    Then the backlog service returns the title t1
-    And the backlog service returns the quote q1
-    And the backlog service returns the quote q2
-    And the backlog service does not return the quote q3
-    And the backlog service returns the design-decision d1
-    And the backlog service returns the design-decision d2
-    And the backlog service does not return the design-decision d3
-    And the backlog service returns the report r1
-    And the backlog service returns the report r2
-    And the backlog service does not return the report r3
-    And the backlog service returns the context request c1
-    And the backlog service returns the context request c2
-    And the backlog service does not return the context request c3
-    And the backlog service returns the dependency d4
-    And the backlog service returns the dependency d5
-    And the backlog service does not return the dependency d6
-    And the backlog service returns the item i2
-    And the backlog service returns the item i3
-    And the backlog service does not return the item i4
-
   @r206
   Scenario: An item shown gives every item that depends on it
     Given a dependency d1
@@ -3437,3 +3243,341 @@ Feature: Items
     And the backlog service returns the origin o3
     And the backlog service returns the origin o4
     And the backlog service does not return the origin o5
+
+  @r232
+  Scenario: An item that came from a quote or a report is human (case 1)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a quote q1
+    And the origin o1 names the quote q1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `human`
+    And the backlog service returns the item i1
+
+  @r232
+  Scenario: An item that came from a quote or a report is human (case 2)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a report r1
+    And the origin o1 names the report r1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `human`
+    And the backlog service returns the item i1
+
+  @r233
+  Scenario: An item that came from a review finding, a batch or an observation is self (case 1)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a review finding r1
+    And the origin o1 names the review finding r1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `self`
+    And the backlog service returns the item i1
+
+  @r233
+  Scenario: An item that came from a review finding, a batch or an observation is self (case 2)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a batch b1
+    And the origin o1 names the batch b1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `self`
+    And the backlog service returns the item i1
+
+  @r233
+  Scenario: An item that came from a review finding, a batch or an observation is self (case 3)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And an observation o2
+    And the origin o1 names the observation o2
+    When the person shows the item i1
+    Then the provenance of the item i1 is `self`
+    And the backlog service returns the item i1
+
+  @r234
+  Scenario: An item that came from a context request is of the other bounded context
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a context request c1
+    And the origin o1 names the context request c1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `other-bounded-context`
+    And the backlog service returns the item i1
+
+  @r235
+  Scenario: An item that came from a job or a slice is of the product (case 1)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a job j1
+    And the origin o1 names the job j1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `product`
+    And the backlog service returns the item i1
+
+  @r235
+  Scenario: An item that came from a job or a slice is of the product (case 2)
+    Given an origin o1
+    And an item i1
+    And the item i1 has the origin o1
+    And a slice s1
+    And the origin o1 names the slice s1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `product`
+    And the backlog service returns the item i1
+
+  @r236
+  Scenario: An item that came from a human item is human
+    Given a source item s1
+    And the provenance of the source item s1 is `human`
+    And an origin o1
+    And the origin o1 names the source item s1
+    And an item i1
+    And the item i1 has the origin o1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `human`
+    And the backlog service returns the item i1
+
+  @r237
+  Scenario: An item that came from a self item is self
+    Given a source item s1
+    And the provenance of the source item s1 is `self`
+    And an origin o1
+    And the origin o1 names the source item s1
+    And an item i1
+    And the item i1 has the origin o1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `self`
+    And the backlog service returns the item i1
+
+  @r238
+  Scenario: An item that came from an item of another bounded context is of the other bounded context
+    Given a source item s1
+    And the provenance of the source item s1 is `other-bounded-context`
+    And an origin o1
+    And the origin o1 names the source item s1
+    And an item i1
+    And the item i1 has the origin o1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `other-bounded-context`
+    And the backlog service returns the item i1
+
+  @r239
+  Scenario: An item that came from an item of the product is of the product
+    Given a source item s1
+    And the provenance of the source item s1 is `product`
+    And an origin o1
+    And the origin o1 names the source item s1
+    And an item i1
+    And the item i1 has the origin o1
+    When the person shows the item i1
+    Then the provenance of the item i1 is `product`
+    And the backlog service returns the item i1
+
+  @r240
+  Scenario: An idea a session notes as self is kept as self
+    Given a session s1
+    And an idea i1
+    When the session s1 notes the idea i1 with the provenance `self`
+    Then the backlog service keeps the item i2
+    And the provenance of the item i2 is `self`
+
+  @r241
+  Scenario: An idea noted with no origin that no one says is self has a provenance not known
+    Given an idea i1
+    When the person notes the idea i1 without an origin and a provenance
+    Then the backlog service keeps the item i2
+    And the provenance of the item i2 is `not-known`
+
+  @r242
+  Scenario: An idea is not noted with the product chosen as its provenance
+    Given an idea i1
+    When the person notes the idea i1 with the provenance `product`
+    Then the backlog service refuses this request
+    And the backlog service names the provenance
+
+  @r243
+  Scenario: An item from another bounded context or the product, not fully rated, ranks ahead of every other item (case 1)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `other-bounded-context`
+    And the item i1 has no value
+    And an item i3
+    And the provenance of the item i3 is not `other-bounded-context`
+    And the provenance of the item i3 is not `product`
+    And an item i4
+    And the provenance of the item i4 is not `other-bounded-context`
+    And the provenance of the item i4 is not `product`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the backlog service returns the item i1
+
+  @r243
+  Scenario: An item from another bounded context or the product, not fully rated, ranks ahead of every other item (case 2)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `other-bounded-context`
+    And the item i1 has no urgency
+    And an item i3
+    And the provenance of the item i3 is not `other-bounded-context`
+    And the provenance of the item i3 is not `product`
+    And an item i4
+    And the provenance of the item i4 is not `other-bounded-context`
+    And the provenance of the item i4 is not `product`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the backlog service returns the item i1
+
+  @r243
+  Scenario: An item from another bounded context or the product, not fully rated, ranks ahead of every other item (case 3)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `other-bounded-context`
+    And the item i1 has no size
+    And an item i3
+    And the provenance of the item i3 is not `other-bounded-context`
+    And the provenance of the item i3 is not `product`
+    And an item i4
+    And the provenance of the item i4 is not `other-bounded-context`
+    And the provenance of the item i4 is not `product`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the backlog service returns the item i1
+
+  @r243
+  Scenario: An item from another bounded context or the product, not fully rated, ranks ahead of every other item (case 4)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no value
+    And an item i3
+    And the provenance of the item i3 is not `other-bounded-context`
+    And the provenance of the item i3 is not `product`
+    And an item i4
+    And the provenance of the item i4 is not `other-bounded-context`
+    And the provenance of the item i4 is not `product`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the backlog service returns the item i1
+
+  @r243
+  Scenario: An item from another bounded context or the product, not fully rated, ranks ahead of every other item (case 5)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no urgency
+    And an item i3
+    And the provenance of the item i3 is not `other-bounded-context`
+    And the provenance of the item i3 is not `product`
+    And an item i4
+    And the provenance of the item i4 is not `other-bounded-context`
+    And the provenance of the item i4 is not `product`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the backlog service returns the item i1
+
+  @r243
+  Scenario: An item from another bounded context or the product, not fully rated, ranks ahead of every other item (case 6)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no size
+    And an item i3
+    And the provenance of the item i3 is not `other-bounded-context`
+    And the provenance of the item i3 is not `product`
+    And an item i4
+    And the provenance of the item i4 is not `other-bounded-context`
+    And the provenance of the item i4 is not `product`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the backlog service returns the item i1
+
+  @r244
+  Scenario: An item from another bounded context or the product rated with no urgency takes high urgency (case 1)
+    Given an item i1
+    And the provenance of the item i1 is `other-bounded-context`
+    And the item i1 has no urgency
+    When the person rates the item i1 with the value `high-value` and the size `small`
+    Then the backlog service sets the urgency of the item i1 to `high-urgency`
+    And the backlog service keeps the item i1
+
+  @r244
+  Scenario: An item from another bounded context or the product rated with no urgency takes high urgency (case 2)
+    Given an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no urgency
+    When the person rates the item i1 with the value `high-value` and the size `small`
+    Then the backlog service sets the urgency of the item i1 to `high-urgency`
+    And the backlog service keeps the item i1
+
+  @r245
+  Scenario: An item shown gives its title, its provenance and every link it holds, by type
+    Given an item i1
+    And a title t1
+    And the item i1 has the title t1
+    And a quote q1
+    And the item i1 refers to the quote q1
+    And a quote q2
+    And the item i1 refers to the quote q2
+    And a quote q3
+    And the item i1 does not refer to the quote q3
+    And a design-decision d1
+    And the item i1 refers to the design-decision d1
+    And a design-decision d2
+    And the item i1 refers to the design-decision d2
+    And a design-decision d3
+    And the item i1 does not refer to the design-decision d3
+    And a report r1
+    And the item i1 refers to the report r1
+    And a report r2
+    And the item i1 refers to the report r2
+    And a report r3
+    And the item i1 does not refer to the report r3
+    And a context request c1
+    And the item i1 refers to the context request c1
+    And a context request c2
+    And the item i1 refers to the context request c2
+    And a context request c3
+    And the item i1 does not refer to the context request c3
+    And a dependency d4
+    And the item i1 has the dependency d4
+    And a dependency d5
+    And the item i1 has the dependency d5
+    And a dependency d6
+    And the item i1 does not have the dependency d6
+    When the person shows the item i1
+    Then the backlog service returns the title t1
+    And the backlog service returns the provenance of the item i1
+    And the backlog service returns the quote q1
+    And the backlog service returns the quote q2
+    And the backlog service does not return the quote q3
+    And the backlog service returns the design-decision d1
+    And the backlog service returns the design-decision d2
+    And the backlog service does not return the design-decision d3
+    And the backlog service returns the report r1
+    And the backlog service returns the report r2
+    And the backlog service does not return the report r3
+    And the backlog service returns the context request c1
+    And the backlog service returns the context request c2
+    And the backlog service does not return the context request c3
+    And the backlog service returns the dependency d4
+    And the backlog service returns the dependency d5
+    And the backlog service does not return the dependency d6

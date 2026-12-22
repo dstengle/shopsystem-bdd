@@ -36,7 +36,7 @@ object session kind of agent
   relations: runs → plugin (one)
 
 object item kind of file
-  attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input | refined; provenance: own | peer | product; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
+  attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input | refined; provenance: human | self | other-bounded-context | product | not-known; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
   lifecycle status: idea → refined; refined → shaped; refined → idea; shaped → idea; shaped → ready; ready → shaped; ready → in-batch; in-batch → delivered; in-batch → needs-input; in-batch → ready; needs-input → shaped; idea → refused; refined → refused; shaped → refused; idea → withdrawn; refined → withdrawn; shaped → withdrawn; ready → withdrawn; needs-input → withdrawn
   relations: has → dependency | request line | title | shaping note | scenario | requirement | task | defect (many); holds → relation row | universal condition | upstream entry | given block | requirement | capability | term | requirement id | requirement group | chore (many); proposes → requirement (many); meets → readiness bar | bar check (many)
   relations: holds → model line (many)
@@ -157,7 +157,7 @@ object shared store
 object brainstorming session kind of session
 
 service backlog
-  operation note idea(title, note, origin)  outcomes: done → the item | refused: git identity missing, origin that does not exist
+  operation note idea(title, note, origin, provenance)  outcomes: done → the item | refused: git identity missing, origin that does not exist, provenance other than self
   operation shape(item, note)  outcomes: done | refused: item not refined
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done | refused: prerequisite that does not exist
@@ -419,4 +419,8 @@ object list entry kind of text
 object origin
   relations: names → quote | report | review finding | batch | observation | context request | job | slice | item (one)
   relations: leads back to → origin (many, derived)
+
+object source item kind of item
+
+object opening note kind of shaping note
 ```
