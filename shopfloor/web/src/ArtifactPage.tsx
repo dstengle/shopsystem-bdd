@@ -1,16 +1,17 @@
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
-import Skeleton from '@mui/material/Skeleton'
 import type { Theme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useLayoutEffect } from 'react'
 import { ArtifactParts } from './ArtifactParts.tsx'
 import { dataAddress, isArtifactData } from './artifactData.ts'
+import { BeingRead } from './BeingRead.tsx'
 import { OpenBeside, useBeside } from './beside.ts'
 import { BesidePanel } from './BesidePanel.tsx'
 import { Frame } from './Frame.tsx'
 import { NotRead } from './NotRead.tsx'
 import { useData } from './useData.ts'
+import { called } from './words.ts'
 
 const PANEL_WIDTH = 440
 
@@ -20,7 +21,8 @@ export function ArtifactPage({ name }: { name: string }) {
   const { beside, show } = useBeside()
   const wide = useMediaQuery((theme: Theme) => theme.breakpoints.up('lg'), { noSsr: true })
   const data = reading.state === 'read' ? reading.data : null
-  const title = data ? `${data.opens}: ${data.title}` : name
+  const shown = data && called({ ...data, name: data.opens })
+  const title = shown ? `${shown.name}: ${shown.title}` : name
   useLayoutEffect(() => {
     document.title = title
   }, [title])
@@ -33,7 +35,7 @@ export function ArtifactPage({ name }: { name: string }) {
               <NotRead what={name} again={again} />
             ) : (
               <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, maxWidth: 960 }}>
-                {data ? <ArtifactParts data={data} /> : <Skeleton variant="rounded" height={320} />}
+                {data ? <ArtifactParts data={data} /> : <BeingRead what={name} height={320} />}
               </Paper>
             )}
           </Box>

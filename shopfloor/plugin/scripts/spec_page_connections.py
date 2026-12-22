@@ -103,15 +103,24 @@ def told(shop, name):
     return None
 
 
+def items(shop, name):
+    """[{name, title, status}] of the items of the tasks of the batch `name`, the last two None of one that cannot be
+    read; none of a thing of another kind."""
+    batch = shop.readable(name)
+    held = spec_page_batch.names(split(batch.text)[1]) if batch and batch.kind == "batch" else []
+    found = [(each, shop.readable(each)) for each in held]
+    return [{"name": each, "title": item and item.shown, "status": item and item.status} for each, item in found]
+
+
 def connections(names, artifact):
-    """[{connection, name, kind, title, status, opens}] of the artifact, `names` what names what (spec_page_names), each
-    thing once under a connection kind, one that cannot be read left out; last those that only name it."""
+    """[{connection, name, kind, title, status, opens, items}] of the artifact, `names` what names what (spec_page_names),
+    each thing once under a connection kind, one that cannot be read left out; last those that only name it."""
     shop, joined = names.shop(), {}
     pairs = [(kind, name) for kind, name, _ in own(shop, artifact)] + code(shop, artifact)
     pairs += [(kind, other.name) for other in names.back(artifact) for kind in _back(shop, artifact, other)]
     for kind, name in dict.fromkeys(pairs):
         if name != artifact.name and (said := told(shop, name)):
-            joined.setdefault(kind, []).append({"connection": kind, **said})
+            joined.setdefault(kind, []).append({"connection": kind, **said, "items": items(shop, name)})
     naming = joined.pop(NAMED, [])
     out = [each for some in joined.values() for each in some]
     also = {each["name"] for each in out}

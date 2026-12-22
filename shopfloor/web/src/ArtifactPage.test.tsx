@@ -2,61 +2,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
-import type { ArtifactData, Connection } from './artifactData.ts'
-
-const joined = (connection: string, name: string, title: string, status: string | null = null): Connection => ({
-  connection,
-  name,
-  kind: 'item',
-  title,
-  status,
-  opens: name,
-})
-const REPORT = 'https://github.com/ex/ctx/issues/7'
-const TEXT = '---\nid: x\n---\n\n# Oil <it>\n\n## Notes\n\n🥄 Ask quote-5.\nThen **oil** `it`.\n'
-const place = (said: string) => {
-  const start = Array.from(TEXT.slice(0, TEXT.indexOf(said))).length
-  return { start, end: start + said.length, shown: said, opens: said }
-}
-const ITEM: ArtifactData = {
-  shop: 'Kitchen',
-  name: 'i20',
-  opens: 'i20',
-  kind: 'item',
-  title: 'Oil <it>',
-  status: 'in-batch',
-  fields: [
-    { name: 'size', values: [{ said: 'small', opens: null }] },
-    { name: 'urgency', values: [] },
-    { name: 'depends_on', values: [{ said: 'i1', opens: 'i1' }, { said: 'i2', opens: 'i2' }] },
-  ],
-  origins: [
-    { name: 'batch-9/f1', kind: 'review finding', title: 'It squeaks', status: null, opens: null },
-    { name: 'quote-11', kind: 'quote', title: 'it squeaks still', status: null, opens: 'quote-11' },
-  ],
-  connections: [
-    joined('waits for', 'i1', 'Open the drawer', 'delivered'),
-    joined('waits for', 'i2', 'Close the drawer', 'idea'),
-    joined('quotes', 'quote-5', 'quietly'),
-    { ...joined('reports', REPORT, REPORT), kind: 'report', opens: null },
-  ],
-  text: TEXT,
-  mentions: [place('quote-5')],
-}
-const QUOTE: ArtifactData = {
-  ...ITEM,
-  name: 'quote-5',
-  opens: 'quote-5',
-  kind: 'quote',
-  title: 'quietly',
-  status: null,
-  origins: [],
-  connections: [joined('items', 'i20', 'Oil <it>', 'in-batch'), joined('epics', 'epic-6', 'A kitchen')],
-  text: '# quote-5\n\n> quietly, please\n',
-  mentions: [],
-}
-const EPIC: ArtifactData = { ...QUOTE, name: 'epic-6', opens: 'epic-6', kind: 'epic', title: 'A kitchen', connections: [] }
-const HELD: Record<string, ArtifactData> = { i20: ITEM, 'quote-5': QUOTE, 'epic-6': EPIC }
+import { HELD, OILED, REPORT } from './artifactTesting.ts'
 
 /** A browser as wide as the panel beside the page needs, or not. */
 const room = (wide: boolean) => {
@@ -93,14 +39,27 @@ afterEach(() => {
 
 test('the parts come in their order: header, origins, connections, text', async () => {
   await shown()
-  expect(main().getAllByRole('heading').map((heading) => [heading.tagName, heading.textContent])).toEqual([
+  expect(main().getAllByRole('heading', { hidden: true }).map((heading) => [heading.tagName, heading.textContent])).toEqual([
     ['H1', 'Oil <it>'],
     ['H2', 'Where it came from'],
     ['H2', 'Connected to'],
-    ['H3', 'Waits for'],
-    ['H3', 'Quotes'],
+    ['H3', 'Your words'],
+    ['H3', 'Decisions it follows'],
+    ['H3', 'Part of'],
+    ['H3', 'Built in'],
+    ['H3', 'Waits for (2)'],
+    ['H3', 'Waiting for this'],
+    ['H3', 'Taken over by'],
     ['H3', 'Reports'],
-    ['H2', 'Notes'],
+    ['H3', 'More connections (3)'],
+    ['H4', 'Requirements'],
+    ['H4', 'Python files'],
+    ['H4', 'Named by'],
+    ['H2', 'Notes (2)'],
+    ['H2', 'Requirements (1)'],
+    ['H3', 'kitchen'],
+    ['H4', '[r4] A drawer is locked'],
+    ['H2', 'Answers'],
   ])
   expect(document.title).toBe('i20: Oil <it>')
   expect(main().getByText('in-batch')).toBeVisible()
@@ -129,21 +88,69 @@ test('the chain leads from its first origin to the item', async () => {
   expect(chain.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/quote-11'])
 })
 
+test('an item with no origin says that where it came from is not known', async () => {
+  await shown('/i1', 'Open the drawer')
+  expect(main().getByRole('region', { name: 'Where it came from' })).toHaveTextContent('Where it came from is not known.')
+})
+
+test('a thing that is no item says nothing of where it came from', async () => {
+  await shown('/quote-5', 'quietly')
+  expect(main().queryByText(/came from/)).toBeNull()
+})
+
 test('the connections are grouped by kind, each with its name, status and title', async () => {
   await shown()
   const connected = within(main().getByRole('region', { name: 'Connected to' }))
   expect(connected.getAllByRole('listitem').map((card) => card.textContent)).toEqual([
+    'quote-5quietly',
+    'decision 0009acceptedDrawers are oiled',
+    'epic-10startedQuiet drawers',
+    'batch-9buildingi20 Oil <it>i99',
     'i1deliveredOpen the drawer',
     'i2ideaClose the drawer',
-    'quote-5quietly',
+    'i23ideaClose it too',
+    'i24ideaOil the drawer',
     REPORT,
   ])
   expect(connected.getByRole('link', { name: REPORT })).toHaveAttribute('href', REPORT)
+  expect(connected.getByRole('link', { name: 'decision 0009' })).toHaveAttribute('href', `/${OILED}`)
+})
+
+test('the requirements, the Python files and what names it come out from behind one button', async () => {
+  await shown()
+  expect(main().queryByRole('link', { name: 'kitchen#r4' })).toBeNull()
+  await userEvent.click(main().getByRole('button', { name: 'More connections (3)', expanded: false }))
+  const more = within(main().getByRole('region', { name: 'More connections (3)' }))
+  expect(more.getAllByRole('link').map((link) => link.textContent)).toEqual(['kitchen#r4', 'utensils/spoon.py', 'i27'])
+})
+
+test('a decision is named by its number, and only the words of an item are an item’s', async () => {
+  await shown(`/${OILED}`, 'Drawers are oiled')
+  expect(document.title).toBe('decision 0009: Drawers are oiled')
+  expect(main().getByText('decision 0009', { selector: 'strong' }).parentElement).toHaveTextContent(/^decision 0009$/)
+  expect(main().getAllByRole('heading', { level: 3 }).map((each) => each.textContent)).toEqual(['Batches', 'Requirements'])
+})
+
+test('the notes and the requirements of an item are closed at first, each with its count', async () => {
+  await shown()
+  expect(main().getByRole('button', { name: 'Requirements (1)', expanded: false })).toBeVisible()
+  expect(main().queryByRole('region', { name: 'Notes (2)' })).toBeNull()
+  await userEvent.click(main().getByRole('button', { name: 'Notes (2)', expanded: false }))
+  expect(main().getByRole('region', { name: 'Notes (2)' })).toHaveTextContent('Ask quote-5')
+  expect(main().getByText('Yes.')).toBeVisible()
+})
+
+test('while the data is read the page says so, and that the first page takes longer', async () => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  window.history.replaceState(null, '', '/i20')
+  render(<App />)
+  expect(await screen.findByRole('status')).toHaveTextContent(/^Reading i20.*first page.*takes longer/)
 })
 
 test('the text is below, each note apart, what it names a link', async () => {
   await shown()
-  const notes = [...screen.getByRole('main').querySelectorAll('p')].slice(-2)
+  await userEvent.click(main().getByRole('button', { name: 'Notes (2)' }))
+  const notes = [...main().getByRole('region', { name: 'Notes (2)' }).querySelectorAll('p')]
   expect(notes.map((note) => note.textContent)).toEqual(['🥄 Ask quote-5.', 'Then oil it.'])
   expect(within(notes[0]).getByRole('link', { name: 'quote-5' })).toHaveAttribute('href', '/quote-5')
   expect(notes[1].querySelector('strong')).toHaveTextContent('oil')

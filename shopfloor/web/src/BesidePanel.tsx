@@ -3,11 +3,11 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
-import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import { useEffect, useRef } from 'react'
 import { ArtifactParts } from './ArtifactParts.tsx'
 import { dataAddress, isArtifactData, pageAddress } from './artifactData.ts'
+import { BeingRead } from './BeingRead.tsx'
 import { NotRead } from './NotRead.tsx'
 import { useData } from './useData.ts'
 
@@ -51,7 +51,7 @@ export function BesidePanel({ name, wide, width, close }: BesidePanelProps) {
             <CloseIcon />
           </IconButton>
         </Stack>
-        {reading.state === 'loading' && <Skeleton variant="rounded" height={200} />}
+        {reading.state === 'loading' && <BeingRead what={name} height={200} />}
         {reading.state === 'not read' && <NotRead what={name} again={again} />}
         {reading.state === 'read' && <ArtifactParts key={name} data={reading.data} inPanel />}
       </Box>

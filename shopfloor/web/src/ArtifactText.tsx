@@ -9,7 +9,9 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { useMemo } from 'react'
 import type { ArtifactData } from './artifactData.ts'
+import { Folded } from './Folded.tsx'
 import { blocksOf, type Block, type Inline } from './markdown.ts'
+import { sectionsOf } from './sections.ts'
 import { ThingLink } from './ThingLink.tsx'
 
 function Words({ held }: { held: Inline[] }) {
@@ -123,12 +125,23 @@ function Blocks({ blocks, under }: { blocks: Block[]; under: number }) {
   )
 }
 
-/** An artifact's whole text below its header, each thing it names a link; its headings `under` levels further in. */
-export function ArtifactText({ data, under = 0 }: { data: ArtifactData; under?: number }) {
-  const blocks = useMemo(() => blocksOf(data), [data])
+/**
+ * An artifact's whole text below its header, each thing it names a link, its headings `under` levels further in; the
+ * notes and the requirements of an item closed at first.
+ */
+export function ArtifactText({ data, under = 0 }: { data: ArtifactData; under?: 0 | 1 }) {
+  const sections = useMemo(() => sectionsOf(blocksOf(data), data.kind), [data])
   return (
-    <Box sx={{ overflowWrap: 'anywhere' }}>
-      <Blocks blocks={blocks} under={under} />
-    </Box>
+    <Stack spacing={1.5} sx={{ overflowWrap: 'anywhere' }}>
+      {sections.map(({ heading, count, blocks }, at) =>
+        heading === null ? (
+          <Blocks key={at} blocks={blocks} under={under} />
+        ) : (
+          <Folded key={at} heading={heading} count={count} level={under ? 'h3' : 'h2'}>
+            <Blocks blocks={blocks} under={under} />
+          </Folded>
+        ),
+      )}
+    </Stack>
   )
 }

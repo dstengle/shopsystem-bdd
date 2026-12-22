@@ -40,6 +40,20 @@ def test_what_is_connected(data, name, kind, things):
         assert each["opens"] == (None if each["name"] in A.NO_PAGE else each["name"])
 
 
+def test_a_connected_batch_says_its_items_and_no_other_thing_does(data):
+    held = {each["name"]: each["items"] for each in data(A.ITEM)["connections"]}
+    assert held.pop("batch-9") == [{"name": A.ITEM, "title": A.THINGS[A.ITEM][1], "status": "in-batch"}]
+    assert held and not any(held.values())
+
+
+def test_an_item_of_a_connected_batch_that_cannot_be_read_is_its_name_alone(tmp_path):
+    A.write(tmp_path)
+    plan = layout.located(tmp_path).batches / "9" / "plan.md"
+    plan.write_text(plan.read_text() + "| t2 | i99 | building | c |\n")
+    batch = next(each for each in A.read(tmp_path, A.ITEM)[1]["connections"] if each["name"] == "batch-9")
+    assert batch["items"][1:] == [{"name": "i99", "title": None, "status": None}]
+
+
 @pytest.mark.parametrize("name", A.CONNECTED)
 def test_nothing_else_is_connected(data, name):
     assert A.connected(data(name)) == A.CONNECTED[name]

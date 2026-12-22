@@ -1,4 +1,5 @@
 import { holds } from './useData.ts'
+import type { Item } from './workPageData.ts'
 
 /**
  * The data object of an artifact, as the pages' adapter contract states it (spec/adapters/pages.toml): an interface for
@@ -43,6 +44,7 @@ export interface Connection {
   title: string
   status: string | null
   opens: string | null
+  items: Item[]
 }
 
 export interface Mention {

@@ -12,6 +12,7 @@ import { Fragment, useId, useState } from 'react'
 import type { ArtifactData, ArtifactField } from './artifactData.ts'
 import { StatusChip } from './StatusChip.tsx'
 import { ThingLink } from './ThingLink.tsx'
+import { called } from './words.ts'
 
 function Fields({ fields }: { fields: ArtifactField[] }) {
   return (
@@ -50,16 +51,19 @@ interface ArtifactHeaderProps {
 export function ArtifactHeader({ data, level }: ArtifactHeaderProps) {
   const [open, setOpen] = useState(false)
   const id = useId()
+  const { name, title } = called(data)
   return (
     <Box component="header">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', overflowWrap: 'anywhere' }}>
         <Typography variant="body2" color="textSecondary">
-          {data.kind} <strong>{data.name}</strong>
+          {/* the name of a decision says its kind */}
+          {data.kind !== 'design-decision' && `${data.kind} `}
+          <strong>{name}</strong>
         </Typography>
         {data.status && <StatusChip status={data.status} />}
       </Stack>
       <Typography component={level} variant="h1" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
-        {data.title}
+        {title}
       </Typography>
       {data.fields.length > 0 && (
         <>
