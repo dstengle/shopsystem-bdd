@@ -1,1 +1,0 @@
-- Two commands that write the shop at the same moment both keep what they wrote: a second `shop work idea` or `shop work annotate`, or any other command that writes the shop, waits until the first has committed, so no two items get one number and no note is lost. It waits for an opening batch too, but not while `shop work batch review` runs its tests (i1893).

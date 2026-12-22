@@ -1,1 +1,0 @@
-- When a session starts, you are told directly, not through the session, of each context of the shop on a release before the plugin's, by name and wherever in the shop the session starts: that an upgrade is needed, from which release to which, and to ask for it, or, once for each release of the plugin, that it changed and nothing is to be done (i1885).
