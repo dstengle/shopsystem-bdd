@@ -11,17 +11,19 @@ import argparse
 import sys
 from pathlib import Path
 
+import shop_writes
 from backlog_items import commit, find, label
 
 
 def set_go_ahead(root, name, go_ahead):
     """The item `name` with its go-ahead `go_ahead` (`granted` or `withheld`), committed when it changes."""
-    item = find(root, name)
-    if item.go_ahead == go_ahead:
-        return item
-    item.go_ahead = go_ahead
-    verb = "work go-ahead" if go_ahead == "granted" else "work withdraw go-ahead"
-    commit(root, item, "%s: %s %s" % (verb, label(item), go_ahead))
+    with shop_writes.held(root):
+        item = find(root, name)
+        if item.go_ahead == go_ahead:
+            return item
+        item.go_ahead = go_ahead
+        verb = "work go-ahead" if go_ahead == "granted" else "work withdraw go-ahead"
+        commit(root, item, "%s: %s %s" % (verb, label(item), go_ahead))
     if go_ahead == "granted":
         import batch_warm
         batch_warm.start(Path(root).resolve())      # never waited on

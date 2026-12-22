@@ -60,12 +60,21 @@ def common_dir(root):
 
 
 @contextlib.contextmanager
-def locked(root):
+def locked(root, writes=True):
     """The exclusive lock of the bounded context `root`, held from a batch command's first read to its commit (D17),
     so one context's commands run at once (several subagents' `done`) land one after another, and another context's
-    never wait for them (i1822); what the contexts share is written under `repo_lock.shared`, taken after it."""
-    with repo_lock.context(common_dir(root), offset(root).as_posix()):
+    never wait for them (i1822); what the contexts share is written under `repo_lock.shared`, taken after it. With it
+    the context's lock of writes (`writing`), so no item it read changes before it is written (i1893), but with no
+    `writes`: a command that runs for long and writes no file but its batch's own."""
+    with repo_lock.context(common_dir(root), offset(root).as_posix()), \
+            writing(root) if writes else contextlib.nullcontext():
         yield
+
+
+def writing(root):
+    """The lock every command that writes the shop of the bounded context `root` holds from the reading its write rests
+    on to its commit (shop_writes, i1893), a batch command's `locked` with it."""
+    return repo_lock.context(common_dir(root), offset(root).as_posix(), repo_lock.WRITES)
 
 
 def current_branch(root):

@@ -1,9 +1,11 @@
 """The locks of a repository several bounded contexts share (i1822), files of its git common directory, and git run
-past another command's index.lock. `context` is one context's, held by its batch command from its first read to its
-commit; `shared` is the repository's, held only for one write of what the contexts share: the base branch's index,
-commits and push, a branch or a worktree made or removed; never during a test run, a check, an agent or a compile. A
-command takes its context's first and the shared one second, so none waits for ever. The time waited for either is the
-phase `phases.WAIT`. Standard library and the plumbing's phases only."""
+past another command's index.lock. `context` is one context's, of two kinds: `BATCH`, held by its batch command from its
+first read to its commit (batch_git's `locked`), and `WRITES`, held by every command that writes its shop from the
+reading the write rests on to its commit (batch_git's `writing`, shop_writes; i1893). `shared` is the repository's, held
+only for one write of what the contexts share: the base branch's index, commits and push, a branch or a worktree made
+or removed; never during a test run, a check, an agent or a compile. A command takes its context's batch lock first,
+its lock of writes second and the shared one last, so none waits for ever. The time waited for any is the phase
+`phases.WAIT`. Standard library and the plumbing's phases only."""
 import contextlib
 import fcntl
 import subprocess
@@ -16,7 +18,8 @@ from plumbing import phases
 
 PATIENCE = 5.0      # the seconds a git command waits for another's index.lock
 PAUSE = 0.1
-_held = threading.local()       # `depth`: how often this thread holds the shared lock
+BATCH, WRITES = "batch", "writes"       # the two locks of a context
+_held = threading.local()       # `depth`: whether this thread holds the shared lock; `contexts`: the contexts' it holds
 
 
 def run(root, *args):
@@ -42,13 +45,25 @@ def _flocked(path):
 
 
 @contextlib.contextmanager
-def context(common, folder):
-    """The lock of the context whose folder in the repository is `folder` (`.` for the top level)."""
+def context(common, folder, kind=BATCH):
+    """The lock `kind` (`BATCH` or `WRITES`) of the context whose folder in the repository is `folder` (`.` for the top
+    level); a thread that holds it already goes on."""
+    name = "" if folder == "." else "-" + quote(folder, safe="")
+    path = (Path(common) / ("shop-%s%s.lock" % (kind, name))).resolve()
+    mine = _held.__dict__.setdefault("contexts", {})
+    if path in mine:
+        yield
+        return
     if getattr(_held, "depth", 0):
         raise RuntimeError("a context's lock is taken before the repository's, never while it is held")
-    name = "" if folder == "." else "-" + quote(folder, safe="")
-    with _flocked(Path(common) / ("shop-batch%s.lock" % name)):
-        yield
+    if kind == BATCH and WRITES in mine.values():
+        raise RuntimeError("a context's batch lock is taken before its lock of writes, never while that is held")
+    with _flocked(path):
+        mine[path] = kind
+        try:
+            yield
+        finally:
+            del mine[path]
 
 
 @contextlib.contextmanager

@@ -21,6 +21,7 @@ import sys
 import backlog_items
 import context_ports
 import outcome_read
+import shop_writes
 import transactions_port
 from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
@@ -93,10 +94,11 @@ def remedy(root, item, run=None):
             "delivered item %s, serving the same transaction and leaving %s as it is. End your reply with the line "
             "`items: <item>, ...`.") % (serves, item, item), run)
         names = [x.strip() for x in said.split(",") if x.strip()]
-        for new in [backlog_items.find(root, name) for name in names]:
-            if new.serves != serves:
-                new.serves = serves
-                backlog_items.commit(root, new, "context run: %s serves %s" % (new.name, serves))
+        with shop_writes.held(root):
+            for new in [backlog_items.find(root, name) for name in names]:
+                if new.serves != serves:
+                    new.serves = serves
+                    backlog_items.commit(root, new, "context run: %s serves %s" % (new.name, serves))
     except Refused as why:
         raise Refused("{names}: %s failed: %s" % (REMEDY, why), reason="%s failed" % REMEDY,
                       names=["item:%s" % item]) from why
