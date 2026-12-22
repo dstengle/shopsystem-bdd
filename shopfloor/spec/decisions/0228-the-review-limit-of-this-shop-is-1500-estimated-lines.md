@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-review-limit-of
 kind: design-decision
 summary: "A batch of this repository takes items up to 1500 estimated changed lines, not 1000, so three or four small items with lines fit in one batch."
 date: 2026-12-21
-status: accepted
+status: superseded
 tier: requirement
 enforced_by: [batches#r131]
 source: [quote-431, quote-430]
