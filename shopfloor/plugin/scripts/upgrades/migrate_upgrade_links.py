@@ -29,7 +29,8 @@ NUMBER = r"\d{4}(?!\w)"
 MENTION = re.compile(
     r"(?<![\w/-])(?:(?:quote/(?P<quote_of>[\w./-]+)/)?(?P<quote>quote-[1-9]\d*)(?![\w-])"
     r"|design-decision/(?P<decision_of>(?:[\w.-]+/)*)(?P<short>[\w-]+(?:\.[\w-]+)*)"
-    r"|(?:design-)?decisions?\s+(?P<numbers>%s(?:(?:,\s*and\s+|,\s*|\s+and\s+|-|/)%s)*))" % (NUMBER, NUMBER), re.I)
+    r"|(?:design-)?decisions?\s+(?P<numbers>%s(?:(?:,\s*and\s+|,\s*|\s+and\s+|-|/)%s)*))" % (NUMBER, NUMBER),
+    re.IGNORECASE)
 LISTED = re.compile(r",\s*(?:and\s+)?|\s+and\s+")     # between two of one list
 # {the field: the keys backlog_items' render writes after it}
 AFTER = {"decisions": ("reports", "capability", "go_ahead", "serves", "plain_title", "benefit")}
@@ -85,7 +86,7 @@ class Notes:
     def __init__(self, root):
         self.context, self.held, self.others = context_path(root), Held(root), others(root)
         names = "|".join(re.escape(name) for name in sorted(self.others, key=len, reverse=True))
-        self.other = re.compile(r"(?<![\w-])(%s)(?:['’]s)?\s+$" % names, re.I)
+        self.other = re.compile(r"(?<![\w-])(%s)(?:['’]s)?\s+$" % names, re.IGNORECASE)
         self.theirs = {}     # {folder: Held} of the other contexts, each read when a list first asks for it
 
     def held_by(self, folders, mention):
