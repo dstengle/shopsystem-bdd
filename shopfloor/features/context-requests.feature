@@ -36,10 +36,11 @@ Feature: Context requests
     Given an upstream entry u1
     And this bounded context holds the upstream entry u1
     And a context request c1
+    And an origin o1
     And a thread t1
-    When the person raises the context request c1 with an origin and the thread t1
+    When the person raises the context request c1 with the origin o1 and the thread t1
     Then the context requests service refuses this request
-    And the context requests service names the origin
+    And the context requests service names the origin o1
 
   @r7
   Scenario: A context request from a text that does not identify this bounded context is refused
@@ -501,9 +502,10 @@ Feature: Context requests
     And a context request c1
     And a context request c2
     And the context request c1 is for the context request c2
-    When the person raises the context request c1 with an origin
+    And an origin o1
+    When the person raises the context request c1 with the origin o1
     Then the context requests service refuses this request
-    And the context requests service names the origin
+    And the context requests service names the origin o1
 
   @r40
   Scenario: An upstream's entry holding an asker's field is kept without the field
@@ -774,3 +776,15 @@ Feature: Context requests
     When the person accepts the context request c1
     Then the context requests service keeps the item i1
     And the item i1 refers to the context request c1
+
+  @r65
+  Scenario: An item taken in from a context request has the context request as its origin
+    Given a context request c1
+    And the status of the context request c1 is `open`
+    And a request line r1
+    And the context request c1 holds the request line r1
+    And the line outcome of the request line r1 is `accepted`
+    When the person accepts the context request c1
+    Then the origin o1 names the context request c1
+    And the context requests service keeps the item i1
+    And the item i1 has the origin o1

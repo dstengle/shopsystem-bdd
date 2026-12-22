@@ -37,6 +37,7 @@ class Item:
     request_lines: dict = field(default_factory=dict)   # {<cap>#r<n>: the request's line number} (b6)
     source: tuple = ()      # what the item was raised from: quotes, requests, decisions; never a record (v_r1)
     origins: tuple = ()     # each item it derives from, as one it was split from (`work split`, b459), under `derives_from:`
+    origin: str | None = None   # the id of the one thing it came from (backlog_origin, i1878)
     quotes: tuple = ()      # `quote-<n>` of each quote it refers to (`work link quote`, i1858)
     decisions: tuple = ()   # `design-decision/<short name>` of each it refers to (`work link decision`, i1858)
     reports: tuple = ()     # the issue URL of each report the item refers to (`work link report`, b1094)
@@ -174,7 +175,8 @@ def parse(text, rel):
                 provenance=_choice(data, rel, "provenance", PROVENANCES),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
                 depends_on=tuple(depends), sections=sections, asked_by=asked_by,
-                request_lines=request_lines, source=source, **links, capability=capability,
+                request_lines=request_lines, source=source, **links,
+                origin=backlog_header.origin(data, rel), capability=capability,
                 **described, go_ahead=go_ahead, serves=serves, rel=rel)
 
 
@@ -184,6 +186,7 @@ def render(item):
         return "%s:%s" % (key, " %s" % value if value else "")
     head = [line("id", item.ident), "kind: item", line("status", item.status), line("provenance", item.provenance)]
     head += [line(k, getattr(item, k)) for k in RATINGS] + ["depends_on: [%s]" % ", ".join(item.depends_on)]
+    head += [line("origin", item.origin)] if item.origin else []
     head += backlog_header.line(item, "origins") + backlog_header.line(item, "requests")
     head += [line("asked_by", item.asked_by)] if item.asked_by else []
     if item.request_lines:
@@ -263,7 +266,7 @@ def as_dict(item):
     out = {"id": item.name, "title": item.title, "status": item.status, "provenance": item.provenance,
            "value": item.value, "urgency": item.urgency, "size": item.size, "depends_on": list(item.depends_on),
            "question": item.question}
-    out.update({k: getattr(item, k) for k in ("derives_from", "request", "asked_by") if getattr(item, k)})
+    out.update({k: getattr(item, k) for k in ("origin", "derives_from", "request", "asked_by") if getattr(item, k)})
     if item.reports:
         out["reports"] = list(item.reports)
     out.update({k: getattr(item, k) for k in ("capability", *DESCRIBED, "go_ahead", "serves") if getattr(item, k)})

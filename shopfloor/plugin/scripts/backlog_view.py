@@ -13,6 +13,7 @@ import json
 
 import backlog_items
 import backlog_links
+import backlog_origin
 import backlog_upcoming
 import batch_plan
 
@@ -140,18 +141,22 @@ def as_json(root):
 
 
 def show(args):
-    """`work show b<n>`: the item, its label first, and every link of it by type (backlog_links); with --json one object
-    `{"item": {...}}`, its links under `links`."""
+    """`work show b<n>`: the item, its label first, its origin with the chain back (backlog_origin) and every link of it
+    by type (backlog_links); with --json one object `{"item": {...}}`, its links under `links` and, once it has an
+    origin, the chain under `chain`."""
     item, items = backlog_items.find(args.root, args.target), backlog_items.items(args.root)
     links = backlog_links.by_type(args.root, item, items)
+    chain = backlog_origin.chain(args.root, item, items)
     if args.json:
         row = row_json(item, {i.name: i for i in items}, rank_of(item, items), args.root)
+        row.update({"chain": chain} if chain else {})
         print(json.dumps({"item": dict(row, links={k.replace(" ", "_"): v for k, v in links.items()})}))
         return 0
     print(backlog_items.label(item))
     for key in ("status", "provenance", *backlog_items.RATINGS, "capability"):     # its capability: items r126
         print("  %s: %s" % (key, getattr(item, key) or "-"))
-    print("\n".join(backlog_links.shown(links, items)))     # every link, by type (items r205-r209)
+    # its origin and the chain back (items r229-r231), then every link, by type (items r205-r209)
+    print("\n".join(backlog_origin.shown(chain, items) + backlog_links.shown(links, items)))
     for key in backlog_items.DESCRIBED:     # its plain title and its benefit, once described (items r149)
         if getattr(item, key):
             print("  %s: %s" % (key.replace("_", " "), getattr(item, key)))

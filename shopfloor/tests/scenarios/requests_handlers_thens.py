@@ -142,7 +142,10 @@ def written_line(step):
 
 @local("ThenDoes")
 def then_does(step):
-    if not ours(step):
+    """Any but a step of an item's origin, `the origin o1 names ...` and `... has the origin o1` (r65), which
+    requests_handlers_link reads off the item."""
+    if not ours(step) or (step.subject or "").startswith("the origin ") or (
+            step.term == "has" and step.nps[-1].startswith("the origin ")):
         return False
     return does(step)
 

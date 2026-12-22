@@ -407,26 +407,6 @@ requirements = [
 [operations."feature reading.vet".parameters]
 "unbound listing" = { option = "--unbound", flag = true }
 
-[operations."backlog.note idea"]
-command = "work idea"
-cli-only = { options = ["--provenance"] }
-requirements = [
-  "batches#r488: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
-  "items#r13: When the person notes an idea, the backlog service shall keep an item whose status is `idea`.",
-  "items#r23: While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
-  "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
-  "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
-  "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
-  "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
-  "items#r120: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.",
-  "items#r121: While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.",
-  "items#r128: While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.",
-  "items#r130: While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.",
-]
-[operations."backlog.note idea".parameters]
-title = { positional = 1 }
-note = { option = "--note" }
-
 [operations."backlog.shape"]
 command = "work shape"
 requirements = [
@@ -565,6 +545,7 @@ requirements = [
   "items#r45: While the status of a successor is one of `delivered`, `refused` or `withdrawn` and the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, if the person merges the item with the successor and a reason, then the backlog service shall refuse the request and name the successor.",
   "items#r46: While the status of an item is `in-batch`, if the person merges the item, then the backlog service shall refuse the request and name the item.",
   "items#r160: While a successor exists and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.",
+  "items#r228: While a successor has an origin and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall not change the origin of the successor.",
 ]
 [operations."backlog.merge".parameters]
 item = { positional = 1 }
@@ -601,6 +582,9 @@ requirements = [
   "items#r207: While a successor replaces an item, when the person shows the item, the backlog service shall return the successor.",
   "items#r208: While an epic holds an item, when the person shows the item, the backlog service shall return the epic that holds the item.",
   "items#r209: While a batch holds an item, when the person shows the item, the backlog service shall return every batch that holds the item.",
+  "items#r229: While an item has an origin, when the person shows the item, the backlog service shall return the origin of the item.",
+  "items#r230: While an item has an origin that names another item, when the person shows the item, the backlog service shall return the origin of the item and every origin that the origin leads back to.",
+  "items#r231: While an item has an origin that names a review finding and the review finding cites another item, when the person shows the item, the backlog service shall return the origin of the item, the item that the review finding cites and every origin that the origin leads back to.",
 ]
 [operations."backlog.show".parameters]
 item = { positional = 1 }
@@ -920,6 +904,7 @@ requirements = [
   "context-requests#r28: While a request line in a context request is not `accepted`, `refused` or `withdrawn`, if the person accepts the context request, then the context requests service shall refuse the request and name the request line.",
   "context-requests#r58: While a context request holds a term proposal whose line outcome is `accepted`, when the person accepts the context request, the context requests service shall keep an item that holds every term that the term proposal concerns.",
   "context-requests#r64: While a context request is `open` and every request line in the context request is `accepted`, when the person accepts the context request, the context requests service shall keep an item that refers to the context request.",
+  "context-requests#r65: While a context request is `open` and every request line in the context request is `accepted`, when the person accepts the context request, the context requests service shall keep an item that has an origin that names the context request.",
 ]
 [operations."context requests.accept".parameters]
 "context request" = { positional = 1 }
@@ -1546,6 +1531,7 @@ requirements = [
   "items#r52: While the status of an item is not `idea` or `shaped`, if the person splits the item, then the backlog service shall refuse the request and name the item.",
   "items#r192: While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with the requirement, the backlog service shall not keep the list entry in the item and keep another item that holds the list entry.",
   "items#r193: While the status of an item is one of `idea` or `shaped` and the item holds a requirement and the item holds a list entry for the requirement, when the person splits the item with another requirement in the item, the backlog service shall keep the list entry in the item and keep another item that does not hold the list entry.",
+  "items#r226: While the status of an item is one of `idea` or `shaped` and the item holds a requirement, when the person splits the item with the requirement, the backlog service shall keep another item that has an origin that names the item.",
 ]
 [operations."backlog.split".parameters]
 item = { positional = 1 }
@@ -2363,6 +2349,7 @@ original = { option = "--original", example = "original-1" }
 command = "work take in"
 requirements = [
   "items#r101: When the person takes in a report, the backlog service shall keep an item that refers to the report and keep the report that refers to the item.",
+  "items#r227: When the person takes in a report, the backlog service shall keep an item that has an origin that names the report.",
 ]
 [operations."backlog.take in".parameters]
 report = { option = "--report", example = "report-1" }
@@ -2544,6 +2531,7 @@ requirements = [
 command = "work epic follow-up"
 requirements = [
   "epics#r32: While an epic holds an item, when a session notes a follow-up from the item, the epics service shall keep the epic that holds the follow-up.",
+  "epics#r47: When a session notes a follow-up from an item, the epics service shall keep the follow-up that has an origin that names the item.",
 ]
 [operations."epics.note follow-up".parameters]
 follow-up = { positional = 1, example = "Fix the bug found while delivering b1" }
@@ -3421,3 +3409,47 @@ command = "spec read index"
 requirements = [
   "specification-reading#r23: When a session reads an index file, the specification service shall return the index file.",
 ]
+
+[operations."backlog.note idea"]
+command = "work idea"
+cli-only = { options = ["--provenance"] }
+requirements = [
+  "batches#r488: While a shop file holds at least two context folders and the shop file holds a context folder that holds this repository and the context folder has a context name and this repository is in the workspace of a task and the workspace has a workspace name that holds the context name, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
+  "items#r13: When the person notes an idea, the backlog service shall keep an item whose status is `idea`.",
+  "items#r23: While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
+  "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
+  "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
+  "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
+  "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
+  "items#r120: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.",
+  "items#r121: While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.",
+  "items#r128: While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.",
+  "items#r130: While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.",
+  "items#r210: While an origin names a quote, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r211: While an origin names a report, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r212: While an origin names a review finding, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r213: While an origin names a batch, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r214: While an origin names an observation, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r216: While an origin names a context request, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r217: While an origin names a job, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r218: While an origin names a slice, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r219: While an origin names an item, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.",
+  "items#r220: If the person notes an idea with an origin that does not exist, then the backlog service shall refuse the request and name the origin.",
+]
+[operations."backlog.note idea".parameters]
+title = { positional = 1 }
+note = { option = "--note" }
+origin = { option = "--origin", example = "quote-1" }
+
+[operations."backlog.link origin"]
+command = "work link origin"
+requirements = [
+  "items#r221: While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person links the item to an origin, the backlog service shall keep the item that has the origin.",
+  "items#r222: While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input` and the item has an origin, when the person links the item to another origin, the backlog service shall keep an item that has one origin.",
+  "items#r223: While the status of an item is one of `in-batch`, `delivered`, `refused` or `withdrawn`, if the person links the item to an origin, then the backlog service shall refuse the request and name the item.",
+  "items#r224: If the person links an item to an origin that does not exist, then the backlog service shall refuse the request and name the origin.",
+  "items#r225: If the person links an item that does not exist to an origin, then the backlog service shall refuse the request and name the item.",
+]
+[operations."backlog.link origin".parameters]
+item = { option = "--item", example = "item-1" }
+origin = { option = "--origin", example = "quote-1" }

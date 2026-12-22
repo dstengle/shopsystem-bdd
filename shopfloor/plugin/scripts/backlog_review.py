@@ -69,13 +69,13 @@ def decline(root, report, reason, original=None):
 
 
 def take_in(root, report):
-    """A new item, `idea`, titled as the report, and item and report linked (r101)."""
+    """A new item, `idea`, titled as the report, the report its origin (r227), and item and report linked (r101)."""
     import backlog_moves
     command = "work take in"
     url = reference(report, command)
     shop_files.refuse_task_branch(root)
     title = " ".join(request_gh.titled(root, url, command)[0].split()) or "The report %s" % url
-    item = backlog_moves.idea(root, title, note="Taken in from the report %s." % url)
+    item = backlog_moves.idea(root, title, note="Taken in from the report %s." % url, origin=url)
     return link(root, item.name, url)
 
 

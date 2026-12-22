@@ -96,6 +96,7 @@ def split(root, name, idents):
     new = next_name(root)
     part = replace(item, name=new, ident="%s/%s" % (item.ident.rsplit("/", 1)[0], new),
                    title="%s (split from %s)" % (item.title, item.name), origins=(item.name,),
+                   origin=item.name,
                    request_lines={k: v for k, v in item.request_lines.items() if k in said},
                    sections={"Notes": "Split from %s: %s." % (label(item), ", ".join(said)),
                              SECTION: render_section(moved)})

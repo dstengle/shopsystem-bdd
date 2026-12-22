@@ -523,3 +523,66 @@ While an epic holds an item, when the person shows the item, the backlog service
 ### [r209] An item shown gives every batch that holds it
 While a batch holds an item, when the person shows the item, the backlog service shall return every batch that holds the item.
 
+### [r210] An idea noted as coming from a quote keeps it as the item's origin
+While an origin names a quote, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r211] An idea noted as coming from a report keeps it as the item's origin
+While an origin names a report, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r212] An idea noted as coming from a review finding keeps it as the item's origin
+While an origin names a review finding, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r213] An idea noted as coming from a batch keeps it as the item's origin
+While an origin names a batch, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r214] An idea noted as coming from an observation keeps it as the item's origin
+While an origin names an observation, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r216] An idea noted as coming from a context request keeps it as the item's origin
+While an origin names a context request, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r217] An idea noted as coming from a job of the product keeps it as the item's origin
+While an origin names a job, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r218] An idea noted as coming from a slice of the product's work keeps it as the item's origin
+While an origin names a slice, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r219] An idea noted as coming from another item keeps it as the item's origin
+While an origin names an item, when the person notes an idea with the origin, the backlog service shall keep an item that has the origin.
+
+### [r220] An idea is not noted with an origin that does not exist
+If the person notes an idea with an origin that does not exist, then the backlog service shall refuse the request and name the origin.
+
+### [r221] An open item is given its origin after it was noted
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person links the item to an origin, the backlog service shall keep the item that has the origin.
+
+### [r222] An item given another origin has that one alone
+While the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input` and the item has an origin, when the person links the item to another origin, the backlog service shall keep an item that has one origin.
+
+### [r223] An item that is not open is not given an origin
+While the status of an item is one of `in-batch`, `delivered`, `refused` or `withdrawn`, if the person links the item to an origin, then the backlog service shall refuse the request and name the item.
+
+### [r224] An item is not given an origin that does not exist
+If the person links an item to an origin that does not exist, then the backlog service shall refuse the request and name the origin.
+
+### [r225] An origin is not given to an item that does not exist
+If the person links an item that does not exist to an origin, then the backlog service shall refuse the request and name the item.
+
+### [r226] An item split from another has that item as its origin
+While the status of an item is one of `idea` or `shaped` and the item holds a requirement, when the person splits the item with the requirement, the backlog service shall keep another item that has an origin that names the item.
+
+### [r227] An item written from a report taken in has the report as its origin
+When the person takes in a report, the backlog service shall keep an item that has an origin that names the report.
+
+### [r228] An item another is merged into keeps its own origin
+While a successor has an origin and the status of an item is one of `idea`, `refined`, `shaped`, `ready` or `needs-input`, when the person merges the item with the successor and a reason, the backlog service shall not change the origin of the successor.
+
+### [r229] An item shown gives its origin
+While an item has an origin, when the person shows the item, the backlog service shall return the origin of the item.
+
+### [r230] An item shown that came from another item gives the chain of origins back from that item
+While an item has an origin that names another item, when the person shows the item, the backlog service shall return the origin of the item and every origin that the origin leads back to.
+
+### [r231] An item shown that came from a review finding gives the finding's item and the chain of origins back from it
+While an item has an origin that names a review finding and the review finding cites another item, when the person shows the item, the backlog service shall return the origin of the item, the item that the review finding cites and every origin that the origin leads back to.
+

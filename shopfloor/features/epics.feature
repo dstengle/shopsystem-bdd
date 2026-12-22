@@ -511,3 +511,13 @@ Feature: Epics
     Then the epics service returns the item i1
     And the epics service returns the flow step f1
     And the instruction of the flow step f1 is `refine item`
+
+  @r47
+  Scenario: A follow-up has the item it was noted from as its origin
+    Given a session s1
+    And a follow-up f1
+    And an item i1
+    When the session s1 notes the follow-up f1 from the item i1
+    Then the origin o1 names the item i1
+    And the follow-up f1 has the origin o1
+    And the epics service keeps the follow-up f1
