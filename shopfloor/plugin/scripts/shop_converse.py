@@ -76,7 +76,7 @@ def dispatched(root, operation, prompt, message, handoff, run=None, timeout=AGEN
     run = run or subprocess.run
     binding = langgraph_target.contract(root)["nodes"].get(operation) or PLUGINS[operation]
     if route is not None:
-        binding = conversation_grants.binding(route, binding)
+        binding = conversation_grants.binding(route, binding, root)
     args = ["claude", "-p", prompt % (handoff or "(none)", message), "--output-format", "json", "--plugin-dir",
             str(plugin_home.HOME), "--agent", binding["agent"]]
     if binding.get("permission_mode"):
@@ -110,7 +110,7 @@ def replied(done, result):
 def answer(root, message, handoff, run=None, route=conversation_routes.ANSWER):
     """The conversation answer of the shop agent's answer on the route, the reply of its agent, told what the route
     says and run with the route's grants (r30, r31)."""
-    told = PROMPT % (route, conversation_grants.instructions(route))
+    told = PROMPT % (route, conversation_grants.instructions(route, root))
     return dispatched(root, ANSWER, told.replace("%", "%%") + READ, message, handoff, run, route=route)
 
 
