@@ -406,4 +406,5 @@ object route rule kind of text
 
 object conversation route
   attributes: destination: recall | keep | discuss | decide | shape | build | investigate | reports | release | session | ask | answer
+  relations: permits → tool call (many)
 ```

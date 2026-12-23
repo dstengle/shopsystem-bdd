@@ -354,6 +354,9 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
   run delegated, and keeps that call as a design-decision; a slice run dispatches it, and you don't start it yourself.
 - [`shop-agent`](../agents/shop-agent.md) answers a message you write in a conversation with the shop, acting on the
   shop as it asks, or shapes the items the message is about; `work converse` dispatches it for messaging, and you don't start it yourself.
+- [`shop-conversant`](../agents/shop-conversant.md) answers such a message on a route that reads the shop or keeps
+  your words, editing no file and running only the shop commands its route permits; `work converse` dispatches it, and
+  you don't start it yourself.
 - [`message-router`](../agents/message-router.md) names the route such a message takes, as a question about the shop's
   state or an idea to keep, where no rule settles it; `work converse` dispatches it, and you don't start it yourself.
 - [`item-picker`](../agents/item-picker.md) names the items such a message asks to be built, or asks you which, changing

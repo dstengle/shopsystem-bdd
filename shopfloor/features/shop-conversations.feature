@@ -69,39 +69,6 @@ Feature: Shop conversations
     And the shop service keeps the node run n1
     And the node run n1 denies no tool call
 
-  @r12
-  Scenario: A conversation message a route rule settles on a route other than shape and build is answered by the shop agent, in a node run that denies no tool call
-    Given a route rule r1
-    And a conversation message c1
-    And the route rule r1 matches the conversation message c1
-    And a conversation route c2
-    And the route rule r1 has the conversation route c2
-    And the destination of the conversation route c2 is not `shape`
-    And the destination of the conversation route c2 is not `build`
-    And the shop service routes the conversation message c1
-    And a tool call t1
-    When the shop service completes the request to route the conversation message c1
-    Then the conversation message c1 has the conversation handoff c3
-    And the shop service answers the conversation message c1 with the conversation handoff c3
-    And the shop service keeps the node run n1
-    And the node run n1 denies no tool call
-
-  @r13
-  Scenario: A conversation message a route rule settles on shape has its items shaped by the shop agent, in a node run that denies no tool call
-    Given a route rule r1
-    And a conversation message c1
-    And the route rule r1 matches the conversation message c1
-    And a conversation route c2
-    And the destination of the conversation route c2 is `shape`
-    And the route rule r1 has the conversation route c2
-    And the shop service routes the conversation message c1
-    And a tool call t1
-    When the shop service completes the request to route the conversation message c1
-    Then the conversation message c1 has the conversation handoff c3
-    And the shop service shapes the items of the conversation message c1 with the conversation handoff c3
-    And the shop service keeps the node run n1
-    And the node run n1 denies no tool call
-
   @r14
   Scenario: A conversation message a route rule settles on build has its items picked by the shop agent, in a node run that may change nothing
     Given a route rule r1
@@ -125,35 +92,6 @@ Feature: Shop conversations
     And the node run n1 denies the tool call t2
     And the node run n1 does not deny the tool call t3
 
-  @r15
-  Scenario: A conversation message judged to take a route other than shape and build has its route kept and is answered by the shop agent
-    Given a conversation message c1
-    And the shop service judges the conversation message c1
-    And a conversation route c2
-    And the destination of the conversation route c2 is not `shape`
-    And the destination of the conversation route c2 is not `build`
-    And a tool call t1
-    When the shop agent completes the request to judge the conversation message c1 and returns the conversation route c2
-    Then the shop service keeps the conversation route c2
-    And the conversation message c1 has the conversation handoff c3
-    And the shop service answers the conversation message c1 with the conversation handoff c3
-    And the shop service keeps the node run n1
-    And the node run n1 denies no tool call
-
-  @r16
-  Scenario: A conversation message judged to take the route shape has its route kept and its items shaped by the shop agent
-    Given a conversation message c1
-    And the shop service judges the conversation message c1
-    And a conversation route c2
-    And the destination of the conversation route c2 is `shape`
-    And a tool call t1
-    When the shop agent completes the request to judge the conversation message c1 and returns the conversation route c2
-    Then the shop service keeps the conversation route c2
-    And the conversation message c1 has the conversation handoff c3
-    And the shop service shapes the items of the conversation message c1 with the conversation handoff c3
-    And the shop service keeps the node run n1
-    And the node run n1 denies no tool call
-
   @r17
   Scenario: A conversation message judged to take the route build has its route kept and its items picked by the shop agent, in a node run that may change nothing
     Given a conversation message c1
@@ -174,24 +112,6 @@ Feature: Shop conversations
     And the node run n1 denies the tool call t1
     And the node run n1 denies the tool call t2
     And the node run n1 does not deny the tool call t3
-
-  @r18
-  Scenario: A conversation message whose items the shop agent shapes is taken forward with its answer, what became ready or its one question
-    Given a conversation message c1
-    And the shop service shapes the items of the conversation message c1
-    And the person takes forward the conversation message c1
-    When the shop agent completes the request to shape the items of the conversation message c1 and returns a conversation answer c2
-    Then the shop service completes the request to take forward the conversation message c1
-    And the shop service returns the conversation answer c2
-
-  @r19
-  Scenario: A conversation message whose items the shop agent fails to shape fails its taking forward, named
-    Given a conversation message c1
-    And the shop service shapes the items of the conversation message c1
-    And the person takes forward the conversation message c1
-    When the shop agent fails the request to shape the items of the conversation message c1
-    Then the shop service fails the request to take forward the conversation message c1
-    And the shop service names the conversation message c1
 
   @r20
   Scenario: The items picked for a conversation message are given the go-ahead and a batch is opened
@@ -337,3 +257,41 @@ Feature: Shop conversations
     And the shop service names the item i1
     And the shop service names the status of the item i1
     And the shop service does not open a batch
+
+  @r30
+  Scenario: A conversation message a route rule settles on a route other than build is answered by the shop agent, in a node run that denies what the route does not permit
+    Given a route rule r1
+    And a conversation message c1
+    And the route rule r1 matches the conversation message c1
+    And a conversation route c2
+    And the destination of the conversation route c2 is not `build`
+    And the route rule r1 has the conversation route c2
+    And the shop service routes the conversation message c1
+    And a tool call t1
+    And the conversation route c2 does not permit the tool call t1
+    And a tool call t2
+    And the conversation route c2 does not permit the tool call t2
+    When the shop service completes the request to route the conversation message c1
+    Then the conversation message c1 has the conversation handoff c3
+    And the shop service answers the conversation message c1 with the conversation route c2 and the conversation handoff c3
+    And the shop service keeps the node run n1
+    And the node run n1 denies the tool call t1
+    And the node run n1 denies the tool call t2
+
+  @r31
+  Scenario: A conversation message judged to take a route other than build has its route kept and is answered by the shop agent, in a node run that denies what the route does not permit
+    Given a conversation message c1
+    And the shop service judges the conversation message c1
+    And a conversation route c2
+    And the destination of the conversation route c2 is not `build`
+    And a tool call t1
+    And the conversation route c2 does not permit the tool call t1
+    And a tool call t2
+    And the conversation route c2 does not permit the tool call t2
+    When the shop agent completes the request to judge the conversation message c1 and returns the conversation route c2
+    Then the shop service keeps the conversation route c2
+    And the conversation message c1 has the conversation handoff c3
+    And the shop service answers the conversation message c1 with the conversation route c2 and the conversation handoff c3
+    And the shop service keeps the node run n1
+    And the node run n1 denies the tool call t1
+    And the node run n1 denies the tool call t2

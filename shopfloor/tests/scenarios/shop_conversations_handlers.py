@@ -30,11 +30,12 @@ ANSWER = "The next batch builds the item i7, the one ready item."
 QUESTION = "Which of i7 and i8 shall I build?"
 # {operation: (the name in shop_converse of the prompt that asks for it, the agent it runs)}: the prompt is read when a
 # scenario runs, as the vocabulary's audit loads this file beside scripts that may not hold it
-OPERATIONS = {"answer": ("PROMPT", "shop-agent"), "judge": ("JUDGING", "message-router"),
-              "shape items": ("SHAPING", "shop-agent"), "pick items": ("PICKING", "item-picker")}
-SAID = {"answers": "answer", "judges": "judge", "shapes": "shape items", "picks": "pick items"}
-FAILS = {"answer": "answer", "judge": "judge", "shape": "shape items", "pick": "pick items"}
+OPERATIONS = {"answer": ("PROMPT", ("shop-agent", "shop-conversant")), "judge": ("JUDGING", ("message-router",)),
+              "pick items": ("PICKING", ("item-picker",))}
+SAID = {"answers": "answer", "judges": "judge", "picks": "pick items"}
+FAILS = {"answer": "answer", "judge": "judge", "pick": "pick items"}
 TOOLS = {"writing": ["Edit", "Write", "Bash"], "read-only": ["Read"]}
+UNPERMITTED = ["Edit", "Write", "NotebookEdit"]     # tool calls that edit a file: recall and discuss permit none
 STAND_IN = """#!%s
 import json, pathlib, sys
 prompt = sys.argv[sys.argv.index("-p") + 1]
@@ -67,15 +68,18 @@ def given(step):
     w, text = world(step), step.text
     effect = re.search(r"the effect of the tool call (\w+) is `([\w-]+)`", text)
     route = re.search(r"the destination of the conversation route \w+ is `(\w+)`", text)
+    unpermitted = re.search(r"the conversation route \w+ does not permit the tool call (\w+)", text)
     if effect:
         taken = [tool for tool in w["tools"].values() if tool in TOOLS[effect.group(2)]]
         w["tools"][effect.group(1)] = TOOLS[effect.group(2)][len(taken)]
+    elif unpermitted:
+        w["tools"][unpermitted.group(1)] = UNPERMITTED[len(w["tools"])]
     elif route:
         w["route"] = route.group(1)
     elif text.startswith("no route rule matches") or " judges the conversation message " in text:
         w["judged"] = True
-    elif re.search(r" (shapes|picks) the items of the conversation message ", text):
-        w["route"] = "shape" if " shapes " in text else "build"
+    elif re.search(r" picks the items of the conversation message ", text):
+        w["route"] = "build"
     elif re.search(r"\ba conversation handoff\b", text):
         w["assent"] = True
     return None
@@ -104,7 +108,7 @@ def when(step):
     env = sys.modules["shop_conversation_build"].prepared(step, w)
     folder = Path(tempfile.mkdtemp(prefix="shop-agent-"))
     said = folder / "said.jsonl"
-    replies = {"answer": ANSWER, "shape items": ANSWER, "judge": "It says how a page is.\n\nroute: %s" % w["route"],
+    replies = {"answer": ANSWER, "judge": "It says how a page is.\n\nroute: %s" % w["route"],
                "pick items": "They are.\n\nitems: %s" % ", ".join(w["picks"]) if w["picks"] else
                "Two are ready.\n\nquestion: %s" % QUESTION}
     if w["fails"]:
@@ -127,13 +131,15 @@ def when(step):
     return None
 
 
-def asked(w, operation):
-    """The words the operation's agent was run with, its prompt holding the message and its handoff."""
+def asked(w, operation, route=False):
+    """The words the operation's agent was run with, its prompt holding the message and its handoff, and the route
+    where `route` is true."""
     words = w["runs"].get(operation)
     assert words is not None, (operation, w["order"], w["done"].stdout, w["done"].stderr)
     prompt = words[words.index("-p") + 1]
     assert w["message"] in prompt and HANDOFF in prompt, prompt
-    assert words[words.index("--agent") + 1] == OPERATIONS[operation][1], words
+    assert not route or "## The route\n\n`%s`:" % w["route"] in prompt, prompt
+    assert words[words.index("--agent") + 1] in OPERATIONS[operation][1], words
     return words
 
 
@@ -156,7 +162,7 @@ def denies(words, tool):
 
 def node(w):
     """The operation of the node that takes the message by its route."""
-    return {"shape": "shape items", "build": "pick items"}.get(w["route"], "answer")
+    return "pick items" if w["route"] == "build" else "answer"
 
 
 def ordered(w):
@@ -183,12 +189,12 @@ def then(step):
     w, text = world(step), step.text
     done, envelope = w["done"], w["envelope"]
     denied = re.search(r" (denies|does not deny) the tool call (\w+)", text)
-    does = re.search(r" (answers|judges|shapes the items of|picks the items of) the conversation message ", text)
-    if " routes the conversation message " in text or "conversation route" in text:
-        then_route(w, text)
-    elif does:
+    does = re.search(r" (answers|judges|picks the items of) the conversation message ", text)
+    if does:        # an answer with the conversation route is told the route (r30, r31)
         w["operation"] = SAID[does.group(1).split()[0]]
-        w["node"] = asked(w, w["operation"])
+        w["node"] = asked(w, w["operation"], " with the conversation route " in text)
+    elif " routes the conversation message " in text or "conversation route" in text:
+        then_route(w, text)
     elif " has the conversation handoff " in text:      # every agent run of the message is given its handoff
         assert w["order"], (done.stdout, done.stderr)
         for operation in w["order"]:
@@ -224,8 +230,8 @@ for _template in ("WhenRuns", "WhenRequests", "WhenHappens", "WhenDoes"):
 for _template in ("ThenDoes", "ThenExitsOk", "ThenExitsErr", "ThenPrints", "ThenK_A", "ThenCompletes",
                   "ThenDoesNot"):
     W.local(_template)(then)
-for _operation in ("shop.converse", "shop agent.answer", "shop.route", "shop agent.judge", "shop agent.shape items",
-                   "shop agent.pick items", "shop.start run"):
+for _operation in ("shop.converse", "shop agent.answer", "shop.route", "shop agent.judge", "shop agent.pick items",
+                   "shop.start run"):
     sys.modules["vocab"].handler("WhenRequests", _operation)(when)     # claims `features vocab --check` sees
 
 
