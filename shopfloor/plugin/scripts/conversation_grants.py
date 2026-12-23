@@ -9,7 +9,9 @@ A route that only reads (recall, release) is permitted shop's reading commands; 
 no tool that edits or writes a file; investigate the shop's commands that write a record, and Write in the context's
 scratch folder alone, for the body of its record: granted as Edit(<scratch>/**), since Claude Code gives a path to Edit
 rules alone, which hold for every tool that edits a file, the Write tool its agent declares too, and a Write(<path>)
-rule permits no write at all. decide gives no go-ahead: a go-ahead is the build route's to give
+rule permits no write at all. That folder is given by its absolute path, in Claude Code's form for one, //<path>, of
+the context folder the run is of (`granted`): Claude Code reads a relative rule against the folder its agent stands in,
+so an agent that had changed folder was denied every write there. decide gives no go-ahead: a go-ahead is the build route's to give
 (decision 0221). answer, shape and reports run as the shop agent always has, bypassing permissions: no allow-list, so
 their node run denies no tool call."""
 from plumbing import layout, plugin_home
@@ -19,7 +21,7 @@ SHOP = "python3 %s" % (plugin_home.SCRIPTS / "shop")
 READING = ["work batch status", "work show", "work listing", "work names", "work backlog", "work directives",
            "work epic roadmap", "work epic show", "work context paths", "measure show", "spec read", "spec explain"]
 KEEPING = ["work quote", "work idea", "work directive", "work annotate"]
-SCRATCH = layout.default().scratch.as_posix()     # relative to the context folder, where a node run runs
+SCRATCH = "<scratch>"     # the context's scratch folder, its absolute path put in by `granted`
 
 
 def shop(*commands):
@@ -69,9 +71,21 @@ ROUTES = {      # {destination: (its grants, its instructions)}
 }
 
 
-def binding(route, node):
-    """The binding a node run answering on the route runs with: the node's own binding, its grants the route's."""
-    grants, _instructions = ROUTES[route]
+def granted(route, root):
+    """The route's grants and instructions for a run of the context folder `root`: its scratch folder by its absolute
+    path, the grant in Claude Code's form for one (`Edit(//<path>/**)`), so it holds wherever the agent stands."""
+    grants, told = ROUTES[route]
+    folder = layout.located(root).scratch.resolve().as_posix()
+    if "allowed_tools" in grants:
+        tools = [tool.replace("(%s/" % SCRATCH, "(/%s/" % folder) for tool in grants["allowed_tools"]]
+        grants = {**grants, "allowed_tools": tools}
+    return dict(grants), told.replace(SCRATCH, folder)
+
+
+def binding(route, node, root):
+    """The binding a node run of the context folder `root` answering on the route runs with: the node's own binding,
+    its grants the route's."""
+    grants, _instructions = granted(route, root)
     held = {key: value for key, value in node.items() if key not in ("permission_mode", "allowed_tools")}
     return {**held, **grants}
 
@@ -88,10 +102,10 @@ def commands(grants):
     return [tool[len(prefix):-len(":*)")] for tool in grants.get("allowed_tools", []) if tool.startswith(prefix)]
 
 
-def instructions(route):
-    """What the route tells its agent; where its grants permit shop's commands, the one spelling they permit, the
-    commands they permit, taken from them, and how to search."""
-    grants, told = ROUTES[route]
+def instructions(route, root):
+    """What the route tells its agent in a run of the context folder `root`; where its grants permit shop's commands,
+    the one spelling they permit, the commands they permit, taken from them, and how to search."""
+    grants, told = granted(route, root)
     permitted = commands(grants)
     if not permitted:
         return told
